@@ -47,6 +47,15 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   user can switch in the User Menu. See
   [ADR-002](copilot/frontend/adr/ADR-002-chakra-ui-component-system.md).
 
+**Compare mode** — A Dashboard mode that shows two panels side by side, Range A
+  (the selected period or date range) and Range B (the Comparison range), each with
+  its own metrics, charts and overview table. Both use the same Grouping and filters,
+  and matching charts share one value scale.
+
+**Comparison range** — Range B of the Compare mode: the same period last year, the
+  previous period of the same length, or a freely selectable date range. When the
+  period is "All", only a free range is possible.
+
 **CTL / Fitness** — Chronic Training Load, representing long-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
@@ -66,7 +75,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **Preset** — A named, browser-local set of Dashboard filters (period or date range,
-  Indoor/Outdoor, tags and Grouping), saved like a Saved view.
+  Indoor/Outdoor, tags, Grouping and the Compare mode with its Comparison range),
+  saved like a Saved view.
 
 **Connection** — The paged form of a list in the API (`edges`, `pageInfo`, cursors),
   following the Relay convention. Lists such as `bodyStats(first, after)` are

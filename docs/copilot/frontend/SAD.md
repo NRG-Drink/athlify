@@ -94,8 +94,12 @@ The App Layout and routing are implemented. Garage renders a placeholder page.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, browser-local Presets) in the URL, three chart panels (Track, Fitness,
-Body) with Event markers and an overview table. The `/events` view is a backend-backed domain page for
+tags, Grouping, Compare mode, browser-local Presets) in the URL, three chart panels (Track, Fitness,
+Body) with Event markers and an overview table. In Compare mode a second panel loads and
+aggregates the Comparison range (`compare`, `cmpFrom`, `cmpTo` parameters) with the same
+filters, beside the main range (the panel grid widens to up to twice the `7xl` content
+width, the filters do not) or stacked below it on narrow screens; matching charts
+share one y-axis domain. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
@@ -291,7 +295,8 @@ tuned.
 ## State and interaction rules
 
 - Data-dependent pages show loading, empty, error and success states.
-- Filters are passed consistently to all affected Dashboard presentations.
+- Filters are passed consistently to all affected Dashboard presentations, including
+  both panels of the Compare mode.
 - Unsaved form changes are not shown as saved.
 - Activity input fields are edited directly in their table cells; calculated
   and system-managed fields are visible but read-only.

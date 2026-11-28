@@ -124,6 +124,8 @@ The filters apply to the displayed metrics, charts, activity trends and Events. 
 
 The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as browser-local Presets and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
 
+In Compare mode the Dashboard shows two panels side by side: Range A is the selected period or date range, Range B the comparison range. Range B is either the same period last year, the previous period of the same length or a freely selectable date range; when the period is "All", only a free range is possible. Each panel shows the Track, Fitness and Body Metrics, the charts with their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked. The Compare mode and Range B are part of the URL and are saved in Presets.
+
 ### 3.3 Activity management
 
 The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Strava, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views and temporarily pinning activities above the current results.
@@ -389,7 +391,7 @@ Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.
 | Understandability | The most important functions can be found and used without technical knowledge. |
 | Clarity | Activities, equipment, Body-Stats and Events are clearly separated. |
 | Visualization | Track Metrics, Fitness Metrics and Body Metrics are displayed as clearly separated areas with understandable labels and charts. |
-| Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle. |
+| Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle, and compare two ranges with the same filters. |
 | Responsiveness | The application is practical to use on desktop, tablet and smartphone. |
 | Accessible operation | Contrast, keyboard operation and understandable labels are considered. |
 | Privacy | Personal training, body and Event data remains assigned to the respective user. |
@@ -431,6 +433,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 │                         | Events                    │
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
+│ Compare: [Off] [Last year] [Previous] [Custom]     │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
 │ [Distance] [Time] [Elevation] [TSS] [Speed]        │
