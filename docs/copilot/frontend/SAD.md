@@ -99,9 +99,14 @@ Body) with Event markers and an overview table. In Compare mode a second panel l
 aggregates the Comparison range (`compare` parameter) with the same
 filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
 width, the filters do not) or stacked above it on narrow screens; matching charts
-share one y-axis domain. The page keeps one hovered bucket position: every `TrendChart` drives its
-Recharts tooltip from it (`Tooltip active`/`defaultIndex`) and reports pointer moves, and each
-table highlights the row at that position (AG Grid row class) and reports hovered or focused rows.
+share one y-axis domain. The page keeps one hovered bucket as its key and range (main or
+comparison); `alignBuckets` in `dashboardCompare.ts` maps it to the matching bucket of the other
+range (same ISO week, month, day or year for the same period last year, same position for the
+previous period, none when there is no match). Every `TrendChart` draws its own cursor and tooltip
+at its panel's active bucket (`ActiveBucketMark`, placed with the Recharts
+`useXAxisScale`/`usePlotArea` hooks rather than the Recharts `Tooltip`) and reports pointer moves,
+and each table highlights that bucket's row (AG Grid row class) and reports hovered or focused
+rows.
 The two compared tables share their sort, scroll position and column layout (shown, hidden,
 resized, moved or reset columns) through `useTableSync`: the table the user works in leads, and
 the other one follows. Both panels lay their date header, three

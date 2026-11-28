@@ -1,4 +1,79 @@
 import type { TrendSeries } from '../../components/TrendChart'
+import { isoWeek, type Grouping } from '../../lib/aggregate'
+import type { CompareMode } from '../../lib/compareRange'
+
+/** One of the two compared ranges: the main range (A) or the comparison range (B). */
+export type CompareSide = 'main' | 'comparison'
+
+/** The bucket keys of each compared range that are marked together, in both directions. */
+export interface BucketAlignment {
+  toComparison: ReadonlyMap<string, string>
+  toMain: ReadonlyMap<string, string>
+}
+
+interface AlignableBucket {
+  key: string
+  start: Date
+}
+
+function calendarSlot(start: Date, grouping: Grouping, yearsAhead: number): string {
+  const year = start.getFullYear() + yearsAhead
+  switch (grouping) {
+    case 'week': {
+      const iso = isoWeek(start)
+      return `${iso.year + yearsAhead}-W${iso.week}`
+    }
+    case 'month':
+      return `${year}-${start.getMonth() + 1}`
+    case 'day':
+      return `${year}-${start.getMonth() + 1}-${start.getDate()}`
+    case 'year':
+      return String(year)
+  }
+}
+
+function pairByCalendarSlot(
+  main: readonly AlignableBucket[],
+  comparison: readonly AlignableBucket[],
+  grouping: Grouping,
+): [string, string][] {
+  const mainKeyBySlot = new Map(
+    main.map((bucket) => [calendarSlot(bucket.start, grouping, 0), bucket.key]),
+  )
+  return comparison.flatMap((bucket): [string, string][] => {
+    const mainKey = mainKeyBySlot.get(calendarSlot(bucket.start, grouping, 1))
+    return mainKey === undefined ? [] : [[mainKey, bucket.key]]
+  })
+}
+
+function pairByPosition(
+  main: readonly AlignableBucket[],
+  comparison: readonly AlignableBucket[],
+): [string, string][] {
+  return main
+    .slice(0, comparison.length)
+    .map((bucket, index): [string, string] => [bucket.key, comparison[index].key])
+}
+
+/**
+ * Pairs the buckets of the compared ranges: the same calendar week, month, day or year for the
+ * same period last year, the same position for the previous period. Unpaired buckets stay alone.
+ */
+export function alignBuckets(
+  main: readonly AlignableBucket[],
+  comparison: readonly AlignableBucket[],
+  mode: CompareMode,
+  grouping: Grouping,
+): BucketAlignment {
+  const pairs =
+    mode === 'lastYear'
+      ? pairByCalendarSlot(main, comparison, grouping)
+      : pairByPosition(main, comparison)
+  return {
+    toComparison: new Map(pairs),
+    toMain: new Map(pairs.map(([mainKey, comparisonKey]) => [comparisonKey, mainKey])),
+  }
+}
 
 /** A y-axis range shared by the charts of several panels, from the lowest to the highest value. */
 export type ValueDomain = readonly [number, number]

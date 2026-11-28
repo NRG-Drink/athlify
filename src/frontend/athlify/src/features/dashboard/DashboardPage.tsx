@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { metricByKey } from '../body-stats/bodyStatsMetrics'
-import { sharedDomain } from './dashboardCompare'
+import { alignBuckets, sharedDomain, type CompareSide } from './dashboardCompare'
 import { DashboardFilters } from './DashboardFilters'
 import { trackMetricByKey } from './dashboardMetrics'
 import { DashboardPanel, type DashboardPanelDomains } from './DashboardPanel'
@@ -41,17 +41,36 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const main = useDashboardRange({ ...shared, range: state.range })
   const comparison = useDashboardRange({ ...shared, range: state.compare?.range })
   const comparing = state.compare !== undefined
-  const [hover, setHover] = useState<{ index: number; search: string }>()
-  const activeIndex = hover?.search === state.search ? hover.index : undefined
+  const compareMode = state.compare?.mode
+  const alignment = useMemo(
+    () =>
+      compareMode &&
+      alignBuckets(main.view.buckets, comparison.view.buckets, compareMode, state.grouping),
+    [compareMode, main.view.buckets, comparison.view.buckets, state.grouping],
+  )
+  const [hover, setHover] = useState<{ side: CompareSide; key: string; search: string }>()
+  const hovered = hover?.search === state.search ? hover : undefined
+  const activeKeyOf = (side: CompareSide) => {
+    if (!hovered) return undefined
+    if (hovered.side === side) return hovered.key
+    return (side === 'main' ? alignment?.toMain : alignment?.toComparison)?.get(hovered.key)
+  }
   const search = state.search
-  const setActiveIndex = useCallback(
-    (index: number | undefined) =>
+  const changeHover = useCallback(
+    (side: CompareSide, key: string | undefined) =>
       setHover((current) => {
-        if (index === undefined) return undefined
-        if (current?.index === index && current.search === search) return current
-        return { index, search }
+        if (key === undefined) return undefined
+        if (current?.side === side && current.key === key && current.search === search) {
+          return current
+        }
+        return { side, key, search }
       }),
     [search],
+  )
+  const changeMainKey = useCallback((key?: string) => changeHover('main', key), [changeHover])
+  const changeComparisonKey = useCallback(
+    (key?: string) => changeHover('comparison', key),
+    [changeHover],
   )
 
   const domains = useMemo<DashboardPanelDomains>(
@@ -110,16 +129,16 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
             result={comparison}
             preferences={preferences}
             onPreferencesChange={updatePreferences}
-            activeIndex={activeIndex}
-            onActiveIndexChange={setActiveIndex}
+            activeKey={activeKeyOf('comparison')}
+            onActiveKeyChange={changeComparisonKey}
             compare={compareB}
           />
           <DashboardPanel
             result={main}
             preferences={preferences}
             onPreferencesChange={updatePreferences}
-            activeIndex={activeIndex}
-            onActiveIndexChange={setActiveIndex}
+            activeKey={activeKeyOf('main')}
+            onActiveKeyChange={changeMainKey}
             compare={compareA}
           />
         </SimpleGrid>
@@ -128,8 +147,8 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
           result={main}
           preferences={preferences}
           onPreferencesChange={updatePreferences}
-          activeIndex={activeIndex}
-          onActiveIndexChange={setActiveIndex}
+          activeKey={activeKeyOf('main')}
+          onActiveKeyChange={changeMainKey}
         />
       )}
     </Stack>

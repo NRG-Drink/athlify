@@ -51,7 +51,9 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   (the Comparison range) on the left and Range A (the selected period or date range)
   on the right, each with its own metrics, charts and overview table. Both use the
   same Grouping and filters, matching charts share one value scale, and the two
-  overview tables scroll, sort and show or hide columns together.
+  overview tables scroll, sort and show or hide columns together. Pointing at a bucket
+  also marks the matching bucket of the other range: the same calendar week, month,
+  day or year for the same period last year, the same position for the previous period.
 
 **Comparison range** — Range B of the Compare mode: the same period last year or the
   previous period of the same length. When the period is "All", no comparison is

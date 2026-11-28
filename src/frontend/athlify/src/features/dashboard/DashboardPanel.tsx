@@ -1,4 +1,5 @@
 import { Box, Stack, Text } from '@chakra-ui/react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrendChart, type TrendSeries } from '../../components/TrendChart'
 import { useFormat } from '../../i18n/useFormat'
@@ -41,9 +42,10 @@ interface DashboardPanelProps {
   onPreferencesChange: (change: Partial<DashboardPreferences>) => void
   /** Set in compare mode; a single panel has no title and scales to its own data. */
   compare?: DashboardPanelCompare
-  /** Position of the hovered bucket, shared by every chart and table of the page. */
-  activeIndex: number | undefined
-  onActiveIndexChange: (index: number | undefined) => void
+  /** Key of this panel's bucket that matches the bucket hovered anywhere on the page. */
+  activeKey: string | undefined
+  /** Called with the key of the bucket hovered in this panel, and undefined when it is left. */
+  onActiveKeyChange: (key: string | undefined) => void
 }
 
 export function DashboardPanel({
@@ -51,15 +53,18 @@ export function DashboardPanel({
   preferences,
   onPreferencesChange,
   compare,
-  activeIndex,
-  onActiveIndexChange,
+  activeKey,
+  onActiveKeyChange,
 }: DashboardPanelProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const { activities, bodyStats, view, buckets, markers } = result
-  const activeKey = activeIndex === undefined ? undefined : view.buckets[activeIndex]?.key
-  const changeActiveKey = (key: string | undefined) =>
-    onActiveIndexChange(bucketIndexOf(view.buckets, key))
+  const activeIndex = bucketIndexOf(view.buckets, activeKey)
+  const changeActiveIndex = useCallback(
+    (index: number | undefined) =>
+      onActiveKeyChange(index === undefined ? undefined : view.buckets[index]?.key),
+    [onActiveKeyChange, view.buckets],
+  )
 
   const setCardOpen = (card: DashboardCard, open: boolean) =>
     onPreferencesChange({ cardsOpen: { ...preferences.cardsOpen, [card]: open } })
@@ -127,7 +132,7 @@ export function DashboardPanel({
           emptyMessage={t('dashboard.track.empty')}
           height={DASHBOARD_CHART_HEIGHT}
           activeIndex={activeIndex}
-          onActiveIndexChange={onActiveIndexChange}
+          onActiveIndexChange={changeActiveIndex}
           yDomain={compare?.domains.track}
         />
       </DashboardMetricCard>
@@ -148,7 +153,7 @@ export function DashboardPanel({
           emptyMessage={t('dashboard.fitness.empty')}
           height={DASHBOARD_CHART_HEIGHT}
           activeIndex={activeIndex}
-          onActiveIndexChange={onActiveIndexChange}
+          onActiveIndexChange={changeActiveIndex}
           yDomain={compare?.domains.fitness}
         />
       </DashboardMetricCard>
@@ -172,7 +177,7 @@ export function DashboardPanel({
           emptyMessage={t('dashboard.body.empty')}
           height={DASHBOARD_CHART_HEIGHT}
           activeIndex={activeIndex}
-          onActiveIndexChange={onActiveIndexChange}
+          onActiveIndexChange={changeActiveIndex}
           yDomain={compare?.domains.body}
         />
       </DashboardMetricCard>
@@ -183,7 +188,7 @@ export function DashboardPanel({
           open={preferences.cardsOpen.table}
           onOpenChange={(open) => setCardOpen('table', open)}
           activeKey={activeKey}
-          onActiveKeyChange={changeActiveKey}
+          onActiveKeyChange={onActiveKeyChange}
           sync={compare?.tableSync}
         />
       )}

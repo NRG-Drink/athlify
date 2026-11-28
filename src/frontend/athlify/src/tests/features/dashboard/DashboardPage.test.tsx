@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
 import {
   DASHBOARD_PREFERENCES_STORAGE_KEY,
@@ -413,6 +414,16 @@ const isActive = (grid: HTMLElement, rowId: string) => {
   return rows.length > 0 && rows.every((row) => row.classList.contains('dashboard-row-active'))
 }
 
+const gridsWith = async (rowA: string, rowB: string) => {
+  const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(
+    'grid',
+  )
+  const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole('grid')
+  await waitFor(() => expect(cell(gridA, rowA, 'period')).not.toBeNull())
+  await waitFor(() => expect(cell(gridB, rowB, 'period')).not.toBeNull())
+  return { gridA, gridB }
+}
+
 describe('DashboardPage hovered bucket', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -432,7 +443,54 @@ describe('DashboardPage hovered bucket', () => {
     expect(isActive(grid, '2026-11-09')).toBe(false)
   })
 
-  it('highlights the row at the same position in both ranges and clears it again', async () => {
+  it('highlights the same calendar week last year when the ranges start in different weeks', async () => {
+    // 31.08.2026 is a Monday (CW 36), 31.08.2025 a Sunday, so range B starts with CW 35.
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
+    })
+    const { gridA, gridB } = await gridsWith('2026-09-28', '2025-09-29')
+
+    await user.hover(cell(gridB, '2025-09-29', 'period') as HTMLElement)
+
+    await waitFor(() => expect(isActive(gridA, '2026-09-28')).toBe(true))
+    expect(isActive(gridA, '2026-10-05')).toBe(false)
+  })
+
+  it('marks nothing in the main range for a week it does not contain', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
+    })
+    const { gridA } = await gridsWith('2026-09-28', '2025-09-29')
+
+    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 35'))
+    expect(tooltipOf(trackChartOf('Zeitraum A'))).toBe('')
+    expect(gridA.querySelectorAll('.dashboard-row-active')).toHaveLength(0)
+  })
+
+  it('pairs the buckets of the previous period by their position', async () => {
+    // 02.09.2026 is a Wednesday; the previous period runs from 05.06.2026 to 01.09.2026.
+    const activities = [
+      activity('2026-06-10T10:00:00Z', 30, 50),
+      activity('2026-11-03T10:00:00Z', 40, 80),
+    ]
+    renderWithRelay(
+      <DashboardPage />,
+      handler({
+        [ACTIVITIES]: { data: { activities: { nodes: activities, pageInfo: noMore } } },
+      }),
+      { path: '/?from=2026-09-02&to=2026-11-29&group=week&compare=previous' },
+    )
+    await gridsWith('2026-11-23', '2026-08-31')
+
+    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 36'))
+    expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 23')
+  })
+
+  it('highlights the same calendar week in both ranges and clears it again', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
       path: lastYearPath,
     })
@@ -457,7 +515,56 @@ describe('DashboardPage hovered bucket', () => {
     await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(false))
     expect(isActive(gridA, '2026-11-02')).toBe(false)
   })
+
+  it('highlights the rows of both ranges for the bucket hovered in a chart', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA, gridB } = await tablesOf()
+
+    hoverBucket(trackChartOf('Zeitraum A'), 1, 6)
+
+    await waitFor(() => expect(isActive(gridA, '2026-11-02')).toBe(true))
+    expect(isActive(gridB, '2025-11-03')).toBe(true)
+    expect(isActive(gridA, '2026-11-09')).toBe(false)
+  })
+
+  it('shows the bucket hovered in a table in the charts of both ranges', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA } = await tablesOf()
+
+    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
+    expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 45')
+  })
+
+  it('moves the chart tooltip to the row hovered in a table after the chart was hovered', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA } = await tablesOf()
+    const chartB = trackChartOf('Zeitraum B')
+    hoverBucket(chartB, 3, 5)
+    await waitFor(() => expect(tooltipOf(chartB)).toContain('KW 47'))
+    fireEvent.mouseLeave(chartB)
+
+    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
+  })
 })
+
+/** The track chart of a compare panel; its plot spans x = 44 to x = 792 of the 800 px wide chart. */
+const trackChartOf = (range: string) =>
+  within(screen.getByRole('region', { name: new RegExp(range) }))
+    .getByRole('img', { name: /^Track-Metriken:/ })
+    .querySelector('.recharts-wrapper') as HTMLElement
+
+const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
+  fireEvent.mouseMove(chart, {
+    clientX: 44 + ((792 - 44) / bucketCount) * (index + 0.5),
+    clientY: 100,
+  })
+
+const tooltipOf = (chart: HTMLElement) =>
+  chart.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
 
 const tablesOf = async () => {
   const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(

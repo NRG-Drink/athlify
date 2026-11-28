@@ -1,5 +1,5 @@
 import { Box, Center, Stack, Text, useBreakpointValue } from '@chakra-ui/react'
-import { memo, useMemo, type ReactNode } from 'react'
+import { memo, useMemo, useState, type ReactNode } from 'react'
 import { LuChartLine } from 'react-icons/lu'
 import {
   Bar,
@@ -9,7 +9,8 @@ import {
   ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
-  Tooltip,
+  usePlotArea,
+  useXAxisScale,
   XAxis,
   YAxis,
 } from 'recharts'
@@ -59,6 +60,12 @@ export interface TrendChartProps {
   onActiveIndexChange?: (index: number | undefined) => void
 }
 
+/** Class of the cursor and tooltip drawn at the active bucket. */
+export const ACTIVE_BUCKET_CLASS = 'trend-active-bucket'
+
+/** Gap in pixels between the cursor line and the tooltip beside it. */
+const TOOLTIP_GAP = 12
+
 type Row = { key: string; label: string } & Record<string, string | number | undefined>
 
 function toBucketIndex(value: unknown): number | undefined {
@@ -83,6 +90,7 @@ export const TrendChart = memo(function TrendChart({
   onActiveIndexChange,
 }: TrendChartProps) {
   const format = useFormat()
+  const [hoveredIndex, setHoveredIndex] = useState<number>()
   const maxTicks = useBreakpointValue({ base: 4, md: 10 }) ?? 4
   const data = useMemo<Row[]>(
     () =>
@@ -111,8 +119,11 @@ export const TrendChart = memo(function TrendChart({
 
   const labelByKey = new Map(buckets.map((bucket) => [bucket.key, bucket.label]))
   const interval = Math.max(0, Math.ceil(buckets.length / maxTicks) - 1)
-  const tooltipIndex =
-    activeIndex !== undefined && activeIndex < buckets.length ? activeIndex : undefined
+  const activeRow = data[activeIndex ?? hoveredIndex ?? -1]
+  const changeHoveredIndex = (index: number | undefined) => {
+    setHoveredIndex(index)
+    onActiveIndexChange?.(index)
+  }
 
   return (
     <Box
@@ -126,8 +137,8 @@ export const TrendChart = memo(function TrendChart({
         <ComposedChart
           data={data}
           margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-          onMouseMove={(state) => onActiveIndexChange?.(toBucketIndex(state.activeTooltipIndex))}
-          onMouseLeave={() => onActiveIndexChange?.(undefined)}
+          onMouseMove={(state) => changeHoveredIndex(toBucketIndex(state.activeTooltipIndex))}
+          onMouseLeave={() => changeHoveredIndex(undefined)}
         >
           <CartesianGrid stroke="var(--chakra-colors-border)" vertical={false} />
           <XAxis
@@ -146,12 +157,6 @@ export const TrendChart = memo(function TrendChart({
             tickLine={false}
             width={44}
             stroke="var(--chakra-colors-fg-muted)"
-          />
-          <Tooltip
-            active={activeIndex === undefined ? undefined : tooltipIndex !== undefined}
-            defaultIndex={tooltipIndex}
-            cursor={{ stroke: 'var(--chakra-colors-border)' }}
-            content={<TrendTooltip series={series} markers={markers} />}
           />
           {markers.map((marker) => {
             if (!labelByKey.has(marker.startKey) || !labelByKey.has(marker.endKey)) return null
@@ -196,6 +201,7 @@ export const TrendChart = memo(function TrendChart({
               />
             ),
           )}
+          {activeRow && <ActiveBucketMark row={activeRow} series={series} markers={markers} />}
         </ComposedChart>
       </ResponsiveContainer>
     </Box>
@@ -203,17 +209,54 @@ export const TrendChart = memo(function TrendChart({
 })
 
 interface TrendTooltipProps {
-  // Injected by Recharts when it renders the tooltip element.
-  active?: boolean
-  payload?: ReadonlyArray<{ payload?: unknown }>
+  row: Row
   series: readonly TrendSeries[]
   markers: readonly TrendMarker[]
 }
 
-function TrendTooltip({ active, payload, series, markers }: TrendTooltipProps) {
+/**
+ * Cursor and tooltip at the active bucket, drawn from the chart's own props rather than from the
+ * Recharts tooltip state: Recharts 3 ignores `Tooltip defaultIndex` once a chart has been hovered,
+ * and it leaves the tooltip empty for a bucket without values.
+ */
+function ActiveBucketMark({ row, series, markers }: TrendTooltipProps) {
+  const xScale = useXAxisScale()
+  const plot = usePlotArea()
+  const x = xScale?.(row.key, { position: 'middle' })
+  if (x === undefined || !plot) return null
+  const offset = x - plot.x
+  const flip = offset > plot.width / 2
+
+  return (
+    <g className={ACTIVE_BUCKET_CLASS} pointerEvents="none">
+      <line
+        x1={x}
+        x2={x}
+        y1={plot.y}
+        y2={plot.y + plot.height}
+        stroke="var(--chakra-colors-border-emphasized)"
+      />
+      <foreignObject
+        x={plot.x}
+        y={plot.y}
+        width={plot.width}
+        height={plot.height}
+        overflow="visible"
+      >
+        <Box
+          w="max-content"
+          ms={`${flip ? offset - TOOLTIP_GAP : offset + TOOLTIP_GAP}px`}
+          transform={flip ? 'translateX(-100%)' : undefined}
+        >
+          <TrendTooltip row={row} series={series} markers={markers} />
+        </Box>
+      </foreignObject>
+    </g>
+  )
+}
+
+function TrendTooltip({ row, series, markers }: TrendTooltipProps) {
   const format = useFormat()
-  const row = payload?.[0]?.payload as Row | undefined
-  if (!active || !row) return null
   const events = markers.filter((marker) => marker.startKey <= row.key && row.key <= marker.endKey)
 
   return (

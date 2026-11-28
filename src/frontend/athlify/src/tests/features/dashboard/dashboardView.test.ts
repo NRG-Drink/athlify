@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { toMarkers } from '../../../features/dashboard/dashboardEvents'
 import { buildDashboardView } from '../../../features/dashboard/dashboardView'
-import { isoWeek } from '../../../features/dashboard/useBucketLabels'
+import { isoWeek } from '../../../lib/aggregate'
 import type { DashboardData } from '../../../features/dashboard/useDashboardData'
 import { ALL_SINCE } from '../../../features/dashboard/useDashboardPageState'
 
