@@ -37,7 +37,17 @@
         "indoor": "Indoor",
         "outdoor": "Outdoor",
         "tags": "Tags",
-        "grouping": "Grouping"
+        "grouping": "Grouping",
+        "compare": "Compare",
+        "compareModes": {
+          "off": "Off",
+          "lastYear": "Same period last year",
+          "previous": "Previous period",
+          "custom": "Custom range"
+        },
+        "compareFrom": "Compare from",
+        "compareTo": "Compare to",
+        "compareAllHint": "With “All”, only a custom comparison range is possible."
       },
       "grouping": {
         "day": "Day",
@@ -76,6 +86,12 @@
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
         "emptySummary": "{{title}}: no data",
         "eventsNote": "{{count}} events in the period are marked in the chart."
+      },
+      "compare": {
+        "rangeA": "Range A",
+        "rangeB": "Range B",
+        "rangeDates": "{{fromDate}} – {{toDate}}",
+        "emptyRange": "There are no activities, measurements or events in this range."
       },
       "table": {
         "title": "Aggregated data",

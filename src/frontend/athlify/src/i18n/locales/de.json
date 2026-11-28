@@ -37,7 +37,17 @@
         "indoor": "Indoor",
         "outdoor": "Outdoor",
         "tags": "Tags",
-        "grouping": "Gruppierung"
+        "grouping": "Gruppierung",
+        "compare": "Vergleich",
+        "compareModes": {
+          "off": "Aus",
+          "lastYear": "Vorjahreszeitraum",
+          "previous": "Vorperiode",
+          "custom": "Eigener Zeitraum"
+        },
+        "compareFrom": "Vergleich von",
+        "compareTo": "Vergleich bis",
+        "compareAllHint": "Bei «Alles» ist nur ein eigener Vergleichszeitraum möglich."
       },
       "grouping": {
         "day": "Tag",
@@ -76,6 +86,12 @@
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",
         "emptySummary": "{{title}}: keine Daten",
         "eventsNote": "{{count}} Events im Zeitraum sind im Diagramm markiert."
+      },
+      "compare": {
+        "rangeA": "Zeitraum A",
+        "rangeB": "Zeitraum B",
+        "rangeDates": "{{fromDate}} – {{toDate}}",
+        "emptyRange": "In diesem Zeitraum gibt es keine Aktivitäten, Messungen oder Events."
       },
       "table": {
         "title": "Aggregierte Daten",
