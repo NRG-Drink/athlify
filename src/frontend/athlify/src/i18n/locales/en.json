@@ -81,8 +81,7 @@
       },
       "chart": {
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
-        "emptySummary": "{{title}}: no data",
-        "eventsNote": "{{count}} events in the period are marked in the chart."
+        "emptySummary": "{{title}}: no data"
       },
       "compare": {
         "rangeA": "Range A",

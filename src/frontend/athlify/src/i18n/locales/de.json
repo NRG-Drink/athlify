@@ -81,8 +81,7 @@
       },
       "chart": {
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",
-        "emptySummary": "{{title}}: keine Daten",
-        "eventsNote": "{{count}} Events im Zeitraum sind im Diagramm markiert."
+        "emptySummary": "{{title}}: keine Daten"
       },
       "compare": {
         "rangeA": "Zeitraum A",

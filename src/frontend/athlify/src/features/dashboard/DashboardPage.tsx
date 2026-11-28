@@ -1,5 +1,5 @@
 import { SimpleGrid, Stack } from '@chakra-ui/react'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
 import { useFetchKey } from '../../relay/useFetchKey'
@@ -13,6 +13,7 @@ import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
 import { useDashboardTags } from './useDashboardTags'
+import { useTableSync } from './useTableSync'
 
 /**
  * Width of the compare panels on wide screens: twice the app's content width, but never wider than
@@ -40,6 +41,18 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const main = useDashboardRange({ ...shared, range: state.range })
   const comparison = useDashboardRange({ ...shared, range: state.compare?.range })
   const comparing = state.compare !== undefined
+  const [hover, setHover] = useState<{ index: number; search: string }>()
+  const activeIndex = hover?.search === state.search ? hover.index : undefined
+  const search = state.search
+  const setActiveIndex = useCallback(
+    (index: number | undefined) =>
+      setHover((current) => {
+        if (index === undefined) return undefined
+        if (current?.index === index && current.search === search) return current
+        return { index, search }
+      }),
+    [search],
+  )
 
   const domains = useMemo<DashboardPanelDomains>(
     () =>
@@ -60,8 +73,17 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       comparison.bodySeries,
     ],
   )
-  const compareA = useMemo(() => ({ title: t('dashboard.compare.rangeA'), domains }), [t, domains])
-  const compareB = useMemo(() => ({ title: t('dashboard.compare.rangeB'), domains }), [t, domains])
+  const tableSync = useTableSync()
+  const compareA = {
+    title: t('dashboard.compare.rangeA'),
+    domains,
+    tableSync: { tableId: 'main', channel: tableSync },
+  }
+  const compareB = {
+    title: t('dashboard.compare.rangeB'),
+    domains,
+    tableSync: { tableId: 'comparison', channel: tableSync },
+  }
 
   return (
     <Stack gap="6">
@@ -85,16 +107,20 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
           mx={{ lg: `calc((100% - ${COMPARE_WIDTH}) / 2)` }}
         >
           <DashboardPanel
-            result={main}
-            preferences={preferences}
-            onPreferencesChange={updatePreferences}
-            compare={compareA}
-          />
-          <DashboardPanel
             result={comparison}
             preferences={preferences}
             onPreferencesChange={updatePreferences}
+            activeIndex={activeIndex}
+            onActiveIndexChange={setActiveIndex}
             compare={compareB}
+          />
+          <DashboardPanel
+            result={main}
+            preferences={preferences}
+            onPreferencesChange={updatePreferences}
+            activeIndex={activeIndex}
+            onActiveIndexChange={setActiveIndex}
+            compare={compareA}
           />
         </SimpleGrid>
       ) : (
@@ -102,6 +128,8 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
           result={main}
           preferences={preferences}
           onPreferencesChange={updatePreferences}
+          activeIndex={activeIndex}
+          onActiveIndexChange={setActiveIndex}
         />
       )}
     </Stack>
