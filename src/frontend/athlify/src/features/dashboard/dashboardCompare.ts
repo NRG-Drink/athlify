@@ -20,3 +20,12 @@ export function sharedDomain(
   if (max === undefined) return undefined
   return [min, Math.max(max, 0)]
 }
+
+export function bucketIndexOf(
+  buckets: ReadonlyArray<{ key: string }>,
+  key: string | undefined,
+): number | undefined {
+  if (key === undefined) return undefined
+  const index = buckets.findIndex((bucket) => bucket.key === key)
+  return index < 0 ? undefined : index
+}

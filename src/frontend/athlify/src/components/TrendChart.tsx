@@ -53,9 +53,18 @@ export interface TrendChartProps {
   height: number
   /** Fixed y-axis range, so charts shown side by side use the same scale; unset scales to the data. */
   yDomain?: readonly [number, number]
+  /** Position of the bucket whose tooltip is shown, shared with other charts and tables. */
+  activeIndex?: number
+  /** Called with the hovered bucket position, and with undefined when the pointer leaves. */
+  onActiveIndexChange?: (index: number | undefined) => void
 }
 
 type Row = { key: string; label: string } & Record<string, string | number | undefined>
+
+function toBucketIndex(value: unknown): number | undefined {
+  const index = typeof value === 'string' ? Number(value) : value
+  return typeof index === 'number' && Number.isInteger(index) && index >= 0 ? index : undefined
+}
 
 /**
  * Several series over bucketed time, with the events of the period marked in the chart. Memoized:
@@ -70,6 +79,8 @@ export const TrendChart = memo(function TrendChart({
   emptyAction,
   height,
   yDomain,
+  activeIndex,
+  onActiveIndexChange,
 }: TrendChartProps) {
   const format = useFormat()
   const maxTicks = useBreakpointValue({ base: 4, md: 10 }) ?? 4
@@ -100,6 +111,8 @@ export const TrendChart = memo(function TrendChart({
 
   const labelByKey = new Map(buckets.map((bucket) => [bucket.key, bucket.label]))
   const interval = Math.max(0, Math.ceil(buckets.length / maxTicks) - 1)
+  const tooltipIndex =
+    activeIndex !== undefined && activeIndex < buckets.length ? activeIndex : undefined
 
   return (
     <Box
@@ -110,7 +123,12 @@ export const TrendChart = memo(function TrendChart({
       css={{ '& *:focus': { outline: 'none' } }}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart
+          data={data}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          onMouseMove={(state) => onActiveIndexChange?.(toBucketIndex(state.activeTooltipIndex))}
+          onMouseLeave={() => onActiveIndexChange?.(undefined)}
+        >
           <CartesianGrid stroke="var(--chakra-colors-border)" vertical={false} />
           <XAxis
             dataKey="key"
@@ -130,6 +148,8 @@ export const TrendChart = memo(function TrendChart({
             stroke="var(--chakra-colors-fg-muted)"
           />
           <Tooltip
+            active={activeIndex === undefined ? undefined : tooltipIndex !== undefined}
+            defaultIndex={tooltipIndex}
             cursor={{ stroke: 'var(--chakra-colors-border)' }}
             content={<TrendTooltip series={series} markers={markers} />}
           />

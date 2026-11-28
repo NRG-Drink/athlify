@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TrendSeries } from '../../../components/TrendChart'
-import { sharedDomain } from '../../../features/dashboard/dashboardCompare'
+import { bucketIndexOf, sharedDomain } from '../../../features/dashboard/dashboardCompare'
 
 const series = (key: string, values: Record<string, number>): TrendSeries => ({
   key,
@@ -30,5 +30,18 @@ describe('sharedDomain', () => {
 
   it('is undefined without any value', () => {
     expect(sharedDomain([series('tss', {})], [])).toBeUndefined()
+  })
+})
+
+describe('bucketIndexOf', () => {
+  const buckets = [{ key: '2026-10-26' }, { key: '2026-11-02' }]
+
+  it('finds the position of a bucket by its key', () => {
+    expect(bucketIndexOf(buckets, '2026-11-02')).toBe(1)
+  })
+
+  it('is undefined for a missing or unknown key', () => {
+    expect(bucketIndexOf(buckets, undefined)).toBeUndefined()
+    expect(bucketIndexOf(buckets, '2025-11-03')).toBeUndefined()
   })
 })
