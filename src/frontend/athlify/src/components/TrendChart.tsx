@@ -51,6 +51,8 @@ export interface TrendChartProps {
   emptyMessage: string
   emptyAction?: ReactNode
   height: number
+  /** Fixed y-axis range, so charts shown side by side use the same scale; unset scales to the data. */
+  yDomain?: readonly [number, number]
 }
 
 type Row = { key: string; label: string } & Record<string, string | number | undefined>
@@ -67,6 +69,7 @@ export const TrendChart = memo(function TrendChart({
   emptyMessage,
   emptyAction,
   height,
+  yDomain,
 }: TrendChartProps) {
   const format = useFormat()
   const maxTicks = useBreakpointValue({ base: 4, md: 10 }) ?? 4
@@ -119,6 +122,7 @@ export const TrendChart = memo(function TrendChart({
             stroke="var(--chakra-colors-fg-muted)"
           />
           <YAxis
+            domain={yDomain ? [yDomain[0], yDomain[1]] : undefined}
             tickFormatter={(value: number) => format.number(value, 0)}
             axisLine={false}
             tickLine={false}
