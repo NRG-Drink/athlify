@@ -27,8 +27,6 @@ export const DASHBOARD_TO_PARAM = 'to'
 export const DASHBOARD_PERIOD_PARAM = 'period'
 export const DASHBOARD_GROUPING_PARAM = 'group'
 export const DASHBOARD_COMPARE_PARAM = 'compare'
-export const DASHBOARD_COMPARE_FROM_PARAM = 'cmpFrom'
-export const DASHBOARD_COMPARE_TO_PARAM = 'cmpTo'
 const TYPE_PARAM = 'type'
 const TAG_PARAM = 'tag'
 
@@ -62,8 +60,6 @@ export interface DashboardStateActions {
   setTagIds: (ids: string[]) => void
   /** Turns compare mode on with the given mode, or off with undefined. */
   setCompareMode: (mode: CompareMode | undefined) => void
-  setCompareFrom: (from: string) => void
-  setCompareTo: (to: string) => void
   applySearch: (search: string) => void
   reset: () => void
 }
@@ -97,8 +93,6 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
           mode: compareMode,
           main: range,
           mainUnbounded: range.from === ALL_SINCE,
-          customFrom: current.get(DASHBOARD_COMPARE_FROM_PARAM),
-          customTo: current.get(DASHBOARD_COMPARE_TO_PARAM),
         })
       : undefined
 
@@ -111,13 +105,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     canonical.set(DASHBOARD_GROUPING_PARAM, grouping)
     for (const type of types ?? []) canonical.append(TYPE_PARAM, type)
     for (const id of tagIds ?? []) canonical.append(TAG_PARAM, id)
-    if (compare) {
-      canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
-      if (compare.mode === 'custom') {
-        canonical.set(DASHBOARD_COMPARE_FROM_PARAM, compare.range.from)
-        canonical.set(DASHBOARD_COMPARE_TO_PARAM, compare.range.to)
-      }
-    }
+    if (compare) canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
 
     return {
       range,
@@ -156,14 +144,6 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     [update],
   )
 
-  const setCompareRange = (from: string | undefined, to: string | undefined) =>
-    update((next) => {
-      const current = state.compare?.range
-      next.set(DASHBOARD_COMPARE_PARAM, 'custom')
-      next.set(DASHBOARD_COMPARE_FROM_PARAM, from || current?.from || ALL_SINCE)
-      next.set(DASHBOARD_COMPARE_TO_PARAM, to || current?.to || localDateKey(today))
-    })
-
   return {
     ...state,
     setPeriod: (period) =>
@@ -195,20 +175,9 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       }),
     setCompareMode: (mode) =>
       update((next) => {
-        next.delete(DASHBOARD_COMPARE_FROM_PARAM)
-        next.delete(DASHBOARD_COMPARE_TO_PARAM)
-        if (!mode) {
-          next.delete(DASHBOARD_COMPARE_PARAM)
-          return
-        }
-        next.set(DASHBOARD_COMPARE_PARAM, mode)
-        if (mode === 'custom' && state.compare) {
-          next.set(DASHBOARD_COMPARE_FROM_PARAM, state.compare.range.from)
-          next.set(DASHBOARD_COMPARE_TO_PARAM, state.compare.range.to)
-        }
+        if (mode) next.set(DASHBOARD_COMPARE_PARAM, mode)
+        else next.delete(DASHBOARD_COMPARE_PARAM)
       }),
-    setCompareFrom: (from) => setCompareRange(from, undefined),
-    setCompareTo: (to) => setCompareRange(undefined, to),
     applySearch: (search) => setParams(new URLSearchParams(search), { replace: true }),
     reset: () => setParams(new URLSearchParams(), { replace: true }),
   }

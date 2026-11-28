@@ -12,7 +12,7 @@ describe('parseCompareMode', () => {
   it('accepts the known modes and treats anything else as off', () => {
     expect(parseCompareMode('lastYear')).toBe('lastYear')
     expect(parseCompareMode('previous')).toBe('previous')
-    expect(parseCompareMode('custom')).toBe('custom')
+    expect(parseCompareMode('custom')).toBeUndefined()
     expect(parseCompareMode(null)).toBeUndefined()
     expect(parseCompareMode('bogus')).toBeUndefined()
   })
@@ -71,60 +71,25 @@ describe('previousRange', () => {
 
 describe('resolveCompareRange', () => {
   const main = { from: '2026-11-01', to: '2026-11-30' }
-  const base = { main, mainUnbounded: false, customFrom: null, customTo: null }
 
-  it('derives the presets from the main range', () => {
-    expect(resolveCompareRange({ ...base, mode: 'lastYear' })).toEqual({
+  it('derives the comparison range from the main range', () => {
+    expect(resolveCompareRange({ mode: 'lastYear', main, mainUnbounded: false })).toEqual({
       mode: 'lastYear',
       range: { from: '2025-11-01', to: '2025-11-30' },
     })
-    expect(resolveCompareRange({ ...base, mode: 'previous' })).toEqual({
+    expect(resolveCompareRange({ mode: 'previous', main, mainUnbounded: false })).toEqual({
       mode: 'previous',
       range: { from: '2026-10-02', to: '2026-10-31' },
     })
   })
 
-  it('uses valid custom dates', () => {
+  it('has no comparison range when the main range has no start', () => {
+    const unbounded = { from: '1900-01-01', to: '2026-11-28' }
     expect(
-      resolveCompareRange({
-        ...base,
-        mode: 'custom',
-        customFrom: '2024-03-01',
-        customTo: '2024-05-31',
-      }),
-    ).toEqual({ mode: 'custom', range: { from: '2024-03-01', to: '2024-05-31' } })
-  })
-
-  it('falls back to last year for missing or invalid custom dates', () => {
-    const fallback = { mode: 'custom', range: { from: '2025-11-01', to: '2025-11-30' } }
-    expect(resolveCompareRange({ ...base, mode: 'custom' })).toEqual(fallback)
+      resolveCompareRange({ mode: 'lastYear', main: unbounded, mainUnbounded: true }),
+    ).toBeUndefined()
     expect(
-      resolveCompareRange({
-        ...base,
-        mode: 'custom',
-        customFrom: '2024-05-31',
-        customTo: '2024-03-01',
-      }),
-    ).toEqual(fallback)
-  })
-
-  it('only allows a custom range when the main range has no start', () => {
-    const unbounded = {
-      ...base,
-      main: { from: '1900-01-01', to: '2026-11-28' },
-      mainUnbounded: true,
-    }
-    expect(resolveCompareRange({ ...unbounded, mode: 'lastYear' })).toEqual({
-      mode: 'custom',
-      range: { from: '2024-11-29', to: '2025-11-28' },
-    })
-    expect(
-      resolveCompareRange({
-        ...unbounded,
-        mode: 'previous',
-        customFrom: '2023-01-01',
-        customTo: '2023-12-31',
-      }),
-    ).toEqual({ mode: 'custom', range: { from: '2023-01-01', to: '2023-12-31' } })
+      resolveCompareRange({ mode: 'previous', main: unbounded, mainUnbounded: true }),
+    ).toBeUndefined()
   })
 })

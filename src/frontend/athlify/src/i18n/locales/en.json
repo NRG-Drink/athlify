@@ -42,12 +42,9 @@
         "compareModes": {
           "off": "Off",
           "lastYear": "Same period last year",
-          "previous": "Previous period",
-          "custom": "Custom range"
+          "previous": "Previous period"
         },
-        "compareFrom": "Compare from",
-        "compareTo": "Compare to",
-        "compareAllHint": "With “All”, only a custom comparison range is possible."
+        "compareAllHint": "With “All”, no comparison is possible."
       },
       "grouping": {
         "day": "Day",

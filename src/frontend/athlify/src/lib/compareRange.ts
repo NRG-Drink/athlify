@@ -1,12 +1,9 @@
-import { dateFromKey, localDateKey, validateDateRange, type DateRange } from './period'
+import { dateFromKey, localDateKey, type DateRange } from './period'
 
-/** How the comparison range is chosen: derived from the main range, or entered freely. */
-export const compareModes = ['lastYear', 'previous', 'custom'] as const
+/** How the comparison range is derived from the main range. */
+export const compareModes = ['lastYear', 'previous'] as const
 
 export type CompareMode = (typeof compareModes)[number]
-
-/** The modes that derive the comparison range from the main range. */
-export const comparePresets = ['lastYear', 'previous'] as const satisfies readonly CompareMode[]
 
 export function parseCompareMode(raw: string | null): CompareMode | undefined {
   return compareModes.find((mode) => mode === raw)
@@ -47,17 +44,11 @@ export function previousRange(range: DateRange): DateRange {
   return { from: addDays(to, 1 - rangeDays(range)), to }
 }
 
-function yearEnding(to: string): DateRange {
-  return { from: addDays(shiftYears(to, -1), 1), to }
-}
-
 export interface CompareRangeInput {
   mode: CompareMode
   main: DateRange
   /** The main range has no start ("all"), so it cannot be shifted. */
   mainUnbounded: boolean
-  customFrom: string | null
-  customTo: string | null
 }
 
 export interface ResolvedCompare {
@@ -69,15 +60,7 @@ export function resolveCompareRange({
   mode,
   main,
   mainUnbounded,
-  customFrom,
-  customTo,
-}: CompareRangeInput): ResolvedCompare {
-  if (!mainUnbounded && mode === 'lastYear') return { mode, range: sameRangeLastYear(main) }
-  if (!mainUnbounded && mode === 'previous') return { mode, range: previousRange(main) }
-  const custom = customFrom && customTo ? validateDateRange(customFrom, customTo) : undefined
-  if (custom?.valid) return { mode: 'custom', range: custom.range }
-  return {
-    mode: 'custom',
-    range: sameRangeLastYear(mainUnbounded ? yearEnding(main.to) : main),
-  }
+}: CompareRangeInput): ResolvedCompare | undefined {
+  if (mainUnbounded) return undefined
+  return { mode, range: mode === 'lastYear' ? sameRangeLastYear(main) : previousRange(main) }
 }

@@ -275,7 +275,7 @@ export function DashboardFilters({
                       size="xs"
                       variant={selected ? 'solid' : 'outline'}
                       aria-pressed={selected}
-                      disabled={unbounded && (option === 'lastYear' || option === 'previous')}
+                      disabled={unbounded && option !== 'off'}
                       onClick={() => state.setCompareMode(option === 'off' ? undefined : option)}
                     >
                       {t(`dashboard.filters.compareModes.${option}`)}
@@ -283,20 +283,6 @@ export function DashboardFilters({
                   )
                 })}
               </ChipGroup>
-              {state.compare?.mode === 'custom' && (
-                <Flex gap="2" w={{ base: 'full', sm: 'auto' }}>
-                  <RangeField
-                    label={t('dashboard.filters.compareFrom')}
-                    committed={state.compare.range.from}
-                    onCommit={state.setCompareFrom}
-                  />
-                  <RangeField
-                    label={t('dashboard.filters.compareTo')}
-                    committed={state.compare.range.to}
-                    onCommit={state.setCompareTo}
-                  />
-                </Flex>
-              )}
             </Flex>
             {unbounded && (
               <Text fontSize="xs" color="fg.muted">

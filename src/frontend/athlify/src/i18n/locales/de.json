@@ -42,12 +42,9 @@
         "compareModes": {
           "off": "Aus",
           "lastYear": "Vorjahreszeitraum",
-          "previous": "Vorperiode",
-          "custom": "Eigener Zeitraum"
+          "previous": "Vorperiode"
         },
-        "compareFrom": "Vergleich von",
-        "compareTo": "Vergleich bis",
-        "compareAllHint": "Bei «Alles» ist nur ein eigener Vergleichszeitraum möglich."
+        "compareAllHint": "Bei «Alles» ist kein Vergleich möglich."
       },
       "grouping": {
         "day": "Tag",
