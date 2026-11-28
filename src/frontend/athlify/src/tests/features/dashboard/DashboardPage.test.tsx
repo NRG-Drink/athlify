@@ -1,7 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
-import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
+import {
+  DASHBOARD_PREFERENCES_STORAGE_KEY,
+  DASHBOARD_VIEWS_STORAGE_KEY,
+} from '../../../features/dashboard/dashboardPreferences'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
@@ -227,5 +230,181 @@ describe('DashboardPage', () => {
     ).toMatchObject({
       trackMetric: 'elevationGain',
     })
+  })
+})
+
+const inLastYear = (variables: unknown) => JSON.stringify(variables).includes('2025-')
+
+const compareHandler =
+  (rangeB: Record<string, unknown> = {}) =>
+  (operation: string, variables: unknown = {}) => {
+    if (!inLastYear(variables)) return handler()(operation, variables)
+    const responses: Record<string, unknown> = {
+      [ACTIVITIES]: {
+        data: {
+          activities: {
+            nodes: isWarmUp(variables) ? [] : [activity('2025-11-04T10:00:00Z', 50, 90)],
+            pageInfo: noMore,
+          },
+        },
+      },
+      [BODY_STATS]: { data: { bodyStats: { nodes: [], pageInfo: noMore } } },
+      [EVENTS]: { data: { events: { nodes: [], pageInfo: noMore } } },
+      ...rangeB,
+    }
+    return responses[operation]
+  }
+
+const lastYearPath = `${path}&compare=lastYear`
+
+describe('DashboardPage compare mode', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  it('loads nothing for a second range while compare mode is off', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
+    await screen.findByRole('grid')
+
+    expect([...calls(ACTIVITIES), ...calls(BODY_STATS), ...calls(EVENTS)].some(inLastYear)).toBe(
+      false,
+    )
+    expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the same period last year beside the range', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
+    await screen.findByRole('grid')
+
+    await user.click(screen.getByRole('button', { name: 'Vorjahreszeitraum' }))
+
+    const rangeA = await screen.findByRole('region', {
+      name: 'Zeitraum A: 01.11.2026 – 30.11.2026',
+    })
+    const rangeB = screen.getByRole('region', { name: 'Zeitraum B: 01.11.2025 – 30.11.2025' })
+    expect(router.state.location.search).toContain('compare=lastYear')
+
+    const gridA = await within(rangeA).findByRole('grid')
+    const gridB = await within(rangeB).findByRole('grid')
+    await waitFor(() => expect(cell(gridB, '2025-11-03', 'distance')).not.toBeNull())
+    expect(cell(gridB, '2025-11-03', 'distance')).toHaveTextContent('50.0')
+    await waitFor(() => expect(cell(gridA, '2026-11-02', 'distance')).not.toBeNull())
+    expect(cell(gridA, '2026-11-02', 'distance')).toHaveTextContent('60.0')
+  })
+
+  it('asks the server for both ranges, warm-up included', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await waitFor(() => expect(calls(ACTIVITIES).filter(inLastYear)).toHaveLength(2))
+    expect(calls(ACTIVITIES).filter(inLastYear).filter(isWarmUp)).toHaveLength(1)
+    expect(calls(BODY_STATS).filter(inLastYear)).toHaveLength(1)
+    expect(JSON.stringify(calls(EVENTS).filter(inLastYear)[0])).toContain(
+      '"startDate":{"lte":"2025-11-30"}',
+    )
+  })
+
+  it('applies the type filter to both ranges', async () => {
+    const { calls, user } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Indoor' }))
+
+    await waitFor(() => {
+      const indoor = calls(ACTIVITIES).filter((variables) =>
+        JSON.stringify(variables).includes('"type":{"in":["INDOOR"]}'),
+      )
+      expect(indoor.filter(inLastYear)).toHaveLength(2)
+      expect(indoor.filter((variables) => !inLastYear(variables))).toHaveLength(2)
+    })
+  })
+
+  it('compares with the previous period', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: `${path}&compare=previous` })
+
+    expect(
+      await screen.findByRole('region', { name: 'Zeitraum B: 02.10.2026 – 31.10.2026' }),
+    ).toBeInTheDocument()
+  })
+
+  it('takes a custom range from the URL and offers its date fields', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: `${path}&compare=custom&cmpFrom=2025-03-01&cmpTo=2025-03-31`,
+    })
+
+    expect(
+      await screen.findByRole('region', { name: 'Zeitraum B: 01.03.2025 – 31.03.2025' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Vergleich von' })).toHaveValue('01.03.2025')
+    expect(screen.getByRole('textbox', { name: 'Vergleich bis' })).toHaveValue('31.03.2025')
+    await waitFor(() =>
+      expect(JSON.stringify(calls(EVENTS).filter(inLastYear)[0])).toContain(
+        '"startDate":{"lte":"2025-03-31"}',
+      ),
+    )
+  })
+
+  it('shows an empty state for a range without data', async () => {
+    renderWithRelay(
+      <DashboardPage />,
+      compareHandler({
+        [ACTIVITIES]: { data: { activities: { nodes: [], pageInfo: noMore } } },
+      }),
+      { path: lastYearPath },
+    )
+
+    const rangeB = await screen.findByRole('region', { name: /Zeitraum B/ })
+    expect(
+      await within(rangeB).findByText(
+        'In diesem Zeitraum gibt es keine Aktivitäten, Messungen oder Events.',
+      ),
+    ).toBeInTheDocument()
+    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
+    expect(within(rangeA).queryByText(/In diesem Zeitraum gibt es keine/)).not.toBeInTheDocument()
+  })
+
+  it('turns compare mode off again', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: `${path}&compare=custom&cmpFrom=2025-03-01&cmpTo=2025-03-31`,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Aus' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument(),
+    )
+    expect(router.state.location.search).not.toMatch(/compare|cmpFrom|cmpTo/)
+  })
+
+  it('only allows a custom comparison range for the whole period', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: '/?period=all&group=week' })
+    await screen.findByRole('grid')
+
+    expect(screen.getByRole('button', { name: 'Vorjahreszeitraum' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Vorperiode' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Eigener Zeitraum' })).toBeEnabled()
+  })
+
+  it('saves the comparison in a preset', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+
+    const views = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY) ?? '[]')
+    expect(views).toHaveLength(1)
+    expect(views[0].search).toContain('compare=lastYear')
+    expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr')
   })
 })
