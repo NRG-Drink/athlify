@@ -41,7 +41,7 @@ The frontend provides domain functions through an understandable, responsive use
   - charts, activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
   - Compare mode that shows a second range (same period last year, previous
-    period or custom range) side by side with the same filters;
+    period) side by side with the same filters;
 - manage bicycles in the Garage;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the

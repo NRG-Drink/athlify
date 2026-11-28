@@ -96,10 +96,19 @@ aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
 tags, Grouping, Compare mode, browser-local Presets) in the URL, three chart panels (Track, Fitness,
 Body) with Event markers and an overview table. In Compare mode a second panel loads and
-aggregates the Comparison range (`compare`, `cmpFrom`, `cmpTo` parameters) with the same
-filters, beside the main range (the panel grid widens to up to twice the `7xl` content
-width, the filters do not) or stacked below it on narrow screens; matching charts
-share one y-axis domain. The `/events` view is a backend-backed domain page for
+aggregates the Comparison range (`compare` parameter) with the same
+filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
+width, the filters do not) or stacked above it on narrow screens; matching charts
+share one y-axis domain. The page keeps one hovered bucket position: every `TrendChart` drives its
+Recharts tooltip from it (`Tooltip active`/`defaultIndex`) and reports pointer moves, and each
+table highlights the row at that position (AG Grid row class) and reports hovered or focused rows.
+The two compared tables share their sort, scroll position and column layout (shown, hidden,
+resized, moved or reset columns) through `useTableSync`: the table the user works in leads, and
+the other one follows. Both panels lay their date header, three
+charts and table on the rows of one shared CSS grid (`grid-template-rows: subgrid`), and each
+card fills its row, so matching parts have the same height even when only one side shows an
+empty-state hint. A card's content above its chart must not depend on the range, so that the
+charts also line up; the chart cards therefore show no per-range notes such as an Event count. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the

@@ -47,14 +47,15 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   user can switch in the User Menu. See
   [ADR-002](copilot/frontend/adr/ADR-002-chakra-ui-component-system.md).
 
-**Compare mode** — A Dashboard mode that shows two panels side by side, Range A
-  (the selected period or date range) and Range B (the Comparison range), each with
-  its own metrics, charts and overview table. Both use the same Grouping and filters,
-  and matching charts share one value scale.
+**Compare mode** — A Dashboard mode that shows two panels side by side, Range B
+  (the Comparison range) on the left and Range A (the selected period or date range)
+  on the right, each with its own metrics, charts and overview table. Both use the
+  same Grouping and filters, matching charts share one value scale, and the two
+  overview tables scroll, sort and show or hide columns together.
 
-**Comparison range** — Range B of the Compare mode: the same period last year, the
-  previous period of the same length, or a freely selectable date range. When the
-  period is "All", only a free range is possible.
+**Comparison range** — Range B of the Compare mode: the same period last year or the
+  previous period of the same length. When the period is "All", no comparison is
+  possible.
 
 **CTL / Fitness** — Chronic Training Load, representing long-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
