@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Vehicles;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -39,13 +40,26 @@ public class GadgetTests : WebApiTestBase
     }
 
     [Test]
-    public async Task InvalidValuesAreRejected()
+    public async Task InvalidValuesNameTheFieldAndRule()
     {
         var client = await CreateUserClientAsync();
+        var cases = new (object Input, string Field, string? Rule, int? MaxLength)[]
+        {
+            (GadgetInput(brand: " "), "brand", null, null),
+            (GadgetInput(nickname: new string('a', EquipmentValidation.MaxNameLength + 1)),
+                "nickname", ValidationErrors.TooLongRule, EquipmentValidation.MaxNameLength),
+            (GadgetInput(price: -5m), "price", EquipmentValidation.PriceNegativeRule, null),
+            (GadgetInput(price: EquipmentValidation.MaxPrice + 0.01m), "price", EquipmentValidation.PriceTooLargeRule, null),
+            (GadgetInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
+                "deactivationDate", EquipmentValidation.DeactivationBeforePurchaseRule, null),
+        };
 
-        var root = await PostAsync(client, CreateGadgetMutation, new { input = GadgetInput(brand: " ", price: -5m) });
+        foreach (var (input, field, rule, maxLength) in cases)
+        {
+            var root = await PostAsync(client, CreateGadgetMutation, new { input });
+            await AssertValidationRuleAsync(root, field, rule, maxLength);
+        }
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, GadgetsQuery), "gadgets").Count).IsEqualTo(0);
     }
 
@@ -92,6 +106,35 @@ public class GadgetTests : WebApiTestBase
 public class MaintenanceCycleTests : WebApiTestBase
 {
     [Test]
+    public async Task FutureServiceDateNamesFieldAndRule()
+    {
+        await using var factory = new GarageWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        var bike = Id(await CreateVehicleAsync(client));
+        var tomorrow = GarageWebApplicationFactory.Today.AddDays(1).ToString("yyyy-MM-dd");
+        var dayAfterTomorrow = GarageWebApplicationFactory.Today.AddDays(2).ToString("yyyy-MM-dd");
+
+        var accepted = await CreateCycleAsync(client, CycleInput(vehicleId: bike, lastServiceDate: tomorrow));
+        var rejected = await PostAsync(client, CreateCycleMutation, new
+        {
+            input = CycleInput(vehicleId: bike, name: "", lastServiceDate: dayAfterTomorrow),
+        });
+        var updated = await PostAsync(client, UpdateCycleMutation, new
+        {
+            id = Id(accepted),
+            input = CycleInput(vehicleId: bike, lastServiceDate: dayAfterTomorrow),
+        });
+        var stored = await DataAsync(client, "query { vehicles { nodes { maintenanceCycles { lastServiceDate } } } }");
+
+        await Assert.That(accepted.GetProperty("lastServiceDate").GetString()).IsEqualTo(tomorrow);
+        await AssertValidationRuleAsync(rejected, "lastServiceDate", MaintenanceCycleValidation.DateInFutureRule);
+        await AssertValidationRuleAsync(rejected, "name", null);
+        await AssertValidationRuleAsync(updated, "lastServiceDate", MaintenanceCycleValidation.DateInFutureRule);
+        await Assert.That(Nodes(stored, "vehicles").Single().GetProperty("maintenanceCycles").EnumerateArray()
+            .Select(c => c.GetProperty("lastServiceDate").GetString()!)).IsEquivalentTo(new[] { tomorrow });
+    }
+
+    [Test]
     public async Task CycleBelongsToABicycleOrAGadget()
     {
         var client = await CreateUserClientAsync();
@@ -120,24 +163,60 @@ public class MaintenanceCycleTests : WebApiTestBase
     }
 
     [Test]
-    public async Task ExactlyOneParentAndAnIntervalAreRequired()
+    public async Task InvalidValuesNameTheFieldAndRule()
     {
         var client = await CreateUserClientAsync();
         var bike = Id(await CreateVehicleAsync(client));
         var gadget = Id(await CreateGadgetAsync(client));
+        var cases = new (object Input, string Field, string? Rule, int? MaxLength)[]
+        {
+            (CycleInput(), "vehicleId", MaintenanceCycleValidation.ExactlyOneParentRule, null),
+            (CycleInput(vehicleId: bike, gadgetId: gadget), "vehicleId", MaintenanceCycleValidation.ExactlyOneParentRule, null),
+            (CycleInput(vehicleId: bike, intervalDistance: null, intervalDays: null),
+                "intervalDistance", MaintenanceCycleValidation.IntervalRequiredRule, null),
+            (CycleInput(vehicleId: bike, intervalDistance: 0), "intervalDistance", MaintenanceCycleValidation.IntervalNotPositiveRule, null),
+            (CycleInput(vehicleId: bike, intervalDistance: -5), "intervalDistance", MaintenanceCycleValidation.IntervalNotPositiveRule, null),
+            (CycleInput(vehicleId: bike, intervalDistance: null, intervalDays: 0),
+                "intervalDays", MaintenanceCycleValidation.IntervalNotPositiveRule, null),
+            (CycleInput(vehicleId: bike, name: " "), "name", null, null),
+            (CycleInput(vehicleId: bike, name: new string('a', MaintenanceCycleValidation.MaxNameLength + 1)),
+                "name", ValidationErrors.TooLongRule, MaintenanceCycleValidation.MaxNameLength),
+            (CycleInput(vehicleId: bike, description: new string('a', MaintenanceCycleValidation.MaxDescriptionLength + 1)),
+                "description", ValidationErrors.TooLongRule, MaintenanceCycleValidation.MaxDescriptionLength),
+        };
 
-        foreach (var input in new[]
-                 {
-                     CycleInput(),
-                     CycleInput(vehicleId: bike, gadgetId: gadget),
-                     CycleInput(vehicleId: bike, intervalDistance: null, intervalDays: null),
-                     CycleInput(vehicleId: bike, intervalDistance: 0),
-                     CycleInput(vehicleId: bike, name: " "),
-                 })
+        foreach (var (input, field, rule, maxLength) in cases)
         {
             var root = await PostAsync(client, CreateCycleMutation, new { input });
-            await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+            await AssertValidationRuleAsync(root, field, rule, maxLength);
         }
+
+        var garage = await DataAsync(client, """
+            query { vehicles { nodes { maintenanceCycles { id } } } gadgets { nodes { maintenanceCycles { id } } } }
+            """);
+        await Assert.That(Nodes(garage, "vehicles").Single().GetProperty("maintenanceCycles").GetArrayLength()).IsEqualTo(0);
+        await Assert.That(Nodes(garage, "gadgets").Single().GetProperty("maintenanceCycles").GetArrayLength()).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task MissingIntervalIsOneErrorAndErrorsAreReturnedTogether()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = Id(await CreateVehicleAsync(client));
+
+        var missingInterval = await PostAsync(client, CreateCycleMutation, new
+        {
+            input = CycleInput(vehicleId: bike, intervalDistance: null, intervalDays: null),
+        });
+        var several = await PostAsync(client, CreateCycleMutation, new
+        {
+            input = CycleInput(name: " ", intervalDistance: null, intervalDays: null),
+        });
+
+        await Assert.That(ErrorCodes(missingInterval).Count).IsEqualTo(1);
+        await Assert.That(ErrorFields(several)).IsEquivalentTo(
+            new[] { "vehicleId", "name", "intervalDistance" });
+        await Assert.That(ErrorCodes(several)).IsEquivalentTo(Enumerable.Repeat(DomainErrors.ValidationCode, 3));
     }
 
     [Test]

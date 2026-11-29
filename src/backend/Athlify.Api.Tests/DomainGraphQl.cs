@@ -22,6 +22,13 @@ public static class DomainGraphQl
         tags { id name }
         """;
 
+    public static Dictionary<string, object?> With(object input, string field, object? value)
+    {
+        var fields = input.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(input));
+        fields[field] = value;
+        return fields;
+    }
+
     public static async Task<JsonElement> CreateTagAsync(HttpClient client, string name) =>
         (await DataAsync(client, $$"""
             mutation($input: TagInput!) { createTag(tag: $input) { {{TagFields}} } }
@@ -122,14 +129,17 @@ public static class DomainGraphQl
         string model = "Edge 840",
         decimal? price = null,
         string[]? vehicleIds = null,
+        string? nickname = null,
+        string? purchaseDate = null,
+        string? deactivationDate = null,
         params string[] tagIds) => new
         {
             brand,
             model,
-            nickname = (string?)null,
-            purchaseDate = (string?)null,
+            nickname,
+            purchaseDate,
             description = (string?)null,
-            deactivationDate = (string?)null,
+            deactivationDate,
             price,
             tagIds,
             vehicleIds = vehicleIds ?? [],
@@ -155,16 +165,36 @@ public static class DomainGraphQl
         string? gadgetId = null,
         string name = "Chain",
         double? intervalDistance = 3000,
-        int? intervalDays = null) => new
+        int? intervalDays = null,
+        string? description = null,
+        string? lastServiceDate = "2026-09-01") => new
         {
             vehicleId,
             gadgetId,
             name,
             intervalDistance,
             intervalDays,
-            lastServiceDate = "2026-09-01",
-            description = (string?)null,
+            lastServiceDate,
+            description,
         };
+
+    public const string CycleProgressFields = "id distanceSinceService daysSinceService status";
+
+    public const string GarageQuery = $$"""
+        query {
+          vehicles(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
+          gadgets(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
+        }
+        """;
+
+    public static JsonElement GarageItem(JsonElement garage, string list, string id) =>
+        Nodes(garage, list).Single(n => Id(n) == id);
+
+    public static double TotalDistance(JsonElement garage, string list, string id) =>
+        GarageItem(garage, list, id).GetProperty("totalDistance").GetDouble();
+
+    public static JsonElement GarageCycle(JsonElement garage, string list, string parentId, string cycleId) =>
+        GarageItem(garage, list, parentId).GetProperty("maintenanceCycles").EnumerateArray().Single(c => Id(c) == cycleId);
 
     public static readonly string CreateCycleMutation = $$"""
         mutation($input: MaintenanceCycleInput!) { createMaintenanceCycle(maintenanceCycle: $input) { {{CycleFields}} } }

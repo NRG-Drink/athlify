@@ -226,6 +226,32 @@ and its maintenance intervals. Selecting a maintenance interval filters the
 Garage to the linked bicycle or gadget so that the related equipment is shown
 directly.
 
+**Ridden distance and maintenance status.** The backend calculates these
+values; they are not stored, and the Garage only displays them
+([ADR-016](../copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md)).
+
+- The **total distance** of a bicycle is the sum of the distances of its
+  active (not deleted) activities. Merged activities count once, through
+  their original activities.
+- The total distance of a gadget counts the activities that list the gadget
+  and the activities of the bicycles it is currently mounted on, each activity
+  once. Strava activities only name the bicycle, so mounted parts such as a
+  chain still collect distance. The link has no mounting date: a gadget moved
+  to another bicycle takes on that bicycle's whole history.
+- A maintenance cycle shows the **distance since service** (activities after
+  the day of the last service, or all activities without one), the **days
+  since service** (from the last service date, else from the purchase date,
+  else unknown) and a **maintenance status**:
+  - `OK`;
+  - `DUE_SOON` from 90 % of an interval;
+  - `DUE` from 100 %;
+  - `UNKNOWN` when no interval can be evaluated;
+  - `INACTIVE` when the bicycle or gadget is deactivated.
+
+  When both intervals are set, the worse one decides.
+- A last service date may be at most one day in the future, like activity
+  dates.
+
 ### 3.6 Body-Stats
 
 The Body-Stats page lets users record and manage personal body data over time.

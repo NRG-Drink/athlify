@@ -15,4 +15,22 @@ public static partial class MaintenanceCycleObjectType
         descriptor.Ignore(x => x.VehicleId);
         descriptor.Ignore(x => x.GadgetId);
     }
+
+    public static async Task<double> GetDistanceSinceServiceAsync(
+        [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
+        MaintenanceProgressDataLoader progress,
+        CancellationToken cancellationToken) =>
+        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DistanceSinceService;
+
+    public static async Task<int?> GetDaysSinceServiceAsync(
+        [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
+        MaintenanceProgressDataLoader progress,
+        CancellationToken cancellationToken) =>
+        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DaysSinceService;
+
+    public static async Task<MaintenanceStatus> GetStatusAsync(
+        [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
+        MaintenanceProgressDataLoader progress,
+        CancellationToken cancellationToken) =>
+        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).Status;
 }

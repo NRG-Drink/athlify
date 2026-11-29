@@ -111,7 +111,7 @@ public class UserMutationTests : WebApiTestBase
             input = new { firstName = new string('a', UpdateMeValidation.MaxNameLength + 1) },
         });
 
-        await AssertValidationErrorAsync(root, "firstName");
+        await AssertValidationRuleAsync(root, "firstName", ValidationErrors.TooLongRule, UpdateMeValidation.MaxNameLength);
     }
 
     [Test]

@@ -46,6 +46,9 @@ public static class DomainErrors
 /// <summary>Collects validation messages so that a client sees every problem of an input at once.</summary>
 public sealed class ValidationErrors
 {
+    /// <summary>Rule of a text that is longer than its limit; the limit is sent as <c>maxLength</c>.</summary>
+    public const string TooLongRule = "TOO_LONG";
+
     private readonly List<IError> _errors = [];
 
     public void Add(string message) =>
@@ -67,6 +70,11 @@ public sealed class ValidationErrors
         if (condition) Add(message);
     }
 
+    public void AddIf(bool condition, string message, string field, string rule)
+    {
+        if (condition) Add(message, field, rule);
+    }
+
     public void Text(string? value, string field, int maxLength, bool required)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -75,7 +83,7 @@ public sealed class ValidationErrors
         }
         else if (value.Length > maxLength)
         {
-            Add($"{field} must not be longer than {maxLength} characters.", field);
+            Add($"{field} must not be longer than {maxLength} characters.", field, TooLongRule, ("maxLength", maxLength));
         }
     }
 
@@ -87,6 +95,9 @@ public sealed class ValidationErrors
 
 public static class UtcDateTime
 {
+    /// <summary>How many days after now (UTC) an activity date or a last service date may lie.</summary>
+    public const int FutureToleranceDays = 1;
+
     public static DateTime Normalize(DateTime value) => value.Kind switch
     {
         DateTimeKind.Utc => value,

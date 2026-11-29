@@ -14,4 +14,10 @@ public static partial class GadgetObjectType
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.Activities);
     }
+
+    public static Task<double> GetTotalDistanceAsync(
+        [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
+        GadgetDistanceDataLoader distances,
+        CancellationToken cancellationToken) =>
+        distances.LoadRequiredAsync(gadget.Id, cancellationToken);
 }

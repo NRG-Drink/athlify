@@ -44,6 +44,13 @@ domains).
 - **MaintenanceCycle**: a maintenance schedule of exactly one vehicle or
   gadget with `name`, `intervalDistance` (km), `intervalDays`,
   `lastServiceDate` and `description`. At least one interval is set.
+- **Calculated equipment fields** (not stored, calculated per request):
+  - `totalDistance` of a vehicle and of a gadget;
+  - `distanceSinceService`, `daysSinceService` and `status`
+    (`MaintenanceStatus`) of a maintenance cycle.
+
+  See [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets) for the
+  rules.
 - **BodyStats**: measurement date, weight, body-fat percentage, muscle
   percentage, water percentage and bone mass.
 - **Note**: optional free text (at most 2000 characters), stored as the plain
@@ -339,7 +346,8 @@ Rules that the diagram cannot express:
 3. Join tables and `mergeId` only connect records of the same owner.
 4. A Body-Stats entry holds at most one note, the `comment` string (max 2000 characters, validated by the API).
 5. `averageSpeed` and `tss` are calculated by the backend and are never
-   client input.
+   client input. Equipment distances and maintenance status are calculated
+   by the backend on read and have no column.
 6. `(userId, stravaActivityId)` and `(userId, stravaGearId)` are unique, which
    keeps Strava synchronization idempotent.
 7. `(userId, normalizedName)` is unique for tags, so names are unique per
