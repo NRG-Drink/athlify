@@ -103,7 +103,7 @@ export function ActivitiesGridControls({
         borderWidth="1px"
         borderColor="border"
         borderRadius="15px"
-        p={{ base: '4', md: '3' }}
+        p="6"
       >
         <Collapsible.Trigger display="flex" gap="2" alignItems="center">
           <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(90deg)' }}>

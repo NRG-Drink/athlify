@@ -82,7 +82,7 @@ export function DashboardMetricCard({
         bg="bg.panel"
         borderWidth="1px"
         borderRadius="l3"
-        p={{ base: '4', md: '6' }}
+        p={{ base: '2', md: '3' }}
         display="flex"
         flexDirection="column"
         flex="1"
