@@ -150,8 +150,9 @@ src/backend/
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
   `DatabaseSeed` tests in `Athlify.Api.Tests/DatabaseSeeds/` insert random
-  Events, Activities (with tags and one merge) and Body-Stats for the user in
-  `Database:OwnerUserId`.
+  Events, Activities (with tags and one merge), Garage equipment (bicycles, one
+  of them deactivated, gadgets and maintenance cycles; assigned to activities
+  without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
 - There is no authentication, Strava synchronization or Dashboard analysis
   yet. The Strava connection is stored but not exposed.
 

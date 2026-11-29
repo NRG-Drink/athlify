@@ -10,8 +10,9 @@ This is the planned architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
 owner-scoped domain model (Activities, merges, Garage, tags, Body-Stats and
 Events). There is no authentication, Strava integration or Dashboard analysis
-yet. The Body-Stats page of the frontend calls the backend; the other areas
-are placeholders.
+yet. The frontend calls the backend for Body-Stats, Activities, Events, the
+Settings, user management, a first Dashboard and a read-only bicycle list in
+the Garage.
 
 ```mermaid
 flowchart LR

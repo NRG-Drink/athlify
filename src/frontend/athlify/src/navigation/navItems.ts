@@ -2,7 +2,7 @@ import type { IconType } from 'react-icons'
 import { LuActivity, LuBike, LuCalendarDays, LuLayoutDashboard, LuWarehouse } from 'react-icons/lu'
 import { paths } from './paths'
 
-export type NavItemId = 'dashboard' | 'activities' | 'garage' | 'bodyStats' | 'events'
+type NavItemId = 'dashboard' | 'activities' | 'garage' | 'bodyStats' | 'events'
 
 interface NavItem {
   id: NavItemId

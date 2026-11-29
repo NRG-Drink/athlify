@@ -17,6 +17,8 @@ export const defaultAuth: AuthContextValue = {
   userName: 'test',
 }
 
+const emptyGarage = { vehicles: { nodes: [], pageInfo: { hasNextPage: false } } }
+
 export function renderRoute(
   initialPath: string,
   routes: RouteObject[] = appRoutes,
@@ -24,7 +26,9 @@ export function renderRoute(
 ) {
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
   const user = userEvent.setup()
-  const { environment } = createTestEnvironment(() => ({ data: {} }))
+  const { environment } = createTestEnvironment((operation) => ({
+    data: operation === 'GaragePageQuery' ? emptyGarage : {},
+  }))
   const result = render(
     <RelayEnvironmentProvider environment={environment}>
       <ChakraProviderAthlify>

@@ -104,7 +104,9 @@ mood, effort, wind and Event type are decided; see
   editing and deletion) and the Administrator-only user management use the
   backend; the Dashboard aggregates activities, Body-Stats and Events in the
   browser (first iteration: period, Indoor/Outdoor, tags, Grouping, three
-  metric charts, overview table, Event markers); Garage has no completed page yet.
+  metric charts, overview table, Event markers); the Garage lists the
+  user's bicycles with their total distance (read-only; editing bicycles,
+  gadgets and maintenance are not built yet).
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

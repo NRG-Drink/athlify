@@ -129,8 +129,7 @@
       "loading": "Wird geladen …",
       "empty": "Noch keine Daten vorhanden.",
       "error": "Die Daten konnten nicht geladen werden.",
-      "retry": "Erneut versuchen",
-      "comingSoon": "Demnächst verfügbar. {{message}}"
+      "retry": "Erneut versuchen"
     },
     "auth": {
       "restoringSession": "Sitzung wird wiederhergestellt …",
@@ -270,10 +269,38 @@
       "title": "Etwas ist schiefgelaufen",
       "message": "Diese Seite konnte nicht angezeigt werden. Bitte versuche es erneut."
     },
-    "placeholder": {
-      "activities": "Hier verwaltest du bald alle Aktivitäten, aus Strava importiert oder manuell erfasst.",
-      "garage": "Hier erfasst du bald deine Velos und Gadgets.",
-      "events": "Hier dokumentierst du bald Stürze, Reparaturen, Pausen und andere Ereignisse."
+    "garage": {
+      "tabs": {
+        "bicycles": "Velos",
+        "gadgets": "Gadgets"
+      },
+      "listLabel": "Deine Velos",
+      "resultCount_one": "{{count}} Velo",
+      "resultCount_other": "{{count}} Velos",
+      "distance": {
+        "label": "Gesamt",
+        "unit": "km"
+      },
+      "purchaseDate": "Kaufdatum: {{date}}",
+      "purchaseDateMissing": "Kaufdatum: — (nicht erfasst)",
+      "deactivatedOn": "Deaktiviert am {{date}}",
+      "moreAvailable": "Angezeigt werden nur {{shown}} Velos.",
+      "loadFailed": "Die Garage konnte nicht geladen werden.",
+      "empty": {
+        "title": "Noch keine Velos",
+        "message": "Velos erfassen kannst du bald. Dann siehst du hier auch ihre Kilometer."
+      },
+      "gadgetsSoon": {
+        "title": "Gadgets folgen bald",
+        "message": "Die Verwaltung deiner Gadgets ist noch in Arbeit."
+      }
+    },
+    "sources": {
+      "MANUAL": "Manuell",
+      "STRAVA": "Strava"
+    },
+    "tags": {
+      "more": "+{{count}}"
     },
     "settings": {
       "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
@@ -401,7 +428,6 @@
       "table": {
         "caption": "Aktivitäten"
       },
-      "moreTags": "+{{count}}",
       "resultCount_one": "{{count}} Aktivität",
       "resultCount_other": "{{count}} Aktivitäten",
       "loadFailed": "Aktivitäten konnten nicht geladen werden.",
@@ -481,10 +507,6 @@
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }
-      },
-      "sources": {
-        "MANUAL": "Manuell",
-        "STRAVA": "Strava"
       }
     },
     "bodyStats": {

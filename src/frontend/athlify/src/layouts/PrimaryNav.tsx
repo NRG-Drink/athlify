@@ -2,6 +2,7 @@ import { Box, Link, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { primaryNavItems } from '../navigation/navItems'
+import { indicatorBar } from '../theme/indicator'
 
 interface NavLinksProps {
   direction?: 'row' | 'column'
@@ -15,20 +16,7 @@ const rowLinkStyles = {
   h: 'full',
   px: { base: '3', lg: '4' },
   color: 'fg.muted',
-  _after: {
-    content: '""',
-    position: 'absolute',
-    insetX: '2',
-    bottom: '-1px',
-    h: '1',
-    bgImage: 'indicator',
-    transform: 'skewX(-20deg)',
-    opacity: 0,
-    transitionProperty: 'opacity',
-    transitionDuration: '150ms',
-    transitionTimingFunction: 'ease-out',
-    _motionReduce: { transition: 'none' },
-  },
+  _after: indicatorBar,
   _hover: { color: 'fg', textDecoration: 'none', _after: { opacity: 0.3 } },
   _currentPage: { color: 'colorPalette.fg', fontWeight: 'semibold', _after: { opacity: 1 } },
 } as const

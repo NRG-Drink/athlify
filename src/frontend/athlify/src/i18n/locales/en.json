@@ -129,8 +129,7 @@
       "loading": "Loading …",
       "empty": "No data yet.",
       "error": "The data could not be loaded.",
-      "retry": "Try again",
-      "comingSoon": "Coming soon. {{message}}"
+      "retry": "Try again"
     },
     "auth": {
       "restoringSession": "Restoring your session …",
@@ -270,10 +269,38 @@
       "title": "Something went wrong",
       "message": "This page could not be displayed. Please try again."
     },
-    "placeholder": {
-      "activities": "Soon you will manage all activities here, imported from Strava or entered manually.",
-      "garage": "Soon you will record your bicycles and gadgets here.",
-      "events": "Soon you will document crashes, repairs, breaks and other events here."
+    "garage": {
+      "tabs": {
+        "bicycles": "Bicycles",
+        "gadgets": "Gadgets"
+      },
+      "listLabel": "Your bicycles",
+      "resultCount_one": "{{count}} bicycle",
+      "resultCount_other": "{{count}} bicycles",
+      "distance": {
+        "label": "Total",
+        "unit": "km"
+      },
+      "purchaseDate": "Purchase date: {{date}}",
+      "purchaseDateMissing": "Purchase date: — (not recorded)",
+      "deactivatedOn": "Deactivated on {{date}}",
+      "moreAvailable": "Only {{shown}} bicycles are shown.",
+      "loadFailed": "The Garage could not be loaded.",
+      "empty": {
+        "title": "No bicycles yet",
+        "message": "Adding bicycles is coming soon. Their kilometers will show up here."
+      },
+      "gadgetsSoon": {
+        "title": "Gadgets are coming soon",
+        "message": "Managing your gadgets is still in the works."
+      }
+    },
+    "sources": {
+      "MANUAL": "Manual",
+      "STRAVA": "Strava"
+    },
+    "tags": {
+      "more": "+{{count}}"
     },
     "settings": {
       "loadFailed": "The settings could not be loaded.",
@@ -401,7 +428,6 @@
       "table": {
         "caption": "Activities"
       },
-      "moreTags": "+{{count}}",
       "resultCount_one": "{{count}} activity",
       "resultCount_other": "{{count}} activities",
       "loadFailed": "Activities could not be loaded.",
@@ -481,10 +507,6 @@
           "effortRange": "Please choose a value between 1 and 10.",
           "descriptionLength": "At most {{max}} characters."
         }
-      },
-      "sources": {
-        "MANUAL": "Manual",
-        "STRAVA": "Strava"
       }
     },
     "bodyStats": {

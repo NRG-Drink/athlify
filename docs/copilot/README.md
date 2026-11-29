@@ -30,9 +30,9 @@ synchronization or Dashboard analyses yet) and a React/TypeScript frontend
 under `src/frontend/athlify/`. Body-Stats and the Activities list with AG Grid
 filters, server sorting, saved views, column layout, cursor scrolling and
 add/edit/duplicate/delete, the Settings page, the Events management page and the
-Administrator-only user management are implemented; Dashboard and Garage are
-still placeholders. Do not present the implemented slices as completed product
-functionality.
+Administrator-only user management are implemented, as are a first Dashboard
+and a read-only bicycle list in the Garage. Do not present the implemented
+slices as completed product functionality.
 
 ## Documentation map
 
@@ -116,8 +116,8 @@ src/
   Activities grid with URL-backed filters and sorting, browser-local saved
   views, cursor scrolling and add, edit, duplicate and delete, a Settings page
   for profile, language and password, a backend-backed Events management page
-  and Administrator-only user management. Dashboard and Garage remain
-  placeholders. See
+  and Administrator-only user management, a first Dashboard and a read-only
+  Garage bicycle list. See
   [`frontend/SAD.md`](frontend/SAD.md).
 - **Tooling**: the frontend is a standalone npm package with its own
   `package.json` and lockfile; the repository root has none. There are no
