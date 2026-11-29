@@ -17,9 +17,14 @@ public sealed class MaintenanceCycleValidation
     /// <summary>Rule of an interval of 0 or less.</summary>
     public const string IntervalNotPositiveRule = "INTERVAL_NOT_POSITIVE";
 
-    public void ThrowIfInvalid(MaintenanceCycleInput input)
+    /// <summary>Rule of a last service date more than <see cref="UtcDateTime.FutureToleranceDays"/> after today (UTC).</summary>
+    public const string DateInFutureRule = "DATE_IN_FUTURE";
+
+    public void ThrowIfInvalid(MaintenanceCycleInput input, DateOnly today)
     {
         var errors = new ValidationErrors();
+        errors.AddIf(input.LastServiceDate > today.AddDays(UtcDateTime.FutureToleranceDays),
+            "The last service date must not be in the future.", "lastServiceDate", DateInFutureRule);
         errors.AddIf((input.VehicleId is null) == (input.GadgetId is null),
             "A maintenance cycle belongs to exactly one bicycle or one gadget.", "vehicleId", ExactlyOneParentRule);
         errors.Text(input.Name, "name", MaxNameLength, required: true);

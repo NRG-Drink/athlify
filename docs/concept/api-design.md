@@ -98,9 +98,9 @@ still planned.
 
 | Operation | Behavior |
 |---|---|
-| `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets` and `maintenanceCycles`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. Deleting a gadget removes its links and deletes its maintenance cycles. |
-| `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`. |
+| `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles` and the calculated `totalDistance` (km). Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
+| `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
 | `me` | The signed-in user (email, name, language, role). |
@@ -125,6 +125,11 @@ Maintenance cycle validation:
 | `description` | `TOO_LONG` (`maxLength: 2000`) | Longer than 2000 characters. |
 | `intervalDistance` | `INTERVAL_REQUIRED` | Neither interval is set. |
 | `intervalDistance`, `intervalDays` | `INTERVAL_NOT_POSITIVE` | The interval is 0 or less. |
+| `lastServiceDate` | `DATE_IN_FUTURE` | More than one day after today (UTC). |
+
+The calculated Garage fields are loaded in batches (one batch per field type
+for a whole list, not one query per item). The calculation rules are in
+[CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 ## Body-Stats
 

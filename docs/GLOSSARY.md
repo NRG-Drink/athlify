@@ -86,6 +86,16 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   connections; a page holds at most 200 entries. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
+**Days since service** — Calculated value of a maintenance cycle: days from
+  the last service date to today (UTC), else from the purchase date of its
+  bicycle or gadget, else unknown. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Distance since service** — Calculated value of a maintenance cycle: the
+  kilometers of its bicycle or gadget (see Total distance) ridden after the
+  day of the last service, or all of them without a service date. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Development user** — The Administrator account that the backend creates at
   startup. Until authentication exists, every request acts as this user. See
   [ADR-009](copilot/adr/ADR-009-ownership-query-filters.md).
@@ -163,6 +173,12 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   filters the Garage to the linked equipment. See
   [`data-model.md`](concept/data-model.md).
 
+**Maintenance status** — Calculated state of a maintenance cycle: `OK`,
+  `DUE_SOON` (90 % or more of an interval used), `DUE` (100 % or more),
+  `UNKNOWN` (no interval can be evaluated) or `INACTIVE` (the bicycle or
+  gadget is deactivated). The worse interval decides. See
+  [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
+
 **Merge** — Grouping at least two activities into one shared representation
   without removing the original activities. An activity belongs to at most one
   merge. Its totals (time, distance, elevation gain, TSS) cover the active
@@ -239,6 +255,12 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
+
+**Total distance** — Calculated kilometers of a bicycle or gadget over its
+  active activities. A gadget also collects the activities of the bicycles it
+  is mounted on (inherited distance), each activity once, without a mounting
+  date. See
+  [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
 
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).

@@ -38,7 +38,8 @@ The backend provides the reliable data and domain-logic contract for the fronten
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - charts, activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
-- manage bicycles in the Garage;
+- manage bicycles in the Garage, with the calculated ridden distance of each
+  bicycle and gadget and the due status of each maintenance cycle;
 - assign personal data unambiguously to the logged-in user.
 - provide Administrator-only user-account management while preserving the
   Administrator's access to their own personal data and Dashboard;

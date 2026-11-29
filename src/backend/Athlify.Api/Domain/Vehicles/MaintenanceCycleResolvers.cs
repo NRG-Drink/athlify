@@ -8,15 +8,20 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Domain.Vehicles;
 
 [MutationType]
-public sealed partial class MaintenanceCycleMutation(MaintenanceCycleValidation maintenanceCycleValidation, MaintenanceCycleNode maintenanceCycleNode)
+public sealed partial class MaintenanceCycleMutation(
+    MaintenanceCycleValidation maintenanceCycleValidation,
+    MaintenanceCycleNode maintenanceCycleNode,
+    TimeProvider timeProvider)
 {
+    private DateOnly Today => timeProvider.UtcToday();
+
     public async Task<MaintenanceCycle> CreateMaintenanceCycle(
         MaintenanceCycleInput maintenanceCycle,
         QueryContext<MaintenanceCycle> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        maintenanceCycleValidation.ThrowIfInvalid(maintenanceCycle);
+        maintenanceCycleValidation.ThrowIfInvalid(maintenanceCycle, Today);
         var created = new MaintenanceCycle();
         await ApplyAsync(created, maintenanceCycle, db, cancellationToken);
         db.MaintenanceCycles.Add(created);
@@ -31,7 +36,7 @@ public sealed partial class MaintenanceCycleMutation(MaintenanceCycleValidation 
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        maintenanceCycleValidation.ThrowIfInvalid(maintenanceCycle);
+        maintenanceCycleValidation.ThrowIfInvalid(maintenanceCycle, Today);
         var existing = await db.MaintenanceCycles.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
         if (existing is null)
         {

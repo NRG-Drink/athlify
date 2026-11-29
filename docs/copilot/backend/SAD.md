@@ -94,6 +94,20 @@ src/backend/
   startup ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
 - Activities are soft deleted (`NotDeleted` filter). `averageSpeed` and the
   merge totals are calculated by the domain code and stored.
+- Garage distances and maintenance status are calculated on read and never
+  stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
+  - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
+    `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
+  - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
+    cycle id and registered in `Program.cs`, batch each field type for a
+    whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
+    it never shares the request context with sibling root fields; the owner
+    filter still applies through `ICurrentUser`.
+  - `EquipmentUsageQuery` loads projected activity rows.
+  - The rules live in the pure classes `EquipmentUsage` (a gadget counts its
+    own and its mounted bicycles' activities, each once) and
+    `MaintenanceDueCalculator`.
+  - "Today" comes from `TimeProvider`.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
   first name, last name, language and password. A field left out stays
   unchanged. The target is always `ICurrentUser`; the input has no id, role or
@@ -236,6 +250,9 @@ operations.
   the product requires it.
 - Known bottlenecks: Nested lists are loaded through projections without
   DataLoaders; the query cost limits are raised to 10,000 for filtered pages.
+  Only the calculated Garage fields use DataLoaders. They sum one user's
+  activity rows in memory, which fits a personal history of a few thousand
+  activities.
 
 ## Development guardrails
 
