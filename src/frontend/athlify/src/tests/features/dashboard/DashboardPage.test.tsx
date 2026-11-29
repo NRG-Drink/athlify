@@ -151,6 +151,29 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('textbox', { name: 'Bis' })).toHaveValue(`30.06.${year}`)
   })
 
+  it('shows the card controls in the title row of each card', async () => {
+    renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const titleRowOf = (title: string) =>
+      screen.getByRole('heading', { level: 2, name: title }).parentElement as HTMLElement
+
+    const tableTitleRow = titleRowOf('Aggregierte Daten')
+    expect(within(tableTitleRow).getByRole('button', { name: 'Spalten' })).toBeInTheDocument()
+    expect(
+      within(tableTitleRow).getByRole('button', { name: 'Spalten zurücksetzen' }),
+    ).toBeInTheDocument()
+    expect(
+      within(titleRowOf('Track-Metriken')).getByRole('group', {
+        name: 'Messwert für Track-Metriken',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(titleRowOf('Körper-Metriken')).getByRole('group', {
+        name: 'Messwert für Körper-Metriken',
+      }),
+    ).toBeInTheDocument()
+  })
+
   it('offers optional columns and remembers the choice', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     const grid = await screen.findByRole('grid')

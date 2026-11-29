@@ -88,43 +88,45 @@ export function DashboardMetricCard({
         flex="1"
         gap="4"
       >
-        <Heading as="h2" size="lg">
-          <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
-            <Collapsible.Indicator
-              transition="transform 0.2s"
-              _open={{ transform: 'rotate(90deg)' }}
+        <Flex align="center" justify="space-between" wrap="wrap" columnGap="4" rowGap="2">
+          <Heading as="h2" size="lg">
+            <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
+              <Collapsible.Indicator
+                transition="transform 0.2s"
+                _open={{ transform: 'rotate(90deg)' }}
+              >
+                <LuChevronRight aria-hidden />
+              </Collapsible.Indicator>
+              {title}
+            </Collapsible.Trigger>
+          </Heading>
+          {open && metrics && (
+            <Flex
+              role="group"
+              aria-label={t('dashboard.metricGroup', { title })}
+              wrap="wrap"
+              gap="2"
             >
-              <LuChevronRight aria-hidden />
-            </Collapsible.Indicator>
-            {title}
-          </Collapsible.Trigger>
-        </Heading>
+              {metrics.map(({ key, label }) => (
+                <Button
+                  key={key}
+                  size="sm"
+                  variant={key === metric ? 'solid' : 'outline'}
+                  aria-pressed={key === metric}
+                  onClick={() => onMetricChange?.(key)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Flex>
+          )}
+        </Flex>
         <Collapsible.Content _open={{ animation: 'none' }} _closed={{ animation: 'none' }}>
           <Stack gap="4">
             {note && (
               <Text fontSize="sm" color="fg.muted">
                 {note}
               </Text>
-            )}
-            {metrics && (
-              <Flex
-                role="group"
-                aria-label={t('dashboard.metricGroup', { title })}
-                wrap="wrap"
-                gap="2"
-              >
-                {metrics.map(({ key, label }) => (
-                  <Button
-                    key={key}
-                    size="sm"
-                    variant={key === metric ? 'solid' : 'outline'}
-                    aria-pressed={key === metric}
-                    onClick={() => onMetricChange?.(key)}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </Flex>
             )}
 
             {status === 'failed' && (
