@@ -104,7 +104,9 @@ comparison); `alignBuckets` in `dashboardCompare.ts` maps it to the matching buc
 range (same ISO week, month, day or year for the same period last year, same position for the
 previous period, none when there is no match). Every `TrendChart` draws its own cursor and tooltip
 at its panel's active bucket (`ActiveBucketMark`, placed with the Recharts
-`useXAxisScale`/`usePlotArea` hooks rather than the Recharts `Tooltip`) and reports pointer moves,
+`useXAxisScale`/`usePlotArea` hooks rather than the Recharts `Tooltip`; the cursor line sits in the
+Recharts `cursorLine` z-index layer and the tooltip is HTML in a layer above the SVG, so no bar,
+line or dot covers it) and reports pointer moves,
 and each table highlights that bucket's row (AG Grid row class) and reports hovered or focused
 rows.
 The two compared tables share their sort, scroll position and column layout (shown, hidden,
