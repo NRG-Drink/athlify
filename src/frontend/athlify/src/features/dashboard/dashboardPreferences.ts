@@ -14,6 +14,13 @@ export const dashboardCards = ['track', 'fitness', 'body', 'table'] as const
 
 export type DashboardCard = (typeof dashboardCards)[number]
 
+/** Share of a row, in percent, that the table takes in the stacked layout. */
+export const DASHBOARD_TABLE_WIDTH = { min: 25, max: 70, default: 40 } as const
+
+export function clampTableWidth(value: number): number {
+  return Math.min(DASHBOARD_TABLE_WIDTH.max, Math.max(DASHBOARD_TABLE_WIDTH.min, Math.round(value)))
+}
+
 export interface DashboardPreferences {
   /** Whether the filter panel above the charts is expanded. */
   controlsOpen: boolean
@@ -21,6 +28,8 @@ export interface DashboardPreferences {
   cardsOpen: Record<DashboardCard, boolean>
   trackMetric: TrackMetricKey
   bodyMetric: BodyStatsMetricKey
+  /** Share of a row, in percent, that the table takes next to the charts in the stacked layout. */
+  tableWidth: number
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
@@ -28,6 +37,7 @@ export const defaultDashboardPreferences: DashboardPreferences = {
   cardsOpen: { track: true, fitness: true, body: true, table: true },
   trackMetric: parseTrackMetric(null),
   bodyMetric: parseMetric(null),
+  tableWidth: DASHBOARD_TABLE_WIDTH.default,
 }
 
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {
@@ -35,7 +45,10 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
   try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaultDashboardPreferences
-    const { controlsOpen, cardsOpen, trackMetric, bodyMetric } = value as Record<string, unknown>
+    const { controlsOpen, cardsOpen, trackMetric, bodyMetric, tableWidth } = value as Record<
+      string,
+      unknown
+    >
     const storedCards = (
       typeof cardsOpen === 'object' && cardsOpen !== null ? cardsOpen : {}
     ) as Record<string, unknown>
@@ -52,6 +65,10 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
       bodyMetric: bodyStatsMetrics.some(({ key }) => key === bodyMetric)
         ? (bodyMetric as BodyStatsMetricKey)
         : defaultDashboardPreferences.bodyMetric,
+      tableWidth:
+        typeof tableWidth === 'number' && Number.isFinite(tableWidth)
+          ? clampTableWidth(tableWidth)
+          : DASHBOARD_TABLE_WIDTH.default,
     }
   } catch {
     return defaultDashboardPreferences

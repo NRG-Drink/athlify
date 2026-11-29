@@ -1,4 +1,4 @@
-import { Box, Stack, Text } from '@chakra-ui/react'
+import { Box, Grid, Stack, Text } from '@chakra-ui/react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrendChart, type TrendSeries } from '../../components/TrendChart'
@@ -9,8 +9,9 @@ import { bucketIndexOf, type ValueDomain } from './dashboardCompare'
 import { DASHBOARD_CHART_HEIGHT, DashboardMetricCard } from './DashboardMetricCard'
 import { parseTrackMetric, trackMetrics } from './dashboardMetrics'
 import type { DashboardCard, DashboardPreferences } from './dashboardPreferences'
+import { DashboardSplitter } from './DashboardSplitter'
 import { DashboardTable } from './DashboardTable'
-import { ALL_SINCE } from './useDashboardPageState'
+import { ALL_SINCE, type DashboardLayout } from './useDashboardPageState'
 import type { DashboardRangeResult } from './useDashboardRange'
 import type { TableSync } from './useTableSync'
 
@@ -46,6 +47,8 @@ interface DashboardPanelProps {
   activeKey: string | undefined
   /** Called with the key of the bucket hovered in this panel, and undefined when it is left. */
   onActiveKeyChange: (key: string | undefined) => void
+  /** Columns repeat the charts per range; rows put the table left of the stacked charts. */
+  layout: DashboardLayout
 }
 
 export function DashboardPanel({
@@ -55,6 +58,7 @@ export function DashboardPanel({
   compare,
   activeKey,
   onActiveKeyChange,
+  layout,
 }: DashboardPanelProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -89,31 +93,23 @@ export function DashboardPanel({
     toDate: format.date(dateFromKey(result.range.to)),
   })
 
-  return (
-    <Stack
-      as={compare ? 'section' : undefined}
-      aria-label={compare ? `${compare.title}: ${rangeText}` : undefined}
-      gap="6"
-      minW="0"
-      {...(compare && {
-        display: 'grid',
-        gridTemplateRows: 'subgrid',
-        gridRow: `span ${DASHBOARD_PANEL_ROWS}`,
-      })}
-    >
-      {compare && (
-        <Box>
-          <Text fontFamily="heading" fontWeight="semibold" fontSize={{ base: 'xl', md: '2xl' }}>
-            {rangeText}
-          </Text>
-          {empty && (
-            <Text role="status" fontSize="sm" color="fg.muted" mt="2">
-              {t('dashboard.compare.emptyRange')}
-            </Text>
-          )}
-        </Box>
-      )}
+  const emptyHint = empty && (
+    <Text role="status" fontSize="sm" color="fg.muted">
+      {t('dashboard.compare.emptyRange')}
+    </Text>
+  )
 
+  const header = compare && (
+    <Stack gap="2">
+      <Text fontFamily="heading" fontWeight="semibold" fontSize={{ base: 'xl', md: '2xl' }}>
+        {rangeText}
+      </Text>
+      {emptyHint}
+    </Stack>
+  )
+
+  const charts = (
+    <>
       <DashboardMetricCard
         title={t('dashboard.track.title')}
         status={activities.status}
@@ -181,17 +177,73 @@ export function DashboardPanel({
           yDomain={compare?.domains.body}
         />
       </DashboardMetricCard>
+    </>
+  )
 
-      {result.tableRows && (
-        <DashboardTable
-          rows={result.tableRows}
-          open={preferences.cardsOpen.table}
-          onOpenChange={(open) => setCardOpen('table', open)}
-          activeKey={activeKey}
-          onActiveKeyChange={onActiveKeyChange}
-          sync={compare?.tableSync}
-        />
-      )}
+  const table = (fill: boolean, title?: string) =>
+    result.tableRows && (
+      <DashboardTable
+        rows={result.tableRows}
+        open={preferences.cardsOpen.table}
+        onOpenChange={(open) => setCardOpen('table', open)}
+        activeKey={activeKey}
+        onActiveKeyChange={onActiveKeyChange}
+        sync={compare?.tableSync}
+        fill={fill}
+        title={title}
+      />
+    )
+
+  const sectionProps = {
+    as: compare ? ('section' as const) : undefined,
+    'aria-label': compare ? `${compare.title}: ${rangeText}` : undefined,
+    minW: '0',
+  }
+
+  if (layout === 'rows') {
+    const tableOpen = preferences.cardsOpen.table && result.tableRows !== undefined
+    return (
+      <Stack {...sectionProps} gap="4">
+        {compare && emptyHint}
+        <Grid
+          data-layout="rows"
+          columnGap="1"
+          rowGap="4"
+          templateColumns={{
+            base: 'minmax(0, 1fr)',
+            lg: tableOpen
+              ? `minmax(0, ${preferences.tableWidth}fr) auto minmax(0, ${100 - preferences.tableWidth}fr)`
+              : 'minmax(0, 1fr)',
+          }}
+        >
+          <Box minW="0">{table(tableOpen, compare ? rangeText : undefined)}</Box>
+          {tableOpen && (
+            <DashboardSplitter
+              value={preferences.tableWidth}
+              onChange={(tableWidth) => onPreferencesChange({ tableWidth })}
+            />
+          )}
+          <Stack gap="6" minW="0">
+            {charts}
+          </Stack>
+        </Grid>
+      </Stack>
+    )
+  }
+
+  return (
+    <Stack
+      {...sectionProps}
+      gap="6"
+      {...(compare && {
+        display: 'grid',
+        gridTemplateRows: 'subgrid',
+        gridRow: `span ${DASHBOARD_PANEL_ROWS}`,
+      })}
+    >
+      {header}
+      {charts}
+      {table(false)}
     </Stack>
   )
 }

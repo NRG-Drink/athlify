@@ -45,6 +45,11 @@
           "lastYear": "Vorjahreszeitraum",
           "previous": "Vorperiode"
         },
+        "layout": "Anordnung",
+        "layouts": {
+          "columns": "Nebeneinander",
+          "rows": "Untereinander"
+        },
         "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich."
       },
       "grouping": {
@@ -84,6 +89,7 @@
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",
         "emptySummary": "{{title}}: keine Daten"
       },
+      "tableWidth": "Breite der Tabelle",
       "compare": {
         "rangeA": "Zeitraum A",
         "rangeB": "Zeitraum B",

@@ -45,6 +45,11 @@
           "lastYear": "Same period last year",
           "previous": "Previous period"
         },
+        "layout": "Layout",
+        "layouts": {
+          "columns": "Side by side",
+          "rows": "Stacked"
+        },
         "compareAllHint": "Without a start date, no comparison is possible."
       },
       "grouping": {
@@ -84,6 +89,7 @@
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
         "emptySummary": "{{title}}: no data"
       },
+      "tableWidth": "Table width",
       "compare": {
         "rangeA": "Range A",
         "rangeB": "Range B",
