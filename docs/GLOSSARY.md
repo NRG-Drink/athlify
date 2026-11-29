@@ -56,8 +56,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   day or year for the same period last year, the same position for the previous period.
 
 **Comparison range** — Range B of the Compare mode: the same period last year or the
-  previous period of the same length. When the period is "All", no comparison is
-  possible.
+  previous period of the same length. A range without a start date has no
+  comparison.
 
 **CTL / Fitness** — Chronic Training Load, representing long-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
@@ -185,8 +185,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   description and actions, and exactly one UI state body (loading, empty,
   error or ready). See [`SAD.md`](copilot/frontend/SAD.md#page-frame).
 
-  **Period** — A relative time span used by the Dashboard filters (30 days, 90 days,
-  1 year or all), resolved against today.
+  **Period** — A quick Dashboard range resolved against today: the last 42 days, this
+  year to date (YTD), the first half (1 January – 30 June), the second half
+  (1 July – 31 December) or the full year (1 January – 31 December) of this year. The
+  Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
   that defines the exact interval shown by the Body-Stats chart and KPI
