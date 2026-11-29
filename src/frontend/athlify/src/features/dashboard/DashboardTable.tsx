@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
+import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
+import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
 import { useFormat } from '../../i18n/useFormat'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
@@ -168,8 +170,8 @@ export function DashboardTable({
     [channel],
   )
 
-  const columnDefs = useMemo<ColDef<DashboardTableRow>[]>(
-    () => [
+  const columnDefs = useMemo<ColDef<DashboardTableRow>[]>(() => {
+    const columns: ColDef<DashboardTableRow>[] = [
       {
         colId: 'period',
         field: 'key',
@@ -195,11 +197,11 @@ export function DashboardTable({
         field: 'events',
         headerName: label('events'),
         width: 240,
-        tooltipField: 'events',
+        cellRenderer: TruncatedCell,
       },
-    ],
-    [format, label, t],
-  )
+    ]
+    return withHeaderHints(columns, (columnId) => t(`dashboard.table.columnHints.${columnId}`))
+  }, [format, label, t])
 
   const readColumnState = useCallback((api: GridApi<DashboardTableRow>) => {
     const state = api.getColumnState()
@@ -351,7 +353,6 @@ export function DashboardTable({
                       )
                     }
                     suppressColumnVirtualisation
-                    tooltipShowDelay={500}
                     overlayNoRowsTemplate={t('dashboard.table.empty')}
                     onGridReady={onGridReady}
                     onColumnResized={({ finished, api, source }) =>

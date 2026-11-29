@@ -97,6 +97,21 @@ describe('BodyStatsPage grid', () => {
     expect(await screen.findByText('2 Messungen')).toBeInTheDocument()
   })
 
+  it('explains a column on its header and names a row action on hover', async () => {
+    const { user } = page()
+    await waitForRows()
+
+    await user.hover(await screen.findByText('Gewicht (kg)', { selector: 'span[tabindex="0"]' }))
+    expect(await screen.findByText('Dein Körpergewicht in Kilogramm.')).toBeInTheDocument()
+
+    await user.hover(screen.getAllByRole('button', { name: 'Messung löschen' })[0])
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-scope="tooltip"][data-part="content"]'),
+      ).toHaveTextContent('Messung löschen'),
+    )
+  })
+
   it('restores URL filters and sorting, and keeps the chart in step with them', async () => {
     const query = new URLSearchParams({
       q: 'easy',
@@ -245,9 +260,7 @@ describe('BodyStatsPage grid', () => {
 
   it('saves an edited cell and reloads the rows', async () => {
     const { user, calls } = page((operation) =>
-      operation === UPDATE
-        ? { data: { updateBodyStats: { ...newest, weight: 69.5 } } }
-        : undefined,
+      operation === UPDATE ? { data: { updateBodyStats: { ...newest, weight: 69.5 } } } : undefined,
     )
 
     await user.dblClick(await weightCell())
@@ -274,7 +287,11 @@ describe('BodyStatsPage grid', () => {
 
     expect(await screen.findByText('Bitte einen Wert grösser als 0 eingeben.')).toBeInTheDocument()
     expect(calls(UPDATE)).toHaveLength(0)
-    await waitFor(() => expect(document.querySelector('[role="gridcell"][col-id="weight"]')).toHaveTextContent('70.5'))
+    await waitFor(() =>
+      expect(document.querySelector('[role="gridcell"][col-id="weight"]')).toHaveTextContent(
+        '70.5',
+      ),
+    )
   }, 20000)
 
   it('keeps the old value when the server rejects an edit', async () => {
@@ -291,7 +308,11 @@ describe('BodyStatsPage grid', () => {
       await screen.findByText('Speichern fehlgeschlagen. Bitte versuche es nochmals.'),
     ).toBeInTheDocument()
     expect(calls(UPDATE)).toHaveLength(1)
-    await waitFor(() => expect(document.querySelector('[role="gridcell"][col-id="weight"]')).toHaveTextContent('70.5'))
+    await waitFor(() =>
+      expect(document.querySelector('[role="gridcell"][col-id="weight"]')).toHaveTextContent(
+        '70.5',
+      ),
+    )
   }, 20000)
 
   it('asks before deleting, then deletes and reloads the rows', async () => {

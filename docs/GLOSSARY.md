@@ -43,6 +43,11 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Calendar view** — An activity presentation organized by calendar week with a
   weekly summary.
 
+**Column hint** — The tooltip of a data table column header that explains the column: its
+  unit, how the value is calculated and, on the Dashboard, how periods are grouped.
+  Every column of the Dashboard, Activities, Body-Stats and Events tables has one.
+  See also **Truncated-cell tooltip**.
+
 **Color mode** — The light or dark appearance of the user interface, which the
   user can switch in the User Menu. See
   [ADR-002](copilot/frontend/adr/ADR-002-chakra-ui-component-system.md).
@@ -288,6 +293,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Truncated-cell tooltip** — The tooltip that shows the full text of a data table cell
+  once its column clips the text. A cell whose text fits has none. Touch devices
+  open it with a long press.
 
 **TSB / Form** — Training Stress Balance, describing the relationship between
   Fitness and Fatigue. See [`CONCEPT.md`](concept/CONCEPT.md).

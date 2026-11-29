@@ -122,6 +122,17 @@ describe('DashboardPage', () => {
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
   })
 
+  it('explains the period column in a tooltip on its header', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await user.hover(await screen.findByText('Zeitraum', { selector: 'span[tabindex="0"]' }))
+
+    expect(
+      await screen.findByText(/Er richtet sich nach der gewählten Gruppierung/),
+    ).toBeInTheDocument()
+  })
+
   it('offers 42 days, YTD, both halves and the full year as quick ranges', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
     const periods = await screen.findByRole('group', { name: 'Zeitraum' })

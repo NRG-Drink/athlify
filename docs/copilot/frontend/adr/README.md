@@ -22,6 +22,7 @@ considered before creating a frontend-specific ADR.
 | [ADR-012](ADR-012-store-updates-for-server-sorted-lists.md) | Store updates for server-sorted, filtered lists (amends ADR-007 rule 4) | Proposed |
 | [ADR-013](ADR-013-grid-lists-fetch-outside-the-relay-store.md) | Grid lists fetch rows outside the Relay store (amends ADR-007 rule 4, ADR-012) | Proposed |
 | [ADR-014](ADR-014-dashboard-client-side-aggregation.md) | Dashboard aggregates on the client | Proposed |
+| [ADR-015](ADR-015-shared-table-tooltips.md) | Data tables share one Chakra tooltip implementation | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the

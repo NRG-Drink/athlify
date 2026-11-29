@@ -131,6 +131,24 @@
           "open": "Columns",
           "label": "Overview columns",
           "reset": "Reset columns"
+        },
+        "columnHints": {
+          "period": "Period the row summarises. It follows the chosen grouping, for example week or month.",
+          "count": "Number of rides in the period.",
+          "hours": "Total riding time in the period in hours.",
+          "distance": "Total distance ridden in the period in kilometres.",
+          "elevationGain": "Total climbing in the period in metres.",
+          "tss": "Training Stress Score: sum of the load of all rides in the period. 100 is about one hour at your threshold power.",
+          "speed": "Average speed in the period in km/h: distance divided by riding time.",
+          "weight": "Average body weight in the period in kilograms.",
+          "bodyFat": "Average body fat share in the period in percent.",
+          "muscle": "Average muscle share in the period in percent.",
+          "water": "Average body water share in the period in percent.",
+          "bone": "Average bone mass in the period in kilograms.",
+          "ctl": "Chronic Training Load: your fitness, a moving average of load over about 42 days. Value at the end of the period.",
+          "atl": "Acute Training Load: your fatigue, a moving average of load over about 7 days. Value at the end of the period.",
+          "tsb": "Training Stress Balance: your form, fitness (CTL) minus fatigue (ATL). Positive means fresh, negative means tired.",
+          "events": "Events within the period. Hover over long lists to see all of them."
         }
       }
     },
@@ -393,7 +411,16 @@
         "effort": "How hard the ride felt, from 1 (very easy) to 10 (maximal).",
         "mood": "How you felt during the ride, from “Very bad” to “Very good”.",
         "wind": "Wind conditions during the ride, from “Calm” to “Stormy”.",
-        "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap."
+        "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap.",
+        "actions": "Pin or delete the ride.",
+        "date": "Start of the ride. The list is sorted by this date by default.",
+        "type": "Kind of activity, for example road ride or indoor.",
+        "description": "Your note on the ride. Hover over long text to see all of it.",
+        "vehicle": "The bicycle you rode.",
+        "distance": "Distance ridden in kilometres.",
+        "tags": "Your own keywords for grouping and filtering rides.",
+        "heartRateMin": "Lowest heart rate of the ride in beats per minute.",
+        "heartRateMax": "Highest heart rate of the ride in beats per minute."
       },
       "columns": {
         "date": "Date",
@@ -515,7 +542,12 @@
         "bodyFatPercentage": "Share of body fat in your weight. Body composition scales estimate it; compare the trend rather than single values.",
         "musclePercentage": "Share of muscle mass in your weight, estimated by the body composition scale.",
         "waterPercentage": "Share of body water in your weight. It varies with the time of day and how much you drank.",
-        "boneMass": "Estimated weight of your bones. It barely changes over months."
+        "boneMass": "Estimated weight of your bones. It barely changes over months.",
+        "actions": "Pin or delete the measurement.",
+        "id": "Sequence number of the measurement.",
+        "date": "When the measurement was taken.",
+        "weight": "Your body weight in kilograms.",
+        "comment": "Your note on the measurement. Hover over long text to see all of it."
       },
       "columns": {
         "actions": "Actions",
@@ -718,6 +750,16 @@
       "loadFailed": "Events could not be loaded.",
       "table": {
         "caption": "Events"
+      },
+      "columnHints": {
+        "actions": "Pin or delete the event.",
+        "id": "Sequence number of the event.",
+        "name": "Name of the event, for example a race or a training block.",
+        "startDate": "First day of the event.",
+        "endDate": "Last day of the event. Empty for a one-day event.",
+        "type": "Kind of event, for example race or camp.",
+        "tags": "Keywords of the event, separated by commas.",
+        "description": "Your note on the event. Hover over long text to see all of it."
       }
     },
     "trend": {
