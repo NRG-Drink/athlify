@@ -31,7 +31,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - Registration, login and logout;
 - manually record, view, edit and delete personal activities;
-- filter and server-sort activities, save browser-local views, and manage the
+- filter and server-sort activities, save views per user, and manage the
   visible table layout;
 - connect Strava and synchronize activities;
 - Dashboard with:

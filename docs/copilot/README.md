@@ -113,8 +113,8 @@ src/
   [`backend/SAD.md`](backend/SAD.md).
 - **Frontend**: Chakra UI, Tailwind CSS, react-router-dom and i18next app
   shell with the App Layout, a Body-Stats domain page, and an
-  Activities grid with URL-backed filters and sorting, browser-local saved
-  views, cursor scrolling and add, edit, duplicate and delete, a Settings page
+  Activities grid with URL-backed filters and sorting, saved
+  views stored per user, cursor scrolling and add, edit, duplicate and delete, a Settings page
   for profile, language and password, a backend-backed Events management page
   and Administrator-only user management. Dashboard and Garage remain
   placeholders. See

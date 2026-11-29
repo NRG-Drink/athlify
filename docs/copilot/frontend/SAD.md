@@ -59,7 +59,8 @@ from the backend connection in AG Grid, applies URL-backed external and
 column filters and multi-column server sorting, automatically loads cursor
 pages while scrolling, edits supported values directly in cells, and adds,
 duplicates and deletes activities through their respective flows.
-Browser-local saved views include filters, sorting and column layout; newly
+Saved views include filters, sorting and column layout and are stored per user
+on the server ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)); newly
 created activities and any existing rows the user pins can remain temporarily
 above the current results at the same time. The Settings page lets the
 signed-in user edit their own profile, language and password. Administrators
@@ -94,7 +95,7 @@ The App Layout and routing are implemented. Garage renders a placeholder page.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, Compare mode, browser-local Presets) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
+tags, Grouping, Compare mode, Presets stored per user) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
 Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
 filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
@@ -241,22 +242,31 @@ reference is `src/features/body-stats/`.
   (shown instead of the page when no measurement exists) and the latest values
   for a new measurement. After an add, edit or delete the
   page loads both again.
+- **Saved views:** `components/saved-views/useSavedViews` loads the Saved
+  views of one page without suspending (`fetchQuery`, `network-only`) and saves
+  or deletes them through Relay mutations. Each page passes a codec that turns
+  its view into the opaque payload and back and sets the payload `version`;
+  entries with another version are skipped
+  ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)). The toolbars show
+  loading, load-error (with retry) and change-error states through
+  `SavedViewsFeedback`.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and
   `CursorInfiniteDatasource` ([ADR-013](adr/ADR-013-grid-lists-fetch-outside-the-relay-store.md)):
   the quick (note) filter, the table's own date range (`tableFrom`, `tableTo`,
   column filters and sort go to the
-  server, state lives in the URL, and saved views and column layout live in
-  `localStorage` (`athlify.bodystats.*`). Body-Stats cells are edited inline;
+  server, state lives in the URL, saved views are stored per user through
+  `useSavedViews`, and the column layout lives in `localStorage`
+  (`athlify.bodystats.*`). Body-Stats cells are edited inline;
   Add creates a measurement at once from the latest known
   values and pins it for completion; the delete confirmation remains. Activities maps grid
   filter and multi-sort changes to GraphQL variables, keeps query state in the
   URL, and automatically loads the next Relay cursor page at the scroll end.
   Its native text/date/number column filters and categorical checklist filters
   are combined with description and date-range controls above the grid. Saved
-  views are browser-local presets of URL query state and column layout; column
-  visibility, order, width and pinning are also saved locally. Reset Filters
+  views are presets of URL query state and column layout stored per user;
+  column visibility, order, width and pinning are also saved locally. Reset Filters
   preserves sort and layout, while Reset Table restores defaults. A newly
   created Activity is temporarily pinned above the server results until
   unpinned. Users can also pin multiple existing rows and unpin them

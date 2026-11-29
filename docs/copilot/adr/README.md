@@ -16,6 +16,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-010](ADR-010-activity-and-event-value-domains.md) | Fixed value domains for mood, effort, wind and Event type | Proposed |
 | [ADR-015](ADR-015-validation-error-contract.md) | Validation errors name the input field and a stable rule; the client translates them | Proposed |
 | [ADR-016](ADR-016-equipment-usage-calculated-by-backend.md) | Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance | Proposed |
+| [ADR-017](ADR-017-saved-views-as-opaque-jsonb.md) | Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb` | Proposed |
 
 ## When to create an ADR
 

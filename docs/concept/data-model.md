@@ -7,7 +7,8 @@ exposes it through the GraphQL API. Authentication and Strava synchronization
 are not implemented yet: every request acts as a provisioned development
 user, and the Strava fields are only filled by the future synchronization.
 See the [backend SAD](../copilot/backend/SAD.md) for the current state. The
-frontend does not store domain data. The modelling decisions are recorded in
+frontend does not store domain data; it keeps only column layouts and
+last-used page choices in the browser. The modelling decisions are recorded in
 [ADR-008](../copilot/adr/ADR-008-domain-data-model.md) (tags, merges,
 equipment), [ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)
 (ownership) and
@@ -62,11 +63,16 @@ domains).
 - **Tag**: a label defined per user. One tag can be assigned to activities,
   vehicles, gadgets and Events, so the Dashboard tag filter works across them.
   Names are unique per user, ignoring case and surrounding spaces.
+- **SavedView**: a named Saved view of a grid or a Dashboard Preset with
+  `scope` (`Activities`, `Events`, `BodyStats`, `Dashboard`), `name`,
+  `version` and `data`. `data` is a JSON object stored as `jsonb`; the
+  frontend owns its format and `version`, and the backend does not read it
+  ([ADR-017](../copilot/adr/ADR-017-saved-views-as-opaque-jsonb.md)).
 
 ## Relationships
 
 - A user owns any number of activities, merges, vehicles, gadgets, Body-Stats,
-  Events and tags, and has at most one Strava connection.
+  Events, tags and Saved views, and has at most one Strava connection.
 - An activity can optionally be assigned to a vehicle.
 - An activity can be assigned to multiple gadgets, and a gadget to multiple
   activities.
@@ -148,6 +154,7 @@ erDiagram
     USER ||--o{ TAG : defines
     USER ||--o| STRAVA_CONNECTION : connects
     USER ||--o{ MAINTENANCE_CYCLE : owns
+    USER ||--o{ SAVED_VIEW : saves
 
     VEHICLE |o--o{ ACTIVITY : "used for"
     ACTIVITY_MERGE |o--|{ ACTIVITY : groups
@@ -319,6 +326,17 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
+    SAVED_VIEW {
+        int id PK
+        uuid uid UK
+        int userId FK "unique with scope and name"
+        enum scope "Activities | Events | BodyStats | Dashboard"
+        string name "1-80 characters"
+        int version "payload format, set by the frontend"
+        jsonb data "JSON object, at most 32 KB"
+        datetime createdAt
+        datetime modifiedAt
+    }
     ACTIVITY_TAG {
         int activityId PK, FK
         int tagId PK, FK
@@ -357,6 +375,8 @@ Rules that the diagram cannot express:
 9. A maintenance cycle has the same owner as its vehicle or gadget.
 10. An Event's end date is not before its start date; a maintenance cycle has
     at least one interval.
+11. `(userId, scope, name)` is unique for Saved views; a scope holds at most
+    100 views of a user, and `data` is a JSON object of at most 32 KB.
 
 ## Delete behavior
 
