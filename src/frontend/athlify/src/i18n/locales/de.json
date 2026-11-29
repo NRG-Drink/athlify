@@ -131,6 +131,24 @@
           "open": "Spalten",
           "label": "Spalten der Übersicht",
           "reset": "Spalten zurücksetzen"
+        },
+        "columnHints": {
+          "period": "Zeitraum, über den die Zeile zusammenfasst. Er richtet sich nach der gewählten Gruppierung, z. B. Woche oder Monat.",
+          "count": "Anzahl der Fahrten im Zeitraum.",
+          "hours": "Summe der Fahrzeit im Zeitraum in Stunden.",
+          "distance": "Summe der gefahrenen Strecke im Zeitraum in Kilometern.",
+          "elevationGain": "Summe aller Anstiege im Zeitraum in Metern.",
+          "tss": "Training Stress Score: Summe der Belastung aller Fahrten im Zeitraum. 100 entspricht etwa einer Stunde an deiner Leistungsschwelle.",
+          "speed": "Durchschnittsgeschwindigkeit im Zeitraum in km/h: Distanz geteilt durch Fahrzeit.",
+          "weight": "Durchschnittliches Körpergewicht im Zeitraum in Kilogramm.",
+          "bodyFat": "Durchschnittlicher Körperfettanteil im Zeitraum in Prozent.",
+          "muscle": "Durchschnittlicher Muskelanteil im Zeitraum in Prozent.",
+          "water": "Durchschnittlicher Wasseranteil im Zeitraum in Prozent.",
+          "bone": "Durchschnittliche Knochenmasse im Zeitraum in Kilogramm.",
+          "ctl": "Chronic Training Load: deine Fitness, ein gleitender Durchschnitt der Belastung über etwa 42 Tage. Wert am Ende des Zeitraums.",
+          "atl": "Acute Training Load: deine Ermüdung, ein gleitender Durchschnitt der Belastung über etwa 7 Tage. Wert am Ende des Zeitraums.",
+          "tsb": "Training Stress Balance: deine Form, Fitness (CTL) minus Ermüdung (ATL). Positive Werte bedeuten frisch, negative müde.",
+          "events": "Events, die im Zeitraum liegen. Lange Listen siehst du vollständig, wenn du darüberfährst."
         }
       }
     },
@@ -393,7 +411,16 @@
         "effort": "Wie anstrengend sich die Fahrt angefühlt hat, von 1 (sehr leicht) bis 10 (maximal).",
         "mood": "Wie du dich auf der Fahrt gefühlt hast, von «Sehr schlecht» bis «Sehr gut».",
         "wind": "Windverhältnisse während der Fahrt, von «Windstill» bis «Stürmisch».",
-        "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Velocomputer oder Pulsgurt."
+        "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Velocomputer oder Pulsgurt.",
+        "actions": "Fahrt anheften oder löschen.",
+        "date": "Beginn der Fahrt. Die Liste ist standardmässig nach diesem Datum sortiert.",
+        "type": "Art der Aktivität, z. B. Strassenfahrt oder Indoor.",
+        "description": "Deine Notiz zur Fahrt. Lange Texte siehst du vollständig, wenn du darüberfährst.",
+        "vehicle": "Das Velo, mit dem du die Fahrt gemacht hast.",
+        "distance": "Gefahrene Strecke in Kilometern.",
+        "tags": "Eigene Stichwörter, mit denen du Fahrten gruppierst und filterst.",
+        "heartRateMin": "Tiefster Puls der Fahrt in Schlägen pro Minute.",
+        "heartRateMax": "Höchster Puls der Fahrt in Schlägen pro Minute."
       },
       "columns": {
         "date": "Datum",
@@ -515,7 +542,12 @@
         "bodyFatPercentage": "Anteil des Körperfetts an deinem Gewicht. Körperanalysewaagen schätzen ihn; vergleiche den Verlauf statt einzelner Werte.",
         "musclePercentage": "Anteil der Muskelmasse an deinem Gewicht, geschätzt von der Körperanalysewaage.",
         "waterPercentage": "Anteil des Körperwassers an deinem Gewicht. Er schwankt mit Tageszeit und Trinkmenge.",
-        "boneMass": "Geschätztes Gewicht deiner Knochen. Es ändert sich über Monate kaum."
+        "boneMass": "Geschätztes Gewicht deiner Knochen. Es ändert sich über Monate kaum.",
+        "actions": "Messung anheften oder löschen.",
+        "id": "Laufnummer der Messung.",
+        "date": "Zeitpunkt der Messung.",
+        "weight": "Dein Körpergewicht in Kilogramm.",
+        "comment": "Deine Notiz zur Messung. Lange Texte siehst du vollständig, wenn du darüberfährst."
       },
       "columns": {
         "actions": "Aktionen",
@@ -718,6 +750,16 @@
       "loadFailed": "Events konnten nicht geladen werden.",
       "table": {
         "caption": "Events"
+      },
+      "columnHints": {
+        "actions": "Event anheften oder löschen.",
+        "id": "Laufnummer des Events.",
+        "name": "Name des Events, z. B. ein Rennen oder eine Trainingsphase.",
+        "startDate": "Erster Tag des Events.",
+        "endDate": "Letzter Tag des Events. Leer bei einem eintägigen Event.",
+        "type": "Art des Events, z. B. Rennen oder Camp.",
+        "tags": "Stichwörter des Events, durch Kommas getrennt.",
+        "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
       }
     },
     "trend": {

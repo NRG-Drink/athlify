@@ -4,6 +4,9 @@ import type { TFunction } from 'i18next'
 import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import type { Formatter } from '../../i18n/useFormat'
 import { parseDateTime } from '../../lib/dates'
+import { TableTooltip } from '../../components/ag-grid/TableTooltip'
+import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
+import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
 import { parseDecimal } from '../../lib/formValues'
 import {
   createGridIdFilterParams,
@@ -23,13 +26,6 @@ type BodyStatsColumnOptions = {
   pinnedBodyStatsIds: ReadonlySet<string>
   onDelete: (row: BodyStatsRow) => void
   onTogglePin: (row: BodyStatsRow) => void
-}
-
-const columnHintKeys: Record<string, string> = {
-  bodyFatPercentage: 'bodyStats.columnHints.bodyFatPercentage',
-  musclePercentage: 'bodyStats.columnHints.musclePercentage',
-  waterPercentage: 'bodyStats.columnHints.waterPercentage',
-  boneMass: 'bodyStats.columnHints.boneMass',
 }
 
 function getBodyStatsRowNumber(id: string | undefined): number | null {
@@ -62,7 +58,6 @@ export function createBodyStatsColumnDefs({
     ({ key, labelKey, unit, decimals }): ColDef<BodyStatsRow> => ({
       field: key,
       headerName: `${t(labelKey)} (${unit})`,
-      headerTooltip: columnHintKeys[key] ? t(columnHintKeys[key]) : undefined,
       filter: 'agNumberColumnFilter',
       filterParams: numberFilterParams,
       type: 'rightAligned',
@@ -77,7 +72,7 @@ export function createBodyStatsColumnDefs({
     }),
   )
 
-  return [
+  const columns: ColDef<BodyStatsRow>[] = [
     {
       colId: 'actions',
       headerName: t('bodyStats.columns.actions'),
@@ -98,26 +93,30 @@ export function createBodyStatsColumnDefs({
             justifyContent="center"
             gap="1"
           >
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t(isPinned ? 'bodyStats.pin.unpinRow' : 'bodyStats.pin.pinRow')}
-              aria-pressed={isPinned}
-              disabled={isUpdating}
-              onClick={() => onTogglePin(data)}
-            >
-              {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
-            </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              colorPalette="red"
-              aria-label={t('bodyStats.delete.action')}
-              disabled={isDeleting}
-              onClick={() => onDelete(data)}
-            >
-              <LuTrash2 aria-hidden />
-            </Button>
+            <TableTooltip content={t(isPinned ? 'bodyStats.pin.unpinRow' : 'bodyStats.pin.pinRow')}>
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-label={t(isPinned ? 'bodyStats.pin.unpinRow' : 'bodyStats.pin.pinRow')}
+                aria-pressed={isPinned}
+                disabled={isUpdating}
+                onClick={() => onTogglePin(data)}
+              >
+                {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+              </Button>
+            </TableTooltip>
+            <TableTooltip content={t('bodyStats.delete.action')}>
+              <Button
+                size="xs"
+                variant="ghost"
+                colorPalette="red"
+                aria-label={t('bodyStats.delete.action')}
+                disabled={isDeleting}
+                onClick={() => onDelete(data)}
+              >
+                <LuTrash2 aria-hidden />
+              </Button>
+            </TableTooltip>
           </Box>
         )
       },
@@ -158,6 +157,9 @@ export function createBodyStatsColumnDefs({
       valueParser: ({ newValue }) => String(newValue ?? ''),
       editable: !isUpdating,
       cellEditor: 'agLargeStringCellEditor',
+      cellRenderer: TruncatedCell,
     },
   ]
+
+  return withHeaderHints(columns, (columnId) => t(`bodyStats.columnHints.${columnId}`))
 }

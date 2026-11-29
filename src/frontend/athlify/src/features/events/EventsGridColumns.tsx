@@ -3,6 +3,9 @@ import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
+import { TableTooltip } from '../../components/ag-grid/TableTooltip'
+import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
+import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
 import {
   createGridDateFilterParams,
   createGridTextFilterParams,
@@ -63,7 +66,7 @@ export function createEventsColumnDefs({
   const textFilterParams = createGridTextFilterParams(t, 'events')
   const dateFilterParams = createGridDateFilterParams(t, 'events')
 
-  return [
+  const columns: ColDef<EventsRow>[] = [
     {
       colId: 'delete',
       headerName: t('events.columns.actions'),
@@ -84,26 +87,30 @@ export function createEventsColumnDefs({
             justifyContent="center"
             gap="1"
           >
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t(isPinned ? 'events.pin.unpinRow' : 'events.pin.pinRow')}
-              aria-pressed={isPinned}
-              disabled={isUpdating}
-              onClick={() => onTogglePin(data)}
-            >
-              {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
-            </Button>
-            <Button
-              size="xs"
-              variant="ghost"
-              colorPalette="red"
-              aria-label={t('events.delete.action')}
-              disabled={isDeleting}
-              onClick={() => onDelete(data.id)}
-            >
-              <LuTrash2 aria-hidden />
-            </Button>
+            <TableTooltip content={t(isPinned ? 'events.pin.unpinRow' : 'events.pin.pinRow')}>
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-label={t(isPinned ? 'events.pin.unpinRow' : 'events.pin.pinRow')}
+                aria-pressed={isPinned}
+                disabled={isUpdating}
+                onClick={() => onTogglePin(data)}
+              >
+                {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+              </Button>
+            </TableTooltip>
+            <TableTooltip content={t('events.delete.action')}>
+              <Button
+                size="xs"
+                variant="ghost"
+                colorPalette="red"
+                aria-label={t('events.delete.action')}
+                disabled={isDeleting}
+                onClick={() => onDelete(data.id)}
+              >
+                <LuTrash2 aria-hidden />
+              </Button>
+            </TableTooltip>
           </Box>
         )
       },
@@ -127,6 +134,7 @@ export function createEventsColumnDefs({
       editable: !isUpdating,
       cellEditor: 'agTextCellEditor',
       cellEditorParams: { useFormatter: false },
+      cellRenderer: TruncatedCell,
     },
     {
       field: 'startDate',
@@ -168,6 +176,7 @@ export function createEventsColumnDefs({
       sortable: false,
       minWidth: 160,
       valueFormatter: ({ value }) => formatEventTags(value, emptyValue),
+      cellRenderer: TruncatedCell,
     },
     {
       field: 'description',
@@ -178,6 +187,11 @@ export function createEventsColumnDefs({
       valueFormatter: ({ value }) => value || emptyValue,
       editable: !isUpdating,
       cellEditor: 'agLargeStringCellEditor',
+      cellRenderer: TruncatedCell,
     },
   ]
+
+  return withHeaderHints(columns, (columnId) =>
+    t(`events.columnHints.${columnId === 'delete' ? 'actions' : columnId}`),
+  )
 }
