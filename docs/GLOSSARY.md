@@ -258,7 +258,11 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Single chart view** — The Dashboard chart that shows any selection of Track,
   Fitness and Body Metrics together, chosen with one multi-select per topic.
-  **(open)** Trial of issue 134; the fallback is a multi-select per chart card.
+  The user can add further charts of the same kind (and remove them again) to
+  keep a crowded chart readable or to separate topics; each chart has its own
+  metrics, chart types and expanded state, and a new chart starts with a metric
+  of a topic that no chart shows yet. **(open)** Trial of issue 134; the fallback
+  is a multi-select per chart card.
 
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).
