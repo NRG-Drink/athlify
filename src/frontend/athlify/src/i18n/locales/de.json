@@ -25,10 +25,11 @@
         "reset": "Filter zurücksetzen",
         "period": "Zeitraum",
         "periods": {
-          "30d": "30 Tage",
-          "90d": "90 Tage",
-          "1y": "1 Jahr",
-          "all": "Alles"
+          "42d": "42 Tage",
+          "ytd": "YTD",
+          "firstHalf": "1. Halbjahr",
+          "secondHalf": "2. Halbjahr",
+          "fullYear": "Ganzes Jahr"
         },
         "from": "Von",
         "to": "Bis",
@@ -44,7 +45,7 @@
           "lastYear": "Vorjahreszeitraum",
           "previous": "Vorperiode"
         },
-        "compareAllHint": "Bei «Alles» ist kein Vergleich möglich."
+        "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich."
       },
       "grouping": {
         "day": "Tag",

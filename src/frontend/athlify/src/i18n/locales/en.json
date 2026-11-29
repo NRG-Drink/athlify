@@ -25,10 +25,11 @@
         "reset": "Reset filters",
         "period": "Period",
         "periods": {
-          "30d": "30 days",
-          "90d": "90 days",
-          "1y": "1 year",
-          "all": "All"
+          "42d": "42 days",
+          "ytd": "YTD",
+          "firstHalf": "First half",
+          "secondHalf": "Second half",
+          "fullYear": "Full year"
         },
         "from": "From",
         "to": "To",
@@ -44,7 +45,7 @@
           "lastYear": "Same period last year",
           "previous": "Previous period"
         },
-        "compareAllHint": "With “All”, no comparison is possible."
+        "compareAllHint": "Without a start date, no comparison is possible."
       },
       "grouping": {
         "day": "Day",

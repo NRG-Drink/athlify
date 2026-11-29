@@ -1,4 +1,8 @@
-export const periods = ['30d', '90d', '1y', 'all'] as const
+/**
+ * Quick ranges of the Dashboard, resolved against today: the last 42 days, this year to date, the
+ * first or second half of this year and this whole year.
+ */
+export const periods = ['42d', 'ytd', 'firstHalf', 'secondHalf', 'fullYear'] as const
 
 export type Period = (typeof periods)[number]
 
@@ -10,21 +14,30 @@ export function parseAggregation(raw: string | null): Aggregation {
   return aggregations.find((aggregation) => aggregation === raw) ?? 'day'
 }
 
-const periodDays: Record<Exclude<Period, 'all'>, number> = {
-  '30d': 30,
-  '90d': 90,
-  '1y': 365,
-}
-
 /** Reads a period from user-controlled input (for example a URL parameter); unknown values fall back. */
 export function parsePeriod(raw: string | null, fallback: Period): Period {
   return periods.find((period) => period === raw) ?? fallback
 }
 
-/** First moment of the period: local midnight, N days before `now`. `undefined` means unbounded. */
-export function periodStart(period: Period, now: Date): Date | undefined {
-  if (period === 'all') return undefined
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - periodDays[period])
+export function periodRange(period: Period, now: Date): DateRange {
+  const year = now.getFullYear()
+  const today = localDateKey(now)
+  const day = (month: number, date: number) => localDateKey(new Date(year, month, date))
+  switch (period) {
+    case '42d':
+      return {
+        from: localDateKey(new Date(year, now.getMonth(), now.getDate() - 41)),
+        to: today,
+      }
+    case 'ytd':
+      return { from: day(0, 1), to: today }
+    case 'firstHalf':
+      return { from: day(0, 1), to: day(5, 30) }
+    case 'secondHalf':
+      return { from: day(6, 1), to: day(11, 31) }
+    case 'fullYear':
+      return { from: day(0, 1), to: day(11, 31) }
+  }
 }
 
 export interface DateRange {
@@ -52,8 +65,7 @@ export function dateFromKey(value: string): Date {
 }
 
 export function defaultDateRange(today: Date): DateRange {
-  const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - periodDays['90d'])
-  return { from: localDateKey(from), to: localDateKey(today) }
+  return periodRange('42d', today)
 }
 
 function isValidDateString(value: string): boolean {
@@ -72,12 +84,6 @@ export function validateDateRange(from: string, to: string): DateRangeValidation
   return { valid: true, range: { from, to } }
 }
 
-function rangeFromPeriod(period: Period, now: Date): DateRange {
-  if (period === 'all') return { from: '1900-01-01', to: localDateKey(now) }
-  const start = periodStart(period, now) ?? now
-  return { from: localDateKey(start), to: localDateKey(now) }
-}
-
 export function parseDateRange(
   from: string | null,
   to: string | null,
@@ -88,8 +94,7 @@ export function parseDateRange(
   const parsed = from && to ? validateDateRange(from, to) : undefined
   if (parsed?.valid) return parsed.range
   if (legacyPeriod) {
-    const period = parsePeriod(legacyPeriod, '90d')
-    return rangeFromPeriod(period, now)
+    return periodRange(parsePeriod(legacyPeriod, '42d'), now)
   }
   return fallback
 }

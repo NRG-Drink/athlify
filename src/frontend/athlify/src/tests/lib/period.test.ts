@@ -4,14 +4,15 @@ import {
   parseAggregation,
   parseDateRange,
   parsePeriod,
-  periodStart,
+  periodRange,
   validateDateRange,
 } from '../../lib/period'
 
 describe('parsePeriod', () => {
   it('accepts the known periods', () => {
-    expect(parsePeriod('30d', '90d')).toBe('30d')
-    expect(parsePeriod('all', '90d')).toBe('all')
+    expect(parsePeriod('42d', 'ytd')).toBe('42d')
+    expect(parsePeriod('ytd', '42d')).toBe('ytd')
+    expect(parsePeriod('fullYear', '42d')).toBe('fullYear')
   })
 
   describe('parseAggregation', () => {
@@ -27,22 +28,31 @@ describe('parsePeriod', () => {
   })
 
   it('falls back for unknown or missing values', () => {
-    expect(parsePeriod('bogus', '90d')).toBe('90d')
-    expect(parsePeriod(null, '1y')).toBe('1y')
+    expect(parsePeriod('bogus', '42d')).toBe('42d')
+    expect(parsePeriod('3m', '42d')).toBe('42d')
+    expect(parsePeriod(null, 'ytd')).toBe('ytd')
   })
 })
 
-describe('periodStart', () => {
-  it('is local midnight N days before now, and unbounded for the whole period', () => {
-    expect(periodStart('30d', new Date(2026, 9, 3, 15, 30))).toEqual(new Date(2026, 8, 3))
-    expect(periodStart('all', new Date())).toBeUndefined()
+describe('periodRange', () => {
+  const now = new Date(2026, 9, 3, 15, 30)
+
+  it('covers the last 42 days, both ends included', () => {
+    expect(periodRange('42d', now)).toEqual({ from: '2026-08-23', to: '2026-10-03' })
+  })
+
+  it('covers this year to date, its halves and the whole year', () => {
+    expect(periodRange('ytd', now)).toEqual({ from: '2026-01-01', to: '2026-10-03' })
+    expect(periodRange('firstHalf', now)).toEqual({ from: '2026-01-01', to: '2026-06-30' })
+    expect(periodRange('secondHalf', now)).toEqual({ from: '2026-07-01', to: '2026-12-31' })
+    expect(periodRange('fullYear', now)).toEqual({ from: '2026-01-01', to: '2026-12-31' })
   })
 
   describe('date ranges', () => {
     const today = new Date(2026, 9, 3, 15, 30)
 
-    it('defaults to the last 90 local calendar days', () => {
-      expect(defaultDateRange(today)).toEqual({ from: '2026-07-05', to: '2026-10-03' })
+    it('defaults to the last 42 days', () => {
+      expect(defaultDateRange(today)).toEqual({ from: '2026-08-23', to: '2026-10-03' })
     })
 
     it('accepts valid inclusive ISO dates', () => {
@@ -69,9 +79,9 @@ describe('periodStart', () => {
         from: '2026-01-01',
         to: '2026-02-01',
       })
-      expect(parseDateRange(null, null, fallback, today, '30d')).toEqual({
-        from: '2026-09-03',
-        to: '2026-10-03',
+      expect(parseDateRange(null, null, fallback, today, 'secondHalf')).toEqual({
+        from: '2026-07-01',
+        to: '2026-12-31',
       })
     })
   })

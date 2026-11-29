@@ -74,7 +74,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     const current = new URLSearchParams(paramsKey)
     const periodParam = current.get(DASHBOARD_PERIOD_PARAM)
     const period = periods.includes(periodParam as Period)
-      ? parsePeriod(periodParam, '90d')
+      ? parsePeriod(periodParam, '42d')
       : undefined
     const range = parseDateRange(
       current.get(DASHBOARD_FROM_PARAM),

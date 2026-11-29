@@ -112,6 +112,45 @@ describe('DashboardPage', () => {
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
   })
 
+  it('offers 42 days, YTD, both halves and the full year as quick ranges', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+
+    expect(
+      within(periods)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr'])
+
+    for (const [label, period] of [
+      ['42 Tage', '42d'],
+      ['YTD', 'ytd'],
+      ['2. Halbjahr', 'secondHalf'],
+      ['Ganzes Jahr', 'fullYear'],
+    ]) {
+      await user.click(within(periods).getByRole('button', { name: label }))
+
+      await waitFor(() => expect(router.state.location.search).toContain(`period=${period}`))
+      expect(within(periods).getByRole('button', { name: label })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+    }
+  })
+
+  it('shows the half years of this year in the date fields', async () => {
+    const year = new Date().getFullYear()
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+
+    await user.click(within(periods).getByRole('button', { name: '1. Halbjahr' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
+    )
+    expect(screen.getByRole('textbox', { name: 'Bis' })).toHaveValue(`30.06.${year}`)
+  })
+
   it('offers optional columns and remembers the choice', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     const grid = await screen.findByRole('grid')
@@ -380,13 +419,15 @@ describe('DashboardPage compare mode', () => {
     expect(router.state.location.search).not.toContain('compare')
   })
 
-  it('offers no comparison for the whole period', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: '/?period=all&group=week' })
+  it('offers no comparison without a start date', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=1900-01-01&to=2026-11-30&group=week',
+    })
     await screen.findByRole('grid')
 
     expect(screen.getByRole('button', { name: 'Vorjahreszeitraum' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Vorperiode' })).toBeDisabled()
-    expect(screen.getByText('Bei «Alles» ist kein Vergleich möglich.')).toBeInTheDocument()
+    expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
   })
 
   it('saves the comparison in a preset', async () => {
