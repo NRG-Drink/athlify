@@ -8,7 +8,7 @@ import { parseDuration } from './activityInput'
 import { formatDuration } from './activityFormatting'
 
 interface DurationFieldProps {
-  /** `h:mm`, or the typed text while it is not a duration. */
+  /** `h:mm`, or the typed text (such as hours) until the field is left. */
   value: string
   onChange: (value: string) => void
   /** Accessible name of the text field. */
@@ -17,7 +17,9 @@ interface DurationFieldProps {
 }
 
 /**
- * A duration as `h:mm`. It can be typed (`1.30` is normalised to `1:30` when the field is left) or
+ * A duration as `h:mm`. It can be typed as `h:mm` or as whole or decimal hours (`3` becomes `3:00`, `1.5` and `1,5`
+ * become `1:30` when the field is
+ * left) or
  * picked from a popup with the hours 0 to 23 and the minutes in steps of five; longer durations are
  * typed. Invalid text stays, so the caller's validation reports it. The popup is not portalled.
  */

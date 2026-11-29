@@ -21,25 +21,42 @@ const valid = (overrides: Partial<ActivityInputValues> = {}): ActivityInputValue
 })
 
 describe('parseDuration', () => {
-  it('reads h:mm with a colon or a point', () => {
+  it('reads h:mm', () => {
     expect(parseDuration('1:30')).toBe(5400)
-    expect(parseDuration('1.30')).toBe(5400)
-    expect(parseDuration(' 12.05 ')).toBe(43500)
+    expect(parseDuration(' 12:05 ')).toBe(43500)
     expect(parseDuration('0:00')).toBe(0)
+  })
+
+  it('reads whole hours', () => {
+    expect(parseDuration('3')).toBe(10800)
+    expect(parseDuration(' 90 ')).toBe(324000)
+    expect(parseDuration('0')).toBe(0)
+  })
+
+  it('reads decimal hours with a point or a comma, rounded to whole minutes', () => {
+    expect(parseDuration('1.50')).toBe(5400)
+    expect(parseDuration('1,5')).toBe(5400)
+    expect(parseDuration('0.25')).toBe(900)
+    expect(parseDuration('1.333')).toBe(4800)
+    expect(parseDuration('1.30')).toBe(4680)
   })
 
   it('rejects anything else', () => {
     expect(parseDuration('')).toBeNull()
-    expect(parseDuration('90')).toBeNull()
+    expect(parseDuration('-3')).toBeNull()
     expect(parseDuration('1:75')).toBeNull()
     expect(parseDuration('1:02:05')).toBeNull()
     expect(parseDuration('1:5')).toBeNull()
     expect(parseDuration('abc')).toBeNull()
+    expect(parseDuration('1.')).toBeNull()
+    expect(parseDuration('.5')).toBeNull()
+    expect(parseDuration('1,5,0')).toBeNull()
   })
 
   it('reads any number of hour digits, which validation then limits', () => {
     expect(parseDuration('600000:00')).toBe(2_160_000_000)
     expect(parseDuration(`${'9'.repeat(400)}:00`)).toBe(Infinity)
+    expect(parseDuration(`${'9'.repeat(400)}.5`)).toBe(Infinity)
   })
 })
 
@@ -66,8 +83,9 @@ describe('validate', () => {
   })
 
   it('checks duration format and that it is above zero', () => {
-    expect(validate(valid({ duration: '90' }), t, now).duration).toBe(
-      'Bitte im Format Std:Min eingeben.',
+    expect(validate(valid({ duration: '3' }), t, now).duration).toBeUndefined()
+    expect(validate(valid({ duration: '1h' }), t, now).duration).toBe(
+      'Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.',
     )
     expect(validate(valid({ duration: '0:00' }), t, now).duration).toBe(
       'Bitte einen Wert grösser als 0 eingeben.',
@@ -76,7 +94,7 @@ describe('validate', () => {
 
   it('rejects durations beyond the 32-bit seconds the API stores, including overflow', () => {
     expect(validate(valid({ duration: '596523:14' }), t, now).duration).toBeUndefined()
-    for (const duration of ['596523:15', '600000:00', `${'9'.repeat(400)}:00`])
+    for (const duration of ['596523:15', '600000:00', '600000.5', '600000', `${'9'.repeat(400)}`])
       expect(validate(valid({ duration }), t, now).duration).toBe('Höchstens 596523:14 Std.')
   })
 
@@ -197,7 +215,7 @@ describe('toInput', () => {
   it('keeps the stored seconds while the minutes are unchanged', () => {
     // 3725 s is shown as 1:02.
     expect(toInput(valid({ duration: '1:02', time: 3725 })).time).toBe(3725)
-    expect(toInput(valid({ duration: '1.02', time: 3725 })).time).toBe(3725)
+    expect(toInput(valid({ duration: '1,0333', time: 3725 })).time).toBe(3725)
     expect(toInput(valid({ duration: '1:03', time: 3725 })).time).toBe(3780)
     expect(toInput(valid({ duration: '1:02', time: null })).time).toBe(3720)
   })

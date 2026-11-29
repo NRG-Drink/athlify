@@ -25,6 +25,9 @@ const row: ActivityInputSource = {
 
 describe('activityInputFromCellChange', () => {
   it('converts edited date, duration and decimal cells into one valid input', () => {
+    expect(activityInputFromCellChange(row, 'time', '1,25', t)).toMatchObject({
+      input: { time: 4500 },
+    })
     const result = activityInputFromCellChange(row, 'time', '2:05', t)
 
     expect(result).toMatchObject({

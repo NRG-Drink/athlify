@@ -404,7 +404,7 @@
         "INDOOR": "Indoor"
       },
       "columnHints": {
-        "duration": "Riding time in hours and minutes, for example 1:30 for an hour and a half.",
+        "duration": "Riding time as h:mm or in hours, for example 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elevationGain": "Total climbing of the ride in metres.",
         "speed": "Average speed: distance divided by riding time. Athlify calculates it automatically.",
         "tss": "Training Stress Score: how much a ride loaded you. 100 is about one hour at your threshold power.",
@@ -518,7 +518,7 @@
         "tagCreated": "Tag “{{name}}” created.",
         "tagCreateFailed": "The tag could not be created. Does it already exist?",
         "errors": {
-          "duration": "Please use h:mm.",
+          "duration": "Please use h:mm or hours (for example 1.5).",
           "durationRange": "At most {{max}} h.",
           "futureDate": "The date must not be in the future.",
           "heartRateRange": "Please enter a value between 20 and 250.",

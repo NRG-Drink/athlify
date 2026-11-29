@@ -15,14 +15,24 @@ function Harness({ initial }: { initial: string }) {
 }
 
 describe('DurationField', () => {
-  it('normalises a valid typed duration when left and keeps invalid text', async () => {
+  it('converts typed whole and decimal hours to h:mm when left and keeps invalid text', async () => {
     const user = userEvent.setup()
     render(<Harness initial="" />)
     const input = screen.getByRole('textbox', { name: 'Dauer' })
 
-    await user.type(input, '1.30')
+    await user.type(input, '1.50')
     await user.tab()
     expect(input).toHaveValue('1:30')
+
+    await user.clear(input)
+    await user.type(input, '3')
+    await user.tab()
+    expect(input).toHaveValue('3:00')
+
+    await user.clear(input)
+    await user.type(input, '2,25')
+    await user.tab()
+    expect(input).toHaveValue('2:15')
 
     await user.clear(input)
     await user.type(input, '1:75')

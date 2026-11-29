@@ -187,11 +187,12 @@ In short:
   `DateTimeField` puts both under one label. Activities use grid cell
   editing instead; their date and duration cells open popup editors with
   `DateTimeField` and `DurationField` (`h:mm`, hours 0–23 and five-minute
-  steps picked, longer durations typed). Never use native `date`, `time` or `datetime-local`
+  steps picked, longer durations typed as `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
   inputs: they follow the browser's locale (`11/01/2026, 11:31 PM`).
 - Every text field is normalised when it is left: numbers to their
-  canonical form (`42,50` → `42.5`), durations to `h:mm` (`1.20` →
-  `1:20`), times to `HH:MM`, dates to `DD.MM.YYYY`.
+  canonical form (`42,50` → `42.5`), durations to `h:mm`
+  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00`, `1.5`
+  and `1,5` → `1:30`), times to `HH:MM`, dates to `DD.MM.YYYY`.
 - Activity durations are edited in the grid and keep their stored seconds
   when the edited minutes remain unchanged. A duration above `596523:14`
   (the API's 32-bit seconds) is rejected with "Höchstens 596523:14 Std.";
