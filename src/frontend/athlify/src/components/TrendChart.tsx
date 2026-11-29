@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { LuChartLine } from 'react-icons/lu'
 import {
+  Area,
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -28,7 +29,7 @@ export interface TrendSeries {
   decimals: number
   /** A CSS colour, normally a `var(--chakra-colors-chart-…)` token. */
   color: string
-  kind: 'bar' | 'line'
+  kind: 'bar' | 'line' | 'area'
   /** SVG dash pattern of a line, so series that repeat a colour stay apart; solid when unset. */
   dash?: string
   /** Values by bucket key; buckets without a value are left out. */
@@ -224,6 +225,20 @@ export const TrendChart = memo(function TrendChart({
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
                 />
+              ) : entry.kind === 'area' ? (
+                <Area
+                  key={entry.key}
+                  dataKey={entry.key}
+                  yAxisId={entry.unit}
+                  stroke={entry.color}
+                  strokeDasharray={entry.dash}
+                  strokeWidth={2}
+                  fill={entry.color}
+                  fillOpacity={0.2}
+                  dot={false}
+                  connectNulls
+                  isAnimationActive={false}
+                />
               ) : (
                 <Line
                   key={entry.key}
@@ -287,6 +302,19 @@ function TrendLegend({ series, onToggleSeries }: TrendLegendProps) {
             <svg width="20" height="10" aria-hidden>
               {entry.kind === 'bar' ? (
                 <rect x="3" y="0" width="14" height="10" rx="2" fill={entry.color} />
+              ) : entry.kind === 'area' ? (
+                <>
+                  <rect x="0" y="0" width="20" height="10" fill={entry.color} fillOpacity="0.2" />
+                  <line
+                    x1="0"
+                    x2="20"
+                    y1="1"
+                    y2="1"
+                    stroke={entry.color}
+                    strokeWidth="2"
+                    strokeDasharray={entry.dash}
+                  />
+                </>
               ) : (
                 <line
                   x1="0"

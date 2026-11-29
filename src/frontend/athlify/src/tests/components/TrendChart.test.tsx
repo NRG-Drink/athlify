@@ -189,6 +189,13 @@ describe('TrendChart', () => {
       await waitFor(() => expect(document.querySelectorAll('.recharts-yAxis').length).toBe(2))
     })
 
+    it('draws a series of kind area', async () => {
+      render(chart({ series: [{ ...hours, kind: 'area' }] }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull())
+      expect(document.querySelector('.recharts-line')).toBeNull()
+    })
+
     it('lists every series with its unit in the legend', async () => {
       const { getByRole } = render(chart({ series: [series[0], hours] }))
 
