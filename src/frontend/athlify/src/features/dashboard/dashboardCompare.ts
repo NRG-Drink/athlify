@@ -121,3 +121,9 @@ export function bucketIndexOf(
   const index = buckets.findIndex((bucket) => bucket.key === key)
   return index < 0 ? undefined : index
 }
+
+/**
+ * Rows of a compared panel: date header, one per chart and table. Both panels place them on the
+ * rows of one shared grid, so the matching parts always have the same height side by side.
+ */
+export const dashboardPanelRows = (chartCount: number) => chartCount + 2

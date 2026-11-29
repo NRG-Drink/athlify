@@ -1,17 +1,8 @@
 import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import type { TrendBucket, TrendMarker, TrendSeries } from '../../components/TrendChart'
+import type { TrendBucket, TrendMarker } from '../../components/TrendChart'
 import type { Grouping } from '../../lib/aggregate'
 import type { DateRange } from '../../lib/period'
 import type { ActivityFilters } from '../activities/activityFilters'
-import type { BodyStatsMetricKey } from '../body-stats/bodyStatsMetrics'
-import {
-  trackMetricByKey,
-  type ChartKind,
-  type ChartMetric,
-  type FitnessMetricKey,
-  type TrackMetricKey,
-} from './dashboardMetrics'
 import { buildTableRows, type DashboardTableRow } from './dashboardTableRows'
 import { buildDashboardView, type DashboardView } from './dashboardView'
 import type { BucketLabels } from './useBucketLabels'
@@ -30,32 +21,6 @@ const NO_MARKERS: TrendMarker[] = []
 /** Stand-in range while a range is not shown, so the hooks keep their order without loading. */
 const IDLE_RANGE: DateRange = { from: '1900-01-01', to: '1900-01-01' }
 
-/** Series colours in selection order; further series repeat them with a dashed line. */
-const seriesColors = [
-  'var(--chakra-colors-chart-primary)',
-  'var(--chakra-colors-chart-effort)',
-  'var(--chakra-colors-chart-form)',
-  'var(--chakra-colors-chart-secondary)',
-] as const
-
-function valuesOf(metric: ChartMetric, view: DashboardView): Map<string, number> {
-  const values = new Map<string, number>()
-  if (metric.group === 'track') {
-    const track = trackMetricByKey(metric.key as TrackMetricKey)
-    for (const [key, bucket] of view.activities) {
-      const value = track.value(bucket)
-      if (value !== undefined) values.set(key, value)
-    }
-  } else if (metric.group === 'fitness') {
-    for (const [key, day] of view.fitness) values.set(key, day[metric.key as FitnessMetricKey])
-  } else {
-    for (const [key, bucket] of view.bodyStats) {
-      values.set(key, bucket[metric.key as BodyStatsMetricKey])
-    }
-  }
-  return values
-}
-
 type Source = ReturnType<typeof useDashboardActivities>
 
 export interface DashboardRangeOptions {
@@ -64,10 +29,6 @@ export interface DashboardRangeOptions {
   filters: ActivityFilters
   grouping: Grouping
   refreshKey: number
-  /** The metrics the chart shows, in the order of its series. */
-  chartMetrics: readonly ChartMetric[]
-  /** The chart type the user picked per metric id. */
-  chartKinds: Readonly<Record<string, ChartKind>>
   labels: BucketLabels
 }
 
@@ -81,7 +42,6 @@ export interface DashboardRangeResult {
   /** Undefined until all sources are loaded. */
   tableRows: DashboardTableRow[] | undefined
   buckets: TrendBucket[]
-  chartSeries: TrendSeries[]
   markers: readonly TrendMarker[]
 }
 
@@ -90,11 +50,8 @@ export function useDashboardRange({
   filters,
   grouping,
   refreshKey,
-  chartMetrics,
-  chartKinds,
   labels,
 }: DashboardRangeOptions): DashboardRangeResult {
-  const { t } = useTranslation()
   const activities = useDashboardActivities(range, filters, refreshKey)
   const bodyStats = useDashboardBodyStats(range, refreshKey)
   const events = useDashboardEvents(range, refreshKey)
@@ -133,21 +90,6 @@ export function useDashboardRange({
     [view, labels, grouping],
   )
 
-  const chartSeries = useMemo<TrendSeries[]>(
-    () =>
-      chartMetrics.map((metric, index) => ({
-        key: metric.id,
-        label: t(metric.labelKey),
-        unit: metric.unit,
-        decimals: metric.decimals,
-        color: seriesColors[index % seriesColors.length],
-        dash: index < seriesColors.length ? undefined : '6 3',
-        kind: chartKinds[metric.id] ?? metric.defaultKind,
-        values: valuesOf(metric, view),
-      })),
-    [view, chartMetrics, chartKinds, t],
-  )
-
   const eventsReady = events.status === 'ready'
 
   return {
@@ -158,7 +100,6 @@ export function useDashboardRange({
     view,
     tableRows,
     buckets,
-    chartSeries,
     markers: eventsReady ? view.markers : NO_MARKERS,
   }
 }

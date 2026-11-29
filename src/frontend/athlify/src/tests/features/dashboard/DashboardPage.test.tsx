@@ -90,6 +90,16 @@ const cell = (grid: HTMLElement, rowId: string, column: string) =>
 
 const path = '/?from=2026-11-01&to=2026-11-30&group=week'
 
+const storedCharts = () =>
+  JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').charts
+
+const twoCharts = JSON.stringify({
+  charts: [
+    { id: 'a', metrics: ['track.distance'] },
+    { id: 'b', metrics: ['fitness.ctl'] },
+  ],
+})
+
 describe('DashboardPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -257,9 +267,7 @@ describe('DashboardPage', () => {
         screen.queryByRole('group', { name: 'Im Diagramm angezeigte Metriken' }),
       ).not.toBeInTheDocument(),
     )
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ cardsOpen: { chart: false, table: true } })
+    expect(storedCharts()).toMatchObject([{ open: false }])
   })
 
   it('hides the data table and remembers it in the browser', async () => {
@@ -274,8 +282,7 @@ describe('DashboardPage', () => {
     ).toMatchObject({ cardsOpen: { table: false } })
   })
 
-  const storedMetrics = () =>
-    JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').chartMetrics
+  const storedMetrics = () => storedCharts()[0].metrics
 
   it('combines metrics of several groups in the chart and remembers them', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
@@ -308,11 +315,55 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('group', { name: 'Diagrammtyp von Zeit' })).not.toBeInTheDocument()
     await user.click(within(kinds).getByRole('button', { name: 'Fläche' }))
 
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').chartKinds,
-    ).toEqual({ 'track.distance': 'area' })
+    expect(storedCharts()[0].kinds).toEqual({ 'track.distance': 'area' })
     await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull())
     expect(document.querySelector('.recharts-bar')).toBeNull()
+  })
+
+  it('adds another chart with a metric of a topic that is not shown yet, and removes it again', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    expect(screen.queryByRole('button', { name: /entfernen/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Diagramm hinzufügen' }))
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Diagramm 2' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 1' })).toBeVisible()
+    expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
+      ['track.distance'],
+      ['fitness.ctl'],
+    ])
+    const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
+    expect(within(second).getByRole('button', { name: 'Fitness-Metriken (1)' })).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Diagramm 2 entfernen' }))
+
+    await waitFor(() => expect(storedCharts()).toHaveLength(1))
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm' })).toBeVisible()
+  })
+
+  it('offers adding only on the last chart and removing on every chart', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    expect(screen.getAllByRole('button', { name: 'Diagramm hinzufügen' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /entfernen/ })).toHaveLength(2)
+  })
+
+  it('selects the metrics of each chart independently', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
+
+    await user.click(within(second).getByRole('button', { name: 'Fitness-Metriken (1)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'TSB' }))
+
+    expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
+      ['track.distance'],
+      ['fitness.ctl', 'fitness.tsb'],
+    ])
   })
 
   it('keeps at least one metric in the chart', async () => {
@@ -327,7 +378,7 @@ describe('DashboardPage', () => {
   it('hides a metric through its legend entry', async () => {
     window.localStorage.setItem(
       DASHBOARD_PREFERENCES_STORAGE_KEY,
-      JSON.stringify({ chartMetrics: ['track.distance', 'track.hours'] }),
+      JSON.stringify({ charts: [{ id: 'a', metrics: ['track.distance', 'track.hours'] }] }),
     )
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     const legend = await screen.findByRole('list', { name: 'Legende' })
@@ -800,6 +851,7 @@ describe('DashboardPage layouts', () => {
   })
 
   it('stacks Range A above Range B, each with its table left of its charts', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
     renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
     const rangeA = await screen.findByRole('region', { name: /Zeitraum A/ })
     const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
@@ -814,7 +866,7 @@ describe('DashboardPage layouts', () => {
         within(range)
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual([dates, 'Diagramm'])
+      ).toEqual([dates, 'Diagramm 1', 'Diagramm 2'])
       expect(within(range).getAllByText(dates)).toHaveLength(1)
     }
   })

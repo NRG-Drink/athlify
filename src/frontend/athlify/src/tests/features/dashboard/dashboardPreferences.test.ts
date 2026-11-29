@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addChart,
   clampTableWidth,
   parseDashboardPreferences,
+  removeChart,
 } from '../../../features/dashboard/dashboardPreferences'
 
 const tableWidthOf = (stored: unknown) =>
@@ -31,64 +33,112 @@ describe('dashboard table width preference', () => {
   })
 })
 
-describe('dashboard chart metrics preference', () => {
-  const metricsOf = (stored: unknown) =>
-    parseDashboardPreferences(JSON.stringify(stored)).chartMetrics
+describe('dashboard charts preference', () => {
+  const parse = (stored: unknown) => parseDashboardPreferences(JSON.stringify(stored))
+  const metricsOf = (stored: unknown) => parse(stored).charts.map((chart) => chart.metrics)
 
-  it('shows the distance by default', () => {
-    expect(parseDashboardPreferences(null).chartMetrics).toEqual(['track.distance'])
+  it('starts with one chart that shows the distance', () => {
+    const [chart, ...others] = parseDashboardPreferences(null).charts
+    expect(others).toEqual([])
+    expect(chart).toMatchObject({ open: true, metrics: ['track.distance'], kinds: {} })
   })
 
-  it('keeps stored metrics of every group in registry order', () => {
-    expect(metricsOf({ chartMetrics: ['body.weight', 'track.tss', 'fitness.ctl'] })).toEqual([
-      'track.tss',
-      'fitness.ctl',
-      'body.weight',
+  it('keeps the stored charts with their own metrics, in registry order', () => {
+    const preferences = parse({
+      charts: [
+        { id: 'a', open: false, metrics: ['body.weight', 'track.tss'], kinds: {} },
+        { id: 'b', metrics: ['fitness.ctl'] },
+      ],
+    })
+    expect(preferences.charts).toEqual([
+      { id: 'a', open: false, metrics: ['track.tss', 'body.weight'], kinds: {} },
+      { id: 'b', open: true, metrics: ['fitness.ctl'], kinds: {} },
     ])
   })
 
-  it('drops unknown metrics and never ends up empty', () => {
-    expect(metricsOf({ chartMetrics: ['track.tss', 'nope'] })).toEqual(['track.tss'])
-    expect(metricsOf({ chartMetrics: ['nope'] })).toEqual(['track.distance'])
-    expect(metricsOf({ chartMetrics: [] })).toEqual(['track.distance'])
-  })
-
-  it('migrates the single track metric of earlier versions', () => {
-    expect(metricsOf({ trackMetric: 'elevationGain', bodyMetric: 'weight' })).toEqual([
-      'track.elevationGain',
+  it('drops unknown metrics, keeps every chart non-empty and never ends up without a chart', () => {
+    expect(metricsOf({ charts: [{ id: 'a', metrics: ['track.tss', 'nope'] }] })).toEqual([
+      ['track.tss'],
     ])
-    expect(metricsOf({ trackMetric: 'unknown' })).toEqual(['track.distance'])
+    expect(metricsOf({ charts: [{ id: 'a', metrics: [] }] })).toEqual([['track.distance']])
+    expect(parse({ charts: [] }).charts).toHaveLength(1)
+    expect(parse({ charts: 'x' }).charts).toHaveLength(1)
   })
 
-  it('takes the open state of the chart from the earlier track card', () => {
-    const open = (stored: unknown) =>
-      parseDashboardPreferences(JSON.stringify(stored)).cardsOpen.chart
-    expect(open({ cardsOpen: { track: false } })).toBe(false)
-    expect(open({ cardsOpen: { chart: true, track: false } })).toBe(true)
-    expect(open({})).toBe(true)
+  it('gives charts with a missing or repeated id a new one', () => {
+    const ids = parse({ charts: [{ id: 'a' }, { id: 'a' }, {}] }).charts.map((chart) => chart.id)
+    expect(new Set(ids).size).toBe(3)
+    expect(ids[0]).toBe('a')
+  })
+
+  it('migrates the single chart of the previous version', () => {
+    expect(
+      parse({
+        chartMetrics: ['track.hours', 'body.weight'],
+        chartKinds: { 'track.hours': 'area' },
+        cardsOpen: { chart: false, table: true },
+      }).charts,
+    ).toMatchObject([
+      {
+        id: 'chart-1',
+        open: false,
+        metrics: ['track.hours', 'body.weight'],
+        kinds: { 'track.hours': 'area' },
+      },
+    ])
+  })
+
+  it('migrates the single track metric of the first version', () => {
+    expect(
+      parse({ trackMetric: 'elevationGain', bodyMetric: 'weight', cardsOpen: { track: false } })
+        .charts,
+    ).toMatchObject([{ open: false, metrics: ['track.elevationGain'] }])
+    expect(metricsOf({ trackMetric: 'unknown' })).toEqual([['track.distance']])
+  })
+
+  it('keeps a valid chart type per known metric and drops the rest', () => {
+    const [chart] = parse({
+      charts: [
+        {
+          id: 'a',
+          metrics: ['track.hours'],
+          kinds: { 'track.hours': 'bar', 'track.nope': 'line', 'track.tss': 'pie' },
+        },
+      ],
+    }).charts
+    expect(chart.kinds).toEqual({ 'track.hours': 'bar' })
   })
 })
 
-describe('dashboard chart types preference', () => {
-  const kindsOf = (stored: unknown) =>
-    parseDashboardPreferences(JSON.stringify({ chartKinds: stored })).chartKinds
+describe('adding and removing charts', () => {
+  const chart = (id: string, metrics: string[]) => ({ id, open: true, metrics, kinds: {} })
 
-  it('has no override by default', () => {
-    expect(parseDashboardPreferences(null).chartKinds).toEqual({})
-    expect(kindsOf(undefined)).toEqual({})
-    expect(kindsOf([])).toEqual({})
+  it('starts a new chart with a metric of the first topic that no chart shows', () => {
+    const added = addChart([chart('a', ['track.distance'])])
+    expect(added).toHaveLength(2)
+    expect(added[1]).toMatchObject({ open: true, metrics: ['fitness.ctl'], kinds: {} })
+
+    const third = addChart(added)
+    expect(third[2].metrics).toEqual(['body.weight'])
   })
 
-  it('keeps a valid type per known metric', () => {
-    expect(kindsOf({ 'track.distance': 'line', 'body.weight': 'area' })).toEqual({
-      'track.distance': 'line',
-      'body.weight': 'area',
-    })
+  it('falls back to a metric that is not shown yet once every topic is used', () => {
+    const added = addChart([
+      chart('a', ['track.distance']),
+      chart('b', ['fitness.ctl']),
+      chart('c', ['body.weight']),
+    ])
+    expect(added[3].metrics).toEqual(['track.hours'])
   })
 
-  it('drops unknown metrics and unknown types', () => {
-    expect(kindsOf({ 'track.nope': 'line', 'track.tss': 'pie', 'track.hours': 'bar' })).toEqual({
-      'track.hours': 'bar',
-    })
+  it('gives every new chart its own id', () => {
+    const charts = addChart(addChart([chart('a', ['track.distance'])]))
+    expect(new Set(charts.map((entry) => entry.id)).size).toBe(3)
+  })
+
+  it('removes a chart but keeps the last one', () => {
+    const two = [chart('a', ['track.distance']), chart('b', ['fitness.ctl'])]
+    expect(removeChart(two, 'a').map((entry) => entry.id)).toEqual(['b'])
+    expect(removeChart([two[0]], 'a').map((entry) => entry.id)).toEqual(['a'])
   })
 })

@@ -81,7 +81,10 @@
       },
       "chart": {
         "title": "Diagramm",
-        "metrics": "Im Diagramm angezeigte Metriken",
+        "metrics": "Im {{title}} angezeigte Metriken",
+        "titleNumbered": "Diagramm {{number}}",
+        "add": "Diagramm hinzufügen",
+        "remove": "{{title}} entfernen",
         "kindGroup": "Diagrammtyp von {{metric}}",
         "kind": {
           "bar": "Balken",

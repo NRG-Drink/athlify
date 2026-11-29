@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react'
 import {
   chartMetricById,
+  chartMetricGroups,
+  chartMetrics,
+  chartMetricsOfGroup,
   defaultChartMetricIds,
   parseChartKind,
   parseChartMetricIds,
@@ -12,7 +15,7 @@ export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.
 export const DASHBOARD_VIEWS_STORAGE_KEY = 'athlify.dashboard.views.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
-export const dashboardCards = ['chart', 'table'] as const
+export const dashboardCards = ['table'] as const
 
 export type DashboardCard = (typeof dashboardCards)[number]
 
@@ -23,24 +26,32 @@ export function clampTableWidth(value: number): number {
   return Math.min(DASHBOARD_TABLE_WIDTH.max, Math.max(DASHBOARD_TABLE_WIDTH.min, Math.round(value)))
 }
 
+/** One chart card of the Dashboard: its own metrics and chart types. */
+export interface DashboardChartConfig {
+  id: string
+  /** Whether the chart card is expanded. */
+  open: boolean
+  /** Ids of the metrics the chart shows (`<group>.<key>`); never empty. */
+  metrics: string[]
+  /** Chart type the user picked per metric id; metrics without an entry use their default. */
+  kinds: Record<string, ChartKind>
+}
+
 export interface DashboardPreferences {
   /** Whether the filter panel above the charts is expanded. */
   controlsOpen: boolean
   /** Which panels are expanded. */
   cardsOpen: Record<DashboardCard, boolean>
-  /** Ids of the metrics the chart shows (`<group>.<key>`); never empty. */
-  chartMetrics: string[]
-  /** Chart type the user picked per metric id; metrics without an entry use their default. */
-  chartKinds: Record<string, ChartKind>
+  /** The chart cards in display order; never empty. */
+  charts: DashboardChartConfig[]
   /** Share of a row, in percent, that the table takes next to the charts in the stacked layout. */
   tableWidth: number
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
   controlsOpen: true,
-  cardsOpen: { chart: true, table: true },
-  chartMetrics: [...defaultChartMetricIds],
-  chartKinds: {},
+  cardsOpen: { table: true },
+  charts: [{ id: 'chart-1', open: true, metrics: [...defaultChartMetricIds], kinds: {} }],
   tableWidth: DASHBOARD_TABLE_WIDTH.default,
 }
 
@@ -54,12 +65,56 @@ function parseChartKinds(raw: unknown): Record<string, ChartKind> {
   return kinds
 }
 
+function parseCharts(raw: unknown, legacy: DashboardChartConfig): DashboardChartConfig[] {
+  const seen = new Set<string>()
+  const charts = (Array.isArray(raw) ? raw : []).flatMap((item: unknown, index) => {
+    if (typeof item !== 'object' || item === null) return []
+    const { id, open, metrics, kinds } = item as Record<string, unknown>
+    const unique = typeof id === 'string' && id !== '' && !seen.has(id)
+    const chartId = unique ? id : `chart-${index + 1}-${crypto.randomUUID()}`
+    seen.add(chartId)
+    return [
+      {
+        id: chartId,
+        open: typeof open === 'boolean' ? open : true,
+        metrics: parseChartMetricIds(metrics),
+        kinds: parseChartKinds(kinds),
+      },
+    ]
+  })
+  return charts.length > 0 ? charts : [legacy]
+}
+
+/** A new chart that starts with one metric of a topic that no chart shows yet. */
+export function addChart(charts: readonly DashboardChartConfig[]): DashboardChartConfig[] {
+  const shown = new Set(charts.flatMap((chart) => chart.metrics))
+  const topic = chartMetricGroups.find((group) =>
+    chartMetricsOfGroup(group).every((metric) => !shown.has(metric.id)),
+  )
+  const metric =
+    (topic && chartMetricsOfGroup(topic)[0]) ??
+    chartMetrics.find((candidate) => !shown.has(candidate.id)) ??
+    chartMetricById(defaultChartMetricIds[0])
+  return [
+    ...charts,
+    { id: crypto.randomUUID(), open: true, metrics: [metric?.id ?? 'track.distance'], kinds: {} },
+  ]
+}
+
+/** Removes a chart; the last remaining chart stays. */
+export function removeChart(
+  charts: readonly DashboardChartConfig[],
+  id: string,
+): DashboardChartConfig[] {
+  return charts.length > 1 ? charts.filter((chart) => chart.id !== id) : [...charts]
+}
+
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {
   if (!raw) return defaultDashboardPreferences
   try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaultDashboardPreferences
-    const { controlsOpen, cardsOpen, chartMetrics, chartKinds, trackMetric, tableWidth } =
+    const { controlsOpen, cardsOpen, charts, chartMetrics, chartKinds, trackMetric, tableWidth } =
       value as Record<string, unknown>
     const storedCards = (
       typeof cardsOpen === 'object' && cardsOpen !== null ? cardsOpen : {}
@@ -68,18 +123,21 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
       controlsOpen:
         typeof controlsOpen === 'boolean' ? controlsOpen : defaultDashboardPreferences.controlsOpen,
       cardsOpen: {
-        chart:
+        table: typeof storedCards.table === 'boolean' ? storedCards.table : true,
+      },
+      charts: parseCharts(charts, {
+        id: 'chart-1',
+        open:
           typeof storedCards.chart === 'boolean'
             ? storedCards.chart
             : typeof storedCards.track === 'boolean'
               ? storedCards.track
               : true,
-        table: typeof storedCards.table === 'boolean' ? storedCards.table : true,
-      },
-      chartMetrics: Array.isArray(chartMetrics)
-        ? parseChartMetricIds(chartMetrics)
-        : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
-      chartKinds: parseChartKinds(chartKinds),
+        metrics: Array.isArray(chartMetrics)
+          ? parseChartMetricIds(chartMetrics)
+          : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
+        kinds: parseChartKinds(chartKinds),
+      }),
       tableWidth:
         typeof tableWidth === 'number' && Number.isFinite(tableWidth)
           ? clampTableWidth(tableWidth)

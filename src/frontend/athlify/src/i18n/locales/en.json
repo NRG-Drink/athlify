@@ -81,7 +81,10 @@
       },
       "chart": {
         "title": "Chart",
-        "metrics": "Metrics shown in the chart",
+        "metrics": "Metrics shown in {{title}}",
+        "titleNumbered": "Chart {{number}}",
+        "add": "Add chart",
+        "remove": "Remove {{title}}",
         "kindGroup": "Chart type of {{metric}}",
         "kind": {
           "bar": "Bar",

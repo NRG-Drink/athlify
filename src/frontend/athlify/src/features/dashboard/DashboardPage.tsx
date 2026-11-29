@@ -10,9 +10,9 @@ import {
   type ValueDomains,
 } from './dashboardCompare'
 import { DashboardFilters } from './DashboardFilters'
-import { chartMetrics } from './dashboardMetrics'
 import { DashboardPanel } from './DashboardPanel'
 import { useDashboardPreferences, useDashboardViews } from './dashboardPreferences'
+import { buildChartSeries } from './dashboardSeries'
 import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
@@ -32,16 +32,10 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const { preferences, updatePreferences } = useDashboardPreferences()
   const savedViews = useDashboardViews()
   const tags = useDashboardTags()
-  const selectedMetrics = useMemo(
-    () => chartMetrics.filter((metric) => preferences.chartMetrics.includes(metric.id)),
-    [preferences.chartMetrics],
-  )
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
     refreshKey,
-    chartMetrics: selectedMetrics,
-    chartKinds: preferences.chartKinds,
     labels,
   }
   const main = useDashboardRange({ ...shared, range: state.range })
@@ -79,9 +73,22 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     [changeHover],
   )
 
-  const domains = useMemo<ValueDomains>(
-    () => (comparing ? sharedDomainsByUnit(main.chartSeries, comparison.chartSeries) : {}),
-    [comparing, main.chartSeries, comparison.chartSeries],
+  const mainView = main.view
+  const comparisonView = comparison.view
+  const domains = useMemo<Record<string, ValueDomains>>(
+    () =>
+      comparing
+        ? Object.fromEntries(
+            preferences.charts.map((chart) => [
+              chart.id,
+              sharedDomainsByUnit(
+                buildChartSeries(chart, mainView, (key) => t(key)),
+                buildChartSeries(chart, comparisonView, (key) => t(key)),
+              ),
+            ]),
+          )
+        : {},
+    [comparing, preferences.charts, mainView, comparisonView, t],
   )
   const tableSync = useTableSync()
   const compareA = {
