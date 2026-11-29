@@ -5,26 +5,25 @@ import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivityListFilterModel = { values: string[] }
 
+/** AG Grid passes the column's `filterParams` to a custom filter as top-level props. */
 type ActivityGridChecklistFilterProps = Pick<
   CustomFilterProps<ActivityRow, unknown, ActivityListFilterModel>,
   'model' | 'onModelChange'
 > & {
-  filterParams?: {
-    options?: readonly FilterOption[]
-    label?: string
-    hasMore?: boolean
-    searchable?: boolean
-  }
+  options?: readonly FilterOption[]
+  label?: string
+  hasMore?: boolean
+  searchable?: boolean
 }
 
 export function ActivityGridChecklistFilter({
   model,
   onModelChange,
-  filterParams,
+  options = [],
+  label = '',
+  hasMore = false,
+  searchable,
 }: ActivityGridChecklistFilterProps) {
-  const options = filterParams?.options ?? []
-  const label = filterParams?.label ?? ''
-  const hasMore = filterParams?.hasMore ?? false
   const selected = model?.values ?? options.map(({ id }) => id)
   const visibleOptions = [
     ...options,
@@ -40,7 +39,7 @@ export function ActivityGridChecklistFilter({
       label={label}
       options={visibleOptions}
       value={selected}
-      searchable={filterParams?.searchable}
+      searchable={searchable}
       hasMore={hasMore}
       onChange={(values) => {
         if (values.length === 0 || (!hasMore && values.length === options.length)) {

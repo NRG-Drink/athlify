@@ -314,6 +314,41 @@ describe('ActivitiesPage', () => {
     expect(header).not.toHaveAttribute('aria-sort')
   })
 
+  it('lists the activity types in the type filter and filters by the selection', async () => {
+    showColumns('type')
+    const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Typ')
+    const filterButton = header.querySelector<HTMLElement>('.ag-header-cell-filter-button')
+    expect(filterButton).not.toBeNull()
+    await user.click(filterButton!)
+
+    const group = await screen.findByRole('group', { name: 'Aktivitätstyp' })
+    expect(screen.queryByText('Keine Treffer.')).not.toBeInTheDocument()
+    for (const label of ['Strasse', 'Mountainbike', 'Gravel', 'Indoor']) {
+      expect(within(group).getByRole('checkbox', { name: label })).toBeChecked()
+    }
+
+    await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { type: { in: ['ROAD', 'MOUNTAIN', 'GRAVEL'] } },
+      }),
+    )
+    expect(router.state.location.search).toBe('?type=ROAD&type=MOUNTAIN&type=GRAVEL')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
+
+    await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({ where: null }),
+    )
+  })
+
   it('shows the total number of matching activities across pages', async () => {
     renderWithRelay(
       <ActivitiesPage />,
