@@ -65,6 +65,10 @@ describe('activityInputFromCellChange', () => {
     expect(activityInputFromCellChange(row, 'distance', '-1', t)).toEqual({
       error: 'Bitte einen Wert ab 0 eingeben.',
     })
+    for (const duration of ['600000:00', `${'9'.repeat(400)}:00`])
+      expect(activityInputFromCellChange(row, 'time', duration, t)).toEqual({
+        error: 'Höchstens 596523:14 Std.',
+      })
   })
 
   it('ignores columns which are not editable activity inputs', () => {

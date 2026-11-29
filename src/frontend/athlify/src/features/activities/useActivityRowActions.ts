@@ -7,6 +7,9 @@ import { activityInputFromCellChange } from './activityCellEdit'
 import { newActivityValues, toInput, validate, type ActivityInputValues } from './activityInput'
 import { useActivityMutations } from './useActivityMutations'
 
+/** Event source of a cell put back after a rejected edit; that change is not an edit to save. */
+const RESTORE_SOURCE = 'restore'
+
 interface PinnedActivities {
   add: (row: ActivityRow) => void
   update: (id: string, change: (row: ActivityRow) => ActivityRow) => void
@@ -74,11 +77,11 @@ export function useActivityRowActions({
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent<ActivityRow>) => {
-      const { data: row, oldValue, newValue, node, column } = event
-      if (!row || oldValue === newValue) return
+      const { data: row, oldValue, newValue, node, column, source } = event
+      if (!row || oldValue === newValue || source === RESTORE_SOURCE) return
 
       const field = column.getColId()
-      const restoreCell = () => node.setDataValue(field, oldValue)
+      const restoreCell = () => node.setDataValue(field, oldValue, RESTORE_SOURCE)
       const change = activityInputFromCellChange(row, field, newValue, t)
       if (!change || 'error' in change) {
         restoreCell()

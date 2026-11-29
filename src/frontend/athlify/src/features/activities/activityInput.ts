@@ -73,10 +73,15 @@ const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
 const MIN_EFFORT = 1
 const MAX_EFFORT = 10
+/** The largest duration in seconds; the API stores it as a 32-bit integer. */
+export const MAX_DURATION_SECONDS = 2_147_483_647
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Seconds from `h:mm` (`:` or `.` as separator); `null` when the text is not a duration. */
+/**
+ * Seconds from `h:mm` (`:` or `.` as separator); `null` when the text is not a duration.
+ * Any number of hour digits is read, so the result can exceed `MAX_DURATION_SECONDS` or be `Infinity`.
+ */
 export function parseDuration(raw: string): number | null {
   const match = /^(\d+)[:.](\d{2})$/.exec(raw.trim())
   if (!match) return null
@@ -160,6 +165,10 @@ export function validate(
     const seconds = parseDuration(values.duration)
     if (seconds === null) errors.duration = t('activities.form.errors.duration')
     else if (seconds <= 0) errors.duration = t('form.errors.positive')
+    else if (!(seconds <= MAX_DURATION_SECONDS))
+      errors.duration = t('activities.form.errors.durationRange', {
+        max: formatDuration(MAX_DURATION_SECONDS),
+      })
   }
 
   const distance = parseDecimal(values.distance)

@@ -38,7 +38,10 @@ the merge UI and Strava synchronization are not implemented yet.
   that activity from the pinned area without changing the server-owned list.
 - Table cells are directly editable for every functional input field,
   including date and start time, tags, gadgets and minimum/average/maximum
-  heart rate. Calculated and system-managed values remain read-only. "Add
+  heart rate. Date and start time and the duration are typed or picked in
+  popup cell editors; a duration is at most 596523:14 hours (the stored
+  32-bit seconds), and a rejected edit keeps the old value without saving.
+  Calculated and system-managed values remain read-only. "Add
   activity" immediately creates a row with the most recent activity type (or
   ROAD), the current date and time, a one-minute duration, zero distance and a
   localized "New Activity" description.

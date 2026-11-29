@@ -191,6 +191,7 @@
       "time": "Time",
       "openCalendar": "Open calendar",
       "openTimePicker": "Pick a time",
+      "openDurationPicker": "Pick a duration",
       "hours": "Hours",
       "minutes": "Minutes",
       "errors": {
@@ -518,6 +519,7 @@
         "tagCreateFailed": "The tag could not be created. Does it already exist?",
         "errors": {
           "duration": "Please use h:mm.",
+          "durationRange": "At most {{max}} h.",
           "futureDate": "The date must not be in the future.",
           "heartRateRange": "Please enter a value between 20 and 250.",
           "heartRateOrder": "Min ≤ avg ≤ max – please check the values.",

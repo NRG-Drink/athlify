@@ -12,6 +12,7 @@ import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
+import { ActivityDateTimeCellEditor, ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { activityTypes, moods, winds, type FilterOption } from './activityFilters'
 import type { Formatter } from '../../i18n/useFormat'
 import {
@@ -222,8 +223,8 @@ export function useActivitiesGridColumns({
         filter: 'agDateColumnFilter',
         filterParams: dateFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ActivityDateTimeCellEditor,
+        cellEditorPopup: true,
         valueFormatter: ({ value }) => {
           if (typeof value !== 'string') return ''
           const date = new Date(value)
@@ -276,8 +277,8 @@ export function useActivitiesGridColumns({
         filter: 'agNumberColumnFilter',
         filterParams: numberFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ActivityDurationCellEditor,
+        cellEditorPopup: true,
         valueFormatter: ({ value }) => (typeof value === 'number' ? formatDuration(value) : '—'),
         cellStyle: numericCellStyle,
       },

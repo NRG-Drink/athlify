@@ -185,13 +185,17 @@ In short:
   stays as typed and the form's validation reports it) and times with
   `TimeField` (`HH:MM`, typed or picked from hours and five-minute steps);
   `DateTimeField` puts both under one label. Activities use grid cell
-  editing instead. Never use native `date`, `time` or `datetime-local`
+  editing instead; their date and duration cells open popup editors with
+  `DateTimeField` and `DurationField` (`h:mm`, hours 0–23 and five-minute
+  steps picked, longer durations typed). Never use native `date`, `time` or `datetime-local`
   inputs: they follow the browser's locale (`11/01/2026, 11:31 PM`).
 - Every text field is normalised when it is left: numbers to their
   canonical form (`42,50` → `42.5`), durations to `h:mm` (`1.20` →
   `1:20`), times to `HH:MM`, dates to `DD.MM.YYYY`.
 - Activity durations are edited in the grid and keep their stored seconds
-  when the edited minutes remain unchanged.
+  when the edited minutes remain unchanged. A duration above `596523:14`
+  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14 Std.";
+  a rejected cell edit shows a toast and puts the old value back.
 - Number fields carry their unit as an addon beside the input. A group of
   fields with the same unit (heart rate min/Ø/max) names it once in the
   legend ("Herzfrequenz (bpm)") instead, so three fields fit side by side
@@ -269,6 +273,7 @@ Before designing something new, check whether one of these already covers it
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
+| `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |

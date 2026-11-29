@@ -36,6 +36,11 @@ describe('parseDuration', () => {
     expect(parseDuration('1:5')).toBeNull()
     expect(parseDuration('abc')).toBeNull()
   })
+
+  it('reads any number of hour digits, which validation then limits', () => {
+    expect(parseDuration('600000:00')).toBe(2_160_000_000)
+    expect(parseDuration(`${'9'.repeat(400)}:00`)).toBe(Infinity)
+  })
 })
 
 describe('validate', () => {
@@ -67,6 +72,12 @@ describe('validate', () => {
     expect(validate(valid({ duration: '0:00' }), t, now).duration).toBe(
       'Bitte einen Wert grösser als 0 eingeben.',
     )
+  })
+
+  it('rejects durations beyond the 32-bit seconds the API stores, including overflow', () => {
+    expect(validate(valid({ duration: '596523:14' }), t, now).duration).toBeUndefined()
+    for (const duration of ['596523:15', '600000:00', `${'9'.repeat(400)}:00`])
+      expect(validate(valid({ duration }), t, now).duration).toBe('Höchstens 596523:14 Std.')
   })
 
   it('allows zero but not negative distance and elevation', () => {
