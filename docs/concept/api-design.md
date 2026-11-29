@@ -57,6 +57,18 @@ Every domain area follows the Body-Stats pattern described below.
   Until authentication exists, every request acts as the development user.
 - **Errors.** `VALIDATION_ERROR` lists every invalid value of an input at once
   and stores nothing; `NOT_AUTHENTICATED` means that no user is signed in.
+  The English `message` is a diagnostic only: clients identify an error by
+  its extensions and translate it
+  ([ADR-015](../copilot/adr/ADR-015-validation-error-contract.md)). An input
+  validation error names the camelCase input field in `extensions.field`.
+  A missing required value carries no rule. Every other rule carries a stable
+  `extensions.rule`, and its limit is sent as a further extension. For
+  example, a text longer than its limit has `rule: "TOO_LONG"` and
+  `maxLength`. A linked record that is missing or belongs to another user
+  ("not found") is reported without a field. The users, bicycle, gadget and
+  maintenance cycle inputs follow this contract. Activities, merges,
+  Body-Stats, Events and Tags still report their older field spelling, and
+  most of their rules carry no `rule` yet.
 - **Cost.** The query cost limits are raised to 10,000 so that a filtered page
   of 200 activities passes; larger nested selections must page.
 
@@ -93,9 +105,26 @@ still planned.
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
 | `me` | The signed-in user (email, name, language, role). |
 
-Bicycle and gadget validation: brand and model required (up to 100
-characters), price not negative, deactivation date not before the purchase
-date.
+Bicycle and gadget validation (`extensions.field` → `extensions.rule`):
+
+| Field | Rule | When |
+|---|---|---|
+| `brand`, `model` | none | Missing (required). |
+| `brand`, `model`, `nickname` | `TOO_LONG` (`maxLength: 100`) | Longer than 100 characters. |
+| `description` | `TOO_LONG` (`maxLength: 2000`) | Longer than 2000 characters. |
+| `price` | `PRICE_NEGATIVE` | Below 0. |
+| `price` | `PRICE_TOO_LARGE` | Above 99,999,999.99, the largest value the database stores. A price with more than two decimals is rounded to cents. |
+| `deactivationDate` | `DEACTIVATION_BEFORE_PURCHASE` | Before the purchase date. |
+
+Maintenance cycle validation:
+
+| Field | Rule | When |
+|---|---|---|
+| `vehicleId` | `EXACTLY_ONE_PARENT` | Neither or both of `vehicleId` and `gadgetId` are set. |
+| `name` | none / `TOO_LONG` (`maxLength: 100`) | Missing / longer than 100 characters. |
+| `description` | `TOO_LONG` (`maxLength: 2000`) | Longer than 2000 characters. |
+| `intervalDistance` | `INTERVAL_REQUIRED` | Neither interval is set. |
+| `intervalDistance`, `intervalDays` | `INTERVAL_NOT_POSITIVE` | The interval is 0 or less. |
 
 ## Body-Stats
 

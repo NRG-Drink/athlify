@@ -32,8 +32,8 @@ public class UserAdminPostgresTests
         await using var factory = new PostgresWebApplicationFactory();
 
         await DemoteSeededAdministratorsAsync(factory);
-        var ada = await CreateAdminAsync(factory, "ada@example.com");
-        var bo = await CreateAdminAsync(factory, "bo@example.com");
+        var ada = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
+        var bo = await factory.CreateClientForNewUserAsync("bo@example.com", UserRole.Admin);
         var adaId = await GlobalIdAsync(ada, "ada@example.com");
         var boId = await GlobalIdAsync(ada, "bo@example.com");
 
@@ -55,8 +55,8 @@ public class UserAdminPostgresTests
         await using var factory = new PostgresWebApplicationFactory();
 
         await DemoteSeededAdministratorsAsync(factory);
-        var ada = await CreateAdminAsync(factory, "ada@example.com");
-        var bo = await CreateAdminAsync(factory, "bo@example.com");
+        var ada = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
+        var bo = await factory.CreateClientForNewUserAsync("bo@example.com", UserRole.Admin);
         var adaId = await GlobalIdAsync(ada, "ada@example.com");
         var boId = await GlobalIdAsync(ada, "bo@example.com");
         const string deleteUser = "mutation($id: ID!) { deleteUser(id: $id) }";
@@ -78,7 +78,7 @@ public class UserAdminPostgresTests
         await using var factory = new PostgresWebApplicationFactory();
 
         await DemoteSeededAdministratorsAsync(factory);
-        var admin = await CreateAdminAsync(factory, "ada@example.com");
+        var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
         await SeedLinkedDataAsync(factory, "luca@example.com");
         var id = await GlobalIdAsync(admin, "luca@example.com");
 
@@ -99,7 +99,7 @@ public class UserAdminPostgresTests
         await using var factory = new PostgresWebApplicationFactory();
 
         await DemoteSeededAdministratorsAsync(factory);
-        var admin = await CreateAdminAsync(factory, "ada@example.com");
+        var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
         var baselineJoinRows = await CountJoinRowsAsync(factory);
         var victimId = await SeedLinkedDataAsync(factory, "luca@example.com");
         var survivorId = await SeedLinkedDataAsync(factory, "mia@example.com");
@@ -186,23 +186,6 @@ public class UserAdminPostgresTests
         await factory.Services.GetRequiredService<AdminUsers>().All(db)
             .Where(u => u.Role == UserRole.Admin)
             .ExecuteUpdateAsync(s => s.SetProperty(u => u.Role, UserRole.User));
-    }
-
-    private static async Task<HttpClient> CreateAdminAsync(PostgresWebApplicationFactory factory, string username)
-    {
-        int userId;
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-            var user = new User { Username = username, FirstName = "Test", LastName = username, Role = UserRole.Admin };
-            db.Users.Add(user);
-            await db.SaveChangesAsync();
-            userId = user.Id;
-        }
-
-        var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add(TestCurrentUser.Header, userId.ToString());
-        return client;
     }
 
     private static async Task<int> CountAdministratorsAsync(PostgresWebApplicationFactory factory)

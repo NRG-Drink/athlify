@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Common;
+using System.Globalization;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -7,6 +8,7 @@ namespace Athlify.Api.Tests;
 public class VehicleTests : WebApiTestBase
 {
     private const string VehiclesQuery = "query { vehicles { nodes { id brand model } } }";
+    private const string VehiclePriceQuery = "query($id: ID!) { node(id: $id) { ... on Vehicle { price } } }";
 
     [Test]
     public async Task CreateUpdateAndDeleteRoundTrip()
@@ -31,26 +33,123 @@ public class VehicleTests : WebApiTestBase
         await Assert.That(updated.GetProperty("deactivationDate").GetString()).IsEqualTo("2026-01-31");
         await Assert.That(TagNames(updated)).IsEmpty();
         await Assert.That(deleted.GetString()).IsEqualTo(Id(created));
-        await Assert.That(Nodes(await DataAsync(client, VehiclesQuery), "vehicles").Count).IsEqualTo(0);
+        await AssertNoVehiclesAsync(client);
     }
 
     [Test]
-    [Arguments("", "Grail", null, null, null)]
-    [Arguments("Canyon", " ", null, null, null)]
-    [Arguments("Canyon", "Grail", null, null, -1.0)]
-    [Arguments("Canyon", "Grail", "2025-05-01", "2025-04-30", null)]
-    public async Task InvalidValuesAreRejected(
-        string brand, string model, string? purchaseDate, string? deactivationDate, double? price)
+    [Arguments("brand", "")]
+    [Arguments("model", " ")]
+    public async Task MissingRequiredTextNamesTheFieldWithoutARule(string field, string value)
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateVehicleMutation, new { input = With(VehicleInput(), field, value) });
+
+        await AssertValidationRuleAsync(root, field, rule: null);
+        await AssertNoVehiclesAsync(client);
+    }
+
+    [Test]
+    [Arguments("brand", EquipmentValidation.MaxNameLength)]
+    [Arguments("model", EquipmentValidation.MaxNameLength)]
+    [Arguments("nickname", EquipmentValidation.MaxNameLength)]
+    [Arguments("description", EquipmentValidation.MaxDescriptionLength)]
+    public async Task OverlongTextNamesTheTooLongRuleAndLimit(string field, int maxLength)
     {
         var client = await CreateUserClientAsync();
 
         var root = await PostAsync(client, CreateVehicleMutation, new
         {
-            input = VehicleInput(brand, model, purchaseDate, deactivationDate, (decimal?)price),
+            input = With(VehicleInput(), field, new string('a', maxLength + 1)),
         });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(Nodes(await DataAsync(client, VehiclesQuery), "vehicles").Count).IsEqualTo(0);
+        await AssertValidationRuleAsync(root, field, ValidationErrors.TooLongRule, maxLength);
+        await AssertNoVehiclesAsync(client);
+    }
+
+    [Test]
+    [Arguments("-1", EquipmentValidation.PriceNegativeRule)]
+    [Arguments("-0.001", EquipmentValidation.PriceNegativeRule)]
+    [Arguments("100000000", EquipmentValidation.PriceTooLargeRule)]
+    [Arguments("99999999.995", EquipmentValidation.PriceTooLargeRule)]
+    public async Task InvalidPriceNamesTheRule(string price, string rule)
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateVehicleMutation, new
+        {
+            input = VehicleInput(price: decimal.Parse(price, CultureInfo.InvariantCulture)),
+        });
+
+        await AssertValidationRuleAsync(root, "price", rule);
+        await AssertNoVehiclesAsync(client);
+    }
+
+    [Test]
+    public async Task DeactivationBeforePurchaseNamesTheRule()
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateVehicleMutation, new
+        {
+            input = VehicleInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
+        });
+
+        await AssertValidationRuleAsync(root, "deactivationDate", EquipmentValidation.DeactivationBeforePurchaseRule);
+        await AssertNoVehiclesAsync(client);
+    }
+
+    [Test]
+    public async Task AllErrorsOfOneInputAreReturnedTogether()
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateVehicleMutation, new
+        {
+            input = VehicleInput(brand: "", purchaseDate: "2025-05-01", deactivationDate: "2025-04-30", price: -1m),
+        });
+
+        await Assert.That(ErrorCodes(root)).IsEquivalentTo(Enumerable.Repeat(DomainErrors.ValidationCode, 3));
+        await Assert.That(ErrorFields(root)).IsEquivalentTo(new[] { "brand", "price", "deactivationDate" });
+        await AssertNoVehiclesAsync(client);
+    }
+
+    [Test]
+    public async Task LargestStorablePriceIsAccepted()
+    {
+        var client = await CreateUserClientAsync();
+
+        var created = await CreateVehicleAsync(client, VehicleInput(price: EquipmentValidation.MaxPrice));
+
+        await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(EquipmentValidation.MaxPrice);
+    }
+
+    [Test]
+    public async Task InvalidUpdateNamesTheFieldAndKeepsTheRecord()
+    {
+        var client = await CreateUserClientAsync();
+        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(price: 100m)));
+
+        var root = await PostAsync(client, UpdateVehicleMutation, new
+        {
+            id = vehicle,
+            input = VehicleInput(price: EquipmentValidation.MaxPrice + 1),
+        });
+
+        var stored = (await DataAsync(client, VehiclePriceQuery, new { id = vehicle })).GetProperty("node");
+        await AssertValidationRuleAsync(root, "price", EquipmentValidation.PriceTooLargeRule);
+        await Assert.That(stored.GetProperty("price").GetDecimal()).IsEqualTo(100m);
+    }
+
+    [Test]
+    public async Task PriceBeyondTheDecimalRangeIsRejected()
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateVehicleMutation, new { input = With(VehicleInput(), "price", 1e30) });
+
+        await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
+        await AssertNoVehiclesAsync(client);
     }
 
     [Test]
@@ -82,4 +181,7 @@ public class VehicleTests : WebApiTestBase
 
         await Assert.That(models).IsEquivalentTo(new[] { "Grail", "Ultimate", "Tarmac" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
+
+    private static async Task AssertNoVehiclesAsync(HttpClient client) =>
+        await Assert.That(Nodes(await DataAsync(client, VehiclesQuery), "vehicles").Count).IsEqualTo(0);
 }

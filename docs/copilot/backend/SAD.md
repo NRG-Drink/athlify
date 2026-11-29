@@ -124,7 +124,12 @@ src/backend/
   attempt, so two Administrators demoting or deleting each other at the same
   moment leave exactly one.
 - Validation rejects invalid input with `VALIDATION_ERROR`, with the input
-  field in `extensions.field` where one applies; a missing user
+  field in `extensions.field` where one applies, a stable `extensions.rule`
+  for every rule other than "required" and the limit as a further extension
+  (for example `maxLength`); `ValidationErrors` (`Domain/Common/DomainErrors.cs`)
+  builds these errors and validators keep their rule ids as public constants
+  ([ADR-015](../adr/ADR-015-validation-error-contract.md),
+  [API errors](../../concept/api-design.md)); a missing user
   gives `NOT_AUTHENTICATED`. Every rule is checked in application code; the
   database constraints are a backstop that the InMemory tests do not cover.
 - At startup the API applies pending migrations and, only in the

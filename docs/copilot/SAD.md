@@ -43,6 +43,7 @@ flowchart LR
 | UI components | Chakra UI v3 ([ADR-002](frontend/adr/ADR-002-chakra-ui-component-system.md)) | Proposed |
 | Localization | i18next ([ADR-003](frontend/adr/ADR-003-i18next-localization.md)) | Proposed |
 | API contract | GraphQL via Hot Chocolate ([ADR-001](adr/ADR-001-graphql-api-contract.md)) | Proposed; implemented for the domain areas |
+| Validation errors | Field, stable rule id and limit extensions, translated by the client ([ADR-015](adr/ADR-015-validation-error-contract.md)) | Proposed; users and Garage inputs |
 | Backend | ASP.NET Core (.NET 10) | Domain model implemented |
 | Database | PostgreSQL through Docker Compose in production and Aspire in development, EF Core migrations ([ADR-011](backend/adr/ADR-011-ef-core-migrations.md)) | In use |
 | Ownership | EF Core query filters behind `ICurrentUser` ([ADR-009](adr/ADR-009-ownership-query-filters.md)) | Proposed; implemented with a development user |

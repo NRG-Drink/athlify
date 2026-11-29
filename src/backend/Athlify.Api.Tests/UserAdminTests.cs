@@ -9,7 +9,6 @@ using Athlify.Api.Domain.Vehicles;
 using HotChocolate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -186,7 +185,7 @@ public class UserAdminTests : WebApiTestBase
 
         var root = await PostAsync(admin, CreateUser, new { input = NewUser("mia", "short") });
 
-        await AssertRuleAsync(root, "password", PasswordPolicy.TooShortRule);
+        await AssertValidationRuleAsync(root, "password", PasswordPolicy.TooShortRule);
     }
 
     [Test]
@@ -196,14 +195,7 @@ public class UserAdminTests : WebApiTestBase
 
         var root = await PostAsync(admin, CreateUser, new { input = NewUser("mia", new string('x', new PasswordPolicyOptions().MaxLength + 1)) });
 
-        await AssertRuleAsync(root, "password", PasswordPolicy.TooLongRule);
-    }
-
-    private static async Task AssertRuleAsync(JsonElement root, string field, string rule)
-    {
-        var extensions = root.GetProperty("errors").EnumerateArray().Single().GetProperty("extensions");
-        await Assert.That(extensions.GetProperty("field").GetString()).IsEqualTo(field);
-        await Assert.That(extensions.GetProperty("rule").GetString()).IsEqualTo(rule);
+        await AssertValidationRuleAsync(root, "password", PasswordPolicy.TooLongRule);
     }
 
 
