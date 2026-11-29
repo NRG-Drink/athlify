@@ -58,7 +58,7 @@ describe('Activities page state', () => {
     expect(next.get('tab')).toBe('history')
   })
 
-  it('distinguishes saved views with the same query and different column layouts', async () => {
+  it('selects only the picked view and drops it when its column layout no longer matches', async () => {
     const query = {
       filters: {},
       gridFilters: {},
@@ -82,9 +82,17 @@ describe('Activities page state', () => {
       stored('distance-view', 'Distance view', distanceColumns),
     ])
     await waitFor(() => expect(result.current.views.items).toHaveLength(2))
-
     act(() => result.current.onColumnStateChange(distanceColumns))
 
+    expect(result.current.views.selectedId).toBe('')
+
+    act(() => result.current.views.onApply('distance-view'))
     expect(result.current.views.selectedId).toBe('distance-view')
+
+    act(() => result.current.onColumnStateChange(dateColumns))
+    expect(result.current.views.selectedId).toBe('')
+
+    act(() => result.current.views.onApply(''))
+    expect(result.current.views.selectedId).toBe('')
   })
 })

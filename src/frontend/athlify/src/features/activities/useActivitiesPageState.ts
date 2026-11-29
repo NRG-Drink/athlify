@@ -16,6 +16,7 @@ import {
   type ActivitiesColumnState,
   type ActivitiesSavedView,
 } from './ActivitiesGridState'
+import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
 import {
   maxSavedViewNameLength,
   useSavedViews,
@@ -138,15 +139,13 @@ export function useActivitiesPageState(
     [changeQuery, currentQuery],
   )
 
-  const selectedViewId =
-    savedViewItems.find(
-      (view) =>
-        stableStringify(
-          applyActivityQuery(new URLSearchParams(), view.query).toString(),
-        ) ===
-        stableStringify(applyActivityQuery(new URLSearchParams(), currentQuery).toString()) &&
-        stableStringify(view.columns) === stableStringify(columnState),
-    )?.id ?? ''
+  const { selectedId: selectedViewId, choose: chooseView } = useChosenSavedView(
+    savedViewItems,
+    (view) =>
+      applyActivityQuery(new URLSearchParams(), view.query).toString() ===
+        applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
+      stableStringify(view.columns) === stableStringify(columnState),
+  )
 
   const onSaveView = useCallback(
     async (rawName: string) => {
@@ -159,20 +158,23 @@ export function useActivitiesPageState(
       ) {
         return false
       }
-      return saveView(name, { query: currentQuery, columns: columnState })
+      const savedId = await saveView(name, { query: currentQuery, columns: columnState })
+      if (savedId) chooseView(savedId)
+      return savedId !== null
     },
-    [columnState, currentQuery, saveView, savedViewItems],
+    [chooseView, columnState, currentQuery, saveView, savedViewItems],
   )
 
   const onApplyView = useCallback(
     (id: string) => {
+      chooseView(id)
       const view = savedViewItems.find((item) => item.id === id)
       if (!view) return
       setQuickFilterDraft(null)
       setColumnState(view.columns)
       changeQuery(view.query)
     },
-    [changeQuery, savedViewItems],
+    [changeQuery, chooseView, savedViewItems],
   )
 
   const onDeleteView = useCallback(

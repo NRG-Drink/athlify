@@ -63,8 +63,8 @@ export interface SavedViews<TView> {
   isSaving: boolean
   changeError: SavedViewsChangeError
   retry: () => void
-  /** Stores a view under the name; resolves to whether it was stored. */
-  save: (name: string, view: TView) => Promise<boolean>
+  /** Stores a view under the name; resolves to its id, or `null` when it was not stored. */
+  save: (name: string, view: TView) => Promise<string | null>
   /** Removes a view; resolves to whether it was removed. */
   remove: (id: string) => Promise<boolean>
 }
@@ -162,10 +162,10 @@ export function useSavedViews<TView>(
 
   const save = useCallback(
     (name: string, view: TView) =>
-      new Promise<boolean>((resolve) => {
+      new Promise<string | null>((resolve) => {
         const fail = (limitReached: boolean) => {
           setChangeError(limitReached ? 'limit' : 'save')
-          resolve(false)
+          resolve(null)
         }
         commitSave({
           variables: {
@@ -186,7 +186,7 @@ export function useSavedViews<TView>(
                 : [...current.views, saved]
               return { ...current, views }
             })
-            resolve(true)
+            resolve(saved.id)
           },
           onError: (error) => fail(hasRule(relayErrorsOf(error), 'LIMIT_REACHED')),
         })

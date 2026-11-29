@@ -223,7 +223,7 @@ export function useDashboardViews() {
       const duplicate = items.some(
         (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
       )
-      if (!name || name.length > maxSavedViewNameLength || duplicate) return false
+      if (!name || name.length > maxSavedViewNameLength || duplicate) return null
       return saveView(name, { search })
     },
     [items, saveView],

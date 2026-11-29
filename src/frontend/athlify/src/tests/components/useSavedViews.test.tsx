@@ -102,7 +102,7 @@ describe('useSavedViews', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
     await act(async () => {
-      expect(await result.current.save('Month', { search: '?period=month' })).toBe(true)
+      expect(await result.current.save('Month', { search: '?period=month' })).toBe('SavedView:1')
     })
 
     expect(calls(SAVE_SAVED_VIEW)).toEqual([
@@ -150,7 +150,7 @@ describe('useSavedViews', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
     await act(async () => {
-      expect(await result.current.save('Month', { search: '' })).toBe(false)
+      expect(await result.current.save('Month', { search: '' })).toBeNull()
     })
     expect(result.current.changeError).toBe('save')
 

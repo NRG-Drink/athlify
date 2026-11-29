@@ -22,6 +22,7 @@ import { parseDate } from '../../lib/dates'
 import { localDateKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
+import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
 import {
   maxSavedViewsPerScope,
   type SavedViewsChangeError,
@@ -44,8 +45,8 @@ interface DashboardFiltersProps {
   viewsSaving: boolean
   viewsChangeError: SavedViewsChangeError
   onRetryViews: () => void
-  /** Resolves to whether the preset was saved. */
-  onSaveView: (name: string, search: string) => Promise<boolean>
+  /** Resolves to the id of the saved preset, or `null` when it was not saved. */
+  onSaveView: (name: string, search: string) => Promise<string | null>
   onDeleteView: (id: string) => Promise<boolean>
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -126,7 +127,11 @@ export function DashboardFilters({
   const { t } = useTranslation()
   const [saveOpen, setSaveOpen] = useState(false)
   const [newViewName, setNewViewName] = useState('')
-  const selectedView = views.find((view) => view.search === state.search)
+  const { selectedId, choose: chooseView } = useChosenSavedView(
+    views,
+    (view) => view.search === state.search,
+  )
+  const selectedView = views.find((view) => view.id === selectedId)
   const unbounded = state.range.from === ALL_SINCE
   const compareMode = state.compare?.mode
   const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
@@ -136,7 +141,9 @@ export function DashboardFilters({
   )
 
   const saveView = async () => {
-    if (!(await onSaveView(trimmedName, state.search))) return
+    const savedId = await onSaveView(trimmedName, state.search)
+    if (!savedId) return
+    chooseView(savedId)
     setNewViewName('')
     setSaveOpen(false)
   }
@@ -174,6 +181,7 @@ export function DashboardFilters({
                     aria-label={t('dashboard.filters.preset')}
                     value={selectedView?.id ?? ''}
                     onChange={(event) => {
+                      chooseView(event.target.value)
                       const view = views.find((item) => item.id === event.target.value)
                       if (view) state.applySearch(view.search)
                     }}

@@ -579,6 +579,22 @@ describe('DashboardPage compare mode', () => {
     expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
   })
 
+  it('lets the user leave a saved preset by choosing none, without auto-selecting it again', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Vorjahr'))
+
+    await user.selectOptions(select, 'Preset wählen')
+
+    expect(select).toHaveDisplayValue('Preset wählen')
+    expect(screen.getByRole('button', { name: 'Preset löschen' })).toBeDisabled()
+  })
+
   it('saves the comparison in a preset', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })

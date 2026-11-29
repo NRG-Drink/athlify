@@ -493,3 +493,54 @@ it('explains a column in a tooltip on its header', async () => {
     { timeout: 8000 },
   )
 })
+
+it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
+  mockGridViewport()
+  const emptyFilters = { quick: '', from: '', to: '', grid: {} }
+  const savedViews = createSavedViewsServer([
+    {
+      id: 'SavedView:1',
+      scope: 'EVENTS',
+      name: 'Alle Events',
+      version: 1,
+      data: { filters: emptyFilters, sort: [], columns: [{ colId: 'name', width: 300 }] },
+    },
+    {
+      id: 'SavedView:2',
+      scope: 'EVENTS',
+      name: 'Reparaturen',
+      version: 1,
+      data: {
+        filters: { ...emptyFilters, quick: 'repair' },
+        sort: [],
+        columns: [{ colId: 'name', width: 300 }],
+      },
+    },
+  ])
+  const { router, user } = renderWithRelay(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+  const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
+  await screen.findByRole('option', { name: 'Alle Events' })
+
+  expect(select).toHaveDisplayValue('Ansicht auswählen')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Reparaturen')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
+  )
+  expect(select).toHaveDisplayValue('Reparaturen')
+
+  await user.selectOptions(select, 'Ansicht auswählen')
+  expect(select).toHaveDisplayValue('Ansicht auswählen')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Alle Events')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
+  )
+  expect(select).toHaveDisplayValue('Alle Events')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
+})

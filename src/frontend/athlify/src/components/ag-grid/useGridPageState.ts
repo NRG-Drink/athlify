@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { yearStartKey } from '../../lib/period'
+import { useChosenSavedView } from '../saved-views/useChosenSavedView'
 import {
   maxSavedViewNameLength,
   useSavedViews,
@@ -92,17 +93,17 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
     [buildWhere, fromFilter, toFilter, urlQuickFilter],
   )
 
-  const selectedSavedViewId =
-    savedViews.items.find(
-      (view) =>
-        view.filters.quick === quickFilter &&
-        view.filters.from === fromFilter &&
-        view.filters.to === toFilter &&
-        stableStringify(view.filters.grid) === stableStringify(filterModel) &&
-        stableStringify(view.sort) === stableStringify(sortModel) &&
-        (!config.selectViewByColumns ||
-          codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)),
-    )?.id ?? ''
+  const { selectedId: selectedSavedViewId, choose: chooseSavedView } = useChosenSavedView(
+    savedViews.items,
+    (view) =>
+      view.filters.quick === quickFilter &&
+      view.filters.from === fromFilter &&
+      view.filters.to === toFilter &&
+      stableStringify(view.filters.grid) === stableStringify(filterModel) &&
+      stableStringify(view.sort) === stableStringify(sortModel) &&
+      (!config.selectViewByColumns ||
+        codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)),
+  )
 
   const onQuickFilterChange = useCallback(
     (value: string) => setQuickFilterDraft({ value, basedOn: urlQuickFilter }),
@@ -191,13 +192,16 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
         return false
       }
 
-      return saveView(name, {
+      const savedId = await saveView(name, {
         filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
         sort: sortModel,
         columns: columnState,
       })
+      if (savedId) chooseSavedView(savedId)
+      return savedId !== null
     },
     [
+      chooseSavedView,
       columnState,
       filterModel,
       fromFilter,
@@ -211,6 +215,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
 
   const onApplySavedView = useCallback(
     (id: string) => {
+      chooseSavedView(id)
       const view = savedViewItems.find(({ id: savedViewId }) => savedViewId === id)
       if (!view) return
 
@@ -223,7 +228,15 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       })
       setColumnState(view.columns)
     },
-    [codec, savedViewItems, updateSearchParams, urlParams.from, urlParams.quick, urlParams.to],
+    [
+      chooseSavedView,
+      codec,
+      savedViewItems,
+      updateSearchParams,
+      urlParams.from,
+      urlParams.quick,
+      urlParams.to,
+    ],
   )
 
   const onDeleteSavedView = useCallback(
