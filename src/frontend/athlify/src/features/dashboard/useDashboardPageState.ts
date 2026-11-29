@@ -27,6 +27,16 @@ export const DASHBOARD_TO_PARAM = 'to'
 export const DASHBOARD_PERIOD_PARAM = 'period'
 export const DASHBOARD_GROUPING_PARAM = 'group'
 export const DASHBOARD_COMPARE_PARAM = 'compare'
+export const DASHBOARD_LAYOUT_PARAM = 'layout'
+
+/** How the Dashboard arranges its ranges: side by side as columns, or stacked as rows. */
+export const dashboardLayouts = ['columns', 'rows'] as const
+
+export type DashboardLayout = (typeof dashboardLayouts)[number]
+
+export function parseDashboardLayout(raw: string | null): DashboardLayout {
+  return dashboardLayouts.find((layout) => layout === raw) ?? 'columns'
+}
 const TYPE_PARAM = 'type'
 const TAG_PARAM = 'tag'
 
@@ -46,6 +56,7 @@ export interface DashboardState {
   outdoor: boolean
   /** The comparison range shown beside the main range; undefined while compare mode is off. */
   compare: ResolvedCompare | undefined
+  layout: DashboardLayout
   /** Canonical URL parameters of all filters, used to match saved presets. */
   search: string
 }
@@ -60,6 +71,7 @@ export interface DashboardStateActions {
   setTagIds: (ids: string[]) => void
   /** Turns compare mode on with the given mode, or off with undefined. */
   setCompareMode: (mode: CompareMode | undefined) => void
+  setLayout: (layout: DashboardLayout) => void
   applySearch: (search: string) => void
   reset: () => void
 }
@@ -106,6 +118,8 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     for (const type of types ?? []) canonical.append(TYPE_PARAM, type)
     for (const id of tagIds ?? []) canonical.append(TAG_PARAM, id)
     if (compare) canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
+    const layout = parseDashboardLayout(current.get(DASHBOARD_LAYOUT_PARAM))
+    if (layout === 'rows') canonical.set(DASHBOARD_LAYOUT_PARAM, layout)
 
     return {
       range,
@@ -115,6 +129,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       indoor,
       outdoor,
       compare,
+      layout,
       search: canonical.toString(),
     }
   }, [paramsKey, today])
@@ -172,6 +187,11 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       update((next) => {
         next.delete(TAG_PARAM)
         for (const id of ids) next.append(TAG_PARAM, id)
+      }),
+    setLayout: (layout) =>
+      update((next) => {
+        if (layout === 'rows') next.set(DASHBOARD_LAYOUT_PARAM, layout)
+        else next.delete(DASHBOARD_LAYOUT_PARAM)
       }),
     setCompareMode: (mode) =>
       update((next) => {

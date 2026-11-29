@@ -22,7 +22,12 @@ import { parseDate } from '../../lib/dates'
 import { localDateKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
 import type { DashboardView } from './dashboardPreferences'
-import { ALL_SINCE, type DashboardState, type DashboardStateActions } from './useDashboardPageState'
+import {
+  ALL_SINCE,
+  dashboardLayouts,
+  type DashboardState,
+  type DashboardStateActions,
+} from './useDashboardPageState'
 
 interface DashboardFiltersProps {
   state: DashboardState & DashboardStateActions
@@ -132,7 +137,7 @@ export function DashboardFilters({
         borderWidth="1px"
         borderColor="border"
         borderRadius="15px"
-        p={{ base: '3', md: '3' }}
+        p="6"
       >
         <Collapsible.Trigger display="flex" gap="2" alignItems="center">
           <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(90deg)' }}>
@@ -320,6 +325,20 @@ export function DashboardFilters({
                     onClick={() => state.setGrouping(grouping)}
                   >
                     {t(`dashboard.grouping.${grouping}`)}
+                  </Button>
+                ))}
+              </ChipGroup>
+
+              <ChipGroup label={t('dashboard.filters.layout')}>
+                {dashboardLayouts.map((layout) => (
+                  <Button
+                    key={layout}
+                    size="xs"
+                    variant={state.layout === layout ? 'solid' : 'outline'}
+                    aria-pressed={state.layout === layout}
+                    onClick={() => state.setLayout(layout)}
+                  >
+                    {t(`dashboard.filters.layouts.${layout}`)}
                   </Button>
                 ))}
               </ChipGroup>

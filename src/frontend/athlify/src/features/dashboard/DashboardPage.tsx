@@ -1,4 +1,4 @@
-import { SimpleGrid, Stack } from '@chakra-ui/react'
+import { Box, SimpleGrid, Stack } from '@chakra-ui/react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
@@ -104,6 +104,33 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     tableSync: { tableId: 'comparison', channel: tableSync },
   }
 
+  const wideProps = {
+    w: { lg: COMPARE_WIDTH },
+    mx: { lg: `calc((100% - ${COMPARE_WIDTH}) / 2)` },
+  }
+  const mainPanel = (
+    <DashboardPanel
+      result={main}
+      preferences={preferences}
+      onPreferencesChange={updatePreferences}
+      activeKey={activeKeyOf('main')}
+      onActiveKeyChange={changeMainKey}
+      compare={comparing ? compareA : undefined}
+      layout={state.layout}
+    />
+  )
+  const comparisonPanel = (
+    <DashboardPanel
+      result={comparison}
+      preferences={preferences}
+      onPreferencesChange={updatePreferences}
+      activeKey={activeKeyOf('comparison')}
+      onActiveKeyChange={changeComparisonKey}
+      compare={compareB}
+      layout={state.layout}
+    />
+  )
+
   return (
     <Stack gap="6">
       <DashboardFilters
@@ -118,39 +145,20 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
         onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
       />
 
-      {comparing ? (
-        <SimpleGrid
-          columns={{ base: 1, lg: 2 }}
-          gap="6"
-          w={{ lg: COMPARE_WIDTH }}
-          mx={{ lg: `calc((100% - ${COMPARE_WIDTH}) / 2)` }}
-        >
-          <DashboardPanel
-            result={comparison}
-            preferences={preferences}
-            onPreferencesChange={updatePreferences}
-            activeKey={activeKeyOf('comparison')}
-            onActiveKeyChange={changeComparisonKey}
-            compare={compareB}
-          />
-          <DashboardPanel
-            result={main}
-            preferences={preferences}
-            onPreferencesChange={updatePreferences}
-            activeKey={activeKeyOf('main')}
-            onActiveKeyChange={changeMainKey}
-            compare={compareA}
-          />
+      {comparing && state.layout === 'columns' && (
+        <SimpleGrid columns={{ base: 1, lg: 2 }} gap="6" {...wideProps}>
+          {comparisonPanel}
+          {mainPanel}
         </SimpleGrid>
-      ) : (
-        <DashboardPanel
-          result={main}
-          preferences={preferences}
-          onPreferencesChange={updatePreferences}
-          activeKey={activeKeyOf('main')}
-          onActiveKeyChange={changeMainKey}
-        />
       )}
+      {comparing && state.layout === 'rows' && (
+        <Stack gap="6" {...wideProps}>
+          {mainPanel}
+          {comparisonPanel}
+        </Stack>
+      )}
+      {!comparing && state.layout === 'rows' && <Box {...wideProps}>{mainPanel}</Box>}
+      {!comparing && state.layout === 'columns' && mainPanel}
     </Stack>
   )
 }

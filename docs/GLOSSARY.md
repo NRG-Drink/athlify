@@ -73,12 +73,18 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Grouping** — The bucket size of the Dashboard: day, week (ISO, Monday), month or
   year. Activities are summed and Body-Stats averaged per bucket.
 
+**Dashboard layout** — How the Dashboard arranges its ranges: side by side (each range
+  is a column of charts with its table below; the default) or stacked (each range is a
+  row with the overview table on the left and its charts on the right). See
+  [`CONCEPT.md`](concept/CONCEPT.md).
+
 **Event marker** — A line (single-day Event) or band (Event with an end date) drawn in
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
 **Preset** — A named, browser-local set of Dashboard filters (period or date range,
-  Indoor/Outdoor, tags, Grouping and the Compare mode with its Comparison range),
+  Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
+  Dashboard layout),
   saved like a Saved view.
 
 **Connection** — The paged form of a list in the API (`edges`, `pageInfo`, cursors),

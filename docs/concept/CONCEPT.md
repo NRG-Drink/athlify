@@ -126,6 +126,8 @@ The Dashboard groups its data by day, week, month or year and lists the grouped 
 
 In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the Track, Fitness and Body Metrics, the charts with their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
+The Dashboard offers two layouts, chosen in the filters: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the Track, Fitness and Body charts stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
+
 ### 3.3 Activity management
 
 The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Strava, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views and temporarily pinning activities above the current results.
@@ -460,6 +462,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
 │ Compare: [Off] [Last year] [Previous]              │
+│ Layout: [Side by side] [Stacked]                   │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
 │ [Distance] [Time] [Elevation] [TSS] [Speed]        │
