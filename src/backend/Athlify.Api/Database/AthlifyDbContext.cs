@@ -5,6 +5,7 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Strava;
+using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
@@ -32,6 +33,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<User> Users => Set<User>();
     public DbSet<BodyStats> BodyStats => Set<BodyStats>();
     public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<SavedView> SavedViews => Set<SavedView>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Gadget> Gadgets => Set<Gadget>();
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
@@ -66,6 +68,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<User>().HasQueryFilter(OwnerFilter, u => u.Id == CurrentUserId);
         modelBuilder.Entity<BodyStats>().HasQueryFilter(OwnerFilter, b => b.UserId == CurrentUserId);
         modelBuilder.Entity<Tag>().HasQueryFilter(OwnerFilter, t => t.UserId == CurrentUserId);
+        modelBuilder.Entity<SavedView>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
         modelBuilder.Entity<Vehicle>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
         modelBuilder.Entity<Gadget>().HasQueryFilter(OwnerFilter, g => g.UserId == CurrentUserId);
         modelBuilder.Entity<MaintenanceCycle>().HasQueryFilter(OwnerFilter, m => m.UserId == CurrentUserId);

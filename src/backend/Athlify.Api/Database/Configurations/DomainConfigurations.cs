@@ -2,6 +2,7 @@ using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Strava;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
@@ -19,6 +20,21 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
         builder.Property(t => t.Name).HasMaxLength(TagValidation.MaxNameLength);
         builder.Property(t => t.NormalizedName).HasMaxLength(TagValidation.MaxNameLength);
         builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+    }
+}
+
+public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
+{
+    /// <summary>Longest stored <see cref="SavedView.Scope"/> name.</summary>
+    private const int MaxScopeLength = 20;
+
+    public void Configure(EntityTypeBuilder<SavedView> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(v => v.Scope).HasMaxLength(MaxScopeLength);
+        builder.Property(v => v.Name).HasMaxLength(SavedViewValidation.MaxNameLength);
+        builder.Property(v => v.Data).HasColumnType("jsonb");
+        builder.HasIndex(v => new { v.UserId, v.Scope, v.Name }).IsUnique();
     }
 }
 
