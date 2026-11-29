@@ -30,7 +30,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const labels = useBucketLabels()
   const state = useDashboardPageState()
   const { preferences, updatePreferences } = useDashboardPreferences()
-  const savedViews = useDashboardViews()
+  const savedViews = useDashboardViews(state.search, state.applySearch)
   const tags = useDashboardTags()
   const shared = {
     filters: state.filters,
@@ -135,13 +135,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
         state={state}
         tags={tags.options}
         hasMoreTags={tags.hasMore}
-        views={savedViews.views}
-        viewsStatus={savedViews.status}
-        viewsSaving={savedViews.isSaving}
-        viewsChangeError={savedViews.changeError}
-        onRetryViews={savedViews.retry}
-        onSaveView={savedViews.save}
-        onDeleteView={savedViews.remove}
+        views={savedViews}
         open={preferences.controlsOpen}
         onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
       />

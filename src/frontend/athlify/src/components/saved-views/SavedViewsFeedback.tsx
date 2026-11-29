@@ -1,54 +1,43 @@
 import { Button, Flex, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import type { SavedViewsChangeError, SavedViewsStatus } from './useSavedViews'
-
-/** The texts of a page's saved-view problems; views and presets word them differently. */
-export interface SavedViewsFeedbackMessages {
-  loadFailed: string
-  saveFailed: string
-  deleteFailed: string
-  limitReached: string
-}
+import type { SavedViewTexts } from './savedViewTexts'
+import type { SavedViewControls, SavedViewsChangeError } from './useSavedViews'
 
 interface SavedViewsFeedbackProps {
-  status: SavedViewsStatus
-  changeError: SavedViewsChangeError
-  onRetry: () => void
-  messages: SavedViewsFeedbackMessages
+  views: Pick<SavedViewControls<{ id: string; name: string }>, 'status' | 'changeError' | 'onRetry'>
+  texts: Pick<SavedViewTexts, 'loadFailed' | 'saveFailed' | 'deleteFailed' | 'limitReached'>
 }
 
-const changeErrorMessage = {
+const changeErrorText = {
   save: 'saveFailed',
   delete: 'deleteFailed',
   limit: 'limitReached',
-} as const satisfies Record<NonNullable<SavedViewsChangeError>, keyof SavedViewsFeedbackMessages>
+} as const satisfies Record<
+  NonNullable<SavedViewsChangeError>,
+  keyof SavedViewsFeedbackProps['texts']
+>
 
 /** Shows why the saved views could not be loaded, with a retry, or why the last change failed. */
-export function SavedViewsFeedback({
-  status,
-  changeError,
-  onRetry,
-  messages,
-}: SavedViewsFeedbackProps) {
+export function SavedViewsFeedback({ views, texts }: SavedViewsFeedbackProps) {
   const { t } = useTranslation()
 
-  if (status === 'error') {
+  if (views.status === 'error') {
     return (
       <Flex align="center" gap="2" wrap="wrap">
         <Text role="alert" color="fg.error">
-          {messages.loadFailed}
+          {texts.loadFailed}
         </Text>
-        <Button size="xs" variant="outline" onClick={onRetry}>
+        <Button size="xs" variant="outline" onClick={views.onRetry}>
           {t('page.retry')}
         </Button>
       </Flex>
     )
   }
 
-  if (changeError) {
+  if (views.changeError) {
     return (
       <Text role="alert" color="fg.error">
-        {messages[changeErrorMessage[changeError]]}
+        {texts[changeErrorText[views.changeError]]}
       </Text>
     )
   }

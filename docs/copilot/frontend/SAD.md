@@ -247,9 +247,10 @@ reference is `src/features/body-stats/`.
   or deletes them through Relay mutations. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
-  ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)). The toolbars show
-  loading, load-error (with retry) and change-error states through
-  `SavedViewsFeedback`.
+  ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)). Every toolbar
+  renders the same `SavedViewPicker` (select, save popover, delete button) with
+  its own texts, and `SavedViewsFeedback` for the load-error (with retry) and
+  change-error states.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and

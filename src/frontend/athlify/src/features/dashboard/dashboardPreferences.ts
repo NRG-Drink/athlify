@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react'
+import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
 import {
   maxSavedViewNameLength,
   useSavedViews,
   type SavedViewCodec,
+  type SavedViewControls,
   type StoredSavedView,
 } from '../../components/saved-views/useSavedViews'
 import {
@@ -212,30 +214,56 @@ export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
   serialize: ({ search }) => ({ search }),
 }
 
-/** The user's saved presets and the actions that store a change on the server. */
-export function useDashboardViews() {
+/**
+ * The user's saved presets as the controls of the preset picker: `search` is the current URL
+ * search of the filters, and `applySearch` replaces it with a preset's.
+ */
+export function useDashboardViews(
+  search: string,
+  applySearch: (search: string) => void,
+): SavedViewControls<DashboardView> {
   const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
   const { items, save: saveView, remove: removeView } = savedViews
+  const { selectedId, choose } = useChosenSavedView(items, (view) => view.search === search)
 
-  const save = useCallback(
-    async (rawName: string, search: string) => {
+  const onSave = useCallback(
+    async (rawName: string) => {
       const name = rawName.trim()
       const duplicate = items.some(
         (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
       )
-      if (!name || name.length > maxSavedViewNameLength || duplicate) return null
-      return saveView(name, { search })
+      if (!name || name.length > maxSavedViewNameLength || duplicate) return false
+      const savedId = await saveView(name, { search })
+      if (savedId) choose(savedId)
+      return savedId !== null
     },
-    [items, saveView],
+    [choose, items, saveView, search],
+  )
+
+  const onApply = useCallback(
+    (id: string) => {
+      choose(id)
+      const view = items.find((item) => item.id === id)
+      if (view) applySearch(view.search)
+    },
+    [applySearch, choose, items],
+  )
+
+  const onDelete = useCallback(
+    async () => (selectedId ? removeView(selectedId) : false),
+    [removeView, selectedId],
   )
 
   return {
-    views: items,
+    items,
+    selectedId,
     status: savedViews.status,
     isSaving: savedViews.isSaving,
     changeError: savedViews.changeError,
-    retry: savedViews.retry,
-    save,
-    remove: removeView,
+    canSave: true,
+    onApply,
+    onSave,
+    onDelete,
+    onRetry: savedViews.retry,
   }
 }

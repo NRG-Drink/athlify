@@ -1,21 +1,10 @@
-import {
-  Box,
-  Button,
-  Collapsible,
-  Field,
-  Grid,
-  Input,
-  NativeSelect,
-  Popover,
-  Portal,
-  Stack,
-  Text,
-} from '@chakra-ui/react'
+import { Box, Button, Collapsible, Field, Grid, Input, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
+import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
+import { gridSavedViewTexts } from '../../components/saved-views/savedViewTexts'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
-import { maxSavedViewsPerScope } from '../../components/saved-views/useSavedViews'
 import { localDateKey } from '../../lib/period'
 import { parseDate } from '../../lib/dates'
 import type { EventsPageFilterControls, EventsSavedViewControls } from './useEventsPageState'
@@ -59,8 +48,7 @@ export function EventsPageControls({
   onOpenChange,
 }: EventsPageControlsProps) {
   const { t } = useTranslation()
-  const [saveViewOpen, setSaveViewOpen] = useState(false)
-  const [newViewName, setNewViewName] = useState('')
+  const viewTexts = gridSavedViewTexts(t, 'events')
   const dateFilterKey = JSON.stringify([filters.fromFilter, filters.toFilter])
   const [dateDraft, setDateDraft] = useState<DateFilterDraft>(() => ({
     from: toDateFieldValue(filters.fromFilter),
@@ -75,9 +63,6 @@ export function EventsPageControls({
           to: toDateFieldValue(filters.toFilter),
           basedOn: dateFilterKey,
         }
-  const duplicateViewName = views.items.some(
-    (view) => view.name.toLocaleLowerCase() === newViewName.trim().toLocaleLowerCase(),
-  )
   const fromInvalid = isCompleteDate(visibleDateDraft.from) && !parseDate(visibleDateDraft.from)
   const toInvalid = isCompleteDate(visibleDateDraft.to) && !parseDate(visibleDateDraft.to)
 
@@ -91,12 +76,6 @@ export function EventsPageControls({
       if (field === 'from') filters.onFromFilterChange('')
       else filters.onToFilterChange('')
     }
-  }
-
-  const saveView = async () => {
-    if (!(await views.onSave(newViewName))) return
-    setNewViewName('')
-    setSaveViewOpen(false)
   }
 
   return (
@@ -175,112 +154,18 @@ export function EventsPageControls({
               alignItems="center"
               gap="2"
             >
-              <NativeSelect.Root
-                gridColumn={{ base: '1 / -1', md: 'auto' }}
-                disabled={views.status !== 'ready'}
-              >
-                <NativeSelect.Field
-                  aria-label={t('events.views.select')}
-                  value={views.selectedId}
-                  onChange={(event) => views.onApply(event.target.value)}
-                >
-                  <option value="">
-                    {views.status === 'loading'
-                      ? t('events.views.loading')
-                      : t('events.views.choose')}
-                  </option>
-                  {views.items.map(({ id, name }) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
-              <Popover.Root
-                open={saveViewOpen}
-                onOpenChange={(details) => setSaveViewOpen(details.open)}
-                positioning={{ placement: 'bottom-start', gutter: 8 }}
-                lazyMount
-                unmountOnExit
-              >
-                <Popover.Trigger asChild>
-                  <Button size="sm" variant="outline">
-                    {t('events.views.saveCurrent')}
-                  </Button>
-                </Popover.Trigger>
-                <Portal>
-                  <Popover.Positioner>
-                    <Popover.Content
-                      aria-label={t('events.views.saveCurrent')}
-                      colorPalette="brand"
-                      width="min(20rem, calc(100vw - 2rem))"
-                      bg="bg.panel"
-                      borderWidth="1px"
-                      borderRadius="l3"
-                      _dark={{ shadow: 'none' }}
-                    >
-                      <Popover.Header fontWeight="semibold">
-                        {t('events.views.saveCurrent')}
-                      </Popover.Header>
-                      <Popover.Body>
-                        <Stack gap="3">
-                          <Input
-                            aria-label={t('events.views.name')}
-                            maxLength={80}
-                            value={newViewName}
-                            onChange={(event) => setNewViewName(event.target.value)}
-                          />
-                          {newViewName.trim() && duplicateViewName && (
-                            <Text role="alert" color="fg.error">
-                              {t('events.views.duplicateName')}
-                            </Text>
-                          )}
-                          <Button
-                            size="sm"
-                            onClick={() => void saveView()}
-                            loading={views.isSaving}
-                            disabled={
-                              views.status !== 'ready' ||
-                              !newViewName.trim() ||
-                              duplicateViewName ||
-                              !views.canSave ||
-                              fromInvalid ||
-                              toInvalid
-                            }
-                          >
-                            {t('events.views.save')}
-                          </Button>
-                        </Stack>
-                      </Popover.Body>
-                    </Popover.Content>
-                  </Popover.Positioner>
-                </Portal>
-              </Popover.Root>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void views.onDelete()}
-                disabled={!views.selectedId || views.isSaving}
-              >
-                {t('events.views.delete')}
-              </Button>
+              <SavedViewPicker
+                views={views}
+                texts={viewTexts}
+                saveBlocked={fromInvalid || toInvalid}
+                selectProps={{ gridColumn: { base: '1 / -1', md: 'auto' } }}
+              />
               <Button size="sm" variant="outline" onClick={filters.onResetTable}>
                 {t('events.resetTable')}
               </Button>
             </Grid>
 
-            <SavedViewsFeedback
-              status={views.status}
-              changeError={views.changeError}
-              onRetry={views.onRetry}
-              messages={{
-                loadFailed: t('events.views.loadFailed'),
-                saveFailed: t('events.views.saveFailed'),
-                deleteFailed: t('events.views.deleteFailed'),
-                limitReached: t('events.views.limitReached', { max: maxSavedViewsPerScope }),
-              }}
-            />
+            <SavedViewsFeedback views={views} texts={viewTexts} />
           </Box>
         </Collapsible.Content>
       </Box>
