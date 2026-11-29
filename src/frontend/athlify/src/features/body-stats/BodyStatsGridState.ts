@@ -7,7 +7,6 @@ import {
 import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
 
 export const BODY_STATS_COLUMN_STORAGE_KEY = 'athlify.bodystats.columns.v1'
-export const BODY_STATS_VIEWS_STORAGE_KEY = 'athlify.bodystats.views.v1'
 export const BODY_STATS_FILTER_PREFIX = 'filter.'
 export const BODY_STATS_FILTERS_PARAM = 'gridFilters'
 export const BODY_STATS_SORT_PARAM = 'gridSort'
@@ -83,5 +82,3 @@ export const applyBodyStatsGridState = bodyStatsGridStateCodec.applyGridState
 export const parseBodyStatsColumnState = bodyStatsGridStateCodec.columns.parse
 export const parseBodyStatsColumnStateValue = bodyStatsGridStateCodec.columns.parseValue
 export const serializeBodyStatsColumnState = bodyStatsGridStateCodec.columns.serialize
-export const parseBodyStatsSavedViews = bodyStatsGridStateCodec.parseSavedViews
-export const serializeBodyStatsSavedViews = bodyStatsGridStateCodec.serializeSavedViews

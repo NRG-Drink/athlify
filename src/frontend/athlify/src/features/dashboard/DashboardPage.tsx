@@ -136,7 +136,10 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
         tags={tags.options}
         hasMoreTags={tags.hasMore}
         views={savedViews.views}
-        viewsStorageFailed={savedViews.storageFailed}
+        viewsStatus={savedViews.status}
+        viewsSaving={savedViews.isSaving}
+        viewsChangeError={savedViews.changeError}
+        onRetryViews={savedViews.retry}
         onSaveView={savedViews.save}
         onDeleteView={savedViews.remove}
         open={preferences.controlsOpen}

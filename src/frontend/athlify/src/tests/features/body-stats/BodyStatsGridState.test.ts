@@ -1,27 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyBodyStatsGridState,
+  bodyStatsGridStateCodec,
   parseBodyStatsColumnState,
   parseBodyStatsFilterModel,
-  parseBodyStatsSavedViews,
   parseBodyStatsSortModel,
   serializeBodyStatsColumnState,
-  serializeBodyStatsSavedViews,
-  type BodyStatsSavedView,
 } from '../../../features/body-stats/BodyStatsGridState'
 
-const view = (id: string, name: string): BodyStatsSavedView => ({
-  id,
-  name,
+const view = {
   filters: {
     quick: 'easy',
     from: '2026-01-01',
     to: '',
     grid: { weight: { filter: 70, type: 'greaterThan' } },
   },
-  sort: [{ colId: 'weight', sort: 'desc' }],
-  columns: [{ colId: 'date', width: 180, hide: false, pinned: 'left' }],
-})
+  sort: [{ colId: 'weight', sort: 'desc' as const }],
+  columns: [{ colId: 'date', width: 180, hide: false, pinned: 'left' as const }],
+}
 
 describe('column state', () => {
   it('round-trips and drops unknown columns', () => {
@@ -38,22 +34,16 @@ describe('column state', () => {
   })
 })
 
-describe('saved views', () => {
-  it('round-trips', () => {
-    const views = [view('a', 'Weekly')]
-    expect(parseBodyStatsSavedViews(serializeBodyStatsSavedViews(views))).toEqual(views)
+describe('saved-view payload', () => {
+  const codec = bodyStatsGridStateCodec.savedView
+
+  it('round-trips through JSON', () => {
+    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))))).toEqual(view)
   })
 
-  it('drops duplicate ids and names, blank names and names over 80 characters', () => {
-    const raw = serializeBodyStatsSavedViews([
-      view('a', 'Weekly'),
-      view('a', 'Other'),
-      view('b', 'weekly'),
-      view('c', '  '),
-      view('d', 'x'.repeat(81)),
-      view('e', 'Monthly'),
-    ])
-    expect(parseBodyStatsSavedViews(raw).map(({ id }) => id)).toEqual(['a', 'e'])
+  it('rejects a payload without filters', () => {
+    expect(codec.parse({ sort: [], columns: [] })).toBeNull()
+    expect(codec.parse('view')).toBeNull()
   })
 })
 

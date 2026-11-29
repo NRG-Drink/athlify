@@ -1,5 +1,11 @@
 import { useCallback, useState } from 'react'
 import {
+  maxSavedViewNameLength,
+  useSavedViews,
+  type SavedViewCodec,
+  type StoredSavedView,
+} from '../../components/saved-views/useSavedViews'
+import {
   chartMetricById,
   chartMetricGroups,
   chartMetrics,
@@ -12,7 +18,6 @@ import {
 } from './dashboardMetrics'
 
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
-export const DASHBOARD_VIEWS_STORAGE_KEY = 'athlify.dashboard.views.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
 export const dashboardCards = ['table'] as const
@@ -188,72 +193,49 @@ export function useDashboardPreferences() {
   return { preferences, updatePreferences }
 }
 
-/** A saved preset: a name and the URL parameters of the filters. */
-export interface DashboardView {
-  id: string
-  name: string
+/** The stored payload of a preset: the URL parameters of the filters. */
+export interface DashboardViewData {
   search: string
 }
 
-export function parseDashboardViews(raw: string | null): DashboardView[] {
-  if (!raw) return []
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (!Array.isArray(value)) return []
-    return value.filter(
-      (item): item is DashboardView =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof item.id === 'string' &&
-        typeof item.name === 'string' &&
-        typeof item.search === 'string',
-    )
-  } catch {
-    return []
-  }
+/** A saved preset: a name and the URL parameters of the filters. */
+export type DashboardView = StoredSavedView<DashboardViewData>
+
+export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
+  version: 1,
+  parse: (data) =>
+    typeof data === 'object' &&
+    data !== null &&
+    typeof (data as { search?: unknown }).search === 'string'
+      ? { search: (data as { search: string }).search }
+      : null,
+  serialize: ({ search }) => ({ search }),
 }
 
-function readViews(): DashboardView[] {
-  try {
-    return parseDashboardViews(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY))
-  } catch (error) {
-    console.error('Could not restore dashboard presets.', error)
-    return []
-  }
-}
-
-/** The saved presets and the actions that store a change at once. */
+/** The user's saved presets and the actions that store a change on the server. */
 export function useDashboardViews() {
-  const [views, setViews] = useState(readViews)
-  const [storageFailed, setStorageFailed] = useState(false)
-
-  const store = useCallback((next: DashboardView[]) => {
-    setViews(next)
-    try {
-      window.localStorage.setItem(DASHBOARD_VIEWS_STORAGE_KEY, JSON.stringify(next))
-      setStorageFailed(false)
-    } catch (error) {
-      console.error('Could not save dashboard presets.', error)
-      setStorageFailed(true)
-    }
-  }, [])
+  const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
+  const { items, save: saveView, remove: removeView } = savedViews
 
   const save = useCallback(
-    (rawName: string, search: string) => {
+    async (rawName: string, search: string) => {
       const name = rawName.trim()
-      const duplicate = views.some(
+      const duplicate = items.some(
         (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
       )
-      if (!name || duplicate) return
-      store([...views, { id: crypto.randomUUID(), name, search }])
+      if (!name || name.length > maxSavedViewNameLength || duplicate) return false
+      return saveView(name, { search })
     },
-    [store, views],
+    [items, saveView],
   )
 
-  const remove = useCallback(
-    (id: string) => store(views.filter((view) => view.id !== id)),
-    [store, views],
-  )
-
-  return { views, storageFailed, save, remove }
+  return {
+    views: items,
+    status: savedViews.status,
+    isSaving: savedViews.isSaving,
+    changeError: savedViews.changeError,
+    retry: savedViews.retry,
+    save,
+    remove: removeView,
+  }
 }

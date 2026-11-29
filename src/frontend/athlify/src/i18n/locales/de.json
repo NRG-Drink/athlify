@@ -20,7 +20,11 @@
         "presetSave": "Preset speichern",
         "presetDelete": "Preset löschen",
         "presetDuplicate": "Ein Preset mit diesem Namen existiert bereits.",
-        "presetStorageFailed": "Die Presets konnten nicht im Browser gespeichert werden.",
+        "presetLoading": "Presets werden geladen …",
+        "presetLoadFailed": "Die Presets konnten nicht geladen werden.",
+        "presetSaveFailed": "Das Preset konnte nicht gespeichert werden.",
+        "presetDeleteFailed": "Das Preset konnte nicht gelöscht werden.",
+        "presetLimitReached": "Es können höchstens {{max}} Presets gespeichert werden.",
         "reset": "Filter zurücksetzen",
         "period": "Zeitraum",
         "periods": {
@@ -373,7 +377,11 @@
         "duplicateName": "Eine Ansicht mit diesem Namen gibt es bereits.",
         "save": "Ansicht speichern",
         "delete": "Ansicht löschen",
-        "storageFailed": "Ansichten konnten nicht im Browser gespeichert werden."
+        "loading": "Ansichten werden geladen …",
+        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
+        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
+        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
+        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden."
       },
       "columnPicker": {
         "open": "Spalten",
@@ -625,7 +633,11 @@
         "duplicateName": "Eine Ansicht mit diesem Namen gibt es bereits.",
         "save": "Ansicht speichern",
         "delete": "Ansicht löschen",
-        "storageFailed": "Ansichten konnten nicht im Browser gespeichert werden."
+        "loading": "Ansichten werden geladen …",
+        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
+        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
+        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
+        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden."
       },
       "gridFilter": {
         "none": "Kein Filter",
@@ -697,7 +709,11 @@
         "duplicateName": "Eine Ansicht mit diesem Namen existiert bereits.",
         "save": "Speichern",
         "delete": "Ansicht löschen",
-        "storageFailed": "Ansichten konnten nicht gespeichert oder geladen werden."
+        "loading": "Ansichten werden geladen …",
+        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
+        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
+        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
+        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden."
       },
       "resetTable": "Tabelle zurücksetzen",
       "resultCount_one": "{{count}} Event",

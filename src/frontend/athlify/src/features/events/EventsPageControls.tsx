@@ -14,6 +14,8 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
+import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
+import { maxSavedViewsPerScope } from '../../components/saved-views/useSavedViews'
 import { localDateKey } from '../../lib/period'
 import { parseDate } from '../../lib/dates'
 import type { EventsPageFilterControls, EventsSavedViewControls } from './useEventsPageState'
@@ -91,8 +93,8 @@ export function EventsPageControls({
     }
   }
 
-  const saveView = () => {
-    views.onSave(newViewName)
+  const saveView = async () => {
+    if (!(await views.onSave(newViewName))) return
     setNewViewName('')
     setSaveViewOpen(false)
   }
@@ -173,13 +175,20 @@ export function EventsPageControls({
               alignItems="center"
               gap="2"
             >
-              <NativeSelect.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+              <NativeSelect.Root
+                gridColumn={{ base: '1 / -1', md: 'auto' }}
+                disabled={views.status !== 'ready'}
+              >
                 <NativeSelect.Field
                   aria-label={t('events.views.select')}
                   value={views.selectedId}
                   onChange={(event) => views.onApply(event.target.value)}
                 >
-                  <option value="">{t('events.views.choose')}</option>
+                  <option value="">
+                    {views.status === 'loading'
+                      ? t('events.views.loading')
+                      : t('events.views.choose')}
+                  </option>
                   {views.items.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name}
@@ -229,8 +238,10 @@ export function EventsPageControls({
                           )}
                           <Button
                             size="sm"
-                            onClick={saveView}
+                            onClick={() => void saveView()}
+                            loading={views.isSaving}
                             disabled={
+                              views.status !== 'ready' ||
                               !newViewName.trim() ||
                               duplicateViewName ||
                               !views.canSave ||
@@ -249,8 +260,8 @@ export function EventsPageControls({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={views.onDelete}
-                disabled={!views.selectedId}
+                onClick={() => void views.onDelete()}
+                disabled={!views.selectedId || views.isSaving}
               >
                 {t('events.views.delete')}
               </Button>
@@ -259,11 +270,17 @@ export function EventsPageControls({
               </Button>
             </Grid>
 
-            {views.storageFailed && (
-              <Text role="alert" color="fg.error">
-                {t('events.views.storageFailed')}
-              </Text>
-            )}
+            <SavedViewsFeedback
+              status={views.status}
+              changeError={views.changeError}
+              onRetry={views.onRetry}
+              messages={{
+                loadFailed: t('events.views.loadFailed'),
+                saveFailed: t('events.views.saveFailed'),
+                deleteFailed: t('events.views.deleteFailed'),
+                limitReached: t('events.views.limitReached', { max: maxSavedViewsPerScope }),
+              }}
+            />
           </Box>
         </Collapsible.Content>
       </Box>

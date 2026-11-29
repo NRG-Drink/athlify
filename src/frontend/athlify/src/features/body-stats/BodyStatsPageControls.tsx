@@ -14,6 +14,8 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
+import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
+import { maxSavedViewsPerScope } from '../../components/saved-views/useSavedViews'
 import { localDateKey } from '../../lib/period'
 import { parseDate } from '../../lib/dates'
 import type { BodyStatsPageFilterControls, BodyStatsSavedViewControls } from './useBodyStatsPageState'
@@ -91,8 +93,8 @@ export function BodyStatsPageControls({
     }
   }
 
-  const saveView = () => {
-    views.onSave(newViewName)
+  const saveView = async () => {
+    if (!(await views.onSave(newViewName))) return
     setNewViewName('')
     setSaveViewOpen(false)
   }
@@ -173,13 +175,17 @@ export function BodyStatsPageControls({
               alignItems="center"
               gap="2"
             >
-              <NativeSelect.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+              <NativeSelect.Root gridColumn={{ base: '1 / -1', md: 'auto' }} disabled={views.status !== 'ready'}>
                 <NativeSelect.Field
                   aria-label={t('bodyStats.views.select')}
                   value={views.selectedId}
                   onChange={(event) => views.onApply(event.target.value)}
                 >
-                  <option value="">{t('bodyStats.views.choose')}</option>
+                  <option value="">
+                    {views.status === 'loading'
+                      ? t('bodyStats.views.loading')
+                      : t('bodyStats.views.choose')}
+                  </option>
                   {views.items.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name}
@@ -229,8 +235,10 @@ export function BodyStatsPageControls({
                           )}
                           <Button
                             size="sm"
-                            onClick={saveView}
+                            onClick={() => void saveView()}
+                            loading={views.isSaving}
                             disabled={
+                              views.status !== 'ready' ||
                               !newViewName.trim() ||
                               duplicateViewName ||
                               !views.canSave ||
@@ -249,8 +257,8 @@ export function BodyStatsPageControls({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={views.onDelete}
-                disabled={!views.selectedId}
+                onClick={() => void views.onDelete()}
+                disabled={!views.selectedId || views.isSaving}
               >
                 {t('bodyStats.views.delete')}
               </Button>
@@ -259,11 +267,17 @@ export function BodyStatsPageControls({
               </Button>
             </Grid>
 
-            {views.storageFailed && (
-              <Text role="alert" color="fg.error">
-                {t('bodyStats.views.storageFailed')}
-              </Text>
-            )}
+            <SavedViewsFeedback
+              status={views.status}
+              changeError={views.changeError}
+              onRetry={views.onRetry}
+              messages={{
+                loadFailed: t('bodyStats.views.loadFailed'),
+                saveFailed: t('bodyStats.views.saveFailed'),
+                deleteFailed: t('bodyStats.views.deleteFailed'),
+                limitReached: t('bodyStats.views.limitReached', { max: maxSavedViewsPerScope }),
+              }}
+            />
           </Box>
         </Collapsible.Content>
       </Box>

@@ -1,19 +1,25 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { localDateKey } from '../../../lib/period'
-import {
-  ACTIVITIES_VIEWS_STORAGE_KEY,
-  serializeActivitiesSavedViews,
-} from '../../../features/activities/ActivitiesGridState'
+import { activitiesSavedViewCodec } from '../../../features/activities/ActivitiesGridState'
 import { useActivitiesPageState } from '../../../features/activities/useActivitiesPageState'
 import { defaultActivitySort } from '../../../features/activities/activityQuery'
+import { relayHookWrapper } from '../../utils/relay'
+import { createSavedViewsServer, type ServerSavedView } from '../../utils/savedViews'
+
+function renderState(
+  searchParams: URLSearchParams,
+  replaceParams = vi.fn(),
+  views: ServerSavedView[] = [],
+) {
+  const { wrapper } = relayHookWrapper(createSavedViewsServer(views).handle)
+  return renderHook(() => useActivitiesPageState(searchParams, replaceParams), { wrapper })
+}
 
 describe('Activities page state', () => {
   it('sets the inclusive year-to-date range through today', () => {
     const replaceParams = vi.fn()
-    const { result } = renderHook(() =>
-      useActivitiesPageState(new URLSearchParams('sort=-distance'), replaceParams),
-    )
+    const { result } = renderState(new URLSearchParams('sort=-distance'), replaceParams)
     const today = new Date()
 
     act(() => result.current.filters.onFilterYearToDate())
@@ -26,11 +32,9 @@ describe('Activities page state', () => {
 
   it('resets filters without changing the sort or unrelated URL parameters', () => {
     const replaceParams = vi.fn()
-    const { result } = renderHook(() =>
-      useActivitiesPageState(
-        new URLSearchParams('q=ride&from=2026-01-01&sort=-distance&tab=history'),
-        replaceParams,
-      ),
+    const { result } = renderState(
+      new URLSearchParams('q=ride&from=2026-01-01&sort=-distance&tab=history'),
+      replaceParams,
     )
 
     act(() => result.current.filters.onResetFilters())
@@ -44,12 +48,7 @@ describe('Activities page state', () => {
 
   it('resets filters and sorting, while preserving unrelated URL parameters', () => {
     const replaceParams = vi.fn()
-    const { result } = renderHook(() =>
-      useActivitiesPageState(
-        new URLSearchParams('q=ride&sort=-distance&tab=history'),
-        replaceParams,
-      ),
-    )
+    const { result } = renderState(new URLSearchParams('q=ride&sort=-distance&tab=history'), replaceParams)
 
     act(() => result.current.filters.onResetTable())
 
@@ -59,7 +58,7 @@ describe('Activities page state', () => {
     expect(next.get('tab')).toBe('history')
   })
 
-  it('distinguishes saved views with the same query and different column layouts', () => {
+  it('distinguishes saved views with the same query and different column layouts', async () => {
     const query = {
       filters: {},
       gridFilters: {},
@@ -68,27 +67,23 @@ describe('Activities page state', () => {
       toFilter: '',
       sort: defaultActivitySort,
     }
-    const views = [
-      {
-        id: 'date-view',
-        name: 'Date view',
-        query,
-        columns: [{ colId: 'date', width: 180 }],
-      },
-      {
-        id: 'distance-view',
-        name: 'Distance view',
-        query,
-        columns: [{ colId: 'distance', width: 120 }],
-      },
-    ]
-    window.localStorage.setItem(ACTIVITIES_VIEWS_STORAGE_KEY, serializeActivitiesSavedViews(views))
+    const dateColumns = [{ colId: 'date', width: 180 }]
+    const distanceColumns = [{ colId: 'distance', width: 120 }]
+    const stored = (id: string, name: string, columns: typeof dateColumns): ServerSavedView => ({
+      id,
+      scope: 'ACTIVITIES',
+      name,
+      version: activitiesSavedViewCodec.version,
+      data: activitiesSavedViewCodec.serialize({ query, columns }),
+    })
 
-    const { result } = renderHook(() =>
-      useActivitiesPageState(new URLSearchParams(), vi.fn()),
-    )
+    const { result } = renderState(new URLSearchParams(), vi.fn(), [
+      stored('date-view', 'Date view', dateColumns),
+      stored('distance-view', 'Distance view', distanceColumns),
+    ])
+    await waitFor(() => expect(result.current.views.items).toHaveLength(2))
 
-    act(() => result.current.onColumnStateChange(views[1].columns))
+    act(() => result.current.onColumnStateChange(distanceColumns))
 
     expect(result.current.views.selectedId).toBe('distance-view')
   })

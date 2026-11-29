@@ -21,6 +21,12 @@ import { compareModes, type CompareMode } from '../../lib/compareRange'
 import { parseDate } from '../../lib/dates'
 import { localDateKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
+import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
+import {
+  maxSavedViewsPerScope,
+  type SavedViewsChangeError,
+  type SavedViewsStatus,
+} from '../../components/saved-views/useSavedViews'
 import type { DashboardView } from './dashboardPreferences'
 import {
   ALL_SINCE,
@@ -34,9 +40,13 @@ interface DashboardFiltersProps {
   tags: readonly ChecklistOption[]
   hasMoreTags: boolean
   views: readonly DashboardView[]
-  viewsStorageFailed: boolean
-  onSaveView: (name: string, search: string) => void
-  onDeleteView: (id: string) => void
+  viewsStatus: SavedViewsStatus
+  viewsSaving: boolean
+  viewsChangeError: SavedViewsChangeError
+  onRetryViews: () => void
+  /** Resolves to whether the preset was saved. */
+  onSaveView: (name: string, search: string) => Promise<boolean>
+  onDeleteView: (id: string) => Promise<boolean>
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -104,7 +114,10 @@ export function DashboardFilters({
   tags,
   hasMoreTags,
   views,
-  viewsStorageFailed,
+  viewsStatus,
+  viewsSaving,
+  viewsChangeError,
+  onRetryViews,
   onSaveView,
   onDeleteView,
   open,
@@ -122,8 +135,8 @@ export function DashboardFilters({
     (view) => view.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
   )
 
-  const saveView = () => {
-    onSaveView(trimmedName, state.search)
+  const saveView = async () => {
+    if (!(await onSaveView(trimmedName, state.search))) return
     setNewViewName('')
     setSaveOpen(false)
   }
@@ -152,7 +165,11 @@ export function DashboardFilters({
                 <Text textStyle="kicker" color="fg.muted" me="1" minW={{ md: '6.5rem' }}>
                   {t('dashboard.filters.preset')}
                 </Text>
-                <NativeSelect.Root size="sm" w={{ base: 'full', md: '14rem' }}>
+                <NativeSelect.Root
+                  size="sm"
+                  w={{ base: 'full', md: '14rem' }}
+                  disabled={viewsStatus !== 'ready'}
+                >
                   <NativeSelect.Field
                     aria-label={t('dashboard.filters.preset')}
                     value={selectedView?.id ?? ''}
@@ -161,7 +178,11 @@ export function DashboardFilters({
                       if (view) state.applySearch(view.search)
                     }}
                   >
-                    <option value="">{t('dashboard.filters.presetChoose')}</option>
+                    <option value="">
+                      {viewsStatus === 'loading'
+                        ? t('dashboard.filters.presetLoading')
+                        : t('dashboard.filters.presetChoose')}
+                    </option>
                     {views.map(({ id, name }) => (
                       <option key={id} value={id}>
                         {name}
@@ -212,8 +233,9 @@ export function DashboardFilters({
                             )}
                             <Button
                               size="sm"
-                              disabled={!trimmedName || duplicateName}
-                              onClick={saveView}
+                              loading={viewsSaving}
+                              disabled={viewsStatus !== 'ready' || !trimmedName || duplicateName}
+                              onClick={() => void saveView()}
                             >
                               {t('dashboard.filters.presetSave')}
                             </Button>
@@ -226,8 +248,8 @@ export function DashboardFilters({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!selectedView}
-                  onClick={() => selectedView && onDeleteView(selectedView.id)}
+                  disabled={!selectedView || viewsSaving}
+                  onClick={() => selectedView && void onDeleteView(selectedView.id)}
                 >
                   {t('dashboard.filters.presetDelete')}
                 </Button>
@@ -236,11 +258,19 @@ export function DashboardFilters({
                 {t('dashboard.filters.reset')}
               </Button>
             </Flex>
-            {viewsStorageFailed && (
-              <Text role="alert" color="fg.error">
-                {t('dashboard.filters.presetStorageFailed')}
-              </Text>
-            )}
+            <SavedViewsFeedback
+              status={viewsStatus}
+              changeError={viewsChangeError}
+              onRetry={onRetryViews}
+              messages={{
+                loadFailed: t('dashboard.filters.presetLoadFailed'),
+                saveFailed: t('dashboard.filters.presetSaveFailed'),
+                deleteFailed: t('dashboard.filters.presetDeleteFailed'),
+                limitReached: t('dashboard.filters.presetLimitReached', {
+                  max: maxSavedViewsPerScope,
+                }),
+              }}
+            />
 
             <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
               <ChipGroup label={t('dashboard.filters.period')}>
