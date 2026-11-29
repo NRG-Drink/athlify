@@ -137,7 +137,7 @@ describe('TrendChart', () => {
       expect(getComputedStyle(tooltip())).toMatchObject({
         position: 'absolute',
         left: `${bucketX(1) + 12}px`,
-        top: '8px',
+        top: '24px',
       })
 
       rerender(chart({ activeIndex: 3 }))
@@ -165,9 +165,90 @@ describe('TrendChart', () => {
       render(chart({ activeIndex: 0, onActiveIndexChange }))
       await waitFor(() => expect(tooltipText()).toContain('KW 1'))
 
-      fireEvent.mouseMove(surface(), { clientX: bucketX(1), clientY: 20 })
+      fireEvent.mouseMove(surface(), { clientX: bucketX(1), clientY: 100 })
 
       await waitFor(() => expect(onActiveIndexChange).toHaveBeenLastCalledWith(1))
+    })
+  })
+
+  describe('events', () => {
+    const markers = [
+      { id: 'e1', name: 'Sturz', color: 'red', startKey: buckets[1].key, endKey: buckets[1].key },
+      { id: 'e2', name: 'Pause', color: 'blue', startKey: buckets[2].key, endKey: buckets[3].key },
+    ]
+    const hours: TrendSeries = {
+      ...series[0],
+      key: 'hours',
+      label: 'Zeit',
+      unit: 'h',
+      kind: 'line',
+    }
+
+    it('marks a single-day event with a line and a longer event with an area', async () => {
+      render(chart({ markers }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+      expect(document.querySelectorAll('.recharts-reference-area')).toHaveLength(1)
+    })
+
+    it('still marks events when the series use several value axes', async () => {
+      render(chart({ markers, series: [series[0], hours] }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+      expect(document.querySelectorAll('.recharts-reference-area')).toHaveLength(1)
+    })
+
+    it('names the events of the hovered bucket in the tooltip', async () => {
+      render(chart({ markers, activeIndex: 1 }))
+
+      await waitFor(() => expect(tooltipText()).toContain('Sturz'))
+    })
+  })
+
+  describe('several metrics', () => {
+    const hours: TrendSeries = {
+      key: 'hours',
+      label: 'Zeit',
+      unit: 'h',
+      decimals: 1,
+      color: 'blue',
+      kind: 'line',
+      values: new Map(buckets.map((bucket, index) => [bucket.key, index + 1])),
+    }
+    const elevation: TrendSeries = { ...series[0], key: 'elevation', label: 'Höhe', unit: 'km' }
+
+    it('draws one y-axis per unit and lets series of one unit share it', async () => {
+      render(chart({ series: [series[0], hours, elevation] }))
+
+      await waitFor(() => expect(document.querySelectorAll('.recharts-yAxis').length).toBe(2))
+    })
+
+    it('draws a series of kind area', async () => {
+      render(chart({ series: [{ ...hours, kind: 'area' }] }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull())
+      expect(document.querySelector('.recharts-line')).toBeNull()
+    })
+
+    it('lists every series with its unit in the legend', async () => {
+      const { getByRole } = render(chart({ series: [series[0], hours] }))
+
+      const legend = getByRole('list', { name: 'Legende' })
+      expect(legend).toHaveTextContent('Distanz (km)')
+      expect(legend).toHaveTextContent('Zeit (h)')
+    })
+
+    it('hides a series through its legend entry, but not the last one', () => {
+      const onToggleSeries = vi.fn()
+      const { getByRole, rerender, queryByRole } = render(
+        chart({ series: [series[0], hours], onToggleSeries }),
+      )
+
+      fireEvent.click(getByRole('button', { name: /Zeit/ }))
+      expect(onToggleSeries).toHaveBeenCalledWith('hours')
+
+      rerender(chart({ series: [series[0]], onToggleSeries }))
+      expect(queryByRole('button', { name: /Distanz/ })).toBeNull()
     })
   })
 })

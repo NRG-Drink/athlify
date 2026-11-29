@@ -16,21 +16,14 @@ import { LuChevronRight } from 'react-icons/lu'
 /** The chart area is this tall while loading, on error and when drawn, so the page does not jump. */
 export const DASHBOARD_CHART_HEIGHT = 240
 
-export interface MetricOption {
-  key: string
-  label: string
-}
-
 interface DashboardMetricCardProps {
   title: string
   status: 'loading' | 'failed' | 'ready'
   open: boolean
   onOpenChange: (open: boolean) => void
   onRetry: () => void
-  /** Selectable metrics; omitted when the card shows a fixed set of series. */
-  metrics?: readonly MetricOption[]
-  metric?: string
-  onMetricChange?: (key: string) => void
+  /** Controls shown in the title row while the card is open, for example the metric selects. */
+  controls?: ReactNode
   /** Short explanation shown under the title, for example which filters apply. */
   note?: string
   children: ReactNode
@@ -43,9 +36,7 @@ export function DashboardMetricCard({
   open,
   onOpenChange,
   onRetry,
-  metrics,
-  metric,
-  onMetricChange,
+  controls,
   note,
   children,
 }: DashboardMetricCardProps) {
@@ -100,26 +91,7 @@ export function DashboardMetricCard({
               {title}
             </Collapsible.Trigger>
           </Heading>
-          {open && metrics && (
-            <Flex
-              role="group"
-              aria-label={t('dashboard.metricGroup', { title })}
-              wrap="wrap"
-              gap="2"
-            >
-              {metrics.map(({ key, label }) => (
-                <Button
-                  key={key}
-                  size="sm"
-                  variant={key === metric ? 'solid' : 'outline'}
-                  aria-pressed={key === metric}
-                  onClick={() => onMetricChange?.(key)}
-                >
-                  {label}
-                </Button>
-              ))}
-            </Flex>
-          )}
+          {open && controls}
         </Flex>
         <Collapsible.Content _open={{ animation: 'none' }} _closed={{ animation: 'none' }}>
           <Stack gap="4">

@@ -94,8 +94,8 @@ The App Layout and routing are implemented. Garage renders a placeholder page.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, Compare mode, browser-local Presets) in the URL, three chart panels (Track, Fitness,
-Body) with Event markers and an overview table. In Compare mode a second panel loads and
+tags, Grouping, Compare mode, browser-local Presets) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
+Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
 filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
 width, the filters do not) or stacked above it on narrow screens; matching charts

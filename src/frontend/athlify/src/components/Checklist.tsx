@@ -1,5 +1,5 @@
 import { Button, Checkbox, Flex, Input, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toggleId } from '../lib/ids'
 
@@ -19,6 +19,10 @@ interface ChecklistProps {
   searchable?: boolean
   /** The options are cut off; a note says that only the first ones are shown. */
   hasMore?: boolean
+  /** Ids whose checkbox cannot be changed; "clear selection" leaves them ticked. */
+  lockedIds?: readonly string[]
+  /** Extra control beside an option, outside its checkbox so using it does not tick the option. */
+  renderTrailing?: (option: ChecklistOption, checked: boolean) => ReactNode
 }
 
 /** A multi-select as a list of checkboxes, with the selected count and "clear selection" below it. */
@@ -29,8 +33,11 @@ export function Checklist({
   onChange,
   searchable = false,
   hasMore = false,
+  lockedIds = [],
+  renderTrailing,
 }: ChecklistProps) {
   const { t } = useTranslation()
+  const locked = value.filter((id) => lockedIds.includes(id))
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
   const visible = searchable
@@ -56,29 +63,33 @@ export function Checklist({
           </Text>
         )}
         {visible.map((option) => (
-          <Checkbox.Root
-            key={option.id}
-            size="sm"
-            colorPalette="brand"
-            checked={value.includes(option.id)}
-            onCheckedChange={() => onChange(toggleId(value, option.id))}
-            minH="10"
-            px="2"
-            alignItems="center"
-            borderRadius="l2"
-            _hover={{ bg: 'bg.muted' }}
-          >
-            <Checkbox.HiddenInput />
-            <Checkbox.Control
-              borderColor="fg.muted"
-              _checked={{ bg: 'colorPalette.solid', borderColor: 'colorPalette.solid' }}
-              transition="all 0.15s"
-              _motionReduce={{ transition: 'none' }}
+          <Flex key={option.id} align="center" gap="1">
+            <Checkbox.Root
+              size="sm"
+              colorPalette="brand"
+              checked={value.includes(option.id)}
+              disabled={lockedIds.includes(option.id)}
+              onCheckedChange={() => onChange(toggleId(value, option.id))}
+              flex="1"
+              minH="10"
+              px="2"
+              alignItems="center"
+              borderRadius="l2"
+              _hover={{ bg: 'bg.muted' }}
             >
-              <Checkbox.Indicator color="colorPalette.contrast" />
-            </Checkbox.Control>
-            <Checkbox.Label>{option.label}</Checkbox.Label>
-          </Checkbox.Root>
+              <Checkbox.HiddenInput />
+              <Checkbox.Control
+                borderColor="fg.muted"
+                _checked={{ bg: 'colorPalette.solid', borderColor: 'colorPalette.solid' }}
+                transition="all 0.15s"
+                _motionReduce={{ transition: 'none' }}
+              >
+                <Checkbox.Indicator color="colorPalette.contrast" />
+              </Checkbox.Control>
+              <Checkbox.Label>{option.label}</Checkbox.Label>
+            </Checkbox.Root>
+            {renderTrailing?.(option, value.includes(option.id))}
+          </Flex>
         ))}
       </Stack>
       <Flex align="center" justify="space-between" gap="2" wrap="wrap">
@@ -88,8 +99,8 @@ export function Checklist({
         <Button
           size="xs"
           variant="ghost"
-          disabled={value.length === 0}
-          onClick={() => onChange([])}
+          disabled={value.length === locked.length}
+          onClick={() => onChange(locked)}
         >
           {t('checklist.clear')}
         </Button>

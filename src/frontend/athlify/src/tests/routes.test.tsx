@@ -27,7 +27,7 @@ describe('routes', () => {
   test('renders the Dashboard at /dashboard', async () => {
     renderRoute(paths.dashboard)
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 2, name: 'Track-Metriken' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Diagramm' })).toBeInTheDocument()
   })
 
   test('renders the Events page at /events', async () => {

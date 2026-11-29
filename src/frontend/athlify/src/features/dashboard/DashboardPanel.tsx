@@ -1,38 +1,29 @@
 import { Box, Grid, Stack, Text } from '@chakra-ui/react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TrendChart, type TrendSeries } from '../../components/TrendChart'
 import { useFormat } from '../../i18n/useFormat'
 import { dateFromKey } from '../../lib/period'
-import { bodyStatsMetrics, parseMetric } from '../body-stats/bodyStatsMetrics'
-import { bucketIndexOf, type ValueDomain } from './dashboardCompare'
-import { DASHBOARD_CHART_HEIGHT, DashboardMetricCard } from './DashboardMetricCard'
-import { parseTrackMetric, trackMetrics } from './dashboardMetrics'
-import type { DashboardCard, DashboardPreferences } from './dashboardPreferences'
+import { bucketIndexOf, dashboardPanelRows, type ValueDomains } from './dashboardCompare'
+import { DashboardChartCard } from './DashboardChartCard'
+import {
+  addChart,
+  removeChart,
+  type DashboardCard,
+  type DashboardChartConfig,
+  type DashboardPreferences,
+} from './dashboardPreferences'
 import { DashboardSplitter } from './DashboardSplitter'
 import { DashboardTable } from './DashboardTable'
 import { ALL_SINCE, type DashboardLayout } from './useDashboardPageState'
 import type { DashboardRangeResult } from './useDashboardRange'
 import type { TableSync } from './useTableSync'
 
-/**
- * Rows of a compared panel: date header, Track, Fitness, Body and table. Both panels place them on
- * the rows of one shared grid, so the matching parts always have the same height side by side.
- */
-export const DASHBOARD_PANEL_ROWS = 5
-
-/** The y-axis ranges shared with the other panel, one per chart. */
-export interface DashboardPanelDomains {
-  track?: ValueDomain
-  fitness?: ValueDomain
-  body?: ValueDomain
-}
-
 /** Marks a panel as one of the compared ranges. */
 export interface DashboardPanelCompare {
   /** Accessible name of the panel, e.g. "Range B"; the visible header shows only its dates. */
   title: string
-  domains: DashboardPanelDomains
+  /** The y-axis range of each unit per chart id, shared with the other panel. */
+  domains: Readonly<Record<string, ValueDomains>>
   /** Keeps the panel's table in step with the other panel's table. */
   tableSync: { tableId: string; channel: TableSync }
 }
@@ -62,7 +53,7 @@ export function DashboardPanel({
 }: DashboardPanelProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const { activities, bodyStats, view, buckets, markers } = result
+  const { view } = result
   const activeIndex = bucketIndexOf(view.buckets, activeKey)
   const changeActiveIndex = useCallback(
     (index: number | undefined) =>
@@ -74,18 +65,6 @@ export function DashboardPanel({
     onPreferencesChange({ cardsOpen: { ...preferences.cardsOpen, [card]: open } })
 
   const first = view.buckets[0]
-  const last = view.buckets[view.buckets.length - 1]
-  const eventCount = result.eventsReady ? view.markers.length : 0
-  const summaryFor = (title: string, series: readonly TrendSeries[]) =>
-    first && last && series.some((entry) => entry.values.size > 0)
-      ? t('dashboard.chart.summary', {
-          title,
-          fromDate: format.date(first.start),
-          toDate: format.date(last.start),
-          count: series[0].values.size,
-          events: eventCount,
-        })
-      : t('dashboard.chart.emptySummary', { title })
   const empty = result.tableRows !== undefined && !view.hasData
   const rangeStart = result.range.from === ALL_SINCE ? first?.start : dateFromKey(result.range.from)
   const rangeText = t('dashboard.compare.rangeDates', {
@@ -108,75 +87,37 @@ export function DashboardPanel({
     </Stack>
   )
 
+  const changeChart = (id: string, change: Partial<DashboardChartConfig>) =>
+    onPreferencesChange({
+      charts: preferences.charts.map((chart) =>
+        chart.id === id ? { ...chart, ...change } : chart,
+      ),
+    })
   const charts = (
     <>
-      <DashboardMetricCard
-        title={t('dashboard.track.title')}
-        status={activities.status}
-        open={preferences.cardsOpen.track}
-        onOpenChange={(open) => setCardOpen('track', open)}
-        onRetry={activities.retry}
-        metrics={trackMetrics.map(({ key, labelKey }) => ({ key, label: t(labelKey) }))}
-        metric={preferences.trackMetric}
-        onMetricChange={(key) => onPreferencesChange({ trackMetric: parseTrackMetric(key) })}
-      >
-        <TrendChart
-          buckets={buckets}
-          series={result.trackSeries}
-          markers={markers}
-          summary={summaryFor(t('dashboard.track.title'), result.trackSeries)}
-          emptyMessage={t('dashboard.track.empty')}
-          height={DASHBOARD_CHART_HEIGHT}
+      {preferences.charts.map((chart, index) => (
+        <DashboardChartCard
+          key={chart.id}
+          config={chart}
+          number={index + 1}
+          numbered={preferences.charts.length > 1}
+          result={result}
+          domains={compare?.domains[chart.id]}
           activeIndex={activeIndex}
           onActiveIndexChange={changeActiveIndex}
-          yDomain={compare?.domains.track}
+          onChange={(change) => changeChart(chart.id, change)}
+          onAdd={
+            index === preferences.charts.length - 1
+              ? () => onPreferencesChange({ charts: addChart(preferences.charts) })
+              : undefined
+          }
+          onRemove={
+            preferences.charts.length > 1
+              ? () => onPreferencesChange({ charts: removeChart(preferences.charts, chart.id) })
+              : undefined
+          }
         />
-      </DashboardMetricCard>
-
-      <DashboardMetricCard
-        title={t('dashboard.fitness.title')}
-        status={activities.status}
-        open={preferences.cardsOpen.fitness}
-        onOpenChange={(open) => setCardOpen('fitness', open)}
-        onRetry={activities.retry}
-        note={t('dashboard.fitness.note')}
-      >
-        <TrendChart
-          buckets={buckets}
-          series={result.fitnessSeries}
-          markers={markers}
-          summary={summaryFor(t('dashboard.fitness.title'), result.fitnessSeries)}
-          emptyMessage={t('dashboard.fitness.empty')}
-          height={DASHBOARD_CHART_HEIGHT}
-          activeIndex={activeIndex}
-          onActiveIndexChange={changeActiveIndex}
-          yDomain={compare?.domains.fitness}
-        />
-      </DashboardMetricCard>
-
-      <DashboardMetricCard
-        title={t('dashboard.body.title')}
-        status={bodyStats.status}
-        open={preferences.cardsOpen.body}
-        onOpenChange={(open) => setCardOpen('body', open)}
-        onRetry={bodyStats.retry}
-        metrics={bodyStatsMetrics.map(({ key, labelKey }) => ({ key, label: t(labelKey) }))}
-        metric={preferences.bodyMetric}
-        onMetricChange={(key) => onPreferencesChange({ bodyMetric: parseMetric(key) })}
-        note={t('dashboard.body.note')}
-      >
-        <TrendChart
-          buckets={buckets}
-          series={result.bodySeries}
-          markers={markers}
-          summary={summaryFor(t('dashboard.body.title'), result.bodySeries)}
-          emptyMessage={t('dashboard.body.empty')}
-          height={DASHBOARD_CHART_HEIGHT}
-          activeIndex={activeIndex}
-          onActiveIndexChange={changeActiveIndex}
-          yDomain={compare?.domains.body}
-        />
-      </DashboardMetricCard>
+      ))}
     </>
   )
 
@@ -238,7 +179,7 @@ export function DashboardPanel({
       {...(compare && {
         display: 'grid',
         gridTemplateRows: 'subgrid',
-        gridRow: `span ${DASHBOARD_PANEL_ROWS}`,
+        gridRow: `span ${dashboardPanelRows(preferences.charts.length)}`,
       })}
     >
       {header}

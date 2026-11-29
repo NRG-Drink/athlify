@@ -4,6 +4,7 @@ import {
   alignBuckets,
   bucketIndexOf,
   sharedDomain,
+  sharedDomainsByUnit,
 } from '../../../features/dashboard/dashboardCompare'
 import { bucketRange, type Grouping } from '../../../lib/aggregate'
 import { dateFromKey, localDateKey } from '../../../lib/period'
@@ -16,6 +17,26 @@ const series = (key: string, values: Record<string, number>): TrendSeries => ({
   color: 'red',
   kind: 'line',
   values: new Map(Object.entries(values)),
+})
+
+describe('sharedDomainsByUnit', () => {
+  const inUnit = (unit: TrendSeries['unit'], values: Record<string, number>): TrendSeries => ({
+    ...series(unit, values),
+    unit,
+  })
+
+  it('shares one range per unit across the panels', () => {
+    expect(
+      sharedDomainsByUnit(
+        [inUnit('km', { a: 10 }), inUnit('h', { a: 2 })],
+        [inUnit('km', { b: 50 }), inUnit('TSS', { b: 300 })],
+      ),
+    ).toEqual({ km: [0, 50], h: [0, 2], TSS: [0, 300] })
+  })
+
+  it('leaves out units without a value', () => {
+    expect(sharedDomainsByUnit([inUnit('km', {})], [])).toEqual({})
+  })
 })
 
 describe('sharedDomain', () => {

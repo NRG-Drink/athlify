@@ -12,7 +12,6 @@
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
-      "metricGroup": "Messwert für {{title}}",
       "filters": {
         "title": "Filter",
         "preset": "Preset",
@@ -69,23 +68,34 @@
         "speed": "Geschwindigkeit"
       },
       "track": {
-        "title": "Track-Metriken",
-        "empty": "Keine Aktivitäten für die aktuellen Filter."
+        "title": "Track"
       },
       "fitness": {
-        "title": "Fitness-Metriken",
-        "note": "Aus dem TSS der Aktivitäten berechnet: CTL (Chronic Training Load, 42 Tage), ATL (Acute Training Load, 7 Tage) und TSB (Form = CTL − ATL).",
-        "empty": "Keine TSS-Werte vorhanden. Die Fitness wird aus dem TSS der Aktivitäten berechnet.",
+        "title": "Fitness",
         "ctl": "CTL",
         "atl": "ATL",
         "tsb": "TSB"
       },
       "body": {
-        "title": "Körper-Metriken",
-        "note": "Mittelwert pro Zeitraum. Die Filter Typ und Tags gelten nicht für Körperwerte.",
-        "empty": "Keine Messungen im gewählten Zeitraum."
+        "title": "Körper"
       },
       "chart": {
+        "title": "Diagramm",
+        "metrics": "Im {{title}} angezeigte Metriken",
+        "titleNumbered": "Diagramm {{number}}",
+        "showEvents": "Events",
+        "add": "Hinzufügen",
+        "addLabel": "Diagramm hinzufügen",
+        "remove": "Entfernen",
+        "removeLabel": "{{title}} entfernen",
+        "kindGroup": "Diagrammtyp von {{metric}}",
+        "kind": {
+          "bar": "Balken",
+          "line": "Linie",
+          "area": "Fläche"
+        },
+        "note": "Die Fitness wird aus dem TSS der Aktivitäten berechnet: CTL (Chronic Training Load, 42 Tage), ATL (Acute Training Load, 7 Tage) und TSB (Form = CTL − ATL). Körperwerte sind Mittelwerte pro Zeitraum; die Filter Typ und Tags gelten nicht für sie.",
+        "empty": "Keine Daten für die gewählten Metriken in diesem Zeitraum.",
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",
         "emptySummary": "{{title}}: keine Daten"
       },
@@ -709,6 +719,10 @@
       "table": {
         "caption": "Events"
       }
+    },
+    "trend": {
+      "legend": "Legende",
+      "hideSeries": "{{label}} ausblenden"
     },
     "checklist": {
       "search": "Suchen …",

@@ -262,6 +262,24 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
 
+**Chart type** — How the Dashboard chart draws a metric: bar, line or area.
+  Every metric has a default (bars for distance, time, elevation gain and TSS;
+  lines for speed, Fitness Metrics and Body Metrics) and the user can pick
+  another type per metric; the choice is remembered in the browser. See
+  [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Legend** — The list below the Dashboard chart that names every visible
+  series with its shape, colour and unit; clicking an entry hides the series.
+  At least one series stays visible. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Single chart view** — The Dashboard chart that shows any selection of Track,
+  Fitness and Body Metrics together, chosen with one multi-select per topic.
+  The user can add further charts of the same kind (and remove them again) to
+  keep a crowded chart readable or to separate topics; each chart has its own
+  metrics, chart types and expanded state, and a new chart starts with a metric
+  of a topic that no chart shows yet. **(open)** Trial of issue 134; the fallback
+  is a multi-select per chart card.
+
 **Total distance** — Calculated kilometers of a bicycle or gadget over its
   active activities. A gadget also collects the activities of the bicycles it
   is mounted on (inherited distance), each activity once, without a mounting
@@ -273,6 +291,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **TSB / Form** — Training Stress Balance, describing the relationship between
   Fitness and Fatigue. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Value axis** — A y-axis of the Dashboard chart. Series with the same unit
+  share one axis; each unit gets its own labelled axis, alternating left and
+  right. In Compare mode a unit uses the same range in both panels.
 
 **TSS** — Training Stress Score, a load value for an activity. See
   [`activity-management.md`](concept/activity-management.md).
