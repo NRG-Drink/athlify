@@ -392,7 +392,7 @@ Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.
 |---|---|
 | Understandability | The most important functions can be found and used without technical knowledge. |
 | Clarity | Activities, equipment, Body-Stats and Events are clearly separated. |
-| Visualization | Track Metrics, Fitness Metrics and Body Metrics are shown in one Dashboard chart (single chart view, trial of issue 134) in which the user selects any metrics from the three topics. Each unit gets its own labelled value axis, and a legend names and toggles every series. |
+| Visualization | Track Metrics, Fitness Metrics and Body Metrics are shown in one Dashboard chart (single chart view, trial of issue 134) in which the user selects any metrics from the three topics. The user picks bar, line or area for each metric, with a default per metric. Each unit gets its own labelled value axis, and a legend names and toggles every series. |
 | Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle, and compare two ranges with the same filters. |
 | Responsiveness | The application is practical to use on desktop, tablet and smartphone. |
 | Accessible operation | Contrast, keyboard operation and understandable labels are considered. |

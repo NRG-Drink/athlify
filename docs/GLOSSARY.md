@@ -246,6 +246,12 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
 
+**Chart type** — How the Dashboard chart draws a metric: bar, line or area.
+  Every metric has a default (bars for distance, time, elevation gain and TSS;
+  lines for speed, Fitness Metrics and Body Metrics) and the user can pick
+  another type per metric; the choice is remembered in the browser. See
+  [`CONCEPT.md`](concept/CONCEPT.md).
+
 **Legend** — The list below the Dashboard chart that names every visible
   series with its shape, colour and unit; clicking an entry hides the series.
   At least one series stays visible. See [`CONCEPT.md`](concept/CONCEPT.md).
