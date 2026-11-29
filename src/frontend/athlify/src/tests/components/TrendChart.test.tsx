@@ -171,6 +171,40 @@ describe('TrendChart', () => {
     })
   })
 
+  describe('events', () => {
+    const markers = [
+      { id: 'e1', name: 'Sturz', color: 'red', startKey: buckets[1].key, endKey: buckets[1].key },
+      { id: 'e2', name: 'Pause', color: 'blue', startKey: buckets[2].key, endKey: buckets[3].key },
+    ]
+    const hours: TrendSeries = {
+      ...series[0],
+      key: 'hours',
+      label: 'Zeit',
+      unit: 'h',
+      kind: 'line',
+    }
+
+    it('marks a single-day event with a line and a longer event with an area', async () => {
+      render(chart({ markers }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+      expect(document.querySelectorAll('.recharts-reference-area')).toHaveLength(1)
+    })
+
+    it('still marks events when the series use several value axes', async () => {
+      render(chart({ markers, series: [series[0], hours] }))
+
+      await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+      expect(document.querySelectorAll('.recharts-reference-area')).toHaveLength(1)
+    })
+
+    it('names the events of the hovered bucket in the tooltip', async () => {
+      render(chart({ markers, activeIndex: 1 }))
+
+      await waitFor(() => expect(tooltipText()).toContain('Sturz'))
+    })
+  })
+
   describe('several metrics', () => {
     const hours: TrendSeries = {
       key: 'hours',

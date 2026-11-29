@@ -197,6 +197,7 @@ export const TrendChart = memo(function TrendChart({
               if (!labelByKey.has(marker.startKey) || !labelByKey.has(marker.endKey)) return null
               return marker.startKey === marker.endKey ? (
                 <ReferenceLine
+                  yAxisId={axes[0].unit}
                   key={marker.id}
                   x={marker.startKey}
                   stroke={marker.color}
@@ -206,6 +207,7 @@ export const TrendChart = memo(function TrendChart({
                 />
               ) : (
                 <ReferenceArea
+                  yAxisId={axes[0].unit}
                   key={marker.id}
                   x1={marker.startKey}
                   x2={marker.endKey}
