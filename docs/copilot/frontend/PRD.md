@@ -38,7 +38,10 @@ The frontend provides domain functions through an understandable, responsive use
   - Track Metrics: distance, time, elevation gain, TSS and speed;
   - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
-  - charts, activity distribution and timeline;
+  - one chart (single chart view) in which the user selects any of these
+    metrics with one multi-select per topic, with a legend and one value axis
+    per unit;
+  - activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
   - Compare mode that shows a second range (same period last year, previous
     period) side by side with the same filters;

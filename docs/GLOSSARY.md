@@ -246,11 +246,23 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
 
+**Legend** — The list below the Dashboard chart that names every visible
+  series with its shape, colour and unit; clicking an entry hides the series.
+  At least one series stays visible. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Single chart view** — The Dashboard chart that shows any selection of Track,
+  Fitness and Body Metrics together, chosen with one multi-select per topic.
+  **(open)** Trial of issue 134; the fallback is a multi-select per chart card.
+
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
 **TSB / Form** — Training Stress Balance, describing the relationship between
   Fitness and Fatigue. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Value axis** — A y-axis of the Dashboard chart. Series with the same unit
+  share one axis; each unit gets its own labelled axis, alternating left and
+  right. In Compare mode a unit uses the same range in both panels.
 
 **TSS** — Training Stress Score, a load value for an activity. See
   [`activity-management.md`](concept/activity-management.md).
