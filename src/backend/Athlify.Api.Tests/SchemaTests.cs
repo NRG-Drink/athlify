@@ -63,6 +63,20 @@ public class SchemaTests : WebApiTestBase
     }
 
     [Test]
+    public async Task GarageExposesCalculatedFieldsAndStatusEnum()
+    {
+        var sdl = await FetchSdl();
+
+        await Assert.That(sdl).Contains("enum MaintenanceStatus {\n  OK\n  DUE_SOON\n  DUE\n  UNKNOWN\n  INACTIVE\n}");
+        await Assert.That(Block(sdl, "type Vehicle implements Node {")).Contains("\n  totalDistance: Float!");
+        await Assert.That(Block(sdl, "type Gadget implements Node {")).Contains("\n  totalDistance: Float!");
+        var cycle = Block(sdl, "type MaintenanceCycle implements Node {");
+        await Assert.That(cycle).Contains("\n  distanceSinceService: Float!");
+        await Assert.That(cycle).Contains("\n  daysSinceService: Int ");
+        await Assert.That(cycle).Contains("\n  status: MaintenanceStatus!");
+    }
+
+    [Test]
     public async Task RefreshTokensAreNotPartOfTheSchema()
     {
         var sdl = await FetchSdl();

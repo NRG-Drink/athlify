@@ -344,6 +344,7 @@ type EventEdge {
 }
 
 type Gadget implements Node {
+  totalDistance: Float! @cost(weight: "10")
   id: ID!
   tags: [Tag!]!
   vehicles: [Vehicle!]!
@@ -386,6 +387,9 @@ type HelloData {
 }
 
 type MaintenanceCycle implements Node {
+  distanceSinceService: Float! @cost(weight: "10")
+  daysSinceService: Int @cost(weight: "10")
+  status: MaintenanceStatus! @cost(weight: "10")
   id: ID!
   vehicle: Vehicle
   gadget: Gadget
@@ -463,6 +467,7 @@ type User implements Node {
 }
 
 type Vehicle implements Node {
+  totalDistance: Float! @cost(weight: "10")
   id: ID!
   stravaGearId: String
   tags: [Tag!]!
@@ -1089,6 +1094,14 @@ enum EventType {
 enum Language {
   DE
   EN
+}
+
+enum MaintenanceStatus {
+  OK
+  DUE_SOON
+  DUE
+  UNKNOWN
+  INACTIVE
 }
 
 enum Mood {

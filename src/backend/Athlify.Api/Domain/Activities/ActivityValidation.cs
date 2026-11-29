@@ -14,7 +14,7 @@ public sealed class ActivityValidation
         errors.AddIf(input.Time <= 0, "Time must be greater than 0.");
         errors.AddIf(!(input.Distance >= 0), "Distance must not be negative.");
         errors.AddIf(input.ElevationGain < 0, "Elevation gain must not be negative.");
-        errors.AddIf(UtcDateTime.Normalize(input.Date) > now.AddDays(1), "The date must not be in the future.");
+        errors.AddIf(UtcDateTime.Normalize(input.Date) > now.AddDays(UtcDateTime.FutureToleranceDays), "The date must not be in the future.");
         errors.AddIf(input.Effort is < 1 or > 10, "Effort must be between 1 and 10.");
         errors.Text(input.Description, "Description", MaxDescriptionLength, required: false);
 

@@ -14,4 +14,10 @@ public static partial class VehicleObjectType
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.Activities);
     }
+
+    public static Task<double> GetTotalDistanceAsync(
+        [Parent(requires: nameof(Vehicle.Id))] Vehicle vehicle,
+        VehicleDistanceDataLoader distances,
+        CancellationToken cancellationToken) =>
+        distances.LoadRequiredAsync(vehicle.Id, cancellationToken);
 }

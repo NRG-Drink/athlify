@@ -106,6 +106,35 @@ public class GadgetTests : WebApiTestBase
 public class MaintenanceCycleTests : WebApiTestBase
 {
     [Test]
+    public async Task FutureServiceDateNamesFieldAndRule()
+    {
+        await using var factory = new GarageWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        var bike = Id(await CreateVehicleAsync(client));
+        var tomorrow = GarageWebApplicationFactory.Today.AddDays(1).ToString("yyyy-MM-dd");
+        var dayAfterTomorrow = GarageWebApplicationFactory.Today.AddDays(2).ToString("yyyy-MM-dd");
+
+        var accepted = await CreateCycleAsync(client, CycleInput(vehicleId: bike, lastServiceDate: tomorrow));
+        var rejected = await PostAsync(client, CreateCycleMutation, new
+        {
+            input = CycleInput(vehicleId: bike, name: "", lastServiceDate: dayAfterTomorrow),
+        });
+        var updated = await PostAsync(client, UpdateCycleMutation, new
+        {
+            id = Id(accepted),
+            input = CycleInput(vehicleId: bike, lastServiceDate: dayAfterTomorrow),
+        });
+        var stored = await DataAsync(client, "query { vehicles { nodes { maintenanceCycles { lastServiceDate } } } }");
+
+        await Assert.That(accepted.GetProperty("lastServiceDate").GetString()).IsEqualTo(tomorrow);
+        await AssertValidationRuleAsync(rejected, "lastServiceDate", MaintenanceCycleValidation.DateInFutureRule);
+        await AssertValidationRuleAsync(rejected, "name", null);
+        await AssertValidationRuleAsync(updated, "lastServiceDate", MaintenanceCycleValidation.DateInFutureRule);
+        await Assert.That(Nodes(stored, "vehicles").Single().GetProperty("maintenanceCycles").EnumerateArray()
+            .Select(c => c.GetProperty("lastServiceDate").GetString()!)).IsEquivalentTo(new[] { tomorrow });
+    }
+
+    [Test]
     public async Task CycleBelongsToABicycleOrAGadget()
     {
         var client = await CreateUserClientAsync();
