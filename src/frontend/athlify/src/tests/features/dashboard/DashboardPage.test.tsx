@@ -605,7 +605,7 @@ const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
   })
 
 const tooltipOf = (chart: HTMLElement) =>
-  chart.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
+  chart.closest('[role="img"]')?.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
 
 const tablesOf = async () => {
   const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(

@@ -2,6 +2,8 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ACTIVE_BUCKET_CLASS,
+  ACTIVE_CURSOR_CLASS,
+  TOOLTIP_LAYER_CLASS,
   TrendChart,
   type TrendBucket,
   type TrendSeries,
@@ -103,5 +105,69 @@ describe('TrendChart', () => {
     rerender(chart({ activeIndex: undefined }))
 
     await waitFor(() => expect(tooltipText()).toBe(''))
+  })
+
+  describe('stacking of the hover mark', () => {
+    const withLine: TrendSeries[] = [
+      ...series,
+      { ...series[0], key: 'tss', label: 'TSS', unit: 'TSS', kind: 'line', color: 'blue' },
+    ]
+    const follows = (first: Element, second: Element) =>
+      (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    const tooltip = () => document.querySelector(`.${ACTIVE_BUCKET_CLASS}`) as HTMLElement
+    const layer = () => document.querySelector(`.${TOOLTIP_LAYER_CLASS}`) as HTMLElement
+
+    it('draws the tooltip as HTML in a layer above the whole chart, not inside the SVG', async () => {
+      render(chart({ series: withLine, activeIndex: 1 }))
+      await waitFor(() => expect(tooltipText()).toContain('KW 2'))
+
+      expect(tooltip().closest('svg')).toBeNull()
+      expect(layer()).toContainElement(tooltip())
+      expect(follows(surface(), layer())).toBe(true)
+      expect(getComputedStyle(layer())).toMatchObject({
+        position: 'absolute',
+        zIndex: '1',
+        pointerEvents: 'none',
+      })
+    })
+
+    it('places the tooltip beside the cursor, and on its left in the right half', async () => {
+      const { rerender } = render(chart({ activeIndex: 1 }))
+      await waitFor(() => expect(tooltipText()).toContain('KW 2'))
+      expect(getComputedStyle(tooltip())).toMatchObject({
+        position: 'absolute',
+        left: `${bucketX(1) + 12}px`,
+        top: '8px',
+      })
+
+      rerender(chart({ activeIndex: 3 }))
+
+      await waitFor(() => expect(tooltipText()).toContain('KW 4'))
+      expect(getComputedStyle(tooltip()).left).toBe(`${bucketX(3) - 12}px`)
+      expect(getComputedStyle(tooltip()).transform).toBe('translateX(-100%)')
+    })
+
+    it('draws the cursor in the Recharts cursor layer, after bars, lines and dots', async () => {
+      render(chart({ series: withLine, activeIndex: 1 }))
+      await waitFor(() => expect(document.querySelector(`.${ACTIVE_CURSOR_CLASS}`)).not.toBeNull())
+      const cursor = document.querySelector(`.${ACTIVE_CURSOR_CLASS}`) as Element
+
+      expect(cursor.parentElement).toHaveClass('recharts-zIndex-layer_1100')
+      for (const selector of ['.recharts-bar', '.recharts-line', '.recharts-line-dots']) {
+        const drawn = document.querySelector(selector)
+        expect(drawn, selector).not.toBeNull()
+        expect(follows(drawn as Element, cursor), selector).toBe(true)
+      }
+    })
+
+    it('keeps reporting the hovered bucket while a tooltip is shown', async () => {
+      const onActiveIndexChange = vi.fn()
+      render(chart({ activeIndex: 0, onActiveIndexChange }))
+      await waitFor(() => expect(tooltipText()).toContain('KW 1'))
+
+      fireEvent.mouseMove(surface(), { clientX: bucketX(1), clientY: 20 })
+
+      await waitFor(() => expect(onActiveIndexChange).toHaveBeenLastCalledWith(1))
+    })
   })
 })

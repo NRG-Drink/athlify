@@ -1,10 +1,12 @@
 import { Box, Center, Stack, Text, useBreakpointValue } from '@chakra-ui/react'
 import { memo, useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { LuChartLine } from 'react-icons/lu'
 import {
   Bar,
   CartesianGrid,
   ComposedChart,
+  DefaultZIndexes,
   Line,
   ReferenceArea,
   ReferenceLine,
@@ -13,6 +15,7 @@ import {
   useXAxisScale,
   XAxis,
   YAxis,
+  ZIndexLayer,
 } from 'recharts'
 import { useFormat } from '../i18n/useFormat'
 import type { MetricUnit } from '../lib/metrics'
@@ -60,8 +63,14 @@ export interface TrendChartProps {
   onActiveIndexChange?: (index: number | undefined) => void
 }
 
-/** Class of the cursor and tooltip drawn at the active bucket. */
+/** Class of the tooltip shown at the active bucket. */
 export const ACTIVE_BUCKET_CLASS = 'trend-active-bucket'
+
+/** Class of the cursor line drawn at the active bucket. */
+export const ACTIVE_CURSOR_CLASS = 'trend-active-cursor'
+
+/** Class of the HTML layer above the chart that holds the tooltip. */
+export const TOOLTIP_LAYER_CLASS = 'trend-tooltip-layer'
 
 /** Gap in pixels between the cursor line and the tooltip beside it. */
 const TOOLTIP_GAP = 12
@@ -91,6 +100,7 @@ export const TrendChart = memo(function TrendChart({
 }: TrendChartProps) {
   const format = useFormat()
   const [hoveredIndex, setHoveredIndex] = useState<number>()
+  const [tooltipLayer, setTooltipLayer] = useState<HTMLDivElement | null>(null)
   const maxTicks = useBreakpointValue({ base: 4, md: 10 }) ?? 4
   const data = useMemo<Row[]>(
     () =>
@@ -131,6 +141,7 @@ export const TrendChart = memo(function TrendChart({
       aria-label={summary}
       h={`${height}px`}
       w="full"
+      position="relative"
       css={{ '& *:focus': { outline: 'none' } }}
     >
       <ResponsiveContainer width="100%" height="100%">
@@ -201,9 +212,24 @@ export const TrendChart = memo(function TrendChart({
               />
             ),
           )}
-          {activeRow && <ActiveBucketMark row={activeRow} series={series} markers={markers} />}
+          {activeRow && (
+            <ActiveBucketMark
+              row={activeRow}
+              series={series}
+              markers={markers}
+              tooltipLayer={tooltipLayer}
+            />
+          )}
         </ComposedChart>
       </ResponsiveContainer>
+      <Box
+        ref={setTooltipLayer}
+        className={TOOLTIP_LAYER_CLASS}
+        position="absolute"
+        inset="0"
+        zIndex="1"
+        pointerEvents="none"
+      />
     </Box>
   )
 })
@@ -214,44 +240,53 @@ interface TrendTooltipProps {
   markers: readonly TrendMarker[]
 }
 
+interface ActiveBucketMarkProps extends TrendTooltipProps {
+  /** HTML layer above the chart's SVG; the tooltip is rendered there so no bar or line covers it. */
+  tooltipLayer: HTMLElement | null
+}
+
 /**
  * Cursor and tooltip at the active bucket, drawn from the chart's own props rather than from the
  * Recharts tooltip state: Recharts 3 ignores `Tooltip defaultIndex` once a chart has been hovered,
- * and it leaves the tooltip empty for a bucket without values.
+ * and it leaves the tooltip empty for a bucket without values. The cursor sits in Recharts' cursor
+ * layer above bars and lines; the tooltip is HTML in a layer above the whole SVG, because SVG has no
+ * z-index and Recharts draws bars, lines and dots in layers above plain chart children.
  */
-function ActiveBucketMark({ row, series, markers }: TrendTooltipProps) {
+function ActiveBucketMark({ row, series, markers, tooltipLayer }: ActiveBucketMarkProps) {
   const xScale = useXAxisScale()
   const plot = usePlotArea()
   const x = xScale?.(row.key, { position: 'middle' })
   if (x === undefined || !plot) return null
-  const offset = x - plot.x
-  const flip = offset > plot.width / 2
+  const flip = x - plot.x > plot.width / 2
 
   return (
-    <g className={ACTIVE_BUCKET_CLASS} pointerEvents="none">
-      <line
-        x1={x}
-        x2={x}
-        y1={plot.y}
-        y2={plot.y + plot.height}
-        stroke="var(--chakra-colors-border-emphasized)"
-      />
-      <foreignObject
-        x={plot.x}
-        y={plot.y}
-        width={plot.width}
-        height={plot.height}
-        overflow="visible"
-      >
-        <Box
-          w="max-content"
-          ms={`${flip ? offset - TOOLTIP_GAP : offset + TOOLTIP_GAP}px`}
-          transform={flip ? 'translateX(-100%)' : undefined}
-        >
-          <TrendTooltip row={row} series={series} markers={markers} />
-        </Box>
-      </foreignObject>
-    </g>
+    <>
+      <ZIndexLayer zIndex={DefaultZIndexes.cursorLine}>
+        <line
+          className={ACTIVE_CURSOR_CLASS}
+          x1={x}
+          x2={x}
+          y1={plot.y}
+          y2={plot.y + plot.height}
+          stroke="var(--chakra-colors-border-emphasized)"
+          pointerEvents="none"
+        />
+      </ZIndexLayer>
+      {tooltipLayer &&
+        createPortal(
+          <Box
+            className={ACTIVE_BUCKET_CLASS}
+            position="absolute"
+            top={`${plot.y}px`}
+            left={`${flip ? x - TOOLTIP_GAP : x + TOOLTIP_GAP}px`}
+            transform={flip ? 'translateX(-100%)' : undefined}
+            w="max-content"
+          >
+            <TrendTooltip row={row} series={series} markers={markers} />
+          </Box>,
+          tooltipLayer,
+        )}
+    </>
   )
 }
 
