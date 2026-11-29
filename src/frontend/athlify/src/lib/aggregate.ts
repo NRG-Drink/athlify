@@ -28,6 +28,19 @@ export function bucketStart(date: Date, grouping: Grouping): Date {
   }
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** ISO 8601 week number and week-year of a date. */
+export function isoWeek(date: Date): { week: number; year: number } {
+  const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  thursday.setDate(thursday.getDate() + 3 - ((thursday.getDay() + 6) % 7))
+  const firstThursday = new Date(thursday.getFullYear(), 0, 4)
+  const offset = (firstThursday.getDay() + 6) % 7
+  const week =
+    1 + Math.round(((thursday.getTime() - firstThursday.getTime()) / DAY_MS - 3 + offset) / 7)
+  return { week, year: thursday.getFullYear() }
+}
+
 /** Sortable `YYYY-MM-DD` key of the bucket's first day. */
 export const bucketKey = (date: Date, grouping: Grouping): string =>
   localDateKey(bucketStart(date, grouping))
@@ -137,7 +150,10 @@ export function aggregateActivities(
 
 /** One bucket per period that has measurements, oldest first; each metric is the mean. */
 export function aggregateBodyStats(rows: readonly BodyRow[], grouping: Grouping): BodyBucket[] {
-  const sums = new Map<string, { start: Date; count: number; sums: Record<BodyMetricKey, number> }>()
+  const sums = new Map<
+    string,
+    { start: Date; count: number; sums: Record<BodyMetricKey, number> }
+  >()
   for (const row of rows) {
     const start = bucketStart(row.date, grouping)
     const key = localDateKey(start)
@@ -146,7 +162,13 @@ export function aggregateBodyStats(rows: readonly BodyRow[], grouping: Grouping)
       entry = {
         start,
         count: 0,
-        sums: { weight: 0, bodyFatPercentage: 0, musclePercentage: 0, waterPercentage: 0, boneMass: 0 },
+        sums: {
+          weight: 0,
+          bodyFatPercentage: 0,
+          musclePercentage: 0,
+          waterPercentage: 0,
+          boneMass: 0,
+        },
       }
       sums.set(key, entry)
     }

@@ -25,10 +25,11 @@
         "reset": "Reset filters",
         "period": "Period",
         "periods": {
-          "30d": "30 days",
-          "90d": "90 days",
-          "1y": "1 year",
-          "all": "All"
+          "42d": "42 days",
+          "ytd": "YTD",
+          "firstHalf": "First half",
+          "secondHalf": "Second half",
+          "fullYear": "Full year"
         },
         "from": "From",
         "to": "To",
@@ -37,7 +38,14 @@
         "indoor": "Indoor",
         "outdoor": "Outdoor",
         "tags": "Tags",
-        "grouping": "Grouping"
+        "grouping": "Grouping",
+        "compare": "Compare",
+        "compareModes": {
+          "off": "Off",
+          "lastYear": "Same period last year",
+          "previous": "Previous period"
+        },
+        "compareAllHint": "Without a start date, no comparison is possible."
       },
       "grouping": {
         "day": "Day",
@@ -74,8 +82,13 @@
       },
       "chart": {
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
-        "emptySummary": "{{title}}: no data",
-        "eventsNote": "{{count}} events in the period are marked in the chart."
+        "emptySummary": "{{title}}: no data"
+      },
+      "compare": {
+        "rangeA": "Range A",
+        "rangeB": "Range B",
+        "rangeDates": "{{fromDate}} – {{toDate}}",
+        "emptyRange": "There are no activities, measurements or events in this range."
       },
       "table": {
         "title": "Aggregated data",

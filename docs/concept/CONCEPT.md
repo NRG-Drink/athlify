@@ -115,14 +115,16 @@ The Dashboard is the central view after login. It shows an understandable summar
 
 The three metric groups are displayed as visually distinct Dashboard areas. Charts should make trends over time easy to understand. The Dashboard can be filtered by the following criteria:
 
-- Period or freely selectable date range.
+- Period (last 42 days, year to date, first half, second half or full year of the current year) or freely selectable date range.
 - Activity tags.
 - Activity type, especially Indoor or Outdoor.
 - Bicycle used.
 
 The filters apply to the displayed metrics, charts, activity trends and Events. The Dashboard should remain useful even when there is little or no data and should show a clear empty state.
 
-The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as browser-local Presets and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
+The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as browser-local Presets and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
+
+In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the Track, Fitness and Body Metrics, the charts with their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
 ### 3.3 Activity management
 
@@ -389,7 +391,7 @@ Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.
 | Understandability | The most important functions can be found and used without technical knowledge. |
 | Clarity | Activities, equipment, Body-Stats and Events are clearly separated. |
 | Visualization | Track Metrics, Fitness Metrics and Body Metrics are displayed as clearly separated areas with understandable labels and charts. |
-| Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle. |
+| Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle, and compare two ranges with the same filters. |
 | Responsiveness | The application is practical to use on desktop, tablet and smartphone. |
 | Accessible operation | Contrast, keyboard operation and understandable labels are considered. |
 | Privacy | Personal training, body and Event data remains assigned to the respective user. |
@@ -431,6 +433,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 │                         | Events                    │
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
+│ Compare: [Off] [Last year] [Previous]              │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
 │ [Distance] [Time] [Elevation] [TSS] [Speed]        │

@@ -72,13 +72,20 @@ export function DashboardMetricCard({
   }
 
   return (
-    <Collapsible.Root open={open} onOpenChange={(details) => changeOpen(details.open)}>
+    <Collapsible.Root
+      open={open}
+      onOpenChange={(details) => changeOpen(details.open)}
+      display="flex"
+      flexDirection="column"
+    >
       <Box
         bg="bg.panel"
         borderWidth="1px"
         borderRadius="l3"
         p={{ base: '4', md: '6' }}
-        display="grid"
+        display="flex"
+        flexDirection="column"
+        flex="1"
         gap="4"
       >
         <Heading as="h2" size="lg">

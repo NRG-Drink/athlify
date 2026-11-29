@@ -25,10 +25,11 @@
         "reset": "Filter zurücksetzen",
         "period": "Zeitraum",
         "periods": {
-          "30d": "30 Tage",
-          "90d": "90 Tage",
-          "1y": "1 Jahr",
-          "all": "Alles"
+          "42d": "42 Tage",
+          "ytd": "YTD",
+          "firstHalf": "1. Halbjahr",
+          "secondHalf": "2. Halbjahr",
+          "fullYear": "Ganzes Jahr"
         },
         "from": "Von",
         "to": "Bis",
@@ -37,7 +38,14 @@
         "indoor": "Indoor",
         "outdoor": "Outdoor",
         "tags": "Tags",
-        "grouping": "Gruppierung"
+        "grouping": "Gruppierung",
+        "compare": "Vergleich",
+        "compareModes": {
+          "off": "Aus",
+          "lastYear": "Vorjahreszeitraum",
+          "previous": "Vorperiode"
+        },
+        "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich."
       },
       "grouping": {
         "day": "Tag",
@@ -74,8 +82,13 @@
       },
       "chart": {
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",
-        "emptySummary": "{{title}}: keine Daten",
-        "eventsNote": "{{count}} Events im Zeitraum sind im Diagramm markiert."
+        "emptySummary": "{{title}}: keine Daten"
+      },
+      "compare": {
+        "rangeA": "Zeitraum A",
+        "rangeB": "Zeitraum B",
+        "rangeDates": "{{fromDate}} – {{toDate}}",
+        "emptyRange": "In diesem Zeitraum gibt es keine Aktivitäten, Messungen oder Events."
       },
       "table": {
         "title": "Aggregierte Daten",

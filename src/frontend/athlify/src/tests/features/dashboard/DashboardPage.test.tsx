@@ -1,7 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
-import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
+import {
+  DASHBOARD_PREFERENCES_STORAGE_KEY,
+  DASHBOARD_VIEWS_STORAGE_KEY,
+} from '../../../features/dashboard/dashboardPreferences'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
@@ -105,7 +109,46 @@ describe('DashboardPage', () => {
     expect(cell(grid, '2026-11-02', 'tss')).toHaveTextContent('120')
     expect(cell(grid, '2026-11-02', 'weight')).toHaveTextContent('72.0')
     expect(cell(grid, '2026-11-02', 'events')).toHaveTextContent('Sturz am Pass')
-    expect(screen.getAllByText('1 Events im Zeitraum sind im Diagramm markiert.').length).toBe(1)
+    expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
+  })
+
+  it('offers 42 days, YTD, both halves and the full year as quick ranges', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+
+    expect(
+      within(periods)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr'])
+
+    for (const [label, period] of [
+      ['42 Tage', '42d'],
+      ['YTD', 'ytd'],
+      ['2. Halbjahr', 'secondHalf'],
+      ['Ganzes Jahr', 'fullYear'],
+    ]) {
+      await user.click(within(periods).getByRole('button', { name: label }))
+
+      await waitFor(() => expect(router.state.location.search).toContain(`period=${period}`))
+      expect(within(periods).getByRole('button', { name: label })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+    }
+  })
+
+  it('shows the half years of this year in the date fields', async () => {
+    const year = new Date().getFullYear()
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+
+    await user.click(within(periods).getByRole('button', { name: '1. Halbjahr' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
+    )
+    expect(screen.getByRole('textbox', { name: 'Bis' })).toHaveValue(`30.06.${year}`)
   })
 
   it('offers optional columns and remembers the choice', async () => {
@@ -227,5 +270,423 @@ describe('DashboardPage', () => {
     ).toMatchObject({
       trackMetric: 'elevationGain',
     })
+  })
+})
+
+const inLastYear = (variables: unknown) => JSON.stringify(variables).includes('2025-')
+
+const compareHandler =
+  (rangeB: Record<string, unknown> = {}) =>
+  (operation: string, variables: unknown = {}) => {
+    if (!inLastYear(variables)) return handler()(operation, variables)
+    const responses: Record<string, unknown> = {
+      [ACTIVITIES]: {
+        data: {
+          activities: {
+            nodes: isWarmUp(variables) ? [] : [activity('2025-11-04T10:00:00Z', 50, 90)],
+            pageInfo: noMore,
+          },
+        },
+      },
+      [BODY_STATS]: { data: { bodyStats: { nodes: [], pageInfo: noMore } } },
+      [EVENTS]: { data: { events: { nodes: [], pageInfo: noMore } } },
+      ...rangeB,
+    }
+    return responses[operation]
+  }
+
+const lastYearPath = `${path}&compare=lastYear`
+
+describe('DashboardPage compare mode', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  it('loads nothing for a second range while compare mode is off', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
+    await screen.findByRole('grid')
+
+    expect([...calls(ACTIVITIES), ...calls(BODY_STATS), ...calls(EVENTS)].some(inLastYear)).toBe(
+      false,
+    )
+    expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the same period last year beside the range', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
+    await screen.findByRole('grid')
+
+    await user.click(screen.getByRole('button', { name: 'Vorjahreszeitraum' }))
+
+    const rangeA = await screen.findByRole('region', {
+      name: 'Zeitraum A: 01.11.2026 – 30.11.2026',
+    })
+    const rangeB = screen.getByRole('region', { name: 'Zeitraum B: 01.11.2025 – 30.11.2025' })
+    expect(router.state.location.search).toContain('compare=lastYear')
+
+    const gridA = await within(rangeA).findByRole('grid')
+    const gridB = await within(rangeB).findByRole('grid')
+    await waitFor(() => expect(cell(gridB, '2025-11-03', 'distance')).not.toBeNull())
+    expect(cell(gridB, '2025-11-03', 'distance')).toHaveTextContent('50.0')
+    await waitFor(() => expect(cell(gridA, '2026-11-02', 'distance')).not.toBeNull())
+    expect(cell(gridA, '2026-11-02', 'distance')).toHaveTextContent('60.0')
+  })
+
+  it('places the comparison range before the main range and titles both by their dates', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+
+    const rangeB = await screen.findByRole('region', { name: /Zeitraum B/ })
+    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
+    expect(rangeB.compareDocumentPosition(rangeA) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(rangeB).getByText('01.11.2025 – 30.11.2025')).toBeInTheDocument()
+    expect(within(rangeA).getByText('01.11.2026 – 30.11.2026')).toBeInTheDocument()
+    expect(screen.queryByText('Zeitraum A')).not.toBeInTheDocument()
+    expect(screen.queryByText('Zeitraum B')).not.toBeInTheDocument()
+  })
+
+  it('asks the server for both ranges, warm-up included', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await waitFor(() => expect(calls(ACTIVITIES).filter(inLastYear)).toHaveLength(2))
+    expect(calls(ACTIVITIES).filter(inLastYear).filter(isWarmUp)).toHaveLength(1)
+    expect(calls(BODY_STATS).filter(inLastYear)).toHaveLength(1)
+    expect(JSON.stringify(calls(EVENTS).filter(inLastYear)[0])).toContain(
+      '"startDate":{"lte":"2025-11-30"}',
+    )
+  })
+
+  it('applies the type filter to both ranges', async () => {
+    const { calls, user } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Indoor' }))
+
+    await waitFor(() => {
+      const indoor = calls(ACTIVITIES).filter((variables) =>
+        JSON.stringify(variables).includes('"type":{"in":["INDOOR"]}'),
+      )
+      expect(indoor.filter(inLastYear)).toHaveLength(2)
+      expect(indoor.filter((variables) => !inLastYear(variables))).toHaveLength(2)
+    })
+  })
+
+  it('compares with the previous period', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: `${path}&compare=previous` })
+
+    expect(
+      await screen.findByRole('region', { name: 'Zeitraum B: 02.10.2026 – 31.10.2026' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows an empty state for a range without data', async () => {
+    renderWithRelay(
+      <DashboardPage />,
+      compareHandler({
+        [ACTIVITIES]: { data: { activities: { nodes: [], pageInfo: noMore } } },
+      }),
+      { path: lastYearPath },
+    )
+
+    const rangeB = await screen.findByRole('region', { name: /Zeitraum B/ })
+    expect(
+      await within(rangeB).findByText(
+        'In diesem Zeitraum gibt es keine Aktivitäten, Messungen oder Events.',
+      ),
+    ).toBeInTheDocument()
+    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
+    expect(within(rangeA).queryByText(/In diesem Zeitraum gibt es keine/)).not.toBeInTheDocument()
+  })
+
+  it('turns compare mode off again', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Aus' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument(),
+    )
+    expect(router.state.location.search).not.toContain('compare')
+  })
+
+  it('offers no comparison without a start date', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=1900-01-01&to=2026-11-30&group=week',
+    })
+    await screen.findByRole('grid')
+
+    expect(screen.getByRole('button', { name: 'Vorjahreszeitraum' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Vorperiode' })).toBeDisabled()
+    expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
+  })
+
+  it('saves the comparison in a preset', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+
+    const views = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY) ?? '[]')
+    expect(views).toHaveLength(1)
+    expect(views[0].search).toContain('compare=lastYear')
+    expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr')
+  })
+})
+
+const rowsOf = (grid: HTMLElement, rowId: string) => [
+  ...grid.querySelectorAll(`.ag-row[row-id="${rowId}"]`),
+]
+
+const isActive = (grid: HTMLElement, rowId: string) => {
+  const rows = rowsOf(grid, rowId)
+  return rows.length > 0 && rows.every((row) => row.classList.contains('dashboard-row-active'))
+}
+
+const gridsWith = async (rowA: string, rowB: string) => {
+  const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(
+    'grid',
+  )
+  const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole('grid')
+  await waitFor(() => expect(cell(gridA, rowA, 'period')).not.toBeNull())
+  await waitFor(() => expect(cell(gridB, rowB, 'period')).not.toBeNull())
+  return { gridA, gridB }
+}
+
+describe('DashboardPage hovered bucket', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  it('highlights the hovered row only, without compare mode', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const grid = await screen.findByRole('grid')
+    await waitFor(() => expect(cell(grid, '2026-11-02', 'period')).not.toBeNull())
+
+    await user.hover(cell(grid, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(isActive(grid, '2026-11-02')).toBe(true))
+    expect(isActive(grid, '2026-11-09')).toBe(false)
+  })
+
+  it('highlights the same calendar week last year when the ranges start in different weeks', async () => {
+    // 31.08.2026 is a Monday (CW 36), 31.08.2025 a Sunday, so range B starts with CW 35.
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
+    })
+    const { gridA, gridB } = await gridsWith('2026-09-28', '2025-09-29')
+
+    await user.hover(cell(gridB, '2025-09-29', 'period') as HTMLElement)
+
+    await waitFor(() => expect(isActive(gridA, '2026-09-28')).toBe(true))
+    expect(isActive(gridA, '2026-10-05')).toBe(false)
+  })
+
+  it('marks nothing in the main range for a week it does not contain', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
+    })
+    const { gridA } = await gridsWith('2026-09-28', '2025-09-29')
+
+    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 35'))
+    expect(tooltipOf(trackChartOf('Zeitraum A'))).toBe('')
+    expect(gridA.querySelectorAll('.dashboard-row-active')).toHaveLength(0)
+  })
+
+  it('pairs the buckets of the previous period by their position', async () => {
+    // 02.09.2026 is a Wednesday; the previous period runs from 05.06.2026 to 01.09.2026.
+    const activities = [
+      activity('2026-06-10T10:00:00Z', 30, 50),
+      activity('2026-11-03T10:00:00Z', 40, 80),
+    ]
+    renderWithRelay(
+      <DashboardPage />,
+      handler({
+        [ACTIVITIES]: { data: { activities: { nodes: activities, pageInfo: noMore } } },
+      }),
+      { path: '/?from=2026-09-02&to=2026-11-29&group=week&compare=previous' },
+    )
+    await gridsWith('2026-11-23', '2026-08-31')
+
+    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 36'))
+    expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 23')
+  })
+
+  it('highlights the same calendar week in both ranges and clears it again', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: lastYearPath,
+    })
+    const gridA = await within(
+      await screen.findByRole('region', { name: /Zeitraum A/ }),
+    ).findByRole('grid')
+    const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole(
+      'grid',
+    )
+    await waitFor(() => expect(cell(gridA, '2026-11-02', 'period')).not.toBeNull())
+    await waitFor(() => expect(cell(gridB, '2025-11-03', 'period')).not.toBeNull())
+
+    const hovered = cell(gridA, '2026-11-02', 'period') as HTMLElement
+    await user.hover(hovered)
+
+    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(true))
+    expect(isActive(gridA, '2026-11-02')).toBe(true)
+    expect(isActive(gridB, '2025-11-10')).toBe(false)
+
+    fireEvent.mouseLeave(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(false))
+    expect(isActive(gridA, '2026-11-02')).toBe(false)
+  })
+
+  it('highlights the rows of both ranges for the bucket hovered in a chart', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA, gridB } = await tablesOf()
+
+    hoverBucket(trackChartOf('Zeitraum A'), 1, 6)
+
+    await waitFor(() => expect(isActive(gridA, '2026-11-02')).toBe(true))
+    expect(isActive(gridB, '2025-11-03')).toBe(true)
+    expect(isActive(gridA, '2026-11-09')).toBe(false)
+  })
+
+  it('shows the bucket hovered in a table in the charts of both ranges', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA } = await tablesOf()
+
+    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
+    expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 45')
+  })
+
+  it('moves the chart tooltip to the row hovered in a table after the chart was hovered', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA } = await tablesOf()
+    const chartB = trackChartOf('Zeitraum B')
+    hoverBucket(chartB, 3, 5)
+    await waitFor(() => expect(tooltipOf(chartB)).toContain('KW 47'))
+    fireEvent.mouseLeave(chartB)
+
+    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
+  })
+})
+
+/** The track chart of a compare panel; its plot spans x = 44 to x = 792 of the 800 px wide chart. */
+const trackChartOf = (range: string) =>
+  within(screen.getByRole('region', { name: new RegExp(range) }))
+    .getByRole('img', { name: /^Track-Metriken:/ })
+    .querySelector('.recharts-wrapper') as HTMLElement
+
+const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
+  fireEvent.mouseMove(chart, {
+    clientX: 44 + ((792 - 44) / bucketCount) * (index + 0.5),
+    clientY: 100,
+  })
+
+const tooltipOf = (chart: HTMLElement) =>
+  chart.closest('[role="img"]')?.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
+
+const tablesOf = async () => {
+  const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(
+    'grid',
+  )
+  const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole('grid')
+  await waitFor(() => expect(cell(gridA, '2026-11-02', 'period')).not.toBeNull())
+  await waitFor(() => expect(cell(gridB, '2025-11-03', 'period')).not.toBeNull())
+  return { gridA, gridB }
+}
+
+const headerSort = (grid: HTMLElement, column: string) =>
+  grid.querySelector(`.ag-header-cell[col-id="${column}"]`)?.getAttribute('aria-sort')
+
+describe('DashboardPage synced tables', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  it('sorts both tables the same way', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA, gridB } = await tablesOf()
+    expect(headerSort(gridB, 'period')).toBe('descending')
+
+    await user.click(
+      gridA.querySelector(
+        '.ag-header-cell[col-id="distance"] .ag-header-cell-label',
+      ) as HTMLElement,
+    )
+
+    await waitFor(() => expect(headerSort(gridB, 'distance')).toBe('ascending'))
+    expect(headerSort(gridA, 'distance')).toBe('ascending')
+    expect(headerSort(gridB, 'period')).not.toBe('descending')
+  })
+
+  it('shows and hides the same columns in both tables', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    await tablesOf()
+    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
+    const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(within(rangeA).getByRole('button', { name: 'Spalten' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Körperfett [%]' }))
+    await user.keyboard('{Escape}')
+
+    await user.click(within(rangeB).getByRole('button', { name: 'Spalten' }))
+    expect(await screen.findByRole('checkbox', { name: 'Körperfett [%]' })).toBeChecked()
+  })
+
+  it('scrolls the other table along with the one in use', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA, gridB } = await tablesOf()
+    const viewportA = gridA.closest('.ag-grid-viewport') ?? gridA.querySelector('.ag-grid-viewport')
+    const viewportB = gridB.closest('.ag-grid-viewport') ?? gridB.querySelector('.ag-grid-viewport')
+    if (!(viewportA instanceof HTMLElement) || !(viewportB instanceof HTMLElement)) {
+      throw new Error('The grid viewport was not found.')
+    }
+
+    fireEvent.mouseEnter(viewportA)
+    viewportA.scrollTop = 40
+    viewportA.scrollLeft = 30
+    fireEvent.scroll(viewportA)
+
+    await waitFor(() => expect(viewportB.scrollTop).toBe(40))
+    expect(viewportB.scrollLeft).toBe(30)
+  })
+
+  it('does not pass on scrolling of the table that follows', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    const { gridA, gridB } = await tablesOf()
+    const viewportA = gridA.closest('.ag-grid-viewport') as HTMLElement
+    const viewportB = gridB.closest('.ag-grid-viewport') as HTMLElement
+
+    fireEvent.mouseEnter(viewportA)
+    viewportB.scrollTop = 25
+    fireEvent.scroll(viewportB)
+
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(viewportA.scrollTop).toBe(0)
   })
 })

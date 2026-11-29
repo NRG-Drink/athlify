@@ -17,6 +17,7 @@ import { LuChevronRight } from 'react-icons/lu'
 import type { ChecklistOption } from '../../components/Checklist'
 import { DateField } from '../../components/DateField'
 import { groupings } from '../../lib/aggregate'
+import { compareModes, type CompareMode } from '../../lib/compareRange'
 import { parseDate } from '../../lib/dates'
 import { localDateKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
@@ -92,7 +93,7 @@ function ChipGroup({ label, children }: ChipGroupProps) {
   )
 }
 
-/** The dashboard's filters: preset, period, activity type, tags and grouping. */
+/** The dashboard's filters: preset, period, comparison range, activity type, tags and grouping. */
 export function DashboardFilters({
   state,
   tags,
@@ -108,6 +109,9 @@ export function DashboardFilters({
   const [saveOpen, setSaveOpen] = useState(false)
   const [newViewName, setNewViewName] = useState('')
   const selectedView = views.find((view) => view.search === state.search)
+  const unbounded = state.range.from === ALL_SINCE
+  const compareMode = state.compare?.mode
+  const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
   const trimmedName = newViewName.trim()
   const duplicateName = views.some(
     (view) => view.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
@@ -260,6 +264,31 @@ export function DashboardFilters({
                 />
               </Flex>
             </Flex>
+
+            <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
+              <ChipGroup label={t('dashboard.filters.compare')}>
+                {compareOptions.map((option) => {
+                  const selected = (compareMode ?? 'off') === option
+                  return (
+                    <Button
+                      key={option}
+                      size="xs"
+                      variant={selected ? 'solid' : 'outline'}
+                      aria-pressed={selected}
+                      disabled={unbounded && option !== 'off'}
+                      onClick={() => state.setCompareMode(option === 'off' ? undefined : option)}
+                    >
+                      {t(`dashboard.filters.compareModes.${option}`)}
+                    </Button>
+                  )
+                })}
+              </ChipGroup>
+            </Flex>
+            {unbounded && (
+              <Text fontSize="xs" color="fg.muted">
+                {t('dashboard.filters.compareAllHint')}
+              </Text>
+            )}
 
             <Stack gap="2">
               <ChipGroup label={t('dashboard.filters.type')}>

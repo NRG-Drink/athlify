@@ -47,6 +47,18 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   user can switch in the User Menu. See
   [ADR-002](copilot/frontend/adr/ADR-002-chakra-ui-component-system.md).
 
+**Compare mode** — A Dashboard mode that shows two panels side by side, Range B
+  (the Comparison range) on the left and Range A (the selected period or date range)
+  on the right, each with its own metrics, charts and overview table. Both use the
+  same Grouping and filters, matching charts share one value scale, and the two
+  overview tables scroll, sort and show or hide columns together. Pointing at a bucket
+  also marks the matching bucket of the other range: the same calendar week, month,
+  day or year for the same period last year, the same position for the previous period.
+
+**Comparison range** — Range B of the Compare mode: the same period last year or the
+  previous period of the same length. A range without a start date has no
+  comparison.
+
 **CTL / Fitness** — Chronic Training Load, representing long-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
@@ -66,7 +78,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **Preset** — A named, browser-local set of Dashboard filters (period or date range,
-  Indoor/Outdoor, tags and Grouping), saved like a Saved view.
+  Indoor/Outdoor, tags, Grouping and the Compare mode with its Comparison range),
+  saved like a Saved view.
 
 **Connection** — The paged form of a list in the API (`edges`, `pageInfo`, cursors),
   following the Relay convention. Lists such as `bodyStats(first, after)` are
@@ -172,8 +185,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   description and actions, and exactly one UI state body (loading, empty,
   error or ready). See [`SAD.md`](copilot/frontend/SAD.md#page-frame).
 
-  **Period** — A relative time span used by the Dashboard filters (30 days, 90 days,
-  1 year or all), resolved against today.
+  **Period** — A quick Dashboard range resolved against today: the last 42 days, this
+  year to date (YTD), the first half (1 January – 30 June), the second half
+  (1 July – 31 December) or the full year (1 January – 31 December) of this year. The
+  Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
   that defines the exact interval shown by the Body-Stats chart and KPI

@@ -1,23 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localeFor } from '../../i18n/useFormat'
-import type { Grouping } from '../../lib/aggregate'
+import { isoWeek, type Grouping } from '../../lib/aggregate'
 import { formatDate, formatDayMonth } from '../../lib/dates'
 
-const DAY = 24 * 60 * 60 * 1000
-
 const shortYear = (date: Date) => String(date.getFullYear() % 100).padStart(2, '0')
-
-/** ISO 8601 week number and week-year of a date. */
-export function isoWeek(date: Date): { week: number; year: number } {
-  const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  thursday.setDate(thursday.getDate() + 3 - ((thursday.getDay() + 6) % 7))
-  const firstThursday = new Date(thursday.getFullYear(), 0, 4)
-  const offset = (firstThursday.getDay() + 6) % 7
-  const week =
-    1 + Math.round(((thursday.getTime() - firstThursday.getTime()) / DAY - 3 + offset) / 7)
-  return { week, year: thursday.getFullYear() }
-}
 
 export interface BucketLabels {
   /** Short label for the chart axis; `withYear` adds the year when the range spans several. */

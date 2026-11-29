@@ -94,8 +94,28 @@ The App Layout and routing are implemented. Garage renders a placeholder page.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, browser-local Presets) in the URL, three chart panels (Track, Fitness,
-Body) with Event markers and an overview table. The `/events` view is a backend-backed domain page for
+tags, Grouping, Compare mode, browser-local Presets) in the URL, three chart panels (Track, Fitness,
+Body) with Event markers and an overview table. In Compare mode a second panel loads and
+aggregates the Comparison range (`compare` parameter) with the same
+filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
+width, the filters do not) or stacked above it on narrow screens; matching charts
+share one y-axis domain. The page keeps one hovered bucket as its key and range (main or
+comparison); `alignBuckets` in `dashboardCompare.ts` maps it to the matching bucket of the other
+range (same ISO week, month, day or year for the same period last year, same position for the
+previous period, none when there is no match). Every `TrendChart` draws its own cursor and tooltip
+at its panel's active bucket (`ActiveBucketMark`, placed with the Recharts
+`useXAxisScale`/`usePlotArea` hooks rather than the Recharts `Tooltip`; the cursor line sits in the
+Recharts `cursorLine` z-index layer and the tooltip is HTML in a layer above the SVG, so no bar,
+line or dot covers it) and reports pointer moves,
+and each table highlights that bucket's row (AG Grid row class) and reports hovered or focused
+rows.
+The two compared tables share their sort, scroll position and column layout (shown, hidden,
+resized, moved or reset columns) through `useTableSync`: the table the user works in leads, and
+the other one follows. Both panels lay their date header, three
+charts and table on the rows of one shared CSS grid (`grid-template-rows: subgrid`), and each
+card fills its row, so matching parts have the same height even when only one side shows an
+empty-state hint. A card's content above its chart must not depend on the range, so that the
+charts also line up; the chart cards therefore show no per-range notes such as an Event count. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
@@ -291,7 +311,8 @@ tuned.
 ## State and interaction rules
 
 - Data-dependent pages show loading, empty, error and success states.
-- Filters are passed consistently to all affected Dashboard presentations.
+- Filters are passed consistently to all affected Dashboard presentations, including
+  both panels of the Compare mode.
 - Unsaved form changes are not shown as saved.
 - Activity input fields are edited directly in their table cells; calculated
   and system-managed fields are visible but read-only.

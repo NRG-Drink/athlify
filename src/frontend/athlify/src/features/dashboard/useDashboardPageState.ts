@@ -2,6 +2,12 @@ import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { parseGrouping, type Grouping } from '../../lib/aggregate'
 import {
+  parseCompareMode,
+  resolveCompareRange,
+  type CompareMode,
+  type ResolvedCompare,
+} from '../../lib/compareRange'
+import {
   defaultDateRange,
   localDateKey,
   parseDateRange,
@@ -20,6 +26,7 @@ export const DASHBOARD_FROM_PARAM = 'from'
 export const DASHBOARD_TO_PARAM = 'to'
 export const DASHBOARD_PERIOD_PARAM = 'period'
 export const DASHBOARD_GROUPING_PARAM = 'group'
+export const DASHBOARD_COMPARE_PARAM = 'compare'
 const TYPE_PARAM = 'type'
 const TAG_PARAM = 'tag'
 
@@ -37,6 +44,8 @@ export interface DashboardState {
   filters: ActivityFilters
   indoor: boolean
   outdoor: boolean
+  /** The comparison range shown beside the main range; undefined while compare mode is off. */
+  compare: ResolvedCompare | undefined
   /** Canonical URL parameters of all filters, used to match saved presets. */
   search: string
 }
@@ -49,6 +58,8 @@ export interface DashboardStateActions {
   setIndoor: (indoor: boolean) => void
   setOutdoor: (outdoor: boolean) => void
   setTagIds: (ids: string[]) => void
+  /** Turns compare mode on with the given mode, or off with undefined. */
+  setCompareMode: (mode: CompareMode | undefined) => void
   applySearch: (search: string) => void
   reset: () => void
 }
@@ -63,7 +74,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     const current = new URLSearchParams(paramsKey)
     const periodParam = current.get(DASHBOARD_PERIOD_PARAM)
     const period = periods.includes(periodParam as Period)
-      ? parsePeriod(periodParam, '90d')
+      ? parsePeriod(periodParam, '42d')
       : undefined
     const range = parseDateRange(
       current.get(DASHBOARD_FROM_PARAM),
@@ -76,6 +87,14 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     const { types, tagIds } = parseActivityFilters(current)
     const indoor = types?.includes('INDOOR') ?? false
     const outdoor = types?.some((type) => type !== 'INDOOR') ?? false
+    const compareMode = parseCompareMode(current.get(DASHBOARD_COMPARE_PARAM))
+    const compare = compareMode
+      ? resolveCompareRange({
+          mode: compareMode,
+          main: range,
+          mainUnbounded: range.from === ALL_SINCE,
+        })
+      : undefined
 
     const canonical = new URLSearchParams()
     if (period) canonical.set(DASHBOARD_PERIOD_PARAM, period)
@@ -86,6 +105,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     canonical.set(DASHBOARD_GROUPING_PARAM, grouping)
     for (const type of types ?? []) canonical.append(TYPE_PARAM, type)
     for (const id of tagIds ?? []) canonical.append(TAG_PARAM, id)
+    if (compare) canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
 
     return {
       range,
@@ -94,6 +114,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       filters: { types, tagIds },
       indoor,
       outdoor,
+      compare,
       search: canonical.toString(),
     }
   }, [paramsKey, today])
@@ -151,6 +172,11 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       update((next) => {
         next.delete(TAG_PARAM)
         for (const id of ids) next.append(TAG_PARAM, id)
+      }),
+    setCompareMode: (mode) =>
+      update((next) => {
+        if (mode) next.set(DASHBOARD_COMPARE_PARAM, mode)
+        else next.delete(DASHBOARD_COMPARE_PARAM)
       }),
     applySearch: (search) => setParams(new URLSearchParams(search), { replace: true }),
     reset: () => setParams(new URLSearchParams(), { replace: true }),

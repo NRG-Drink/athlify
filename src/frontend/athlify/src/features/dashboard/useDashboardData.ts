@@ -279,16 +279,17 @@ async function loadEvents(environment: Environment, range: DateRange): Promise<D
  * again when it changes or when `refreshKey` changes; the other sources are not affected.
  */
 function useSource<R, T>(
-  request: R,
+  request: R | undefined,
   load: (environment: Environment, request: R) => Promise<T>,
   refreshKey: number,
 ): LoadState<T> & { retry: () => void } {
   const environment = useRelayEnvironment()
   const [retryCount, setRetryCount] = useState(0)
   const [result, setResult] = useState<LoadState<T>>({ status: 'loading' })
-  const requestKey = JSON.stringify(request)
+  const requestKey = request === undefined ? undefined : JSON.stringify(request)
 
   useEffect(() => {
+    if (requestKey === undefined) return
     let cancelled = false
     load(environment, JSON.parse(requestKey) as R).then(
       (data) => {
@@ -308,24 +309,30 @@ function useSource<R, T>(
     setResult({ status: 'loading' })
     setRetryCount((count) => count + 1)
   }, [])
-  return { ...result, retry }
+  return { ...(requestKey === undefined ? LOADING : result), retry }
 }
+
+const LOADING = { status: 'loading' } as const
 
 /** The range's activities (with warm-up), reloaded when the range or the type and tag filters change. */
 export function useDashboardActivities(
-  range: DateRange,
+  range: DateRange | undefined,
   filters: ActivityFilters,
   refreshKey: number,
 ) {
-  return useSource<ActivitiesRequest, ActivityRow[]>({ range, filters }, loadActivities, refreshKey)
+  return useSource<ActivitiesRequest, ActivityRow[]>(
+    range && { range, filters },
+    loadActivities,
+    refreshKey,
+  )
 }
 
 /** The range's measurements, reloaded only when the range changes. */
-export function useDashboardBodyStats(range: DateRange, refreshKey: number) {
+export function useDashboardBodyStats(range: DateRange | undefined, refreshKey: number) {
   return useSource<DateRange, BodyRow[]>(range, loadBodyStats, refreshKey)
 }
 
 /** The events overlapping the range, reloaded only when the range changes. */
-export function useDashboardEvents(range: DateRange, refreshKey: number) {
+export function useDashboardEvents(range: DateRange | undefined, refreshKey: number) {
   return useSource<DateRange, DashboardEvent[]>(range, loadEvents, refreshKey)
 }

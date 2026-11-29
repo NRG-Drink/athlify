@@ -40,6 +40,8 @@ The frontend provides domain functions through an understandable, responsive use
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - charts, activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
+  - Compare mode that shows a second range (same period last year, previous
+    period) side by side with the same filters;
 - manage bicycles in the Garage;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the
@@ -71,7 +73,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - A user sees and edits only their own personal data.
 - A synchronized record is not created twice during repeated synchronization.
-- Dashboard filters apply consistently to metrics, charts, activity timeline and Events.
+- Dashboard filters apply consistently to metrics, charts, activity timeline and Events, in both ranges of the Compare mode.
 - Activities without data show a clear empty state instead of misleading zero values.
 - Values that cannot be changed directly or are calculated automatically are clearly recognizable in the form.
 - After an Activity is deleted, a later Strava sync must not unexpectedly make it active again.
