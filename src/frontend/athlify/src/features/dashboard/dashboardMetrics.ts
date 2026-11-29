@@ -68,6 +68,14 @@ export const fitnessMetricKeys = ['ctl', 'atl', 'tsb'] as const
 
 export type FitnessMetricKey = (typeof fitnessMetricKeys)[number]
 
+export const chartKinds = ['bar', 'line', 'area'] as const
+
+/** How the chart draws a metric. */
+export type ChartKind = (typeof chartKinds)[number]
+
+export const parseChartKind = (raw: unknown): ChartKind | undefined =>
+  chartKinds.find((kind) => kind === raw)
+
 /** A metric the single Dashboard chart can show; `id` is `<group>.<key>`. */
 export interface ChartMetric {
   id: string
@@ -77,7 +85,8 @@ export interface ChartMetric {
   labelKey: string
   unit: MetricUnit
   decimals: number
-  kind: 'bar' | 'line'
+  /** How the metric is drawn until the user picks another type. */
+  defaultKind: ChartKind
 }
 
 export const chartMetrics: readonly ChartMetric[] = [
@@ -88,7 +97,7 @@ export const chartMetrics: readonly ChartMetric[] = [
     labelKey,
     unit,
     decimals,
-    kind: key === 'speed' ? 'line' : 'bar',
+    defaultKind: key === 'speed' ? 'line' : 'bar',
   })),
   ...fitnessMetricKeys.map((key): ChartMetric => ({
     id: `fitness.${key}`,
@@ -97,7 +106,7 @@ export const chartMetrics: readonly ChartMetric[] = [
     labelKey: `dashboard.fitness.${key}`,
     unit: 'TSS',
     decimals: 0,
-    kind: 'line',
+    defaultKind: 'line',
   })),
   ...bodyStatsMetrics.map(({ key, labelKey, unit, decimals }): ChartMetric => ({
     id: `body.${key}`,
@@ -106,7 +115,7 @@ export const chartMetrics: readonly ChartMetric[] = [
     labelKey,
     unit,
     decimals,
-    kind: 'line',
+    defaultKind: 'line',
   })),
 ]
 

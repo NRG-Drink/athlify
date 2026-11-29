@@ -3,6 +3,7 @@ import {
   chartMetricGroups,
   chartMetrics,
   chartMetricsOfGroup,
+  parseChartKind,
   parseChartMetricIds,
 } from '../../../features/dashboard/dashboardMetrics'
 
@@ -13,11 +14,17 @@ describe('chart metrics', () => {
   })
 
   it('draws totals as bars and rates and body values as lines', () => {
-    const kind = (id: string) => chartMetrics.find((metric) => metric.id === id)?.kind
+    const kind = (id: string) => chartMetrics.find((metric) => metric.id === id)?.defaultKind
     expect(kind('track.distance')).toBe('bar')
     expect(kind('track.speed')).toBe('line')
     expect(kind('fitness.ctl')).toBe('line')
     expect(kind('body.weight')).toBe('line')
+  })
+
+  it('reads a chart type and ignores anything else', () => {
+    expect(parseChartKind('area')).toBe('area')
+    expect(parseChartKind('pie')).toBeUndefined()
+    expect(parseChartKind(3)).toBeUndefined()
   })
 
   it('parses stored ids and falls back to the distance', () => {

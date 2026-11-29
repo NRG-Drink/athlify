@@ -82,6 +82,12 @@
       "chart": {
         "title": "Diagramm",
         "metrics": "Im Diagramm angezeigte Metriken",
+        "kindGroup": "Diagrammtyp von {{metric}}",
+        "kind": {
+          "bar": "Balken",
+          "line": "Linie",
+          "area": "Fläche"
+        },
         "note": "Die Fitness wird aus dem TSS der Aktivitäten berechnet: CTL (Chronic Training Load, 42 Tage), ATL (Acute Training Load, 7 Tage) und TSB (Form = CTL − ATL). Körperwerte sind Mittelwerte pro Zeitraum; die Filter Typ und Tags gelten nicht für sie.",
         "empty": "Keine Daten für die gewählten Metriken in diesem Zeitraum.",
         "summary": "{{title}}: {{count}} Zeiträume von {{fromDate}} bis {{toDate}}, {{events}} Events markiert",

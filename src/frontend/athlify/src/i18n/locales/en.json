@@ -82,6 +82,12 @@
       "chart": {
         "title": "Chart",
         "metrics": "Metrics shown in the chart",
+        "kindGroup": "Chart type of {{metric}}",
+        "kind": {
+          "bar": "Bar",
+          "line": "Line",
+          "area": "Area"
+        },
         "note": "Fitness is calculated from the TSS of the activities: CTL (Chronic Training Load, 42 days), ATL (Acute Training Load, 7 days) and TSB (form = CTL − ATL). Body values are means per period; the type and tag filters do not apply to them.",
         "empty": "No data for the selected metrics in this period.",
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",

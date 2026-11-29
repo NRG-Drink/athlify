@@ -41,6 +41,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     grouping: state.grouping,
     refreshKey,
     chartMetrics: selectedMetrics,
+    chartKinds: preferences.chartKinds,
     labels,
   }
   const main = useDashboardRange({ ...shared, range: state.range })

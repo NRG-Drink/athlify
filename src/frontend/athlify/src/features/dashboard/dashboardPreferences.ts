@@ -1,5 +1,12 @@
 import { useCallback, useState } from 'react'
-import { defaultChartMetricIds, parseChartMetricIds, parseTrackMetric } from './dashboardMetrics'
+import {
+  chartMetricById,
+  defaultChartMetricIds,
+  parseChartKind,
+  parseChartMetricIds,
+  parseTrackMetric,
+  type ChartKind,
+} from './dashboardMetrics'
 
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
 export const DASHBOARD_VIEWS_STORAGE_KEY = 'athlify.dashboard.views.v1'
@@ -23,6 +30,8 @@ export interface DashboardPreferences {
   cardsOpen: Record<DashboardCard, boolean>
   /** Ids of the metrics the chart shows (`<group>.<key>`); never empty. */
   chartMetrics: string[]
+  /** Chart type the user picked per metric id; metrics without an entry use their default. */
+  chartKinds: Record<string, ChartKind>
   /** Share of a row, in percent, that the table takes next to the charts in the stacked layout. */
   tableWidth: number
 }
@@ -31,7 +40,18 @@ export const defaultDashboardPreferences: DashboardPreferences = {
   controlsOpen: true,
   cardsOpen: { chart: true, table: true },
   chartMetrics: [...defaultChartMetricIds],
+  chartKinds: {},
   tableWidth: DASHBOARD_TABLE_WIDTH.default,
+}
+
+function parseChartKinds(raw: unknown): Record<string, ChartKind> {
+  if (typeof raw !== 'object' || raw === null) return {}
+  const kinds: Record<string, ChartKind> = {}
+  for (const [id, stored] of Object.entries(raw)) {
+    const kind = parseChartKind(stored)
+    if (kind && chartMetricById(id)) kinds[id] = kind
+  }
+  return kinds
 }
 
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {
@@ -39,10 +59,8 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
   try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaultDashboardPreferences
-    const { controlsOpen, cardsOpen, chartMetrics, trackMetric, tableWidth } = value as Record<
-      string,
-      unknown
-    >
+    const { controlsOpen, cardsOpen, chartMetrics, chartKinds, trackMetric, tableWidth } =
+      value as Record<string, unknown>
     const storedCards = (
       typeof cardsOpen === 'object' && cardsOpen !== null ? cardsOpen : {}
     ) as Record<string, unknown>
@@ -61,6 +79,7 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
       chartMetrics: Array.isArray(chartMetrics)
         ? parseChartMetricIds(chartMetrics)
         : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
+      chartKinds: parseChartKinds(chartKinds),
       tableWidth:
         typeof tableWidth === 'number' && Number.isFinite(tableWidth)
           ? clampTableWidth(tableWidth)

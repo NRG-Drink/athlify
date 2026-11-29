@@ -68,3 +68,27 @@ describe('dashboard chart metrics preference', () => {
     expect(open({})).toBe(true)
   })
 })
+
+describe('dashboard chart types preference', () => {
+  const kindsOf = (stored: unknown) =>
+    parseDashboardPreferences(JSON.stringify({ chartKinds: stored })).chartKinds
+
+  it('has no override by default', () => {
+    expect(parseDashboardPreferences(null).chartKinds).toEqual({})
+    expect(kindsOf(undefined)).toEqual({})
+    expect(kindsOf([])).toEqual({})
+  })
+
+  it('keeps a valid type per known metric', () => {
+    expect(kindsOf({ 'track.distance': 'line', 'body.weight': 'area' })).toEqual({
+      'track.distance': 'line',
+      'body.weight': 'area',
+    })
+  })
+
+  it('drops unknown metrics and unknown types', () => {
+    expect(kindsOf({ 'track.nope': 'line', 'track.tss': 'pie', 'track.hours': 'bar' })).toEqual({
+      'track.hours': 'bar',
+    })
+  })
+})

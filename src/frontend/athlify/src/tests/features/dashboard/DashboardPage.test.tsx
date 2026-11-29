@@ -294,6 +294,27 @@ describe('DashboardPage', () => {
     expect(legend).toHaveTextContent('Gewicht (kg)')
   })
 
+  it('lets the user pick the chart type of a ticked metric', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    await waitFor(() => expect(document.querySelector('.recharts-bar')).not.toBeNull())
+
+    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+    const kinds = await screen.findByRole('group', { name: 'Diagrammtyp von Distanz' })
+    expect(within(kinds).getByRole('button', { name: 'Balken' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.queryByRole('group', { name: 'Diagrammtyp von Zeit' })).not.toBeInTheDocument()
+    await user.click(within(kinds).getByRole('button', { name: 'Fläche' }))
+
+    expect(
+      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').chartKinds,
+    ).toEqual({ 'track.distance': 'area' })
+    await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull())
+    expect(document.querySelector('.recharts-bar')).toBeNull()
+  })
+
   it('keeps at least one metric in the chart', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')

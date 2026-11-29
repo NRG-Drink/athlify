@@ -133,6 +133,10 @@ export function DashboardPanel({
       value={selectedIds.filter((id) => chartMetricById(id)?.group === group)}
       onChange={(ids) => changeGroupMetrics(group, ids)}
       lockedIds={lockedIds}
+      kindOf={(id) => preferences.chartKinds[id] ?? chartMetricById(id)?.defaultKind ?? 'line'}
+      onKindChange={(id, kind) =>
+        onPreferencesChange({ chartKinds: { ...preferences.chartKinds, [id]: kind } })
+      }
     />
   ))
   const chartStatus =

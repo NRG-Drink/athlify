@@ -7,6 +7,7 @@ import type { ActivityFilters } from '../activities/activityFilters'
 import type { BodyStatsMetricKey } from '../body-stats/bodyStatsMetrics'
 import {
   trackMetricByKey,
+  type ChartKind,
   type ChartMetric,
   type FitnessMetricKey,
   type TrackMetricKey,
@@ -65,6 +66,8 @@ export interface DashboardRangeOptions {
   refreshKey: number
   /** The metrics the chart shows, in the order of its series. */
   chartMetrics: readonly ChartMetric[]
+  /** The chart type the user picked per metric id. */
+  chartKinds: Readonly<Record<string, ChartKind>>
   labels: BucketLabels
 }
 
@@ -88,6 +91,7 @@ export function useDashboardRange({
   grouping,
   refreshKey,
   chartMetrics,
+  chartKinds,
   labels,
 }: DashboardRangeOptions): DashboardRangeResult {
   const { t } = useTranslation()
@@ -138,10 +142,10 @@ export function useDashboardRange({
         decimals: metric.decimals,
         color: seriesColors[index % seriesColors.length],
         dash: index < seriesColors.length ? undefined : '6 3',
-        kind: metric.kind,
+        kind: chartKinds[metric.id] ?? metric.defaultKind,
         values: valuesOf(metric, view),
       })),
-    [view, chartMetrics, t],
+    [view, chartMetrics, chartKinds, t],
   )
 
   const eventsReady = events.status === 'ready'
