@@ -25,23 +25,8 @@ public abstract class WebApiTestBase : WebApplicationTest<MyWebApplicationFactor
     /// Creates a user in this test's database and returns a client that acts as that user.
     /// <c>Factory.CreateClient()</c> without this helper acts as nobody (<c>NOT_AUTHENTICATED</c>).
     /// </summary>
-    protected async Task<HttpClient> CreateUserClientAsync(string username = "luca@example.com", UserRole role = UserRole.User)
-    {
-        int userId;
-        await using (var scope = Factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-            var user = new User { Username = username, FirstName = "Test", LastName = username, Role = role };
-            db.Users.Add(user);
-            await db.SaveChangesAsync();
-            userId = user.Id;
-        }
-
-        var client = Factory.CreateClient();
-        client.DefaultRequestHeaders.Add(TestCurrentUser.Header, userId.ToString());
-        client.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeader, role.ToString());
-        return client;
-    }
+    protected Task<HttpClient> CreateUserClientAsync(string username = "luca@example.com", UserRole role = UserRole.User) =>
+        Factory.Services.CreateClientForNewUserAsync(Factory.CreateClient, username, role);
 
     /// <summary>A user by username, read around the owner filter.</summary>
     protected async Task<User> GetUserAsync(string username)
@@ -130,6 +115,9 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         base.ConfigureWebHost(builder);
     }
 
+    public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User) =>
+        Services.CreateClientForNewUserAsync(CreateClient, username, role);
+
     /// <summary>Replaces the production database provider. The default is EF Core InMemory, which needs no server.</summary>
     protected virtual void ConfigureDatabase(IServiceCollection services)
     {
@@ -153,6 +141,32 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         {
             services.Remove(registration);
         }
+    }
+}
+
+/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, PostgreSQL, per-test).</summary>
+public static class TestUserClients
+{
+    public static async Task<HttpClient> CreateClientForNewUserAsync(
+        this IServiceProvider services,
+        Func<HttpClient> createClient,
+        string username,
+        UserRole role = UserRole.User)
+    {
+        int userId;
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+            var user = new User { Username = username, FirstName = "Test", LastName = username, Role = role };
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+            userId = user.Id;
+        }
+
+        var client = createClient();
+        client.DefaultRequestHeaders.Add(TestCurrentUser.Header, userId.ToString());
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeader, role.ToString());
+        return client;
     }
 }
 

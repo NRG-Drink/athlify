@@ -22,6 +22,13 @@ public static class DomainGraphQl
         tags { id name }
         """;
 
+    public static Dictionary<string, object?> With(object input, string field, object? value)
+    {
+        var fields = input.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(input));
+        fields[field] = value;
+        return fields;
+    }
+
     public static async Task<JsonElement> CreateTagAsync(HttpClient client, string name) =>
         (await DataAsync(client, $$"""
             mutation($input: TagInput!) { createTag(tag: $input) { {{TagFields}} } }
@@ -122,14 +129,17 @@ public static class DomainGraphQl
         string model = "Edge 840",
         decimal? price = null,
         string[]? vehicleIds = null,
+        string? nickname = null,
+        string? purchaseDate = null,
+        string? deactivationDate = null,
         params string[] tagIds) => new
         {
             brand,
             model,
-            nickname = (string?)null,
-            purchaseDate = (string?)null,
+            nickname,
+            purchaseDate,
             description = (string?)null,
-            deactivationDate = (string?)null,
+            deactivationDate,
             price,
             tagIds,
             vehicleIds = vehicleIds ?? [],
@@ -155,7 +165,8 @@ public static class DomainGraphQl
         string? gadgetId = null,
         string name = "Chain",
         double? intervalDistance = 3000,
-        int? intervalDays = null) => new
+        int? intervalDays = null,
+        string? description = null) => new
         {
             vehicleId,
             gadgetId,
@@ -163,7 +174,7 @@ public static class DomainGraphQl
             intervalDistance,
             intervalDays,
             lastServiceDate = "2026-09-01",
-            description = (string?)null,
+            description,
         };
 
     public static readonly string CreateCycleMutation = $$"""

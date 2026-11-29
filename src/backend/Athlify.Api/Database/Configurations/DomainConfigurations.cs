@@ -31,7 +31,7 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.Model).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(v => v.Nickname).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(v => v.Description).HasMaxLength(EquipmentValidation.MaxDescriptionLength);
-        builder.Property(v => v.Price).HasPrecision(10, 2);
+        builder.Property(v => v.Price).HasPrecision(EquipmentValidation.PricePrecision, EquipmentValidation.PriceScale);
         builder.HasIndex(v => new { v.UserId, v.StravaGearId })
             .IsUnique()
             .HasFilter("\"StravaGearId\" IS NOT NULL");
@@ -80,7 +80,7 @@ public class GadgetConfiguration : IEntityTypeConfiguration<Gadget>
         builder.Property(g => g.Model).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(g => g.Nickname).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(g => g.Description).HasMaxLength(EquipmentValidation.MaxDescriptionLength);
-        builder.Property(g => g.Price).HasPrecision(10, 2);
+        builder.Property(g => g.Price).HasPrecision(EquipmentValidation.PricePrecision, EquipmentValidation.PriceScale);
         builder.HasMany(g => g.Tags).WithMany(t => t.Gadgets).UsingEntity("GadgetTags");
         builder.HasMany(g => g.Vehicles).WithMany(v => v.Gadgets).UsingEntity("VehicleGadgets");
     }
