@@ -57,6 +57,12 @@ export function parseTime(text: string): { hours: number; minutes: number } | nu
   return hours <= 23 && minutes <= 59 ? { hours, minutes } : null
 }
 
+/** The hours a time picker offers. */
+export const HOUR_STEPS = Array.from({ length: 24 }, (_, hour) => hour)
+
+/** The minutes a time picker offers, in steps of five. */
+export const MINUTE_STEPS = Array.from({ length: 12 }, (_, step) => step * 5)
+
 /** `HH:MM` */
 export function formatTime({ hours, minutes }: { hours: number; minutes: number }): string {
   return `${two(hours)}:${two(minutes)}`

@@ -18,7 +18,7 @@ export interface ActivityInputValues {
   /** `DD.MM.YYYY, HH:MM`, local time. */
   date: string
   type: ActivityType
-  /** `h:mm`; `.` works as separator as well. */
+  /** `h:mm`, or whole or decimal hours with `.` or `,` (`3` is 3:00, `1.5` is 1:30). */
   duration: string
   /**
    * The stored duration in seconds of the activity the form started from, `null` for a new one.
@@ -73,16 +73,31 @@ const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
 const MIN_EFFORT = 1
 const MAX_EFFORT = 10
+/** The largest duration in seconds; the API stores it as a 32-bit integer. */
+export const MAX_DURATION_SECONDS = 2_147_483_647
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Seconds from `h:mm` (`:` or `.` as separator); `null` when the text is not a duration. */
+const CLOCK_DURATION = /^(\d+):(\d{2})$/
+const DECIMAL_DURATION = /^(\d+)(?:[.,](\d+))?$/
+
+/**
+ * Seconds from `h:mm` or from whole or decimal hours (`3` is 3:00; `1.5` and `1,5` are 1:30, rounded
+ * to whole minutes);
+ * `null` when the text is not a duration. Any number of hour digits is read, so the result can
+ * exceed `MAX_DURATION_SECONDS` or be `Infinity`.
+ */
 export function parseDuration(raw: string): number | null {
-  const match = /^(\d+)[:.](\d{2})$/.exec(raw.trim())
-  if (!match) return null
-  const [hours, minutes] = match.slice(1).map(Number)
-  if (minutes >= 60) return null
-  return hours * 3600 + minutes * 60
+  const text = raw.trim()
+  const clock = CLOCK_DURATION.exec(text)
+  if (clock) {
+    const [hours, minutes] = clock.slice(1).map(Number)
+    return minutes < 60 ? hours * 3600 + minutes * 60 : null
+  }
+  const decimal = DECIMAL_DURATION.exec(text)
+  if (!decimal) return null
+  const hours = Number(`${decimal[1]}.${decimal[2] ?? 0}`)
+  return Math.round(hours * 60) * 60
 }
 
 const text = (value: number | null | undefined) => (value == null ? '' : String(value))
@@ -160,6 +175,10 @@ export function validate(
     const seconds = parseDuration(values.duration)
     if (seconds === null) errors.duration = t('activities.form.errors.duration')
     else if (seconds <= 0) errors.duration = t('form.errors.positive')
+    else if (!(seconds <= MAX_DURATION_SECONDS))
+      errors.duration = t('activities.form.errors.durationRange', {
+        max: formatDuration(MAX_DURATION_SECONDS),
+      })
   }
 
   const distance = parseDecimal(values.distance)

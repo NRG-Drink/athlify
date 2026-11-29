@@ -191,6 +191,7 @@
       "time": "Zeit",
       "openCalendar": "Kalender öffnen",
       "openTimePicker": "Uhrzeit wählen",
+      "openDurationPicker": "Dauer wählen",
       "hours": "Stunden",
       "minutes": "Minuten",
       "errors": {
@@ -403,7 +404,7 @@
         "INDOOR": "Indoor"
       },
       "columnHints": {
-        "duration": "Fahrzeit in Stunden und Minuten, z. B. 1:30 für anderthalb Stunden.",
+        "duration": "Fahrzeit als Std:Min oder in Stunden, z. B. 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elevationGain": "Summe aller Anstiege der Fahrt in Metern.",
         "speed": "Durchschnittsgeschwindigkeit: Distanz geteilt durch Fahrzeit. Athlify berechnet sie automatisch.",
         "tss": "Training Stress Score: wie stark dich eine Fahrt belastet hat. 100 entspricht etwa einer Stunde an deiner Leistungsschwelle.",
@@ -517,7 +518,8 @@
         "tagCreated": "Tag «{{name}}» erstellt.",
         "tagCreateFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?",
         "errors": {
-          "duration": "Bitte im Format Std:Min eingeben.",
+          "duration": "Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.",
+          "durationRange": "Höchstens {{max}} Std.",
           "futureDate": "Das Datum darf nicht in der Zukunft liegen.",
           "heartRateRange": "Bitte einen Wert zwischen 20 und 250 eingeben.",
           "heartRateOrder": "Min ≤ Ø ≤ Max – bitte prüfe die Werte.",

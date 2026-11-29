@@ -1,17 +1,9 @@
-import {
-  Button,
-  IconButton,
-  Input,
-  InputGroup,
-  Popover,
-  SimpleGrid,
-  Stack,
-  Text,
-} from '@chakra-ui/react'
+import { IconButton, Input, InputGroup, Popover, Stack } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuClock } from 'react-icons/lu'
-import { formatTime, parseTime, two } from '../lib/dates'
+import { formatTime, HOUR_STEPS, MINUTE_STEPS, parseTime } from '../lib/dates'
+import { TimeGrid } from './TimeGrid'
 
 interface TimeFieldProps {
   /** `HH:MM`, empty when no time is set. */
@@ -21,9 +13,6 @@ interface TimeFieldProps {
   label: string
   invalid?: boolean
 }
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
-const MINUTES = Array.from({ length: 12 }, (_, step) => step * 5)
 
 /**
  * A time of day as `HH:MM` (24 h). It can be typed (`1930`, `19.30` and `7` are normalised when the
@@ -71,13 +60,13 @@ export function TimeField({ value, onChange, label, invalid }: TimeFieldProps) {
             <Stack gap="3">
               <TimeGrid
                 legend={t('form.hours')}
-                values={HOURS}
+                values={HOUR_STEPS}
                 chosen={time?.hours}
                 onPick={(hours) => pick({ hours, minutes: time?.minutes ?? 0 })}
               />
               <TimeGrid
                 legend={t('form.minutes')}
-                values={MINUTES}
+                values={MINUTE_STEPS}
                 chosen={time?.minutes}
                 onPick={(minutes) => {
                   pick({ hours: time?.hours ?? 0, minutes })
@@ -89,36 +78,5 @@ export function TimeField({ value, onChange, label, invalid }: TimeFieldProps) {
         </Popover.Content>
       </Popover.Positioner>
     </Popover.Root>
-  )
-}
-
-interface TimeGridProps {
-  legend: string
-  values: readonly number[]
-  chosen: number | undefined
-  onPick: (value: number) => void
-}
-
-function TimeGrid({ legend, values, chosen, onPick }: TimeGridProps) {
-  return (
-    <Stack gap="1" role="group" aria-label={legend}>
-      <Text fontSize="xs" color="fg.muted">
-        {legend}
-      </Text>
-      <SimpleGrid columns={6} gap="1">
-        {values.map((value) => (
-          <Button
-            key={value}
-            size="xs"
-            variant={value === chosen ? 'solid' : 'ghost'}
-            aria-pressed={value === chosen}
-            fontVariantNumeric="tabular-nums"
-            onClick={() => onPick(value)}
-          >
-            {two(value)}
-          </Button>
-        ))}
-      </SimpleGrid>
-    </Stack>
   )
 }
