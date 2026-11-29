@@ -41,7 +41,7 @@ The frontend provides domain functions through an understandable, responsive use
   - one or more charts (single chart view, charts can be added and removed) in
     which the user selects any of these metrics with one multi-select per
     topic, a chart type (bar, line or area) per metric, a legend and one value
-    axis per unit;
+    axis per unit, and a per-chart switch for marking Events in the plot;
   - activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
   - Compare mode that shows a second range (same period last year, previous
