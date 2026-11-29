@@ -1,8 +1,8 @@
-import { Button, Flex } from '@chakra-ui/react'
+import { Button, Checkbox, Flex } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus, LuX } from 'react-icons/lu'
-import { TrendChart } from '../../components/TrendChart'
+import { TrendChart, type TrendMarker } from '../../components/TrendChart'
 import { useFormat } from '../../i18n/useFormat'
 import { ChartMetricSelect } from './ChartMetricSelect'
 import type { ValueDomains } from './dashboardCompare'
@@ -19,6 +19,7 @@ import { buildChartSeries } from './dashboardSeries'
 import type { DashboardRangeResult } from './useDashboardRange'
 
 const NO_IDS: readonly string[] = []
+const NO_MARKERS: readonly TrendMarker[] = []
 
 interface DashboardChartCardProps {
   config: DashboardChartConfig
@@ -52,7 +53,8 @@ export function DashboardChartCard({
 }: DashboardChartCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const { activities, bodyStats, view, buckets, markers } = result
+  const { activities, bodyStats, view, buckets } = result
+  const markers = config.showEvents ? result.markers : NO_MARKERS
   const title = numbered
     ? t('dashboard.chart.titleNumbered', { number })
     : t('dashboard.chart.title')
@@ -67,7 +69,7 @@ export function DashboardChartCard({
           fromDate: format.date(first.start),
           toDate: format.date(last.start),
           count: series[0].values.size,
-          events: result.eventsReady ? view.markers.length : 0,
+          events: markers.length,
         })
       : t('dashboard.chart.emptySummary', { title })
 
@@ -102,6 +104,21 @@ export function DashboardChartCard({
       }}
       controls={
         <Flex wrap="wrap" gap="2">
+          <Checkbox.Root
+            size="sm"
+            colorPalette="brand"
+            checked={config.showEvents}
+            onCheckedChange={(details) => onChange({ showEvents: details.checked === true })}
+          >
+            <Checkbox.HiddenInput />
+            <Checkbox.Control
+              borderColor="fg.muted"
+              _checked={{ bg: 'colorPalette.solid', borderColor: 'colorPalette.solid' }}
+            >
+              <Checkbox.Indicator color="colorPalette.contrast" />
+            </Checkbox.Control>
+            <Checkbox.Label>{t('dashboard.chart.showEvents')}</Checkbox.Label>
+          </Checkbox.Root>
           <Flex
             role="group"
             aria-label={t('dashboard.chart.metrics', { title })}
@@ -125,15 +142,25 @@ export function DashboardChartCard({
             ))}
           </Flex>
           {onAdd && (
-            <Button size="sm" variant="outline" onClick={onAdd}>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={t('dashboard.chart.addLabel')}
+              onClick={onAdd}
+            >
               <LuPlus aria-hidden />
               {t('dashboard.chart.add')}
             </Button>
           )}
           {onRemove && (
-            <Button size="sm" variant="outline" onClick={onRemove}>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={t('dashboard.chart.removeLabel', { title })}
+              onClick={onRemove}
+            >
               <LuX aria-hidden />
-              {t('dashboard.chart.remove', { title })}
+              {t('dashboard.chart.remove')}
             </Button>
           )}
         </Flex>

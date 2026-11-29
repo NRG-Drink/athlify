@@ -68,23 +68,26 @@
         "speed": "Speed"
       },
       "track": {
-        "title": "Track metrics"
+        "title": "Track"
       },
       "fitness": {
-        "title": "Fitness metrics",
+        "title": "Fitness",
         "ctl": "CTL",
         "atl": "ATL",
         "tsb": "TSB"
       },
       "body": {
-        "title": "Body metrics"
+        "title": "Body"
       },
       "chart": {
         "title": "Chart",
         "metrics": "Metrics shown in {{title}}",
         "titleNumbered": "Chart {{number}}",
-        "add": "Add chart",
-        "remove": "Remove {{title}}",
+        "showEvents": "Events",
+        "add": "Add",
+        "addLabel": "Add chart",
+        "remove": "Remove",
+        "removeLabel": "Remove {{title}}",
         "kindGroup": "Chart type of {{metric}}",
         "kind": {
           "bar": "Bar",

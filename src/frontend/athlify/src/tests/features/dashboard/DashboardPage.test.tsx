@@ -179,7 +179,7 @@ describe('DashboardPage', () => {
       within(metrics)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Track-Metriken (1)', 'Fitness-Metriken (0)', 'Körper-Metriken (0)'])
+    ).toEqual(['Track (1)', 'Fitness (0)', 'Körper (0)'])
   })
 
   it('offers optional columns and remembers the choice', async () => {
@@ -288,10 +288,10 @@ describe('DashboardPage', () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Höhenmeter' }))
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('button', { name: 'Körper-Metriken (0)' }))
+    await user.click(screen.getByRole('button', { name: 'Körper (0)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Gewicht' }))
 
     expect(storedMetrics()).toEqual(['track.distance', 'track.elevationGain', 'body.weight'])
@@ -306,7 +306,7 @@ describe('DashboardPage', () => {
     await screen.findByRole('grid')
     await waitFor(() => expect(document.querySelector('.recharts-bar')).not.toBeNull())
 
-    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
     const kinds = await screen.findByRole('group', { name: 'Diagrammtyp von Distanz' })
     expect(within(kinds).getByRole('button', { name: 'Balken' })).toHaveAttribute(
       'aria-pressed',
@@ -334,7 +334,7 @@ describe('DashboardPage', () => {
       ['fitness.ctl'],
     ])
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
-    expect(within(second).getByRole('button', { name: 'Fitness-Metriken (1)' })).toBeVisible()
+    expect(within(second).getByRole('button', { name: 'Fitness (1)' })).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Diagramm 2 entfernen' }))
 
@@ -357,7 +357,7 @@ describe('DashboardPage', () => {
     await screen.findByRole('grid')
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
 
-    await user.click(within(second).getByRole('button', { name: 'Fitness-Metriken (1)' }))
+    await user.click(within(second).getByRole('button', { name: 'Fitness (1)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'TSB' }))
 
     expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
@@ -366,11 +366,24 @@ describe('DashboardPage', () => {
     ])
   })
 
+  it('marks the events in the chart and lets the user switch that off per chart', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+    expect(screen.getByRole('img', { name: /1 Events markiert/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Events' }))
+
+    await waitFor(() => expect(document.querySelector('.recharts-reference-line')).toBeNull())
+    expect(screen.getByRole('img', { name: /0 Events markiert/ })).toBeInTheDocument()
+    expect(storedCharts()[0].showEvents).toBe(false)
+  })
+
   it('keeps at least one metric in the chart', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
 
     expect(await screen.findByRole('checkbox', { name: 'Distanz' })).toBeDisabled()
   })

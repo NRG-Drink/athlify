@@ -35,6 +35,8 @@ export interface DashboardChartConfig {
   metrics: string[]
   /** Chart type the user picked per metric id; metrics without an entry use their default. */
   kinds: Record<string, ChartKind>
+  /** Whether the events of the range are marked in the chart. */
+  showEvents: boolean
 }
 
 export interface DashboardPreferences {
@@ -51,7 +53,9 @@ export interface DashboardPreferences {
 export const defaultDashboardPreferences: DashboardPreferences = {
   controlsOpen: true,
   cardsOpen: { table: true },
-  charts: [{ id: 'chart-1', open: true, metrics: [...defaultChartMetricIds], kinds: {} }],
+  charts: [
+    { id: 'chart-1', open: true, metrics: [...defaultChartMetricIds], kinds: {}, showEvents: true },
+  ],
   tableWidth: DASHBOARD_TABLE_WIDTH.default,
 }
 
@@ -69,7 +73,7 @@ function parseCharts(raw: unknown, legacy: DashboardChartConfig): DashboardChart
   const seen = new Set<string>()
   const charts = (Array.isArray(raw) ? raw : []).flatMap((item: unknown, index) => {
     if (typeof item !== 'object' || item === null) return []
-    const { id, open, metrics, kinds } = item as Record<string, unknown>
+    const { id, open, metrics, kinds, showEvents } = item as Record<string, unknown>
     const unique = typeof id === 'string' && id !== '' && !seen.has(id)
     const chartId = unique ? id : `chart-${index + 1}-${crypto.randomUUID()}`
     seen.add(chartId)
@@ -79,6 +83,7 @@ function parseCharts(raw: unknown, legacy: DashboardChartConfig): DashboardChart
         open: typeof open === 'boolean' ? open : true,
         metrics: parseChartMetricIds(metrics),
         kinds: parseChartKinds(kinds),
+        showEvents: typeof showEvents === 'boolean' ? showEvents : true,
       },
     ]
   })
@@ -97,7 +102,13 @@ export function addChart(charts: readonly DashboardChartConfig[]): DashboardChar
     chartMetricById(defaultChartMetricIds[0])
   return [
     ...charts,
-    { id: crypto.randomUUID(), open: true, metrics: [metric?.id ?? 'track.distance'], kinds: {} },
+    {
+      id: crypto.randomUUID(),
+      open: true,
+      metrics: [metric?.id ?? 'track.distance'],
+      kinds: {},
+      showEvents: true,
+    },
   ]
 }
 
@@ -137,6 +148,7 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
           ? parseChartMetricIds(chartMetrics)
           : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
         kinds: parseChartKinds(chartKinds),
+        showEvents: true,
       }),
       tableWidth:
         typeof tableWidth === 'number' && Number.isFinite(tableWidth)

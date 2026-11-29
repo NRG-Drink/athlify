@@ -51,8 +51,8 @@ describe('dashboard charts preference', () => {
       ],
     })
     expect(preferences.charts).toEqual([
-      { id: 'a', open: false, metrics: ['track.tss', 'body.weight'], kinds: {} },
-      { id: 'b', open: true, metrics: ['fitness.ctl'], kinds: {} },
+      { id: 'a', open: false, metrics: ['track.tss', 'body.weight'], kinds: {}, showEvents: true },
+      { id: 'b', open: true, metrics: ['fitness.ctl'], kinds: {}, showEvents: true },
     ])
   })
 
@@ -96,6 +96,14 @@ describe('dashboard charts preference', () => {
     expect(metricsOf({ trackMetric: 'unknown' })).toEqual([['track.distance']])
   })
 
+  it('shows events unless a chart says otherwise', () => {
+    const shown = parse({
+      charts: [{ id: 'a' }, { id: 'b', showEvents: false }, { id: 'c', showEvents: 'no' }],
+    }).charts.map((chart) => chart.showEvents)
+    expect(shown).toEqual([true, false, true])
+    expect(parse({ chartMetrics: ['track.tss'] }).charts[0].showEvents).toBe(true)
+  })
+
   it('keeps a valid chart type per known metric and drops the rest', () => {
     const [chart] = parse({
       charts: [
@@ -111,12 +119,23 @@ describe('dashboard charts preference', () => {
 })
 
 describe('adding and removing charts', () => {
-  const chart = (id: string, metrics: string[]) => ({ id, open: true, metrics, kinds: {} })
+  const chart = (id: string, metrics: string[]) => ({
+    id,
+    open: true,
+    metrics,
+    kinds: {},
+    showEvents: true,
+  })
 
   it('starts a new chart with a metric of the first topic that no chart shows', () => {
     const added = addChart([chart('a', ['track.distance'])])
     expect(added).toHaveLength(2)
-    expect(added[1]).toMatchObject({ open: true, metrics: ['fitness.ctl'], kinds: {} })
+    expect(added[1]).toMatchObject({
+      open: true,
+      metrics: ['fitness.ctl'],
+      kinds: {},
+      showEvents: true,
+    })
 
     const third = addChart(added)
     expect(third[2].metrics).toEqual(['body.weight'])
