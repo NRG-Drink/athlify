@@ -1,16 +1,11 @@
 import { useCallback, useState } from 'react'
-import {
-  bodyStatsMetrics,
-  parseMetric,
-  type BodyStatsMetricKey,
-} from '../body-stats/bodyStatsMetrics'
-import { parseTrackMetric, type TrackMetricKey } from './dashboardMetrics'
+import { defaultChartMetricIds, parseChartMetricIds, parseTrackMetric } from './dashboardMetrics'
 
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
 export const DASHBOARD_VIEWS_STORAGE_KEY = 'athlify.dashboard.views.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
-export const dashboardCards = ['track', 'fitness', 'body', 'table'] as const
+export const dashboardCards = ['chart', 'table'] as const
 
 export type DashboardCard = (typeof dashboardCards)[number]
 
@@ -24,19 +19,18 @@ export function clampTableWidth(value: number): number {
 export interface DashboardPreferences {
   /** Whether the filter panel above the charts is expanded. */
   controlsOpen: boolean
-  /** Which chart panels are expanded. */
+  /** Which panels are expanded. */
   cardsOpen: Record<DashboardCard, boolean>
-  trackMetric: TrackMetricKey
-  bodyMetric: BodyStatsMetricKey
+  /** Ids of the metrics the chart shows (`<group>.<key>`); never empty. */
+  chartMetrics: string[]
   /** Share of a row, in percent, that the table takes next to the charts in the stacked layout. */
   tableWidth: number
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
   controlsOpen: true,
-  cardsOpen: { track: true, fitness: true, body: true, table: true },
-  trackMetric: parseTrackMetric(null),
-  bodyMetric: parseMetric(null),
+  cardsOpen: { chart: true, table: true },
+  chartMetrics: [...defaultChartMetricIds],
   tableWidth: DASHBOARD_TABLE_WIDTH.default,
 }
 
@@ -45,7 +39,7 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
   try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaultDashboardPreferences
-    const { controlsOpen, cardsOpen, trackMetric, bodyMetric, tableWidth } = value as Record<
+    const { controlsOpen, cardsOpen, chartMetrics, trackMetric, tableWidth } = value as Record<
       string,
       unknown
     >
@@ -56,15 +50,17 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
       controlsOpen:
         typeof controlsOpen === 'boolean' ? controlsOpen : defaultDashboardPreferences.controlsOpen,
       cardsOpen: {
-        track: typeof storedCards.track === 'boolean' ? storedCards.track : true,
-        fitness: typeof storedCards.fitness === 'boolean' ? storedCards.fitness : true,
-        body: typeof storedCards.body === 'boolean' ? storedCards.body : true,
+        chart:
+          typeof storedCards.chart === 'boolean'
+            ? storedCards.chart
+            : typeof storedCards.track === 'boolean'
+              ? storedCards.track
+              : true,
         table: typeof storedCards.table === 'boolean' ? storedCards.table : true,
       },
-      trackMetric: parseTrackMetric(trackMetric),
-      bodyMetric: bodyStatsMetrics.some(({ key }) => key === bodyMetric)
-        ? (bodyMetric as BodyStatsMetricKey)
-        : defaultDashboardPreferences.bodyMetric,
+      chartMetrics: Array.isArray(chartMetrics)
+        ? parseChartMetricIds(chartMetrics)
+        : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
       tableWidth:
         typeof tableWidth === 'number' && Number.isFinite(tableWidth)
           ? clampTableWidth(tableWidth)

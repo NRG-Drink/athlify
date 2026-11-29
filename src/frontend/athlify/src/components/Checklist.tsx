@@ -19,6 +19,8 @@ interface ChecklistProps {
   searchable?: boolean
   /** The options are cut off; a note says that only the first ones are shown. */
   hasMore?: boolean
+  /** Ids whose checkbox cannot be changed; "clear selection" leaves them ticked. */
+  lockedIds?: readonly string[]
 }
 
 /** A multi-select as a list of checkboxes, with the selected count and "clear selection" below it. */
@@ -29,8 +31,10 @@ export function Checklist({
   onChange,
   searchable = false,
   hasMore = false,
+  lockedIds = [],
 }: ChecklistProps) {
   const { t } = useTranslation()
+  const locked = value.filter((id) => lockedIds.includes(id))
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
   const visible = searchable
@@ -61,6 +65,7 @@ export function Checklist({
             size="sm"
             colorPalette="brand"
             checked={value.includes(option.id)}
+            disabled={lockedIds.includes(option.id)}
             onCheckedChange={() => onChange(toggleId(value, option.id))}
             minH="10"
             px="2"
@@ -88,8 +93,8 @@ export function Checklist({
         <Button
           size="xs"
           variant="ghost"
-          disabled={value.length === 0}
-          onClick={() => onChange([])}
+          disabled={value.length === locked.length}
+          onClick={() => onChange(locked)}
         >
           {t('checklist.clear')}
         </Button>

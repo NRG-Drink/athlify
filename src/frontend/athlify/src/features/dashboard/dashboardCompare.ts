@@ -96,6 +96,23 @@ export function sharedDomain(
   return [min, Math.max(max, 0)]
 }
 
+/** The shared range of every unit that appears in the series, by unit; series of one unit share an axis. */
+export type ValueDomains = Readonly<Record<string, ValueDomain>>
+
+export function sharedDomainsByUnit(
+  ...seriesLists: ReadonlyArray<readonly TrendSeries[]>
+): ValueDomains {
+  const units = new Set(seriesLists.flatMap((series) => series.map((entry) => entry.unit)))
+  const domains: Record<string, ValueDomain> = {}
+  for (const unit of units) {
+    const domain = sharedDomain(
+      ...seriesLists.map((series) => series.filter((entry) => entry.unit === unit)),
+    )
+    if (domain) domains[unit] = domain
+  }
+  return domains
+}
+
 export function bucketIndexOf(
   buckets: ReadonlyArray<{ key: string }>,
   key: string | undefined,

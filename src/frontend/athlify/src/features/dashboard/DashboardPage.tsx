@@ -3,11 +3,15 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
 import { useFetchKey } from '../../relay/useFetchKey'
-import { metricByKey } from '../body-stats/bodyStatsMetrics'
-import { alignBuckets, sharedDomain, type CompareSide } from './dashboardCompare'
+import {
+  alignBuckets,
+  sharedDomainsByUnit,
+  type CompareSide,
+  type ValueDomains,
+} from './dashboardCompare'
 import { DashboardFilters } from './DashboardFilters'
-import { trackMetricByKey } from './dashboardMetrics'
-import { DashboardPanel, type DashboardPanelDomains } from './DashboardPanel'
+import { chartMetrics } from './dashboardMetrics'
+import { DashboardPanel } from './DashboardPanel'
 import { useDashboardPreferences, useDashboardViews } from './dashboardPreferences'
 import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
@@ -28,14 +32,15 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const { preferences, updatePreferences } = useDashboardPreferences()
   const savedViews = useDashboardViews()
   const tags = useDashboardTags()
-  const trackMetric = trackMetricByKey(preferences.trackMetric)
-  const bodyMetric = metricByKey(preferences.bodyMetric)
+  const selectedMetrics = useMemo(
+    () => chartMetrics.filter((metric) => preferences.chartMetrics.includes(metric.id)),
+    [preferences.chartMetrics],
+  )
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
     refreshKey,
-    trackMetric,
-    bodyMetric,
+    chartMetrics: selectedMetrics,
     labels,
   }
   const main = useDashboardRange({ ...shared, range: state.range })
@@ -73,24 +78,9 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     [changeHover],
   )
 
-  const domains = useMemo<DashboardPanelDomains>(
-    () =>
-      comparing
-        ? {
-            track: sharedDomain(main.trackSeries, comparison.trackSeries),
-            fitness: sharedDomain(main.fitnessSeries, comparison.fitnessSeries),
-            body: sharedDomain(main.bodySeries, comparison.bodySeries),
-          }
-        : {},
-    [
-      comparing,
-      main.trackSeries,
-      main.fitnessSeries,
-      main.bodySeries,
-      comparison.trackSeries,
-      comparison.fitnessSeries,
-      comparison.bodySeries,
-    ],
+  const domains = useMemo<ValueDomains>(
+    () => (comparing ? sharedDomainsByUnit(main.chartSeries, comparison.chartSeries) : {}),
+    [comparing, main.chartSeries, comparison.chartSeries],
   )
   const tableSync = useTableSync()
   const compareA = {

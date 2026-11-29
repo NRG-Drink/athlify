@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import {
+  chartMetricGroups,
+  chartMetrics,
+  chartMetricsOfGroup,
+  parseChartMetricIds,
+} from '../../../features/dashboard/dashboardMetrics'
+
+describe('chart metrics', () => {
+  it('offers every metric of the track, fitness and body topics once', () => {
+    expect(chartMetricGroups.map((group) => chartMetricsOfGroup(group).length)).toEqual([5, 3, 5])
+    expect(new Set(chartMetrics.map((metric) => metric.id)).size).toBe(chartMetrics.length)
+  })
+
+  it('draws totals as bars and rates and body values as lines', () => {
+    const kind = (id: string) => chartMetrics.find((metric) => metric.id === id)?.kind
+    expect(kind('track.distance')).toBe('bar')
+    expect(kind('track.speed')).toBe('line')
+    expect(kind('fitness.ctl')).toBe('line')
+    expect(kind('body.weight')).toBe('line')
+  })
+
+  it('parses stored ids and falls back to the distance', () => {
+    expect(parseChartMetricIds(['track.hours', 'body.boneMass'])).toEqual([
+      'track.hours',
+      'body.boneMass',
+    ])
+    expect(parseChartMetricIds('track.hours')).toEqual(['track.distance'])
+    expect(parseChartMetricIds([])).toEqual(['track.distance'])
+  })
+})

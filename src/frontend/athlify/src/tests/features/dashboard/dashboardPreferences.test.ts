@@ -30,3 +30,41 @@ describe('dashboard table width preference', () => {
     expect(clampTableWidth(100)).toBe(70)
   })
 })
+
+describe('dashboard chart metrics preference', () => {
+  const metricsOf = (stored: unknown) =>
+    parseDashboardPreferences(JSON.stringify(stored)).chartMetrics
+
+  it('shows the distance by default', () => {
+    expect(parseDashboardPreferences(null).chartMetrics).toEqual(['track.distance'])
+  })
+
+  it('keeps stored metrics of every group in registry order', () => {
+    expect(metricsOf({ chartMetrics: ['body.weight', 'track.tss', 'fitness.ctl'] })).toEqual([
+      'track.tss',
+      'fitness.ctl',
+      'body.weight',
+    ])
+  })
+
+  it('drops unknown metrics and never ends up empty', () => {
+    expect(metricsOf({ chartMetrics: ['track.tss', 'nope'] })).toEqual(['track.tss'])
+    expect(metricsOf({ chartMetrics: ['nope'] })).toEqual(['track.distance'])
+    expect(metricsOf({ chartMetrics: [] })).toEqual(['track.distance'])
+  })
+
+  it('migrates the single track metric of earlier versions', () => {
+    expect(metricsOf({ trackMetric: 'elevationGain', bodyMetric: 'weight' })).toEqual([
+      'track.elevationGain',
+    ])
+    expect(metricsOf({ trackMetric: 'unknown' })).toEqual(['track.distance'])
+  })
+
+  it('takes the open state of the chart from the earlier track card', () => {
+    const open = (stored: unknown) =>
+      parseDashboardPreferences(JSON.stringify(stored)).cardsOpen.chart
+    expect(open({ cardsOpen: { track: false } })).toBe(false)
+    expect(open({ cardsOpen: { chart: true, track: false } })).toBe(true)
+    expect(open({})).toBe(true)
+  })
+})

@@ -162,16 +162,14 @@ describe('DashboardPage', () => {
     expect(
       within(tableTitleRow).getByRole('button', { name: 'Spalten zurücksetzen' }),
     ).toBeInTheDocument()
+    const metrics = within(titleRowOf('Diagramm')).getByRole('group', {
+      name: 'Im Diagramm angezeigte Metriken',
+    })
     expect(
-      within(titleRowOf('Track-Metriken')).getByRole('group', {
-        name: 'Messwert für Track-Metriken',
-      }),
-    ).toBeInTheDocument()
-    expect(
-      within(titleRowOf('Körper-Metriken')).getByRole('group', {
-        name: 'Messwert für Körper-Metriken',
-      }),
-    ).toBeInTheDocument()
+      within(metrics)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Track-Metriken (1)', 'Fitness-Metriken (0)', 'Körper-Metriken (0)'])
   })
 
   it('offers optional columns and remembers the choice', async () => {
@@ -232,10 +230,8 @@ describe('DashboardPage', () => {
     )
 
     expect(
-      await screen.findByText('Keine Aktivitäten für die aktuellen Filter.'),
+      await screen.findByText('Keine Daten für die gewählten Metriken in diesem Zeitraum.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Keine Messungen im gewählten Zeitraum.')).toBeInTheDocument()
-    expect(screen.getByText(/Keine TSS-Werte vorhanden/)).toBeInTheDocument()
   })
 
   it('shows an error with a retry when loading fails', async () => {
@@ -245,28 +241,25 @@ describe('DashboardPage', () => {
       { path },
     )
 
-    expect((await screen.findAllByText('Das Dashboard konnte nicht geladen werden.')).length).toBe(
-      2,
-    )
-    expect(screen.getAllByRole('button', { name: 'Erneut versuchen' })).toHaveLength(2)
-    await user.click(screen.getAllByRole('button', { name: 'Erneut versuchen' })[0])
+    expect(await screen.findByText('Das Dashboard konnte nicht geladen werden.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
   })
 
-  it('hides a chart panel and remembers it in the browser', async () => {
+  it('hides the chart panel and remembers it in the browser', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
-    expect(screen.getByRole('group', { name: 'Messwert für Körper-Metriken' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Im Diagramm angezeigte Metriken' })).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'Körper-Metriken' }))
+    await user.click(screen.getByRole('button', { name: 'Diagramm' }))
 
     await waitFor(() =>
       expect(
-        screen.queryByRole('group', { name: 'Messwert für Körper-Metriken' }),
+        screen.queryByRole('group', { name: 'Im Diagramm angezeigte Metriken' }),
       ).not.toBeInTheDocument(),
     )
     expect(
       JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ cardsOpen: { track: true, fitness: true, body: false } })
+    ).toMatchObject({ cardsOpen: { chart: false, table: true } })
   })
 
   it('hides the data table and remembers it in the browser', async () => {
@@ -281,18 +274,47 @@ describe('DashboardPage', () => {
     ).toMatchObject({ cardsOpen: { table: false } })
   })
 
-  it('remembers the selected metric in the browser', async () => {
+  const storedMetrics = () =>
+    JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').chartMetrics
+
+  it('combines metrics of several groups in the chart and remembers them', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    const group = screen.getByRole('group', { name: 'Messwert für Track-Metriken' })
-    await user.click(within(group).getByRole('button', { name: 'Höhenmeter' }))
+    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Höhenmeter' }))
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Körper-Metriken (0)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Gewicht' }))
 
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({
-      trackMetric: 'elevationGain',
-    })
+    expect(storedMetrics()).toEqual(['track.distance', 'track.elevationGain', 'body.weight'])
+    const legend = await screen.findByRole('list', { name: 'Legende' })
+    expect(legend).toHaveTextContent('Distanz (km)')
+    expect(legend).toHaveTextContent('Höhenmeter (m)')
+    expect(legend).toHaveTextContent('Gewicht (kg)')
+  })
+
+  it('keeps at least one metric in the chart', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await user.click(screen.getByRole('button', { name: 'Track-Metriken (1)' }))
+
+    expect(await screen.findByRole('checkbox', { name: 'Distanz' })).toBeDisabled()
+  })
+
+  it('hides a metric through its legend entry', async () => {
+    window.localStorage.setItem(
+      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ chartMetrics: ['track.distance', 'track.hours'] }),
+    )
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const legend = await screen.findByRole('list', { name: 'Legende' })
+
+    await user.click(within(legend).getByRole('button', { name: /Zeit/ }))
+
+    expect(storedMetrics()).toEqual(['track.distance'])
+    await waitFor(() => expect(within(legend).queryByRole('button')).not.toBeInTheDocument())
   })
 })
 
@@ -618,7 +640,7 @@ describe('DashboardPage hovered bucket', () => {
 /** The track chart of a compare panel; its plot spans x = 44 to x = 792 of the 800 px wide chart. */
 const trackChartOf = (range: string) =>
   within(screen.getByRole('region', { name: new RegExp(range) }))
-    .getByRole('img', { name: /^Track-Metriken:/ })
+    .getByRole('img', { name: /^Diagramm:/ })
     .querySelector('.recharts-wrapper') as HTMLElement
 
 const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
@@ -749,7 +771,7 @@ describe('DashboardPage layouts', () => {
       'true',
     )
     const grid = await screen.findByRole('grid')
-    expect(follows(grid, screen.getByRole('img', { name: /^Track-Metriken:/ }))).toBe(true)
+    expect(follows(grid, screen.getByRole('img', { name: /^Diagramm:/ }))).toBe(true)
 
     await user.click(within(layouts).getByRole('button', { name: 'Nebeneinander' }))
 
@@ -771,7 +793,7 @@ describe('DashboardPage layouts', () => {
         within(range)
           .getAllByRole('heading', { level: 2 })
           .map((heading) => heading.textContent),
-      ).toEqual([dates, 'Track-Metriken', 'Fitness-Metriken', 'Körper-Metriken'])
+      ).toEqual([dates, 'Diagramm'])
       expect(within(range).getAllByText(dates)).toHaveLength(1)
     }
   })
@@ -834,7 +856,7 @@ describe('DashboardPage layouts', () => {
     await user.click(screen.getByRole('button', { name: 'Aggregierte Daten' }))
 
     await waitFor(() => expect(splittersOf()).toHaveLength(0))
-    expect(screen.getByRole('img', { name: /^Track-Metriken:/ })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /^Diagramm:/ })).toBeInTheDocument()
   })
 
   it('keeps hover highlighting in sync between the stacked rows', async () => {

@@ -137,7 +137,7 @@ describe('TrendChart', () => {
       expect(getComputedStyle(tooltip())).toMatchObject({
         position: 'absolute',
         left: `${bucketX(1) + 12}px`,
-        top: '8px',
+        top: '24px',
       })
 
       rerender(chart({ activeIndex: 3 }))
@@ -165,9 +165,49 @@ describe('TrendChart', () => {
       render(chart({ activeIndex: 0, onActiveIndexChange }))
       await waitFor(() => expect(tooltipText()).toContain('KW 1'))
 
-      fireEvent.mouseMove(surface(), { clientX: bucketX(1), clientY: 20 })
+      fireEvent.mouseMove(surface(), { clientX: bucketX(1), clientY: 100 })
 
       await waitFor(() => expect(onActiveIndexChange).toHaveBeenLastCalledWith(1))
+    })
+  })
+
+  describe('several metrics', () => {
+    const hours: TrendSeries = {
+      key: 'hours',
+      label: 'Zeit',
+      unit: 'h',
+      decimals: 1,
+      color: 'blue',
+      kind: 'line',
+      values: new Map(buckets.map((bucket, index) => [bucket.key, index + 1])),
+    }
+    const elevation: TrendSeries = { ...series[0], key: 'elevation', label: 'Höhe', unit: 'km' }
+
+    it('draws one y-axis per unit and lets series of one unit share it', async () => {
+      render(chart({ series: [series[0], hours, elevation] }))
+
+      await waitFor(() => expect(document.querySelectorAll('.recharts-yAxis').length).toBe(2))
+    })
+
+    it('lists every series with its unit in the legend', async () => {
+      const { getByRole } = render(chart({ series: [series[0], hours] }))
+
+      const legend = getByRole('list', { name: 'Legende' })
+      expect(legend).toHaveTextContent('Distanz (km)')
+      expect(legend).toHaveTextContent('Zeit (h)')
+    })
+
+    it('hides a series through its legend entry, but not the last one', () => {
+      const onToggleSeries = vi.fn()
+      const { getByRole, rerender, queryByRole } = render(
+        chart({ series: [series[0], hours], onToggleSeries }),
+      )
+
+      fireEvent.click(getByRole('button', { name: /Zeit/ }))
+      expect(onToggleSeries).toHaveBeenCalledWith('hours')
+
+      rerender(chart({ series: [series[0]], onToggleSeries }))
+      expect(queryByRole('button', { name: /Distanz/ })).toBeNull()
     })
   })
 })

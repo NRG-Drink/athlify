@@ -12,7 +12,6 @@
     },
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
-      "metricGroup": "Metric for {{title}}",
       "filters": {
         "title": "Filters",
         "preset": "Preset",
@@ -69,23 +68,22 @@
         "speed": "Speed"
       },
       "track": {
-        "title": "Track metrics",
-        "empty": "No activities for the current filters."
+        "title": "Track metrics"
       },
       "fitness": {
         "title": "Fitness metrics",
-        "note": "Calculated from the TSS of the activities: CTL (Chronic Training Load, 42 days), ATL (Acute Training Load, 7 days) and TSB (form = CTL − ATL).",
-        "empty": "No TSS values available. Fitness is calculated from the TSS of the activities.",
         "ctl": "CTL",
         "atl": "ATL",
         "tsb": "TSB"
       },
       "body": {
-        "title": "Body metrics",
-        "note": "Mean per period. The type and tag filters do not apply to body values.",
-        "empty": "No measurements in the selected period."
+        "title": "Body metrics"
       },
       "chart": {
+        "title": "Chart",
+        "metrics": "Metrics shown in the chart",
+        "note": "Fitness is calculated from the TSS of the activities: CTL (Chronic Training Load, 42 days), ATL (Acute Training Load, 7 days) and TSB (form = CTL − ATL). Body values are means per period; the type and tag filters do not apply to them.",
+        "empty": "No data for the selected metrics in this period.",
         "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
         "emptySummary": "{{title}}: no data"
       },
@@ -709,6 +707,10 @@
       "table": {
         "caption": "Events"
       }
+    },
+    "trend": {
+      "legend": "Legend",
+      "hideSeries": "Hide {{label}}"
     },
     "checklist": {
       "search": "Search …",
