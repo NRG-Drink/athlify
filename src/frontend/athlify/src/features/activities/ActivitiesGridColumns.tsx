@@ -10,7 +10,11 @@ import {
 } from '../../components/ag-grid/GridFilterParams'
 import { TagChips } from '../../components/TagChips'
 import { vehicleLabel } from '../../lib/equipment'
+import { TableTooltip } from '../../components/ag-grid/TableTooltip'
+import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
+import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
+import { ActivityDateTimeCellEditor, ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { activityTypes, moods, winds, type FilterOption } from './activityFilters'
 import type { Formatter } from '../../i18n/useFormat'
 import {
@@ -82,8 +86,11 @@ function effortCell(t: TFunction, effort: number | null | undefined) {
   )
 }
 
-/** Shows the full text as a tooltip, because truncated cells hide the end. */
-const titled = (text: string) => (text ? <span title={text}>{text}</span> : '—')
+/** Shows the full text in a tooltip once the cell clips it. */
+const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
+
+/** The hint of a column, which is stored under another key for some columns. */
+const hintKeyOf: Record<string, string> = { time: 'duration', averageSpeed: 'speed' }
 
 const numericCellStyle = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' } as const
 
@@ -159,7 +166,7 @@ export function useActivitiesGridColumns({
     [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreVehicles, t],
   )
   const columnDefs = useMemo<ColDef<ActivityRow>[]>(() => {
-    return [
+    const columns: ColDef<ActivityRow>[] = [
       {
         colId: 'actions',
         headerName: t('activities.row.actionsColumn'),
@@ -182,24 +189,28 @@ export function useActivitiesGridColumns({
               justifyContent="center"
               gap="1"
             >
-              <Button
-                size="xs"
-                variant="ghost"
-                aria-label={t(pinned ? 'activities.pin.unpin' : 'activities.pin.action')}
-                aria-pressed={pinned}
-                onClick={() => onTogglePin(data)}
-              >
-                {pinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
-              </Button>
-              <Button
-                size="xs"
-                variant="ghost"
-                colorPalette="red"
-                aria-label={t('activities.delete.action')}
-                onClick={() => onDelete(data)}
-              >
-                <LuTrash2 aria-hidden />
-              </Button>
+              <TableTooltip content={t(pinned ? 'activities.pin.unpin' : 'activities.pin.action')}>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  aria-label={t(pinned ? 'activities.pin.unpin' : 'activities.pin.action')}
+                  aria-pressed={pinned}
+                  onClick={() => onTogglePin(data)}
+                >
+                  {pinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+                </Button>
+              </TableTooltip>
+              <TableTooltip content={t('activities.delete.action')}>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  colorPalette="red"
+                  aria-label={t('activities.delete.action')}
+                  onClick={() => onDelete(data)}
+                >
+                  <LuTrash2 aria-hidden />
+                </Button>
+              </TableTooltip>
             </Box>
           )
         },
@@ -215,8 +226,8 @@ export function useActivitiesGridColumns({
         filter: 'agDateColumnFilter',
         filterParams: dateFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ActivityDateTimeCellEditor,
+        cellEditorPopup: true,
         valueFormatter: ({ value }) => {
           if (typeof value !== 'string') return ''
           const date = new Date(value)
@@ -257,7 +268,7 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         cellEditor: 'agLargeStringCellEditor',
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? titled(data.description ?? '') : null,
+          data ? truncated(data.description ?? '') : null,
       },
       {
         colId: 'time',
@@ -269,11 +280,10 @@ export function useActivitiesGridColumns({
         filter: 'agNumberColumnFilter',
         filterParams: numberFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ActivityDurationCellEditor,
+        cellEditorPopup: true,
         valueFormatter: ({ value }) => (typeof value === 'number' ? formatDuration(value) : '—'),
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.duration'),
       },
       {
         colId: 'distance',
@@ -321,13 +331,7 @@ export function useActivitiesGridColumns({
           },
         },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.vehicle ? (
-            <Text truncate maxW="12rem">
-              {vehicleLabel(data.vehicle)}
-            </Text>
-          ) : (
-            '—'
-          ),
+          data?.vehicle ? <TruncatedText text={vehicleLabel(data.vehicle)} /> : '—',
       },
       {
         colId: 'elevationGain',
@@ -345,7 +349,6 @@ export function useActivitiesGridColumns({
         valueFormatter: ({ value }) =>
           typeof value === 'number' ? formatOptionalNumber(format, value, 0) : '—',
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.elevationGain'),
       },
       {
         colId: 'averageSpeed',
@@ -360,7 +363,6 @@ export function useActivitiesGridColumns({
         valueFormatter: ({ value }) =>
           typeof value === 'number' ? formatOptionalNumber(format, value, 1) : '—',
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.speed'),
       },
       {
         colId: 'tss',
@@ -374,7 +376,6 @@ export function useActivitiesGridColumns({
         filterParams: numberFilterParams,
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.tss'),
       },
       {
         colId: 'heartRate',
@@ -406,7 +407,6 @@ export function useActivitiesGridColumns({
           return title ? <span title={title}>{text}</span> : text
         },
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.heartRate'),
       },
       {
         colId: 'heartRateMin',
@@ -422,7 +422,6 @@ export function useActivitiesGridColumns({
         cellEditor: 'agTextCellEditor',
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.heartRate'),
       },
       {
         colId: 'heartRateMax',
@@ -438,7 +437,6 @@ export function useActivitiesGridColumns({
         cellEditor: 'agTextCellEditor',
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.heartRate'),
       },
       {
         colId: 'effort',
@@ -456,7 +454,6 @@ export function useActivitiesGridColumns({
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? effortCell(t, data.effort) : null,
         cellStyle: numericCellStyle,
-        headerTooltip: t('activities.columnHints.effort'),
       },
       {
         colId: 'mood',
@@ -482,7 +479,6 @@ export function useActivitiesGridColumns({
               label={enumLabel(t, 'moods', data.mood)}
             />
           ) : null,
-        headerTooltip: t('activities.columnHints.mood'),
       },
       {
         colId: 'wind',
@@ -508,7 +504,6 @@ export function useActivitiesGridColumns({
               label={enumLabel(t, 'winds', data.wind)}
             />
           ) : null,
-        headerTooltip: t('activities.columnHints.wind'),
       },
       {
         colId: 'gadgets',
@@ -542,8 +537,7 @@ export function useActivitiesGridColumns({
           label: t('activities.columns.gadgets'),
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? titled(gadgetNames(data)) : null,
-        headerTooltip: t('activities.columnHints.gadgets'),
+          data ? truncated(gadgetNames(data)) : null,
       },
       {
         colId: 'tags',
@@ -582,6 +576,9 @@ export function useActivitiesGridColumns({
         },
       },
     ]
+    return withHeaderHints(columns, (columnId) =>
+      t(`activities.columnHints.${hintKeyOf[columnId] ?? columnId}`),
+    )
   }, [
     checklistFilterParams,
     dateFilterParams,
@@ -590,7 +587,7 @@ export function useActivitiesGridColumns({
     isUpdating,
     numberFilterParams,
     onDelete,
-      onTogglePin,
+    onTogglePin,
     pinnedActivityIds,
     show2xl,
     showLg,

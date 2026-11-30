@@ -189,13 +189,18 @@ In short:
   stays as typed and the form's validation reports it) and times with
   `TimeField` (`HH:MM`, typed or picked from hours and five-minute steps);
   `DateTimeField` puts both under one label. Activities use grid cell
-  editing instead. Never use native `date`, `time` or `datetime-local`
+  editing instead; their date and duration cells open popup editors with
+  `DateTimeField` and `DurationField` (`h:mm`, hours 0–23 and five-minute
+  steps picked, longer durations typed as `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
   inputs: they follow the browser's locale (`11/01/2026, 11:31 PM`).
 - Every text field is normalised when it is left: numbers to their
-  canonical form (`42,50` → `42.5`), durations to `h:mm` (`1.20` →
-  `1:20`), times to `HH:MM`, dates to `DD.MM.YYYY`.
+  canonical form (`42,50` → `42.5`), durations to `h:mm`
+  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00`, `1.5`
+  and `1,5` → `1:30`), times to `HH:MM`, dates to `DD.MM.YYYY`.
 - Activity durations are edited in the grid and keep their stored seconds
-  when the edited minutes remain unchanged.
+  when the edited minutes remain unchanged. A duration above `596523:14`
+  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14 Std.";
+  a rejected cell edit shows a toast and puts the old value back.
 - Number fields carry their unit as an addon beside the input. A group of
   fields with the same unit (heart rate min/Ø/max) names it once in the
   legend ("Herzfrequenz (bpm)") instead, so three fields fit side by side
@@ -298,10 +303,11 @@ Before designing something new, check whether one of these already covers it
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
 | `DataTable` | Every list table, sorted by the server (controlled `sort`; a first click sorts descending). It also renders the count above the rows (`count`, 0.875rem `fg.muted`) and "load more" with its inline error (`pagination`), so tables never build these themselves; `DataTableSkeleton` is their loading state. The header spans the full width: every header cell, the row-actions column included, is sticky on `bg`, so rows never show through it while scrolling. A column with a `description` explains itself in a tooltip (see below). A column can declare a `filter`: its trigger shows the ticked count (`brand.subtle` badge with `brand.fg`) and opens a `FilterPopover`. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; forms use chips instead (see "Row actions and forms"). |
-| `Tooltip` (`components/ui/tooltip`) | Explains an abbreviated or technical term, never more. In tables a column sets `description`: the header label gets a dotted `fg.muted` underline and the text appears on hover and keyboard focus after 300 ms, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Only where a term needs it (TSS, Ø, units, estimated values); self-explaining headers such as Datum, Distanz or Gewicht get none. It is never the only place for data and never shows truncated text. Touch has no hover, so essential information must also be visible elsewhere. |
+| `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. `DataTable` columns set `description`; self-explaining headers there get none. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
+| `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
 | `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. |

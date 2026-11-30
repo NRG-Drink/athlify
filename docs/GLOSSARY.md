@@ -43,6 +43,11 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Calendar view** — An activity presentation organized by calendar week with a
   weekly summary.
 
+**Column hint** — The tooltip of a data table column header that explains the column: its
+  unit, how the value is calculated and, on the Dashboard, how periods are grouped.
+  Every column of the Dashboard, Activities, Body-Stats and Events tables has one.
+  See also **Truncated-cell tooltip**.
+
 **Color mode** — The light or dark appearance of the user interface, which the
   user can switch in the User Menu. See
   [ADR-002](copilot/frontend/adr/ADR-002-chakra-ui-component-system.md).
@@ -73,12 +78,18 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Grouping** — The bucket size of the Dashboard: day, week (ISO, Monday), month or
   year. Activities are summed and Body-Stats averaged per bucket.
 
+**Dashboard layout** — How the Dashboard arranges its ranges: side by side (each range
+  is a column of charts with its table below; the default) or stacked (each range is a
+  row with the overview table on the left and its charts on the right). See
+  [`CONCEPT.md`](concept/CONCEPT.md).
+
 **Event marker** — A line (single-day Event) or band (Event with an end date) drawn in
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
 **Preset** — A named, browser-local set of Dashboard filters (period or date range,
-  Indoor/Outdoor, tags, Grouping and the Compare mode with its Comparison range),
+  Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
+  Dashboard layout),
   saved like a Saved view.
 
 **Connection** — The paged form of a list in the API (`edges`, `pageInfo`, cursors),
@@ -269,6 +280,24 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
 
+**Chart type** — How the Dashboard chart draws a metric: bar, line or area.
+  Every metric has a default (bars for distance, time, elevation gain and TSS;
+  lines for speed, Fitness Metrics and Body Metrics) and the user can pick
+  another type per metric; the choice is remembered in the browser. See
+  [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Legend** — The list below the Dashboard chart that names every visible
+  series with its shape, colour and unit; clicking an entry hides the series.
+  At least one series stays visible. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Single chart view** — The Dashboard chart that shows any selection of Track,
+  Fitness and Body Metrics together, chosen with one multi-select per topic.
+  The user can add further charts of the same kind (and remove them again) to
+  keep a crowded chart readable or to separate topics; each chart has its own
+  metrics, chart types and expanded state, and a new chart starts with a metric
+  of a topic that no chart shows yet. **(open)** Trial of issue 134; the fallback
+  is a multi-select per chart card.
+
 **Total distance** — Calculated kilometers of a bicycle or gadget over its
   active activities. A gadget also collects the activities of the bicycles it
   is mounted on (inherited distance), each activity once, without a mounting
@@ -278,8 +307,16 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Truncated-cell tooltip** — The tooltip that shows the full text of a data table cell
+  once its column clips the text. A cell whose text fits has none. Touch devices
+  open it with a long press.
+
 **TSB / Form** — Training Stress Balance, describing the relationship between
   Fitness and Fatigue. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Value axis** — A y-axis of the Dashboard chart. Series with the same unit
+  share one axis; each unit gets its own labelled axis, alternating left and
+  right. In Compare mode a unit uses the same range in both panels.
 
 **TSS** — Training Stress Score, a load value for an activity. See
   [`activity-management.md`](concept/activity-management.md).

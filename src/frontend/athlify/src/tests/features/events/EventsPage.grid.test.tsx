@@ -38,9 +38,9 @@ it('remembers a collapsed filter panel after leaving the page', async () => {
   const first = renderWithRelay(<EventsPage />, emptyEvents)
   await first.user.click(await screen.findByText('Events filtern'))
   await waitFor(() =>
-    expect(
-      JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ controlsOpen: false }),
+    expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
+      controlsOpen: false,
+    }),
   )
   first.unmount()
 
@@ -473,4 +473,15 @@ it('lets the user pin and unpin an existing event row', async () => {
   await waitFor(() => {
     expect(screen.getAllByText('Existing event')).toHaveLength(1)
   })
+})
+
+it('explains a column in a tooltip on its header', async () => {
+  mockGridViewport()
+  const { user } = renderWithRelay(<EventsPage />, emptyEvents)
+
+  await user.hover(await screen.findByText('Name', { selector: 'span[tabindex="0"]' }))
+
+  expect(
+    await screen.findByText('Name des Events, z. B. ein Rennen oder eine Trainingsphase.'),
+  ).toBeInTheDocument()
 })

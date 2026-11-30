@@ -81,9 +81,7 @@ function mockWideViewport() {
 
 async function findActivitiesGrid() {
   const grid = await screen.findByRole('grid')
-  await waitFor(() =>
-    expect(within(grid).getAllByRole('columnheader').length).toBeGreaterThan(0),
-  )
+  await waitFor(() => expect(within(grid).getAllByRole('columnheader').length).toBeGreaterThan(0))
   return grid
 }
 
@@ -95,8 +93,8 @@ function showColumns(...columnIds: (typeof activitiesColumnIds)[number][]) {
   )
 }
 
-function columnHeader(grid: HTMLElement, label: string) {
-  return within(grid).getByRole('columnheader', { name: new RegExp(label) })
+async function columnHeader(grid: HTMLElement, label: string) {
+  return within(grid).findByRole('columnheader', { name: new RegExp(label) })
 }
 
 beforeEach(() => mockAgGridViewport())
@@ -194,7 +192,7 @@ describe('ActivitiesPage', () => {
     expect(time).toHaveAttribute('datetime', activity.date)
     expect(time).toHaveTextContent(formatDateTime(new Date(activity.date as string)))
     expect(time?.textContent).toMatch(/^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}$/)
-    expect(columnHeader(grid, 'Datum')).toBeInTheDocument()
+    expect(await columnHeader(grid, 'Datum')).toBeInTheDocument()
     expect(within(grid).queryByRole('columnheader', { name: /Quelle/ })).not.toBeInTheDocument()
   })
 
@@ -207,7 +205,7 @@ describe('ActivitiesPage', () => {
 
     const grid = await findActivitiesGrid()
     await within(grid).findByText('1:30')
-    const header = columnHeader(grid, 'Dauer')
+    const header = await columnHeader(grid, 'Dauer')
     expect(header).toHaveTextContent('Std.')
   })
 
@@ -219,10 +217,21 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByText('Feierabendrunde am See')).toHaveAttribute(
-      'title',
-      'Feierabendrunde am See',
-    )
+    expect(await within(grid).findByText('Feierabendrunde am See')).toBeInTheDocument()
+  })
+
+  it('explains a column in a tooltip on its header', async () => {
+    showColumns('date')
+    const { user } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+    const grid = await findActivitiesGrid()
+
+    await user.hover(await within(grid).findByText('Datum', { selector: 'span[tabindex="0"]' }))
+    expect(
+      await screen.findByText(/Beginn der Fahrt\. Die Liste ist standardmässig/),
+    ).toBeInTheDocument()
   })
 
   it('shows average heart rate with its range as a tooltip', async () => {
@@ -308,10 +317,45 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    const header = columnHeader(grid, 'Typ')
+    const header = await columnHeader(grid, 'Typ')
     await user.click(header)
     expect(router.state.location.search).toBe('')
     expect(header).not.toHaveAttribute('aria-sort')
+  })
+
+  it('lists the activity types in the type filter and filters by the selection', async () => {
+    showColumns('type')
+    const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Typ')
+    const filterButton = header.querySelector<HTMLElement>('.ag-header-cell-filter-button')
+    expect(filterButton).not.toBeNull()
+    await user.click(filterButton!)
+
+    const group = await screen.findByRole('group', { name: 'Aktivitätstyp' })
+    expect(screen.queryByText('Keine Treffer.')).not.toBeInTheDocument()
+    for (const label of ['Strasse', 'Mountainbike', 'Gravel', 'Indoor']) {
+      expect(within(group).getByRole('checkbox', { name: label })).toBeChecked()
+    }
+
+    await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { type: { in: ['ROAD', 'MOUNTAIN', 'GRAVEL'] } },
+      }),
+    )
+    expect(router.state.location.search).toBe('?type=ROAD&type=MOUNTAIN&type=GRAVEL')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
+
+    await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({ where: null }),
+    )
   })
 
   it('shows the total number of matching activities across pages', async () => {

@@ -255,6 +255,131 @@ describe('ActivitiesPage editing', () => {
     })
   })
 
+  describe('picker cell editors', () => {
+    const showDateAndDuration = () => {
+      mockWideViewport()
+      window.localStorage.setItem(
+        ACTIVITIES_COLUMN_STORAGE_KEY,
+        JSON.stringify(
+          activitiesColumnIds.map((colId) => ({
+            colId,
+            hide: colId !== 'date' && colId !== 'time',
+          })),
+        ),
+      )
+    }
+    const updated = (input: Record<string, unknown>) => ({
+      data: { updateActivity: { ...base, ...input } },
+    })
+
+    it('rejects a duration that overflows without sending a mutation', async () => {
+      showDateAndDuration()
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? updated({}) : okQuery(operation),
+      )
+
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByRole('textbox', { name: 'Dauer' })
+      await waitFor(() => expect(editor).toHaveFocus())
+      await user.clear(editor)
+      await user.type(editor, `${'9'.repeat(400)}:00{Enter}`)
+
+      expect(await screen.findByText('Höchstens 596523:14 Std.')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(within(table()).getAllByRole('gridcell', { name: '1:30' }).length).toBeGreaterThan(
+          0,
+        ),
+      )
+      expect(calls(UPDATE)).toHaveLength(0)
+      // Putting the old value back is not an edit: it must not be validated and toasted again.
+      expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
+    })
+
+    it('saves a duration picked from the hours and minutes', async () => {
+      showDateAndDuration()
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? updated({ time: 8100 }) : okQuery(operation),
+      )
+
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await user.click(await screen.findByRole('button', { name: 'Dauer wählen' }))
+      await user.click(
+        within(await screen.findByRole('group', { name: 'Stunden' })).getByRole('button', {
+          name: '02',
+        }),
+      )
+      await user.click(
+        within(screen.getByRole('group', { name: 'Minuten' })).getByRole('button', { name: '15' }),
+      )
+      const editor = screen.getByRole('textbox', { name: 'Dauer' })
+      expect(editor).toHaveValue('2:15')
+      editor.focus()
+      await user.keyboard('{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ id: 'activity-1', input: { time: 8100 } })
+    })
+
+    it('saves a start time picked in the date editor', async () => {
+      showDateAndDuration()
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? updated({}) : okQuery(operation),
+      )
+
+      const cell = await activityCell('2026-10-16T08:00:00Z')
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const dateInput = await screen.findByRole('textbox', { name: 'Datum' })
+      await waitFor(() => expect(dateInput).toHaveFocus())
+      await user.click(screen.getByRole('button', { name: 'Uhrzeit wählen' }))
+      await user.click(
+        within(await screen.findByRole('group', { name: 'Stunden' })).getByRole('button', {
+          name: '06',
+        }),
+      )
+      await user.click(
+        within(screen.getByRole('group', { name: 'Minuten' })).getByRole('button', { name: '30' }),
+      )
+      dateInput.focus()
+      await user.keyboard('{Enter}')
+
+      const local = new Date('2026-10-16T08:00:00Z')
+      local.setHours(6, 30)
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { date: local.toISOString() } })
+    })
+
+    it('rejects an unreadable date without sending a mutation', async () => {
+      showDateAndDuration()
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? updated({}) : okQuery(operation),
+      )
+
+      const cell = await activityCell('2026-10-16T08:00:00Z')
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const dateInput = await screen.findByRole('textbox', { name: 'Datum' })
+      await waitFor(() => expect(dateInput).toHaveFocus())
+      await user.clear(dateInput)
+      await user.type(dateInput, '31.02.2026{Enter}')
+
+      expect(
+        await screen.findByText('Bitte im Format TT.MM.JJJJ, HH:MM eingeben.'),
+      ).toBeInTheDocument()
+      await activityCell('2026-10-16T08:00:00Z')
+      expect(calls(UPDATE)).toHaveLength(0)
+      expect(screen.getAllByText('Bitte im Format TT.MM.JJJJ, HH:MM eingeben.')).toHaveLength(1)
+    })
+  })
+
   describe('deleting', () => {
     it('asks first, removes the row, lowers the count and reloads the rows', async () => {
       const server = serve([base, second], [second])

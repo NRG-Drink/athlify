@@ -1,12 +1,8 @@
 import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import type { TrendBucket, TrendMarker, TrendSeries } from '../../components/TrendChart'
+import type { TrendBucket, TrendMarker } from '../../components/TrendChart'
 import type { Grouping } from '../../lib/aggregate'
 import type { DateRange } from '../../lib/period'
 import type { ActivityFilters } from '../activities/activityFilters'
-import type { BodyStatsMetricKey } from '../body-stats/bodyStatsMetrics'
-import type { MetricDefinition } from '../../lib/metrics'
-import type { TrackMetric } from './dashboardMetrics'
 import { buildTableRows, type DashboardTableRow } from './dashboardTableRows'
 import { buildDashboardView, type DashboardView } from './dashboardView'
 import type { BucketLabels } from './useBucketLabels'
@@ -25,12 +21,6 @@ const NO_MARKERS: TrendMarker[] = []
 /** Stand-in range while a range is not shown, so the hooks keep their order without loading. */
 const IDLE_RANGE: DateRange = { from: '1900-01-01', to: '1900-01-01' }
 
-const fitnessLines = [
-  { key: 'ctl', color: 'var(--chakra-colors-chart-primary)' },
-  { key: 'atl', color: 'var(--chakra-colors-chart-effort)' },
-  { key: 'tsb', color: 'var(--chakra-colors-chart-form)' },
-] as const
-
 type Source = ReturnType<typeof useDashboardActivities>
 
 export interface DashboardRangeOptions {
@@ -39,8 +29,6 @@ export interface DashboardRangeOptions {
   filters: ActivityFilters
   grouping: Grouping
   refreshKey: number
-  trackMetric: TrackMetric
-  bodyMetric: MetricDefinition<BodyStatsMetricKey>
   labels: BucketLabels
 }
 
@@ -54,9 +42,6 @@ export interface DashboardRangeResult {
   /** Undefined until all sources are loaded. */
   tableRows: DashboardTableRow[] | undefined
   buckets: TrendBucket[]
-  trackSeries: TrendSeries[]
-  fitnessSeries: TrendSeries[]
-  bodySeries: TrendSeries[]
   markers: readonly TrendMarker[]
 }
 
@@ -65,11 +50,8 @@ export function useDashboardRange({
   filters,
   grouping,
   refreshKey,
-  trackMetric,
-  bodyMetric,
   labels,
 }: DashboardRangeOptions): DashboardRangeResult {
-  const { t } = useTranslation()
   const activities = useDashboardActivities(range, filters, refreshKey)
   const bodyStats = useDashboardBodyStats(range, refreshKey)
   const events = useDashboardEvents(range, refreshKey)
@@ -108,55 +90,6 @@ export function useDashboardRange({
     [view, labels, grouping],
   )
 
-  const trackSeries = useMemo<TrendSeries[]>(() => {
-    const values = new Map<string, number>()
-    for (const [key, bucket] of view.activities) {
-      const value = trackMetric.value(bucket)
-      if (value !== undefined) values.set(key, value)
-    }
-    return [
-      {
-        key: trackMetric.key,
-        label: t(trackMetric.labelKey),
-        unit: trackMetric.unit,
-        decimals: trackMetric.decimals,
-        color: 'var(--chakra-colors-chart-primary)',
-        kind: 'bar',
-        values,
-      },
-    ]
-  }, [view, trackMetric, t])
-
-  const fitnessSeries = useMemo<TrendSeries[]>(
-    () =>
-      fitnessLines.map(({ key, color }) => ({
-        key,
-        label: t(`dashboard.fitness.${key}`),
-        unit: 'TSS',
-        decimals: 0,
-        color,
-        kind: 'line',
-        values: new Map([...view.fitness].map(([bucket, day]) => [bucket, day[key]])),
-      })),
-    [view, t],
-  )
-
-  const bodySeries = useMemo<TrendSeries[]>(() => {
-    const values = new Map<string, number>()
-    for (const [key, bucket] of view.bodyStats) values.set(key, bucket[bodyMetric.key])
-    return [
-      {
-        key: bodyMetric.key,
-        label: t(bodyMetric.labelKey),
-        unit: bodyMetric.unit,
-        decimals: bodyMetric.decimals,
-        color: 'var(--chakra-colors-chart-secondary)',
-        kind: 'line',
-        values,
-      },
-    ]
-  }, [view, bodyMetric, t])
-
   const eventsReady = events.status === 'ready'
 
   return {
@@ -167,9 +100,6 @@ export function useDashboardRange({
     view,
     tableRows,
     buckets,
-    trackSeries,
-    fitnessSeries,
-    bodySeries,
     markers: eventsReady ? view.markers : NO_MARKERS,
   }
 }

@@ -104,8 +104,8 @@ announces that gadget management follows.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, Compare mode, browser-local Presets) in the URL, three chart panels (Track, Fitness,
-Body) with Event markers and an overview table. In Compare mode a second panel loads and
+tags, Grouping, Compare mode, browser-local Presets) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
+Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
 filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content
 width, the filters do not) or stacked above it on narrow screens; matching charts
@@ -125,7 +125,12 @@ the other one follows. Both panels lay their date header, three
 charts and table on the rows of one shared CSS grid (`grid-template-rows: subgrid`), and each
 card fills its row, so matching parts have the same height even when only one side shows an
 empty-state hint. A card's content above its chart must not depend on the range, so that the
-charts also line up; the chart cards therefore show no per-range notes such as an Event count. The `/events` view is a backend-backed domain page for
+charts also line up; the chart cards therefore show no per-range notes such as an Event count.
+The `layout` URL parameter (`rows`; absent means columns) switches `DashboardPanel` to the stacked
+arrangement: per range a grid with the table (`DashboardTable fill`, stretched to the row height and,
+in compare mode, titled with the range's dates instead of a separate date header),
+a `DashboardSplitter` and the stacked chart cards, with Range A above Range B. The table share of
+the row is the browser-local `tableWidth` preference (25–70 %), so all rows resize together. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
@@ -135,7 +140,7 @@ domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
 the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of 20 rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
-add creates a pinned row immediately for inline completion. The
+add creates a pinned row immediately for inline completion. Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
 beyond the Relay store
 and the Tailwind/Chakra boundary are still open decisions. Record them as ADRs

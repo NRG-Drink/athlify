@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
+import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
+import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
 import { useFormat } from '../../i18n/useFormat'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
@@ -34,6 +36,10 @@ export interface DashboardTableProps {
   onActiveKeyChange?: (key: string | undefined) => void
   /** Keeps this table's scroll position and sort in step with the other compared table. */
   sync?: { tableId: string; channel: TableSync }
+  /** Stretches the table to the height of its row, for the stacked layout. */
+  fill?: boolean
+  /** Heading of the card; the stacked layout shows the range's dates here instead of the default. */
+  title?: string
 }
 
 /** Class of the row that matches the hovered bucket. */
@@ -90,6 +96,14 @@ function applyScroll(root: HTMLElement | null, { top, left }: TableScroll) {
   if (viewport.scrollLeft !== left) viewport.scrollLeft = left
 }
 
+/** Inline, so it wins over the collapsible's own content styles; a filling table grows with its row. */
+const FILL_CONTENT_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1 1 auto',
+  minHeight: 0,
+} as const
+
 function readStoredColumnState() {
   try {
     return parseDashboardColumnState(window.localStorage.getItem(DASHBOARD_COLUMN_STORAGE_KEY))
@@ -107,6 +121,8 @@ export function DashboardTable({
   activeKey,
   onActiveKeyChange,
   sync,
+  fill = false,
+  title,
 }: DashboardTableProps) {
   const { t, i18n } = useTranslation()
   const format = useFormat()
@@ -154,8 +170,8 @@ export function DashboardTable({
     [channel],
   )
 
-  const columnDefs = useMemo<ColDef<DashboardTableRow>[]>(
-    () => [
+  const columnDefs = useMemo<ColDef<DashboardTableRow>[]>(() => {
+    const columns: ColDef<DashboardTableRow>[] = [
       {
         colId: 'period',
         field: 'key',
@@ -181,11 +197,11 @@ export function DashboardTable({
         field: 'events',
         headerName: label('events'),
         width: 240,
-        tooltipField: 'events',
+        cellRenderer: TruncatedCell,
       },
-    ],
-    [format, label, t],
-  )
+    ]
+    return withHeaderHints(columns, (columnId) => t(`dashboard.table.columnHints.${columnId}`))
+  }, [format, label, t])
 
   const readColumnState = useCallback((api: GridApi<DashboardTableRow>) => {
     const state = api.getColumnState()
@@ -247,53 +263,70 @@ export function DashboardTable({
   }
 
   return (
-    <Collapsible.Root open={open} onOpenChange={(details) => onOpenChange(details.open)}>
+    <Collapsible.Root
+      open={open}
+      onOpenChange={(details) => onOpenChange(details.open)}
+      {...(fill && { display: 'flex', flexDirection: 'column', h: 'full' })}
+    >
       <Box
         bg="bg.panel"
         borderWidth="1px"
         borderRadius="l3"
-        p={{ base: '4', md: '6' }}
-        display="grid"
+        p={{ base: '2', md: '3' }}
+        display={fill ? 'flex' : 'grid'}
+        flexDirection="column"
+        flex={fill ? '1' : undefined}
         gap="3"
       >
-        <Heading as="h2" size="lg">
-          <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
-            <Collapsible.Indicator
-              transition="transform 0.2s"
-              _open={{ transform: 'rotate(90deg)' }}
-            >
-              <LuChevronRight aria-hidden />
-            </Collapsible.Indicator>
-            {t('dashboard.table.title')}
-          </Collapsible.Trigger>
-        </Heading>
-        <Collapsible.Content _open={{ animation: 'none' }} _closed={{ animation: 'none' }}>
+        <Flex align="center" justify="space-between" wrap="wrap" columnGap="4" rowGap="2">
+          <Heading as="h2" size="lg">
+            <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
+              <Collapsible.Indicator
+                transition="transform 0.2s"
+                _open={{ transform: 'rotate(90deg)' }}
+              >
+                <LuChevronRight aria-hidden />
+              </Collapsible.Indicator>
+              {title ?? t('dashboard.table.title')}
+            </Collapsible.Trigger>
+          </Heading>
+          {open && (
+            <Flex gap="2" wrap="wrap">
+              <GridColumnPicker
+                visibleColumns={visibleColumns}
+                columns={dashboardColumnIds
+                  .filter((id) => id !== 'period')
+                  .map((id) => ({ id, label: label(id) }))}
+                openLabel={t('dashboard.table.columnPicker.open')}
+                dialogLabel={t('dashboard.table.columnPicker.label')}
+                onColumnVisibleChange={(column, visible) => {
+                  if (!gridApi) return
+                  gridApi.setColumnsVisible([column], visible)
+                  shareColumns(gridApi)
+                }}
+              />
+              <Button size="sm" variant="outline" onClick={resetColumns}>
+                {t('dashboard.table.columnPicker.reset')}
+              </Button>
+            </Flex>
+          )}
+        </Flex>
+        <Collapsible.Content
+          _open={{ animation: 'none' }}
+          _closed={{ animation: 'none' }}
+          style={fill && open ? FILL_CONTENT_STYLE : undefined}
+        >
           {open && (
             <Box
-              display="grid"
+              display={fill ? 'flex' : 'grid'}
+              flexDirection="column"
+              flex={fill ? '1' : undefined}
               gap="3"
               css={{ [`& .ag-row.${ACTIVE_ROW_CLASS}`]: { bg: 'colorPalette.subtle' } }}
             >
-              <Flex gap="2" justify="flex-end">
-                <GridColumnPicker
-                  visibleColumns={visibleColumns}
-                  columns={dashboardColumnIds
-                    .filter((id) => id !== 'period')
-                    .map((id) => ({ id, label: label(id) }))}
-                  openLabel={t('dashboard.table.columnPicker.open')}
-                  dialogLabel={t('dashboard.table.columnPicker.label')}
-                  onColumnVisibleChange={(column, visible) => {
-                    if (!gridApi) return
-                    gridApi.setColumnsVisible([column], visible)
-                    shareColumns(gridApi)
-                  }}
-                />
-                <Button size="sm" variant="outline" onClick={resetColumns}>
-                  {t('dashboard.table.columnPicker.reset')}
-                </Button>
-              </Flex>
               <Box
                 ref={gridRootRef}
+                {...(fill && { position: 'relative', flex: '1', minH: '20rem' })}
                 onMouseLeave={() => onActiveKeyChange?.(undefined)}
                 onMouseEnter={lead}
                 onWheel={lead}
@@ -301,40 +334,41 @@ export function DashboardTable({
                 onTouchStart={lead}
                 onKeyDown={lead}
               >
-                <AgGridTable<DashboardTableRow>
-                  key={i18n.resolvedLanguage}
-                  ariaLabel={t('dashboard.table.caption')}
-                  height="clamp(20rem, 60dvh, 36rem)"
-                  rowData={rows}
-                  columnDefs={columnDefs}
-                  defaultColDef={defaultColDef}
-                  getRowId={({ data }) => data.key}
-                  rowClassRules={rowClassRules}
-                  onCellMouseOver={({ data }) => onActiveKeyChange?.(data?.key)}
-                  onCellFocused={({ api, rowIndex }) =>
-                    onActiveKeyChange?.(
-                      rowIndex === null
-                        ? undefined
-                        : api.getDisplayedRowAtIndex(rowIndex)?.data?.key,
-                    )
-                  }
-                  suppressColumnVirtualisation
-                  tooltipShowDelay={500}
-                  overlayNoRowsTemplate={t('dashboard.table.empty')}
-                  onGridReady={onGridReady}
-                  onColumnResized={({ finished, api, source }) =>
-                    finished &&
-                    (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
-                  }
-                  onColumnMoved={({ finished, api, source }) =>
-                    finished &&
-                    (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
-                  }
-                  onSortChanged={onSortChanged}
-                  onBodyScroll={({ top, left }) =>
-                    tableId && channel?.publishScroll(tableId, { top, left })
-                  }
-                />
+                <Box {...(fill && { position: 'absolute', inset: '0' })}>
+                  <AgGridTable<DashboardTableRow>
+                    key={i18n.resolvedLanguage}
+                    ariaLabel={t('dashboard.table.caption')}
+                    height={fill ? '100%' : 'clamp(20rem, 60dvh, 36rem)'}
+                    rowData={rows}
+                    columnDefs={columnDefs}
+                    defaultColDef={defaultColDef}
+                    getRowId={({ data }) => data.key}
+                    rowClassRules={rowClassRules}
+                    onCellMouseOver={({ data }) => onActiveKeyChange?.(data?.key)}
+                    onCellFocused={({ api, rowIndex }) =>
+                      onActiveKeyChange?.(
+                        rowIndex === null
+                          ? undefined
+                          : api.getDisplayedRowAtIndex(rowIndex)?.data?.key,
+                      )
+                    }
+                    suppressColumnVirtualisation
+                    overlayNoRowsTemplate={t('dashboard.table.empty')}
+                    onGridReady={onGridReady}
+                    onColumnResized={({ finished, api, source }) =>
+                      finished &&
+                      (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
+                    }
+                    onColumnMoved={({ finished, api, source }) =>
+                      finished &&
+                      (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
+                    }
+                    onSortChanged={onSortChanged}
+                    onBodyScroll={({ top, left }) =>
+                      tableId && channel?.publishScroll(tableId, { top, left })
+                    }
+                  />
+                </Box>
               </Box>
             </Box>
           )}

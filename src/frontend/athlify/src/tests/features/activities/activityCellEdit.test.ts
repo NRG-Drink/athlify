@@ -25,6 +25,9 @@ const row: ActivityInputSource = {
 
 describe('activityInputFromCellChange', () => {
   it('converts edited date, duration and decimal cells into one valid input', () => {
+    expect(activityInputFromCellChange(row, 'time', '1,25', t)).toMatchObject({
+      input: { time: 4500 },
+    })
     const result = activityInputFromCellChange(row, 'time', '2:05', t)
 
     expect(result).toMatchObject({
@@ -65,6 +68,10 @@ describe('activityInputFromCellChange', () => {
     expect(activityInputFromCellChange(row, 'distance', '-1', t)).toEqual({
       error: 'Bitte einen Wert ab 0 eingeben.',
     })
+    for (const duration of ['600000:00', `${'9'.repeat(400)}:00`])
+      expect(activityInputFromCellChange(row, 'time', duration, t)).toEqual({
+        error: 'Höchstens 596523:14 Std.',
+      })
   })
 
   it('ignores columns which are not editable activity inputs', () => {

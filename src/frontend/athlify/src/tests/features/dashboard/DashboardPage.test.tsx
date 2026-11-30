@@ -90,6 +90,16 @@ const cell = (grid: HTMLElement, rowId: string, column: string) =>
 
 const path = '/?from=2026-11-01&to=2026-11-30&group=week'
 
+const storedCharts = () =>
+  JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').charts
+
+const twoCharts = JSON.stringify({
+  charts: [
+    { id: 'a', metrics: ['track.distance'] },
+    { id: 'b', metrics: ['fitness.ctl'] },
+  ],
+})
+
 describe('DashboardPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -110,6 +120,17 @@ describe('DashboardPage', () => {
     expect(cell(grid, '2026-11-02', 'weight')).toHaveTextContent('72.0')
     expect(cell(grid, '2026-11-02', 'events')).toHaveTextContent('Sturz am Pass')
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
+  })
+
+  it('explains the period column in a tooltip on its header', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await user.hover(await screen.findByText('Zeitraum', { selector: 'span[tabindex="0"]' }))
+
+    expect(
+      await screen.findByText(/Er richtet sich nach der gewählten Gruppierung/),
+    ).toBeInTheDocument()
   })
 
   it('offers 42 days, YTD, both halves and the full year as quick ranges', async () => {
@@ -149,6 +170,27 @@ describe('DashboardPage', () => {
       expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
     )
     expect(screen.getByRole('textbox', { name: 'Bis' })).toHaveValue(`30.06.${year}`)
+  })
+
+  it('shows the card controls in the title row of each card', async () => {
+    renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const titleRowOf = (title: string) =>
+      screen.getByRole('heading', { level: 2, name: title }).parentElement as HTMLElement
+
+    const tableTitleRow = titleRowOf('Aggregierte Daten')
+    expect(within(tableTitleRow).getByRole('button', { name: 'Spalten' })).toBeInTheDocument()
+    expect(
+      within(tableTitleRow).getByRole('button', { name: 'Spalten zurücksetzen' }),
+    ).toBeInTheDocument()
+    const metrics = within(titleRowOf('Diagramm')).getByRole('group', {
+      name: 'Im Diagramm angezeigte Metriken',
+    })
+    expect(
+      within(metrics)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Track (1)', 'Fitness (0)', 'Körper (0)'])
   })
 
   it('offers optional columns and remembers the choice', async () => {
@@ -209,10 +251,8 @@ describe('DashboardPage', () => {
     )
 
     expect(
-      await screen.findByText('Keine Aktivitäten für die aktuellen Filter.'),
+      await screen.findByText('Keine Daten für die gewählten Metriken in diesem Zeitraum.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Keine Messungen im gewählten Zeitraum.')).toBeInTheDocument()
-    expect(screen.getByText(/Keine TSS-Werte vorhanden/)).toBeInTheDocument()
   })
 
   it('shows an error with a retry when loading fails', async () => {
@@ -222,28 +262,23 @@ describe('DashboardPage', () => {
       { path },
     )
 
-    expect((await screen.findAllByText('Das Dashboard konnte nicht geladen werden.')).length).toBe(
-      2,
-    )
-    expect(screen.getAllByRole('button', { name: 'Erneut versuchen' })).toHaveLength(2)
-    await user.click(screen.getAllByRole('button', { name: 'Erneut versuchen' })[0])
+    expect(await screen.findByText('Das Dashboard konnte nicht geladen werden.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
   })
 
-  it('hides a chart panel and remembers it in the browser', async () => {
+  it('hides the chart panel and remembers it in the browser', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
-    expect(screen.getByRole('group', { name: 'Messwert für Körper-Metriken' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Im Diagramm angezeigte Metriken' })).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'Körper-Metriken' }))
+    await user.click(screen.getByRole('button', { name: 'Diagramm' }))
 
     await waitFor(() =>
       expect(
-        screen.queryByRole('group', { name: 'Messwert für Körper-Metriken' }),
+        screen.queryByRole('group', { name: 'Im Diagramm angezeigte Metriken' }),
       ).not.toBeInTheDocument(),
     )
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ cardsOpen: { track: true, fitness: true, body: false } })
+    expect(storedCharts()).toMatchObject([{ open: false }])
   })
 
   it('hides the data table and remembers it in the browser', async () => {
@@ -258,18 +293,124 @@ describe('DashboardPage', () => {
     ).toMatchObject({ cardsOpen: { table: false } })
   })
 
-  it('remembers the selected metric in the browser', async () => {
+  const storedMetrics = () => storedCharts()[0].metrics
+
+  it('combines metrics of several groups in the chart and remembers them', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    const group = screen.getByRole('group', { name: 'Messwert für Track-Metriken' })
-    await user.click(within(group).getByRole('button', { name: 'Höhenmeter' }))
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Höhenmeter' }))
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Körper (0)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Gewicht' }))
 
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({
-      trackMetric: 'elevationGain',
-    })
+    expect(storedMetrics()).toEqual(['track.distance', 'track.elevationGain', 'body.weight'])
+    const legend = await screen.findByRole('list', { name: 'Legende' })
+    expect(legend).toHaveTextContent('Distanz (km)')
+    expect(legend).toHaveTextContent('Höhenmeter (m)')
+    expect(legend).toHaveTextContent('Gewicht (kg)')
+  })
+
+  it('lets the user pick the chart type of a ticked metric', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    await waitFor(() => expect(document.querySelector('.recharts-bar')).not.toBeNull())
+
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
+    const kinds = await screen.findByRole('group', { name: 'Diagrammtyp von Distanz' })
+    expect(within(kinds).getByRole('button', { name: 'Balken' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.queryByRole('group', { name: 'Diagrammtyp von Zeit' })).not.toBeInTheDocument()
+    await user.click(within(kinds).getByRole('button', { name: 'Fläche' }))
+
+    expect(storedCharts()[0].kinds).toEqual({ 'track.distance': 'area' })
+    await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull())
+    expect(document.querySelector('.recharts-bar')).toBeNull()
+  })
+
+  it('adds another chart with a metric of a topic that is not shown yet, and removes it again', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    expect(screen.queryByRole('button', { name: /entfernen/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Diagramm hinzufügen' }))
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Diagramm 2' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 1' })).toBeVisible()
+    expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
+      ['track.distance'],
+      ['fitness.ctl'],
+    ])
+    const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
+    expect(within(second).getByRole('button', { name: 'Fitness (1)' })).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Diagramm 2 entfernen' }))
+
+    await waitFor(() => expect(storedCharts()).toHaveLength(1))
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm' })).toBeVisible()
+  })
+
+  it('offers adding only on the last chart and removing on every chart', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    expect(screen.getAllByRole('button', { name: 'Diagramm hinzufügen' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /entfernen/ })).toHaveLength(2)
+  })
+
+  it('selects the metrics of each chart independently', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
+
+    await user.click(within(second).getByRole('button', { name: 'Fitness (1)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'TSB' }))
+
+    expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
+      ['track.distance'],
+      ['fitness.ctl', 'fitness.tsb'],
+    ])
+  })
+
+  it('marks the events in the chart and lets the user switch that off per chart', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    await waitFor(() => expect(document.querySelector('.recharts-reference-line')).not.toBeNull())
+    expect(screen.getByRole('img', { name: /1 Events markiert/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('checkbox', { name: 'Events' }))
+
+    await waitFor(() => expect(document.querySelector('.recharts-reference-line')).toBeNull())
+    expect(screen.getByRole('img', { name: /0 Events markiert/ })).toBeInTheDocument()
+    expect(storedCharts()[0].showEvents).toBe(false)
+  })
+
+  it('keeps at least one metric in the chart', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await user.click(screen.getByRole('button', { name: 'Track (1)' }))
+
+    expect(await screen.findByRole('checkbox', { name: 'Distanz' })).toBeDisabled()
+  })
+
+  it('hides a metric through its legend entry', async () => {
+    window.localStorage.setItem(
+      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ charts: [{ id: 'a', metrics: ['track.distance', 'track.hours'] }] }),
+    )
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const legend = await screen.findByRole('list', { name: 'Legende' })
+
+    await user.click(within(legend).getByRole('button', { name: /Zeit/ }))
+
+    expect(storedMetrics()).toEqual(['track.distance'])
+    await waitFor(() => expect(within(legend).queryByRole('button')).not.toBeInTheDocument())
   })
 })
 
@@ -595,7 +736,7 @@ describe('DashboardPage hovered bucket', () => {
 /** The track chart of a compare panel; its plot spans x = 44 to x = 792 of the 800 px wide chart. */
 const trackChartOf = (range: string) =>
   within(screen.getByRole('region', { name: new RegExp(range) }))
-    .getByRole('img', { name: /^Track-Metriken:/ })
+    .getByRole('img', { name: /^Diagramm:/ })
     .querySelector('.recharts-wrapper') as HTMLElement
 
 const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
@@ -688,5 +829,140 @@ describe('DashboardPage synced tables', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 100))
     expect(viewportA.scrollTop).toBe(0)
+  })
+})
+
+const rowsPath = `${lastYearPath}&layout=rows`
+
+const follows = (first: Element, second: Element) =>
+  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+/** The splitters are hidden below the lg breakpoint, which jsdom applies, so they have no accessible name. */
+const splittersOf = () =>
+  screen
+    .queryAllByRole('separator', { hidden: true })
+    .filter((splitter) => splitter.getAttribute('aria-label') === 'Breite der Tabelle')
+
+describe('DashboardPage layouts', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  it('switches between side by side and stacked without compare mode', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const layouts = await screen.findByRole('group', { name: 'Anordnung' })
+    expect(within(layouts).getByRole('button', { name: 'Nebeneinander' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(within(layouts).getByRole('button', { name: 'Untereinander' }))
+
+    await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
+    expect(within(layouts).getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    const grid = await screen.findByRole('grid')
+    expect(follows(grid, screen.getByRole('img', { name: /^Diagramm:/ }))).toBe(true)
+
+    await user.click(within(layouts).getByRole('button', { name: 'Nebeneinander' }))
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+  })
+
+  it('stacks Range A above Range B, each with its table left of its charts', async () => {
+    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    const rangeA = await screen.findByRole('region', { name: /Zeitraum A/ })
+    const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
+
+    expect(follows(rangeA, rangeB)).toBe(true)
+    for (const [range, dates] of [
+      [rangeA, '01.11.2026 – 30.11.2026'],
+      [rangeB, '01.11.2025 – 30.11.2025'],
+    ] as const) {
+      await within(range).findByRole('grid')
+      expect(
+        within(range)
+          .getAllByRole('heading', { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual([dates, 'Diagramm 1', 'Diagramm 2'])
+      expect(within(range).getAllByText(dates)).toHaveLength(1)
+    }
+  })
+
+  it('saves and restores the stacked layout with a preset', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: rowsPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+
+    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    const views = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY) ?? '[]')
+    expect(views[0].search).toContain('layout=rows')
+
+    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Preset' }), 'Zeilen')
+
+    await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
+    expect(screen.getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('resizes the table of every row together and remembers the width', async () => {
+    renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await waitFor(() => expect(splittersOf()).toHaveLength(2))
+    const splitters = splittersOf()
+    expect(splitters).toHaveLength(2)
+    expect(splitters[0]).toHaveAttribute('aria-valuenow', '40')
+
+    fireEvent.keyDown(splitters[0], { key: 'ArrowRight' })
+
+    await waitFor(() =>
+      expect(splittersOf().map((splitter) => splitter.getAttribute('aria-valuenow'))).toEqual([
+        '45',
+        '45',
+      ]),
+    )
+    expect(
+      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
+    ).toMatchObject({ tableWidth: 45 })
+
+    fireEvent.keyDown(splittersOf()[1], { key: 'End' })
+    await waitFor(() => expect(splittersOf()[1]).toHaveAttribute('aria-valuenow', '70'))
+  })
+
+  it('gives the charts the whole row when the table is collapsed', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `${path}&layout=rows`,
+    })
+    await screen.findByRole('grid')
+    expect(splittersOf()).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Aggregierte Daten' }))
+
+    await waitFor(() => expect(splittersOf()).toHaveLength(0))
+    expect(screen.getByRole('img', { name: /^Diagramm:/ })).toBeInTheDocument()
+  })
+
+  it('keeps hover highlighting in sync between the stacked rows', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    const { gridA, gridB } = await tablesOf()
+
+    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
+
+    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(true))
+    expect(isActive(gridA, '2026-11-02')).toBe(true)
   })
 })
