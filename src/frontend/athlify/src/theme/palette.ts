@@ -47,6 +47,21 @@ export const lavender = {
   600: '#7972A9',
 } as const
 
+export const maintenance = {
+  ok: {
+    foreground: { day: '#146C43', night: '#71D59B' },
+    surface: { day: '#E6F4EA', night: '#193629' },
+  },
+  dueSoon: {
+    foreground: { day: '#725000', night: '#F1CB68' },
+    surface: { day: '#FFF4D6', night: '#3C3218' },
+  },
+  due: {
+    foreground: { day: '#A12622', night: '#FF8B81' },
+    surface: { day: '#FCE8E6', night: '#3D2020' },
+  },
+} as const
+
 // `volt` is the full logo gradient (brand mark only). The nav indicator uses
 // the half of it that stays visible on each mode's surface: cyan fails on
 // light surfaces, cobalt fails on navy.

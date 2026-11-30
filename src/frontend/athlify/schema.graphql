@@ -468,6 +468,7 @@ type User implements Node {
 
 type Vehicle implements Node {
   totalDistance: Float! @cost(weight: "10")
+  hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   stravaGearId: String
   tags: [Tag!]!

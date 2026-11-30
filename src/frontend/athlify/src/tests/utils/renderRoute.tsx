@@ -17,7 +17,10 @@ export const defaultAuth: AuthContextValue = {
   userName: 'test',
 }
 
-const emptyGarage = { vehicles: { nodes: [], pageInfo: { hasNextPage: false } } }
+const emptyGarage = {
+  vehicles: { nodes: [], pageInfo: { hasNextPage: false } },
+  gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
+}
 
 export function renderRoute(
   initialPath: string,

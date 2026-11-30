@@ -21,6 +21,10 @@ export default defineConfig({
         target: apiOrigin,
         changeOrigin: true,
       },
+      '/api': {
+        target: apiOrigin,
+        changeOrigin: true,
+      },
       '/graphql': {
         target: apiOrigin,
         changeOrigin: true,

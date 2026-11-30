@@ -1,285 +1,226 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
-import { stubSeparateAnimationFrames } from '../../utils/animationFrames'
-import { createTestEnvironment, renderWithRelay, type Handler } from '../../utils/relay'
+import {
+  getVehiclePhoto,
+  putVehiclePhoto,
+} from '../../../features/garage/vehiclePhotoApi'
+import { renderWithRelay, type Handler } from '../../utils/relay'
 
-const QUERY = 'GaragePageQuery'
+vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
+  getVehiclePhoto: vi.fn().mockResolvedValue(null),
+  putVehiclePhoto: vi.fn(),
+  deleteVehiclePhoto: vi.fn(),
+}))
 
-/** `1'240.5` in de-CH; the grouping apostrophe differs between ICU versions. */
-const swissThousands = /^1['’]240\.5$/
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
-const gravi = {
-  id: 'v-gravi',
+const bicycle = {
+  id: 'vehicle-1',
+  uid: 'e91b60c0-22ce-4a31-9df5-6dca3f18125d',
+  hasPhoto: false,
   brand: 'Canyon',
   model: 'Grail',
   nickname: 'Gravi',
   purchaseDate: '2026-09-12',
   deactivationDate: null,
-  source: 'STRAVA',
+  description: null,
+  price: null,
+  source: 'MANUAL',
   totalDistance: 1240.5,
-  tags: [
-    { id: 't-1', name: 'Gravel' },
-    { id: 't-2', name: 'Alltag' },
-    { id: 't-3', name: 'Winter' },
+  tags: [{ id: 'tag-1', name: 'Gravel' }],
+  maintenanceCycles: [
+    {
+      id: 'cycle-1',
+      name: 'Kette reinigen',
+      intervalDistance: 500,
+      intervalDays: null,
+      lastServiceDate: '2026-01-01',
+      description: 'Kette und Kassette prüfen',
+      distanceSinceService: 600,
+      daysSinceService: 30,
+      status: 'DUE',
+      vehicle: { id: 'vehicle-1' },
+      gadget: null,
+    },
   ],
 }
 
-const cube = {
-  id: 'v-cube',
-  brand: 'Cube',
-  model: 'Attain',
-  nickname: null,
+const gadget = {
+  id: 'gadget-1',
+  brand: 'Garmin',
+  model: 'Edge',
+  nickname: 'Computer',
   purchaseDate: null,
   deactivationDate: null,
+  description: null,
+  price: null,
   source: 'MANUAL',
-  totalDistance: 0,
   tags: [],
+  vehicles: [{ id: 'vehicle-1', nickname: 'Gravi', brand: 'Canyon', model: 'Grail' }],
+  maintenanceCycles: [],
 }
 
-const retired = {
-  ...cube,
-  id: 'v-retired',
-  nickname: 'Alt-Velo',
-  deactivationDate: '2020-03-12',
-}
-
-const garage = (nodes: readonly object[] = [gravi, cube], hasNextPage = false) => ({
-  data: { vehicles: { nodes, pageInfo: { hasNextPage } } },
+const garage = ({
+  vehicles = [bicycle],
+  gadgets = [gadget],
+}: {
+  vehicles?: readonly object[] | null
+  gadgets?: readonly object[] | null
+} = {}) => ({
+  data: {
+    vehicles: { nodes: vehicles, pageInfo: { hasNextPage: false } },
+    gadgets: { nodes: gadgets, pageInfo: { hasNextPage: false } },
+  },
 })
 
 function renderPage(handler: Handler = () => garage(), path = '/garage') {
   return renderWithRelay(<GaragePage />, handler, { path, routePath: '/garage' })
 }
 
-const list = () => screen.findByRole('list', { name: 'Deine Velos' })
-const card = (name: string) => within(screen.getByRole('article', { name }))
-const tab = (name: string) => screen.getByRole('tab', { name })
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.resetAllMocks()
+  void i18n.changeLanguage('de')
+})
 
 describe('GaragePage', () => {
-  describe('bicycle list', () => {
-    it('is a named list with one entry and heading per bicycle', async () => {
-      renderPage()
+  it('shows bicycles, gadgets and maintenance together', async () => {
+    renderPage()
 
-      const bicycles = await list()
-      expect(screen.getByRole('heading', { level: 1, name: 'Garage' })).toBeVisible()
-      expect(within(bicycles).getAllByRole('listitem')).toHaveLength(2)
-      expect(within(bicycles).getAllByRole('heading', { level: 2 })).toHaveLength(2)
-      expect(screen.getByText('2 Velos')).toBeVisible()
-    })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Velos' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 3, name: 'Gravi' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 3, name: 'Computer' })).toBeVisible()
+    expect(screen.getAllByText('Fällig')).toHaveLength(2)
+    expect(screen.getAllByRole('heading', { name: 'Kette reinigen' })).toHaveLength(1)
+  })
 
-    it('shows brand and model under a nickname only', async () => {
-      renderPage()
-      await list()
+  it('keeps an old tab URL as a full Garage page', async () => {
+    renderPage(() => garage(), '/garage?tab=gadgets')
 
-      expect(card('Gravi').getByText('Canyon Grail')).toBeVisible()
-      expect(card('Cube Attain').getAllByText('Cube Attain')).toHaveLength(1)
-    })
+    expect(await screen.findByRole('heading', { level: 2, name: 'Velos' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeVisible()
+  })
 
-    it('shows every tag, the source and the purchase date', async () => {
-      renderPage()
-      await list()
+  it('shows independent empty states and keeps create actions available', async () => {
+    renderPage(() => garage({ vehicles: [], gadgets: [] }))
 
-      for (const name of ['Gravel', 'Alltag', 'Winter']) {
-        expect(card('Gravi').getByText(name)).toBeVisible()
+    expect(await screen.findByText('Noch keine Velos')).toBeVisible()
+    expect(screen.getByText('Noch keine Gadgets')).toBeVisible()
+    expect(screen.getByText('Keine Wartungsintervalle')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Velo hinzufügen' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Gadget hinzufügen' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Wartungsintervall hinzufügen' })).toBeDisabled()
+  })
+
+  it('does not turn a missing equipment connection into an empty state', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderPage(() => ({
+      ...garage({ gadgets: null }),
+      errors: [{ message: 'gadget query failed' }],
+    }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Die Garage konnte nicht geladen werden.',
+    )
+    expect(screen.queryByText('Noch keine Gadgets')).not.toBeInTheDocument()
+  })
+
+  it('opens the bicycle form from the section action', async () => {
+    const { user } = renderPage()
+    await screen.findByRole('heading', { level: 2, name: 'Velos' })
+
+    await user.click(screen.getByRole('button', { name: 'Velo hinzufügen' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Velo hinzufügen' })
+    expect(within(dialog).getByLabelText('Marke')).toBeVisible()
+    expect(within(dialog).getByLabelText('Modell')).toBeVisible()
+    expect(within(dialog).getByLabelText('Foto auswählen')).toBeVisible()
+  })
+
+  it('clears equipment validation and creates maintenance after selecting a bicycle', async () => {
+    const { user, calls } = renderPage((operation) => {
+      if (operation === 'GaragePageQuery') return garage()
+      if (operation === 'useGarageMutationsCreateCycleMutation') {
+        return { data: { createMaintenanceCycle: { id: 'cycle-created' } } }
       }
-      expect(card('Gravi').getByText('Strava')).toBeVisible()
-      expect(card('Gravi').getByText('Kaufdatum: 12.09.2026')).toBeVisible()
-      expect(card('Cube Attain').getByText('Manuell')).toBeVisible()
+      return { data: null }
     })
 
-    it('shows the total distance with its label and unit', async () => {
-      renderPage()
-      await list()
+    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
+    await user.click(screen.getByRole('button', { name: 'Wartungsintervall hinzufügen' }))
+    const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' })
+    await user.type(within(dialog).getByLabelText('Name des Intervalls'), 'Service')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-      expect(card('Gravi').getByText('Gesamt')).toBeVisible()
-      expect(card('Gravi').getByText(swissThousands)).toBeVisible()
-      expect(card('Gravi').getByText('km')).toBeVisible()
-    })
+    expect(within(dialog).getByText('Wähle ein Velo oder Gadget aus.')).toBeVisible()
 
-    it('keeps a distance of zero as a value', async () => {
-      renderPage()
-      await list()
+    await user.selectOptions(
+      within(dialog).getByLabelText('Velo oder Gadget'),
+      'vehicle:vehicle-1',
+    )
 
-      expect(card('Cube Attain').getByText('0.0')).toBeVisible()
-    })
+    expect(within(dialog).queryByText('Wähle ein Velo oder Gadget aus.')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-    it('says that a missing purchase date was not recorded', async () => {
-      renderPage()
-      await list()
-
-      expect(card('Cube Attain').getByText('Kaufdatum: — (nicht erfasst)')).toBeVisible()
-    })
-
-    it('marks only the deactivated bicycle, with the date', async () => {
-      renderPage(() => garage([gravi, retired]))
-      await list()
-
-      expect(card('Alt-Velo').getByText('Deaktiviert am 12.03.2020')).toBeVisible()
-      expect(card('Gravi').queryByText(/Deaktiviert/)).not.toBeInTheDocument()
-    })
-
-    it('lists active bicycles by name and deactivated ones last', async () => {
-      renderPage(() => garage([gravi, retired, cube]))
-
-      const headings = within(await list()).getAllByRole('heading', { level: 2 })
-
-      expect(headings.map((heading) => heading.textContent)).toEqual([
-        'Cube Attain',
-        'Gravi',
-        'Alt-Velo',
-      ])
-    })
-
-    it('is read-only', async () => {
-      renderPage()
-      const bicycles = within(await list())
-
-      expect(bicycles.queryByRole('button')).not.toBeInTheDocument()
-      expect(bicycles.queryByRole('link')).not.toBeInTheDocument()
-    })
-
-    it('says when the server has more bicycles than shown', async () => {
-      renderPage(() => garage([gravi, cube], true))
-      await list()
-
-      expect(screen.getByText('Angezeigt werden nur 2 Velos.')).toBeVisible()
-    })
-
-    it('has no such notice when every bicycle is shown', async () => {
-      renderPage()
-      await list()
-
-      expect(screen.queryByText(/^Angezeigt werden nur/)).not.toBeInTheDocument()
-    })
-
-    it('is translated into English', async () => {
-      await act(() => i18n.changeLanguage('en'))
-      renderPage()
-
-      expect(await screen.findByRole('list', { name: 'Your bicycles' })).toBeVisible()
-      expect(tab('Bicycles')).toBeVisible()
-      expect(card('Gravi').getByText('Total')).toBeVisible()
-      expect(card('Gravi').getByText('Purchase date: 12.09.2026')).toBeVisible()
+    expect(calls('useGarageMutationsCreateCycleMutation')).toHaveLength(1)
+    expect(calls('useGarageMutationsCreateCycleMutation')[0]).toMatchObject({
+      maintenanceCycle: { vehicleId: 'vehicle-1', gadgetId: null },
     })
   })
 
-  describe('states', () => {
-    it('shows the tabs and a loading status while the request is open', () => {
-      renderPage(() => new Promise(() => {}))
-
-      expect(screen.getByRole('status', { name: 'Wird geladen …' })).toBeVisible()
-      expect(tab('Velos')).toBeVisible()
-      expect(tab('Gadgets')).toBeVisible()
-      expect(screen.queryByRole('list', { name: 'Deine Velos' })).not.toBeInTheDocument()
+  it('does not request absent photos and retries a failed upload without recreating the bicycle', async () => {
+    let saved = false
+    vi.mocked(putVehiclePhoto)
+      .mockRejectedValueOnce(new Error('upload failed'))
+      .mockResolvedValueOnce()
+    const { user, calls } = renderPage((operation) => {
+      if (operation === 'GaragePageQuery') {
+        return garage({ vehicles: saved ? [{ ...bicycle, hasPhoto: true }] : [], gadgets: [] })
+      }
+      if (operation === 'useGarageMutationsCreateVehicleMutation') {
+        saved = true
+        return {
+          data: {
+            createVehicle: {
+              id: 'vehicle-created',
+              uid: bicycle.uid,
+            },
+          },
+        }
+      }
+      return { data: null }
     })
 
-    it('explains an empty Garage', async () => {
-      renderPage(() => garage([]))
+    await screen.findByRole('heading', { level: 2, name: 'Velos' })
+    expect(getVehiclePhoto).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Velo hinzufügen' }))
+    const dialog = screen.getByRole('dialog', { name: 'Velo hinzufügen' })
+    await user.type(within(dialog).getByLabelText('Marke'), 'Canyon')
+    await user.type(within(dialog).getByLabelText('Modell'), 'Endurace')
+    await user.upload(
+      within(dialog).getByLabelText('Foto auswählen'),
+      new File(['image'], 'bike.png', { type: 'image/png' }),
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-      expect(await screen.findByText('Noch keine Velos')).toBeVisible()
-      expect(
-        screen.getByText(
-          'Velos erfassen kannst du bald. Dann siehst du hier auch ihre Kilometer.',
-        ),
-      ).toBeVisible()
-      expect(screen.queryByRole('list', { name: 'Deine Velos' })).not.toBeInTheDocument()
-    })
+    expect(await screen.findByText(/Velo wurde gespeichert, aber das Foto/)).toBeVisible()
+    expect(calls('useGarageMutationsCreateVehicleMutation')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
 
-    it('shows an error and loads again on retry', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => {})
-      let failing = true
-      const { user, calls } = renderPage(() =>
-        Promise.resolve(failing ? { data: null, errors: [{ message: 'boom' }] } : garage()),
-      )
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Die Garage konnte nicht geladen werden.',
-      )
-      failing = false
-      await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
-
-      expect(await list()).toBeVisible()
-      expect(calls(QUERY)).toHaveLength(2)
-    })
-
-    it('shows an error, not an empty Garage, when the bicycles are missing', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => {})
-      renderPage(() => ({
-        data: { vehicles: { nodes: null, pageInfo: { hasNextPage: false } } },
-        errors: [{ message: 'distance failed' }],
-      }))
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Die Garage konnte nicht geladen werden.',
-      )
-      expect(screen.queryByText('Noch keine Velos')).not.toBeInTheDocument()
-    })
-
-    it('asks the server again on the next visit', async () => {
-      let distance = 100
-      const testEnvironment = createTestEnvironment(() =>
-        garage([{ ...gravi, totalDistance: distance }]),
-      )
-      const visit = () =>
-        renderWithRelay(<GaragePage />, () => garage(), {
-          path: '/garage',
-          routePath: '/garage',
-          testEnvironment,
-        })
-
-      const first = visit()
-      expect(await screen.findByText('100.0')).toBeVisible()
-      first.unmount()
-      distance = 142
-      visit()
-
-      expect(await screen.findByText('142.0')).toBeVisible()
-      expect(testEnvironment.calls(QUERY)).toHaveLength(2)
-    })
+    expect(putVehiclePhoto).toHaveBeenCalledTimes(2)
+    expect(calls('useGarageMutationsCreateVehicleMutation')).toHaveLength(1)
   })
 
-  describe('tabs', () => {
-    it('opens the tab named in the URL', async () => {
-      renderPage(() => garage(), '/garage?tab=gadgets')
+  it('translates all three section headings', async () => {
+    await act(() => i18n.changeLanguage('en'))
+    renderPage()
 
-      expect(await screen.findByText('Gadgets folgen bald')).toBeVisible()
-      expect(tab('Gadgets')).toHaveAttribute('aria-selected', 'true')
-      expect(screen.queryByRole('list', { name: 'Deine Velos' })).not.toBeInTheDocument()
-    })
-
-    it('writes the chosen tab into the URL without a new history entry or request', async () => {
-      const { user, router, calls } = renderPage(() => garage(), '/garage?keep=1')
-      await list()
-
-      await user.click(tab('Gadgets'))
-
-      expect(await screen.findByText('Gadgets folgen bald')).toBeVisible()
-      expect(router.state.location.search).toBe('?keep=1&tab=gadgets')
-      expect(router.state.historyAction).toBe('REPLACE')
-
-      await user.click(tab('Velos'))
-
-      expect(await list()).toBeVisible()
-      expect(router.state.location.search).toBe('?keep=1&tab=bicycles')
-      expect(calls(QUERY)).toHaveLength(1)
-    })
-
-    it('changes the tab with the arrow keys', async () => {
-      stubSeparateAnimationFrames()
-      const { user, router } = renderPage()
-      await list()
-
-      act(() => tab('Velos').focus())
-      await user.keyboard('{ArrowRight}')
-
-      await waitFor(() => expect(tab('Gadgets')).toHaveAttribute('aria-selected', 'true'))
-      expect(router.state.location.search).toBe('?tab=gadgets')
-    })
+    expect(await screen.findByRole('heading', { level: 2, name: 'Bicycles' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Maintenance' })).toBeVisible()
   })
 })

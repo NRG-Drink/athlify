@@ -248,23 +248,33 @@ In short:
   and an unknown value shows the first tab. The tab list stays visible while the
   content loads or fails.
 
-## Equipment card list
+## Garage equipment
 
-For a short personal list with one headline value per item (the bicycles in the
-Garage). Data tables stay `AgGridTable`. A single column of cards is not an
-"identical card grid". The cards are permanent page content, not toasts.
+The Garage keeps bicycles, gadgets and maintenance visible together. The
+bicycle section uses a responsive photo-card grid; gadgets remain compact
+text-led tiles and maintenance uses a status list with a selected-cycle detail
+panel. These are permanent page sections, not tabbed views.
 
-- **List.** A named `ul`, one column, `gap="4"`, `maxW="3xl"`, with the count
-  above it in `fg.muted`. Loading shows card-shaped skeletons.
-- **Card.** `bg.panel`, hairline `border`, `l3`, padding `4`; no shadow and
-  no coloured left border. An icon chip (`brand.subtle`/`brand.fg`), the name
-  as an `h2` that wraps, and the headline value on the right: `kicker` label,
-  `kpi` number (1.5rem, 2rem from md) and unit. Details sit under both, so a
-  phone hides nothing.
-- **Source badge.** On every card, transparent with a hairline border and
-  `fg.muted`: an icon plus "Manuell" or "Strava", never Strava orange.
-- **Deactivated.** The icon chip turns `bg.muted`/`fg.muted` and a `bg.muted`
-  badge names the date. It is not an error, so never red or orange.
+- **Bicycles.** A named section with a `SimpleGrid` at one column
+  on phones, two from `md`, and three from `xl`; use `gap="4"`. Loading shows
+  card-shaped skeletons. Each card uses `bg.panel`, hairline `border`, `l3`
+  and padding `4`, with no shadow or coloured left border.
+- **Photo.** A 16:9 panel uses `bg.subtle` and `l2`; contain the image without
+  cropping, and show a bicycle icon when no photo is available. The image
+  has an accessible name even though the decorative fallback icon is hidden.
+- **Card content.** The name wraps beside the headline distance (`kicker`,
+  `kpi` and unit). Tags, source, purchase date, deactivation date and edit /
+  delete actions remain available below; details must not disappear on phones.
+- **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
+  plus the translated source, never Strava orange.
+- **Deactivated.** Use `bg.muted`/`fg.muted` and name the date. It is not an
+  error, so never red or orange.
+- **Gadgets.** Use compact text-led tiles in a responsive grid; do not make
+  them photo cards.
+- **Maintenance.** Order due items first. Status always has translated text
+  and an icon; semantic status colors are supplementary, never the only
+  signal. On narrow screens the details follow the list; at `lg` they sit
+  beside it.
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
 
 ## Admin screens

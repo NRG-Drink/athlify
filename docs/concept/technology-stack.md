@@ -14,14 +14,14 @@ The application provides a German and English user interface. Project documentat
 | Backend | ASP.NET Core with C# (.NET 10) | Domain model implemented | Strongly typed web API and support for authentication and background tasks |
 | API | GraphQL with Hot Chocolate | Proposed; implemented for the domain areas | One typed schema for all domain modules ([ADR-001](../copilot/adr/ADR-001-graphql-api-contract.md)) |
 | Database | PostgreSQL | In use | Relational data model and suitable time-series aggregations; runs through Aspire in development and Docker Compose in self-hosted deployment with EF Core migrations ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)), the endpoint tests use EF Core InMemory |
+| Image decoding | SkiaSharp 4.148.0 | In use for bicycle-photo validation | Decodes JPEG, PNG and WebP uploads server-side with platform-specific Windows and Linux native assets; MIT licensed |
 | External API | Strava API | Planned integration | Source for activities and bicycles/Gear |
-| Authentication | JWT and OAuth 2.0 | Planned approach | User login and Strava connection |
+| Authentication | JWT access tokens and rotating refresh tokens | In use; Strava OAuth remains planned | User login and owner-scoped API access |
 
-The repository contains a React/TypeScript frontend app shell under
-`src/frontend/athlify/` and an ASP.NET Core GraphQL backend under
-`src/backend/`. The backend implements the domain model without
-authentication, Strava synchronization or Dashboard analyses; the frontend
-calls it from the Body-Stats page.
+The repository contains a React/TypeScript frontend under
+`src/frontend/athlify/` and an ASP.NET Core backend under `src/backend/`.
+The backend implements the owner-scoped domain model and authenticated
+sessions, but not Strava synchronization or Dashboard analyses.
 
 ## Rationale
 

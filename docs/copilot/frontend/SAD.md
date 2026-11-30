@@ -67,8 +67,9 @@ manage users (list, create, edit, set a new password, delete with a
 confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
 creates, edits and deletes personal events, with URL-backed filters, sorting and
-saved views. The Dashboard is a first iteration (see below), and the Garage lists the user's
-bicycles (see below).
+saved views. The Dashboard is a first iteration (see below), and the Garage
+shows bicycles, gadgets and maintenance together, with optional bicycle photos
+(see below).
 
 ```text
 src/frontend/athlify/src/
@@ -93,13 +94,30 @@ src/frontend/athlify/src/
 
 The App Layout and routing are implemented.
 
-The `/garage` view has the tabs Bicycles and Gadgets; the selected tab lives in
-`?tab=` and an unknown value shows the bicycles. It is read-only: one query
-loads up to 200 bicycles and shows them as an equipment card list with their
-total distance, active ones first and deactivated ones last, each ordered by the
-displayed name. The query always asks the server (`network-only`), because
-rides change the distance without touching the Relay store. The Gadgets tab only
-announces that gadget management follows.
+The `/garage` view shows Bicycles, Gadgets and Maintenance together. A single
+`network-only` Relay query loads up to 200 bicycles and gadgets with their
+maintenance cycles, distances and server-calculated statuses. A missing
+connection is a page error; successful empty connections have independent
+section empty states. Old `?tab=bicycles` and `?tab=gadgets` links still render
+the complete overview and no longer select tabs.
+
+- Bicycles use a responsive 1/2/3-column photo-card grid with the server's
+  total distance, tags, source and purchase/deactivation information. Gadgets
+  use compact text-led tiles. Maintenance statuses are sorted due-first and
+  shown with translated text, an icon and semantic color; selecting a cycle
+  opens its current interval and service details beside/below the list.
+- Create, edit and delete use the existing GraphQL equipment and maintenance
+  mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
+  network-only query. No service-history records are created.
+- The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
+  uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
+  vehicle UID. The client loads binary responses through revocable Blob URLs,
+  aborts stale reads and uses a fallback when a photo is absent or unavailable.
+- A bicycle mutation completes before a photo upload or removal. If the photo
+  request fails, the page keeps the selected file and offers a photo-only
+  retry; it never repeats the successful bicycle mutation. The edit form does
+  not touch an existing photo unless the user chooses a replacement or
+  explicitly removes it.
 
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
@@ -183,7 +201,7 @@ view are shown inside the layout through the route `errorElement`
 | `/login`      | Login page; authenticated users are redirected to `/dashboard`                            | –                  |
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
-| `/garage`     | Garage (read-only bicycle card list; `?tab=bicycles` or `gadgets` selects the tab)       | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
 | `/body-stats` | Body-Stats (domain page; `?metric=`, `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |

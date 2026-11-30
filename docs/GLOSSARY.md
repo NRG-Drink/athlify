@@ -30,6 +30,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **ATL / Fatigue** — Acute Training Load, representing short-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Bicycle photo** — The optional, replaceable primary image of a bicycle in the
+  Garage. Each bicycle has at most one; gadgets do not have photos. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Body Metrics** — Personal measurements such as weight, body-fat, muscle and
   water percentage, and bone mass. See [`data-model.md`](concept/data-model.md).
 
@@ -113,7 +117,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Development user** — The Administrator account that the backend creates at
-  startup. Until authentication exists, every request acts as this user. See
+  startup in the Development environment. It is a local account for
+  development and does not bypass authentication or owner-scoped access. See
   [ADR-009](copilot/adr/ADR-009-ownership-query-filters.md).
 
 **Dialog** — A modal window layered over a page that collects input or asks for
@@ -135,10 +140,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   delete them with the trash button at the end of a row, after confirming. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Equipment card list** — The one-column list of cards that shows the user's
-  bicycles in the Garage, each with its name, total distance, tags and source.
-  The cards stay on the page and are not toasts. See
-  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#equipment-card-list).
+**Garage bicycle card grid** — The responsive photo-led cards in the Garage's
+  Bicycles section. Each card identifies one bicycle and shows its total
+  distance and relevant details. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-bicycle-card-grid).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
   break or goal, with an Event type, a start date and an optional end date.
@@ -160,9 +165,9 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Gadget** — Additional equipment such as a bike computer, heart-rate monitor
   or sensor. See [`data-model.md`](concept/data-model.md).
 
-**Garage** — The personal area for managing bicycles and gadgets, with the tabs
-  Bicycles and Gadgets. The page currently lists bicycles read-only. See
-[`CONCEPT.md`](concept/CONCEPT.md).
+**Garage** — The personal area for managing bicycles, gadgets and maintenance
+  in one responsive overview. Its Bicycles, Gadgets and Maintenance sections
+  stay visible together. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
@@ -193,7 +198,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Maintenance cycle** — A maintenance schedule of exactly one bicycle or
   gadget, with an interval in kilometers, in days or both. Selecting it
-  filters the Garage to the linked equipment. See
+  shows its current details without hiding other Garage sections. See
   [`data-model.md`](concept/data-model.md).
 
 **Maintenance status** — Calculated state of a maintenance cycle: `OK`,
