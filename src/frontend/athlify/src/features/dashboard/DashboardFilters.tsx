@@ -1,16 +1,4 @@
-import {
-  Box,
-  Button,
-  Collapsible,
-  Field,
-  Flex,
-  Input,
-  NativeSelect,
-  Popover,
-  Portal,
-  Stack,
-  Text,
-} from '@chakra-ui/react'
+import { Box, Button, Collapsible, Field, Flex, Stack, Text } from '@chakra-ui/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
@@ -21,6 +9,13 @@ import { compareModes, type CompareMode } from '../../lib/compareRange'
 import { parseDate } from '../../lib/dates'
 import { localDateKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
+import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
+import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
+import type { SavedViewTexts } from '../../components/saved-views/savedViewTexts'
+import {
+  maxSavedViewsPerScope,
+  type SavedViewControls,
+} from '../../components/saved-views/useSavedViews'
 import type { DashboardView } from './dashboardPreferences'
 import {
   ALL_SINCE,
@@ -33,10 +28,7 @@ interface DashboardFiltersProps {
   state: DashboardState & DashboardStateActions
   tags: readonly ChecklistOption[]
   hasMoreTags: boolean
-  views: readonly DashboardView[]
-  viewsStorageFailed: boolean
-  onSaveView: (name: string, search: string) => void
-  onDeleteView: (id: string) => void
+  views: SavedViewControls<DashboardView>
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -104,29 +96,27 @@ export function DashboardFilters({
   tags,
   hasMoreTags,
   views,
-  viewsStorageFailed,
-  onSaveView,
-  onDeleteView,
   open,
   onOpenChange,
 }: DashboardFiltersProps) {
   const { t } = useTranslation()
-  const [saveOpen, setSaveOpen] = useState(false)
-  const [newViewName, setNewViewName] = useState('')
-  const selectedView = views.find((view) => view.search === state.search)
+  const viewTexts: SavedViewTexts = {
+    select: t('dashboard.filters.preset'),
+    choose: t('dashboard.filters.presetChoose'),
+    loading: t('dashboard.filters.presetLoading'),
+    saveCurrent: t('dashboard.filters.presetSave'),
+    name: t('dashboard.filters.presetName'),
+    duplicateName: t('dashboard.filters.presetDuplicate'),
+    save: t('dashboard.filters.presetSave'),
+    delete: t('dashboard.filters.presetDelete'),
+    loadFailed: t('dashboard.filters.presetLoadFailed'),
+    saveFailed: t('dashboard.filters.presetSaveFailed'),
+    deleteFailed: t('dashboard.filters.presetDeleteFailed'),
+    limitReached: t('dashboard.filters.presetLimitReached', { max: maxSavedViewsPerScope }),
+  }
   const unbounded = state.range.from === ALL_SINCE
   const compareMode = state.compare?.mode
   const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
-  const trimmedName = newViewName.trim()
-  const duplicateName = views.some(
-    (view) => view.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase(),
-  )
-
-  const saveView = () => {
-    onSaveView(trimmedName, state.search)
-    setNewViewName('')
-    setSaveOpen(false)
-  }
 
   return (
     <Collapsible.Root open={open} onOpenChange={(details) => onOpenChange(details.open)}>
@@ -152,95 +142,18 @@ export function DashboardFilters({
                 <Text textStyle="kicker" color="fg.muted" me="1" minW={{ md: '6.5rem' }}>
                   {t('dashboard.filters.preset')}
                 </Text>
-                <NativeSelect.Root size="sm" w={{ base: 'full', md: '14rem' }}>
-                  <NativeSelect.Field
-                    aria-label={t('dashboard.filters.preset')}
-                    value={selectedView?.id ?? ''}
-                    onChange={(event) => {
-                      const view = views.find((item) => item.id === event.target.value)
-                      if (view) state.applySearch(view.search)
-                    }}
-                  >
-                    <option value="">{t('dashboard.filters.presetChoose')}</option>
-                    {views.map(({ id, name }) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
-                <Popover.Root
-                  open={saveOpen}
-                  onOpenChange={(details) => setSaveOpen(details.open)}
-                  positioning={{ placement: 'bottom-start', gutter: 8 }}
-                  lazyMount
-                  unmountOnExit
-                >
-                  <Popover.Trigger asChild>
-                    <Button size="sm" variant="outline">
-                      {t('dashboard.filters.presetSave')}
-                    </Button>
-                  </Popover.Trigger>
-                  <Portal>
-                    <Popover.Positioner>
-                      <Popover.Content
-                        aria-label={t('dashboard.filters.presetSave')}
-                        colorPalette="brand"
-                        width="min(20rem, calc(100vw - 2rem))"
-                        bg="bg.panel"
-                        borderWidth="1px"
-                        borderRadius="l3"
-                        _dark={{ shadow: 'none' }}
-                      >
-                        <Popover.Header fontWeight="semibold">
-                          {t('dashboard.filters.presetSave')}
-                        </Popover.Header>
-                        <Popover.Body>
-                          <Stack gap="3">
-                            <Input
-                              maxLength={80}
-                              aria-label={t('dashboard.filters.presetName')}
-                              placeholder={t('dashboard.filters.presetName')}
-                              value={newViewName}
-                              onChange={(event) => setNewViewName(event.target.value)}
-                            />
-                            {trimmedName && duplicateName && (
-                              <Text role="alert" color="fg.error">
-                                {t('dashboard.filters.presetDuplicate')}
-                              </Text>
-                            )}
-                            <Button
-                              size="sm"
-                              disabled={!trimmedName || duplicateName}
-                              onClick={saveView}
-                            >
-                              {t('dashboard.filters.presetSave')}
-                            </Button>
-                          </Stack>
-                        </Popover.Body>
-                      </Popover.Content>
-                    </Popover.Positioner>
-                  </Portal>
-                </Popover.Root>
-                <Button
+                <SavedViewPicker
+                  views={views}
+                  texts={viewTexts}
                   size="sm"
-                  variant="outline"
-                  disabled={!selectedView}
-                  onClick={() => selectedView && onDeleteView(selectedView.id)}
-                >
-                  {t('dashboard.filters.presetDelete')}
-                </Button>
+                  selectProps={{ w: { base: 'full', md: '14rem' } }}
+                />
               </Flex>
               <Button size="sm" variant="ghost" onClick={state.reset}>
                 {t('dashboard.filters.reset')}
               </Button>
             </Flex>
-            {viewsStorageFailed && (
-              <Text role="alert" color="fg.error">
-                {t('dashboard.filters.presetStorageFailed')}
-              </Text>
-            )}
+            <SavedViewsFeedback views={views} texts={viewTexts} />
 
             <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
               <ChipGroup label={t('dashboard.filters.period')}>

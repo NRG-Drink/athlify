@@ -3,19 +3,17 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
-  EVENTS_VIEWS_STORAGE_KEY,
   parseEventsColumnState,
   parseEventsFilterModel,
-  parseEventsSavedViews,
 } from '../../../features/events/EventsGridState'
 import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { createSavedViewsServer } from '../../utils/savedViews'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.removeItem(EVENTS_COLUMN_STORAGE_KEY)
-  localStorage.removeItem(EVENTS_VIEWS_STORAGE_KEY)
   localStorage.removeItem(EVENTS_PREFERENCES_STORAGE_KEY)
 })
 
@@ -83,17 +81,10 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
   })
 
+  const savedViews = createSavedViewsServer()
   const { calls, router, user } = renderWithRelay(
     <EventsPage />,
-    () => ({
-      data: {
-        events: {
-          totalCount: 0,
-          nodes: [],
-          pageInfo: { endCursor: null, hasNextPage: false },
-        },
-      },
-    }),
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
     { path: `/?${query.toString()}` },
   )
 
@@ -141,9 +132,11 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Reiseansicht')
   await user.click(screen.getByRole('button', { name: 'Speichern' }))
 
-  const savedView = parseEventsSavedViews(localStorage.getItem(EVENTS_VIEWS_STORAGE_KEY))[0]
-  expect(savedView).toMatchObject({
-    name: 'Reiseansicht',
+  await waitFor(() => expect(savedViews.of('EVENTS')).toHaveLength(1))
+  const savedView = savedViews.of('EVENTS')[0]!
+  const savedData = savedView.data as { columns: { colId: string; hide?: boolean }[] }
+  expect(savedView).toMatchObject({ name: 'Reiseansicht' })
+  expect(savedView.data).toMatchObject({
     filters: {
       quick: 'journey',
       from: '2026-01-01',
@@ -154,7 +147,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     },
     sort: [{ colId: 'name', sort: 'desc' }],
   })
-  expect(savedView.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
+  expect(savedData.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
 
   await user.click(descriptionColumn)
   await user.clear(screen.getByRole('textbox', { name: 'Events durchsuchen' }))
@@ -175,9 +168,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     expect(screen.getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
   })
   await user.click(screen.getByRole('button', { name: 'Ansicht löschen' }))
-  await waitFor(() => {
-    expect(parseEventsSavedViews(localStorage.getItem(EVENTS_VIEWS_STORAGE_KEY))).toEqual([])
-  })
+  await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
 
   await user.click(screen.getByRole('button', { name: 'Tabelle zurücksetzen' }))
   await waitFor(() => {
@@ -477,11 +468,79 @@ it('lets the user pin and unpin an existing event row', async () => {
 
 it('explains a column in a tooltip on its header', async () => {
   mockGridViewport()
-  const { user } = renderWithRelay(<EventsPage />, emptyEvents)
+  const savedViews = createSavedViewsServer()
+  const { user } = renderWithRelay(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
 
-  await user.hover(await screen.findByText('Name', { selector: 'span[tabindex="0"]' }))
+  await screen.findByRole('option', { name: 'Ansicht auswählen' })
 
-  expect(
-    await screen.findByText('Name des Events, z. B. ein Rennen oder eine Trainingsphase.'),
-  ).toBeInTheDocument()
+  // The grid may render its header again while the page settles, so hover the current header.
+  await waitFor(
+    async () => {
+      const header = screen.getByText('Name', { selector: 'span[tabindex="0"]' })
+      await user.unhover(header)
+      await user.hover(header)
+      expect(
+        await screen.findByText(
+          'Name des Events, z. B. ein Rennen oder eine Trainingsphase.',
+          undefined,
+          { timeout: 1000 },
+        ),
+      ).toBeInTheDocument()
+    },
+    { timeout: 8000 },
+  )
+})
+
+it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
+  mockGridViewport()
+  const emptyFilters = { quick: '', from: '', to: '', grid: {} }
+  const savedViews = createSavedViewsServer([
+    {
+      id: 'SavedView:1',
+      scope: 'EVENTS',
+      name: 'Alle Events',
+      version: 1,
+      data: { filters: emptyFilters, sort: [], columns: [{ colId: 'name', width: 300 }] },
+    },
+    {
+      id: 'SavedView:2',
+      scope: 'EVENTS',
+      name: 'Reparaturen',
+      version: 1,
+      data: {
+        filters: { ...emptyFilters, quick: 'repair' },
+        sort: [],
+        columns: [{ colId: 'name', width: 300 }],
+      },
+    },
+  ])
+  const { router, user } = renderWithRelay(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+  const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
+  await screen.findByRole('option', { name: 'Alle Events' })
+
+  expect(select).toHaveDisplayValue('Ansicht auswählen')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Reparaturen')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
+  )
+  expect(select).toHaveDisplayValue('Reparaturen')
+
+  await user.selectOptions(select, 'Ansicht auswählen')
+  expect(select).toHaveDisplayValue('Ansicht auswählen')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Alle Events')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
+  )
+  expect(select).toHaveDisplayValue('Alle Events')
+  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
 })

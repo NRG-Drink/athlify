@@ -1,8 +1,13 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { RelayEnvironmentProvider } from 'react-relay'
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom'
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  RouterProvider,
+  type RouteObject,
+} from 'react-router-dom'
 import {
   Environment,
   Network,
@@ -70,4 +75,15 @@ export function renderWithRelay(
     </RelayEnvironmentProvider>,
   )
   return { ...result, ...test, router, user }
+}
+
+/** A `renderHook` wrapper with a test Relay environment and a memory router at `path`. */
+export function relayHookWrapper(handler: Handler, { path = '/' }: { path?: string } = {}) {
+  const test = createTestEnvironment(handler)
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <RelayEnvironmentProvider environment={test.environment}>
+      <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
+    </RelayEnvironmentProvider>
+  )
+  return { ...test, wrapper }
 }

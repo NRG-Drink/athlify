@@ -7,6 +7,7 @@
     "DateTime": "string",
     "UUID": "string",
     "LocalDate": "string",
-    "Decimal": "number"
+    "Decimal": "number",
+    "Any": "unknown"
   }
 }

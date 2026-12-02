@@ -11,7 +11,6 @@ import {
   BODY_STATS_FROM_PARAM,
   BODY_STATS_QUICK_PARAM,
   BODY_STATS_TO_PARAM,
-  BODY_STATS_VIEWS_STORAGE_KEY,
   bodyStatsGridStateCodec,
   type BodyStatsColumnState,
 } from './BodyStatsGridState'
@@ -45,7 +44,7 @@ const config: GridPageStateConfig<BodyStatsColumnState, BodyStatsFilterInput> = 
     to: BODY_STATS_TO_PARAM,
   },
   columnStorageKey: BODY_STATS_COLUMN_STORAGE_KEY,
-  viewsStorageKey: BODY_STATS_VIEWS_STORAGE_KEY,
+  savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',
   buildWhere: buildBodyStatsWhere,
   selectViewByColumns: true,

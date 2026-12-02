@@ -8,11 +8,10 @@ import {
   EVENTS_FILTER_PREFIX,
   EVENTS_FILTERS_PARAM,
   EVENTS_SORT_PARAM,
+  eventsGridStateCodec,
   parseEventsColumnState,
   parseEventsFilterModel,
-  parseEventsSavedViews,
   parseEventsSortModel,
-  serializeEventsSavedViews,
   serializeEventsColumnState,
 } from '../../../features/events/EventsGridState'
 import { toGraphQLDate } from '../../../features/events/useEventsPageState'
@@ -242,40 +241,34 @@ describe('EventsPage grid type filter', () => {
     expect(dateParams.filterOptions?.[0]?.displayName).toBe('Kein Filter')
   })
 
-  it('round-trips saved views containing filters, sorting and a column preset', () => {
-    const views = [
-      {
-        id: 'view-1',
-        name: 'Events by type',
-        filters: {
-          quick: 'ride',
-          from: '2026-01-01',
-          to: '',
-          grid: { type: { values: ['REPAIR'] } },
-        },
-        sort: [{ colId: 'startDate', sort: 'desc' as const }],
-        columns: [{ colId: 'name', width: 320, hide: false, pinned: null }],
+  it('round-trips the saved-view payload of filters, sorting and a column preset', () => {
+    const view = {
+      filters: {
+        quick: 'ride',
+        from: '2026-01-01',
+        to: '',
+        grid: { type: { values: ['REPAIR'] } },
       },
-    ]
+      sort: [{ colId: 'startDate', sort: 'desc' as const }],
+      columns: [{ colId: 'name', width: 320, hide: false, pinned: null }],
+    }
+    const codec = eventsGridStateCodec.savedView
 
-    expect(parseEventsSavedViews(serializeEventsSavedViews(views))).toEqual(views)
+    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))))).toEqual(view)
   })
 
-  it('ignores malformed and duplicate saved views', () => {
-    const views = [
-      { id: 'one', name: 'Same', filters: { quick: '', from: '', to: '', grid: {} } },
-      { id: 'two', name: 'same', filters: { quick: '', from: '', to: '', grid: {} } },
-      { id: 'three', name: '', filters: { quick: '', from: '', to: '', grid: {} } },
-    ]
+  it('rejects a malformed saved-view payload and drops unknown filters, sorts and columns', () => {
+    const codec = eventsGridStateCodec.savedView
 
-    expect(parseEventsSavedViews(JSON.stringify(views))).toEqual([
-      {
-        id: 'one',
-        name: 'Same',
-        filters: { quick: '', from: '', to: '', grid: {} },
-        sort: [],
-        columns: [],
-      },
-    ])
+    expect(codec.parse(null)).toBeNull()
+    expect(codec.parse([])).toBeNull()
+    expect(codec.parse({ filters: { quick: '', from: '' } })).toBeNull()
+    expect(
+      codec.parse({
+        filters: { quick: '', from: '', to: '', grid: { unknown: { filter: 1 } } },
+        sort: [{ colId: 'unknown', sort: 'asc' }],
+        columns: [{ colId: 'unknown', width: 10 }],
+      }),
+    ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] })
   })
 })

@@ -1,67 +1,52 @@
 import { describe, expect, it } from 'vitest'
 import {
+  activitiesSavedViewCodec,
   parseActivitiesColumnState,
-  parseActivitiesSavedViews,
   serializeActivitiesColumnState,
-  serializeActivitiesSavedViews,
-  type ActivitiesSavedView,
+  type ActivitiesSavedViewData,
 } from '../../../features/activities/ActivitiesGridState'
 import { defaultActivitySort } from '../../../features/activities/activityQuery'
 
 describe('Activities grid state', () => {
-  it('round-trips saved query and column state in browser storage format', () => {
-    const views: ActivitiesSavedView[] = [
-      {
-        id: 'view-1',
-        name: 'Long rides',
-        query: {
-          filters: { types: ['ROAD'] },
-          gridFilters: { distance: { type: 'greaterThan', filter: 50 } },
-          quickFilter: 'morning',
-          fromFilter: '2026-01-01',
-          toFilter: '2026-01-31',
-          sort: [{ colId: 'distance', sort: 'desc' }],
-        },
-        columns: [
-          { colId: 'date', width: 180, pinned: 'left' },
-          { colId: 'description', width: 320, hide: false },
-        ],
+  it('round-trips the saved query as URL parameters and the column state', () => {
+    const view: ActivitiesSavedViewData = {
+      query: {
+        filters: { types: ['ROAD'] },
+        gridFilters: { distance: { type: 'greaterThan', filter: 50 } },
+        quickFilter: 'morning',
+        fromFilter: '2026-01-01',
+        toFilter: '2026-01-31',
+        sort: [{ colId: 'distance', sort: 'desc' }],
       },
-    ]
+      columns: [
+        { colId: 'date', width: 180, pinned: 'left' },
+        { colId: 'description', width: 320, hide: false },
+      ],
+    }
 
-    expect(parseActivitiesSavedViews(serializeActivitiesSavedViews(views))).toEqual(views)
+    const data = activitiesSavedViewCodec.serialize(view)
+
+    expect(typeof data.query).toBe('string')
+    expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)))).toEqual(view)
   })
 
-  it('drops invalid and duplicate views and ignores unknown columns', () => {
-    const parsed = parseActivitiesSavedViews(
-      JSON.stringify([
-        {
-          id: 'view-1',
-          name: '  Long rides ',
-          query: 'sort=-distance',
-          columns: [
-            { colId: 'date', width: 180, pinned: 'left' },
-            { colId: 'unknown', width: 300 },
-          ],
-        },
-        {
-          id: 'view-2',
-          name: 'long RIDES',
-          query: '',
-          columns: [{ colId: 'distance' }],
-        },
-        { id: 'view-3', name: '', query: '', columns: [] },
-      ]),
-    )
+  it('rejects a payload without a query and ignores unknown columns', () => {
+    expect(activitiesSavedViewCodec.parse({ columns: [] })).toBeNull()
+    expect(activitiesSavedViewCodec.parse(null)).toBeNull()
 
-    expect(parsed).toHaveLength(1)
-    expect(parsed[0]).toMatchObject({
-      id: 'view-1',
-      name: 'Long rides',
+    const parsed = activitiesSavedViewCodec.parse({
+      query: 'sort=-distance',
+      columns: [
+        { colId: 'date', width: 180, pinned: 'left' },
+        { colId: 'unknown', width: 300 },
+      ],
+    })
+
+    expect(parsed).toMatchObject({
       query: { sort: [{ colId: 'distance', sort: 'desc' }] },
       columns: [{ colId: 'date', width: 180, pinned: 'left' }],
     })
-    expect(parsed[0]?.query.sort).not.toEqual(defaultActivitySort)
+    expect(parsed?.query.sort).not.toEqual(defaultActivitySort)
   })
 
   it('validates restored column state and serializes only known columns', () => {

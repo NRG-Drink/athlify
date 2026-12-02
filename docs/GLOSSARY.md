@@ -91,7 +91,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
-**Preset** — A named, browser-local set of Dashboard filters (period or date range,
+**Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
   Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
   Dashboard layout),
   saved like a Saved view.
@@ -239,9 +239,12 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     comparisons. Activities also use an inclusive date range in their URL-backed
     list filters.
 
-  **Saved view** — A named, browser-local Activities, Events or Body-Stats grid preset containing its
-    filters, sort order and column layout. It can be applied or deleted by the
-    current browser user; it is not shared or synchronized to another device.
+  **Saved view** — A named Activities, Events or Body-Stats grid preset containing its
+    filters, sort order and column layout. It belongs to the signed-in user, is
+    stored on the server and is available on every device. Names are 1–80
+    characters and unique per page; a page keeps at most 100 Saved views. Its
+    content is an opaque JSON payload that the frontend owns and versions
+    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
     server-filtered results. Users can pin multiple activities at once and

@@ -62,6 +62,7 @@ src/backend/
 │   │   ├── Users/                  # User, ICurrentUser, DevelopmentCurrentUser, provisioner, `me`
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
+│   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Strava/                 # StravaConnection (stored, not exposed)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
@@ -220,6 +221,9 @@ Each area should separate domain logic, data access and presentation so that per
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - Merges retain the original Activities traceably; an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
+- Saved views and Presets are stored per user with an opaque `jsonb` payload;
+  the backend validates only its shape and size, never its fields
+  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 - The target entities and relationships are defined in the ERD in
   [`data-model.md`](../../concept/data-model.md#entity-relationship-diagram)
   ([ADR-008](../adr/ADR-008-domain-data-model.md)).

@@ -27,7 +27,8 @@ the merge UI and Strava synchronization are not implemented yet.
   their stored values would not sort in their natural order. The number of
   matching activities is shown above the grid.
 - Saved views store the URL-backed filters and sort order together with column
-  order, visibility, width and pinning in browser-local storage. Reset Filters
+  order, visibility, width and pinning on the server, per user, so they are
+  available on every device. Reset Filters
   clears filters while keeping the current sort and column layout. Reset Table
   clears filters, restores the default sort and column layout, and leaves saved
   views intact. The grid loads further cursor pages automatically when the user

@@ -26,6 +26,7 @@ those rules.
 | Tags | List, create, rename and delete | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
+| Saved views | List per page, save (create or replace by name) and delete | Implemented |
 | Dashboard | Metrics, charts and analyses | Aggregated in the frontend; no dedicated endpoint (planned) |
 
 All personal endpoints verify authentication and ownership of the requested
@@ -106,6 +107,30 @@ still planned.
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
 | `me` | The signed-in user (email, name, language, role). |
+
+## Saved views
+
+Saved views of the grids and Dashboard Presets are stored per user. Their
+`data` is an opaque JSON object (scalar `Any`) whose format and `version` the
+frontend owns ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
+Unlike the domain lists, the list is a plain array: a page holds at most 100
+views.
+
+| Operation | Behavior |
+|---|---|
+| `savedViews(scope)` | The views of one page (`ACTIVITIES`, `EVENTS`, `BODY_STATS`, `DASHBOARD`), oldest first. |
+| `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. |
+| `deleteSavedView(id)` | Deletes the view; returns the deleted `id`, or `null`. |
+
+Saved-view validation (`extensions.field` → `extensions.rule`):
+
+| Field | Rule | When |
+|---|---|---|
+| `name` | none / `TOO_LONG` (`maxLength: 80`) | Missing / longer than 80 characters. |
+| `name` | `LIMIT_REACHED` (`maxCount: 100`) | A new name in a page that already holds 100 views. |
+| `version` | `VERSION_NOT_POSITIVE` | Below 1. |
+| `data` | `NOT_OBJECT` | Not a JSON object (an array, a string, a number …). |
+| `data` | `TOO_LARGE` (`maxBytes: 32768`) | Larger than 32 KB as UTF-8 JSON. |
 
 Bicycle and gadget validation (`extensions.field` → `extensions.rule`):
 

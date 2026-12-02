@@ -38,7 +38,7 @@ public class SchemaTests : WebApiTestBase
         foreach (var input in new[]
                  {
                      "ActivityInput", "BodyStatsInput", "EventInput", "GadgetInput",
-                     "MaintenanceCycleInput", "TagInput", "VehicleInput",
+                     "MaintenanceCycleInput", "SavedViewInput", "TagInput", "VehicleInput",
                  })
         {
             await Assert.That(sdl).Contains($"input {input} {{");
@@ -74,6 +74,20 @@ public class SchemaTests : WebApiTestBase
         await Assert.That(cycle).Contains("\n  distanceSinceService: Float!");
         await Assert.That(cycle).Contains("\n  daysSinceService: Int ");
         await Assert.That(cycle).Contains("\n  status: MaintenanceStatus!");
+    }
+
+    [Test]
+    public async Task SavedViewExposesTheScopeEnumAndAnOpaqueJsonPayload()
+    {
+        var sdl = await FetchSdl();
+
+        var savedView = Block(sdl, "type SavedView implements Node {");
+
+        await Assert.That(savedView).Contains("\n  scope: SavedViewScope!");
+        await Assert.That(savedView).Contains("\n  data: Any!");
+        await Assert.That(savedView).DoesNotContain("\n  userId:");
+        await Assert.That(sdl).Contains("enum SavedViewScope {\n  ACTIVITIES\n  EVENTS\n  BODY_STATS\n  DASHBOARD\n}");
+        await Assert.That(sdl).Contains("savedViews(scope: SavedViewScope!): [SavedView!]!");
     }
 
     [Test]

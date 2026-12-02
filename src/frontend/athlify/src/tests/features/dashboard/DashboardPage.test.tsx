@@ -2,13 +2,11 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
-import {
-  DASHBOARD_PREFERENCES_STORAGE_KEY,
-  DASHBOARD_VIEWS_STORAGE_KEY,
-} from '../../../features/dashboard/dashboardPreferences'
+import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { createSavedViewsServer } from '../../utils/savedViews'
 
 const ACTIVITIES = 'useDashboardDataActivitiesQuery'
 const BODY_STATS = 'useDashboardDataBodyStatsQuery'
@@ -16,6 +14,12 @@ const EVENTS = 'useDashboardDataEventsQuery'
 const TAGS = 'useDashboardTagsQuery'
 
 const noMore = { endCursor: null, hasNextPage: false }
+
+let savedViews = createSavedViewsServer()
+
+beforeEach(() => {
+  savedViews = createSavedViewsServer()
+})
 
 const activity = (date: string, distance: number, tss: number | null) => ({
   date,
@@ -82,7 +86,9 @@ const handler =
       [TAGS]: { data: { tags: { nodes: [{ id: 't1', name: 'Rennen' }], pageInfo: noMore } } },
       ...overrides,
     }
-    return responses[operation]
+    return (
+      responses[operation] ?? savedViews.handle(operation, variables as Record<string, unknown>)
+    )
   }
 
 const cell = (grid: HTMLElement, rowId: string, column: string) =>
@@ -419,6 +425,8 @@ const inLastYear = (variables: unknown) => JSON.stringify(variables).includes('2
 const compareHandler =
   (rangeB: Record<string, unknown> = {}) =>
   (operation: string, variables: unknown = {}) => {
+    const savedView = savedViews.handle(operation, variables as Record<string, unknown>)
+    if (savedView) return savedView
     if (!inLastYear(variables)) return handler()(operation, variables)
     const responses: Record<string, unknown> = {
       [ACTIVITIES]: {
@@ -571,6 +579,22 @@ describe('DashboardPage compare mode', () => {
     expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
   })
 
+  it('lets the user leave a saved preset by choosing none, without auto-selecting it again', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Vorjahr'))
+
+    await user.selectOptions(select, 'Preset wählen')
+
+    expect(select).toHaveDisplayValue('Preset wählen')
+    expect(screen.getByRole('button', { name: 'Preset löschen' })).toBeDisabled()
+  })
+
   it('saves the comparison in a preset', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
@@ -580,10 +604,13 @@ describe('DashboardPage compare mode', () => {
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
     await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
 
-    const views = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY) ?? '[]')
-    expect(views).toHaveLength(1)
-    expect(views[0].search).toContain('compare=lastYear')
-    expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr')
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
+    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
+      'compare=lastYear',
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr'),
+    )
   })
 })
 
@@ -905,8 +932,10 @@ describe('DashboardPage layouts', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
-    const views = JSON.parse(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY) ?? '[]')
-    expect(views[0].search).toContain('layout=rows')
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
+    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
+      'layout=rows',
+    )
 
     await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))

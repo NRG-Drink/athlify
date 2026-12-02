@@ -20,7 +20,11 @@
         "presetSave": "Save preset",
         "presetDelete": "Delete preset",
         "presetDuplicate": "A preset with this name already exists.",
-        "presetStorageFailed": "The presets could not be saved in the browser.",
+        "presetLoading": "Loading presets …",
+        "presetLoadFailed": "The presets could not be loaded.",
+        "presetSaveFailed": "The preset could not be saved.",
+        "presetDeleteFailed": "The preset could not be deleted.",
+        "presetLimitReached": "You can save at most {{max}} presets.",
         "reset": "Reset filters",
         "period": "Period",
         "periods": {
@@ -485,7 +489,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save view",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved in this browser."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "columnPicker": {
         "open": "Columns",
@@ -732,7 +740,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save view",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved in this browser."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "gridFilter": {
         "none": "No filter",
@@ -804,7 +816,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved or loaded."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "resetTable": "Reset table",
       "resultCount_one": "{{count}} event",
