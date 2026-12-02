@@ -46,14 +46,16 @@ The frontend provides domain functions through an understandable, responsive use
   - filters for period, tags, Indoor/Outdoor and bicycle;
   - Compare mode that shows a second range (same period last year, previous
     period) side by side with the same filters;
-- manage bicycles in the Garage;
+- manage bicycles in the Garage, including one optional replaceable photo per
+  bicycle;
+- manage gadgets and maintenance cycles in the Garage, with current
+  server-calculated maintenance status and no service-history records;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the
   Administrator's access to their own Dashboard and personal domain views;
 
 ### Should Have
 
-- manage gadgets;
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
 - display Activities in a table with direct cell editing and a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
@@ -85,6 +87,8 @@ The frontend provides domain functions through an understandable, responsive use
 - Navigation, forms and dialogs are usable with keyboard and screen reader.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
 - After a mutation, affected views visibly update without presenting unconfirmed data as saved.
+- A bicycle remains saved if only its photo upload fails; the photo can be
+  retried without repeating the equipment mutation.
 
 ## Prioritization for Copilot
 
@@ -102,13 +106,9 @@ mood, effort, wind and Event type are decided; see
 
 ## Constraints
 
-- The frontend is an exploration app shell under `src/frontend/athlify/`.
-  Body-Stats, the Activities list (with add, edit and delete), the
-  Settings page (profile, language, password), Events (listing, creation,
-  editing and deletion) and the Administrator-only user management use the
-  backend; the Dashboard aggregates activities, Body-Stats and Events in the
-  browser (first iteration: period, Indoor/Outdoor, tags, Grouping, three
-  metric charts, overview table, Event markers); Garage has no completed page yet.
+- The frontend is under `src/frontend/athlify/`. The Garage presents bicycles,
+  gadgets and maintenance together; it saves bicycle metadata through GraphQL
+  and optional primary photos through authenticated HTTP.
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

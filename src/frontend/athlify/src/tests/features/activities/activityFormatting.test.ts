@@ -4,7 +4,6 @@ import {
   effortLevel,
   enumLabel,
   formatHeartRate,
-  vehicleLabel,
 } from '../../../features/activities/activityFormatting'
 
 const t = ((_key: string, options?: { defaultValue?: string }) =>
@@ -26,11 +25,6 @@ describe('formatHeartRate', () => {
 })
 
 describe('formatting helpers', () => {
-  it('prefers the nickname', () => {
-    expect(vehicleLabel({ brand: 'Canyon', model: 'Grail', nickname: 'Gravi' })).toBe('Gravi')
-    expect(vehicleLabel({ brand: 'Canyon', model: 'Grail', nickname: null })).toBe('Canyon Grail')
-  })
-
   it('falls back to the raw enum value and a dash', () => {
     expect(enumLabel(t, 'moods', 'EUPHORIC')).toBe('EUPHORIC')
     expect(enumLabel(t, 'winds', null)).toBe('—')

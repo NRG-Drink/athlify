@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatDateTime, formatDayMonth } from '../lib/dates'
 import type { MetricUnit } from '../lib/metrics'
+import { dateFromKey } from '../lib/period'
 
 // German uses the Swiss conventions of the product ("Velos", decimal point); the team decided on
 // the decimal point. This is the single place to switch to de-DE (decimal comma).
@@ -10,6 +10,8 @@ export const localeFor = (language: string) => (language.startsWith('de') ? 'de-
 const NO_VALUE = '—'
 const MINUS = '−'
 const NBSP = ' '
+/** A calendar date of the API, without a time of day. */
+const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export interface Formatter {
   number: (value: number, decimals: number) => string
@@ -17,7 +19,7 @@ export interface Formatter {
   measure: (value: number | undefined, unit: MetricUnit, decimals: number) => string
   /** `+0.3 kg` / `−0.7 kg` with a real minus sign; zero has no sign. */
   signed: (value: number, unit: MetricUnit, decimals: number) => string
-  /** `01.11.2026` in every language (see `lib/dates.ts`). */
+  /** `01.11.2026` in every language (see `lib/dates.ts`); `2026-11-01` is that day in every time zone. */
   date: (value: Date | string) => string
   /** `01.11.2026, 23:31` (24 h) in every language. */
   dateTime: (value: Date | string) => string
@@ -27,7 +29,10 @@ export interface Formatter {
 
 export function createFormatter(language: string): Formatter {
   const locale = localeFor(language)
-  const toDate = (value: Date | string) => (value instanceof Date ? value : new Date(value))
+  const toDate = (value: Date | string) => {
+    if (value instanceof Date) return value
+    return CALENDAR_DATE.test(value) ? dateFromKey(value) : new Date(value)
+  }
 
   const numberFormats = new Map<number, Intl.NumberFormat>()
   const numberFormat = (decimals: number) => {
@@ -65,8 +70,17 @@ export function createFormatter(language: string): Formatter {
   }
 }
 
+/** One formatter per language for every component, so a long list does not build the Intl objects per item. */
+const formatters = new Map<string, Formatter>()
+
+function formatterFor(language: string) {
+  const formatter = formatters.get(language) ?? createFormatter(language)
+  formatters.set(language, formatter)
+  return formatter
+}
+
 /** Number, unit and date formatting in the active UI language; re-renders when the language changes. */
 export function useFormat(): Formatter {
   const { i18n } = useTranslation()
-  return useMemo(() => createFormatter(i18n.language), [i18n.language])
+  return formatterFor(i18n.language)
 }

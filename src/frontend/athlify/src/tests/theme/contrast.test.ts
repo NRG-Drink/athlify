@@ -14,6 +14,20 @@ function expectContrast(fg: ModePair, bg: ModePair, min: number) {
 }
 
 describe('theme contrast', () => {
+  const maintenanceStatuses = {
+    'maintenance.ok': c.maintenance.ok,
+    'maintenance.dueSoon': c.maintenance.dueSoon,
+    'maintenance.due': c.maintenance.due,
+    'maintenance.unknown': c.maintenance.unknown,
+    'maintenance.inactive': c.maintenance.inactive,
+  }
+
+  for (const [name, status] of Object.entries(maintenanceStatuses)) {
+    it(`${name} foreground on its subtle surface reaches 4.5:1 in both modes`, () => {
+      expectContrast(status.fg, status.subtle, 4.5)
+    })
+  }
+
   const textTokens = {
     fg: c.fg.DEFAULT,
     'fg.muted': c.fg.muted,

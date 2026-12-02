@@ -38,15 +38,15 @@ The backend provides the reliable data and domain-logic contract for the fronten
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - charts, activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
-- manage bicycles in the Garage, with the calculated ridden distance of each
-  bicycle and gadget and the due status of each maintenance cycle;
+- manage bicycles and gadgets in the Garage, with calculated distance and
+  maintenance status; a bicycle may have one optional replaceable photo stored
+  through authenticated HTTP;
 - assign personal data unambiguously to the logged-in user.
 - provide Administrator-only user-account management while preserving the
   Administrator's access to their own personal data and Dashboard;
 
 ### Should Have
 
-- manage gadgets;
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
 - display Activities in a table with direct cell editing and in a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
@@ -94,10 +94,10 @@ mood, effort, wind and Event type are decided; see
 
 ## Constraints
 
-- The backend implements the domain model with owner-scoped GraphQL CRUD for
-  Activities, merges, bicycles, gadgets, maintenance cycles, tags, Body-Stats
-  and Events. Authentication, Strava synchronization and the Dashboard
-  analyses are not implemented; every request acts as a development user.
+- The backend implements owner-scoped GraphQL CRUD for Activities, merges,
+  bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events, plus
+  authenticated sessions and bicycle-photo HTTP endpoints. Strava
+  synchronization and Dashboard analyses are not implemented.
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

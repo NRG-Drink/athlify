@@ -1,4 +1,4 @@
-import { brand, day, lavender, night, spark } from './palette'
+import { brand, day, lavender, maintenance, night, spark } from './palette'
 
 // The only place that decides what a color means. Each token has a light
 // (`base`) and a dark (`_dark`) value. Rule: brand cyan (300–500) is never
@@ -43,5 +43,27 @@ export const semanticColors = {
     secondary: pair(brand[900], '#6E8BFF'),
     effort: pair(spark[600], spark[400]),
     form: pair(lavender[600], lavender[400]),
+  },
+  maintenance: {
+    ok: {
+      fg: pair(maintenance.ok.foreground.day, maintenance.ok.foreground.night),
+      subtle: pair(maintenance.ok.surface.day, maintenance.ok.surface.night),
+    },
+    dueSoon: {
+      fg: pair(maintenance.dueSoon.foreground.day, maintenance.dueSoon.foreground.night),
+      subtle: pair(maintenance.dueSoon.surface.day, maintenance.dueSoon.surface.night),
+    },
+    due: {
+      fg: pair(maintenance.due.foreground.day, maintenance.due.foreground.night),
+      subtle: pair(maintenance.due.surface.day, maintenance.due.surface.night),
+    },
+    unknown: {
+      fg: pair(day.fgMuted, night.fgMuted),
+      subtle: pair(day.muted, night.raised),
+    },
+    inactive: {
+      fg: pair(day.fgMuted, night.fgMuted),
+      subtle: pair(day.muted, night.raised),
+    },
   },
 } as const

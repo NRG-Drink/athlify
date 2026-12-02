@@ -21,6 +21,7 @@ those rules.
 | Strava | Connect, disconnect, status and synchronization | Planned (table only) |
 | Activities | List, view, create, edit, delete, merge and synchronize | Implemented except synchronization |
 | Vehicles | List, create, edit, delete and synchronize | Implemented except synchronization |
+| Vehicle photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
 | Tags | List, create, rename and delete | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
@@ -55,7 +56,8 @@ Every domain area follows the Body-Stats pattern described below.
   ([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)). Another
   user's record behaves exactly like an unknown id: reads, updates and
   deletes return `null`, and linking it fails with `VALIDATION_ERROR`.
-  Until authentication exists, every request acts as the development user.
+  Development users are provisioned for local use, but personal requests still
+  run in the authenticated caller's owner context.
 - **Errors.** `VALIDATION_ERROR` lists every invalid value of an input at once
   and stores nothing; `NOT_AUTHENTICATED` means that no user is signed in.
   The English `message` is a diagnostic only: clients identify an error by
@@ -99,7 +101,7 @@ still planned.
 
 | Operation | Behavior |
 |---|---|
-| `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles` and the calculated `totalDistance` (km). Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its maintenance cycles. |
+| `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its photo and maintenance cycles. |
 | `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
@@ -110,7 +112,7 @@ still planned.
 
 Saved views of the grids and Dashboard Presets are stored per user. Their
 `data` is an opaque JSON object (scalar `Any`) whose format and `version` the
-frontend owns ([ADR-017](../copilot/adr/ADR-017-saved-views-as-opaque-jsonb.md)).
+frontend owns ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 Unlike the domain lists, the list is a plain array: a page holds at most 100
 views.
 
@@ -155,6 +157,32 @@ Maintenance cycle validation:
 The calculated Garage fields are loaded in batches (one batch per field type
 for a whole list, not one query per item). The calculation rules are in
 [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+### Bicycle photo HTTP endpoints
+
+Photo bytes stay out of GraphQL. An authenticated user transfers them as raw
+HTTP request/response bodies using the bicycle's stable `uid`, not its Relay
+global `id`:
+
+| Request | Behavior |
+|---|---|
+| `GET /api/vehicles/{uid}/photo` | Returns validated image bytes with their stored content type, `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. A missing photo or unknown/foreign bicycle returns `404`. |
+| `PUT /api/vehicles/{uid}/photo` | Replaces or creates the bicycle's one primary photo; success returns `204`. |
+| `DELETE /api/vehicles/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
+
+Uploads accept JPEG, PNG or WebP up to 5 MiB. The server checks the declared
+type against the decoded image format, rejects malformed image data, and caps
+decoded dimensions at 10,000 per side and 16 million pixels. Stable failures
+are JSON `{ "code": "…" }` responses: `PHOTO_TOO_LARGE` and
+`PHOTO_TOO_LARGE_DIMENSIONS` (413), a disallowed declared
+`PHOTO_UNSUPPORTED_TYPE` (415), and `PHOTO_EMPTY`, `PHOTO_INVALID_IMAGE`,
+encoded `PHOTO_UNSUPPORTED_TYPE` or `PHOTO_CONTENT_TYPE_MISMATCH` (400).
+The image is stored in a one-to-one PostgreSQL row owned by the same user as
+its bicycle and is included in normal database backups.
+
+The client saves bicycle metadata through GraphQL first and uploads the photo
+second. A photo failure does not roll back the bicycle mutation; the client
+keeps the selected photo and retries only the HTTP upload.
 
 ## Body-Stats
 

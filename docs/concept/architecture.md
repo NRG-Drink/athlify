@@ -9,9 +9,10 @@ Athlify consists of a frontend, a web API and a database. The frontend communica
 This is the planned architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
 owner-scoped domain model (Activities, merges, Garage, tags, Body-Stats and
-Events). There is no authentication, Strava integration or Dashboard analysis
-yet. The Body-Stats page of the frontend calls the backend; the other areas
-are placeholders.
+Events), authenticated sessions and the responsive Garage overview. Strava
+integration and Dashboard analysis are still planned. The frontend calls the
+backend for Body-Stats, Activities, Events, Settings, user management, the
+Dashboard and Garage equipment.
 
 ```mermaid
 flowchart LR
@@ -47,6 +48,11 @@ sequenceDiagram
     BE-->>FE: Result
     Note over BE,DB: Dashboard analyses are built from activities, Body-Stats and events
 ```
+
+Bicycle-photo bytes use an authenticated HTTP endpoint rather than GraphQL:
+the frontend transfers them as binary data, and the backend stores them in the
+same PostgreSQL database as the bicycle. Database backups therefore include
+the photos.
 
 ## Folder structure
 

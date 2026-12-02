@@ -30,6 +30,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **ATL / Fatigue** — Acute Training Load, representing short-term training load.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Bicycle photo** — The optional, replaceable primary image of a bicycle in the
+  Garage. Each bicycle has at most one; gadgets do not have photos. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Body Metrics** — Personal measurements such as weight, body-fat, muscle and
   water percentage, and bone mass. See [`data-model.md`](concept/data-model.md).
 
@@ -102,21 +106,28 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   bicycle or gadget, else unknown. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
+**Deactivated** — State of a bicycle or gadget whose deactivation date is today
+  or earlier. The Garage marks it with the date and lists it after the active
+  ones. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Distance since service** — Calculated value of a maintenance cycle: the
   kilometers of its bicycle or gadget (see Total distance) ridden after the
   day of the last service, or all of them without a service date. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Development user** — The Administrator account that the backend creates at
-  startup. Until authentication exists, every request acts as this user. See
+  startup in the Development environment. It is a local account for
+  development and does not bypass authentication or owner-scoped access. See
   [ADR-009](copilot/adr/ADR-009-ownership-query-filters.md).
 
 **Dialog** — A modal window layered over a page that collects input or asks for
   confirmation without leaving the page, for example the Body-Stats form
   dialog.
 
-**Domain page** — A route-level view of one domain area (Body-Stats today; Events
-  and Garage next) that lives in its own folder under `src/features/`, loads its
+**Domain page** — A route-level view of one domain area (for example
+  Body-Stats or the Garage) that lives in its own folder under
+  `src/features/`, loads its
   data with one query, gives each component its own fragment and updates the
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
@@ -128,6 +139,11 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   "measurement" in the UI. Users create and edit entries through a Dialog and
   delete them with the trash button at the end of a row, after confirming. See
   [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Garage bicycle card grid** — The responsive photo-led cards in the Garage's
+  Bicycles section. Each card identifies one bicycle and shows its total
+  distance and relevant details. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-bicycle-card-grid).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
   break or goal, with an Event type, a start date and an optional end date.
@@ -149,8 +165,9 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Gadget** — Additional equipment such as a bike computer, heart-rate monitor
   or sensor. See [`data-model.md`](concept/data-model.md).
 
-**Garage** — The personal area for managing bicycles and gadgets. See
-[`CONCEPT.md`](concept/CONCEPT.md).
+**Garage** — The personal area for managing bicycles, gadgets and maintenance
+  in one responsive overview. Its Bicycles, Gadgets and Maintenance sections
+  stay visible together. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
@@ -181,7 +198,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Maintenance cycle** — A maintenance schedule of exactly one bicycle or
   gadget, with an interval in kilometers, in days or both. Selecting it
-  filters the Garage to the linked equipment. See
+  shows its current details without hiding other Garage sections. See
   [`data-model.md`](concept/data-model.md).
 
 **Maintenance status** — Calculated state of a maintenance cycle: `OK`,
@@ -227,7 +244,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     stored on the server and is available on every device. Names are 1–80
     characters and unique per page; a page keeps at most 100 Saved views. Its
     content is an opaque JSON payload that the frontend owns and versions
-    ([ADR-017](copilot/adr/ADR-017-saved-views-as-opaque-jsonb.md)).
+    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
     server-filtered results. Users can pin multiple activities at once and
@@ -247,7 +264,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   synchronization and traceability rules. See
   [`activity-management.md`](concept/activity-management.md).
 
-**Source** — The origin of an activity, especially Strava or manual entry. See
+**Source** — The origin of an activity, bicycle or gadget, especially Strava or
+  manual entry. The Garage names it on every bicycle. See
   [`activity-management.md`](concept/activity-management.md).
 
 **Settings page** — The `/settings` view where the signed-in user edits their

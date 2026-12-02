@@ -35,6 +35,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<SavedView> SavedViews => Set<SavedView>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
     public DbSet<Gadget> Gadgets => Set<Gadget>();
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
     public DbSet<Activity> Activities => Set<Activity>();
@@ -70,6 +71,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<Tag>().HasQueryFilter(OwnerFilter, t => t.UserId == CurrentUserId);
         modelBuilder.Entity<SavedView>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
         modelBuilder.Entity<Vehicle>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
+        modelBuilder.Entity<VehiclePhoto>().HasQueryFilter(OwnerFilter, p => p.UserId == CurrentUserId);
         modelBuilder.Entity<Gadget>().HasQueryFilter(OwnerFilter, g => g.UserId == CurrentUserId);
         modelBuilder.Entity<MaintenanceCycle>().HasQueryFilter(OwnerFilter, m => m.UserId == CurrentUserId);
         modelBuilder.Entity<Activity>().HasQueryFilter(OwnerFilter, a => a.UserId == CurrentUserId);

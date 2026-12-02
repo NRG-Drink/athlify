@@ -60,7 +60,7 @@ column filters and multi-column server sorting, automatically loads cursor
 pages while scrolling, edits supported values directly in cells, and adds,
 duplicates and deletes activities through their respective flows.
 Saved views include filters, sorting and column layout and are stored per user
-on the server ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)); newly
+on the server ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)); newly
 created activities and any existing rows the user pins can remain temporarily
 above the current results at the same time. The Settings page lets the
 signed-in user edit their own profile, language and password. Administrators
@@ -68,7 +68,9 @@ manage users (list, create, edit, set a new password, delete with a
 confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
 creates, edits and deletes personal events, with URL-backed filters, sorting and
-saved views. The Dashboard is a first iteration (see below); Garage remains a placeholder.
+saved views. The Dashboard is a first iteration (see below), and the Garage
+shows bicycles, gadgets and maintenance together, with optional bicycle photos
+(see below).
 
 ```text
 src/frontend/athlify/src/
@@ -76,13 +78,13 @@ src/frontend/athlify/src/
 ├── routes.tsx        # route table (RouteObject[]) shared by app and tests
 ├── navigation/       # paths.ts (URL constants), navItems.ts (Primary Navigation)
 ├── layouts/          # AppLayout, AppHeader, PrimaryNav, MobileNav, UserMenu
-├── app/              # views without a domain (PlaceholderPage, NotFoundPage, RouteErrorPage)
+├── app/              # views without a domain (NotFoundPage, RouteErrorPage)
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
 ├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable, MetricChart,
-│                     #   KpiTile, FormDialog, ConfirmDialog, BrandMark, toggles, switcher)
+│                     #   KpiTile, FormDialog, ConfirmDialog, TagChips, BrandMark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
-├── lib/              # pure functions: metrics, period, ticks
+├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
 ├── relay/            # Relay environment
 ├── tests/            # all Vitest tests, mirroring src/ (plus setup.ts and utils/)
 ├── hooks/            # shared hooks (empty)
@@ -91,7 +93,33 @@ src/frontend/athlify/src/
 └── index.css         # Tailwind import only
 ```
 
-The App Layout and routing are implemented. Garage renders a placeholder page.
+The App Layout and routing are implemented.
+
+The `/garage` view shows Bicycles, Gadgets and Maintenance together. A single
+`network-only` Relay query loads up to 200 bicycles and gadgets with their
+maintenance cycles, distances and server-calculated statuses. A missing
+connection is a page error; successful empty connections have independent
+section empty states. Old `?tab=bicycles` and `?tab=gadgets` links still render
+the complete overview and no longer select tabs.
+
+- Bicycles use a responsive 1/2/3-column photo-card grid with the server's
+  total distance, tags, source and purchase/deactivation information. Gadgets
+  use compact text-led tiles. Maintenance statuses are sorted due-first and
+  shown with translated text, an icon and semantic color; selecting a cycle
+  opens its current interval and service details beside/below the list.
+- Create, edit and delete use the existing GraphQL equipment and maintenance
+  mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
+  network-only query. No service-history records are created.
+- The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
+  uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
+  vehicle UID. The client loads binary responses through revocable Blob URLs,
+  aborts stale reads and uses a fallback when a photo is absent or unavailable.
+- A bicycle mutation completes before a photo upload or removal. If the photo
+  request fails, the page keeps the selected file and offers a photo-only
+  retry; it never repeats the successful bicycle mutation. The edit form does
+  not touch an existing photo unless the user chooses a replacement or
+  explicitly removes it.
+
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
@@ -174,7 +202,7 @@ view are shown inside the layout through the route `errorElement`
 | `/login`      | Login page; authenticated users are redirected to `/dashboard`                            | –                  |
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
-| `/garage`     | Garage (placeholder)                                                                      | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
 | `/body-stats` | Body-Stats (domain page; `?metric=`, `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |
@@ -196,8 +224,8 @@ renders the `h1` title, an optional description and an actions area, and it
 sets the document title. Its `status` prop (`ready`, `loading`, `empty`,
 `error`) selects exactly one body. Children render only when the status is
 `ready`, so stale content never looks like current data. Views pass their
-own `emptyMessage` (and optionally an `emptyIcon`) instead of relying on the
-generic default. A page has at most one primary action (`Button` variant
+own `emptyMessage` instead of relying on the generic default; a view that
+needs an icon, a title or an action renders `PageEmptyState` itself. A page has at most one primary action (`Button` variant
 `solid`) in `actions`; other actions use `outline` or `ghost`.
 
 `PageEmptyState` and `PageErrorState` are exported for pages that find out
@@ -247,7 +275,7 @@ reference is `src/features/body-stats/`.
   or deletes them through Relay mutations. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
-  ([ADR-017](../adr/ADR-017-saved-views-as-opaque-jsonb.md)). Every toolbar
+  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every toolbar
   renders the same `SavedViewPicker` (select, save popover, delete button) with
   its own texts, and `SavedViewsFeedback` for the load-error (with retry) and
   change-error states.

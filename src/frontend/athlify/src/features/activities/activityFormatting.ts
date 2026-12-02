@@ -19,10 +19,6 @@ export function formatOptionalNumber(
   return value == null ? '—' : format.number(value, decimals)
 }
 
-export function vehicleLabel(item: { brand: string; model: string; nickname?: string | null }) {
-  return item.nickname ?? `${item.brand} ${item.model}`
-}
-
 export function formatHeartRate(
   average: number | null | undefined,
   min: number | null | undefined,
@@ -33,7 +29,7 @@ export function formatHeartRate(
   return min != null && max != null ? { text, title: `${min}–${max}` } : { text }
 }
 
-type EnumGroup = 'types' | 'moods' | 'winds' | 'sources'
+type EnumGroup = 'types' | 'moods' | 'winds'
 
 /** Translated label of an enum value; an unknown (newer) value is shown as it is. */
 export function enumLabel(t: TFunction, group: EnumGroup, value: string | null | undefined) {
@@ -94,13 +90,4 @@ export const moodEmojiOf = (value: string | null | undefined) => {
 export const windEmojiOf = (value: string | null | undefined) => {
   const wind = asEnum(winds, value)
   return wind && windEmoji[wind]
-}
-
-const TAG_PALETTES = ['blue', 'green', 'orange', 'purple', 'pink', 'teal', 'cyan', 'red', 'yellow']
-
-/** The same tag always gets the same colour: derived from its id, not from its position. */
-export function tagColorPalette(id: string) {
-  let hash = 0
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return TAG_PALETTES[hash % TAG_PALETTES.length]
 }

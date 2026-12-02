@@ -1,12 +1,23 @@
 import { act, render, screen } from '@testing-library/react'
 import i18n from 'i18next'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFormatter, useFormat } from '../../i18n/useFormat'
 
 const NBSP = ' '
 
 describe('createFormatter', () => {
   const de = createFormatter('de')
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('shows a calendar date unchanged west of UTC', () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles')
+    expect(new Date('2026-09-12').getDate()).toBe(11)
+
+    expect(de.date('2026-09-12')).toBe('12.09.2026')
+  })
 
   it('formats numbers with a fixed number of decimals and the unit', () => {
     expect(de.number(70.5, 1)).toBe('70.5')

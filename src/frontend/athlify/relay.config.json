@@ -6,6 +6,8 @@
   "customScalarTypes": {
     "DateTime": "string",
     "UUID": "string",
+    "LocalDate": "string",
+    "Decimal": "number",
     "Any": "unknown"
   }
 }

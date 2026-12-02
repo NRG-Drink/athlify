@@ -1,4 +1,4 @@
-# ADR-017: Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb`
+# ADR-018: Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb`
 
 **Date**: 2026-11-29
 **Status**: Proposed

@@ -167,8 +167,7 @@
       "loading": "Wird geladen …",
       "empty": "Noch keine Daten vorhanden.",
       "error": "Die Daten konnten nicht geladen werden.",
-      "retry": "Erneut versuchen",
-      "comingSoon": "Demnächst verfügbar. {{message}}"
+      "retry": "Erneut versuchen"
     },
     "auth": {
       "restoringSession": "Sitzung wird wiederhergestellt …",
@@ -309,10 +308,123 @@
       "title": "Etwas ist schiefgelaufen",
       "message": "Diese Seite konnte nicht angezeigt werden. Bitte versuche es erneut."
     },
-    "placeholder": {
-      "activities": "Hier verwaltest du bald alle Aktivitäten, aus Strava importiert oder manuell erfasst.",
-      "garage": "Hier erfasst du bald deine Velos und Gadgets.",
-      "events": "Hier dokumentierst du bald Stürze, Reparaturen, Pausen und andere Ereignisse."
+    "garage": {
+      "bicycles": {
+        "title": "Velos",
+        "add": "Velo hinzufügen",
+        "editTitle": "Velo bearbeiten",
+        "addTitle": "Velo hinzufügen",
+        "emptyTitle": "Noch keine Velos",
+        "emptyMessage": "Erfasse dein erstes Velo, damit du Kilometer und Wartung hier im Blick hast.",
+        "saved": "Velo gespeichert.",
+        "deleted": "Velo gelöscht."
+      },
+      "gadgets": {
+        "title": "Gadgets",
+        "add": "Gadget hinzufügen",
+        "editTitle": "Gadget bearbeiten",
+        "addTitle": "Gadget hinzufügen",
+        "emptyTitle": "Noch keine Gadgets",
+        "emptyMessage": "Füge Gadgets hinzu, um sie mit deinen Velos und Aktivitäten zu verknüpfen.",
+        "mountedOn": "Montiert an: {{equipment}}",
+        "inactive": "Inaktiv",
+        "moreAvailable": "Angezeigt werden nur {{shown}} Gadgets.",
+        "saved": "Gadget gespeichert.",
+        "deleted": "Gadget gelöscht."
+      },
+      "maintenance": {
+        "title": "Wartung",
+        "add": "Wartungsintervall hinzufügen",
+        "editTitle": "Wartungsintervall bearbeiten",
+        "addTitle": "Wartungsintervall hinzufügen",
+        "emptyTitle": "Keine Wartungsintervalle",
+        "emptyMessage": "Erfasse ein Intervall, damit du den nächsten Service im Blick hast.",
+        "distanceSinceService": "{{distance}} km seit dem letzten Service",
+        "daysSinceService": "{{days}} Tage seit dem letzten Service",
+        "intervalDistance": "Intervall: {{distance}} km",
+        "intervalDays": "Intervall: {{days}} Tage",
+        "lastServiceDate": "Letzter Service: {{date}}",
+        "lastServiceDateMissing": "Letzter Service: —",
+        "saved": "Wartungsintervall gespeichert.",
+        "deleted": "Wartungsintervall gelöscht."
+      },
+      "distance": {
+        "label": "Gesamt",
+        "unit": "km"
+      },
+      "purchaseDate": "Kaufdatum: {{date}}",
+      "purchaseDateMissing": "Kaufdatum: — (nicht erfasst)",
+      "deactivatedOn": "Deaktiviert am {{date}}",
+      "moreAvailable": "Angezeigt werden nur {{shown}} Velos.",
+      "loadFailed": "Die Garage konnte nicht geladen werden.",
+      "noEquipment": "Nicht zugewiesen",
+      "actions": {
+        "edit": "Bearbeiten",
+        "delete": "Löschen"
+      },
+      "delete": {
+        "vehicle": {
+          "title": "Velo löschen?",
+          "description": "Möchtest du «{{name}}» wirklich löschen? Zugeordnete Wartungsintervalle werden ebenfalls gelöscht."
+        },
+        "gadget": {
+          "title": "Gadget löschen?",
+          "description": "Möchtest du «{{name}}» wirklich löschen?"
+        },
+        "maintenance": {
+          "title": "Wartungsintervall löschen?",
+          "description": "Möchtest du «{{name}}» wirklich löschen?"
+        }
+      },
+      "fields": {
+        "brand": "Marke",
+        "model": "Modell",
+        "nickname": "Name",
+        "purchaseDate": "Kaufdatum",
+        "deactivationDate": "Ausser Betrieb ab",
+        "price": "Preis",
+        "description": "Beschreibung",
+        "mountedOn": "Montiert an",
+        "name": "Name des Intervalls",
+        "equipment": "Velo oder Gadget",
+        "intervalDistance": "Intervall in Kilometern",
+        "intervalDays": "Intervall in Tagen",
+        "lastServiceDate": "Letzter Service"
+      },
+      "photo": {
+        "label": "Foto von {{name}}",
+        "choose": "Foto auswählen",
+        "remove": "Foto entfernen",
+        "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
+        "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",
+        "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
+        "uploadFailed": "Das Velo wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
+        "removeFailed": "Das Velo wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+        "retry": "Erneut versuchen"
+      },
+      "status": {
+        "OK": "In Ordnung",
+        "DUE_SOON": "Bald fällig",
+        "DUE": "Fällig",
+        "UNKNOWN": "Unbekannt",
+        "INACTIVE": "Inaktiv"
+      },
+      "validation": {
+        "nameRequired": "Gib einen Namen für das Intervall ein.",
+        "brandAndModelRequired": "Gib Marke und Modell ein.",
+        "equipmentRequired": "Wähle ein Velo oder Gadget aus."
+      },
+      "errors": {
+        "saveFailed": "Änderung konnte nicht gespeichert werden.",
+        "deleteFailed": "Eintrag konnte nicht gelöscht werden."
+      }
+    },
+    "sources": {
+      "MANUAL": "Manuell",
+      "STRAVA": "Strava"
+    },
+    "tags": {
+      "more": "+{{count}}"
     },
     "settings": {
       "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
@@ -453,7 +565,6 @@
       "table": {
         "caption": "Aktivitäten"
       },
-      "moreTags": "+{{count}}",
       "resultCount_one": "{{count}} Aktivität",
       "resultCount_other": "{{count}} Aktivitäten",
       "loadFailed": "Aktivitäten konnten nicht geladen werden.",
@@ -534,10 +645,6 @@
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }
-      },
-      "sources": {
-        "MANUAL": "Manuell",
-        "STRAVA": "Strava"
       }
     },
     "bodyStats": {

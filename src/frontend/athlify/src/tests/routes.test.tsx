@@ -16,12 +16,13 @@ describe('routes', () => {
     expect(router.state.location.pathname).toBe(paths.dashboard)
   })
 
-  test.each([
-    [paths.garage, 'Garage', /deine Velos und Gadgets/],
-  ])('%s renders a coming-soon placeholder titled %s', async (path, title, areaMessage) => {
-    renderRoute(path)
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-    expect(screen.getByText(/Demnächst verfügbar/)).toHaveTextContent(areaMessage)
+  test('renders the Garage page at /garage', async () => {
+    renderRoute(paths.garage)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Velos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeInTheDocument()
+    expect(await screen.findByText('Noch keine Velos')).toBeInTheDocument()
   })
 
   test('renders the Dashboard at /dashboard', async () => {
