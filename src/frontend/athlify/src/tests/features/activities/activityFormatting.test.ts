@@ -7,7 +7,7 @@ import {
 } from '../../../features/activities/activityFormatting'
 
 const t = ((_key: string, options?: { defaultValue?: string }) =>
-  options?.defaultValue ?? _key) as TFunction
+  options?.defaultValue ?? _key) as unknown as TFunction
 
 describe('formatHeartRate', () => {
   it('shows the average with min–max as title', () => {
