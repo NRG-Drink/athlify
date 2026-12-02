@@ -29,6 +29,7 @@ public sealed class UserDataDeletion
         typeof(Event),
         typeof(StravaConnection),
         typeof(Tag),
+        typeof(VehiclePhoto),
         typeof(Vehicle),
         typeof(Gadget),
         typeof(MaintenanceCycle),
@@ -43,6 +44,7 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<Event>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<StravaConnection>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<VehiclePhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Vehicle>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);

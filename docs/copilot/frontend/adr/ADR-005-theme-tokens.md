@@ -77,6 +77,8 @@ and lets tests enforce the contrast rules in both modes.
   - `bg`, `bg.panel`, `bg.subtle`, `bg.muted`, `fg`, `fg.muted`, `border`;
   - the `brand` palette (`solid`, `contrast`, `fg`, `subtle`, `muted`,
     `emphasized`, `focusRing`) and `spark.{fg,solid}`;
+  - `maintenance.{ok,dueSoon,due,unknown,inactive}.{fg,subtle}` for
+    maintenance states;
   - `chart.{primary,secondary,effort,form}`;
   - the gradients `volt`, `voltAcross`, `indicator`, `indicatorDown` and
     `headlight` (the dark-mode canvas glow);
@@ -86,6 +88,9 @@ and lets tests enforce the contrast rules in both modes.
 - Blue (brand) means the app and interaction. Orange (`spark`) is only for
   effort and power data, and never for buttons, links, navigation, errors
   or warnings.
+- Maintenance status colors are semantic supplements to translated status
+  text and icons; they are not the only signal. Each foreground/surface pair
+  must meet the applicable contrast threshold in both color modes.
 - Brand cyan (`brand.300`–`500`) is never text in light mode. Text reaches
   at least 4.5:1 and graphics at least 3:1 in both modes; the contrast
   tests enforce this.

@@ -717,6 +717,30 @@ namespace Athlify.Api.Database.Migrations
                     b.ToTable("Vehicles");
                 });
 
+            modelBuilder.Entity("Athlify.Api.Domain.Vehicles.VehiclePhoto", b =>
+                {
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("VehicleId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("VehiclePhotos");
+                });
+
             modelBuilder.Entity("EventTags", b =>
                 {
                     b.Property<int>("EventsId")
@@ -929,6 +953,21 @@ namespace Athlify.Api.Database.Migrations
                     b.HasOne("Athlify.Api.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Vehicles.VehiclePhoto", b =>
+                {
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Athlify.Api.Domain.Vehicles.Vehicle", null)
+                        .WithOne()
+                        .HasForeignKey("Athlify.Api.Domain.Vehicles.VehiclePhoto", "VehicleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

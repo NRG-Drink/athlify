@@ -1,9 +1,11 @@
 # Athlify – User Stories
 
-Derived from the functional software concept (`CONCEPT.md`). Prioritized using MoSCoW (Must/Should/Could Have).
+Derived from the functional software concept (`CONCEPT.md`). Prioritized using
+MoSCoW (Must/Should/Could Have); acceptance criteria are the product target
+even when an individual story is not fully implemented yet.
 
-These stories describe planned product behavior. The repository currently has
-no implemented frontend or backend application.
+These stories describe planned and active product behavior. See the frontend
+and backend SADs for the implementation status.
 
 | ID | Module | User story | Acceptance criteria | Priority |
 |---|---|---|---|:---:|
@@ -12,8 +14,8 @@ no implemented frontend or backend application.
 | US-03 | Activities | As a user, I want to create, edit and delete activities manually so that I can manage data without Strava. | Activities are displayed in a table with direct cell editing and in a calendar view with weekly summary; add immediately creates a valid minimum row with a localized default description, pinned for inline completion; the list supports description search, date-range and column filters, multi-column server sorting, URL-backed query state, browser-local saved views and separate filter/table resets; cursor pages load while scrolling; all non-calculated fields are editable; system and calculated data are marked with `*`; deletion is a soft delete; activities can be merged, and an activity belongs to at most one merge. | Must Have |
 | US-04 | Activities | As a user, I want to start Strava synchronization directly on the Activities page so that my activity list stays current. | A visible Strava sync button starts synchronization; the last synchronization time and error status are displayed; soft-deleted activities are not reactivated. | Must Have |
 | US-05 | Dashboard | As a user, I want to see a visually appealing dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Track Metrics, Fitness Metrics and Body Metrics are displayed with the defined metrics; trends over time and relevant events are visible; data can be filtered by period, tags, Indoor/Outdoor and bicycle; a clear empty state appears when data is missing. | Must Have |
-| US-06 | Garage | As a user, I want to manage bicycles in my Garage so that I can track their use. | Bicycles can be created, viewed, edited, synchronized and deleted; activities can be assigned to a bicycle. | Must Have |
-| US-07 | Garage | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Gadgets can be recorded, edited and deleted with name, category, brand, model and description. | Should Have |
+| US-06 | Garage | As a user, I want to manage bicycles, their primary photos and maintenance in my Garage so that I can identify each bicycle and track its use and service needs. | The responsive Garage shows Bicycles, Gadgets and Maintenance together; bicycles can be created, viewed, edited and deleted, with one optional replaceable photo per bicycle; metadata remains saved if a photo upload fails and the photo can be retried alone; current maintenance status and last service date are visible without creating service-history records; activities can be assigned to a bicycle. | Must Have |
+| US-07 | Garage | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Gadgets can be recorded, edited and deleted with name, category, brand, model and description. | Must Have |
 | US-08 | Body-Stats | As a user, I want to record and edit Body-Stats so that I can track personal development. | Multiple dated measurements can be stored, edited and deleted; the data remains private. | Should Have |
 | US-09 | Events | As a user, I want to record events such as accidents or repairs so that they appear in the timeline of my activities. | Events contain date, type, title and description; they appear on the Events page and Dashboard. | Should Have |
 | US-10 | Settings | As a user, I want to switch between German and English so that I can use the application in my preferred language. | Navigation, messages and central domain views are available in both languages. The chosen language is stored in the account and applied at the next sign-in. | Should Have |

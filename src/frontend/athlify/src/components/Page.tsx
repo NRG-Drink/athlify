@@ -20,8 +20,6 @@ export interface PageProps {
   actions?: ReactNode
   status?: PageStatus
   emptyMessage?: string
-  /** Decorative icon of the empty state; defaults to an inbox. */
-  emptyIcon?: IconType
   errorMessage?: string
   onRetry?: () => void
   children?: ReactNode
@@ -99,7 +97,6 @@ export function Page({
   actions,
   status = 'ready',
   emptyMessage,
-  emptyIcon: EmptyIcon = LuInbox,
   errorMessage,
   onRetry,
   children,
@@ -130,7 +127,7 @@ export function Page({
 
       {status === 'loading' && <LoadingIndicator />}
 
-      {status === 'empty' && <PageEmptyState message={emptyMessage} icon={EmptyIcon} />}
+      {status === 'empty' && <PageEmptyState message={emptyMessage} />}
 
       {status === 'error' && <PageErrorState message={errorMessage} onRetry={onRetry} />}
 

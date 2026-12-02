@@ -20,4 +20,10 @@ public static partial class VehicleObjectType
         VehicleDistanceDataLoader distances,
         CancellationToken cancellationToken) =>
         distances.LoadRequiredAsync(vehicle.Id, cancellationToken);
+
+    public static Task<bool> GetHasPhotoAsync(
+        [Parent(requires: nameof(Vehicle.Id))] Vehicle vehicle,
+        VehiclePhotoPresenceDataLoader photos,
+        CancellationToken cancellationToken) =>
+        photos.LoadRequiredAsync(vehicle.Id, cancellationToken);
 }

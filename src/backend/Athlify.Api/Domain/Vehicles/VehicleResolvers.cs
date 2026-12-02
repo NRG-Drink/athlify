@@ -90,6 +90,12 @@ public sealed partial class VehicleMutation(EquipmentValidation equipmentValidat
         existing.Tags.Clear();
         existing.Gadgets.Clear();
         db.MaintenanceCycles.RemoveRange(existing.MaintenanceCycles);
+        var photo = await db.VehiclePhotos
+            .SingleOrDefaultAsync(existingPhoto => existingPhoto.VehicleId == id, cancellationToken);
+        if (photo is not null)
+        {
+            db.VehiclePhotos.Remove(photo);
+        }
         db.Vehicles.Remove(existing);
         await db.SaveChangesAsync(cancellationToken);
         return id;

@@ -2,11 +2,10 @@
 
 Technical detail documentation for the functional concept in [`CONCEPT.md`](CONCEPT.md).
 
-These are target security requirements. The backend enforces ownership for
-every personal record
-([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)), but
-authentication does not exist yet: every request acts as a provisioned
-development user, so the API must not be exposed beyond a local machine.
+These are target security requirements. The backend implements authenticated
+sessions and enforces ownership for every personal record
+([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)); Strava
+integration remains planned.
 
 ## Authentication and authorization
 
@@ -29,7 +28,8 @@ development user, so the API must not be exposed beyond a local machine.
   accounts only and never grants access to another user's personal records.
 - Administrators can delete a user. This permanently removes the account and
   all of its data (activities including deleted ones, bicycles, gadgets, tags,
-  Events, Body-Stats, Strava connection and sessions) and cannot be undone.
+  bicycle photos, maintenance cycles, Events, Body-Stats, Strava connection
+  and sessions) and cannot be undone.
   Nobody can delete their own account.
 
 ## Protection of personal data
@@ -38,6 +38,12 @@ development user, so the API must not be exposed beyond a local machine.
 - Strava tokens are stored securely.
 - Communication is encrypted.
 - Inputs are validated server-side.
+- Bicycle photo reads, uploads and removal require authentication and enforce
+  the bicycle owner's context. Unknown and foreign-owned bicycles both return
+  `404`; uploads accept only decoded JPEG, PNG or WebP content within the
+  documented byte and pixel limits.
+- Validated bicycle photos are served with `Cache-Control: private, no-store`
+  and `X-Content-Type-Options: nosniff`.
 - Rate limiting protects login and synchronization from abuse.
 - CORS, XSS, CSRF and SQL injection protection must be addressed as
   appropriate to the selected implementation.
