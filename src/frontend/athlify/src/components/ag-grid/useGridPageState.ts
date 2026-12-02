@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { yearStartKey } from '../../lib/period'
 import { useChosenSavedView } from '../saved-views/useChosenSavedView'
@@ -10,6 +10,7 @@ import {
 } from '../saved-views/useSavedViews'
 import type { GridSavedView, GridStateCodec } from './gridStateCodec'
 import type { GridColumnState } from './useGridColumnPreferences'
+import { useQuickFilterDraft } from './useQuickFilterDraft'
 
 export type GridPageFilterControls = {
   quickFilter: string
@@ -39,8 +40,6 @@ export interface GridPageStateConfig<TColumnState extends GridColumnState, TWher
   selectViewByColumns: boolean
 }
 
-const quickFilterDelayMs = 250
-
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
   if (value !== null && typeof value === 'object') {
@@ -67,12 +66,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
   const { codec, urlParams, columnStorageKey, savedViewScope, storageLabel, buildWhere } = config
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
-  const [quickFilterDraft, setQuickFilterDraft] = useState<{
-    value: string
-    basedOn: string
-  } | null>(null)
-  const quickFilter =
-    quickFilterDraft?.basedOn === urlQuickFilter ? quickFilterDraft.value : urlQuickFilter
   const fromFilter = searchParams.get(urlParams.from) ?? ''
   const toFilter = searchParams.get(urlParams.to) ?? ''
   const filterModel = useMemo(() => codec.parseFilterModel(searchParams), [codec, searchParams])
@@ -86,6 +79,19 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       setSearchParams((current) => update(new URLSearchParams(current)), { replace: true })
     },
     [setSearchParams],
+  )
+
+  const commitQuickFilter = useCallback(
+    (value: string) =>
+      updateSearchParams((params) => {
+        setOrDelete(params, urlParams.quick, value)
+        return params
+      }),
+    [updateSearchParams, urlParams.quick],
+  )
+  const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
+    urlQuickFilter,
+    commitQuickFilter,
   )
 
   const where = useMemo(
@@ -103,11 +109,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       stableStringify(view.sort) === stableStringify(sortModel) &&
       (!config.selectViewByColumns ||
         codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)),
-  )
-
-  const onQuickFilterChange = useCallback(
-    (value: string) => setQuickFilterDraft({ value, basedOn: urlQuickFilter }),
-    [urlQuickFilter],
   )
 
   const onFromFilterChange = useCallback(
@@ -147,15 +148,15 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
   )
 
   const onResetFilters = useCallback(() => {
-    setQuickFilterDraft(null)
+    showWrittenValue('')
     updateSearchParams((params) => {
       clearFilterParams(params)
       return codec.applyGridState(params, {}, codec.parseSortModel(params))
     })
-  }, [clearFilterParams, codec, updateSearchParams])
+  }, [clearFilterParams, codec, showWrittenValue, updateSearchParams])
 
   const onResetTable = useCallback(() => {
-    setQuickFilterDraft(null)
+    showWrittenValue('')
     setColumnState([])
     setResetTableVersion((version) => version + 1)
     try {
@@ -167,7 +168,14 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       clearFilterParams(params)
       return codec.applyGridState(params, {}, [])
     })
-  }, [clearFilterParams, codec, columnStorageKey, storageLabel, updateSearchParams])
+  }, [
+    clearFilterParams,
+    codec,
+    columnStorageKey,
+    showWrittenValue,
+    storageLabel,
+    updateSearchParams,
+  ])
 
   const onGridStateChange = useCallback(
     (filters: Record<string, unknown>, sort: GridSavedView['sort']) =>
@@ -219,7 +227,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       const view = savedViewItems.find(({ id: savedViewId }) => savedViewId === id)
       if (!view) return
 
-      setQuickFilterDraft(null)
+      showWrittenValue(view.filters.quick)
       updateSearchParams((params) => {
         setOrDelete(params, urlParams.quick, view.filters.quick)
         setOrDelete(params, urlParams.from, view.filters.from)
@@ -232,6 +240,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       chooseSavedView,
       codec,
       savedViewItems,
+      showWrittenValue,
       updateSearchParams,
       urlParams.from,
       urlParams.quick,
@@ -243,17 +252,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
     async () => (selectedSavedViewId ? removeView(selectedSavedViewId) : false),
     [removeView, selectedSavedViewId],
   )
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      updateSearchParams((params) => {
-        setOrDelete(params, urlParams.quick, quickFilter)
-        return params
-      })
-      setQuickFilterDraft(null)
-    }, quickFilterDelayMs)
-    return () => window.clearTimeout(timeout)
-  }, [quickFilter, updateSearchParams, urlParams.quick, urlQuickFilter])
 
   return {
     where,

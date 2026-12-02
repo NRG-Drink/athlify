@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useQuickFilterDraft } from '../../components/ag-grid/useQuickFilterDraft'
 import {
   activityFilterModel,
   applyActivityQuery,
@@ -42,38 +43,24 @@ export function useActivitiesPageState(
   replaceParams: ReplaceParams,
 ) {
   const query = useMemo(() => parseActivityQuery(searchParams), [searchParams])
-  const [quickFilterDraft, setQuickFilterDraft] = useState<{
-    value: string
-    basedOn: string
-  } | null>(null)
-  const quickFilter =
-    quickFilterDraft?.basedOn === query.quickFilter ? quickFilterDraft.value : query.quickFilter
+  const changeQuery = useCallback(
+    (next: ActivityQuery) => replaceParams(applyActivityQuery(searchParams, next)),
+    [replaceParams, searchParams],
+  )
+  const commitQuickFilter = useCallback(
+    (quickFilter: string) => changeQuery({ ...query, quickFilter }),
+    [changeQuery, query],
+  )
+  const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
+    query.quickFilter,
+    commitQuickFilter,
+  )
   const currentQuery = useMemo(() => ({ ...query, quickFilter }), [query, quickFilter])
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
   const savedViews = useSavedViews('ACTIVITIES', activitiesSavedViewCodec)
   const { items: savedViewItems, save: saveView, remove: removeView } = savedViews
-
-  const changeQuery = useCallback(
-    (next: ActivityQuery) => replaceParams(applyActivityQuery(searchParams, next)),
-    [replaceParams, searchParams],
-  )
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      if (quickFilter !== query.quickFilter) {
-        changeQuery({ ...query, quickFilter })
-      }
-      setQuickFilterDraft(null)
-    }, 250)
-    return () => window.clearTimeout(timeout)
-  }, [changeQuery, quickFilter, query])
-
-  const onQuickFilterChange = useCallback(
-    (value: string) => setQuickFilterDraft({ value, basedOn: query.quickFilter }),
-    [query.quickFilter],
-  )
 
   const onFromFilterChange = useCallback(
     (fromFilter: string) => changeQuery({ ...currentQuery, fromFilter }),
@@ -89,23 +76,20 @@ export function useActivitiesPageState(
     changeQuery({ ...currentQuery, fromFilter, toFilter: localDateKey(now) })
   }, [changeQuery, currentQuery])
 
-  const onResetFilters = useCallback(
-    () => {
-      setQuickFilterDraft(null)
-      changeQuery({
-        ...currentQuery,
-        filters: {},
-        gridFilters: {},
-        quickFilter: '',
-        fromFilter: '',
-        toFilter: '',
-      })
-    },
-    [changeQuery, currentQuery],
-  )
+  const onResetFilters = useCallback(() => {
+    showWrittenValue('')
+    changeQuery({
+      ...currentQuery,
+      filters: {},
+      gridFilters: {},
+      quickFilter: '',
+      fromFilter: '',
+      toFilter: '',
+    })
+  }, [changeQuery, currentQuery, showWrittenValue])
 
   const onResetTable = useCallback(() => {
-    setQuickFilterDraft(null)
+    showWrittenValue('')
     setColumnState([])
     setResetTableVersion((version) => version + 1)
     try {
@@ -121,7 +105,7 @@ export function useActivitiesPageState(
       toFilter: '',
       sort: defaultActivitySort,
     })
-  }, [changeQuery])
+  }, [changeQuery, showWrittenValue])
 
   const onGridStateChange = useCallback(
     (model: ActivityGridFilterModel, sort: ActivitySort) => {
@@ -170,11 +154,11 @@ export function useActivitiesPageState(
       chooseView(id)
       const view = savedViewItems.find((item) => item.id === id)
       if (!view) return
-      setQuickFilterDraft(null)
+      showWrittenValue(view.query.quickFilter)
       setColumnState(view.columns)
       changeQuery(view.query)
     },
-    [changeQuery, chooseView, savedViewItems],
+    [changeQuery, chooseView, savedViewItems, showWrittenValue],
   )
 
   const onDeleteView = useCallback(
