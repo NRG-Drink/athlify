@@ -1,7 +1,10 @@
 import { act, render } from '@testing-library/react'
+import { RelayEnvironmentProvider } from 'react-relay'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEventsPageState } from '../../features/events/useEventsPageState'
+import { createTestEnvironment } from '../utils/relay'
+import { createSavedViewsServer } from '../utils/savedViews'
 
 type Snapshot = { quickFilter: string; q: string | null; where: unknown }
 
@@ -20,7 +23,12 @@ function renderPage(url = '/') {
   const router = createMemoryRouter([{ path: '/', element: <Probe /> }], {
     initialEntries: [url],
   })
-  render(<RouterProvider router={router} />)
+  const { environment } = createTestEnvironment(createSavedViewsServer().handle)
+  render(
+    <RelayEnvironmentProvider environment={environment}>
+      <RouterProvider router={router} />
+    </RelayEnvironmentProvider>,
+  )
 
   const latest = () => snapshots[snapshots.length - 1]
   const type = (value: string) => act(() => controls.state?.filters.onQuickFilterChange(value))

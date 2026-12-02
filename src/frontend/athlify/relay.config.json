@@ -5,6 +5,9 @@
   "excludes": ["**/node_modules/**", "**/__generated__/**"],
   "customScalarTypes": {
     "DateTime": "string",
-    "UUID": "string"
+    "UUID": "string",
+    "LocalDate": "string",
+    "Decimal": "number",
+    "Any": "unknown"
   }
 }

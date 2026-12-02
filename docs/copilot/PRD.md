@@ -70,14 +70,15 @@ Priorities (Must/Should/Could Have) are in the
 
 ## Constraints
 
-- The backend under `src/backend/` implements the domain model and its
-  GraphQL API without authentication, Strava synchronization or Dashboard
-  analyses; it is not the complete product.
+- The backend under `src/backend/` implements the owner-scoped GraphQL
+  domain model, authenticated sessions and bicycle-photo HTTP endpoints;
+  Strava synchronization and Dashboard analyses are not implemented.
 - The frontend app shell exists under `src/frontend/athlify/`. The Body-Stats
   page, the Activities list (with add, edit, duplicate and delete), the Settings
   page (profile, language and password), the Events management page and the
-  Administrator-only user management are implemented and talk to the backend;
-  Dashboard and Garage remain placeholders.
+  Administrator-only user management are implemented and talk to the backend,
+  as do a first Dashboard and the responsive Garage overview for bicycles,
+  gadgets, maintenance and optional bicycle photos.
 - Personal data must remain isolated to the logged-in user.
 - The user interface is bilingual in German and English; documentation is
   English-only.

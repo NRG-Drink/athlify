@@ -1,0 +1,29 @@
+using Athlify.Api.Domain.Common;
+
+namespace Athlify.Api.Domain.SavedViews;
+
+/// <summary>A named saved view of a table or a Dashboard preset, stored per user.</summary>
+public class SavedView : Entity, IOwned
+{
+    public int UserId { get; set; }
+
+    /// <summary>The page the view belongs to.</summary>
+    public SavedViewScope Scope { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The version of the <see cref="Data"/> format; the frontend owns the format and its versions.</summary>
+    public int Version { get; set; }
+
+    /// <summary>The view as a JSON object, stored as <c>jsonb</c>; the backend does not read its fields.</summary>
+    public string Data { get; set; } = "{}";
+}
+
+/// <summary>The page a <see cref="SavedView"/> belongs to.</summary>
+public enum SavedViewScope
+{
+    Activities,
+    Events,
+    BodyStats,
+    Dashboard,
+}

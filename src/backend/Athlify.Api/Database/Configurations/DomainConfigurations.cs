@@ -2,6 +2,7 @@ using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Strava;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
@@ -22,6 +23,21 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
     }
 }
 
+public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
+{
+    /// <summary>Longest stored <see cref="SavedView.Scope"/> name.</summary>
+    private const int MaxScopeLength = 20;
+
+    public void Configure(EntityTypeBuilder<SavedView> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(v => v.Scope).HasMaxLength(MaxScopeLength);
+        builder.Property(v => v.Name).HasMaxLength(SavedViewValidation.MaxNameLength);
+        builder.Property(v => v.Data).HasColumnType("jsonb");
+        builder.HasIndex(v => new { v.UserId, v.Scope, v.Name }).IsUnique();
+    }
+}
+
 public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
 {
     public void Configure(EntityTypeBuilder<Vehicle> builder)
@@ -36,6 +52,23 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
             .IsUnique()
             .HasFilter("\"StravaGearId\" IS NOT NULL");
         builder.HasMany(v => v.Tags).WithMany(t => t.Vehicles).UsingEntity("VehicleTags");
+    }
+}
+
+public class VehiclePhotoConfiguration : IEntityTypeConfiguration<VehiclePhoto>
+{
+    public void Configure(EntityTypeBuilder<VehiclePhoto> builder)
+    {
+        builder.HasKey(photo => photo.VehicleId);
+        builder.HasOne<Vehicle>()
+            .WithOne()
+            .HasForeignKey<VehiclePhoto>(photo => photo.VehicleId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(photo => photo.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(photo => photo.ContentType).HasMaxLength(32);
     }
 }
 

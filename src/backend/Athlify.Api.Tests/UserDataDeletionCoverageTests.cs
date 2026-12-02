@@ -10,7 +10,7 @@ public class UserDataDeletionCoverageTests
     public async Task EveryOwnedEntityIsRemovedWithItsUser()
     {
         var modelOwned = typeof(IOwned).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && typeof(IOwned).IsAssignableFrom(t) && typeof(Entity).IsAssignableFrom(t))
+            .Where(t => !t.IsAbstract && typeof(IOwned).IsAssignableFrom(t))
             .ToHashSet();
         var listed = UserDataDeletion.OwnedEntityTypes.ToHashSet();
 

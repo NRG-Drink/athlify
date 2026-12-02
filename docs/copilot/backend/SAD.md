@@ -7,16 +7,18 @@
 ## Overview
 
 Athlify's backend is the authoritative service for personal cycling data,
-domain calculations, synchronization and the frontend API contract. The
-repository contains the domain model with its GraphQL API; authentication,
-Strava synchronization and the Dashboard analyses are not implemented yet.
+domain calculations, synchronization and the frontend API contract. It
+provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
+endpoints. Strava synchronization and Dashboard analyses are not implemented
+yet.
 
 ## Architecture Style
 
 The backend is a modular monolith with one folder per domain area under
 `Domain/`, a shared EF Core DbContext as the data-access boundary and Hot
-Chocolate resolvers as the API layer. Authentication, synchronization and
-analytics will be added as further modules.
+Chocolate resolvers as the GraphQL layer. Authenticated sessions and
+owner-scoped data access are implemented; Strava synchronization and
+analytics remain future modules.
 
 ## Technology Stack
 
@@ -26,7 +28,7 @@ analytics will be added as further modules.
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
 | Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory in tests | Schema through EF Core migrations, applied at startup ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql` |
-| Auth | Backend-owned authentication and authorization (planned); ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Every request acts as a provisioned development user until authentication exists |
+| Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
 
 ## System Components
@@ -60,6 +62,7 @@ src/backend/
 │   │   ├── Users/                  # User, ICurrentUser, DevelopmentCurrentUser, provisioner, `me`
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
+│   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Strava/                 # StravaConnection (stored, not exposed)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
@@ -89,9 +92,10 @@ src/backend/
   base.
 - Ownership: `AthlifyDbContext` hides other users' records with the named
   query filter `Owner` and assigns new records to the signed-in user. The user
-  comes only from `ICurrentUser`; `DevelopmentCurrentUser` returns the
-  development Administrator that `DevelopmentUserProvisioner` creates at
-  startup ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
+  comes only from `ICurrentUser`; runtime authentication registers
+  `CurrentUserFromHttpContext`, which reads the user id from the validated
+  principal. Development startup provisions local accounts
+  ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
 - Activities are soft deleted (`NotDeleted` filter). `averageSpeed` and the
   merge totals are calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
@@ -108,6 +112,14 @@ src/backend/
     own and its mounted bicycles' activities, each once) and
     `MaintenanceDueCalculator`.
   - "Today" comes from `TimeProvider`.
+- `VehiclePhoto` is an owner-scoped one-to-one persistence record keyed by
+  `VehicleId`, not a GraphQL node. The vehicle exposes only batched
+  `hasPhoto`; photo bytes use authenticated `GET`, `PUT` and `DELETE`
+  `/api/vehicles/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
+  or WebP up to 5 MiB and enforce decoded image size limits. Reads return
+  `private, no-store` and `nosniff`. Vehicle and account deletion explicitly
+  remove the photo row for InMemory test parity; PostgreSQL also has a
+  cascading foreign key.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
   first name, last name, language and password. A field left out stays
   unchanged. The target is always `ICurrentUser`; the input has no id, role or
@@ -150,10 +162,12 @@ src/backend/
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
   `DatabaseSeed` tests in `Athlify.Api.Tests/DatabaseSeeds/` insert random
-  Events, Activities (with tags and one merge) and Body-Stats for the user in
-  `Database:OwnerUserId`.
-- There is no authentication, Strava synchronization or Dashboard analysis
-  yet. The Strava connection is stored but not exposed.
+  Events, Activities (with tags and one merge), Garage equipment (bicycles, one
+  of them deactivated, gadgets and maintenance cycles; assigned to activities
+  without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
+- Authenticated sessions and owner-scoped access are implemented. Strava
+  synchronization and Dashboard analysis are not; the Strava connection is
+  stored but not exposed.
 
 ## Backend responsibility
 
@@ -166,7 +180,7 @@ The application should grow into clearly separated domain areas:
 1. Authentication and user assignment
 2. Activities and Strava synchronization
 3. Dashboard and analyses
-4. Garage with bicycles and gadgets
+4. Garage with bicycles, bicycle photos, gadgets and maintenance
 5. Body-Stats
 6. Events
 
@@ -207,6 +221,9 @@ Each area should separate domain logic, data access and presentation so that per
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - Merges retain the original Activities traceably; an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
+- Saved views and Presets are stored per user with an opaque `jsonb` payload;
+  the backend validates only its shape and size, never its fields
+  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 - The target entities and relationships are defined in the ERD in
   [`data-model.md`](../../concept/data-model.md#entity-relationship-diagram)
   ([ADR-008](../adr/ADR-008-domain-data-model.md)).

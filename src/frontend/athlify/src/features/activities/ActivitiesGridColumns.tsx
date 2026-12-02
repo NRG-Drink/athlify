@@ -8,6 +8,8 @@ import {
   createGridNumberFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
+import { TagChips } from '../../components/TagChips'
+import { vehicleLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
@@ -23,11 +25,10 @@ import {
   formatHeartRate,
   formatOptionalNumber,
   moodEmojiOf,
-  vehicleLabel,
   windEmojiOf,
 } from './activityFormatting'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
-import { ActivityEmojiValue, ActivityTagChips } from './ActivityGridCellRenderers'
+import { ActivityEmojiValue } from './ActivityGridCellRenderers'
 import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivitiesChecklistFilterParams = {
@@ -61,6 +62,8 @@ type ActivitiesGridColumnOptions = {
   onTogglePin: (row: ActivityRow) => void
   onDelete: (row: ActivityRow) => void
 }
+
+const VISIBLE_TAGS = 2
 
 const gadgetNames = (row: ActivityRow) => row.gadgets.map(vehicleLabel).join(', ')
 function selectionOptions<T extends { id: string }>(
@@ -567,8 +570,10 @@ export function useActivitiesGridColumns({
           onCreateTag,
           isCreatingTag,
         }),
-        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? <ActivityTagChips row={data} /> : null,
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
+          if (!data) return null
+          return data.tags.length > 0 ? <TagChips tags={data.tags} limit={VISIBLE_TAGS} /> : '—'
+        },
       },
     ]
     return withHeaderHints(columns, (columnId) =>

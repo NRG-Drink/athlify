@@ -8,7 +8,6 @@ import { localDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
-  EVENTS_VIEWS_STORAGE_KEY,
   eventsGridStateCodec,
   type EventsColumnState,
 } from './EventsGridState'
@@ -45,7 +44,7 @@ const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
   codec: eventsGridStateCodec,
   urlParams: { quick: 'q', from: 'from', to: 'to' },
   columnStorageKey: EVENTS_COLUMN_STORAGE_KEY,
-  viewsStorageKey: EVENTS_VIEWS_STORAGE_KEY,
+  savedViewScope: 'EVENTS',
   storageLabel: 'My Events',
   buildWhere: buildEventsWhere,
   selectViewByColumns: false,

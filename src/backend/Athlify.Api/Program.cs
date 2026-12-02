@@ -26,6 +26,7 @@ public partial class Program
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
             .AddDataLoader<VehicleDistanceDataLoader>()
+            .AddDataLoader<VehiclePhotoPresenceDataLoader>()
             .AddDataLoader<GadgetDistanceDataLoader>()
             .AddDataLoader<MaintenanceProgressDataLoader>()
             .AddGlobalObjectIdentification()
@@ -61,6 +62,7 @@ public partial class Program
         builder.AddDomainServices();
         var app = builder.Build();
         app.UseAuth();
+        app.MapVehiclePhotoEndpoints();
 
         if (app.Configuration.GetValue<bool>("Database:AutoMigrate", true))
         {

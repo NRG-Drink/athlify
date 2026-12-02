@@ -7,7 +7,6 @@ import {
 import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
 
 export const EVENTS_COLUMN_STORAGE_KEY = 'athlify.events.columns.v1'
-export const EVENTS_VIEWS_STORAGE_KEY = 'athlify.events.views.v1'
 export const EVENTS_FILTER_PREFIX = 'filter.'
 export const EVENTS_FILTERS_PARAM = 'gridFilters'
 export const EVENTS_SORT_PARAM = 'gridSort'
@@ -46,5 +45,3 @@ export const applyEventsGridState = eventsGridStateCodec.applyGridState
 export const parseEventsColumnState = eventsGridStateCodec.columns.parse
 export const parseEventsColumnStateValue = eventsGridStateCodec.columns.parseValue
 export const serializeEventsColumnState = eventsGridStateCodec.columns.serialize
-export const parseEventsSavedViews = eventsGridStateCodec.parseSavedViews
-export const serializeEventsSavedViews = eventsGridStateCodec.serializeSavedViews

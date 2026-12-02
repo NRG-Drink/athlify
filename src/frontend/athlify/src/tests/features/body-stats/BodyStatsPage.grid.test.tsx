@@ -4,13 +4,12 @@ import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { dayEndIso, dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import {
   BODY_STATS_COLUMN_STORAGE_KEY,
-  BODY_STATS_VIEWS_STORAGE_KEY,
   parseBodyStatsColumnState,
-  parseBodyStatsSavedViews,
 } from '../../../features/body-stats/BodyStatsGridState'
 import { formatDateTime } from '../../../lib/dates'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { createSavedViewsServer } from '../../utils/savedViews'
 
 const GRID = 'BodyStatsGridPageQuery'
 const UPDATE = 'useBodyStatsMutationsUpdateMutation'
@@ -42,8 +41,9 @@ const gridPage = (nodes: ReturnType<typeof entry>[]) => ({
 
 type Handler = (operation: string, variables: unknown) => unknown
 
-const page = (handler: Handler = () => undefined, path = '/body-stats', rows = [newest, older]) =>
-  renderWithRelay(
+const page = (handler: Handler = () => undefined, path = '/body-stats', rows = [newest, older]) => {
+  const savedViews = createSavedViewsServer()
+  const rendered = renderWithRelay(
     <BodyStatsPage />,
     (operation, variables) => {
       if (operation === GRID) return gridPage(rows)
@@ -51,10 +51,12 @@ const page = (handler: Handler = () => undefined, path = '/body-stats', rows = [
         return { data: { bodyStats: { totalCount: rows.length, nodes: rows.slice(0, 1) } } }
       }
       if (operation === 'BodyStatsChartPageQuery') return gridPage(rows)
-      return handler(operation, variables)
+      return handler(operation, variables) ?? savedViews.handle(operation, variables)
     },
     { path, routePath: '/body-stats' },
   )
+  return { ...rendered, savedViews }
+}
 
 const waitForRows = () => screen.findByText(formatDateTime(new Date(newest.date)))
 
@@ -84,7 +86,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   localStorage.removeItem(BODY_STATS_COLUMN_STORAGE_KEY)
-  localStorage.removeItem(BODY_STATS_VIEWS_STORAGE_KEY)
 })
 
 describe('BodyStatsPage grid', () => {
@@ -167,7 +168,7 @@ describe('BodyStatsPage grid', () => {
   })
 
   it('saves, applies and deletes a view, and persists column visibility', async () => {
-    const { user, router } = page(undefined, '/body-stats?q=easy')
+    const { user, router, savedViews } = page(undefined, '/body-stats?q=easy')
     await waitForRows()
 
     await user.click(screen.getByRole('button', { name: 'Spalten' }))
@@ -186,10 +187,12 @@ describe('BodyStatsPage grid', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Locker')
     await user.click(screen.getByRole('button', { name: 'Ansicht speichern' }))
 
-    const saved = parseBodyStatsSavedViews(localStorage.getItem(BODY_STATS_VIEWS_STORAGE_KEY))
-    expect(saved).toHaveLength(1)
-    expect(saved[0]).toMatchObject({ name: 'Locker', filters: { quick: 'easy' } })
-    expect(saved[0]?.columns.find(({ colId }) => colId === 'comment')?.hide).toBe(true)
+    await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
+    const saved = savedViews.of('BODY_STATS')
+    expect(saved[0]).toMatchObject({ name: 'Locker', data: { filters: { quick: 'easy' } } })
+    const savedColumns = (saved[0]?.data as { columns: { colId: string; hide?: boolean }[] })
+      .columns
+    expect(savedColumns.find(({ colId }) => colId === 'comment')?.hide).toBe(true)
 
     await user.clear(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }))
     await user.type(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }), 'hard')
@@ -207,11 +210,7 @@ describe('BodyStatsPage grid', () => {
     })
 
     await user.click(screen.getByRole('button', { name: 'Ansicht löschen' }))
-    await waitFor(() => {
-      expect(parseBodyStatsSavedViews(localStorage.getItem(BODY_STATS_VIEWS_STORAGE_KEY))).toEqual(
-        [],
-      )
-    })
+    await waitFor(() => expect(savedViews.of('BODY_STATS')).toEqual([]))
   }, 30000)
 
   it('offers the hidden ID column in the column picker', async () => {

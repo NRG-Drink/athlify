@@ -1,4 +1,12 @@
 import { useCallback, useState } from 'react'
+import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
+import {
+  maxSavedViewNameLength,
+  useSavedViews,
+  type SavedViewCodec,
+  type SavedViewControls,
+  type StoredSavedView,
+} from '../../components/saved-views/useSavedViews'
 import {
   chartMetricById,
   chartMetricGroups,
@@ -12,7 +20,6 @@ import {
 } from './dashboardMetrics'
 
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
-export const DASHBOARD_VIEWS_STORAGE_KEY = 'athlify.dashboard.views.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
 export const dashboardCards = ['table'] as const
@@ -188,72 +195,75 @@ export function useDashboardPreferences() {
   return { preferences, updatePreferences }
 }
 
-/** A saved preset: a name and the URL parameters of the filters. */
-export interface DashboardView {
-  id: string
-  name: string
+/** The stored payload of a preset: the URL parameters of the filters. */
+export interface DashboardViewData {
   search: string
 }
 
-export function parseDashboardViews(raw: string | null): DashboardView[] {
-  if (!raw) return []
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (!Array.isArray(value)) return []
-    return value.filter(
-      (item): item is DashboardView =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof item.id === 'string' &&
-        typeof item.name === 'string' &&
-        typeof item.search === 'string',
-    )
-  } catch {
-    return []
-  }
+/** A saved preset: a name and the URL parameters of the filters. */
+export type DashboardView = StoredSavedView<DashboardViewData>
+
+export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
+  version: 1,
+  parse: (data) =>
+    typeof data === 'object' &&
+    data !== null &&
+    typeof (data as { search?: unknown }).search === 'string'
+      ? { search: (data as { search: string }).search }
+      : null,
+  serialize: ({ search }) => ({ search }),
 }
 
-function readViews(): DashboardView[] {
-  try {
-    return parseDashboardViews(window.localStorage.getItem(DASHBOARD_VIEWS_STORAGE_KEY))
-  } catch (error) {
-    console.error('Could not restore dashboard presets.', error)
-    return []
-  }
-}
+/**
+ * The user's saved presets as the controls of the preset picker: `search` is the current URL
+ * search of the filters, and `applySearch` replaces it with a preset's.
+ */
+export function useDashboardViews(
+  search: string,
+  applySearch: (search: string) => void,
+): SavedViewControls<DashboardView> {
+  const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
+  const { items, save: saveView, remove: removeView } = savedViews
+  const { selectedId, choose } = useChosenSavedView(items, (view) => view.search === search)
 
-/** The saved presets and the actions that store a change at once. */
-export function useDashboardViews() {
-  const [views, setViews] = useState(readViews)
-  const [storageFailed, setStorageFailed] = useState(false)
-
-  const store = useCallback((next: DashboardView[]) => {
-    setViews(next)
-    try {
-      window.localStorage.setItem(DASHBOARD_VIEWS_STORAGE_KEY, JSON.stringify(next))
-      setStorageFailed(false)
-    } catch (error) {
-      console.error('Could not save dashboard presets.', error)
-      setStorageFailed(true)
-    }
-  }, [])
-
-  const save = useCallback(
-    (rawName: string, search: string) => {
+  const onSave = useCallback(
+    async (rawName: string) => {
       const name = rawName.trim()
-      const duplicate = views.some(
+      const duplicate = items.some(
         (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
       )
-      if (!name || duplicate) return
-      store([...views, { id: crypto.randomUUID(), name, search }])
+      if (!name || name.length > maxSavedViewNameLength || duplicate) return false
+      const savedId = await saveView(name, { search })
+      if (savedId) choose(savedId)
+      return savedId !== null
     },
-    [store, views],
+    [choose, items, saveView, search],
   )
 
-  const remove = useCallback(
-    (id: string) => store(views.filter((view) => view.id !== id)),
-    [store, views],
+  const onApply = useCallback(
+    (id: string) => {
+      choose(id)
+      const view = items.find((item) => item.id === id)
+      if (view) applySearch(view.search)
+    },
+    [applySearch, choose, items],
   )
 
-  return { views, storageFailed, save, remove }
+  const onDelete = useCallback(
+    async () => (selectedId ? removeView(selectedId) : false),
+    [removeView, selectedId],
+  )
+
+  return {
+    items,
+    selectedId,
+    status: savedViews.status,
+    isSaving: savedViews.isSaving,
+    changeError: savedViews.changeError,
+    canSave: true,
+    onApply,
+    onSave,
+    onDelete,
+    onRetry: savedViews.retry,
+  }
 }

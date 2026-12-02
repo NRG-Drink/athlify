@@ -13,12 +13,16 @@ import {
 import { setActivityFilterValues, type ActivityFilterKey } from './activityFilters'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
-  ACTIVITIES_VIEWS_STORAGE_KEY,
-  parseActivitiesSavedViews,
-  serializeActivitiesSavedViews,
+  activitiesSavedViewCodec,
   type ActivitiesColumnState,
   type ActivitiesSavedView,
 } from './ActivitiesGridState'
+import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
+import {
+  maxSavedViewNameLength,
+  useSavedViews,
+  type SavedViewControls,
+} from '../../components/saved-views/useSavedViews'
 import { localDateKey, yearStartKey } from '../../lib/period'
 
 type ReplaceParams = (params: URLSearchParams) => void
@@ -32,18 +36,6 @@ function stableStringify(value: unknown): string {
       .join(',')}}`
   }
   return JSON.stringify(value) ?? 'undefined'
-}
-
-function initialViewStore() {
-  try {
-    const raw = window.localStorage.getItem(ACTIVITIES_VIEWS_STORAGE_KEY)
-    const parsed: unknown = raw ? JSON.parse(raw) : []
-    if (!Array.isArray(parsed)) throw new Error('Saved Activities views must be a JSON array.')
-    return { views: parseActivitiesSavedViews(raw), failed: false }
-  } catch (error) {
-    console.error('Could not restore Activities saved views.', error)
-    return { views: [] as ActivitiesSavedView[], failed: true }
-  }
 }
 
 export function useActivitiesPageState(
@@ -67,7 +59,8 @@ export function useActivitiesPageState(
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
-  const [viewStore, setViewStore] = useState(initialViewStore)
+  const savedViews = useSavedViews('ACTIVITIES', activitiesSavedViewCodec)
+  const { items: savedViewItems, save: saveView, remove: removeView } = savedViews
 
   const onFromFilterChange = useCallback(
     (fromFilter: string) => changeQuery({ ...currentQuery, fromFilter }),
@@ -83,20 +76,17 @@ export function useActivitiesPageState(
     changeQuery({ ...currentQuery, fromFilter, toFilter: localDateKey(now) })
   }, [changeQuery, currentQuery])
 
-  const onResetFilters = useCallback(
-    () => {
-      showWrittenValue('')
-      changeQuery({
-        ...currentQuery,
-        filters: {},
-        gridFilters: {},
-        quickFilter: '',
-        fromFilter: '',
-        toFilter: '',
-      })
-    },
-    [changeQuery, currentQuery, showWrittenValue],
-  )
+  const onResetFilters = useCallback(() => {
+    showWrittenValue('')
+    changeQuery({
+      ...currentQuery,
+      filters: {},
+      gridFilters: {},
+      quickFilter: '',
+      fromFilter: '',
+      toFilter: '',
+    })
+  }, [changeQuery, currentQuery, showWrittenValue])
 
   const onResetTable = useCallback(() => {
     showWrittenValue('')
@@ -133,60 +123,48 @@ export function useActivitiesPageState(
     [changeQuery, currentQuery],
   )
 
-  const selectedViewId =
-    viewStore.views.find(
-      (view) =>
-        stableStringify(
-          applyActivityQuery(new URLSearchParams(), view.query).toString(),
-        ) ===
-        stableStringify(applyActivityQuery(new URLSearchParams(), currentQuery).toString()) &&
-        stableStringify(view.columns) === stableStringify(columnState),
-    )?.id ?? ''
-
-  const persistSavedViews = useCallback((views: ActivitiesSavedView[]) => {
-    try {
-      window.localStorage.setItem(ACTIVITIES_VIEWS_STORAGE_KEY, serializeActivitiesSavedViews(views))
-      setViewStore({ views, failed: false })
-    } catch (error) {
-      console.error('Could not save Activities views.', error)
-      setViewStore((current) => ({ ...current, failed: true }))
-    }
-  }, [])
+  const { selectedId: selectedViewId, choose: chooseView } = useChosenSavedView(
+    savedViewItems,
+    (view) =>
+      applyActivityQuery(new URLSearchParams(), view.query).toString() ===
+        applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
+      stableStringify(view.columns) === stableStringify(columnState),
+  )
 
   const onSaveView = useCallback(
-    (rawName: string) => {
+    async (rawName: string) => {
       const name = rawName.trim()
       if (
         !name ||
-        name.length > 80 ||
+        name.length > maxSavedViewNameLength ||
         columnState.length === 0 ||
-        viewStore.views.some((view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase())
+        savedViewItems.some((view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase())
       ) {
-        return
+        return false
       }
-      persistSavedViews([
-        ...viewStore.views,
-        { id: window.crypto.randomUUID(), name, query: currentQuery, columns: columnState },
-      ])
+      const savedId = await saveView(name, { query: currentQuery, columns: columnState })
+      if (savedId) chooseView(savedId)
+      return savedId !== null
     },
-    [columnState, currentQuery, persistSavedViews, viewStore.views],
+    [chooseView, columnState, currentQuery, saveView, savedViewItems],
   )
 
   const onApplyView = useCallback(
     (id: string) => {
-      const view = viewStore.views.find((item) => item.id === id)
+      chooseView(id)
+      const view = savedViewItems.find((item) => item.id === id)
       if (!view) return
       showWrittenValue(view.query.quickFilter)
       setColumnState(view.columns)
       changeQuery(view.query)
     },
-    [changeQuery, showWrittenValue, viewStore.views],
+    [changeQuery, chooseView, savedViewItems, showWrittenValue],
   )
 
-  const onDeleteView = useCallback(() => {
-    if (!selectedViewId) return
-    persistSavedViews(viewStore.views.filter((view) => view.id !== selectedViewId))
-  }, [persistSavedViews, selectedViewId, viewStore.views])
+  const onDeleteView = useCallback(
+    async () => (selectedViewId ? removeView(selectedViewId) : false),
+    [removeView, selectedViewId],
+  )
 
   return {
     query,
@@ -209,14 +187,17 @@ export function useActivitiesPageState(
       onActivityFilterChange,
     },
     views: {
-      items: viewStore.views,
+      items: savedViewItems,
       selectedId: selectedViewId,
-      storageFailed: viewStore.failed,
+      status: savedViews.status,
+      isSaving: savedViews.isSaving,
+      changeError: savedViews.changeError,
       canSave: columnState.length > 0,
       onApply: onApplyView,
       onSave: onSaveView,
       onDelete: onDeleteView,
-    },
+      onRetry: savedViews.retry,
+    } satisfies SavedViewControls<ActivitiesSavedView>,
   }
 }
 

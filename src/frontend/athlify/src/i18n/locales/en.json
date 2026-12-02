@@ -20,7 +20,11 @@
         "presetSave": "Save preset",
         "presetDelete": "Delete preset",
         "presetDuplicate": "A preset with this name already exists.",
-        "presetStorageFailed": "The presets could not be saved in the browser.",
+        "presetLoading": "Loading presets …",
+        "presetLoadFailed": "The presets could not be loaded.",
+        "presetSaveFailed": "The preset could not be saved.",
+        "presetDeleteFailed": "The preset could not be deleted.",
+        "presetLimitReached": "You can save at most {{max}} presets.",
         "reset": "Reset filters",
         "period": "Period",
         "periods": {
@@ -163,8 +167,7 @@
       "loading": "Loading …",
       "empty": "No data yet.",
       "error": "The data could not be loaded.",
-      "retry": "Try again",
-      "comingSoon": "Coming soon. {{message}}"
+      "retry": "Try again"
     },
     "auth": {
       "restoringSession": "Restoring your session …",
@@ -305,10 +308,123 @@
       "title": "Something went wrong",
       "message": "This page could not be displayed. Please try again."
     },
-    "placeholder": {
-      "activities": "Soon you will manage all activities here, imported from Strava or entered manually.",
-      "garage": "Soon you will record your bicycles and gadgets here.",
-      "events": "Soon you will document crashes, repairs, breaks and other events here."
+    "garage": {
+      "bicycles": {
+        "title": "Bicycles",
+        "add": "Add bicycle",
+        "editTitle": "Edit bicycle",
+        "addTitle": "Add bicycle",
+        "emptyTitle": "No bicycles yet",
+        "emptyMessage": "Add your first bicycle to keep its distance and maintenance in view.",
+        "saved": "Bicycle saved.",
+        "deleted": "Bicycle deleted."
+      },
+      "gadgets": {
+        "title": "Gadgets",
+        "add": "Add gadget",
+        "editTitle": "Edit gadget",
+        "addTitle": "Add gadget",
+        "emptyTitle": "No gadgets yet",
+        "emptyMessage": "Add gadgets to link them with your bicycles and activities.",
+        "mountedOn": "Mounted on: {{equipment}}",
+        "inactive": "Inactive",
+        "moreAvailable": "Only {{shown}} gadgets are shown.",
+        "saved": "Gadget saved.",
+        "deleted": "Gadget deleted."
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "add": "Add maintenance interval",
+        "editTitle": "Edit maintenance interval",
+        "addTitle": "Add maintenance interval",
+        "emptyTitle": "No maintenance intervals",
+        "emptyMessage": "Add an interval to keep the next service in view.",
+        "distanceSinceService": "{{distance}} km since last service",
+        "daysSinceService": "{{days}} days since last service",
+        "intervalDistance": "Interval: {{distance}} km",
+        "intervalDays": "Interval: {{days}} days",
+        "lastServiceDate": "Last service: {{date}}",
+        "lastServiceDateMissing": "Last service: —",
+        "saved": "Maintenance interval saved.",
+        "deleted": "Maintenance interval deleted."
+      },
+      "distance": {
+        "label": "Total",
+        "unit": "km"
+      },
+      "purchaseDate": "Purchase date: {{date}}",
+      "purchaseDateMissing": "Purchase date: — (not recorded)",
+      "deactivatedOn": "Deactivated on {{date}}",
+      "moreAvailable": "Only {{shown}} bicycles are shown.",
+      "loadFailed": "The Garage could not be loaded.",
+      "noEquipment": "Not assigned",
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "vehicle": {
+          "title": "Delete bicycle?",
+          "description": "Are you sure you want to delete “{{name}}”? Its maintenance intervals will also be deleted."
+        },
+        "gadget": {
+          "title": "Delete gadget?",
+          "description": "Are you sure you want to delete “{{name}}”?"
+        },
+        "maintenance": {
+          "title": "Delete maintenance interval?",
+          "description": "Are you sure you want to delete “{{name}}”?"
+        }
+      },
+      "fields": {
+        "brand": "Brand",
+        "model": "Model",
+        "nickname": "Name",
+        "purchaseDate": "Purchase date",
+        "deactivationDate": "Out of use from",
+        "price": "Price",
+        "description": "Description",
+        "mountedOn": "Mounted on",
+        "name": "Interval name",
+        "equipment": "Bicycle or gadget",
+        "intervalDistance": "Interval in kilometres",
+        "intervalDays": "Interval in days",
+        "lastServiceDate": "Last service"
+      },
+      "photo": {
+        "label": "Photo of {{name}}",
+        "choose": "Choose photo",
+        "remove": "Remove photo",
+        "removeSelected": "The photo will be removed after saving.",
+        "fileTooLarge": "The photo must be no larger than 5 MiB.",
+        "unsupportedType": "Choose a JPEG, PNG or WebP image.",
+        "uploadFailed": "The bicycle was saved, but its photo could not be saved.",
+        "removeFailed": "The bicycle was saved, but its photo could not be removed.",
+        "retry": "Retry"
+      },
+      "status": {
+        "OK": "Good",
+        "DUE_SOON": "Due soon",
+        "DUE": "Due",
+        "UNKNOWN": "Unknown",
+        "INACTIVE": "Inactive"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the interval.",
+        "brandAndModelRequired": "Enter a brand and model.",
+        "equipmentRequired": "Choose a bicycle or gadget."
+      },
+      "errors": {
+        "saveFailed": "The change could not be saved.",
+        "deleteFailed": "The entry could not be deleted."
+      }
+    },
+    "sources": {
+      "MANUAL": "Manual",
+      "STRAVA": "Strava"
+    },
+    "tags": {
+      "more": "+{{count}}"
     },
     "settings": {
       "loadFailed": "The settings could not be loaded.",
@@ -373,7 +489,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save view",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved in this browser."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "columnPicker": {
         "open": "Columns",
@@ -445,7 +565,6 @@
       "table": {
         "caption": "Activities"
       },
-      "moreTags": "+{{count}}",
       "resultCount_one": "{{count}} activity",
       "resultCount_other": "{{count}} activities",
       "loadFailed": "Activities could not be loaded.",
@@ -526,10 +645,6 @@
           "effortRange": "Please choose a value between 1 and 10.",
           "descriptionLength": "At most {{max}} characters."
         }
-      },
-      "sources": {
-        "MANUAL": "Manual",
-        "STRAVA": "Strava"
       }
     },
     "bodyStats": {
@@ -625,7 +740,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save view",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved in this browser."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "gridFilter": {
         "none": "No filter",
@@ -697,7 +816,11 @@
         "duplicateName": "A view with this name already exists.",
         "save": "Save",
         "delete": "Delete view",
-        "storageFailed": "Views could not be saved or loaded."
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views."
       },
       "resetTable": "Reset table",
       "resultCount_one": "{{count}} event",

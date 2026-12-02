@@ -5,6 +5,7 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Strava;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Vehicles;
@@ -28,7 +29,9 @@ public sealed class UserDataDeletion
         typeof(BodyStats),
         typeof(Event),
         typeof(StravaConnection),
+        typeof(SavedView),
         typeof(Tag),
+        typeof(VehiclePhoto),
         typeof(Vehicle),
         typeof(Gadget),
         typeof(MaintenanceCycle),
@@ -42,7 +45,9 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<BodyStats>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Event>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<StravaConnection>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<SavedView>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<VehiclePhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Vehicle>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);

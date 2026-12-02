@@ -1,24 +1,27 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import type { ReactNode } from 'react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  EVENTS_COLUMN_STORAGE_KEY,
-  EVENTS_VIEWS_STORAGE_KEY,
-  parseEventsSavedViews,
-} from '../../features/events/EventsGridState'
+import { EVENTS_COLUMN_STORAGE_KEY } from '../../features/events/EventsGridState'
 import { useEventsPageState } from '../../features/events/useEventsPageState'
+import { relayHookWrapper, type Handler } from '../utils/relay'
+import { createSavedViewsServer, SAVE_SAVED_VIEW } from '../utils/savedViews'
 
 const columns = [{ colId: 'name', width: 200 }]
 const sort = JSON.stringify([{ colId: 'name', sort: 'asc' }])
 
-function renderState(url = '/') {
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
+function renderState(url = '/', handler: Handler = createSavedViewsServer().handle) {
+  const { wrapper, calls } = relayHookWrapper(handler, { path: url })
+  const rendered = renderHook(
+    () => ({ state: useEventsPageState(), search: useLocation().search }),
+    { wrapper },
   )
-  return renderHook(() => ({ state: useEventsPageState(), search: useLocation().search }), {
-    wrapper,
-  })
+  return { ...rendered, calls }
+}
+
+async function renderLoaded(url = '/', handler?: Handler) {
+  const rendered = renderState(url, handler)
+  await waitFor(() => expect(rendered.result.current.state.views.status).toBe('ready'))
+  return rendered
 }
 
 const params = (search: string) => new URLSearchParams(search)
@@ -75,12 +78,23 @@ describe('useGridPageState', () => {
     expect(log).toHaveBeenCalled()
   })
 
-  it('saves, applies and deletes a view', async () => {
-    const { result } = renderState('/?q=run&from=2026-01-01')
+  it('saves, applies and deletes a view on the server', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/?q=run&from=2026-01-01', server.handle)
     act(() => result.current.state.onColumnStateChange(columns))
 
-    act(() => result.current.state.views.onSave('  Runs  '))
-    expect(parseEventsSavedViews(localStorage.getItem(EVENTS_VIEWS_STORAGE_KEY))).toHaveLength(1)
+    let saved = false
+    await act(async () => {
+      saved = await result.current.state.views.onSave('  Runs  ')
+    })
+    expect(saved).toBe(true)
+    expect(server.of('EVENTS')).toMatchObject([
+      {
+        name: 'Runs',
+        version: 1,
+        data: { filters: { quick: 'run', from: '2026-01-01' }, columns },
+      },
+    ])
     await waitFor(() => expect(result.current.state.views.selectedId).not.toBe(''))
 
     act(() => result.current.state.filters.onResetFilters())
@@ -90,61 +104,101 @@ describe('useGridPageState', () => {
     await waitFor(() => expect(params(result.current.search).get('q')).toBe('run'))
     expect(params(result.current.search).get('from')).toBe('2026-01-01')
 
-    act(() => result.current.state.views.onDelete())
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
     expect(result.current.state.views.items).toEqual([])
+    expect(server.of('EVENTS')).toEqual([])
   })
 
-  it('does not save a view without columns', () => {
-    const { result } = renderState()
+  it('loads the saved views of its own scope', async () => {
+    const server = createSavedViewsServer([
+      {
+        id: 'SavedView:1',
+        scope: 'EVENTS',
+        name: 'Repairs',
+        version: 1,
+        data: { filters: { quick: 'repair', from: '', to: '', grid: {} }, sort: [], columns },
+      },
+      { id: 'SavedView:2', scope: 'BODY_STATS', name: 'Weight', version: 1, data: {} },
+    ])
 
-    act(() => result.current.state.views.onSave('Runs'))
+    const { result } = await renderLoaded('/', server.handle)
 
-    expect(result.current.state.views.items).toEqual([])
+    expect(result.current.state.views.items.map(({ name }) => name)).toEqual(['Repairs'])
   })
 
-  it('does not save an empty or duplicate view name', () => {
-    const { result } = renderState()
+  it('does not save a view without columns', async () => {
+    const { result, calls } = await renderLoaded()
+
+    await act(async () => {
+      expect(await result.current.state.views.onSave('Runs')).toBe(false)
+    })
+
+    expect(calls(SAVE_SAVED_VIEW)).toEqual([])
+  })
+
+  it('does not save an empty or duplicate view name', async () => {
+    const { result, calls } = await renderLoaded()
     act(() => result.current.state.onColumnStateChange(columns))
 
-    act(() => result.current.state.views.onSave('   '))
-    act(() => result.current.state.views.onSave('Runs'))
-    act(() => result.current.state.views.onSave('runs'))
+    await act(async () => {
+      await result.current.state.views.onSave('   ')
+    })
+    await act(async () => {
+      await result.current.state.views.onSave('Runs')
+    })
+    await act(async () => {
+      await result.current.state.views.onSave('runs')
+    })
 
     expect(result.current.state.views.items).toHaveLength(1)
+    expect(calls(SAVE_SAVED_VIEW)).toHaveLength(1)
   })
 
-  it('ignores applying or deleting a view that does not exist', () => {
-    const { result } = renderState('/?q=run')
+  it('ignores applying or deleting a view that does not exist', async () => {
+    const { result } = await renderLoaded('/?q=run')
 
     act(() => result.current.state.views.onApply('missing'))
-    act(() => result.current.state.views.onDelete())
+    await act(async () => {
+      expect(await result.current.state.views.onDelete()).toBe(false)
+    })
 
     expect(params(result.current.search).get('q')).toBe('run')
   })
 
-  it('flags a storage failure when the saved views cannot be read', () => {
+  it('reports a load failure and loads again on retry', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked')
+    const server = createSavedViewsServer()
+    let fail = true
+    const { result } = renderState('/', (operation, variables) => {
+      if (fail) return Promise.reject(new Error('offline'))
+      return server.handle(operation, variables)
     })
 
-    const { result } = renderState()
-
-    expect(result.current.state.views.storageFailed).toBe(true)
+    await waitFor(() => expect(result.current.state.views.status).toBe('error'))
     expect(result.current.state.views.items).toEqual([])
+
+    fail = false
+    act(() => result.current.state.views.onRetry())
+
+    await waitFor(() => expect(result.current.state.views.status).toBe('ready'))
   })
 
-  it('flags a storage failure when a view cannot be saved', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('full')
-    })
-    const { result } = renderState()
+  it('reports a failed save and keeps the views unchanged', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/', (operation, variables) =>
+      operation === SAVE_SAVED_VIEW
+        ? { data: null, errors: [{ message: 'server text', extensions: { code: 'X' } }] }
+        : server.handle(operation, variables),
+    )
     act(() => result.current.state.onColumnStateChange(columns))
 
-    act(() => result.current.state.views.onSave('Runs'))
+    await act(async () => {
+      expect(await result.current.state.views.onSave('Runs')).toBe(false)
+    })
 
-    expect(result.current.state.views.storageFailed).toBe(true)
+    expect(result.current.state.views.changeError).toBe('save')
     expect(result.current.state.views.items).toEqual([])
   })
 })

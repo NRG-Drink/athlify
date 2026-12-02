@@ -33,8 +33,8 @@ follows the operating system. Every rule below holds in both modes.
 - The UI is bilingual, German first and English (i18next, ADR-003). Swiss
   German spelling: "schliessen", "grösser", never "ß". Bicycles are
   "Velos".
-- Address the rider with informal *du*: "Hier erfasst du bald deine Velos
-  und Gadgets."
+- Address the rider with informal *du*: "Velos erfassen
+  kannst du bald."
 - Use sentence case for titles and buttons: "Seite nicht gefunden",
   "Erneut versuchen". Domain nouns keep their product spelling:
   "Body-Stats", "Events", "Garage", "Dashboard" (see the
@@ -91,6 +91,10 @@ follows the operating system. Every rule below holds in both modes.
 - **Contrast floors.** Text needs 4.5:1 and graphics, focus rings and
   meaningful icons need 3:1 in both modes. `src/tests/theme/contrast.test.ts`
   enforces this for the theme. New colour pairs in views must meet it too.
+- **Tag chips** are the one exception to the token rule: `tagColorPalette`
+  (`lib/tagColors.ts`) picks a built-in Chakra palette, orange included, from
+  the tag's id, so one tag looks the same everywhere. Use it for tags only.
+- **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients
 
@@ -100,7 +104,7 @@ follows the operating system. Every rule below holds in both modes.
   gradient that stays visible on each surface: `indicator` (middle → cobalt
   in light mode, cyan → middle in dark mode). It is `1` (0.25rem) thick and
   skewed by −20°, the logo's lean. It sits on the bottom edge of the active
-  header nav item and of the selected KPI tile. In the mobile drawer it runs
+  header nav item, of the selected KPI tile and of the selected tab. In the mobile drawer it runs
   vertically along the left edge without skew (`indicatorDown`).
 - Use at most **one gradient element per visible area**.
 - Reference gradient tokens without the category prefix:
@@ -234,6 +238,45 @@ In short:
   first invalid field, and the server's English messages are never shown;
   the field and error code select the translated text.
 
+## Tabs
+
+- Chakra `Tabs` in the `brand` palette. The selected tab is `brand.fg` with
+  the skewed `indicator` bar (`indicatorBar` in `theme/indicator.ts`, shared
+  with the navigation) instead of the default underline, and triggers are
+  2.75rem high.
+- The selected tab lives in the URL (`?tab=`), set without a new history entry,
+  and an unknown value shows the first tab. The tab list stays visible while the
+  content loads or fails.
+
+## Garage equipment
+
+The Garage keeps bicycles, gadgets and maintenance visible together. The
+bicycle section uses a responsive photo-card grid; gadgets remain compact
+text-led tiles and maintenance uses a status list with a selected-cycle detail
+panel. These are permanent page sections, not tabbed views.
+
+- **Bicycles.** A named section with a `SimpleGrid` at one column
+  on phones, two from `md`, and three from `xl`; use `gap="4"`. Loading shows
+  card-shaped skeletons. Each card uses `bg.panel`, hairline `border`, `l3`
+  and padding `4`, with no shadow or coloured left border.
+- **Photo.** A 16:9 panel uses `bg.subtle` and `l2`; contain the image without
+  cropping, and show a bicycle icon when no photo is available. The image
+  has an accessible name even though the decorative fallback icon is hidden.
+- **Card content.** The name wraps beside the headline distance (`kicker`,
+  `kpi` and unit). Tags, source, purchase date, deactivation date and edit /
+  delete actions remain available below; details must not disappear on phones.
+- **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
+  plus the translated source, never Strava orange.
+- **Deactivated.** Use `bg.muted`/`fg.muted` and name the date. It is not an
+  error, so never red or orange.
+- **Gadgets.** Use compact text-led tiles in a responsive grid; do not make
+  them photo cards.
+- **Maintenance.** Order due items first. Status always has translated text
+  and an icon; semantic status colors are supplementary, never the only
+  signal. On narrow screens the details follow the list; at `lg` they sit
+  beside it.
+- **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
+
 ## Admin screens
 
 - **Entry.** Administration is a rare task, so its entry lives in the user
@@ -277,6 +320,7 @@ Before designing something new, check whether one of these already covers it
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
+| `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |

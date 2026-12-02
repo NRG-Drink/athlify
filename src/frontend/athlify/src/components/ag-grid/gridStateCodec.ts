@@ -1,13 +1,12 @@
 import type { SortModelItem } from 'ag-grid-community'
+import type { SavedViewCodec, StoredSavedView } from '../saved-views/useSavedViews'
 import type { GridColumnState } from './useGridColumnPreferences'
 
 export type GridFilterModel = Record<string, unknown>
 export type GridSortModel = SortModelItem[]
 
-/** A named combination of filters, sort and columns that the user keeps in the browser. */
-export type GridSavedView<TColumnState extends GridColumnState = GridColumnState> = {
-  id: string
-  name: string
+/** The stored payload of a grid's saved view: its filters, sort and columns. */
+export type GridSavedViewData<TColumnState extends GridColumnState = GridColumnState> = {
   filters: {
     quick: string
     from: string
@@ -17,6 +16,14 @@ export type GridSavedView<TColumnState extends GridColumnState = GridColumnState
   sort: GridSortModel
   columns: TColumnState[]
 }
+
+/** A named combination of filters, sort and columns that the user keeps on the server. */
+export type GridSavedView<TColumnState extends GridColumnState = GridColumnState> = StoredSavedView<
+  GridSavedViewData<TColumnState>
+>
+
+/** Version of the saved-view payload that the grids write. */
+export const gridSavedViewVersion = 1
 
 export interface GridStateConfig {
   columnIds: readonly string[]
@@ -34,8 +41,6 @@ export interface GridStateConfig {
   /** Fixes up the column state after it was read, for example pins a column. */
   normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
 }
-
-const maxViewNameLength = 80
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -85,7 +90,7 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
   return { parse, parseValue, serialize }
 }
 
-/** Reads and writes the filter model, sort model, column state and saved views of one grid. */
+/** Reads and writes the filter model, sort model, column state and saved-view payload of one grid. */
 export function createGridStateCodec<TColumnState extends GridColumnState = GridColumnState>({
   columnIds,
   filterColumnIds,
@@ -182,52 +187,35 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
     return next
   }
 
-  const parseSavedViews = (raw: string | null): GridSavedView<TColumnState>[] => {
-    const parsed = parseJson(raw)
-    if (!Array.isArray(parsed)) return []
-
-    const views: GridSavedView<TColumnState>[] = []
-    const seenIds = new Set<string>()
-    const seenNames = new Set<string>()
-    for (const item of parsed) {
+  const savedView: SavedViewCodec<GridSavedViewData<TColumnState>> = {
+    version: gridSavedViewVersion,
+    parse: (data) => {
       if (
-        !isRecord(item) ||
-        typeof item.id !== 'string' ||
-        !item.id ||
-        typeof item.name !== 'string' ||
-        !item.name.trim() ||
-        item.name.length > maxViewNameLength ||
-        !isRecord(item.filters) ||
-        typeof item.filters.quick !== 'string' ||
-        typeof item.filters.from !== 'string' ||
-        typeof item.filters.to !== 'string'
+        !isRecord(data) ||
+        !isRecord(data.filters) ||
+        typeof data.filters.quick !== 'string' ||
+        typeof data.filters.from !== 'string' ||
+        typeof data.filters.to !== 'string'
       ) {
-        continue
+        return null
       }
-
-      const name = item.name.trim()
-      const nameKey = name.toLocaleLowerCase()
-      if (seenIds.has(item.id) || seenNames.has(nameKey)) continue
-      seenIds.add(item.id)
-      seenNames.add(nameKey)
-      views.push({
-        id: item.id,
-        name,
+      return {
         filters: {
-          quick: item.filters.quick,
-          from: item.filters.from,
-          to: item.filters.to,
-          grid: parseFilterModelValue(item.filters.grid),
+          quick: data.filters.quick,
+          from: data.filters.from,
+          to: data.filters.to,
+          grid: parseFilterModelValue(data.filters.grid),
         },
-        sort: parseSortModelValue(item.sort),
-        columns: columns.parseValue(item.columns),
-      })
-    }
-    return views
+        sort: parseSortModelValue(data.sort),
+        columns: columns.parseValue(data.columns),
+      }
+    },
+    serialize: ({ filters, sort, columns: columnState }) => ({
+      filters,
+      sort,
+      columns: columnState,
+    }),
   }
-
-  const serializeSavedViews = (views: GridSavedView<TColumnState>[]): string =>
-    JSON.stringify(views)
 
   return {
     columns,
@@ -236,8 +224,7 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
     parseSortModel,
     parseSortModelValue,
     applyGridState,
-    parseSavedViews,
-    serializeSavedViews,
+    savedView,
   }
 }
 

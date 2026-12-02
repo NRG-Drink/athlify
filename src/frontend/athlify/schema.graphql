@@ -114,6 +114,7 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  savedViews(scope: SavedViewScope!): [SavedView!]! @cost(weight: "10")
   tags(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -134,8 +135,8 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  me: User! @cost(weight: "10")
   users: [User!]! @cost(weight: "10")
+  me: User! @cost(weight: "10")
   vehicles(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -181,15 +182,17 @@ type Mutation {
   createGadget(gadget: GadgetInput!): Gadget! @cost(weight: "10")
   updateGadget(id: ID!, gadget: GadgetInput!): Gadget @cost(weight: "10")
   deleteGadget(id: ID!): ID @cost(weight: "10")
+  saveSavedView(savedView: SavedViewInput!): SavedView! @cost(weight: "10")
+  deleteSavedView(id: ID!): ID @cost(weight: "10")
   createTag(tag: TagInput!): Tag! @cost(weight: "10")
   updateTag(id: ID!, tag: TagInput!): Tag @cost(weight: "10")
   deleteTag(id: ID!): ID @cost(weight: "10")
-  updateMe(input: UpdateMeInput!): User! @cost(weight: "10")
   createUser(input: CreateUserInput!): User! @cost(weight: "10")
   updateUser(id: ID!, input: UpdateUserInput!): User! @cost(weight: "10")
   resetUserPassword(id: ID!, input: ResetUserPasswordInput!): User!
     @cost(weight: "10")
   deleteUser(id: ID!): ID! @cost(weight: "10")
+  updateMe(input: UpdateMeInput!): User! @cost(weight: "10")
   createMaintenanceCycle(maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle!
     @cost(weight: "10")
   updateMaintenanceCycle(id: ID!, maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle
@@ -427,6 +430,17 @@ type PageInfo {
   backwardCursors: [PageCursor!]!
 }
 
+type SavedView implements Node {
+  id: ID!
+  data: Any! @cost(weight: "10")
+  scope: SavedViewScope!
+  name: String!
+  version: Int!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+}
+
 type Tag implements Node {
   id: ID!
   name: String!
@@ -468,6 +482,7 @@ type User implements Node {
 
 type Vehicle implements Node {
   totalDistance: Float! @cost(weight: "10")
+  hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   stravaGearId: String
   tags: [Tag!]!
@@ -656,6 +671,15 @@ input BodyStatsSortInput {
   modifiedAt: SortEnumType @cost(weight: "10")
 }
 
+input CreateUserInput {
+  username: String!
+  firstName: String!
+  lastName: String!
+  language: Language
+  role: UserRole
+  password: String!
+}
+
 input DateTimeOperationFilterInput {
   eq: DateTime @cost(weight: "10")
   neq: DateTime @cost(weight: "10")
@@ -684,15 +708,6 @@ input DecimalOperationFilterInput {
   nlt: Decimal @cost(weight: "10")
   lte: Decimal @cost(weight: "10")
   nlte: Decimal @cost(weight: "10")
-}
-
-input CreateUserInput {
-  username: String!
-  firstName: String!
-  lastName: String!
-  language: Language
-  role: UserRole
-  password: String!
 }
 
 input EventFilterInput {
@@ -939,6 +954,17 @@ input PasswordChangeInput {
   newPassword: String!
 }
 
+input ResetUserPasswordInput {
+  newPassword: String!
+}
+
+input SavedViewInput {
+  scope: SavedViewScope!
+  name: String!
+  version: Int!
+  data: Any!
+}
+
 input SourceOperationFilterInput {
   eq: Source @cost(weight: "10")
   neq: Source @cost(weight: "10")
@@ -971,10 +997,6 @@ input TagFilterInput {
   modifiedAt: DateTimeOperationFilterInput
 }
 
-input ResetUserPasswordInput {
-  newPassword: String!
-}
-
 input TagInput {
   name: String!
 }
@@ -987,18 +1009,18 @@ input TagSortInput {
   modifiedAt: SortEnumType @cost(weight: "10")
 }
 
-input UpdateUserInput {
-  firstName: String
-  lastName: String
-  language: Language
-  role: UserRole
-}
-
 input UpdateMeInput {
   firstName: String
   lastName: String
   language: Language
   passwordChange: PasswordChangeInput
+}
+
+input UpdateUserInput {
+  firstName: String
+  lastName: String
+  language: Language
+  role: UserRole
 }
 
 input UuidOperationFilterInput {
@@ -1112,6 +1134,13 @@ enum Mood {
   VERY_GOOD
 }
 
+enum SavedViewScope {
+  ACTIVITIES
+  EVENTS
+  BODY_STATS
+  DASHBOARD
+}
+
 enum SortEnumType {
   ASC
   DESC
@@ -1134,6 +1163,9 @@ enum Wind {
   STRONG
   STORMY
 }
+
+"The `Any` scalar type represents any valid GraphQL value."
+scalar Any @specifiedBy(url: "https://scalars.graphql.org/chillicream/any.html")
 
 "The `DateTime` scalar type represents a date and time with time zone offset information."
 scalar DateTime

@@ -122,7 +122,7 @@ The three metric groups are displayed as visually distinct Dashboard areas. Char
 
 The filters apply to the displayed metrics, charts, activity trends and Events. The Dashboard should remain useful even when there is little or no data and should show a clear empty state.
 
-The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as browser-local Presets and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
+The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as Presets that belong to the user and are available on every device and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
 
 In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
@@ -181,7 +181,10 @@ presenting incomplete data as successfully imported.
 
 The Garage is the personal area for managing the user's bicycles and gadgets.
 All Garage entries belong to the owning user and can be viewed, created,
-updated and deleted from the relevant Garage view.
+updated and deleted from one responsive overview with separate Bicycles,
+Gadgets and Maintenance sections. Each section has its own empty state and
+create action. Selecting a maintenance interval shows its current details
+without hiding the other Garage sections.
 
 **Bicycles** can be entered manually or imported and synchronized from Strava.
 A bicycle contains:
@@ -194,7 +197,13 @@ A bicycle contains:
 - description;
 - deactivation date;
 - price; and
-- a separate maintenance-cycle record.
+- an optional primary photo; and
+- separate maintenance-cycle records.
+
+Each bicycle has at most one replaceable photo. Gadgets do not have photos.
+The photo is optional, so a bicycle without one remains fully usable. Saving a
+bicycle and saving its photo are separate operations: if the photo cannot be
+saved, the Garage keeps the saved bicycle and offers a photo-only retry.
 
 Activities can be assigned to a bicycle so that its usage and mileage can be
 analyzed on the Dashboard. Locally maintained bicycle details remain editable
@@ -222,9 +231,10 @@ imported through Strava and must report synchronization errors without
 discarding local changes.
 
 When a gadget is selected, the user can view its details, all linked bicycles
-and its maintenance intervals. Selecting a maintenance interval filters the
-Garage to the linked bicycle or gadget so that the related equipment is shown
-directly.
+and its maintenance intervals. The Maintenance section lists current cycles
+with their calculated status and shows the selected cycle's interval and last
+service date. It does not create service-history records; the latest service
+date is part of the current cycle.
 
 **Ridden distance and maintenance status.** The backend calculates these
 values; they are not stored, and the Garage only displays them
@@ -401,8 +411,8 @@ The user enters the type, date, title and description of an Event. The Event app
 | 2 | As a user, I want to synchronize my Strava activities so that my training data is imported automatically. | Must Have |
 | 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Strava. | Must Have |
 | 4 | As a user, I want to see a visually appealing Dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Must Have |
-| 5 | As a user, I want to manage bicycles in my Garage so that I can track their use. | Must Have |
-| 6 | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Should Have |
+| 5 | As a user, I want to manage bicycles, their primary photos and maintenance in my Garage so that I can identify each bicycle and track its use and service needs. | Must Have |
+| 6 | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Must Have |
 | 7 | As a user, I want to record and edit Body-Stats so that I can track personal development. | Should Have |
 | 8 | As a user, I want to record Events such as accidents or repairs so that they appear in the timeline of my activities. | Should Have |
 | 9 | As a user, I want to switch between German and English so that I can use the application in my preferred language. | Should Have |
@@ -516,13 +526,20 @@ The calendar view displays activities by week and summarizes at least distance, 
 ### 8.6 Garage
 
 ```text
-┌────────────────────────────────────────────────────┐
-│ Garage                    [Bicycles] [Gadgets] [+]  │
-├────────────────────────────────────────────────────┤
-│ Road bike "Speedy"      1,240 km        [Edit]      │
-│ Gravel bike "Trail"       580 km        [Edit]      │
-│ Bike computer                           [Edit]      │
-└────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│ Garage                                      [+ Bicycle]     │
+├─────────────────────────────────────────────────────────────┤
+│ Bicycles                                                    │
+│ ┌──────────────────────┐  ┌──────────────────────┐         │
+│ │   Bicycle photo       │  │   Bicycle photo       │         │
+│ │ Road bike "Speedy"    │  │ Gravel bike "Trail"   │         │
+│ │ 1,240 km       [Edit] │  │ 580 km         [Edit] │         │
+│ └──────────────────────┘  └──────────────────────┘         │
+│ Gadgets                                                     │
+│ Bike computer                                     [Edit]   │
+│ Maintenance                                                 │
+│ Brake pads      Due soon       [View details]               │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ### 8.7 Body-Stats and Events
@@ -546,7 +563,7 @@ The calendar view displays activities by week and summarizes at least distance, 
 | 2. Activities | Manual activities and activity-list management |
 | 3. Strava | Connecting and synchronizing activities and bicycles |
 | 4. Dashboard | Metrics, charts and timeline analyses |
-| 5. Garage | Manage bicycles and gadgets |
+| 5. Garage | Manage bicycles, bicycle photos, gadgets and maintenance |
 | 6. Personal data | Integrate Body-Stats and Events |
 | 7. Quality | Check usability, data ownership, multilingual support and error cases |
 
