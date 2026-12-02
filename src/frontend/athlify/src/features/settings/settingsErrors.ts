@@ -60,7 +60,8 @@ export function mapFieldErrors<F extends string>(
       fieldErrors[target] = ownValue(byRule, rule) ?? 'form.errors.required'
       for (const [extension, name] of Object.entries(LIMIT_EXTENSIONS)) {
         const limit = error.extensions?.[extension]
-        if (typeof limit === 'number') fieldValues[target] = { ...fieldValues[target], [name]: limit }
+        if (typeof limit === 'number')
+          fieldValues[target] = { ...fieldValues[target], [name]: limit }
       }
     } else {
       general = true
@@ -76,7 +77,9 @@ export function translateFieldErrors<F extends string>(
 ): Partial<Record<F, string>> {
   const translated: Partial<Record<F, string>> = {}
   for (const field of Object.keys(fieldErrors) as F[]) {
-    translated[field] = t(fieldErrors[field] ?? '', fieldValues[field])
+    const values: Record<string, number> = fieldValues[field] ?? {}
+    const key: string = fieldErrors[field] ?? ''
+    translated[field] = t(key, values)
   }
   return translated
 }
