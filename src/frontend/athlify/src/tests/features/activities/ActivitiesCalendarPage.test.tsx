@@ -1,0 +1,169 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ActivitiesCalendarPage } from '../../../features/activities/calendar/ActivitiesCalendarPage'
+import { ActivitiesViewToggle } from '../../../features/activities/ActivitiesViewToggle'
+import { renderWithRelay } from '../../utils/relay'
+
+const CALENDAR = 'useCalendarDataActivitiesQuery'
+const noMore = { endCursor: null, hasNextPage: false }
+
+const node = (id: string, date: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  date,
+  type: 'ROAD',
+  description: 'Feierabendrunde',
+  time: 3600,
+  distance: 30,
+  averageSpeed: 30,
+  elevationGain: 200,
+  tss: 50,
+  heartRateMin: null,
+  heartRateMax: null,
+  heartRateAverage: null,
+  mood: null,
+  effort: null,
+  wind: null,
+  merge: null,
+  vehicle: null,
+  gadgets: [],
+  tags: [],
+  ...extra,
+})
+
+const handler =
+  (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
+  (operation: string) => {
+    if (operation === 'ActivitiesCalendarPageQuery') {
+      return { data: { vehicles: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
+    }
+    if (operation === CALENDAR) {
+      if (nodes === 'error') return { data: null, errors: [{ message: 'x' }] }
+      return {
+        data: { activities: { nodes, pageInfo: noMore } },
+      }
+    }
+    return { data: {} }
+  }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 10, 26, 12))
+})
+afterEach(() => vi.useRealTimers())
+
+const render = (h = handler(), path = '/activities/calendar') =>
+  renderWithRelay(<ActivitiesCalendarPage />, h, { path, routePath: '/activities/calendar' })
+
+describe('ActivitiesCalendarPage', () => {
+  it('shows weeks Monday first with all activities of a day as cards', async () => {
+    render()
+    const day = await screen.findByRole('group', { name: /03\.11\.2026, 2 Aktivitäten/ })
+    expect(within(day).getAllByRole('button')).toHaveLength(2)
+    expect(screen.getAllByRole('group', { name: /Zusammenfassung der Woche ab/ })).toHaveLength(13)
+    expect(screen.getByRole('group', { name: /Zusammenfassung der Woche ab 26\.10\.2026/ })).toBeInTheDocument()
+    expect(screen.getAllByText('Mo').length).toBeGreaterThan(0)
+  })
+
+  it('names the month of the week in view and numbers the weeks', async () => {
+    render()
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    expect(screen.getByRole('heading', { name: /November 2026/ })).toBeInTheDocument()
+    const summary = screen.getByRole('group', { name: /Zusammenfassung der Woche ab 23\.11\.2026/ })
+    expect(within(summary).getByText('KW 48')).toBeInTheDocument()
+  })
+
+  it('sums the week in the summary', async () => {
+    render()
+    const summary = await screen.findByRole('group', {
+      name: /Zusammenfassung der Woche ab 02\.11\.2026/,
+    })
+    expect(within(summary).getByText('2:00 Std.')).toBeInTheDocument()
+    expect(within(summary).getByText('60.0 km')).toBeInTheDocument()
+  })
+
+  it('requests the weeks around today together with the URL filters', async () => {
+    const { calls } = render(
+      handler(),
+      '/activities/calendar?month=2026-11&type=ROAD&q=Runde&from=2026-01-01',
+    )
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    const [variables] = calls(CALENDAR)
+    const text = JSON.stringify(variables)
+    expect(text).toContain('"type":{"in":["ROAD"]}')
+    expect(text).toContain('Runde')
+    expect(text).not.toContain('2026-01-01')
+    expect(text).toContain('"gte":"' + new Date(2026, 9, 12).toISOString())
+  })
+
+  it('loads the weeks and their warm-up in one request', async () => {
+    const { calls } = render()
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    expect(calls(CALENDAR)).toHaveLength(1)
+    expect(JSON.stringify(calls(CALENDAR)[0])).toContain('"tss":{"neq":null}')
+  })
+
+  it('loads the earlier weeks when scrolled to the top', async () => {
+    const { calls } = render()
+    const area = await screen.findByRole('region', { name: 'Aktivitätenkalender' })
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    fireEvent.scroll(area)
+    await waitFor(() =>
+      expect(
+        calls(CALENDAR).some((item) =>
+          JSON.stringify(item).includes('"gte":"' + new Date(2026, 7, 17).toISOString()),
+        ),
+      ).toBe(true),
+    )
+    expect(
+      await screen.findByRole('group', { name: /Zusammenfassung der Woche ab 17\.08\.2026/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('opens the edit dialog from a card', async () => {
+    const { user } = render()
+    const day = await screen.findByRole('group', { name: /03\.11\.2026/ })
+    await user.click(within(day).getAllByRole('button')[0])
+    expect(await screen.findByRole('dialog', { name: 'Aktivität bearbeiten' })).toBeInTheDocument()
+  })
+
+  it('offers the type, tag and search filters in the banner and no wind filter', async () => {
+    render()
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    expect(screen.getByRole('button', { name: /Aktivitätstyp/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Tag/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Beschreibung durchsuchen' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Wind/ })).not.toBeInTheDocument()
+  })
+
+  it('jumps to a month chosen in the month picker', async () => {
+    const { user, calls } = render()
+    await screen.findByRole('group', { name: /03\.11\.2026/ })
+    await user.click(screen.getByRole('button', { name: 'Monat wählen, November 2026' }))
+    await user.click(await screen.findByText('Mär'))
+    expect(await screen.findByRole('heading', { name: /März 2026/ })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('group', { name: /Zusammenfassung der Woche ab 02\.03\.2026/ }),
+    ).toBeInTheDocument()
+    expect(calls(CALENDAR)).toHaveLength(2)
+  })
+
+  it('shows a retryable error', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(handler('error'))
+    expect(await screen.findByText('Der Kalender konnte nicht geladen werden.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+  })
+})
+
+describe('ActivitiesViewToggle', () => {
+  it('carries the shared filters to the other view and drops the others', async () => {
+    const { user, router } = renderWithRelay(
+      <ActivitiesViewToggle current="table" />,
+      () => ({ data: {} }),
+      { path: '/activities?type=ROAD&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
+    )
+    await user.click(screen.getByRole('button', { name: 'Kalender' }))
+    expect(router.state.location.pathname).toBe('/activities/calendar')
+    expect(router.state.location.search).toBe('?type=ROAD&q=a')
+  })
+})

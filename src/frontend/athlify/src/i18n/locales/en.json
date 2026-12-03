@@ -648,6 +648,39 @@
           "effortRange": "Please choose a value between 1 and 10.",
           "descriptionLength": "At most {{max}} characters."
         }
+      },
+      "view": {
+        "label": "View",
+        "table": "Table",
+        "calendar": "Calendar"
+      },
+      "calendar": {
+        "title": "Activities calendar",
+        "editTitle": "Edit activity",
+        "previous": "Previous week",
+        "next": "Next week",
+        "pickMonth": "Choose month, {{month}}",
+        "weekNumber": "CW {{number}}",
+        "today": "Today",
+        "summary": "Week",
+        "time": "Time",
+        "fitness": "Fitness",
+        "fatigue": "Fatigue",
+        "form": "Form",
+        "summaryLabel": "Summary of the week starting {{date}}",
+        "dayLabel": "{{date}}, {{count}} activities",
+        "activitiesOf": "Activities on {{date}}",
+        "cardLabel": "{{date}}, {{type}}, {{description}}",
+        "loadFailed": "The calendar could not be loaded.",
+        "weekdays": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        }
       }
     },
     "bodyStats": {

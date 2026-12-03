@@ -58,7 +58,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
-- display Activities in a table with direct cell editing and a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
+- display Activities in a table with direct cell editing and, on a separate page with a Table | Calendar toggle, a calendar with day buckets and a weekly summary under the same filters (cards open an edit dialog); add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
 - merge activities without losing the original activities;
 - German and English for central interfaces.
 

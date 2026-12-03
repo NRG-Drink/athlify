@@ -1,16 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useQuickFilterDraft } from '../../components/ag-grid/useQuickFilterDraft'
 import {
   activityFilterModel,
   applyActivityQuery,
   defaultActivitySort,
-  parseActivityQuery,
   splitActivityFilterModel,
   type ActivityGridFilterModel,
-  type ActivityQuery,
   type ActivitySort,
 } from './activityQuery'
-import { setActivityFilterValues, type ActivityFilterKey } from './activityFilters'
+import { useActivityFilterState, type ReplaceParams } from './useActivityFilterState'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesSavedViewCodec,
@@ -24,8 +21,6 @@ import {
   type SavedViewControls,
 } from '../../components/saved-views/useSavedViews'
 import { localDateKey, yearStartKey } from '../../lib/period'
-
-type ReplaceParams = (params: URLSearchParams) => void
 
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
@@ -42,20 +37,15 @@ export function useActivitiesPageState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,
 ) {
-  const query = useMemo(() => parseActivityQuery(searchParams), [searchParams])
-  const changeQuery = useCallback(
-    (next: ActivityQuery) => replaceParams(applyActivityQuery(searchParams, next)),
-    [replaceParams, searchParams],
-  )
-  const commitQuickFilter = useCallback(
-    (quickFilter: string) => changeQuery({ ...query, quickFilter }),
-    [changeQuery, query],
-  )
-  const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
-    query.quickFilter,
-    commitQuickFilter,
-  )
-  const currentQuery = useMemo(() => ({ ...query, quickFilter }), [query, quickFilter])
+  const {
+    query,
+    currentQuery,
+    changeQuery,
+    quickFilter,
+    onQuickFilterChange,
+    showWrittenValue,
+    onActivityFilterChange,
+  } = useActivityFilterState(searchParams, replaceParams)
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
@@ -114,15 +104,6 @@ export function useActivitiesPageState(
     },
     [changeQuery, currentQuery],
   )
-  const onActivityFilterChange = useCallback(
-    (key: ActivityFilterKey, values: string[]) =>
-      changeQuery({
-        ...currentQuery,
-        filters: setActivityFilterValues(currentQuery.filters, key, values),
-      }),
-    [changeQuery, currentQuery],
-  )
-
   const { selectedId: selectedViewId, choose: chooseView } = useChosenSavedView(
     savedViewItems,
     (view) =>

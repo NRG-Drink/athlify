@@ -648,6 +648,39 @@
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }
+      },
+      "view": {
+        "label": "Ansicht",
+        "table": "Tabelle",
+        "calendar": "Kalender"
+      },
+      "calendar": {
+        "title": "Aktivitätenkalender",
+        "editTitle": "Aktivität bearbeiten",
+        "previous": "Vorherige Woche",
+        "next": "Nächste Woche",
+        "pickMonth": "Monat wählen, {{month}}",
+        "weekNumber": "KW {{number}}",
+        "today": "Heute",
+        "summary": "Woche",
+        "time": "Zeit",
+        "fitness": "Fitness",
+        "fatigue": "Ermüdung",
+        "form": "Form",
+        "summaryLabel": "Zusammenfassung der Woche ab {{date}}",
+        "dayLabel": "{{date}}, {{count}} Aktivitäten",
+        "activitiesOf": "Aktivitäten am {{date}}",
+        "cardLabel": "{{date}}, {{type}}, {{description}}",
+        "loadFailed": "Der Kalender konnte nicht geladen werden.",
+        "weekdays": {
+          "mon": "Mo",
+          "tue": "Di",
+          "wed": "Mi",
+          "thu": "Do",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "So"
+        }
       }
     },
     "bodyStats": {
