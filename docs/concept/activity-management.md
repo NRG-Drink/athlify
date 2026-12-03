@@ -143,7 +143,11 @@ merged activity.
 
 ## Calendar weekly summary
 
-The calendar view groups activities by calendar week. At minimum, distance, time, elevation gain and TSS are summarized per week. The values respect the same filters as the list and dashboard views.
+The calendar view is its own page, `/activities/calendar`, next to the Activities table. It shows whole weeks (Monday to Sunday) as an endless scrolling list: it opens at the current week (or the first week of the month in `?month=YYYY-MM`), the header names the month of the week in view and offers Today and previous and next week buttons, and opens a month picker when clicked to jump to a month (the calendar scrolls to that month's first week), and earlier or later weeks are loaded while scrolling. Every day is a day bucket with one card per activity; a bucket that is too small scrolls vertically. A week summary column follows the seven days of each week and shows the week's number (CW). The filters (type, bicycle, tag, search) are popovers in the header banner. No month total is shown.
+
+The week summary shows time, distance, TSS and elevation gain of the week's activities, and fitness, fatigue and form. All values respect the active filters: the calendar uses the same type, bicycle, tag, quick and numeric column filters as the table (the calendar has no wind control; a wind filter from the URL still applies); the table's date range does not apply, because the calendar has its own scroll position. Fitness, fatigue and form are computed from the filtered activities only, including the 126 days (three times the fitness time constant) before the loaded weeks for warm-up, and are the values at the end of the week (at today for the current week; none for future weeks). Under a filter they therefore describe the load of the matching activities, not the athlete's overall form.
+
+A card opens an edit dialog with every property the table lets you change (date, type, duration, distance, elevation gain, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
 
 ## Open technical learning points
 

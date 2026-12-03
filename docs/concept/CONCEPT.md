@@ -533,7 +533,7 @@ list loads further rows while the user scrolls.
 
 ### 8.5 Activity calendar
 
-The calendar view displays activities by week and summarizes at least distance, time, elevation gain and TSS per week. Individual activities can be opened directly from the calendar view.
+The calendar view is a separate page next to the Activities table, reachable through a Table | Calendar toggle that keeps the shared filters. It displays activities per day, by week, and summarizes time, distance, TSS, elevation gain, fitness, fatigue and form per week, under the active filters. Individual activities can be opened and edited directly from the calendar view. See [`activity-management.md`](activity-management.md).
 
 ### 8.6 Garage
 
