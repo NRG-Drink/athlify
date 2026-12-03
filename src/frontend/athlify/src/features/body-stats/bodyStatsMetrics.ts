@@ -47,12 +47,19 @@ export const bodyStatsMetrics: readonly MetricDefinition<BodyStatsMetricKey>[] =
   },
 ]
 
-const defaultMetric: BodyStatsMetricKey = 'weight'
+export const defaultMetricKeys: readonly BodyStatsMetricKey[] = ['weight']
 
-/** Reads a metric from user-controlled input (for example a URL parameter); unknown values fall back. */
-export function parseMetric(raw: string | null): BodyStatsMetricKey {
-  return bodyStatsMetrics.find((metric) => metric.key === raw)?.key ?? defaultMetric
+/** The known keys of a list, once each and in the order of the registry; unknown entries are dropped. */
+export function parseMetricKeys(raw: unknown): BodyStatsMetricKey[] {
+  const list: unknown[] = Array.isArray(raw) ? raw : []
+  return bodyStatsMetrics.filter(({ key }) => list.includes(key)).map(({ key }) => key)
 }
 
-export const metricByKey = (key: BodyStatsMetricKey) =>
-  bodyStatsMetrics.find((metric) => metric.key === key) ?? bodyStatsMetrics[0]
+/** Reads the `metric` URL parameter: one key (an older link) or several separated by commas. */
+export const parseMetricParam = (raw: string | null): BodyStatsMetricKey[] =>
+  parseMetricKeys(raw?.split(',').map((entry) => entry.trim()))
+
+export const metricParamOf = (keys: readonly BodyStatsMetricKey[]): string => keys.join(',')
+
+/** The chart metric id of a measurement, as the Dashboard registry names it. */
+export const chartMetricIdOf = (key: BodyStatsMetricKey): string => `body.${key}`

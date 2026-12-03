@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import type { Formatter } from '../../i18n/useFormat'
 import { parseDateTime } from '../../lib/dates'
+import { bucketStart, type ChartGrouping } from '../../lib/aggregate'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
@@ -24,6 +25,9 @@ type BodyStatsColumnOptions = {
   isDeleting: boolean
   isUpdating: boolean
   pinnedBodyStatsIds: ReadonlySet<string>
+  /** How the chart groups the measurements; the bucket column shows each row's period. */
+  grouping: ChartGrouping
+  bucketLabel: (start: Date, grouping: ChartGrouping) => string
   onDelete: (row: BodyStatsRow) => void
   onTogglePin: (row: BodyStatsRow) => void
 }
@@ -46,6 +50,8 @@ export function createBodyStatsColumnDefs({
   isDeleting,
   isUpdating,
   pinnedBodyStatsIds,
+  grouping,
+  bucketLabel,
   onDelete,
   onTogglePin,
 }: BodyStatsColumnOptions): ColDef<BodyStatsRow>[] {
@@ -144,6 +150,18 @@ export function createBodyStatsColumnDefs({
       editable: !isUpdating,
       cellEditor: 'agTextCellEditor',
       cellEditorParams: { useFormatter: true },
+    },
+    {
+      colId: 'bucket',
+      headerName: t('bodyStats.columns.bucket'),
+      minWidth: 110,
+      initialWidth: 130,
+      filter: false,
+      sortable: false,
+      editable: false,
+      valueGetter: ({ data }) =>
+        data ? bucketLabel(bucketStart(new Date(data.date), grouping), grouping) : null,
+      valueFormatter: ({ value }) => value || emptyValue,
     },
     ...metricColumns,
     {

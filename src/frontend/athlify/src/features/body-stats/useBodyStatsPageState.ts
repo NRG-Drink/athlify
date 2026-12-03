@@ -1,5 +1,6 @@
 import {
   useGridPageState,
+  type GridPageExtra,
   type GridPageFilterControls,
   type GridPageStateConfig,
   type GridSavedViewControls,
@@ -12,11 +13,15 @@ import {
   BODY_STATS_QUICK_PARAM,
   BODY_STATS_TO_PARAM,
   bodyStatsGridStateCodec,
+  type BodyStatsChartSelection,
   type BodyStatsColumnState,
 } from './BodyStatsGridState'
 
 export type BodyStatsPageFilterControls = GridPageFilterControls
-export type BodyStatsSavedViewControls = GridSavedViewControls<BodyStatsColumnState>
+export type BodyStatsSavedViewControls = GridSavedViewControls<
+  BodyStatsColumnState,
+  BodyStatsChartSelection
+>
 
 function buildBodyStatsWhere({
   from,
@@ -36,7 +41,11 @@ function buildBodyStatsWhere({
   return clauses.length === 0 ? null : clauses.length === 1 ? clauses[0]! : { and: clauses }
 }
 
-const config: GridPageStateConfig<BodyStatsColumnState, BodyStatsFilterInput> = {
+const config: GridPageStateConfig<
+  BodyStatsColumnState,
+  BodyStatsFilterInput,
+  BodyStatsChartSelection
+> = {
   codec: bodyStatsGridStateCodec,
   urlParams: {
     quick: BODY_STATS_QUICK_PARAM,
@@ -50,6 +59,7 @@ const config: GridPageStateConfig<BodyStatsColumnState, BodyStatsFilterInput> = 
   selectViewByColumns: true,
 }
 
-export function useBodyStatsPageState() {
-  return useGridPageState(config)
+/** The table's filters and saved views; a saved view also stores the chart selection (`chart`). */
+export function useBodyStatsPageState(chart: GridPageExtra<BodyStatsChartSelection>) {
+  return useGridPageState(config, chart)
 }

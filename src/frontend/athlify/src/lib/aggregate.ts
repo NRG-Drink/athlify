@@ -6,17 +6,22 @@ export type Grouping = (typeof groupings)[number]
 
 export const defaultGrouping: Grouping = 'week'
 
+/** The groupings of a chart that has no picker: the user's groupings plus single hours. */
+export type ChartGrouping = Grouping | 'hour'
+
 /** Reads a grouping from user-controlled input; unknown values fall back. */
 export function parseGrouping(raw: string | null | undefined): Grouping {
   return groupings.find((grouping) => grouping === raw) ?? defaultGrouping
 }
 
-/** First local day of the bucket that contains `date`; weeks start on Monday (ISO). */
-export function bucketStart(date: Date, grouping: Grouping): Date {
+/** First local moment of the bucket that contains `date`; weeks start on Monday (ISO). */
+export function bucketStart(date: Date, grouping: ChartGrouping): Date {
   const year = date.getFullYear()
   const month = date.getMonth()
   const day = date.getDate()
   switch (grouping) {
+    case 'hour':
+      return new Date(year, month, day, date.getHours())
     case 'day':
       return new Date(year, month, day)
     case 'week':
@@ -28,7 +33,8 @@ export function bucketStart(date: Date, grouping: Grouping): Date {
   }
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
 
 /** ISO 8601 week number and week-year of a date. */
 export function isoWeek(date: Date): { week: number; year: number } {
@@ -41,9 +47,12 @@ export function isoWeek(date: Date): { week: number; year: number } {
   return { week, year: thursday.getFullYear() }
 }
 
-/** Sortable `YYYY-MM-DD` key of the bucket's first day. */
-export const bucketKey = (date: Date, grouping: Grouping): string =>
-  localDateKey(bucketStart(date, grouping))
+/** Sortable key of the bucket's first moment: `YYYY-MM-DD`, or `YYYY-MM-DDTHH` for an hour. */
+export function bucketKey(date: Date, grouping: ChartGrouping): string {
+  const start = bucketStart(date, grouping)
+  const day = localDateKey(start)
+  return grouping === 'hour' ? `${day}T${String(start.getHours()).padStart(2, '0')}` : day
+}
 
 export interface ActivityRow {
   date: Date
@@ -91,14 +100,17 @@ export type BodyBucket = {
 const SECONDS_PER_HOUR = 3600
 
 /** The first day of every bucket from the one containing `from` up to the one containing `to`. */
-export function bucketRange(from: Date, to: Date, grouping: Grouping): Date[] {
+export function bucketRange(from: Date, to: Date, grouping: ChartGrouping): Date[] {
   const starts: Date[] = []
   const last = bucketStart(to, grouping).getTime()
   let start = bucketStart(from, grouping)
   while (start.getTime() <= last) {
-    starts.push(start)
+    const previous = starts[starts.length - 1]
+    if (!previous || bucketKey(previous, grouping) !== bucketKey(start, grouping))
+      starts.push(start)
     const next = new Date(start)
-    if (grouping === 'day') next.setDate(next.getDate() + 1)
+    if (grouping === 'hour') next.setTime(next.getTime() + HOUR_MS)
+    else if (grouping === 'day') next.setDate(next.getDate() + 1)
     else if (grouping === 'week') next.setDate(next.getDate() + 7)
     else if (grouping === 'month') next.setMonth(next.getMonth() + 1)
     else next.setFullYear(next.getFullYear() + 1)
@@ -149,14 +161,17 @@ export function aggregateActivities(
 }
 
 /** One bucket per period that has measurements, oldest first; each metric is the mean. */
-export function aggregateBodyStats(rows: readonly BodyRow[], grouping: Grouping): BodyBucket[] {
+export function aggregateBodyStats(
+  rows: readonly BodyRow[],
+  grouping: ChartGrouping,
+): BodyBucket[] {
   const sums = new Map<
     string,
     { start: Date; count: number; sums: Record<BodyMetricKey, number> }
   >()
   for (const row of rows) {
     const start = bucketStart(row.date, grouping)
-    const key = localDateKey(start)
+    const key = bucketKey(row.date, grouping)
     let entry = sums.get(key)
     if (!entry) {
       entry = {

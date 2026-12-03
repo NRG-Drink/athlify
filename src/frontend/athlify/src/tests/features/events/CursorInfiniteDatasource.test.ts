@@ -89,3 +89,45 @@ it('ignores a pending request and its cursor after reset', async () => {
   expect(freshSuccess).toHaveBeenCalledWith(['fresh page 2'], 21)
   expect(datasource.rowCount).toBe(21)
 })
+
+it('serves a remounted grid after the previous grid destroyed the datasource', async () => {
+  let resolveStalePage!: (page: CursorPage<string>) => void
+  const stalePage = new Promise<CursorPage<string>>((resolve) => {
+    resolveStalePage = resolve
+  })
+  let requestCount = 0
+  const fetchPage = vi.fn(() => {
+    if (requestCount++ === 0) return stalePage
+    return Promise.resolve<CursorPage<string>>({
+      rows: ['fresh row'],
+      totalCount: 1,
+      endCursor: null,
+      hasNextPage: false,
+    })
+  })
+  const query = { search: '' }
+  const onLoadStateChange = vi.fn()
+  const datasource = new CursorInfiniteDatasource<string, Query>({
+    pageSize: 20,
+    initialQuery: query,
+    getQuery: () => query,
+    fetchPage,
+    onLoadFailed: vi.fn(),
+    onLoadStateChange,
+  })
+  const staleSuccess = vi.fn()
+
+  datasource.getRows(createParams(0, staleSuccess))
+  await vi.waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1))
+
+  datasource.destroy()
+  resolveStalePage({ rows: ['stale row'], totalCount: 9, endCursor: null, hasNextPage: false })
+
+  const freshSuccess = vi.fn()
+  datasource.getRows(createParams(0, freshSuccess))
+  await vi.waitFor(() => expect(freshSuccess).toHaveBeenCalledOnce())
+
+  expect(staleSuccess).not.toHaveBeenCalled()
+  expect(freshSuccess).toHaveBeenCalledWith(['fresh row'], 1)
+  expect(onLoadStateChange).toHaveBeenLastCalledWith(false)
+})

@@ -1,21 +1,33 @@
 import { Button, Stack } from '@chakra-ui/react'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuActivity, LuPlus } from 'react-icons/lu'
-import { useSearchParams } from 'react-router-dom'
+import type { ChartGrouping } from '../../lib/aggregate'
+import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page, PageEmptyState } from '../../components/Page'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
+import { buildBodyStatsChartView } from './bodyStatsChartView'
+import { chartMetricIdOf } from './bodyStatsMetrics'
+import type { BodyStatsChartSelection } from './BodyStatsGridState'
 import { newMeasurementInput } from './bodyStatsForm'
 import { BodyStatsGrid } from './BodyStatsGrid'
 import { getGridQuery } from './BodyStatsGridQuery'
 import { BodyStatsPageControls } from './BodyStatsPageControls'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
-import { parseMetric, type BodyStatsMetricKey } from './bodyStatsMetrics'
+import { useBodyStatsChartRows } from './useBodyStatsChartRows'
+import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
+import { useBodyStatsChartGrouping, writeGroupingParam } from './useBodyStatsChartGrouping'
 import { useBodyStatsOverview } from './useBodyStatsOverview'
 import { useBodyStatsPreferences } from './bodyStatsPreferences'
 import { useBodyStatsMutations } from './useBodyStatsMutations'
 import { useBodyStatsPageState } from './useBodyStatsPageState'
+
+const NO_ROWS: never[] = []
+
+/** A selection as text, with the default chart type filled in, so two selections compare by what they show. */
+const selectionKey = ({ metrics, kinds, grouping }: BodyStatsChartSelection) =>
+  JSON.stringify([metrics.map((key) => [key, kinds[chartMetricIdOf(key)] ?? 'line']), grouping])
 
 interface ContentProps {
   refreshKey: number
@@ -24,19 +36,52 @@ interface ContentProps {
 
 function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   const { t } = useTranslation()
-  const [searchParams, setSearchParams] = useSearchParams()
   const overview = useBodyStatsOverview(refreshKey)
   const [gridRefreshVersion, setGridRefreshVersion] = useState(0)
   const [createdRow, setCreatedRow] = useState<BodyStatsRow | null>(null)
   const mutations = useBodyStatsMutations()
-  const state = useBodyStatsPageState()
   const { preferences, updatePreferences } = useBodyStatsPreferences()
-  const metricParam = searchParams.get('metric')
-  const metric = metricParam ? parseMetric(metricParam) : preferences.metric
+  const chartMetrics = useBodyStatsChartMetrics()
+  const { metrics, setMetrics } = chartMetrics
+  const { chartKinds } = preferences
+  const rememberGrouping = useCallback(
+    (chartGrouping: ChartGrouping | null) => updatePreferences({ chartGrouping }),
+    [updatePreferences],
+  )
+  const grouping = useBodyStatsChartGrouping(preferences.chartGrouping, rememberGrouping)
+  const chartSelection = useMemo<GridPageExtra<BodyStatsChartSelection>>(
+    () => ({
+      value: metrics && {
+        metrics: [...metrics],
+        kinds: Object.fromEntries(
+          metrics.flatMap((key) => {
+            const kind = chartKinds[chartMetricIdOf(key)]
+            return kind ? [[chartMetricIdOf(key), kind]] : []
+          }),
+        ),
+        grouping: grouping.chosen,
+      },
+      matches: (saved, current) => selectionKey(saved) === selectionKey(current),
+      apply: (saved, params) => {
+        setMetrics(saved.metrics, params)
+        updatePreferences({ chartKinds: saved.kinds, chartGrouping: saved.grouping })
+        writeGroupingParam(params, saved.grouping)
+      },
+    }),
+    [metrics, chartKinds, grouping.chosen, setMetrics, updatePreferences],
+  )
+  const state = useBodyStatsPageState(chartSelection)
   const chartWhere = useMemo(
     () => getGridQuery([], state.filterModel, state.where).where,
     [state.filterModel, state.where],
   )
+  const chartData = useBodyStatsChartRows(chartWhere, refreshKey)
+  const chartRows = chartData.status === 'ready' ? chartData.rows : NO_ROWS
+  const chartView = useMemo(
+    () => buildBodyStatsChartView(chartRows, grouping.chosen),
+    [chartRows, grouping.chosen],
+  )
+  const [activeKey, setActiveKey] = useState<string>()
 
   const createMeasurement = () =>
     mutations.add(newMeasurementInput(overview.latestValues), {
@@ -46,18 +91,6 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
         onDataChanged()
       },
     })
-
-  const selectMetric = (next: BodyStatsMetricKey) => {
-    updatePreferences({ metric: next })
-    setSearchParams(
-      (current) => {
-        const params = new URLSearchParams(current)
-        params.set('metric', next)
-        return params
-      },
-      { replace: true },
-    )
-  }
 
   return (
     <Stack gap="8">
@@ -84,10 +117,18 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
             onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
           />
           <BodyStatsChart
-            where={chartWhere}
-            refreshKey={refreshKey}
-            metric={metric}
-            onMetricChange={selectMetric}
+            data={chartData}
+            view={chartView}
+            activeKey={activeKey}
+            onActiveKeyChange={setActiveKey}
+            metrics={chartMetrics.metrics}
+            onMetricsChange={chartMetrics.setMetrics}
+            kinds={preferences.chartKinds}
+            onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
+            chosenGrouping={grouping.chosen}
+            onChosenGroupingChange={grouping.setChosen}
+            open={preferences.chartOpen}
+            onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
           />
           <BodyStatsGrid
             where={state.where}
@@ -102,6 +143,9 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
             onDataChanged={onDataChanged}
             onColumnStateChange={state.onColumnStateChange}
             onGridStateChange={state.onGridStateChange}
+            grouping={chartView.grouping}
+            activeKey={activeKey}
+            onActiveKeyChange={setActiveKey}
           />
         </Stack>
       )}

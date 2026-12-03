@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
+import i18n from 'i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
 import {
@@ -543,4 +544,42 @@ it('selects a saved view only when the user picks it and lets the user choose no
   )
   expect(select).toHaveDisplayValue('Alle Events')
   expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
+})
+
+it('shows the rows when the language changes while the first page is loading', async () => {
+  mockGridViewport()
+  let releaseFirstPage!: () => void
+  const firstPageGate = new Promise<void>((resolve) => {
+    releaseFirstPage = resolve
+  })
+  let requests = 0
+  const { calls } = renderWithRelay(<EventsPage />, async (operation) => {
+    if (operation !== 'EventsManagementPageQuery') return { data: {} }
+    if (requests++ === 0) await firstPageGate
+    return {
+      data: {
+        events: {
+          totalCount: 1,
+          nodes: [
+            {
+              id: 'RXZlbnQ6MQ==',
+              name: 'Loaded after language change',
+              startDate: '2026-01-01',
+              endDate: null,
+              description: null,
+              type: 'OTHER',
+              tags: [],
+            },
+          ],
+          pageInfo: { endCursor: null, hasNextPage: false },
+        },
+      },
+    }
+  })
+
+  await waitFor(() => expect(calls('EventsManagementPageQuery')).not.toHaveLength(0))
+  await act(() => i18n.changeLanguage('en'))
+  releaseFirstPage()
+
+  await screen.findByText('Loaded after language change', {}, { timeout: 5000 })
 })

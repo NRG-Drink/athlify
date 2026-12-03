@@ -31,9 +31,9 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
-		<PackageReference Include="SkiaSharp" Version="4.148.0" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.148.0" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.148.0" />
+		<PackageReference Include="SkiaSharp" Version="4.158.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.158.0" />
 	</ItemGroup>
 
 	<ItemGroup>

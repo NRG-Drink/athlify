@@ -10,6 +10,9 @@ import {
 } from './dashboardMetrics'
 import type { DashboardView } from './dashboardView'
 
+/** The data a chart draws from: the Dashboard passes its whole view, other pages only what they have. */
+export type SeriesSource = Pick<DashboardView, 'activities' | 'fitness' | 'bodyStats'>
+
 /** Series colours in selection order; further series repeat them with a dashed line. */
 const seriesColors = [
   'var(--chakra-colors-chart-primary)',
@@ -24,7 +27,7 @@ export interface ChartSelection {
   kinds: Readonly<Record<string, ChartKind>>
 }
 
-function valuesOf(metric: ChartMetric, view: DashboardView): Map<string, number> {
+function valuesOf(metric: ChartMetric, view: SeriesSource): Map<string, number> {
   const values = new Map<string, number>()
   if (metric.group === 'track') {
     const track = trackMetricByKey(metric.key as TrackMetricKey)
@@ -45,7 +48,7 @@ function valuesOf(metric: ChartMetric, view: DashboardView): Map<string, number>
 /** The series of one chart over the buckets of a view, in registry order. */
 export function buildChartSeries(
   selection: ChartSelection,
-  view: DashboardView,
+  view: SeriesSource,
   translate: (key: string) => string,
 ): TrendSeries[] {
   return chartMetrics

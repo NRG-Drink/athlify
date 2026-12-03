@@ -56,6 +56,7 @@
         "compareAllHint": "Without a start date, no comparison is possible."
       },
       "grouping": {
+        "hour": "Hour",
         "day": "Day",
         "week": "Week",
         "month": "Month",
@@ -167,7 +168,8 @@
       "loading": "Loading …",
       "empty": "No data yet.",
       "error": "The data could not be loaded.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "info": "More information"
     },
     "auth": {
       "restoringSession": "Restoring your session …",
@@ -663,6 +665,7 @@
         "actions": "Pin or delete the measurement.",
         "id": "Sequence number of the measurement.",
         "date": "When the measurement was taken.",
+        "bucket": "The period of the chart this measurement belongs to. The chart shows the mean of each period.",
         "weight": "Your body weight in kilograms.",
         "comment": "Your note on the measurement. Hover over long text to see all of it."
       },
@@ -670,6 +673,7 @@
         "actions": "Actions",
         "id": "ID",
         "date": "Date",
+        "bucket": "Period",
         "weight": "Weight",
         "bodyFatPercentage": "Body fat",
         "musclePercentage": "Muscle",
@@ -678,16 +682,17 @@
         "comment": "Note"
       },
       "chart": {
-        "title": "Trend",
-        "metricGroup": "Measurement",
-        "latest": "Latest",
-        "change": "Change",
-        "average": "Average",
-        "range": "Min – max",
+        "title": "Chart",
+        "metricGroup": "Measurements",
+        "grouping": "Grouping",
+        "groupingAuto": "Auto",
+        "groupingTooLong": "Too many points for this period",
+        "note": "Each point is the mean of its period. The grouping follows the span of the measurements: up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year. Choose a grouping yourself to override this. The filters of the table apply.",
         "empty": "No measurements match the current filters.",
-        "summary_one": "{{metric}}, {{fromDate}}: {{from}}, 1 measurement",
-        "summary_other": "{{metric}}, {{fromDate}} to {{toDate}}: from {{from}} to {{to}}, {{count}} measurements",
-        "emptySummary": "{{metric}}: {{message}}"
+        "summary_one": "{{title}}: {{metrics}}, {{count}} measurement from {{fromDate}} to {{toDate}}",
+        "summary_other": "{{title}}: {{metrics}}, {{count}} measurements from {{fromDate}} to {{toDate}}",
+        "emptySummary": "{{title}}: no data",
+        "saveFailed": "The selection could not be saved."
       },
       "add": {
         "open": "Add measurement",

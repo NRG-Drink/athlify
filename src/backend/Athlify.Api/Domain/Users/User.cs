@@ -28,5 +28,8 @@ public class User : Entity
     public Language Language { get; set; } = Language.De;
     public UserRole Role { get; set; } = UserRole.User;
 
+    /// <summary>The measurements the Body stats chart draws, by key; empty until the user picks some, then the chart shows the weight.</summary>
+    public List<string> BodyStatsChartMetrics { get; set; } = [];
+
     public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
 }

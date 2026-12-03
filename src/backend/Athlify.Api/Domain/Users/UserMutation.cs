@@ -36,6 +36,11 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
             user.Language = language;
         }
 
+        if (input.BodyStatsChartMetrics is { } chartMetrics)
+        {
+            user.BodyStatsChartMetrics = chartMetrics;
+        }
+
         if (change is not null)
         {
             user.PasswordHash = hashService.HashPassword(change.NewPassword);

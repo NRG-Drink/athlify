@@ -27,6 +27,8 @@ function BodyStatsGridProbe({ version, onApi }: Version & ProbeProps) {
     isDeleting: false,
     isUpdating: false,
     pinnedBodyStatsIds: pinnedIds(version),
+    grouping: 'day',
+    bucketLabel: () => '',
     onDelete: () => {},
     onTogglePin: () => {},
   })

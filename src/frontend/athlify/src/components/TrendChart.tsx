@@ -67,6 +67,8 @@ export interface TrendChartProps {
   activeIndex?: number
   /** Called with the hovered bucket position, and with undefined when the pointer leaves. */
   onActiveIndexChange?: (index: number | undefined) => void
+  /** Hovering an empty bucket selects the nearest bucket that has a value, for charts with mostly empty buckets. */
+  snapToValues?: boolean
 }
 
 /** Class of the tooltip shown at the active bucket. */
@@ -104,6 +106,7 @@ export const TrendChart = memo(function TrendChart({
   onToggleSeries,
   activeIndex,
   onActiveIndexChange,
+  snapToValues,
 }: TrendChartProps) {
   const format = useFormat()
   const [hoveredIndex, setHoveredIndex] = useState<number>()
@@ -119,6 +122,15 @@ export const TrendChart = memo(function TrendChart({
     [buckets, series],
   )
   const hasValues = series.some((entry) => entry.values.size > 0)
+  const valueIndexes = useMemo(
+    () =>
+      snapToValues
+        ? buckets.flatMap((bucket, index) =>
+            series.some((entry) => entry.values.has(bucket.key)) ? [index] : [],
+          )
+        : [],
+    [snapToValues, buckets, series],
+  )
   const axes = useMemo(() => {
     const byUnit = new Map<MetricUnit, TrendSeries[]>()
     for (const entry of series) byUnit.set(entry.unit, [...(byUnit.get(entry.unit) ?? []), entry])
@@ -142,7 +154,13 @@ export const TrendChart = memo(function TrendChart({
   const labelByKey = new Map(buckets.map((bucket) => [bucket.key, bucket.label]))
   const interval = Math.max(0, Math.ceil(buckets.length / maxTicks) - 1)
   const activeRow = data[activeIndex ?? hoveredIndex ?? -1]
-  const changeHoveredIndex = (index: number | undefined) => {
+  const changeHoveredIndex = (hovered: number | undefined) => {
+    const index =
+      hovered === undefined || valueIndexes.length === 0
+        ? hovered
+        : valueIndexes.reduce((nearest, candidate) =>
+            Math.abs(candidate - hovered) < Math.abs(nearest - hovered) ? candidate : nearest,
+          )
     setHoveredIndex(index)
     onActiveIndexChange?.(index)
   }
@@ -249,7 +267,7 @@ export const TrendChart = memo(function TrendChart({
                   stroke={entry.color}
                   strokeDasharray={entry.dash}
                   strokeWidth={2}
-                  dot={buckets.length <= 40 ? { r: 2.5 } : false}
+                  dot={buckets.length <= 40 || entry.values.size <= 40 ? { r: 2.5 } : false}
                   connectNulls
                   isAnimationActive={false}
                 />
