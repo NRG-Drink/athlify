@@ -98,7 +98,15 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
   Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
   Dashboard layout),
-  saved like a Saved view.
+  saved like a Saved view. A new account starts with the **Initial presets**.
+
+**Initial presets** — The six Dashboard Presets, each with a Grouping that suits its period
+  (42 days by day; YTD, first half and second half by week; full year by month; all data by
+  year) that are copied into the Presets of every new account, named in
+  the account's language. Afterwards they are ordinary Presets of that user: deleting or
+  overwriting one changes nothing for other users, and a deleted one is not added again.
+  Existing accounts received them once through a migration
+  ([ADR-019](copilot/adr/ADR-019-initial-presets-seeded-per-user.md)).
 
 **Connection** — The paged form of a list in the API (`edges`, `pageInfo`, cursors),
   following the Relay convention. Lists such as `bodyStats(first, after)` are
@@ -235,7 +243,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
   **Period** — A quick Dashboard range resolved against today: the last 42 days, this
   year to date (YTD), the first half (1 January – 30 June), the second half
-  (1 July – 31 December) or the full year (1 January – 31 December) of this year. The
+  (1 July – 31 December) or the full year (1 January – 31 December) of this year, or all
+  data up to today. The
   Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)

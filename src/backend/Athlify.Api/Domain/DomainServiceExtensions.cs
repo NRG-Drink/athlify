@@ -23,6 +23,7 @@ public static class DomainServiceExtensions
             .AddSingleton<EquipmentValidation>()
             .AddSingleton<TagValidation>()
             .AddSingleton<SavedViewValidation>()
+            .AddSingleton<InitialSavedViews>()
             .AddSingleton<MaintenanceCycleValidation>()
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()

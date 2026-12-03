@@ -226,6 +226,11 @@ Each area should separate domain logic, data access and presentation so that per
 - Saved views and Presets are stored per user with an opaque `jsonb` payload;
   the backend validates only its shape and size, never its fields
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).
+- `InitialSavedViews` copies the six Initial presets into a new user's Saved
+  views in the same transaction that creates the user (`createUser` and the
+  development provisioner); the migration `SeedInitialDashboardViews` did so
+  once for existing users
+  ([ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)).
 - The target entities and relationships are defined in the ERD in
   [`data-model.md`](../../concept/data-model.md#entity-relationship-diagram)
   ([ADR-008](../adr/ADR-008-domain-data-model.md)).

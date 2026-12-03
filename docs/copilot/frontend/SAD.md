@@ -123,7 +123,7 @@ the complete overview and no longer select tabs.
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
-tags, Grouping, Compare mode, Presets stored per user) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
+tags, Grouping, Compare mode, Presets stored per user; a new user starts with the six Initial presets, which are plain Presets afterwards, [ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
 Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
 filters, to the left of the main range (the panel grid widens to up to twice the `7xl` content

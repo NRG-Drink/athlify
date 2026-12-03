@@ -1,5 +1,6 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
+using Athlify.Api.Domain.SavedViews;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
@@ -28,7 +29,7 @@ public record DevelopmentRegularUserOptions
 }
 
 /// <summary>Creates the development Administrator and the regular development user once.</summary>
-public sealed class DevelopmentUserProvisioner(IHashService hashService)
+public sealed class DevelopmentUserProvisioner(IHashService hashService, InitialSavedViews initialSavedViews)
 {
     public async Task<int> EnsureAsync(
         AthlifyDbContext db,
@@ -80,8 +81,7 @@ public sealed class DevelopmentUserProvisioner(IHashService hashService)
             Username = username,
             PasswordHash = hashService.HashPassword(password),
         };
-        db.Users.Add(user);
-        await db.SaveChangesAsync(cancellationToken);
+        await initialSavedViews.SaveNewUserAsync(db, user, cancellationToken);
         return user.Id;
     }
 }

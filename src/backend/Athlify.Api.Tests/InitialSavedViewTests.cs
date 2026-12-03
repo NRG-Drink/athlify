@@ -1,0 +1,164 @@
+using System.Text.Json;
+using Athlify.Api.Database;
+using Athlify.Api.Domain.SavedViews;
+using Athlify.Api.Domain.Users;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using static Athlify.Api.Tests.GraphQl;
+using static Athlify.Api.Tests.SavedViewGraphQl;
+
+namespace Athlify.Api.Tests;
+
+public class InitialSavedViewTests : WebApiTestBase
+{
+    private const string CreateUser = """
+        mutation($input: CreateUserInput!) { createUser(input: $input) { id username } }
+        """;
+
+    private static readonly string[] GermanNames = ["42 Tage", "YTD", "1. Halbjahr", "2. Halbjahr", "Ganzes Jahr", "Alle Daten"];
+    private static readonly string[] EnglishNames = ["42 days", "YTD", "First half", "Second half", "Full year", "All data"];
+
+    private async Task<HttpClient> CreateUserThroughAdminAsync(string username, string language)
+    {
+        var admin = await CreateUserClientAsync("admin@example.com", UserRole.Admin);
+        await DataAsync(admin, CreateUser, new
+        {
+            input = new { username, firstName = "Mia", lastName = "Meier", language, role = "USER", password = "secret-pass" },
+        });
+        return await ClientForAsync(username);
+    }
+
+    private async Task<HttpClient> ClientForAsync(string username)
+    {
+        var user = await GetUserAsync(username);
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestCurrentUser.Header, user.Id.ToString());
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeader, nameof(UserRole.User));
+        return client;
+    }
+
+    [Test]
+    [Arguments("DE")]
+    [Arguments("EN")]
+    public async Task ANewUserStartsWithTheSixDashboardPresetsInTheirLanguage(string language)
+    {
+        var client = await CreateUserThroughAdminAsync("mia@example.com", language);
+
+        var views = await ListAsync(client, "DASHBOARD");
+
+        var names = views.Select(v => v.GetProperty("name").GetString()!).ToList();
+        await Assert.That(names).IsEquivalentTo(language == "EN" ? EnglishNames : GermanNames);
+        await Assert.That(views.All(v => v.GetProperty("version").GetInt32() == InitialSavedViews.PayloadVersion)).IsTrue();
+        await Assert.That(views.Select(v => v.GetProperty("data").GetProperty("search").GetString()!))
+            .IsEquivalentTo(new[]
+            {
+                "period=42d&group=day",
+                "period=ytd&group=week",
+                "period=firstHalf&group=week",
+                "period=secondHalf&group=week",
+                "period=fullYear&group=month",
+                "period=all&group=year",
+            });
+    }
+
+    [Test]
+    public async Task OnlyTheDashboardScopeIsSeeded()
+    {
+        var client = await CreateUserThroughAdminAsync("mia@example.com", "DE");
+
+        await Assert.That((await ListAsync(client, "ACTIVITIES")).Count).IsEqualTo(0);
+        await Assert.That((await ListAsync(client, "EVENTS")).Count).IsEqualTo(0);
+        await Assert.That((await ListAsync(client, "BODY_STATS")).Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ChangingOrDeletingAPresetDoesNotAffectAnotherUser()
+    {
+        var mia = await CreateUserThroughAdminAsync("mia@example.com", "DE");
+        var noah = await CreateUserThroughAdminAsync("noah@example.com", "DE");
+        var miasViews = await ListAsync(mia, "DASHBOARD");
+        var ytd = miasViews.Single(v => v.GetProperty("name").GetString() == "YTD");
+        var fullYear = miasViews.Single(v => v.GetProperty("name").GetString() == "Ganzes Jahr");
+
+        await SaveAsync(mia, Input(name: "YTD", scope: "DASHBOARD", data: new { search = "period=ytd&group=month" }));
+        await DataAsync(mia, DeleteMutation, new { id = fullYear.GetProperty("id").GetString() });
+        var noahDeletes = (await DataAsync(noah, DeleteMutation, new { id = ytd.GetProperty("id").GetString() }))
+            .GetProperty("deleteSavedView");
+
+        await Assert.That(IsNull(noahDeletes)).IsTrue();
+        var miasAfter = await ListAsync(mia, "DASHBOARD");
+        var noahsAfter = await ListAsync(noah, "DASHBOARD");
+        await Assert.That(miasAfter.Count).IsEqualTo(5);
+        await Assert.That(miasAfter.Single(v => v.GetProperty("name").GetString() == "YTD")
+            .GetProperty("data").GetProperty("search").GetString()).IsEqualTo("period=ytd&group=month");
+        await Assert.That(noahsAfter.Count).IsEqualTo(6);
+        await Assert.That(noahsAfter.Select(v => v.GetProperty("data").GetProperty("search").GetString()!))
+            .Contains("period=ytd&group=week").And.Contains("period=fullYear&group=month");
+    }
+
+    [Test]
+    public async Task ADeletedPresetIsNotAddedAgain()
+    {
+        var mia = await CreateUserThroughAdminAsync("mia@example.com", "DE");
+        var views = await ListAsync(mia, "DASHBOARD");
+        foreach (var view in views)
+        {
+            await DataAsync(mia, DeleteMutation, new { id = view.GetProperty("id").GetString() });
+        }
+
+        await SaveAsync(mia, Input(name: "Mine", scope: "DASHBOARD"));
+
+        var names = (await ListAsync(mia, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()!).ToList();
+        await Assert.That(names).IsEquivalentTo(new[] { "Mine" });
+    }
+
+    [Test]
+    public async Task TheDevelopmentAccountsStartWithThePresetsToo()
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        var options = new DevelopmentUserOptions
+        {
+            Username = "dev-admin",
+            RegularUser = new DevelopmentRegularUserOptions { Username = "dev-user" },
+        };
+
+        await scope.ServiceProvider.GetRequiredService<DevelopmentUserProvisioner>().EnsureAsync(db, options);
+        await scope.ServiceProvider.GetRequiredService<DevelopmentUserProvisioner>().EnsureAsync(db, options);
+
+        var users = await Factory.Services.GetRequiredService<AdminUsers>().All(db)
+            .Where(u => u.Username == "dev-admin" || u.Username == "dev-user").ToListAsync();
+        foreach (var user in users)
+        {
+            var views = await db.SavedViews.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
+                .Where(v => v.UserId == user.Id).ToListAsync();
+            await Assert.That(views.Count).IsEqualTo(6);
+            await Assert.That(views.All(v => v.Scope == SavedViewScope.Dashboard)).IsTrue();
+            await Assert.That(views.Select(v => v.Name)).IsEquivalentTo(EnglishNames);
+        }
+        await Assert.That(users.Count).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task EveryPresetFitsTheSavedViewRules()
+    {
+        var initial = new InitialSavedViews();
+        var validation = new SavedViewValidation();
+
+        foreach (var preset in initial.Presets)
+        {
+            foreach (var name in new[] { preset.GermanName, preset.EnglishName })
+            {
+                validation.ThrowIfInvalid(new SavedViewInput
+                {
+                    Scope = SavedViewScope.Dashboard,
+                    Name = name,
+                    Version = InitialSavedViews.PayloadVersion,
+                    Data = JsonSerializer.SerializeToElement(new { search = $"period={preset.Period}&group={preset.Grouping}" }),
+                });
+            }
+        }
+
+        await Assert.That(initial.Presets.Count).IsLessThanOrEqualTo(SavedViewValidation.MaxViewsPerScope);
+    }
+}

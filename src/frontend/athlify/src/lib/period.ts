@@ -1,8 +1,11 @@
+/** Range start for "all": earlier than any measurement; the page cuts it at the first data. */
+export const ALL_SINCE = '1900-01-01'
+
 /**
  * Quick ranges of the Dashboard, resolved against today: the last 42 days, this year to date, the
- * first or second half of this year and this whole year.
+ * first or second half of this year, this whole year and all data up to today.
  */
-export const periods = ['42d', 'ytd', 'firstHalf', 'secondHalf', 'fullYear'] as const
+export const periods = ['42d', 'ytd', 'firstHalf', 'secondHalf', 'fullYear', 'all'] as const
 
 export type Period = (typeof periods)[number]
 
@@ -37,6 +40,8 @@ export function periodRange(period: Period, now: Date): DateRange {
       return { from: day(6, 1), to: day(11, 31) }
     case 'fullYear':
       return { from: day(0, 1), to: day(11, 31) }
+    case 'all':
+      return { from: ALL_SINCE, to: today }
   }
 }
 

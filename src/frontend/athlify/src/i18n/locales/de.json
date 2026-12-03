@@ -32,7 +32,8 @@
           "ytd": "YTD",
           "firstHalf": "1. Halbjahr",
           "secondHalf": "2. Halbjahr",
-          "fullYear": "Ganzes Jahr"
+          "fullYear": "Ganzes Jahr",
+          "all": "Alle Daten"
         },
         "from": "Von",
         "to": "Bis",
