@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react'
+import { chartGroupings } from './bodyStatsChartView'
+import type { ChartGrouping } from '../../lib/aggregate'
 import { parseChartKinds } from '../dashboard/dashboardPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { bodyStatsMetrics, type BodyStatsMetricKey } from './bodyStatsMetrics'
@@ -17,12 +19,15 @@ export interface BodyStatsPreferences {
   chartOpen: boolean
   /** Chart type the user picked per metric id (`body.<key>`); metrics without an entry use their default. */
   chartKinds: Record<string, ChartKind>
+  /** The grouping the user picked for the chart; null lets the span decide. */
+  chartGrouping: ChartGrouping | null
 }
 
 export const defaultBodyStatsPreferences: BodyStatsPreferences = {
   controlsOpen: true,
   chartOpen: true,
   chartKinds: {},
+  chartGrouping: null,
 }
 
 export function parseBodyStatsPreferences(raw: string | null): BodyStatsPreferences {
@@ -30,12 +35,13 @@ export function parseBodyStatsPreferences(raw: string | null): BodyStatsPreferen
   try {
     const value: unknown = JSON.parse(raw)
     if (typeof value !== 'object' || value === null) return defaultBodyStatsPreferences
-    const { controlsOpen, chartOpen, chartKinds } = value as Record<string, unknown>
+    const { controlsOpen, chartOpen, chartKinds, chartGrouping } = value as Record<string, unknown>
     return {
       controlsOpen:
         typeof controlsOpen === 'boolean' ? controlsOpen : defaultBodyStatsPreferences.controlsOpen,
       chartOpen: typeof chartOpen === 'boolean' ? chartOpen : defaultBodyStatsPreferences.chartOpen,
       chartKinds: parseChartKinds(chartKinds),
+      chartGrouping: chartGroupings.find((grouping) => grouping === chartGrouping) ?? null,
     }
   } catch {
     return defaultBodyStatsPreferences

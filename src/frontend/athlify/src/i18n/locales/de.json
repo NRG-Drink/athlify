@@ -56,6 +56,7 @@
         "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich."
       },
       "grouping": {
+        "hour": "Stunde",
         "day": "Tag",
         "week": "Woche",
         "month": "Monat",
@@ -167,7 +168,8 @@
       "loading": "Wird geladen …",
       "empty": "Noch keine Daten vorhanden.",
       "error": "Die Daten konnten nicht geladen werden.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "info": "Weitere Informationen"
     },
     "auth": {
       "restoringSession": "Sitzung wird wiederhergestellt …",
@@ -663,6 +665,7 @@
         "actions": "Messung anheften oder löschen.",
         "id": "Laufnummer der Messung.",
         "date": "Zeitpunkt der Messung.",
+        "bucket": "Der Zeitraum im Diagramm, zu dem diese Messung gehört. Das Diagramm zeigt den Mittelwert je Zeitraum.",
         "weight": "Dein Körpergewicht in Kilogramm.",
         "comment": "Deine Notiz zur Messung. Lange Texte siehst du vollständig, wenn du darüberfährst."
       },
@@ -670,6 +673,7 @@
         "actions": "Aktionen",
         "id": "ID",
         "date": "Datum",
+        "bucket": "Zeitraum",
         "weight": "Gewicht",
         "bodyFatPercentage": "Körperfett",
         "musclePercentage": "Muskelanteil",
@@ -678,9 +682,12 @@
         "comment": "Notiz"
       },
       "chart": {
-        "title": "Verlauf",
+        "title": "Diagramm",
         "metricGroup": "Messwerte",
-        "note": "Mittelwerte pro Zeitraum; bei langen Zeiträumen wird nach Woche, Monat oder Jahr zusammengefasst. Es gelten die Filter der Tabelle.",
+        "grouping": "Gruppierung",
+        "groupingAuto": "Automatisch",
+        "groupingTooLong": "Zu viele Punkte für diesen Zeitraum",
+        "note": "Jeder Punkt ist der Mittelwert seines Zeitraums. Die Gruppierung richtet sich nach dem Zeitraum der Messungen: bis 30 Tage nach Stunde, bis 90 Tage nach Tag, bis 2 Jahre nach Woche, bis 10 Jahre nach Monat, darüber nach Jahr. Mit der Auswahl kannst du die Gruppierung selbst festlegen. Es gelten die Filter der Tabelle.",
         "empty": "Keine Messungen für die aktuellen Filter.",
         "summary_one": "{{title}}: {{metrics}}, {{count}} Messung von {{fromDate}} bis {{toDate}}",
         "summary_other": "{{title}}: {{metrics}}, {{count}} Messungen von {{fromDate}} bis {{toDate}}",

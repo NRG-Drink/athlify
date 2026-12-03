@@ -8,6 +8,8 @@ import {
 import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { parseChartKinds } from '../dashboard/dashboardPreferences'
+import type { ChartGrouping } from '../../lib/aggregate'
+import { chartGroupings } from './bodyStatsChartView'
 import { parseMetricKeys, type BodyStatsMetricKey } from './bodyStatsMetrics'
 
 export const BODY_STATS_COLUMN_STORAGE_KEY = 'athlify.bodystats.columns.v1'
@@ -22,6 +24,7 @@ export const bodyStatsColumnIds = [
   'actions',
   'id',
   'date',
+  'bucket',
   'weight',
   'bodyFatPercentage',
   'musclePercentage',
@@ -52,6 +55,8 @@ export interface BodyStatsChartSelection {
   metrics: BodyStatsMetricKey[]
   /** Chart type per metric id (`body.<key>`), only for the selected metrics. */
   kinds: Record<string, ChartKind>
+  /** The grouping the user chose for the chart; null lets the span decide. */
+  grouping: ChartGrouping | null
 }
 
 export type BodyStatsSavedView = GridSavedView<BodyStatsColumnState, BodyStatsChartSelection>
@@ -81,7 +86,8 @@ const bodyStatsChartCodec: GridExtraCodec<BodyStatsChartSelection> = {
     if (!isRecord(raw)) return undefined
     const metrics = parseMetricKeys(raw.metrics)
     if (metrics.length === 0) return undefined
-    return { metrics, kinds: parseChartKinds(raw.kinds) }
+    const grouping = chartGroupings.find((candidate) => candidate === raw.grouping) ?? null
+    return { metrics, kinds: parseChartKinds(raw.kinds), grouping }
   },
   serialize: (selection) => selection,
 }

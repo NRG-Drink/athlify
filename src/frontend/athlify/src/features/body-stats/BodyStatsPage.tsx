@@ -1,7 +1,8 @@
 import { Button, Stack } from '@chakra-ui/react'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuActivity, LuPlus } from 'react-icons/lu'
+import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page, PageEmptyState } from '../../components/Page'
 import { useFetchKey } from '../../relay/useFetchKey'
@@ -16,6 +17,7 @@ import { BodyStatsPageControls } from './BodyStatsPageControls'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
 import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
+import { useBodyStatsChartGrouping, writeGroupingParam } from './useBodyStatsChartGrouping'
 import { useBodyStatsOverview } from './useBodyStatsOverview'
 import { useBodyStatsPreferences } from './bodyStatsPreferences'
 import { useBodyStatsMutations } from './useBodyStatsMutations'
@@ -24,8 +26,8 @@ import { useBodyStatsPageState } from './useBodyStatsPageState'
 const NO_ROWS: never[] = []
 
 /** A selection as text, with the default chart type filled in, so two selections compare by what they show. */
-const selectionKey = ({ metrics, kinds }: BodyStatsChartSelection) =>
-  JSON.stringify(metrics.map((key) => [key, kinds[chartMetricIdOf(key)] ?? 'line']))
+const selectionKey = ({ metrics, kinds, grouping }: BodyStatsChartSelection) =>
+  JSON.stringify([metrics.map((key) => [key, kinds[chartMetricIdOf(key)] ?? 'line']), grouping])
 
 interface ContentProps {
   refreshKey: number
@@ -42,6 +44,11 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   const chartMetrics = useBodyStatsChartMetrics()
   const { metrics, setMetrics } = chartMetrics
   const { chartKinds } = preferences
+  const rememberGrouping = useCallback(
+    (chartGrouping: ChartGrouping | null) => updatePreferences({ chartGrouping }),
+    [updatePreferences],
+  )
+  const grouping = useBodyStatsChartGrouping(preferences.chartGrouping, rememberGrouping)
   const chartSelection = useMemo<GridPageExtra<BodyStatsChartSelection>>(
     () => ({
       value: metrics && {
@@ -52,14 +59,16 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
             return kind ? [[chartMetricIdOf(key), kind]] : []
           }),
         ),
+        grouping: grouping.chosen,
       },
       matches: (saved, current) => selectionKey(saved) === selectionKey(current),
       apply: (saved, params) => {
         setMetrics(saved.metrics, params)
-        updatePreferences({ chartKinds: saved.kinds })
+        updatePreferences({ chartKinds: saved.kinds, chartGrouping: saved.grouping })
+        writeGroupingParam(params, saved.grouping)
       },
     }),
-    [metrics, chartKinds, setMetrics, updatePreferences],
+    [metrics, chartKinds, grouping.chosen, setMetrics, updatePreferences],
   )
   const state = useBodyStatsPageState(chartSelection)
   const chartWhere = useMemo(
@@ -68,7 +77,10 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   )
   const chartData = useBodyStatsChartRows(chartWhere, refreshKey)
   const chartRows = chartData.status === 'ready' ? chartData.rows : NO_ROWS
-  const chartView = useMemo(() => buildBodyStatsChartView(chartRows), [chartRows])
+  const chartView = useMemo(
+    () => buildBodyStatsChartView(chartRows, grouping.chosen),
+    [chartRows, grouping.chosen],
+  )
   const [activeKey, setActiveKey] = useState<string>()
 
   const createMeasurement = () =>
@@ -113,6 +125,8 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
             onMetricsChange={chartMetrics.setMetrics}
             kinds={preferences.chartKinds}
             onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
+            chosenGrouping={grouping.chosen}
+            onChosenGroupingChange={grouping.setChosen}
             open={preferences.chartOpen}
             onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
           />

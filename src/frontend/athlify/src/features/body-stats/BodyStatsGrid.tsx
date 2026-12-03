@@ -11,11 +11,12 @@ import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumn
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { bucketKey, type Grouping } from '../../lib/aggregate'
+import { bucketKey, type ChartGrouping } from '../../lib/aggregate'
 import { ACTIVE_ROW_CLASS } from '../dashboard/DashboardTable'
 import { useFormat } from '../../i18n/useFormat'
 import type { BodyStatsFilterInput } from './__generated__/BodyStatsGridPageQuery.graphql'
 import { BodyStatsDataSource } from './BodyStatsDataSource'
+import { useBucketLabels } from '../dashboard/useBucketLabels'
 import { createBodyStatsColumnDefs } from './BodyStatsGridColumns'
 import { defaultOrder, getGridQuery } from './BodyStatsGridQuery'
 import {
@@ -46,7 +47,7 @@ type BodyStatsGridProps = {
   onColumnStateChange: (columns: BodyStatsColumnState[]) => void
   onGridStateChange: (filters: BodyStatsFilterModel, sort: BodyStatsSortModel) => void
   /** How the chart groups the measurements; rows of the hovered chart bucket are highlighted. */
-  grouping: Grouping
+  grouping: ChartGrouping
   /** Key of the chart bucket under the pointer, or of the bucket of the hovered row. */
   activeKey: string | undefined
   /** Called with the bucket key of the hovered or focused row, and with undefined when it ends. */
@@ -112,6 +113,7 @@ export function BodyStatsGrid({
   const gridRootRef = useRef<HTMLDivElement>(null)
   const activeKeyRef = useRef(activeKey)
   const groupingRef = useRef(grouping)
+  const labels = useBucketLabels()
   const bucketKeyOfRow = useCallback(
     (row: BodyStatsRow | undefined) =>
       row ? bucketKey(new Date(row.date), groupingRef.current) : undefined,
@@ -248,10 +250,12 @@ export function BodyStatsGrid({
         isDeleting: mutations.isDeleting,
         isUpdating,
         pinnedBodyStatsIds: pinnedIds,
+        grouping,
+        bucketLabel: labels.full,
         onDelete: setDeleting,
         onTogglePin: togglePinned,
       }),
-    [format, isUpdating, mutations.isDeleting, pinnedIds, t, togglePinned],
+    [format, grouping, isUpdating, labels.full, mutations.isDeleting, pinnedIds, t, togglePinned],
   )
 
   const saveGridState = useCallback(

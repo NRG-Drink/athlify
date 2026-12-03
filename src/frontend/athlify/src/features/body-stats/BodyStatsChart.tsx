@@ -1,3 +1,4 @@
+import { Button, Flex } from '@chakra-ui/react'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrendChart, type TrendMarker } from '../../components/TrendChart'
@@ -7,7 +8,8 @@ import { DASHBOARD_CHART_HEIGHT, DashboardMetricCard } from '../dashboard/Dashbo
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { buildChartSeries, type SeriesSource } from '../dashboard/dashboardSeries'
 import { useBucketLabels } from '../dashboard/useBucketLabels'
-import type { BodyStatsChartView } from './bodyStatsChartView'
+import type { ChartGrouping } from '../../lib/aggregate'
+import { chartGroupings, type BodyStatsChartView } from './bodyStatsChartView'
 import { bodyStatsMetrics, chartMetricIdOf, type BodyStatsMetricKey } from './bodyStatsMetrics'
 import type { BodyStatsChartData } from './useBodyStatsChartRows'
 
@@ -25,6 +27,9 @@ export interface BodyStatsChartProps {
   onMetricsChange: (metrics: BodyStatsMetricKey[]) => void
   kinds: Readonly<Record<string, ChartKind>>
   onKindsChange: (kinds: Record<string, ChartKind>) => void
+  /** The grouping the user picked, or null for the automatic one. */
+  chosenGrouping: ChartGrouping | null
+  onChosenGroupingChange: (grouping: ChartGrouping | null) => void
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -46,6 +51,8 @@ export function BodyStatsChart({
   onMetricsChange,
   kinds,
   onKindsChange,
+  chosenGrouping,
+  onChosenGroupingChange,
   open,
   onOpenChange,
 }: BodyStatsChartProps) {
@@ -110,24 +117,50 @@ export function BodyStatsChart({
 
   return (
     <DashboardMetricCard
-      title={title}
+      title={`${title} (${t(`dashboard.grouping.${view.grouping}`)})`}
       status={status}
       open={open}
       onOpenChange={onOpenChange}
       onRetry={data.retry}
       controls={
-        <ChartMetricSelect
-          label={t('bodyStats.chart.metricGroup')}
-          options={bodyStatsMetrics.map(({ key, labelKey }) => ({
-            id: chartMetricIdOf(key),
-            label: t(labelKey),
-          }))}
-          value={selectedIds}
-          onChange={changeMetrics}
-          lockedIds={lockedIds}
-          kindOf={(id) => kinds[id] ?? 'line'}
-          onKindChange={(id, kind) => onKindsChange({ ...kinds, [id]: kind })}
-        />
+        <Flex align="center" wrap="wrap" gap="2">
+          <Flex role="group" aria-label={t('bodyStats.chart.grouping')} gap="1">
+            {[null, ...chartGroupings].map((grouping) => {
+              const allowed = grouping === null || view.allowedGroupings.includes(grouping)
+              const pressed =
+                grouping === null
+                  ? view.grouping === view.autoGrouping && chosenGrouping === null
+                  : grouping === chosenGrouping && view.grouping === grouping
+              return (
+                <Button
+                  key={grouping ?? 'auto'}
+                  size="xs"
+                  variant={pressed ? 'solid' : 'outline'}
+                  aria-pressed={pressed}
+                  disabled={!allowed}
+                  title={allowed ? undefined : t('bodyStats.chart.groupingTooLong')}
+                  onClick={() => onChosenGroupingChange(grouping)}
+                >
+                  {grouping === null
+                    ? t('bodyStats.chart.groupingAuto')
+                    : t(`dashboard.grouping.${grouping}`)}
+                </Button>
+              )
+            })}
+          </Flex>
+          <ChartMetricSelect
+            label={t('bodyStats.chart.metricGroup')}
+            options={bodyStatsMetrics.map(({ key, labelKey }) => ({
+              id: chartMetricIdOf(key),
+              label: t(labelKey),
+            }))}
+            value={selectedIds}
+            onChange={changeMetrics}
+            lockedIds={lockedIds}
+            kindOf={(id) => kinds[id] ?? 'line'}
+            onKindChange={(id, kind) => onKindsChange({ ...kinds, [id]: kind })}
+          />
+        </Flex>
       }
       note={t('bodyStats.chart.note')}
       failedMessage={t('bodyStats.loadFailed')}
@@ -140,6 +173,7 @@ export function BodyStatsChart({
         emptyMessage={t('bodyStats.chart.empty')}
         height={DASHBOARD_CHART_HEIGHT}
         onToggleSeries={toggleSeries}
+        snapToValues={view.grouping === 'hour'}
         activeIndex={activeIndex < 0 ? undefined : activeIndex}
         onActiveIndexChange={changeActiveIndex}
       />
