@@ -24,11 +24,27 @@ export type GridPageFilterControls = {
   onResetTable: () => void
 }
 
-export type GridSavedViewControls<TColumnState extends GridColumnState = GridColumnState> =
-  SavedViewControls<GridSavedView<TColumnState>>
+export type GridSavedViewControls<
+  TColumnState extends GridColumnState = GridColumnState,
+  TExtra = undefined,
+> = SavedViewControls<GridSavedView<TColumnState, TExtra>>
 
-export interface GridPageStateConfig<TColumnState extends GridColumnState, TWhere> {
-  codec: GridStateCodec<TColumnState>
+/** The page state next to the grid that a saved view also stores, for example a chart selection. */
+export interface GridPageExtra<TExtra> {
+  /** What the page shows now; undefined while it is not known yet, which blocks saving. */
+  value: TExtra | undefined
+  /** Whether a saved view's extra state equals the page's, so the view counts as chosen. */
+  matches: (saved: TExtra, current: TExtra) => boolean
+  /** Shows the extra state of an applied view; it writes its URL parameters into `params`. */
+  apply: (saved: TExtra, params: URLSearchParams) => void
+}
+
+export interface GridPageStateConfig<
+  TColumnState extends GridColumnState,
+  TWhere,
+  TExtra = undefined,
+> {
+  codec: GridStateCodec<TColumnState, TExtra>
   /** Names of the URL parameters of the quick filter and the date range. */
   urlParams: { quick: string; from: string; to: string }
   columnStorageKey: string
@@ -60,8 +76,9 @@ function setOrDelete(params: URLSearchParams, key: string, value: string) {
  * The URL-backed state of a grid page: quick filter, date range, grid filters and sort, the column
  * layout the page wants and the user's saved views. `config` must not change.
  */
-export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
-  config: GridPageStateConfig<TColumnState, TWhere>,
+export function useGridPageState<TColumnState extends GridColumnState, TWhere, TExtra = undefined>(
+  config: GridPageStateConfig<TColumnState, TWhere, TExtra>,
+  extra?: GridPageExtra<TExtra>,
 ) {
   const { codec, urlParams, columnStorageKey, savedViewScope, storageLabel, buildWhere } = config
   const [searchParams, setSearchParams] = useSearchParams()
@@ -108,7 +125,11 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       stableStringify(view.filters.grid) === stableStringify(filterModel) &&
       stableStringify(view.sort) === stableStringify(sortModel) &&
       (!config.selectViewByColumns ||
-        codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)),
+        codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)) &&
+      (!extra ||
+        view.extra === undefined ||
+        extra.value === undefined ||
+        extra.matches(view.extra, extra.value)),
   )
 
   const onFromFilterChange = useCallback(
@@ -204,6 +225,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
         filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
         sort: sortModel,
         columns: columnState,
+        extra: extra?.value,
       })
       if (savedId) chooseSavedView(savedId)
       return savedId !== null
@@ -218,6 +240,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       savedViewItems,
       sortModel,
       toFilter,
+      extra?.value,
     ],
   )
 
@@ -232,6 +255,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
         setOrDelete(params, urlParams.quick, view.filters.quick)
         setOrDelete(params, urlParams.from, view.filters.from)
         setOrDelete(params, urlParams.to, view.filters.to)
+        if (extra && view.extra !== undefined) extra.apply(view.extra, params)
         return codec.applyGridState(params, view.filters.grid, view.sort)
       })
       setColumnState(view.columns)
@@ -245,6 +269,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       urlParams.from,
       urlParams.quick,
       urlParams.to,
+      extra,
     ],
   )
 
@@ -278,11 +303,11 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere>(
       status: savedViews.status,
       isSaving: savedViews.isSaving,
       changeError: savedViews.changeError,
-      canSave: columnState.length > 0,
+      canSave: columnState.length > 0 && (!extra || extra.value !== undefined),
       onApply: onApplySavedView,
       onSave: onSaveView,
       onDelete: onDeleteSavedView,
       onRetry: savedViews.retry,
-    } satisfies GridSavedViewControls<TColumnState>,
+    } satisfies GridSavedViewControls<TColumnState, TExtra>,
   }
 }

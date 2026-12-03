@@ -5,8 +5,14 @@ import type { GridColumnState } from './useGridColumnPreferences'
 export type GridFilterModel = Record<string, unknown>
 export type GridSortModel = SortModelItem[]
 
-/** The stored payload of a grid's saved view: its filters, sort and columns. */
-export type GridSavedViewData<TColumnState extends GridColumnState = GridColumnState> = {
+/**
+ * The stored payload of a grid's saved view: its filters, sort and columns, and the page-specific
+ * `extra` state that a page keeps next to its grid (for example the chart selection).
+ */
+export type GridSavedViewData<
+  TColumnState extends GridColumnState = GridColumnState,
+  TExtra = undefined,
+> = {
   filters: {
     quick: string
     from: string
@@ -15,12 +21,15 @@ export type GridSavedViewData<TColumnState extends GridColumnState = GridColumnS
   }
   sort: GridSortModel
   columns: TColumnState[]
+  /** Undefined for views saved before the page had extra state, and for pages without any. */
+  extra?: TExtra
 }
 
 /** A named combination of filters, sort and columns that the user keeps on the server. */
-export type GridSavedView<TColumnState extends GridColumnState = GridColumnState> = StoredSavedView<
-  GridSavedViewData<TColumnState>
->
+export type GridSavedView<
+  TColumnState extends GridColumnState = GridColumnState,
+  TExtra = undefined,
+> = StoredSavedView<GridSavedViewData<TColumnState, TExtra>>
 
 /** Version of the saved-view payload that the grids write. */
 export const gridSavedViewVersion = 1
@@ -40,6 +49,13 @@ export interface GridStateConfig {
   normalizeFilterModel?: (model: GridFilterModel) => GridFilterModel
   /** Fixes up the column state after it was read, for example pins a column. */
   normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
+}
+
+/** How a page reads and writes the extra state of its saved views. */
+export interface GridExtraCodec<TExtra> {
+  /** The extra state of a stored payload, or undefined when it is missing or damaged. */
+  parse: (raw: unknown) => TExtra | undefined
+  serialize: (extra: TExtra) => unknown
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -91,7 +107,10 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
 }
 
 /** Reads and writes the filter model, sort model, column state and saved-view payload of one grid. */
-export function createGridStateCodec<TColumnState extends GridColumnState = GridColumnState>({
+export function createGridStateCodec<
+  TColumnState extends GridColumnState = GridColumnState,
+  TExtra = undefined,
+>({
   columnIds,
   filterColumnIds,
   sortableColumnIds,
@@ -101,7 +120,8 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
   listLeaves = [],
   normalizeFilterModel = (model) => model,
   normalizeColumnState,
-}: GridStateConfig) {
+  extra,
+}: GridStateConfig & { extra?: GridExtraCodec<TExtra> }) {
   const columns = createColumnStateCodec<TColumnState>(
     columnIds,
     normalizeColumnState as ((columns: TColumnState[]) => TColumnState[]) | undefined,
@@ -187,7 +207,7 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
     return next
   }
 
-  const savedView: SavedViewCodec<GridSavedViewData<TColumnState>> = {
+  const savedView: SavedViewCodec<GridSavedViewData<TColumnState, TExtra>> = {
     version: gridSavedViewVersion,
     parse: (data) => {
       if (
@@ -208,12 +228,14 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
         },
         sort: parseSortModelValue(data.sort),
         columns: columns.parseValue(data.columns),
+        extra: extra?.parse(data.extra),
       }
     },
-    serialize: ({ filters, sort, columns: columnState }) => ({
+    serialize: ({ filters, sort, columns: columnState, extra: extraState }) => ({
       filters,
       sort,
       columns: columnState,
+      ...(extra && extraState !== undefined && { extra: extra.serialize(extraState) }),
     }),
   }
 
@@ -228,6 +250,7 @@ export function createGridStateCodec<TColumnState extends GridColumnState = Grid
   }
 }
 
-export type GridStateCodec<TColumnState extends GridColumnState = GridColumnState> = ReturnType<
-  typeof createGridStateCodec<TColumnState>
->
+export type GridStateCodec<
+  TColumnState extends GridColumnState = GridColumnState,
+  TExtra = undefined,
+> = ReturnType<typeof createGridStateCodec<TColumnState, TExtra>>

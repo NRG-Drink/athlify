@@ -26,6 +26,8 @@ interface DashboardMetricCardProps {
   controls?: ReactNode
   /** Short explanation shown under the title, for example which filters apply. */
   note?: string
+  /** Shown when loading failed; the Dashboard's text unless the page names its own. */
+  failedMessage?: string
   children: ReactNode
 }
 
@@ -38,6 +40,7 @@ export function DashboardMetricCard({
   onRetry,
   controls,
   note,
+  failedMessage,
   children,
 }: DashboardMetricCardProps) {
   const { t } = useTranslation()
@@ -104,7 +107,7 @@ export function DashboardMetricCard({
             {status === 'failed' && (
               <Center h={`${DASHBOARD_CHART_HEIGHT}px`} role="alert">
                 <Stack align="center" gap="3">
-                  <Text color="fg.error">{t('dashboard.loadFailed')}</Text>
+                  <Text color="fg.error">{failedMessage ?? t('dashboard.loadFailed')}</Text>
                   <Button size="sm" variant="outline" onClick={onRetry}>
                     {t('page.retry')}
                   </Button>
