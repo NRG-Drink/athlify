@@ -475,6 +475,7 @@ type User implements Node {
   lastName: String!
   language: Language!
   role: UserRole!
+  bodyStatsChartMetrics: [String!]!
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
@@ -1013,6 +1014,7 @@ input UpdateMeInput {
   firstName: String
   lastName: String
   language: Language
+  bodyStatsChartMetrics: [String!]
   passwordChange: PasswordChangeInput
 }
 

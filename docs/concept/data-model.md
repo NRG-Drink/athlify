@@ -29,7 +29,9 @@ domains).
 
 ## Entities
 
-- **User**: email, password hash, first and last name, language and role.
+- **User**: email, password hash, first and last name, language and role,
+  and the measurements the Body-Stats chart shows (`bodyStatsChartMetrics`;
+  empty until the user chooses, then the chart shows the weight).
   The role is an enum (`User`, `Administrator`); an Administrator retains all
   regular-user permissions and gains user-management permissions.
 - **StravaConnection**: a user's Strava connection with Strava athlete ID,
@@ -190,6 +192,7 @@ erDiagram
         string lastName
         enum language "de | en"
         enum role "User | Administrator"
+        string[] bodyStatsChartMetrics
         datetime createdAt
         datetime modifiedAt
     }
