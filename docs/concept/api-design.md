@@ -106,7 +106,7 @@ still planned.
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
-| `me` | The signed-in user (email, name, language, role). |
+| `me`, `updateMe` | The signed-in user (email, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
 
 ## Saved views
 

@@ -281,12 +281,24 @@ Multiple dated measurements are retained so that body development and trends
 remain visible on the Dashboard. Each Body-Stats entry can be viewed, updated
 and deleted by its owner. Deleting asks for confirmation.
 
-The Body-Stats page opens with a chart of one selected measurement over
-time, drawn from exactly the measurements the history grid lists: the chart
-follows the grid's filters. A row of buttons selects the measurement; the
-chart has its own unit and axis. Above the chart, the latest value, the change
-from the first to the latest measurement, the average and the minimum and
-maximum are shown; a missing value is shown as a dash, never as zero. Below the chart,
+The Body-Stats page opens with a chart in a collapsible section (open or
+closed is remembered in the browser). The chart looks and behaves like the
+Dashboard chart: the user picks any number of measurements, at least one
+stays selected, and all are drawn together in one diagram with the same
+legend, tooltip, axes and colours; each measurement can be drawn as bars, a
+line or an area. Measurements with different units get their own axes. The
+chart draws exactly the measurements the history grid lists, so it follows the
+grid's filters, and groups them by day, week, month or year depending on
+the span, showing the mean of each period; the chart title names the grouping in use (for example "Chart (Week)"), an info popover explains it together with the rule (up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year; the user can choose another grouping for the chart, which the browser remembers; a link and a saved view carry it, too), and the history grid has a Period column that shows the period each
+measurement belongs to. The selected measurements belong to
+the account and follow the user to every browser; a `metric` URL parameter
+(one measurement or a comma-separated list) shows a chosen selection for that
+link only. A saved view also stores the chart selection (measurements and
+chart types), so applying a view restores filters and chart together; views
+saved earlier leave the chart as it is. The chart and the history grid are
+linked like on the Dashboard: pointing at a period in the chart highlights the
+grid rows of that period, and pointing at or focusing a row highlights its
+period in the chart. Below the chart,
 the history grid lists the measurements, shows how many match, and sorts and
 filters on the server across all pages (newest first by default). Filters are
 a note search, a date range, and column filters for date, each measurement and the note; the chosen filters

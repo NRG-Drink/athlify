@@ -121,8 +121,10 @@ src/backend/
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
-  first name, last name, language and password. A field left out stays
-  unchanged. The target is always `ICurrentUser`; the input has no id, role or
+  first name, last name, language, the Body-Stats chart measurements and
+  password. A field left out stays unchanged. `User.BodyStatsChartMetrics` is a
+  `text[]` column (empty by default); `UpdateMeValidation` accepts only known
+  body-stats keys, each once, and not an empty list. The target is always `ICurrentUser`; the input has no id, role or
   username. A password change verifies the current password
   (`CURRENT_PASSWORD_INCORRECT`) and revokes all refresh tokens of the user in
   the same `SaveChanges`.

@@ -6,10 +6,11 @@ import {
   BODY_STATS_COLUMN_STORAGE_KEY,
   parseBodyStatsColumnState,
 } from '../../../features/body-stats/BodyStatsGridState'
+import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats/bodyStatsPreferences'
 import { formatDateTime } from '../../../lib/dates'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
-import { createSavedViewsServer } from '../../utils/savedViews'
+import { createSavedViewsServer, type ServerSavedView } from '../../utils/savedViews'
 
 const GRID = 'BodyStatsGridPageQuery'
 const UPDATE = 'useBodyStatsMutationsUpdateMutation'
@@ -41,8 +42,13 @@ const gridPage = (nodes: ReturnType<typeof entry>[]) => ({
 
 type Handler = (operation: string, variables: unknown) => unknown
 
-const page = (handler: Handler = () => undefined, path = '/body-stats', rows = [newest, older]) => {
-  const savedViews = createSavedViewsServer()
+const page = (
+  handler: Handler = () => undefined,
+  path = '/body-stats',
+  rows = [newest, older],
+  initialViews: ServerSavedView[] = [],
+) => {
+  const savedViews = createSavedViewsServer(initialViews)
   const rendered = renderWithRelay(
     <BodyStatsPage />,
     (operation, variables) => {
@@ -51,6 +57,13 @@ const page = (handler: Handler = () => undefined, path = '/body-stats', rows = [
         return { data: { bodyStats: { totalCount: rows.length, nodes: rows.slice(0, 1) } } }
       }
       if (operation === 'BodyStatsChartPageQuery') return gridPage(rows)
+      if (operation === 'useBodyStatsChartMetricsQuery') {
+        return { data: { me: { id: 'u-1', bodyStatsChartMetrics: [] } } }
+      }
+      if (operation === 'useBodyStatsChartMetricsMutation') {
+        const { input } = variables as { input: { bodyStatsChartMetrics: string[] } }
+        return { data: { updateMe: { id: 'u-1', ...input } } }
+      }
       return handler(operation, variables) ?? savedViews.handle(operation, variables)
     },
     { path, routePath: '/body-stats' },
@@ -86,6 +99,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   localStorage.removeItem(BODY_STATS_COLUMN_STORAGE_KEY)
+  localStorage.removeItem(BODY_STATS_PREFERENCES_STORAGE_KEY)
 })
 
 describe('BodyStatsPage grid', () => {
@@ -96,6 +110,16 @@ describe('BodyStatsPage grid', () => {
     expect(screen.getByText(formatDateTime(new Date(older.date)))).toBeInTheDocument()
     expect(calls(GRID)[0]).toMatchObject({ order: [{ date: 'DESC' }, { id: 'DESC' }], where: null })
     expect(await screen.findByText('2 Messungen')).toBeInTheDocument()
+  })
+
+  it('shows the chart period of each measurement in its own column', async () => {
+    page()
+    await waitForRows()
+
+    expect(
+      await screen.findByText('Zeitraum', { selector: 'span[tabindex="0"]' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(/^\d\d\.\d\d\.\d{4}, \d\d:00–\d\d:00$/)).toHaveLength(2)
   })
 
   it('explains a column on its header and names a row action on hover', async () => {
@@ -165,6 +189,107 @@ describe('BodyStatsPage grid', () => {
         expect.objectContaining({ where: { date: { lte: dayEndIso('2026-10-01') } } }),
       )
     })
+  })
+
+  it('stores the chart selection in a saved view and shows it again when the view is applied', async () => {
+    const { user, router, savedViews } = page()
+    await waitForRows()
+    const chartMetrics = () => new URLSearchParams(router.state.location.search).get('metric')
+
+    await user.click(await screen.findByRole('button', { name: 'Messwerte (1)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+    await user.click(
+      within(screen.getByRole('group', { name: 'Diagrammtyp von Gewicht' })).getByRole('button', {
+        name: 'Balken',
+      }),
+    )
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
+    const grouping = within(screen.getByRole('group', { name: 'Gruppierung' }))
+    await user.click(grouping.getByRole('button', { name: 'Monat' }))
+    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+
+    await user.click(screen.getByRole('button', { name: 'Aktuelle Ansicht speichern' }))
+    await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Körper')
+    await user.click(screen.getByRole('button', { name: 'Ansicht speichern' }))
+
+    await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
+    const saved = savedViews.of('BODY_STATS')[0]!
+    expect(saved.data).toMatchObject({
+      extra: {
+        metrics: ['weight', 'bodyFatPercentage'],
+        kinds: { 'body.weight': 'bar' },
+        grouping: 'month',
+      },
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'Messwerte (2)' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(chartMetrics()).toBe('weight'))
+    await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
+      saved.id,
+    )
+
+    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
+    expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
+    expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
+    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+    expect(
+      await screen.findByRole('img', { name: /^Diagramm: Gewicht, Körperfett, / }),
+    ).toBeInTheDocument()
+  }, 30000)
+
+  it('still applies a view that was saved without chart selection', async () => {
+    const { user, router } = page(
+      undefined,
+      '/body-stats?metric=boneMass',
+      [newest, older],
+      [
+        {
+          id: 'SavedView:old',
+          scope: 'BODY_STATS',
+          name: 'Alt',
+          version: 1,
+          data: {
+            filters: { quick: 'easy', from: '', to: '', grid: {} },
+            sort: [],
+            columns: [{ colId: 'weight', width: 100 }],
+          },
+        },
+      ],
+    )
+    await waitForRows()
+
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
+      'SavedView:old',
+    )
+
+    await waitFor(() => {
+      expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
+    })
+    expect(new URLSearchParams(router.state.location.search).get('metric')).toBe('boneMass')
+  })
+
+  it('highlights the rows of the hovered measurement period and clears it again', async () => {
+    const { user } = page()
+    await waitForRows()
+    const rowOf = (id: string) => document.querySelector(`.ag-row[row-id="${id}"]`)!
+    const cell = await weightCell()
+
+    await user.hover(cell)
+
+    await waitFor(() => expect(rowOf('bs-a')).toHaveClass('dashboard-row-active'))
+    expect(rowOf('bs-b')).not.toHaveClass('dashboard-row-active')
+
+    await user.unhover(cell)
+    await user.hover(document.body)
+
+    await waitFor(() => expect(rowOf('bs-a')).not.toHaveClass('dashboard-row-active'))
   })
 
   it('saves, applies and deletes a view, and persists column visibility', async () => {

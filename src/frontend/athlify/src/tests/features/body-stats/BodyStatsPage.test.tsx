@@ -11,6 +11,8 @@ const QUERY = 'useBodyStatsOverviewQuery'
 const CHART = 'BodyStatsChartPageQuery'
 const ADD = 'useBodyStatsMutationsAddMutation'
 const GRID = 'BodyStatsGridPageQuery'
+const STORED = 'useBodyStatsChartMetricsQuery'
+const STORE = 'useBodyStatsChartMetricsMutation'
 
 interface Entry {
   id: string
@@ -62,6 +64,9 @@ const gridPage = (entries: Entry[]) => ({
   },
 })
 
+/** The chart metrics the mocked account has stored; they outlive a page, like the database does. */
+let storedMetrics: string[] = []
+
 /** The grid asks for its rows in its own query; by default the mocked server answers with the seed. */
 const page = (
   handler: Handler,
@@ -74,6 +79,14 @@ const page = (
     (operation, variables) => {
       if (operation === GRID) return gridPage(gridRows)
       if (operation === CHART) return chartHandler(operation, variables)
+      if (operation === STORED) {
+        return { data: { me: { id: 'u-1', bodyStatsChartMetrics: storedMetrics } } }
+      }
+      if (operation === STORE) {
+        const { input } = variables as { input: { bodyStatsChartMetrics: string[] } }
+        storedMetrics = input.bodyStatsChartMetrics
+        return { data: { updateMe: { id: 'u-1', bodyStatsChartMetrics: storedMetrics } } }
+      }
       return handler(operation, variables)
     },
     { path, routePath: '/body-stats' },
@@ -95,13 +108,17 @@ const chartPage = (entries: Entry[]) => ({
 /** The overview and the chart each ask for their own data; by default both answer with the seed. */
 const okQuery = (entries: Entry[] = seed) => overview(entries)
 
-const metricButton = (name: RegExp | string) => screen.findByRole('button', { name })
+const metricsButton = (count: number) =>
+  screen.findByRole('button', { name: `Messwerte (${count})` })
+
+const chart = (name: RegExp) => screen.findByRole('img', { name })
 
 beforeEach(() => {
   mockGridViewport()
   // Only Date is faked, so periods are deterministic while timers keep working.
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 9, 3, 12, 0))
+  storedMetrics = []
 })
 
 afterEach(() => {
@@ -113,24 +130,11 @@ afterEach(() => {
 
 describe('BodyStatsPage', () => {
   describe('overview', () => {
-    it('draws the chart from oldest to newest and selects weight', async () => {
+    it('draws the weight by default with a text summary of the diagram', async () => {
       page(() => okQuery())
 
-      expect(
-        await screen.findByRole('img', { name: /von 74\.0 kg auf 70\.5 kg, 4 Messungen/ }),
-      ).toBeInTheDocument()
-      expect(await metricButton('Gewicht')).toHaveAttribute('aria-pressed', 'true')
-      expect(await metricButton('Körperfett')).toHaveAttribute('aria-pressed', 'false')
-    })
-
-    it('summarises the selected measurement', async () => {
-      page(() => okQuery())
-      await screen.findByRole('img', { name: /4 Messungen/ })
-
-      expect(screen.getByText('Aktuell').nextSibling).toHaveTextContent('70.5 kg')
-      expect(screen.getByText('Veränderung').nextSibling).toHaveTextContent('−3.5 kg')
-      expect(screen.getByText('Durchschnitt').nextSibling).toHaveTextContent('71.7 kg')
-      expect(screen.getByText('Min – Max').nextSibling).toHaveTextContent('70.5 – 74.0 kg')
+      expect(await chart(/Diagramm: Gewicht, 4 Messungen von .* bis /)).toBeInTheDocument()
+      expect(await metricsButton(1)).toBeInTheDocument()
     })
 
     it('loads the overview once and the chart with the same filters as the table', async () => {
@@ -195,41 +199,179 @@ describe('BodyStatsPage', () => {
       expect(calls(CHART)).toHaveLength(2)
     })
 
-    it('selects another measurement and keeps it in the URL', async () => {
+    it('shows several measurements in one diagram and keeps them in the URL and the account', async () => {
       const { user, router } = page(() => okQuery())
-      await screen.findByRole('img', { name: /^Gewicht, / })
+      await chart(/^Diagramm: Gewicht, /)
 
-      await user.click(await metricButton('Körperfett'))
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+      await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
 
-      expect(await screen.findByRole('img', { name: /^Körperfett, / })).toBeInTheDocument()
-      expect(await metricButton('Körperfett')).toHaveAttribute('aria-pressed', 'true')
-      expect(router.state.location.search).toContain('metric=bodyFatPercentage')
+      expect(await chart(/^Diagramm: Gewicht, Körperfett, Knochenmasse, /)).toBeInTheDocument()
+      expect(router.state.location.search).toContain('metric=weight%2CbodyFatPercentage%2CboneMass')
+      expect(storedMetrics).toEqual(['weight', 'bodyFatPercentage', 'boneMass'])
     })
 
-    it('restores the measurement from the URL and falls back for unknown values', async () => {
+    it('lets the user override the automatic grouping', async () => {
+      const { user } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+      const group = await screen.findByRole('group', { name: 'Gruppierung' })
+
+      await user.click(within(group).getByRole('button', { name: 'Monat' }))
+
+      expect(await screen.findByRole('heading', { name: 'Diagramm (Monat)' })).toBeInTheDocument()
+      expect(within(group).getByRole('button', { name: 'Monat' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+
+      await user.click(within(group).getByRole('button', { name: 'Automatisch' }))
+
+      expect(
+        await screen.findByRole('heading', { name: /^Diagramm \((Stunde|Tag|Woche)\)$/ }),
+      ).toBeInTheDocument()
+    })
+
+    it('keeps the chosen grouping in the URL and lets the URL choose it', async () => {
+      const { user, router } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+      const group = await screen.findByRole('group', { name: 'Gruppierung' })
+
+      await user.click(within(group).getByRole('button', { name: 'Jahr' }))
+
+      expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('year')
+    })
+
+    it('restores the grouping from the URL', async () => {
+      page(() => okQuery(), '/body-stats?chartGrouping=year')
+
+      expect(await screen.findByRole('heading', { name: 'Diagramm (Jahr)' })).toBeInTheDocument()
+    })
+
+    it('always keeps one measurement selected', async () => {
+      const { user } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+
+      await user.click(await metricsButton(1))
+
+      expect(await screen.findByRole('checkbox', { name: 'Gewicht' })).toBeDisabled()
+    })
+
+    it('lets the user deselect a measurement again', async () => {
+      storedMetrics = ['weight', 'boneMass']
+      const { user } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, Knochenmasse, /)
+
+      await user.click(await metricsButton(2))
+      await user.click(await screen.findByRole('checkbox', { name: 'Knochenmasse' }))
+
+      expect(await chart(/^Diagramm: Gewicht, 4 Messungen/)).toBeInTheDocument()
+      expect(storedMetrics).toEqual(['weight'])
+    })
+
+    it('restores a list of measurements from the URL', async () => {
+      page(() => okQuery(), '/body-stats?metric=boneMass,weight')
+      expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
+    })
+
+    it('still opens an old link with a single measurement', async () => {
       page(() => okQuery(), '/body-stats?metric=boneMass')
-      expect(await screen.findByRole('img', { name: /^Knochenmasse, / })).toBeInTheDocument()
+      expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
     })
 
-    it('remembers the selected measurement and uses it when the URL names none', async () => {
+    it('uses the measurements of the account when the URL names none', async () => {
+      storedMetrics = ['bodyFatPercentage', 'waterPercentage']
+      page(() => okQuery())
+
+      expect(await chart(/^Diagramm: Körperfett, Wasseranteil, /)).toBeInTheDocument()
+    })
+
+    it('remembers the selection across visits', async () => {
       const first = page(() => okQuery())
-      await first.user.click(await metricButton('Körperfett'))
-      await screen.findByRole('img', { name: /^Körperfett, / })
+      await first.user.click(await metricsButton(1))
+      await first.user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+      await chart(/^Diagramm: Gewicht, Körperfett, /)
       first.unmount()
 
       page(() => okQuery())
 
-      expect(await screen.findByRole('img', { name: /^Körperfett, / })).toBeInTheDocument()
+      expect(await chart(/^Diagramm: Gewicht, Körperfett, /)).toBeInTheDocument()
     })
 
-    it('prefers the measurement in the URL over the remembered one', async () => {
+    it('prefers the measurements in the URL over the stored ones', async () => {
+      storedMetrics = ['bodyFatPercentage']
+      page(() => okQuery(), '/body-stats?metric=boneMass')
+
+      expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
+    })
+
+    it('turns the measurement an older version stored in the browser into the selection', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
         JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
       )
-      page(() => okQuery(), '/body-stats?metric=boneMass')
+      page(() => okQuery())
 
-      expect(await screen.findByRole('img', { name: /^Knochenmasse, / })).toBeInTheDocument()
+      expect(await chart(/^Diagramm: Körperfett, /)).toBeInTheDocument()
+    })
+
+    it('does not let the old browser value override the stored account selection', async () => {
+      storedMetrics = ['boneMass']
+      localStorage.setItem(
+        BODY_STATS_PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
+      )
+      page(() => okQuery())
+
+      expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
+    })
+
+    it('tells the user when the selection could not be saved and keeps showing it', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const { user } = renderWithRelay(
+        <BodyStatsPage />,
+        (operation) => {
+          if (operation === GRID) return gridPage(seed)
+          if (operation === CHART) return chartPage(seed)
+          if (operation === STORED) {
+            return { data: { me: { id: 'u-1', bodyStatsChartMetrics: [] } } }
+          }
+          if (operation === STORE) return { data: null, errors: [{ message: 'boom' }] }
+          return okQuery()
+        },
+        { path: '/body-stats', routePath: '/body-stats' },
+      )
+      await chart(/^Diagramm: Gewicht, /)
+
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+
+      expect(
+        await screen.findByText('Die Auswahl konnte nicht gespeichert werden.'),
+      ).toBeInTheDocument()
+      expect(await chart(/^Diagramm: Gewicht, Körperfett, /)).toBeInTheDocument()
+    })
+
+    it('opens and closes the chart and remembers it', async () => {
+      const first = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+
+      await first.user.click(screen.getByRole('button', { name: /^Diagramm/ }))
+
+      await waitFor(() =>
+        expect(
+          JSON.parse(localStorage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY) ?? '{}'),
+        ).toMatchObject({ chartOpen: false }),
+      )
+      expect(screen.queryByRole('img', { name: /^Diagramm: / })).not.toBeInTheDocument()
+      first.unmount()
+
+      const second = page(() => okQuery())
+      await screen.findByRole('button', { name: /^Diagramm/ })
+      expect(screen.queryByRole('img', { name: /^Diagramm: / })).not.toBeInTheDocument()
+
+      await second.user.click(screen.getByRole('button', { name: /^Diagramm/ }))
+      expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
     })
 
     it('remembers whether the filter panel is open', async () => {
@@ -244,24 +386,24 @@ describe('BodyStatsPage', () => {
 
       page(() => okQuery())
 
-      await screen.findByRole('img', { name: /^Gewicht, / })
+      await chart(/^Diagramm: Gewicht, /)
       expect(screen.queryByLabelText('Notizen durchsuchen')).not.toBeVisible()
     })
 
     it('ignores damaged remembered values', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        '{"metric":"nonsense","controlsOpen":3}',
+        '{"metric":"nonsense","controlsOpen":3,"chartOpen":"yes"}',
       )
       page(() => okQuery())
 
-      expect(await screen.findByRole('img', { name: /^Gewicht, / })).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
       expect(screen.getByLabelText('Notizen durchsuchen')).toBeVisible()
     })
 
     it('falls back to weight for an invalid measurement in the URL', async () => {
       page(() => okQuery(), '/body-stats?metric=nonsense')
-      expect(await screen.findByRole('img', { name: /^Gewicht, / })).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
     })
 
     it('shows the measurements of the table filters only', async () => {
@@ -280,16 +422,19 @@ describe('BodyStatsPage', () => {
       expect(
         await screen.findByText('Keine Messungen für die aktuellen Filter.'),
       ).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Gewicht' })).toBeInTheDocument()
+      expect(await metricsButton(1)).toBeInTheDocument()
     })
 
     it('uses the same names for the measurements in chart and column picker', async () => {
       const { user } = page(() => okQuery())
       await screen.findByRole('img', { name: /4 Messungen/ })
       const names = ['Gewicht', 'Körperfett', 'Muskelanteil', 'Wasseranteil', 'Knochenmasse']
+
+      await user.click(await metricsButton(1))
       for (const name of names) {
-        expect(screen.getByRole('button', { name })).toBeInTheDocument()
+        expect(await screen.findByRole('checkbox', { name })).toBeInTheDocument()
       }
+      await user.keyboard('{Escape}')
 
       await user.click(await screen.findByRole('button', { name: 'Spalten' }))
       for (const name of names) {
@@ -299,14 +444,11 @@ describe('BodyStatsPage', () => {
 
     it('labels the chart again after a language switch', async () => {
       page(() => okQuery())
-      await screen.findByRole('img', { name: /^Gewicht, / })
+      await chart(/^Diagramm: Gewicht, /)
 
       await act(() => i18n.changeLanguage('en'))
 
-      expect(
-        await screen.findByRole('img', { name: /^Weight, .* 4 measurements/ }),
-      ).toBeInTheDocument()
-      expect(screen.getByText('Latest')).toBeInTheDocument()
+      expect(await chart(/^Chart: Weight, 4 measurements from /)).toBeInTheDocument()
     })
   })
 
@@ -314,7 +456,7 @@ describe('BodyStatsPage', () => {
     it('shows filters, chart and table without waiting for the overview', async () => {
       page((operation) => (operation === QUERY ? new Promise(() => {}) : undefined))
 
-      expect(await screen.findByRole('img', { name: /^Gewicht, / })).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
       expect(screen.getByLabelText('Notizen durchsuchen')).toBeVisible()
       expect(await screen.findByRole('grid')).toBeInTheDocument()
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
@@ -342,7 +484,7 @@ describe('BodyStatsPage', () => {
       expect(
         await screen.findByText('Body-Stats konnten nicht geladen werden.'),
       ).toBeInTheDocument()
-      expect(await screen.findByRole('img', { name: /^Gewicht, / })).toBeInTheDocument()
+      expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
     })
   })
 

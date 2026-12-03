@@ -5,13 +5,16 @@ import {
   Collapsible,
   Flex,
   Heading,
+  IconButton,
+  Popover,
+  Portal,
   Skeleton,
   Stack,
   Text,
 } from '@chakra-ui/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight } from 'react-icons/lu'
+import { LuChevronRight, LuInfo } from 'react-icons/lu'
 
 /** The chart area is this tall while loading, on error and when drawn, so the page does not jump. */
 export const DASHBOARD_CHART_HEIGHT = 240
@@ -24,8 +27,10 @@ interface DashboardMetricCardProps {
   onRetry: () => void
   /** Controls shown in the title row while the card is open, for example the metric selects. */
   controls?: ReactNode
-  /** Short explanation shown under the title, for example which filters apply. */
+  /** Short explanation in an info popover next to the title, for example which filters apply. */
   note?: string
+  /** Shown when loading failed; the Dashboard's text unless the page names its own. */
+  failedMessage?: string
   children: ReactNode
 }
 
@@ -38,6 +43,7 @@ export function DashboardMetricCard({
   onRetry,
   controls,
   note,
+  failedMessage,
   children,
 }: DashboardMetricCardProps) {
   const { t } = useTranslation()
@@ -79,7 +85,7 @@ export function DashboardMetricCard({
         flex="1"
         gap="4"
       >
-        <Flex align="center" justify="space-between" wrap="wrap" columnGap="4" rowGap="2">
+        <Flex align="center" wrap="wrap" columnGap="4" rowGap="2">
           <Heading as="h2" size="lg">
             <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
               <Collapsible.Indicator
@@ -91,20 +97,38 @@ export function DashboardMetricCard({
               {title}
             </Collapsible.Trigger>
           </Heading>
-          {open && controls}
+          {note && (
+            <Popover.Root positioning={{ placement: 'bottom-start', gutter: 8 }} lazyMount>
+              <Popover.Trigger asChild>
+                <IconButton size="xs" variant="ghost" ms="-2" aria-label={t('page.info')}>
+                  <LuInfo aria-hidden />
+                </IconButton>
+              </Popover.Trigger>
+              <Portal>
+                <Popover.Positioner>
+                  <Popover.Content
+                    width="min(20rem, calc(100vw - 2rem))"
+                    bg="bg.panel"
+                    borderWidth="1px"
+                    borderRadius="l3"
+                    _dark={{ shadow: 'none' }}
+                  >
+                    <Popover.Body p="3" fontSize="sm">
+                      {note}
+                    </Popover.Body>
+                  </Popover.Content>
+                </Popover.Positioner>
+              </Portal>
+            </Popover.Root>
+          )}
+          {open && controls && <Box ms="auto">{controls}</Box>}
         </Flex>
         <Collapsible.Content _open={{ animation: 'none' }} _closed={{ animation: 'none' }}>
           <Stack gap="4">
-            {note && (
-              <Text fontSize="sm" color="fg.muted">
-                {note}
-              </Text>
-            )}
-
             {status === 'failed' && (
               <Center h={`${DASHBOARD_CHART_HEIGHT}px`} role="alert">
                 <Stack align="center" gap="3">
-                  <Text color="fg.error">{t('dashboard.loadFailed')}</Text>
+                  <Text color="fg.error">{failedMessage ?? t('dashboard.loadFailed')}</Text>
                   <Button size="sm" variant="outline" onClick={onRetry}>
                     {t('page.retry')}
                   </Button>

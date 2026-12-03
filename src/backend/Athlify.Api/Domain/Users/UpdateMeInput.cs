@@ -5,4 +5,5 @@ public record UpdateMeInput(
     string? FirstName,
     string? LastName,
     Language? Language,
+    List<string>? BodyStatsChartMetrics,
     PasswordChangeInput? PasswordChange);

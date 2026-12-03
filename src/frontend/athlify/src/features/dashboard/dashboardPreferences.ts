@@ -66,7 +66,7 @@ export const defaultDashboardPreferences: DashboardPreferences = {
   tableWidth: DASHBOARD_TABLE_WIDTH.default,
 }
 
-function parseChartKinds(raw: unknown): Record<string, ChartKind> {
+export function parseChartKinds(raw: unknown): Record<string, ChartKind> {
   if (typeof raw !== 'object' || raw === null) return {}
   const kinds: Record<string, ChartKind> = {}
   for (const [id, stored] of Object.entries(raw)) {

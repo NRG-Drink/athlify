@@ -64,6 +64,47 @@ public class UserMutationTests : WebApiTestBase
     }
 
     [Test]
+    public async Task UpdateMeStoresTheBodyStatsChartMetrics()
+    {
+        var client = await CreateUserClientAsync();
+
+        var me = (await DataAsync(client, "mutation($input: UpdateMeInput!) { updateMe(input: $input) { bodyStatsChartMetrics } }", new
+        {
+            input = new { bodyStatsChartMetrics = new[] { "weight", "boneMass" } },
+        })).GetProperty("updateMe");
+
+        await Assert.That(me.GetProperty("bodyStatsChartMetrics").EnumerateArray().Select(m => m.GetString()!).ToArray())
+            .IsEquivalentTo(new[] { "weight", "boneMass" });
+        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(new[] { "weight", "boneMass" });
+    }
+
+    [Test]
+    public async Task UpdateMeKeepsTheBodyStatsChartMetricsWhenOmitted()
+    {
+        var client = await CreateUserClientAsync();
+        await DataAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = new[] { "boneMass" } } });
+
+        await DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } });
+
+        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(new[] { "boneMass" });
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("nonsense")]
+    [Arguments("weight,weight")]
+    public async Task UpdateMeRejectsInvalidBodyStatsChartMetrics(string commaSeparatedMetrics)
+    {
+        var client = await CreateUserClientAsync();
+        var metrics = commaSeparatedMetrics.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        var root = await PostAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = metrics } });
+
+        await AssertValidationErrorAsync(root, "bodyStatsChartMetrics");
+        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEmpty();
+    }
+
+    [Test]
     public async Task UpdateMeKeepsRoleAndUsername()
     {
         var client = await CreateUserClientAsync("luca@example.com", UserRole.User);

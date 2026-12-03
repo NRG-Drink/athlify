@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
-import type { MetricPoint } from '../../lib/metrics'
+import type { BodyRow } from '../../lib/aggregate'
 import type {
   BodyStatsChartPageQuery,
   BodyStatsFilterInput,
 } from './__generated__/BodyStatsChartPageQuery.graphql'
-import { bodyStatsMetrics, type BodyStatsMetricKey } from './bodyStatsMetrics'
 
 const CHART_PAGE_SIZE = 200
 
@@ -28,28 +27,20 @@ const chartPageQuery = graphql`
   }
 `
 
-export type BodyStatsChartPoints = Record<BodyStatsMetricKey, MetricPoint[]>
-
 export type BodyStatsChartData =
-  | { status: 'loading' }
-  | { status: 'failed' }
-  | { status: 'ready'; points: BodyStatsChartPoints }
+  { status: 'loading' } | { status: 'failed' } | { status: 'ready'; rows: BodyRow[] }
 
-type Row = Record<BodyStatsMetricKey, number> & { date: string }
+type Row = Omit<BodyRow, 'date'> & { date: string }
 
-function toPoints(rows: readonly Row[]): BodyStatsChartPoints {
-  const points = {} as BodyStatsChartPoints
-  for (const { key } of bodyStatsMetrics) {
-    points[key] = rows.map((row) => ({ date: new Date(row.date), value: row[key] }))
-  }
-  return points
+function toRows(rows: readonly Row[]): BodyRow[] {
+  return rows.map((row) => ({ ...row, date: new Date(row.date) }))
 }
 
 /**
- * Every measurement that matches the table's filters, oldest first, as one series per metric.
+ * Every measurement that matches the table's filters, oldest first, as rows with every metric.
  * Loads again when the filters change or `refreshKey` changes.
  */
-export function useBodyStatsChartPoints(
+export function useBodyStatsChartRows(
   where: BodyStatsFilterInput | null,
   refreshKey: number,
 ): BodyStatsChartData & { retry: () => void } {
@@ -84,7 +75,7 @@ export function useBodyStatsChartPoints(
 
     loadAll().then(
       (rows) => {
-        if (!cancelled) setResult({ status: 'ready', points: toPoints(rows) })
+        if (!cancelled) setResult({ status: 'ready', rows: toRows(rows) })
       },
       (error) => {
         console.error('Could not load the body stats chart.', error)
