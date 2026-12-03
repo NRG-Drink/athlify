@@ -158,14 +158,9 @@ export function DashboardFilters({
         </Collapsible.Trigger>
         <Collapsible.Content>
           <Stack gap="3">
-            <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
-              <Box w={{ base: 'full', md: 'auto' }}>
-                <SavedViewPicker views={views} texts={viewTexts} size="sm" />
-              </Box>
-              <Button size="sm" variant="ghost" onClick={state.reset}>
-                {t('dashboard.filters.reset')}
-              </Button>
-            </Flex>
+            <Box w={{ base: 'full', md: 'auto' }}>
+              <SavedViewPicker views={views} texts={viewTexts} size="sm" />
+            </Box>
             <SavedViewsFeedback views={views} texts={viewTexts} />
 
             <BorderedGroup label={t('savedViews.filterGroup')}>
@@ -196,6 +191,9 @@ export function DashboardFilters({
                       onCommit={state.setTo}
                     />
                   </Flex>
+                  <Button size="sm" variant="outline" onClick={state.reset}>
+                    {t('dashboard.filters.reset')}
+                  </Button>
                 </Flex>
 
                 <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
