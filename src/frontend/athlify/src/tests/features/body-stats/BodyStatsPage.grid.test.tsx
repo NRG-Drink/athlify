@@ -6,6 +6,7 @@ import {
   BODY_STATS_COLUMN_STORAGE_KEY,
   parseBodyStatsColumnState,
 } from '../../../features/body-stats/BodyStatsGridState'
+import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats/bodyStatsPreferences'
 import { formatDateTime } from '../../../lib/dates'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
@@ -98,6 +99,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   localStorage.removeItem(BODY_STATS_COLUMN_STORAGE_KEY)
+  localStorage.removeItem(BODY_STATS_PREFERENCES_STORAGE_KEY)
 })
 
 describe('BodyStatsPage grid', () => {
@@ -108,6 +110,16 @@ describe('BodyStatsPage grid', () => {
     expect(screen.getByText(formatDateTime(new Date(older.date)))).toBeInTheDocument()
     expect(calls(GRID)[0]).toMatchObject({ order: [{ date: 'DESC' }, { id: 'DESC' }], where: null })
     expect(await screen.findByText('2 Messungen')).toBeInTheDocument()
+  })
+
+  it('shows the chart period of each measurement in its own column', async () => {
+    page()
+    await waitForRows()
+
+    expect(
+      await screen.findByText('Zeitraum', { selector: 'span[tabindex="0"]' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(/^\d\d\.\d\d\.\d{4}, \d\d:00–\d\d:00$/)).toHaveLength(2)
   })
 
   it('explains a column on its header and names a row action on hover', async () => {
@@ -193,6 +205,9 @@ describe('BodyStatsPage grid', () => {
     )
     await user.keyboard('{Escape}')
     await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
+    const grouping = within(screen.getByRole('group', { name: 'Gruppierung' }))
+    await user.click(grouping.getByRole('button', { name: 'Monat' }))
+    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
 
     await user.click(screen.getByRole('button', { name: 'Aktuelle Ansicht speichern' }))
     await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Körper')
@@ -201,13 +216,18 @@ describe('BodyStatsPage grid', () => {
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')[0]!
     expect(saved.data).toMatchObject({
-      extra: { metrics: ['weight', 'bodyFatPercentage'], kinds: { 'body.weight': 'bar' } },
+      extra: {
+        metrics: ['weight', 'bodyFatPercentage'],
+        kinds: { 'body.weight': 'bar' },
+        grouping: 'month',
+      },
     })
 
     await user.click(await screen.findByRole('button', { name: 'Messwerte (2)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
     await user.keyboard('{Escape}')
     await waitFor(() => expect(chartMetrics()).toBe('weight'))
+    await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
 
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
@@ -216,8 +236,10 @@ describe('BodyStatsPage grid', () => {
 
     await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
     expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
+    expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
+    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
     expect(
-      await screen.findByRole('img', { name: /^Verlauf: Gewicht, Körperfett, / }),
+      await screen.findByRole('img', { name: /^Diagramm: Gewicht, Körperfett, / }),
     ).toBeInTheDocument()
   }, 30000)
 

@@ -57,7 +57,7 @@ const renderPage = (seed = rows) =>
 
 /** The plot of the 800 px wide test chart spans x = 44 to x = 792. */
 const chartPlot = async () =>
-  (await screen.findByRole('img', { name: /^Verlauf: Gewicht, / })).querySelector(
+  (await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).querySelector(
     '.recharts-wrapper',
   ) as HTMLElement
 
@@ -152,7 +152,7 @@ describe('BodyStatsPage chart and table link', () => {
     await waitFor(() => expect(tooltip()).toContain('01.10.'))
 
     await user.unhover(weightCellOf('bs-1'))
-    await user.hover(screen.getByRole('heading', { name: 'Verlauf' }))
+    await user.hover(screen.getByRole('heading', { name: /^Diagramm/ }))
 
     await waitFor(() => expect(tooltip()).toBe(''))
     expect(isActive('bs-1')).toBe(false)

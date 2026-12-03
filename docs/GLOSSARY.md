@@ -44,7 +44,9 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   any number of selected measurements together in one diagram, like the
   Dashboard chart, for exactly the measurements the history grid lists, so it
   follows the grid's filters. The selected measurements are stored with the
-  account. See [`CONCEPT.md`](concept/CONCEPT.md).
+  account. Its points are means per period (hour, day, week, month or year, chosen
+  by the span); the grid's **Period** column names the period of each row. See
+  [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Calendar view** — An activity presentation organized by calendar week with a
   weekly summary.
