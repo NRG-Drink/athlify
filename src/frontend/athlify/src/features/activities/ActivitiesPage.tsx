@@ -10,6 +10,7 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { vehicleLabel } from '../../lib/equipment'
 import type { FilterOption } from './activityFilters'
+import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { ActivitiesGridControls } from './ActivitiesGridControls'
 import { useCreateTag } from './useCreateTag'
@@ -159,7 +160,7 @@ export function ActivitiesPage() {
   const [fetchKey, retry] = useFetchKey()
 
   return (
-    <Page title={t('nav.activities')}>
+    <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="table" />}>
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

@@ -3,6 +3,7 @@ export const paths = {
   login: '/login',
   dashboard: '/dashboard',
   activities: '/activities',
+  activitiesCalendar: '/activities/calendar',
   garage: '/garage',
   bodyStats: '/body-stats',
   events: '/events',
