@@ -14,7 +14,6 @@ import { ConfirmDialog } from '../ConfirmDialog'
 import { FormDialog } from '../FormDialog'
 import type { SavedViewTexts } from './savedViewTexts'
 import { maxSavedViewNameLength, type SavedViewControls } from './useSavedViews'
-import { useUnsavedViewGuard } from './useUnsavedViewGuard'
 
 type SavedView = { id: string; name: string }
 
@@ -31,7 +30,7 @@ type Dialog = 'create' | 'save' | 'delete' | null
 /**
  * The saved-view select with its New, Copy, Reset, Save and Delete buttons. They are always shown and
  * enabled only where they apply. New, Save and Delete ask in a dialog, and unsaved changes of the
- * selected view are only dropped after a confirmation. Everything sits on one line in a bordered
+ * selected view are only dropped after a confirmation when another view is chosen. Everything sits on one line in a bordered
  * group with a description label.
  */
 export function SavedViewPicker<TItem extends SavedView>({
@@ -44,7 +43,6 @@ export function SavedViewPicker<TItem extends SavedView>({
   const [dialog, setDialog] = useState<Dialog>(null)
   const [name, setName] = useState('')
   const [pendingId, setPendingId] = useState<string | null>(null)
-  const blocker = useUnsavedViewGuard(views.isModified)
 
   const selectedName = views.items.find(({ id }) => id === views.selectedId)?.name ?? ''
   const trimmedName = name.trim()
@@ -186,11 +184,10 @@ export function SavedViewPicker<TItem extends SavedView>({
         finalFocusEl={() => selectRef.current}
       />
       <ConfirmDialog
-        open={pendingId !== null || blocker.state === 'blocked'}
+        open={pendingId !== null}
         onOpenChange={(isOpen) => {
           if (isOpen) return
           setPendingId(null)
-          if (blocker.state === 'blocked') blocker.reset()
         }}
         title={texts.discardTitle}
         description={texts.discardDescription}
@@ -199,7 +196,6 @@ export function SavedViewPicker<TItem extends SavedView>({
         onConfirm={() => {
           if (pendingId !== null) views.onApply(pendingId)
           setPendingId(null)
-          if (blocker.state === 'blocked') blocker.proceed()
         }}
       />
     </BorderedGroup>

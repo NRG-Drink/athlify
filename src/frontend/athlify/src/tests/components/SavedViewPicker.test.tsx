@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
 import type { SavedViewTexts } from '../../components/saved-views/savedViewTexts'
@@ -76,11 +76,9 @@ function renderPicker(views: SavedViewControls<View>, saveBlocked = false) {
         element: (
           <ChakraProviderAthlify>
             <SavedViewPicker views={views} texts={texts} saveBlocked={saveBlocked} />
-            <Link to="/other">Weg</Link>
           </ChakraProviderAthlify>
         ),
       },
-      { path: '/other', element: <p>Andere Seite</p> },
     ],
     { initialEntries: ['/'] },
   )
@@ -270,31 +268,5 @@ describe('SavedViewPicker', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Verwerfen' }))
 
     expect(views.onApply).toHaveBeenCalledWith('b')
-  })
-
-  it('warns before leaving the page with unsaved changes and lets the user stay or go', async () => {
-    const { user, router } = renderPicker(controls({ selectedId: 'a', isModified: true }))
-
-    await user.click(screen.getByRole('link', { name: 'Weg' }))
-    const stay = await screen.findByRole('alertdialog')
-    expect(router.state.location.pathname).toBe('/')
-    await user.click(within(stay).getByRole('button', { name: 'Abbrechen' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(router.state.location.pathname).toBe('/')
-
-    await user.click(screen.getByRole('link', { name: 'Weg' }))
-    const leave = await screen.findByRole('alertdialog')
-    await user.click(within(leave).getByRole('button', { name: 'Verwerfen' }))
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/other'))
-  })
-
-  it('leaves without a warning while the view is unmodified', async () => {
-    const { user, router } = renderPicker(controls({ selectedId: 'a' }))
-
-    await user.click(screen.getByRole('link', { name: 'Weg' }))
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/other'))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })
