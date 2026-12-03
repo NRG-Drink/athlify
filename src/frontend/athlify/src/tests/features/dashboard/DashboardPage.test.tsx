@@ -139,7 +139,7 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers 42 days, YTD, both halves and the full year as quick ranges', async () => {
+  it('offers 42 days, YTD, both halves, the full year and all data as quick ranges', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
     const periods = await screen.findByRole('group', { name: 'Zeitraum' })
 
@@ -147,13 +147,14 @@ describe('DashboardPage', () => {
       within(periods)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr'])
+    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr', 'Alle Daten'])
 
     for (const [label, period] of [
       ['42 Tage', '42d'],
       ['YTD', 'ytd'],
       ['2. Halbjahr', 'secondHalf'],
       ['Ganzes Jahr', 'fullYear'],
+      ['Alle Daten', 'all'],
     ]) {
       await user.click(within(periods).getByRole('button', { name: label }))
 

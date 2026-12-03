@@ -8,6 +8,7 @@ import {
   type ResolvedCompare,
 } from '../../lib/compareRange'
 import {
+  ALL_SINCE,
   defaultDateRange,
   localDateKey,
   parseDateRange,
@@ -40,8 +41,7 @@ export function parseDashboardLayout(raw: string | null): DashboardLayout {
 const TYPE_PARAM = 'type'
 const TAG_PARAM = 'tag'
 
-/** Range start for "all": earlier than any measurement; the page cuts it at the first data. */
-export const ALL_SINCE = '1900-01-01'
+export { ALL_SINCE }
 
 const OUTDOOR_TYPES: ActivityType[] = ['ROAD', 'MOUNTAIN', 'GRAVEL']
 

@@ -13,6 +13,7 @@ describe('parsePeriod', () => {
     expect(parsePeriod('42d', 'ytd')).toBe('42d')
     expect(parsePeriod('ytd', '42d')).toBe('ytd')
     expect(parsePeriod('fullYear', '42d')).toBe('fullYear')
+    expect(parsePeriod('all', '42d')).toBe('all')
   })
 
   describe('parseAggregation', () => {
@@ -46,6 +47,7 @@ describe('periodRange', () => {
     expect(periodRange('firstHalf', now)).toEqual({ from: '2026-01-01', to: '2026-06-30' })
     expect(periodRange('secondHalf', now)).toEqual({ from: '2026-07-01', to: '2026-12-31' })
     expect(periodRange('fullYear', now)).toEqual({ from: '2026-01-01', to: '2026-12-31' })
+    expect(periodRange('all', now)).toEqual({ from: '1900-01-01', to: '2026-10-03' })
   })
 
   describe('date ranges', () => {
