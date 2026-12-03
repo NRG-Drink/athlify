@@ -20,8 +20,7 @@
     "preview": "vite preview",
     "relay": "relay-compiler",
     "relay:watch": "relay-compiler --watch",
-    "schema:export": "node scripts/export-schema.mjs",
-    "schema:download": "curl -o schema.graphql http://localhost:5095/graphql?sdl"
+    "schema:export": "node scripts/export-schema.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.37.0",
