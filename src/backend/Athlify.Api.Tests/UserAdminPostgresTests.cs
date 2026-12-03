@@ -25,6 +25,34 @@ public class UserAdminPostgresTests
         """;
 
     [Test]
+    public async Task CreateUserSavesTheInitialPresetsWithTheRetryingExecutionStrategy()
+    {
+        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
+            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
+        await using var factory = new PostgresWebApplicationFactory();
+        var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
+
+        await DataAsync(admin, """
+            mutation($input: CreateUserInput!) { createUser(input: $input) { id } }
+            """, new
+        {
+            input = new
+            {
+                username = "mia@example.com", firstName = "Mia", lastName = "Meier",
+                language = "EN", role = "USER", password = "secret-pass",
+            },
+        });
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        var mia = await scope.ServiceProvider.GetRequiredService<AdminUsers>().All(db)
+            .SingleAsync(u => u.Username == "mia@example.com");
+        var names = await db.SavedViews.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
+            .Where(v => v.UserId == mia.Id).Select(v => v.Name).ToListAsync();
+        await Assert.That(names).IsEquivalentTo(new[] { "42 days", "YTD", "First half", "Second half", "Full year", "All data" });
+    }
+
+    [Test]
     public async Task ConcurrentDemotionsOfTwoAdministratorsLeaveOneAdministrator()
     {
         Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
