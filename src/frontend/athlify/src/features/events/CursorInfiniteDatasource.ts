@@ -27,7 +27,6 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
   private totalCount = 0
   private pendingRequests = 0
   private requestQueue: Promise<void> = Promise.resolve()
-  private destroyed = false
   private readonly options: CursorInfiniteDatasourceOptions<TRow, TQuery>
 
   constructor(options: CursorInfiniteDatasourceOptions<TRow, TQuery>) {
@@ -83,7 +82,7 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
   }
 
   destroy(): void {
-    this.destroyed = true
+    this.resetForQuery(this.activeQueryKey)
   }
 
   private async loadRows(
@@ -138,7 +137,7 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
   }
 
   private isCurrent(generation: number): boolean {
-    return !this.destroyed && generation === this.generation
+    return generation === this.generation
   }
 
   private queryKey(query: TQuery): string {
