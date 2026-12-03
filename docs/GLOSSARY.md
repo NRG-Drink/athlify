@@ -40,9 +40,11 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Body-Stats** — Personal body measurements recorded at multiple points in time.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Body-Stats chart** — The line chart on the Body-Stats page. It shows one
-  selected measurement over time for exactly the measurements the history grid
-  lists, so it follows the grid's filters. See [`CONCEPT.md`](concept/CONCEPT.md).
+**Body-Stats chart** — The collapsible chart on the Body-Stats page. It draws
+  any number of selected measurements together in one diagram, like the
+  Dashboard chart, for exactly the measurements the history grid lists, so it
+  follows the grid's filters. The selected measurements are stored with the
+  account. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Calendar view** — An activity presentation organized by calendar week with a
   weekly summary.
@@ -240,7 +242,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     list filters.
 
   **Saved view** — A named Activities, Events or Body-Stats grid preset containing its
-    filters, sort order and column layout. It belongs to the signed-in user, is
+    filters, sort order and column layout; a Body-Stats view also holds the
+    chart selection. It belongs to the signed-in user, is
     stored on the server and is available on every device. Names are 1–80
     characters and unique per page; a page keeps at most 100 Saved views. Its
     content is an opaque JSON payload that the frontend owns and versions

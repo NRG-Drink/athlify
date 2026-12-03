@@ -24,7 +24,7 @@ TypeScript and Vite.
 | Components and theming | Chakra UI v3 with Emotion and `next-themes` color mode; custom "Night Ride" theme in `src/theme/`                                         | Proposed in [ADR-002](adr/ADR-002-chakra-ui-component-system.md) and [ADR-005](adr/ADR-005-theme-tokens.md)                           |
 | Fonts                  | Inter (variable) and Barlow Semi Condensed, self-hosted via `@fontsource`                                                                 | Implemented                                                                                                                           |
 | Styling utilities      | Tailwind CSS v4 through `@tailwindcss/vite`                                                                                               | Loaded; coexistence with Chakra is open                                                                                               |
-| Charts                 | Recharts 3 behind `MetricChart`, colored through the theme's CSS variables                                                                | Implemented ([ADR-007](adr/ADR-007-domain-page-pattern.md))                                                                           |
+| Charts                 | Recharts 3 behind `TrendChart`, colored through the theme's CSS variables                                                                | Implemented ([ADR-007](adr/ADR-007-domain-page-pattern.md))                                                                           |
 | Routing                | `react-router-dom` v7 data mode (`createBrowserRouter`, nested app-layout route)                                                          | Proposed in [ADR-004](adr/ADR-004-react-router-data-mode.md)                                                                          |
 | Localization           | i18next with react-i18next (`de` default, `en` fallback)                                                                                  | Proposed in [ADR-003](adr/ADR-003-i18next-localization.md)                                                                            |
 | Icons                  | `react-icons` (Lucide set)                                                                                                                | Implemented                                                                                                                           |
@@ -81,7 +81,7 @@ src/frontend/athlify/src/
 ├── app/              # views without a domain (NotFoundPage, RouteErrorPage)
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
-├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable, MetricChart,
+├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable,
 │                     #   KpiTile, FormDialog, ConfirmDialog, TagChips, BrandMark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
@@ -203,7 +203,7 @@ view are shown inside the layout through the route `errorElement`
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
-| `/body-stats` | Body-Stats (domain page; `?metric=`, `?from=` and `?to=` select the view)                 | Primary Navigation |
+| `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |
 | `/admin/users` | User management (Administrators only; others see the "no access" page)                  | User Menu (Admin)  |
@@ -252,18 +252,25 @@ reference is `src/features/body-stats/`.
   fragment on the page) with cursor paging from the API. A page that only needs
   the newest entries stops after the first page. Body-Stats reads its history
   chart and its grid rows outside the Relay store (see below).
-- **View state:** the selected chart measurement (`metric`) lives in the URL; filters
-  too. The browser also remembers the chart measurement and whether the filter
-  panel is open (`athlify.bodystats.preferences.v1`); the URL wins when it names
-  a measurement.
+- **View state:** filters live in the URL, and so does the `metric` parameter
+  (comma-separated measurements). The selected chart measurements are stored
+  with the account (`User.bodyStatsChartMetrics`, read and written through
+  `useBodyStatsChartMetrics`); the URL wins when it names a measurement. The
+  browser remembers whether the filter panel and the chart are open and the
+  chart type per measurement (`athlify.bodystats.preferences.v1`). A `metric`
+  that an older version stored there becomes the selection of an account that
+  has not chosen yet.
 - **Formatting:** numbers, units and dates come from `useFormat()` in the active
   language; missing values show "—".
-- **Chart:** `BodyStatsChart` shows one measurement at a time, selected by a
-  button row, with the latest value, change, average and minimum/maximum above
-  `MetricChart`, which draws it with its own unit and axis in `chart.primary`.
-  The chart has no date range of its own: it loads every measurement that
+- **Chart:** `BodyStatsChart` is built from the Dashboard's parts: a
+  `DashboardMetricCard` (collapsible section with loading, error and empty
+  states of one height), a `ChartMetricSelect` for the measurements and
+  `TrendChart` with series from `buildChartSeries`, so legend, tooltip, axes
+  per unit and colours are the same code. The measurements are bucketed by
+  `buildBodyStatsChartView` (day up to 90 days, week up to two years, month up
+  to ten years, else year; mean per bucket). The chart and the grid are linked by the key of the hovered bucket (page state `activeKey`, as in the Dashboard): the chart's tooltip follows the hovered or focused row, and the grid marks the rows of the hovered bucket with `ACTIVE_ROW_CLASS` by toggling the class on the row elements (a redraw would close an open cell editor). A saved view stores the chart selection as `extra` in its payload (`BodyStatsChartSelection`, read by `GridExtraCodec`; views without it leave the chart unchanged); applying a view writes the `metric` parameter in the same URL update as the filters. The chart has no date range of its own: it loads every measurement that
   matches the grid's filters (page filters and column filters, no sort) through
-  `useBodyStatsChartPoints`, pages of 200 with `fetchQuery` and `network-only`, oldest
+  `useBodyStatsChartRows`, pages of 200 with `fetchQuery` and `network-only`, oldest
   first. The page renders filters, chart and grid at once, without a page
   skeleton: each part loads its own data. A small query
   (`useBodyStatsOverview`) runs next to them and supplies the empty state
