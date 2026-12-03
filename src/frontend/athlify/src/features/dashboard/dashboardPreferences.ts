@@ -1,7 +1,6 @@
-import { useCallback, useState } from 'react'
-import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
+import { useCallback, useMemo, useState } from 'react'
+import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
 import {
-  maxSavedViewNameLength,
   useSavedViews,
   type SavedViewCodec,
   type SavedViewControls,
@@ -223,47 +222,10 @@ export function useDashboardViews(
   applySearch: (search: string) => void,
 ): SavedViewControls<DashboardView> {
   const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
-  const { items, save: saveView, remove: removeView } = savedViews
-  const { selectedId, choose } = useChosenSavedView(items, (view) => view.search === search)
+  const current = useMemo(() => ({ search }), [search])
+  const apply = useCallback((view: DashboardView) => applySearch(view.search), [applySearch])
+  const clear = useCallback(() => applySearch(''), [applySearch])
+  const matches = useCallback((view: DashboardView) => view.search === search, [search])
 
-  const onSave = useCallback(
-    async (rawName: string) => {
-      const name = rawName.trim()
-      const duplicate = items.some(
-        (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
-      )
-      if (!name || name.length > maxSavedViewNameLength || duplicate) return false
-      const savedId = await saveView(name, { search })
-      if (savedId) choose(savedId)
-      return savedId !== null
-    },
-    [choose, items, saveView, search],
-  )
-
-  const onApply = useCallback(
-    (id: string) => {
-      choose(id)
-      const view = items.find((item) => item.id === id)
-      if (view) applySearch(view.search)
-    },
-    [applySearch, choose, items],
-  )
-
-  const onDelete = useCallback(
-    async () => (selectedId ? removeView(selectedId) : false),
-    [removeView, selectedId],
-  )
-
-  return {
-    items,
-    selectedId,
-    status: savedViews.status,
-    isSaving: savedViews.isSaving,
-    changeError: savedViews.changeError,
-    canSave: true,
-    onApply,
-    onSave,
-    onDelete,
-    onRetry: savedViews.retry,
-  }
+  return useSavedViewControls({ savedViews, current, matches, apply, clear })
 }

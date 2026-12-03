@@ -376,7 +376,7 @@ describe('BodyStatsPage', () => {
 
     it('remembers whether the filter panel is open', async () => {
       const first = page(() => okQuery())
-      await first.user.click(await screen.findByText('Messungen filtern'))
+      await first.user.click(await screen.findByText('Ansichten & Filter'))
       await waitFor(() =>
         expect(
           JSON.parse(localStorage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY) ?? '{}'),

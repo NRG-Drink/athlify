@@ -56,7 +56,6 @@ const config: GridPageStateConfig<
   savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',
   buildWhere: buildBodyStatsWhere,
-  selectViewByColumns: true,
 }
 
 /** The table's filters and saved views; a saved view also stores the chart selection (`chart`). */

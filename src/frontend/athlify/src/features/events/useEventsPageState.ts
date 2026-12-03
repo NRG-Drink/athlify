@@ -47,7 +47,6 @@ const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
   savedViewScope: 'EVENTS',
   storageLabel: 'My Events',
   buildWhere: buildEventsWhere,
-  selectViewByColumns: false,
 }
 
 export function useEventsPageState() {

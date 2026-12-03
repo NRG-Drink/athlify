@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
@@ -35,7 +35,7 @@ it('shows the filter panel open by default', async () => {
 it('remembers a collapsed filter panel after leaving the page', async () => {
   mockGridViewport()
   const first = renderWithRelay(<EventsPage />, emptyEvents)
-  await first.user.click(await screen.findByText('Events filtern'))
+  await first.user.click(await screen.findByText('Ansichten & Filter'))
   await waitFor(() =>
     expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
       controlsOpen: false,
@@ -129,9 +129,13 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     expect(router.state.location.search).toContain('gridSort=')
   })
 
-  await user.click(screen.getByRole('button', { name: 'Ansicht speichern' }))
-  await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Reiseansicht')
-  await user.click(screen.getByRole('button', { name: 'Speichern' }))
+  await user.click(screen.getByRole('button', { name: 'Neu' }))
+  const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+  await user.type(
+    within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
+    'Reiseansicht',
+  )
+  await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
 
   await waitFor(() => expect(savedViews.of('EVENTS')).toHaveLength(1))
   const savedView = savedViews.of('EVENTS')[0]!
@@ -162,26 +166,16 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   )
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
-    expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
   })
   await user.click(screen.getByRole('button', { name: 'Spalten' }))
   await waitFor(() => {
     expect(screen.getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
   })
-  await user.click(screen.getByRole('button', { name: 'Ansicht löschen' }))
+  await user.click(screen.getByRole('button', { name: 'Löschen' }))
+  const deleteDialog = await screen.findByRole('alertdialog')
+  await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
   await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
-
-  await user.click(screen.getByRole('button', { name: 'Tabelle zurücksetzen' }))
-  await waitFor(() => {
-    expect(router.state.location.search).toBe('')
-  })
-  await waitFor(() => {
-    expect(
-      parseEventsColumnState(localStorage.getItem(EVENTS_COLUMN_STORAGE_KEY)).find(
-        ({ colId }) => colId === 'description',
-      )?.hide,
-    ).not.toBe(true)
-  })
 }, 20000)
 
 it('deletes a row and reloads with the active filter and sorting intact', async () => {
@@ -222,7 +216,8 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
   )
 
   await screen.findByText('Deleted event', {}, { timeout: 5000 })
-  await user.click(screen.getByRole('button', { name: 'Löschen' }))
+  const eventRow = screen.getByText('Deleted event').closest<HTMLElement>('[role="row"]')!
+  await user.click(within(eventRow).getByRole('button', { name: 'Löschen' }))
   await waitFor(() => expect(screen.queryByText('Deleted event')).not.toBeInTheDocument())
   expect(calls('EventsGridDeleteMutation')).toEqual([{ id: 'RXZlbnQ6MQ==' }])
   await waitFor(() => {
@@ -475,7 +470,7 @@ it('explains a column in a tooltip on its header', async () => {
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
 
-  await screen.findByRole('option', { name: 'Ansicht auswählen' })
+  await screen.findByRole('option', { name: 'Keine Ansicht' })
 
   // The grid may render its header again while the page settles, so hover the current header.
   await waitFor(
@@ -525,25 +520,28 @@ it('selects a saved view only when the user picks it and lets the user choose no
   const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
   await screen.findByRole('option', { name: 'Alle Events' })
 
-  expect(select).toHaveDisplayValue('Ansicht auswählen')
-  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+  expect(select).toHaveDisplayValue('Keine Ansicht')
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
 
   await user.selectOptions(select, 'Reparaturen')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
   )
-  expect(select).toHaveDisplayValue('Reparaturen')
+  expect(select).toHaveValue('SavedView:2')
 
-  await user.selectOptions(select, 'Ansicht auswählen')
-  expect(select).toHaveDisplayValue('Ansicht auswählen')
-  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeDisabled()
+  await user.selectOptions(select, 'Keine Ansicht')
+  await user.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
+  )
+  await waitFor(() => expect(select).toHaveDisplayValue('Keine Ansicht'))
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
 
   await user.selectOptions(select, 'Alle Events')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
   )
-  expect(select).toHaveDisplayValue('Alle Events')
-  expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
+  expect(select).toHaveValue('SavedView:1')
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
 })
 
 it('shows the rows when the language changes while the first page is loading', async () => {

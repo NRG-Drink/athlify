@@ -58,7 +58,7 @@ describe('useGridPageState', () => {
     localStorage.setItem(EVENTS_COLUMN_STORAGE_KEY, JSON.stringify(columns))
     const { result } = renderState(`/?${new URLSearchParams({ q: 'run', gridSort: sort })}`)
 
-    act(() => result.current.state.filters.onResetTable())
+    act(() => result.current.state.views.onApply(''))
 
     await waitFor(() => expect(result.current.search).toBe(''))
     expect(localStorage.getItem(EVENTS_COLUMN_STORAGE_KEY)).toBeNull()
@@ -72,7 +72,7 @@ describe('useGridPageState', () => {
     })
     const { result } = renderState('/?q=run')
 
-    act(() => result.current.state.filters.onResetTable())
+    act(() => result.current.state.views.onApply(''))
 
     await waitFor(() => expect(result.current.search).toBe(''))
     expect(log).toHaveBeenCalled()
@@ -85,7 +85,7 @@ describe('useGridPageState', () => {
 
     let saved = false
     await act(async () => {
-      saved = await result.current.state.views.onSave('  Runs  ')
+      saved = await result.current.state.views.onCreate('  Runs  ')
     })
     expect(saved).toBe(true)
     expect(server.of('EVENTS')).toMatchObject([
@@ -96,9 +96,11 @@ describe('useGridPageState', () => {
       },
     ])
     await waitFor(() => expect(result.current.state.views.selectedId).not.toBe(''))
+    expect(result.current.state.views.isModified).toBe(false)
 
     act(() => result.current.state.filters.onResetFilters())
-    await waitFor(() => expect(result.current.state.views.selectedId).toBe(''))
+    await waitFor(() => expect(result.current.state.views.isModified).toBe(true))
+    expect(result.current.state.views.selectedId).not.toBe('')
 
     act(() => result.current.state.views.onApply(result.current.state.views.items[0]!.id))
     await waitFor(() => expect(params(result.current.search).get('q')).toBe('run'))
@@ -109,6 +111,109 @@ describe('useGridPageState', () => {
     })
     expect(result.current.state.views.items).toEqual([])
     expect(server.of('EVENTS')).toEqual([])
+  })
+
+  it('saves the changed state and a new name under the selected view and keeps it selected', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/?q=run', server.handle)
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+    })
+    const id = result.current.state.views.selectedId
+    expect(id).not.toBe('')
+
+    act(() => result.current.state.filters.onToFilterChange('2026-03-01'))
+    await waitFor(() => expect(result.current.state.views.isModified).toBe(true))
+    expect(server.of('EVENTS')[0]).toMatchObject({ data: { filters: { to: '' } } })
+
+    await act(async () => {
+      expect(await result.current.state.views.onSave('  Long runs ')).toBe(true)
+    })
+
+    expect(server.of('EVENTS')[0]).toMatchObject({
+      name: 'Long runs',
+      data: { filters: { quick: 'run', to: '2026-03-01' } },
+    })
+    expect(result.current.state.views.selectedId).toBe(id)
+    expect(result.current.state.views.isModified).toBe(false)
+    expect(result.current.state.views.notice).toBe('updated')
+  })
+
+  it('does not save under a name another view has or without a selection', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/', server.handle)
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+      await result.current.state.views.onCreate('Rides')
+    })
+
+    await act(async () => {
+      expect(await result.current.state.views.onSave('runs')).toBe(false)
+    })
+    expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Rides'])
+
+    act(() => result.current.state.views.onApply(''))
+    await act(async () => {
+      expect(await result.current.state.views.onSave('Other')).toBe(false)
+    })
+  })
+
+  it('copies the stored view, selects the copy and keeps the changed page state', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/?q=run', server.handle)
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+    })
+    act(() => result.current.state.filters.onToFilterChange('2026-03-01'))
+    await waitFor(() => expect(result.current.state.views.isModified).toBe(true))
+    const original = result.current.state.views.selectedId
+
+    await act(async () => {
+      expect(await result.current.state.views.onCopy()).toBe(true)
+    })
+
+    expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Runs (Kopie)'])
+    expect(server.of('EVENTS')[1]).toMatchObject({ data: { filters: { quick: 'run', to: '' } } })
+    expect(result.current.state.views.selectedId).not.toBe(original)
+    expect(result.current.state.views.notice).toBe('copied')
+  })
+
+  it('restores the stored values of the selected view', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/?q=run', server.handle)
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+    })
+    act(() => result.current.state.filters.onToFilterChange('2026-03-01'))
+    await waitFor(() => expect(result.current.state.views.isModified).toBe(true))
+    const id = result.current.state.views.selectedId
+
+    act(() => result.current.state.views.onApply(id))
+
+    await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
+    expect(result.current.state.views.selectedId).toBe(id)
+    expect(result.current.state.views.isModified).toBe(false)
+  })
+
+  it('chooses no view and resets the filters and the table', async () => {
+    const server = createSavedViewsServer()
+    const { result } = await renderLoaded('/?q=run&from=2026-01-01', server.handle)
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+    })
+
+    act(() => result.current.state.views.onApply(''))
+
+    await waitFor(() => expect(result.current.search).toBe(''))
+    expect(result.current.state.views.selectedId).toBe('')
+    expect(result.current.state.views.isModified).toBe(false)
+    expect(result.current.state.resetTableVersion).toBe(1)
+    expect(server.of('EVENTS')).toHaveLength(1)
   })
 
   it('loads the saved views of its own scope', async () => {
@@ -132,7 +237,7 @@ describe('useGridPageState', () => {
     const { result, calls } = await renderLoaded()
 
     await act(async () => {
-      expect(await result.current.state.views.onSave('Runs')).toBe(false)
+      expect(await result.current.state.views.onCreate('Runs')).toBe(false)
     })
 
     expect(calls(SAVE_SAVED_VIEW)).toEqual([])
@@ -143,13 +248,13 @@ describe('useGridPageState', () => {
     act(() => result.current.state.onColumnStateChange(columns))
 
     await act(async () => {
-      await result.current.state.views.onSave('   ')
+      await result.current.state.views.onCreate('   ')
     })
     await act(async () => {
-      await result.current.state.views.onSave('Runs')
+      await result.current.state.views.onCreate('Runs')
     })
     await act(async () => {
-      await result.current.state.views.onSave('runs')
+      await result.current.state.views.onCreate('runs')
     })
 
     expect(result.current.state.views.items).toHaveLength(1)
@@ -195,7 +300,7 @@ describe('useGridPageState', () => {
     act(() => result.current.state.onColumnStateChange(columns))
 
     await act(async () => {
-      expect(await result.current.state.views.onSave('Runs')).toBe(false)
+      expect(await result.current.state.views.onCreate('Runs')).toBe(false)
     })
 
     expect(result.current.state.views.changeError).toBe('save')

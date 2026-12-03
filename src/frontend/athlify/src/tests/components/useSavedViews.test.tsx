@@ -1,10 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useSavedViews, type SavedViewCodec } from '../../components/saved-views/useSavedViews'
+import {
+  copiedSavedViewName,
+  useSavedViews,
+  type SavedViewCodec,
+} from '../../components/saved-views/useSavedViews'
 import { relayHookWrapper, type Handler } from '../utils/relay'
 import {
   createSavedViewsServer,
   DELETE_SAVED_VIEW,
+  UPDATE_SAVED_VIEW,
   SAVE_SAVED_VIEW,
   SAVED_VIEWS_QUERY,
   type ServerSavedView,
@@ -173,5 +178,121 @@ describe('useSavedViews', () => {
     })
     expect(result.current.changeError).toBe('delete')
     expect(result.current.items).toHaveLength(1)
+  })
+
+  it('replaces the payload of a view by id and announces it', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week'), stored('b', 'Month')])
+    const { result, calls } = renderViews(server.handle)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.update('a', { search: '?changed' })).toBe(true)
+    })
+
+    expect(calls(UPDATE_SAVED_VIEW)).toEqual([
+      { id: 'a', input: { name: null, version: 2, data: { search: '?changed' } } },
+    ])
+    expect(result.current.items).toEqual([
+      { id: 'a', name: 'Week', search: '?changed' },
+      { id: 'b', name: 'Month', search: '?name=Month' },
+    ])
+    expect(result.current.notice).toBe('updated')
+    expect(result.current.changeError).toBeNull()
+  })
+
+  it('renames a view together with its payload and announces it', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week')])
+    const { result, calls } = renderViews(server.handle)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.update('a', { search: '?changed' }, 'Weekly')).toBe(true)
+    })
+
+    expect(calls(UPDATE_SAVED_VIEW)).toEqual([
+      { id: 'a', input: { name: 'Weekly', version: 2, data: { search: '?changed' } } },
+    ])
+    expect(result.current.items).toEqual([{ id: 'a', name: 'Weekly', search: '?changed' }])
+    expect(result.current.notice).toBe('updated')
+  })
+
+  it('reports a name that is already taken and keeps the old view', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week'), stored('b', 'Month')])
+    const { result } = renderViews(server.handle)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.update('a', { search: '?changed' }, 'Month')).toBe(false)
+    })
+
+    expect(result.current.changeError).toBe('nameTaken')
+    expect(result.current.notice).toBeNull()
+    expect(result.current.items.map(({ name, search }) => `${name}${search}`)).toEqual([
+      'Week?name=Week',
+      'Month?name=Month',
+    ])
+  })
+
+  it('announces a created and a copied view and a deleted one', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week')])
+    const { result } = renderViews(server.handle)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      await result.current.save('New', { search: '' })
+    })
+    expect(result.current.notice).toBe('created')
+
+    await act(async () => {
+      await result.current.save('Copy', { search: '' }, 'copied')
+    })
+    expect(result.current.notice).toBe('copied')
+
+    await act(async () => {
+      await result.current.remove('a')
+    })
+    expect(result.current.notice).toBe('deleted')
+  })
+
+  it('reports a failed update and a view that no longer exists', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week')])
+    let fail = true
+    const { result } = renderViews((operation, variables) =>
+      fail && operation === UPDATE_SAVED_VIEW ? failure : server.handle(operation, variables),
+    )
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.update('a', { search: '' })).toBe(false)
+    })
+    expect(result.current.changeError).toBe('update')
+
+    fail = false
+    await act(async () => {
+      expect(await result.current.update('missing', { search: '' })).toBe(false)
+    })
+    expect(result.current.changeError).toBe('update')
+    expect(result.current.items).toEqual([{ id: 'a', name: 'Week', search: '?name=Week' }])
+  })
+})
+
+describe('copiedSavedViewName', () => {
+  const items = (...names: string[]) => names.map((name, id) => ({ id: String(id), name }))
+
+  it('appends the suffix and counts up while the name is taken', () => {
+    expect(copiedSavedViewName('Woche', 'Kopie', items('Woche'))).toBe('Woche (Kopie)')
+    expect(copiedSavedViewName('Woche', 'Kopie', items('Woche', 'Woche (Kopie)'))).toBe(
+      'Woche (Kopie 2)',
+    )
+    expect(
+      copiedSavedViewName('Woche', 'Kopie', items('Woche', 'woche (kopie)', 'Woche (Kopie 2)')),
+    ).toBe('Woche (Kopie 3)')
+  })
+
+  it('shortens a long name so that the copy still fits', () => {
+    const copy = copiedSavedViewName('x'.repeat(80), 'copy', items('x'.repeat(80)))
+
+    expect(copy).toHaveLength(80)
+    expect(copy.endsWith(' (copy)')).toBe(true)
   })
 })

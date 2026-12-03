@@ -48,9 +48,12 @@ describe('Activities page state', () => {
 
   it('resets filters and sorting, while preserving unrelated URL parameters', () => {
     const replaceParams = vi.fn()
-    const { result } = renderState(new URLSearchParams('q=ride&sort=-distance&tab=history'), replaceParams)
+    const { result } = renderState(
+      new URLSearchParams('q=ride&sort=-distance&tab=history'),
+      replaceParams,
+    )
 
-    act(() => result.current.filters.onResetTable())
+    act(() => result.current.views.onApply(''))
 
     const next = replaceParams.mock.calls[0]?.[0] as URLSearchParams
     expect(next.get('q')).toBeNull()
@@ -58,7 +61,7 @@ describe('Activities page state', () => {
     expect(next.get('tab')).toBe('history')
   })
 
-  it('selects only the picked view and drops it when its column layout no longer matches', async () => {
+  it('selects only the picked view and marks it modified when its column layout no longer matches', async () => {
     const query = {
       filters: {},
       gridFilters: {},
@@ -89,10 +92,46 @@ describe('Activities page state', () => {
     act(() => result.current.views.onApply('distance-view'))
     expect(result.current.views.selectedId).toBe('distance-view')
 
+    expect(result.current.views.isModified).toBe(false)
+
     act(() => result.current.onColumnStateChange(dateColumns))
-    expect(result.current.views.selectedId).toBe('')
+    expect(result.current.views.selectedId).toBe('distance-view')
+    expect(result.current.views.isModified).toBe(true)
 
     act(() => result.current.views.onApply(''))
     expect(result.current.views.selectedId).toBe('')
+  })
+
+  it('chooses no view and resets filters, sort and table', async () => {
+    const replaceParams = vi.fn()
+    const query = {
+      filters: {},
+      gridFilters: {},
+      quickFilter: 'ride',
+      fromFilter: '',
+      toFilter: '',
+      sort: defaultActivitySort,
+    }
+    const columns = [{ colId: 'date', width: 180 }]
+    const { result } = renderState(new URLSearchParams('q=ride&sort=-distance'), replaceParams, [
+      {
+        id: 'v1',
+        scope: 'ACTIVITIES',
+        name: 'Rides',
+        version: activitiesSavedViewCodec.version,
+        data: activitiesSavedViewCodec.serialize({ query, columns }),
+      },
+    ])
+    await waitFor(() => expect(result.current.views.items).toHaveLength(1))
+    act(() => result.current.views.onApply('v1'))
+    expect(result.current.views.selectedId).toBe('v1')
+
+    act(() => result.current.views.onApply(''))
+
+    expect(result.current.views.selectedId).toBe('')
+    const next = replaceParams.mock.calls.at(-1)?.[0] as URLSearchParams
+    expect(next.get('q')).toBeNull()
+    expect(next.get('sort')).toBeNull()
+    expect(result.current.resetTableVersion).toBe(1)
   })
 })

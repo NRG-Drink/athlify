@@ -10,6 +10,8 @@ export interface FormDialogProps {
   /** A save is in flight: the dialog cannot be submitted again or dismissed. */
   busy: boolean
   onSubmit: () => void
+  /** The form cannot be submitted yet, for example while a required field is empty. */
+  submitDisabled?: boolean
   /** Width from `sm` up; long forms take `lg`. */
   size?: 'md' | 'lg'
   children: ReactNode
@@ -27,6 +29,7 @@ export function FormDialog({
   submitLabel,
   busy,
   onSubmit,
+  submitDisabled = false,
   size = 'md',
   children,
 }: FormDialogProps) {
@@ -73,7 +76,7 @@ export function FormDialog({
                     {t('form.cancel')}
                   </Button>
                 </Dialog.ActionTrigger>
-                <Button type="submit" loading={busy}>
+                <Button type="submit" loading={busy} disabled={submitDisabled}>
                   {submitLabel}
                 </Button>
               </Dialog.Footer>

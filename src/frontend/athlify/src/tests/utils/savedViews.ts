@@ -3,6 +3,7 @@ import type { SavedViewScope } from '../../components/saved-views/useSavedViews'
 
 export const SAVED_VIEWS_QUERY = 'useSavedViewsQuery'
 export const SAVE_SAVED_VIEW = 'useSavedViewsSaveMutation'
+export const UPDATE_SAVED_VIEW = 'useSavedViewsUpdateMutation'
 export const DELETE_SAVED_VIEW = 'useSavedViewsDeleteMutation'
 
 export type ServerSavedView = {
@@ -19,7 +20,7 @@ const shape = ({ id, name, version, data }: ServerSavedView) => ({ id, name, ver
 
 /**
  * An in-memory stand-in for the saved-view API: answers the saved-view operations like the server
- * does (upsert by scope and name) and returns `undefined` for every other operation.
+ * does (upsert by scope and name, update by id) and returns `undefined` for every other operation.
  */
 export function createSavedViewsServer(initial: ServerSavedView[] = []) {
   const views = [...initial]
@@ -41,6 +42,36 @@ export function createSavedViewsServer(initial: ServerSavedView[] = []) {
       const created = { ...input, id: `SavedView:${nextId++}` }
       views.push(created)
       return { data: { saveSavedView: shape(created) } }
+    }
+    if (operation === UPDATE_SAVED_VIEW) {
+      const existing = views.find((view) => view.id === variables.id)
+      if (!existing) return { data: { updateSavedView: null } }
+      const input = variables.input as Pick<SavedViewInput, 'version' | 'data'> & {
+        name?: string | null
+      }
+      if (
+        input.name &&
+        views.some(
+          (view) =>
+            view.scope === existing.scope && view.id !== existing.id && view.name === input.name,
+        )
+      ) {
+        return {
+          data: null,
+          errors: [
+            {
+              message: 'taken',
+              extensions: { code: 'VALIDATION_ERROR', field: 'name', rule: 'NAME_TAKEN' },
+            },
+          ],
+        }
+      }
+      Object.assign(existing, {
+        version: input.version,
+        data: input.data,
+        ...(input.name ? { name: input.name } : {}),
+      })
+      return { data: { updateSavedView: shape(existing) } }
     }
     if (operation === DELETE_SAVED_VIEW) {
       const index = views.findIndex((view) => view.id === variables.id)
