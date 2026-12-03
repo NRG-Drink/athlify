@@ -268,8 +268,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     changed in the same dialog) and Delete asks for a confirmation. Choosing
     "no view" resets all filters and the table. The selected view stays
     selected; the select marks it as modified while the page differs from it,
-    and leaving the page or choosing another view then asks before the changes
-    are dropped.
+    and choosing another view then asks before the changes are dropped. Leaving
+    the page does not, because the current filters are remembered in the browser.
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
     server-filtered results. Users can pin multiple activities at once and

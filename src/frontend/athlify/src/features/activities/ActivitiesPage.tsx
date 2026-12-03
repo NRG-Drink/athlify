@@ -2,6 +2,7 @@ import { Button, Stack } from '@chakra-ui/react'
 import { useCallback, useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useSearchParams } from 'react-router-dom'
+import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuRotateCcw } from 'react-icons/lu'
 import { Page, PageEmptyState } from '../../components/Page'
@@ -13,7 +14,7 @@ import type { FilterOption } from './activityFilters'
 import { ActivitiesTable } from './ActivitiesTable'
 import { ActivitiesGridControls } from './ActivitiesGridControls'
 import { useCreateTag } from './useCreateTag'
-import { useActivitiesPageState } from './useActivitiesPageState'
+import { ACTIVITIES_SEARCH_STORAGE_KEY, useActivitiesPageState } from './useActivitiesPageState'
 import type { ActivitiesPageQuery } from './__generated__/ActivitiesPageQuery.graphql'
 
 const pageQuery = graphql`
@@ -157,6 +158,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 export function ActivitiesPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
+  const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY)
 
   return (
     <Page title={t('nav.activities')}>
@@ -165,7 +167,7 @@ export function ActivitiesPage() {
         fallback={<DataTableSkeleton />}
         errorMessage={t('activities.loadFailed')}
       >
-        <ActivitiesContent fetchKey={fetchKey} />
+        {restored ? <ActivitiesContent fetchKey={fetchKey} /> : <DataTableSkeleton />}
       </QueryBoundary>
     </Page>
   )

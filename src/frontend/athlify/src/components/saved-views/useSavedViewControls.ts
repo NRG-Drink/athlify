@@ -19,6 +19,8 @@ interface SavedViewControlsConfig<TView> {
   apply: (view: StoredSavedView<TView>) => void
   /** Resets all filters and the table to their defaults. */
   clear: () => void
+  /** Where the browser remembers which view is chosen. */
+  storageKey: string
 }
 
 /**
@@ -31,10 +33,11 @@ export function useSavedViewControls<TView>({
   matches,
   apply,
   clear,
+  storageKey,
 }: SavedViewControlsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
   const { t } = useTranslation()
   const { items, save, update, remove } = savedViews
-  const { selectedId, isModified, choose } = useChosenSavedView(items, matches)
+  const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
   const selected = items.find(({ id }) => id === selectedId)
 
   const onApply = useCallback(

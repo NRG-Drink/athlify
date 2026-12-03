@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
 import { yearStartKey } from '../../lib/period'
 import { useSavedViewControls } from '../saved-views/useSavedViewControls'
 import {
@@ -46,6 +47,10 @@ export interface GridPageStateConfig<
   /** Names of the URL parameters of the quick filter and the date range. */
   urlParams: { quick: string; from: string; to: string }
   columnStorageKey: string
+  /** Where the page remembers its URL filters in the browser. */
+  searchStorageKey: string
+  /** Where the page remembers the chosen saved view in the browser. */
+  viewStorageKey: string
   savedViewScope: SavedViewScope
   /** Names the grid in the console message when the browser storage fails. */
   storageLabel: string
@@ -76,7 +81,17 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   config: GridPageStateConfig<TColumnState, TWhere, TExtra>,
   extra?: GridPageExtra<TExtra>,
 ) {
-  const { codec, urlParams, columnStorageKey, savedViewScope, storageLabel, buildWhere } = config
+  const {
+    codec,
+    urlParams,
+    columnStorageKey,
+    searchStorageKey,
+    viewStorageKey,
+    savedViewScope,
+    storageLabel,
+    buildWhere,
+  } = config
+  useRememberedSearch(searchStorageKey)
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
   const fromFilter = searchParams.get(urlParams.from) ?? ''
@@ -102,9 +117,18 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       }),
     [updateSearchParams, urlParams.quick],
   )
+  const flushQuickFilter = useCallback(
+    (value: string) =>
+      updateRememberedSearch(searchStorageKey, (params) => {
+        setOrDelete(params, urlParams.quick, value)
+        return params
+      }),
+    [searchStorageKey, urlParams.quick],
+  )
   const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
     urlQuickFilter,
     commitQuickFilter,
+    flushQuickFilter,
   )
 
   const where = useMemo(
@@ -242,6 +266,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     matches: viewMatches,
     apply: applyView,
     clear: onResetTable,
+    storageKey: viewStorageKey,
   })
 
   return {

@@ -292,9 +292,9 @@ reference is `src/features/body-stats/`.
   `useSavedViewControls` builds the controls for a page from its saved views,
   the current view state and how to show and reset it (Activities, the grid
   pages and the Dashboard share it). `useChosenSavedView` keeps the picked view
-  selected while the page drifts from it and reports `isModified`;
-  `useUnsavedViewGuard` blocks leaving the path (react-router `useBlocker`) and
-  closing the tab while a selected view is modified.
+  selected while the page drifts from it and reports `isModified`. Leaving the
+  page loses nothing, because the filters stay in the browser
+  (`useRememberedSearch`); only choosing another view asks first.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and

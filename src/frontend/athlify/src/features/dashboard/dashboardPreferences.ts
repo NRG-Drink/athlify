@@ -18,6 +18,7 @@ import {
   type ChartKind,
 } from './dashboardMetrics'
 
+export const DASHBOARD_VIEW_STORAGE_KEY = 'athlify.dashboard.view.v1'
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
@@ -227,5 +228,12 @@ export function useDashboardViews(
   const clear = useCallback(() => applySearch(''), [applySearch])
   const matches = useCallback((view: DashboardView) => view.search === search, [search])
 
-  return useSavedViewControls({ savedViews, current, matches, apply, clear })
+  return useSavedViewControls({
+    savedViews,
+    current,
+    matches,
+    apply,
+    clear,
+    storageKey: DASHBOARD_VIEW_STORAGE_KEY,
+  })
 }

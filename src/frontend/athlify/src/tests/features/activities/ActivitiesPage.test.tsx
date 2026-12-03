@@ -1,4 +1,5 @@
 import { formatDateTime } from '../../../lib/dates'
+import userEvent from '@testing-library/user-event'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
@@ -386,5 +387,50 @@ describe('ActivitiesPage', () => {
         where: { description: { contains: 'See' } },
       }),
     )
+  })
+
+  it('brings back the filters after the page was left and opened again', async () => {
+    const first = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities?q=See&from=2026-01-01',
+      routePath: '/activities',
+    })
+    await screen.findByRole('textbox', { name: 'Beschreibung durchsuchen' })
+    await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).not.toBeNull())
+    first.unmount()
+
+    const second = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Beschreibung durchsuchen' })).toHaveValue('See'),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(second.router.state.location.search).toContain('q=See')
+    expect(localStorage.getItem('athlify.activities.search.v1')).toContain('q=See')
+  })
+
+  it('keeps the filters when the user navigates to another page and back', async () => {
+    const { router } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+      otherRoutes: [{ path: '/other', element: <p>Andere Seite</p> }],
+    })
+    const search = await screen.findByRole('textbox', { name: 'Beschreibung durchsuchen' })
+    await userEvent.type(search, 'See')
+    await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
+
+    await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).toBe('q=See'))
+    await act(() => router.navigate('/other'))
+    expect(localStorage.getItem('athlify.activities.search.v1')).toBe('q=See')
+    await screen.findByText('Andere Seite')
+    await act(() => router.navigate('/activities'))
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Beschreibung durchsuchen' })).toHaveValue('See'),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(router.state.location.search).toBe('?q=See')
   })
 })

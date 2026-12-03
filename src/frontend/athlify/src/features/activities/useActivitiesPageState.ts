@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { updateRememberedSearch } from '../../components/useRememberedSearch'
 import { useQuickFilterDraft } from '../../components/ag-grid/useQuickFilterDraft'
 import {
   activityFilterModel,
@@ -20,6 +21,9 @@ import {
 import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
 import { useSavedViews } from '../../components/saved-views/useSavedViews'
 import { localDateKey, yearStartKey } from '../../lib/period'
+
+export const ACTIVITIES_SEARCH_STORAGE_KEY = 'athlify.activities.search.v1'
+const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
 
 type ReplaceParams = (params: URLSearchParams) => void
 
@@ -47,9 +51,17 @@ export function useActivitiesPageState(
     (quickFilter: string) => changeQuery({ ...query, quickFilter }),
     [changeQuery, query],
   )
+  const flushQuickFilter = useCallback(
+    (value: string) =>
+      updateRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, (params) =>
+        applyActivityQuery(params, { ...parseActivityQuery(params), quickFilter: value }),
+      ),
+    [],
+  )
   const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
     query.quickFilter,
     commitQuickFilter,
+    flushQuickFilter,
   )
   const currentQuery = useMemo(() => ({ ...query, quickFilter }), [query, quickFilter])
   const filterModel = useMemo(() => activityFilterModel(query), [query])
@@ -143,6 +155,7 @@ export function useActivitiesPageState(
     matches: viewMatches,
     apply: applyView,
     clear: onResetTable,
+    storageKey: ACTIVITIES_VIEW_STORAGE_KEY,
   })
 
   return {
