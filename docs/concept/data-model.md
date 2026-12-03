@@ -70,7 +70,10 @@ domains).
   `scope` (`Activities`, `Events`, `BodyStats`, `Dashboard`), `name`,
   `version` and `data`. `data` is a JSON object stored as `jsonb`; the
   frontend owns its format and `version`, and the backend does not read it
-  ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
+  ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)). A new user
+  starts with six Dashboard rows (the Initial presets), which are ordinary
+  rows of that user afterwards
+  ([ADR-019](../copilot/adr/ADR-019-initial-presets-seeded-per-user.md)).
 
 ## Relationships
 

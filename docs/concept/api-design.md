@@ -114,7 +114,10 @@ Saved views of the grids and Dashboard Presets are stored per user. Their
 `data` is an opaque JSON object (scalar `Any`) whose format and `version` the
 frontend owns ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
 Unlike the domain lists, the list is a plain array: a page holds at most 100
-views.
+views. Creating a user (`createUser`, development accounts) also saves the six
+Initial presets of the `DASHBOARD` scope for them, named in their language
+([ADR-019](../copilot/adr/ADR-019-initial-presets-seeded-per-user.md)); no
+operation is added.
 
 | Operation | Behavior |
 |---|---|
