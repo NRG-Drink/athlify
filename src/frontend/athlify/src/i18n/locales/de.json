@@ -495,7 +495,7 @@
       },
       "controls": {
         "title": "Ansichten & Filter",
-        "quickFilter": "Beschreibung durchsuchen",
+        "quickFilter": "Schnellfilter",
         "fromFilter": "Von",
         "toFilter": "Bis",
         "filterActions": "Filteraktionen",
@@ -768,7 +768,7 @@
       "resultCount_other": "{{count}} Messungen",
       "controls": {
         "title": "Ansichten & Filter",
-        "quickFilter": "Notizen durchsuchen",
+        "quickFilter": "Schnellfilter",
         "fromFilter": "Von",
         "toFilter": "Bis",
         "filterActions": "Filteraktionen",
@@ -866,7 +866,7 @@
       "filterYtd": "Dieses Jahr",
       "filterActions": "Filteraktionen",
       "resetFilters": "Filter zurücksetzen",
-      "quickFilter": "Events durchsuchen",
+      "quickFilter": "Schnellfilter",
       "fromFilter": "Von",
       "toFilter": "Bis",
       "filter": {

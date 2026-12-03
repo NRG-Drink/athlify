@@ -495,7 +495,7 @@
       },
       "controls": {
         "title": "Views & filters",
-        "quickFilter": "Search description",
+        "quickFilter": "Quick filter",
         "fromFilter": "From",
         "toFilter": "To",
         "filterActions": "Filter actions",
@@ -768,7 +768,7 @@
       "resultCount_other": "{{count}} measurements",
       "controls": {
         "title": "Views & filters",
-        "quickFilter": "Search notes",
+        "quickFilter": "Quick filter",
         "fromFilter": "From",
         "toFilter": "To",
         "filterActions": "Filter actions",
@@ -866,7 +866,7 @@
       "filterYtd": "This year",
       "filterActions": "Filter actions",
       "resetFilters": "Reset filters",
-      "quickFilter": "Search events",
+      "quickFilter": "Quick filter",
       "fromFilter": "From",
       "toFilter": "To",
       "filter": {

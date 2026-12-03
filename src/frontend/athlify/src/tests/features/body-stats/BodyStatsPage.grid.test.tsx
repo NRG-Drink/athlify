@@ -327,8 +327,8 @@ describe('BodyStatsPage grid', () => {
       .columns
     expect(savedColumns.find(({ colId }) => colId === 'comment')?.hide).toBe(true)
 
-    await user.clear(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }))
-    await user.type(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }), 'hard')
+    await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
+    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'hard')
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hard')
     })

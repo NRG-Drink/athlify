@@ -29,7 +29,7 @@ it('shows the filter panel open by default', async () => {
   renderWithRelay(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
-  expect(screen.getByLabelText('Events durchsuchen')).toBeVisible()
+  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
 })
 
 it('remembers a collapsed filter panel after leaving the page', async () => {
@@ -46,7 +46,7 @@ it('remembers a collapsed filter panel after leaving the page', async () => {
   renderWithRelay(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
-  expect(screen.getByLabelText('Events durchsuchen')).not.toBeVisible()
+  expect(screen.getByLabelText('Schnellfilter')).not.toBeVisible()
 })
 
 it('ignores damaged remembered panel values', async () => {
@@ -55,7 +55,7 @@ it('ignores damaged remembered panel values', async () => {
   renderWithRelay(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
-  expect(screen.getByLabelText('Events durchsuchen')).toBeVisible()
+  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
 })
 
 it('restores URL filters and sorting plus locally saved column visibility', async () => {
@@ -155,8 +155,8 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   expect(savedData.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
 
   await user.click(descriptionColumn)
-  await user.clear(screen.getByRole('textbox', { name: 'Events durchsuchen' }))
-  await user.type(screen.getByRole('textbox', { name: 'Events durchsuchen' }), 'different')
+  await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
+  await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'different')
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
   })

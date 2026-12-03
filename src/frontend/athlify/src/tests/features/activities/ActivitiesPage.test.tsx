@@ -380,7 +380,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
     })
 
-    await user.type(screen.getByRole('textbox', { name: 'Beschreibung durchsuchen' }), 'See')
+    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'See')
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
@@ -394,7 +394,7 @@ describe('ActivitiesPage', () => {
       path: '/activities?q=See&from=2026-01-01',
       routePath: '/activities',
     })
-    await screen.findByRole('textbox', { name: 'Beschreibung durchsuchen' })
+    await screen.findByRole('textbox', { name: 'Schnellfilter' })
     await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).not.toBeNull())
     first.unmount()
 
@@ -404,7 +404,7 @@ describe('ActivitiesPage', () => {
     })
 
     await waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Beschreibung durchsuchen' })).toHaveValue('See'),
+      expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See'),
     )
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(second.router.state.location.search).toContain('q=See')
@@ -417,7 +417,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
       otherRoutes: [{ path: '/other', element: <p>Andere Seite</p> }],
     })
-    const search = await screen.findByRole('textbox', { name: 'Beschreibung durchsuchen' })
+    const search = await screen.findByRole('textbox', { name: 'Schnellfilter' })
     await userEvent.type(search, 'See')
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
 
@@ -428,7 +428,7 @@ describe('ActivitiesPage', () => {
     await act(() => router.navigate('/activities'))
 
     await waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Beschreibung durchsuchen' })).toHaveValue('See'),
+      expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See'),
     )
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(router.state.location.search).toBe('?q=See')

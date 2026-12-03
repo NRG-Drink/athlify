@@ -387,7 +387,7 @@ describe('BodyStatsPage', () => {
       page(() => okQuery())
 
       await chart(/^Diagramm: Gewicht, /)
-      expect(screen.queryByLabelText('Notizen durchsuchen')).not.toBeVisible()
+      expect(screen.queryByLabelText('Schnellfilter')).not.toBeVisible()
     })
 
     it('ignores damaged remembered values', async () => {
@@ -398,7 +398,7 @@ describe('BodyStatsPage', () => {
       page(() => okQuery())
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Notizen durchsuchen')).toBeVisible()
+      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
     })
 
     it('falls back to weight for an invalid measurement in the URL', async () => {
@@ -457,7 +457,7 @@ describe('BodyStatsPage', () => {
       page((operation) => (operation === QUERY ? new Promise(() => {}) : undefined))
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Notizen durchsuchen')).toBeVisible()
+      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
       expect(await screen.findByRole('grid')).toBeInTheDocument()
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
     })
