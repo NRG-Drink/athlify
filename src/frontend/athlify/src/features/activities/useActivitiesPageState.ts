@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState } from 'react'
-import { updateRememberedSearch } from '../../components/useRememberedSearch'
-import { useQuickFilterDraft } from '../../components/ag-grid/useQuickFilterDraft'
 import {
   activityFilterModel,
   applyActivityQuery,
   defaultActivitySort,
-  parseActivityQuery,
   splitActivityFilterModel,
   type ActivityGridFilterModel,
-  type ActivityQuery,
   type ActivitySort,
 } from './activityQuery'
-import { setActivityFilterValues, type ActivityFilterKey } from './activityFilters'
+import {
+  ACTIVITIES_SEARCH_STORAGE_KEY,
+  useActivityFilterState,
+  type ReplaceParams,
+} from './useActivityFilterState'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesSavedViewCodec,
@@ -22,10 +22,7 @@ import { useSavedViewControls } from '../../components/saved-views/useSavedViewC
 import { useSavedViews } from '../../components/saved-views/useSavedViews'
 import { localDateKey, yearStartKey } from '../../lib/period'
 
-export const ACTIVITIES_SEARCH_STORAGE_KEY = 'athlify.activities.search.v1'
 const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
-
-type ReplaceParams = (params: URLSearchParams) => void
 
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
@@ -42,28 +39,15 @@ export function useActivitiesPageState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,
 ) {
-  const query = useMemo(() => parseActivityQuery(searchParams), [searchParams])
-  const changeQuery = useCallback(
-    (next: ActivityQuery) => replaceParams(applyActivityQuery(searchParams, next)),
-    [replaceParams, searchParams],
-  )
-  const commitQuickFilter = useCallback(
-    (quickFilter: string) => changeQuery({ ...query, quickFilter }),
-    [changeQuery, query],
-  )
-  const flushQuickFilter = useCallback(
-    (value: string) =>
-      updateRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, (params) =>
-        applyActivityQuery(params, { ...parseActivityQuery(params), quickFilter: value }),
-      ),
-    [],
-  )
-  const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
-    query.quickFilter,
-    commitQuickFilter,
-    flushQuickFilter,
-  )
-  const currentQuery = useMemo(() => ({ ...query, quickFilter }), [query, quickFilter])
+  const {
+    query,
+    currentQuery,
+    changeQuery,
+    quickFilter,
+    onQuickFilterChange,
+    showWrittenValue,
+    onActivityFilterChange,
+  } = useActivityFilterState(searchParams, replaceParams, ACTIVITIES_SEARCH_STORAGE_KEY)
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
@@ -121,15 +105,6 @@ export function useActivitiesPageState(
     },
     [changeQuery, currentQuery],
   )
-  const onActivityFilterChange = useCallback(
-    (key: ActivityFilterKey, values: string[]) =>
-      changeQuery({
-        ...currentQuery,
-        filters: setActivityFilterValues(currentQuery.filters, key, values),
-      }),
-    [changeQuery, currentQuery],
-  )
-
   const applyView = useCallback(
     (view: ActivitiesSavedView) => {
       showWrittenValue(view.query.quickFilter)

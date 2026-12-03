@@ -48,8 +48,21 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   by the span); the grid's **Period** column names the period of each row. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Calendar view** — An activity presentation organized by calendar week with a
-  weekly summary.
+**Calendar view** — The separate Activities page `/activities/calendar` that shows the
+  activities as an endlessly scrolling list of whole Monday-to-Sunday weeks, under the same
+  filters as the table. The header shows the month in view (a button that opens a month picker), Today and previous and next week
+  buttons; weeks load while scrolling. It has no month total.
+
+**Day bucket** — One day of the calendar view: a header with the date and one card per
+  activity of that day. It scrolls vertically when the cards do not fit.
+
+**Week summary** — The column after the seven days of a calendar week with its ISO week number
+  (CW), the week's time,
+  distance, TSS, elevation gain, fitness, fatigue and form, computed from the activities that
+  match the active filters.
+
+**Table | Calendar toggle** — The switch on the Activities page and the calendar page that
+  moves between both views and keeps the shared filter parameters.
 
 **Column hint** — The tooltip of a data table column header that explains the column: its
   unit, how the value is calculated and, on the Dashboard, how periods are grouped.

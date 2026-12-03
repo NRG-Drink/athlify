@@ -23,6 +23,7 @@ considered before creating a frontend-specific ADR.
 | [ADR-013](ADR-013-grid-lists-fetch-outside-the-relay-store.md) | Grid lists fetch rows outside the Relay store (amends ADR-007 rule 4, ADR-012) | Proposed |
 | [ADR-014](ADR-014-dashboard-client-side-aggregation.md) | Dashboard aggregates on the client | Proposed |
 | [ADR-015](ADR-015-shared-table-tooltips.md) | Data tables share one Chakra tooltip implementation | Proposed |
+| [ADR-019](ADR-019-activities-calendar-and-shared-filter-state.md) | The activities calendar shares the table's filter state and loads its weeks outside the Relay store | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the

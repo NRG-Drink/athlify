@@ -11,10 +11,12 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { vehicleLabel } from '../../lib/equipment'
 import type { FilterOption } from './activityFilters'
+import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { ActivitiesGridControls } from './ActivitiesGridControls'
 import { useCreateTag } from './useCreateTag'
-import { ACTIVITIES_SEARCH_STORAGE_KEY, useActivitiesPageState } from './useActivitiesPageState'
+import { useActivitiesPageState } from './useActivitiesPageState'
+import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
 import type { ActivitiesPageQuery } from './__generated__/ActivitiesPageQuery.graphql'
 
 const pageQuery = graphql`
@@ -161,7 +163,7 @@ export function ActivitiesPage() {
   const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY)
 
   return (
-    <Page title={t('nav.activities')}>
+    <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="table" />}>
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

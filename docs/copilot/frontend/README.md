@@ -61,7 +61,7 @@ the "Night Ride" theme in `src/theme/`
 ([ADR-007](adr/ADR-007-domain-page-pattern.md)): a chart of the
 selected measurement for the measurements the history table lists, and a history table with add,
 edit and delete against the backend API. New entries are prefilled from the
-entry with the newest date. The Activities page is an AG Grid on the infinite row model backed by the
+entry with the newest date. The Activities calendar is a second page for the same activities ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)). The Activities page is an AG Grid on the infinite row model backed by the
 `activities` connection, with URL-backed description/date/column filters and
 multi-column server sorting, saved views stored per user, configurable columns,
 separate filter/table resets and cursor pages that load while scrolling.
