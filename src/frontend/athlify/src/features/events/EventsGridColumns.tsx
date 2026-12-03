@@ -71,8 +71,8 @@ export function createEventsColumnDefs({
       colId: 'delete',
       headerName: t('events.columns.actions'),
       minWidth: 100,
-      width: 100,
-      pinned: 'left',
+      initialWidth: 100,
+      initialPinned: 'left',
       filter: false,
       sortable: false,
       cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => {
@@ -118,9 +118,9 @@ export function createEventsColumnDefs({
     {
       field: 'id',
       headerName: t('events.columns.id'),
-      width: 100,
-      hide: true,
-      pinned: 'left',
+      initialWidth: 100,
+      initialHide: true,
+      initialPinned: 'left',
       valueGetter: (params) => getEventRowNumber(params.data?.id),
     },
     {
@@ -130,7 +130,7 @@ export function createEventsColumnDefs({
       filter: 'agTextColumnFilter',
       filterParams: textFilterParams,
       minWidth: 100,
-      pinned: 'left',
+      initialPinned: 'left',
       editable: !isUpdating,
       cellEditor: 'agTextCellEditor',
       cellEditorParams: { useFormatter: false },

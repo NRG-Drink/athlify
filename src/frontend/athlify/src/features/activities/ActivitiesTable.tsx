@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Text, useBreakpointValue } from '@chakra-ui/react'
 import type { ColDef, FilterModel, GridApi, GridState, IOverlayParams } from 'ag-grid-community'
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { graphql } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
@@ -85,6 +85,13 @@ const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'ac
 
 const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
 
+/** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
+const responsiveColumns = [
+  ['showMd', ['description', 'vehicle']],
+  ['showLg', ['elevationGain', 'averageSpeed', 'tss']],
+  ['show2xl', ['heartRate', 'effort', 'mood', 'wind', 'gadgets', 'tags']],
+] as const
+
 function ActivityEmptyOverlay({ emptyMessage }: { emptyMessage?: ReactNode }) {
   return <Box p="4">{emptyMessage}</Box>
 }
@@ -142,6 +149,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   const showLg = useBreakpointValue({ base: false, lg: true }) ?? true
   const show2xl = useBreakpointValue({ base: false, '2xl': true }) ?? true
   const [gridApi, setGridApi] = useState<GridApi<ActivityRow> | null>(null)
+  const shownByBreakpoint = useRef({ showMd, showLg, show2xl })
   const countRef = useRef<HTMLParagraphElement>(null)
   const { sort } = query
 
@@ -189,6 +197,16 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     onTogglePin: togglePinnedActivity,
     onDelete: actions.requestDelete,
   })
+
+  useEffect(() => {
+    if (!gridApi) return
+    const shown = shownByBreakpoint.current
+    const next = { showMd, showLg, show2xl }
+    for (const [flag, columns] of responsiveColumns) {
+      if (shown[flag] !== next[flag]) gridApi.setColumnsVisible([...columns], next[flag])
+    }
+    shownByBreakpoint.current = next
+  }, [gridApi, show2xl, showLg, showMd])
 
   const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
     useGridColumnPreferences<ActivityRow, ActivitiesColumnState>({
