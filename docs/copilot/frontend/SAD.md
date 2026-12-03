@@ -279,13 +279,22 @@ reference is `src/features/body-stats/`.
   page loads both again.
 - **Saved views:** `components/saved-views/useSavedViews` loads the Saved
   views of one page without suspending (`fetchQuery`, `network-only`) and saves
-  or deletes them through Relay mutations. Each page passes a codec that turns
+  updates (with an optional new name) or deletes them through Relay mutations. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every toolbar
-  renders the same `SavedViewPicker` (select, save popover, delete button) with
-  its own texts, and `SavedViewsFeedback` for the load-error (with retry) and
-  change-error states.
+  renders the same `SavedViewPicker`, one bordered `fieldset` with a legend and a single
+  non-wrapping line (select with a "no view" option and the
+  always visible buttons New, Copy, Save, Reset and Delete; New and Save open a
+  `FormDialog`, Delete a `ConfirmDialog`) with its own texts, and
+  `SavedViewsFeedback` for the load-error (with retry) and change-error states
+  plus a polite status region that announces a change.
+  `useSavedViewControls` builds the controls for a page from its saved views,
+  the current view state and how to show and reset it (Activities, the grid
+  pages and the Dashboard share it). `useChosenSavedView` keeps the picked view
+  selected while the page drifts from it and reports `isModified`;
+  `useUnsavedViewGuard` blocks leaving the path (react-router `useBlocker`) and
+  closing the tab while a selected view is modified.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and

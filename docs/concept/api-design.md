@@ -26,7 +26,7 @@ those rules.
 | Tags | List, create, rename and delete | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
-| Saved views | List per page, save (create or replace by name) and delete | Implemented |
+| Saved views | List per page, save (create or replace by name), update (with optional rename) and delete | Implemented |
 | Dashboard | Metrics, charts and analyses | Aggregated in the frontend; no dedicated endpoint (planned) |
 
 All personal endpoints verify authentication and ownership of the requested
@@ -123,6 +123,7 @@ operation is added.
 |---|---|
 | `savedViews(scope)` | The views of one page (`ACTIVITIES`, `EVENTS`, `BODY_STATS`, `DASHBOARD`), oldest first. |
 | `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. |
+| `updateSavedView(id, savedView)` | Replaces `version` and `data` of the view and keeps its id and scope; returns it, or `null` when the id is unknown or belongs to someone else. `savedView` is a `SavedViewUpdateInput` (`version`, `data`, optional `name`): with a `name` (trimmed, compared exactly within the scope) the view is renamed in the same save. |
 | `deleteSavedView(id)` | Deletes the view; returns the deleted `id`, or `null`. |
 
 Saved-view validation (`extensions.field` → `extensions.rule`):
@@ -131,6 +132,7 @@ Saved-view validation (`extensions.field` → `extensions.rule`):
 |---|---|---|
 | `name` | none / `TOO_LONG` (`maxLength: 80`) | Missing / longer than 80 characters. |
 | `name` | `LIMIT_REACHED` (`maxCount: 100`) | A new name in a page that already holds 100 views. |
+| `name` | `NAME_TAKEN` | `updateSavedView` with the name of another view in the same page. |
 | `version` | `VERSION_NOT_POSITIVE` | Below 1. |
 | `data` | `NOT_OBJECT` | Not a JSON object (an array, a string, a number …). |
 | `data` | `TOO_LARGE` (`maxBytes: 32768`) | Larger than 32 KB as UTF-8 JSON. |

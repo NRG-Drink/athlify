@@ -79,6 +79,11 @@ JSON object.
 - The GraphQL payload field uses Hot Chocolate's `Any` scalar (HC 16 has no
   separate `JSON` scalar), which the Relay compiler maps to `unknown`.
 - `saveSavedView` creates or replaces the view with the same scope and name.
+  `updateSavedView(id, savedView)` replaces `version` and `data` of one view by
+  id and, when `savedView.name` is given, renames it in the same save; it
+  returns `null` for an unknown or foreign id, and a name of another view fails
+  with the rule `NAME_TAKEN`. No migration is needed: the unique index
+  `(UserId, Scope, Name)` already covers it.
 - The frontend payload codecs live next to each page's grid state and set
   their own `version`. Column layouts and last-used preferences stay in
   `localStorage`.
