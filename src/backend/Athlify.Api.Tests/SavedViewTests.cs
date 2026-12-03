@@ -170,4 +170,144 @@ public class SavedViewTests : WebApiTestBase
         await Assert.That(replaced.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("still allowed");
         await Assert.That(otherScope.GetProperty("scope").GetString()).IsEqualTo("EVENTS");
     }
+
+    [Test]
+    public async Task UpdateReplacesThePayloadButKeepsIdAndName()
+    {
+        var client = await CreateUserClientAsync();
+        var saved = await SaveAsync(client, Input(data: new { query = "old" }));
+        var id = saved.GetProperty("id").GetString();
+
+        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(2, new { query = "new" }) });
+
+        var updated = root.GetProperty("updateSavedView");
+        await Assert.That(updated.GetProperty("id").GetString()).IsEqualTo(id);
+        await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Long rides");
+        await Assert.That(updated.GetProperty("version").GetInt32()).IsEqualTo(2);
+        await Assert.That(updated.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("new");
+        await Assert.That((await ListAsync(client)).Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task UpdateRejectsAnInvalidPayloadAndKeepsTheStoredOne()
+    {
+        var client = await CreateUserClientAsync();
+        var id = (await SaveAsync(client, Input(data: new { query = "old" }))).GetProperty("id").GetString();
+
+        var version = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(version: 0) });
+        var notObject = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(data: new[] { 1 }) });
+        var tooLarge = await PostAsync(client, UpdateMutation,
+            new { id, input = UpdateInput(data: new { query = new string('x', SavedViewValidation.MaxDataBytes) }) });
+
+        await AssertValidationRuleAsync(version, "version", SavedViewValidation.VersionNotPositiveRule);
+        await AssertValidationRuleAsync(notObject, "data", SavedViewValidation.NotObjectRule);
+        await AssertValidationRuleAsync(tooLarge, "data", SavedViewValidation.TooLargeRule);
+        var stored = (await ListAsync(client)).Single();
+        await Assert.That(stored.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("old");
+    }
+
+    [Test]
+    public async Task UpdateWithANameRenamesAndReplacesThePayloadTogether()
+    {
+        var client = await CreateUserClientAsync();
+        var id = (await SaveAsync(client, Input(data: new { query = "old" }))).GetProperty("id").GetString();
+
+        var root = await DataAsync(client, UpdateMutation,
+            new { id, input = UpdateInput(data: new { query = "new" }, name: "  Short rides ") });
+
+        var updated = root.GetProperty("updateSavedView");
+        await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Short rides");
+        await Assert.That(updated.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("new");
+        await Assert.That((await ListAsync(client)).Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task UpdateWithItsOwnNameSucceeds()
+    {
+        var client = await CreateUserClientAsync();
+        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+
+        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(name: "Long rides") });
+
+        await Assert.That(root.GetProperty("updateSavedView").GetProperty("name").GetString()).IsEqualTo("Long rides");
+    }
+
+    [Test]
+    public async Task UpdateWithANameOfAnotherViewInTheScopeIsRejectedAndChangesNothing()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveAsync(client, Input(name: "Taken"));
+        var id = (await SaveAsync(client, Input(name: "Other", data: new { query = "old" }))).GetProperty("id").GetString();
+
+        var root = await PostAsync(client, UpdateMutation,
+            new { id, input = UpdateInput(data: new { query = "new" }, name: "Taken") });
+
+        await AssertValidationRuleAsync(root, "name", SavedViewValidation.NameTakenRule);
+        var other = (await ListAsync(client)).Single(v => v.GetProperty("name").GetString() == "Other");
+        await Assert.That(other.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("old");
+    }
+
+    [Test]
+    public async Task UpdateWithANameUsedInAnotherScopeIsAllowed()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveAsync(client, Input(name: "Weekly", scope: "DASHBOARD"));
+        var id = (await SaveAsync(client, Input(name: "Other"))).GetProperty("id").GetString();
+
+        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(name: "Weekly") });
+
+        await Assert.That(root.GetProperty("updateSavedView").GetProperty("name").GetString()).IsEqualTo("Weekly");
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("   ")]
+    public async Task UpdateRejectsAMissingName(string name)
+    {
+        var client = await CreateUserClientAsync();
+        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+
+        var root = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(name: name) });
+
+        await AssertValidationRuleAsync(root, "name", null);
+    }
+
+    [Test]
+    public async Task UpdateRejectsATooLongName()
+    {
+        var client = await CreateUserClientAsync();
+        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+
+        var root = await PostAsync(client, UpdateMutation,
+            new { id, input = UpdateInput(name: new string('x', SavedViewValidation.MaxNameLength + 1)) });
+
+        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedViewValidation.MaxNameLength);
+    }
+
+    [Test]
+    public async Task AnotherUserCannotUpdateOrRenameAView()
+    {
+        var luca = await CreateUserClientAsync("luca@example.com");
+        var mia = await CreateUserClientAsync("mia@example.com");
+        var id = (await SaveAsync(luca, Input(data: new { query = "luca" }))).GetProperty("id").GetString();
+
+        var update = await DataAsync(mia, UpdateMutation, new { id, input = UpdateInput(name: "Mine now") });
+
+        await Assert.That(IsNull(update.GetProperty("updateSavedView"))).IsTrue();
+        var stored = (await ListAsync(luca)).Single();
+        await Assert.That(stored.GetProperty("name").GetString()).IsEqualTo("Long rides");
+        await Assert.That(stored.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("luca");
+    }
+
+    [Test]
+    public async Task AnonymousUpdateIsRejected()
+    {
+        var owner = await CreateUserClientAsync();
+        var id = (await SaveAsync(owner, Input())).GetProperty("id").GetString();
+        var anonymous = Factory.CreateClient();
+
+        var update = await PostAsync(anonymous, UpdateMutation, new { id, input = UpdateInput() });
+
+        await Assert.That(ErrorCodes(update)).Contains(DomainErrors.NotAuthenticatedCode);
+    }
 }

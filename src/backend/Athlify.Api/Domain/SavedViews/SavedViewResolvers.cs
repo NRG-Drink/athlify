@@ -84,6 +84,45 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
         return id;
     }
 
+    public async Task<SavedView?> UpdateSavedView(
+        [ID<SavedView>] int id,
+        SavedViewUpdateInput savedView,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        savedViewValidation.ThrowIfInvalid(savedView);
+        var existing = await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        if (savedView.Name is not null)
+        {
+            var name = savedView.Name.Trim();
+            if (await db.SavedViews.AnyAsync(
+                    v => v.Scope == existing.Scope && v.Name == name && v.Id != id, cancellationToken))
+            {
+                savedViewValidation.ThrowNameTaken();
+            }
+
+            existing.Name = name;
+        }
+
+        existing.Version = savedView.Version;
+        existing.Data = savedView.Data.GetRawText();
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: "23505" })
+        {
+            savedViewValidation.ThrowNameTaken();
+        }
+
+        return existing;
+    }
+
     private static Task<SavedView?> FindAsync(
         AthlifyDbContext db, SavedViewScope scope, string name, CancellationToken cancellationToken) =>
         db.SavedViews.FirstOrDefaultAsync(v => v.Scope == scope && v.Name == name, cancellationToken);
