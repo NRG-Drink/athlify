@@ -1,15 +1,32 @@
-import { Button, Flex, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import type { SavedViewTexts } from './savedViewTexts'
 import type { SavedViewControls, SavedViewsChangeError } from './useSavedViews'
 
 interface SavedViewsFeedbackProps {
-  views: Pick<SavedViewControls<{ id: string; name: string }>, 'status' | 'changeError' | 'onRetry'>
-  texts: Pick<SavedViewTexts, 'loadFailed' | 'saveFailed' | 'deleteFailed' | 'limitReached'>
+  views: Pick<
+    SavedViewControls<{ id: string; name: string }>,
+    'status' | 'changeError' | 'notice' | 'onRetry'
+  >
+  texts: Pick<
+    SavedViewTexts,
+    | 'loadFailed'
+    | 'saveFailed'
+    | 'updateFailed'
+    | 'nameTaken'
+    | 'deleteFailed'
+    | 'limitReached'
+    | 'created'
+    | 'copied'
+    | 'updated'
+    | 'deleted'
+  >
 }
 
 const changeErrorText = {
   save: 'saveFailed',
+  update: 'updateFailed',
+  nameTaken: 'nameTaken',
   delete: 'deleteFailed',
   limit: 'limitReached',
 } as const satisfies Record<
@@ -42,5 +59,9 @@ export function SavedViewsFeedback({ views, texts }: SavedViewsFeedbackProps) {
     )
   }
 
-  return null
+  return (
+    <Box role="status" srOnly>
+      {views.notice ? texts[views.notice] : ''}
+    </Box>
+  )
 }

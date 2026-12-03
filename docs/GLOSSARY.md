@@ -111,7 +111,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
   Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
   Dashboard layout),
-  saved like a Saved view. A new account starts with the **Initial presets**.
+  saved like a Saved view and managed the same way (New, Copy, Save with an
+  optional new name, Delete, "no preset"). A new account starts with the **Initial presets**.
 
 **Initial presets** — The six Dashboard Presets, each with a Grouping that suits its period
   (42 days by day; YTD, first half and second half by week; full year by month; all data by
@@ -271,7 +272,17 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     stored on the server and is available on every device. Names are 1–80
     characters and unique per page; a page keeps at most 100 Saved views. Its
     content is an opaque JSON payload that the frontend owns and versions
-    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)).
+    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)). The toolbar
+    always shows New, Copy, Save, Reset and Delete, each enabled only where it
+    applies: New stores the current state under a name, Copy duplicates the
+    selected view with a "copy" suffix in the user language, Reset drops the
+    changes and shows the view as stored (only while modified), Save replaces the
+    selected view with the current filters and table layout (the name can be
+    changed in the same dialog) and Delete asks for a confirmation. Choosing
+    "no view" resets all filters and the table. The selected view stays
+    selected; the select marks it as modified while the page differs from it,
+    and choosing another view then asks before the changes are dropped. Leaving
+    the page does not, because the current filters are remembered in the browser.
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
     server-filtered results. Users can pin multiple activities at once and

@@ -583,27 +583,27 @@ describe('DashboardPage compare mode', () => {
   it('lets the user leave a saved preset by choosing none, without auto-selecting it again', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
-    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
-    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
     const select = screen.getByRole('combobox', { name: 'Preset' })
     await waitFor(() => expect(select).toHaveDisplayValue('Vorjahr'))
 
-    await user.selectOptions(select, 'Preset wählen')
+    await user.selectOptions(select, 'Kein Preset')
 
-    expect(select).toHaveDisplayValue('Preset wählen')
-    expect(screen.getByRole('button', { name: 'Preset löschen' })).toBeDisabled()
+    expect(select).toHaveDisplayValue('Kein Preset')
+    expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
   })
 
   it('saves the comparison in a preset', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
-    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
     expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
@@ -929,10 +929,10 @@ describe('DashboardPage layouts', () => {
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await user.click(screen.getByRole('button', { name: 'Preset speichern' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
-    await user.click(within(dialog).getByRole('button', { name: 'Preset speichern' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
     expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
       'layout=rows',
@@ -940,13 +940,124 @@ describe('DashboardPage layouts', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Preset' }), 'Zeilen')
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    expect(within(select).getByRole('option', { name: 'Zeilen (geändert)' })).toBeInTheDocument()
+    await user.selectOptions(select, 'Kein Preset')
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
+    )
+    await user.selectOptions(select, 'Zeilen')
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
     expect(screen.getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+  })
+
+  it('saves a changed preset under a new name without selecting another one', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: rowsPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
+
+    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+    expect(within(select).getByRole('option', { name: 'Zeilen (geändert)' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Speichern' }))
+    const saveDialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
+    const name = within(saveDialog).getByRole('textbox', { name: 'Name des Presets' })
+    expect(name).toHaveValue('Zeilen')
+    await user.clear(name)
+    await user.type(name, 'Spalten')
+    await user.click(within(saveDialog).getByRole('button', { name: 'Überschreiben' }))
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
+    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).not.toContain(
+      'layout=rows',
+    )
+    await waitFor(() => expect(select).toHaveDisplayValue('Spalten'))
+    expect(screen.getByRole('status')).toHaveTextContent('Das Preset wurde gespeichert.')
+  })
+
+  it('copies the selected preset and selects the copy', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    expect(screen.getByRole('button', { name: 'Kopieren' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
+
+    await user.click(screen.getByRole('button', { name: 'Kopieren' }))
+
+    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen (Kopie)'))
+    expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toEqual(['Zeilen', 'Zeilen (Kopie)'])
+    expect(screen.getByRole('status')).toHaveTextContent('Das Preset wurde kopiert.')
+  })
+
+  it('deletes a preset only after a confirmation', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
+
+    await user.click(screen.getByRole('button', { name: 'Löschen' }))
+    await user.click(await screen.findByRole('button', { name: 'Abbrechen' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(savedViews.of('DASHBOARD')).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Löschen' }))
+    const confirm = await screen.findByRole('alertdialog')
+    await user.click(within(confirm).getByRole('button', { name: 'Löschen' }))
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toEqual([]))
+    await waitFor(() => expect(select).toHaveDisplayValue('Kein Preset'))
+  })
+
+  it('asks before a modified preset is replaced by another one', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: rowsPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    for (const presetName of ['Zeilen', 'Zweite']) {
+      await user.click(screen.getByRole('button', { name: 'Neu' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
+      await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), presetName)
+      await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
+      await waitFor(() =>
+        expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toContain(presetName),
+      )
+    }
+    const select = screen.getByRole('combobox', { name: 'Preset' })
+    await waitFor(() => expect(select).toHaveDisplayValue('Zweite'))
+    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+
+    await user.selectOptions(select, 'Kein Preset')
+    const discard = await screen.findByRole('alertdialog')
+    await user.click(within(discard).getByRole('button', { name: 'Abbrechen' }))
+    expect(select).toHaveDisplayValue('Zweite (geändert)')
+
+    await user.selectOptions(select, 'Kein Preset')
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
+    )
+    await waitFor(() => expect(select).toHaveDisplayValue('Kein Preset'))
   })
 
   it('resizes the table of every row together and remembers the width', async () => {

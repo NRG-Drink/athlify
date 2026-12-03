@@ -7,20 +7,22 @@ import {
   type ActivityGridFilterModel,
   type ActivitySort,
 } from './activityQuery'
-import { useActivityFilterState, type ReplaceParams } from './useActivityFilterState'
+import {
+  ACTIVITIES_SEARCH_STORAGE_KEY,
+  useActivityFilterState,
+  type ReplaceParams,
+} from './useActivityFilterState'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesSavedViewCodec,
   type ActivitiesColumnState,
   type ActivitiesSavedView,
 } from './ActivitiesGridState'
-import { useChosenSavedView } from '../../components/saved-views/useChosenSavedView'
-import {
-  maxSavedViewNameLength,
-  useSavedViews,
-  type SavedViewControls,
-} from '../../components/saved-views/useSavedViews'
+import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
+import { useSavedViews } from '../../components/saved-views/useSavedViews'
 import { localDateKey, yearStartKey } from '../../lib/period'
+
+const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
 
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
@@ -45,12 +47,11 @@ export function useActivitiesPageState(
     onQuickFilterChange,
     showWrittenValue,
     onActivityFilterChange,
-  } = useActivityFilterState(searchParams, replaceParams)
+  } = useActivityFilterState(searchParams, replaceParams, ACTIVITIES_SEARCH_STORAGE_KEY)
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
   const savedViews = useSavedViews('ACTIVITIES', activitiesSavedViewCodec)
-  const { items: savedViewItems, save: saveView, remove: removeView } = savedViews
 
   const onFromFilterChange = useCallback(
     (fromFilter: string) => changeQuery({ ...currentQuery, fromFilter }),
@@ -104,48 +105,33 @@ export function useActivitiesPageState(
     },
     [changeQuery, currentQuery],
   )
-  const { selectedId: selectedViewId, choose: chooseView } = useChosenSavedView(
-    savedViewItems,
-    (view) =>
-      applyActivityQuery(new URLSearchParams(), view.query).toString() ===
-        applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
-      stableStringify(view.columns) === stableStringify(columnState),
-  )
-
-  const onSaveView = useCallback(
-    async (rawName: string) => {
-      const name = rawName.trim()
-      if (
-        !name ||
-        name.length > maxSavedViewNameLength ||
-        columnState.length === 0 ||
-        savedViewItems.some((view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase())
-      ) {
-        return false
-      }
-      const savedId = await saveView(name, { query: currentQuery, columns: columnState })
-      if (savedId) chooseView(savedId)
-      return savedId !== null
-    },
-    [chooseView, columnState, currentQuery, saveView, savedViewItems],
-  )
-
-  const onApplyView = useCallback(
-    (id: string) => {
-      chooseView(id)
-      const view = savedViewItems.find((item) => item.id === id)
-      if (!view) return
+  const applyView = useCallback(
+    (view: ActivitiesSavedView) => {
       showWrittenValue(view.query.quickFilter)
       setColumnState(view.columns)
       changeQuery(view.query)
     },
-    [changeQuery, chooseView, savedViewItems, showWrittenValue],
+    [changeQuery, showWrittenValue],
   )
-
-  const onDeleteView = useCallback(
-    async () => (selectedViewId ? removeView(selectedViewId) : false),
-    [removeView, selectedViewId],
+  const viewMatches = useCallback(
+    (view: ActivitiesSavedView) =>
+      applyActivityQuery(new URLSearchParams(), view.query).toString() ===
+        applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
+      stableStringify(view.columns) === stableStringify(columnState),
+    [columnState, currentQuery],
   )
+  const currentView = useMemo(
+    () => (columnState.length > 0 ? { query: currentQuery, columns: columnState } : undefined),
+    [columnState, currentQuery],
+  )
+  const views = useSavedViewControls({
+    savedViews,
+    current: currentView,
+    matches: viewMatches,
+    apply: applyView,
+    clear: onResetTable,
+    storageKey: ACTIVITIES_VIEW_STORAGE_KEY,
+  })
 
   return {
     query,
@@ -164,21 +150,9 @@ export function useActivitiesPageState(
       onToFilterChange,
       onFilterYearToDate,
       onResetFilters,
-      onResetTable,
       onActivityFilterChange,
     },
-    views: {
-      items: savedViewItems,
-      selectedId: selectedViewId,
-      status: savedViews.status,
-      isSaving: savedViews.isSaving,
-      changeError: savedViews.changeError,
-      canSave: columnState.length > 0,
-      onApply: onApplyView,
-      onSave: onSaveView,
-      onDelete: onDeleteView,
-      onRetry: savedViews.retry,
-    } satisfies SavedViewControls<ActivitiesSavedView>,
+    views,
   }
 }
 

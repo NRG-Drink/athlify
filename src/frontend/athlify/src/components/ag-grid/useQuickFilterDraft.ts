@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** The text typed into the quick filter that the URL does not show yet. */
 type QuickFilterDraft = {
@@ -21,7 +21,15 @@ function followUrl(draft: QuickFilterDraft, urlValue: string): QuickFilterDraft 
   return { value: draft.value, basedOn: urlValue, pending }
 }
 
-export function useQuickFilterDraft(urlValue: string, commit: (value: string) => void) {
+/**
+ * `flush` receives the typed text that was not committed yet when the page is left, so that the
+ * 250 ms delay cannot lose it.
+ */
+export function useQuickFilterDraft(
+  urlValue: string,
+  commit: (value: string) => void,
+  flush?: (value: string) => void,
+) {
   const [storedDraft, setDraft] = useState<QuickFilterDraft | null>(null)
 
   let draft = storedDraft
@@ -33,6 +41,19 @@ export function useQuickFilterDraft(urlValue: string, commit: (value: string) =>
   const quickFilter = draft?.value ?? urlValue
   const latestWrite = draft?.pending.at(-1) ?? urlValue
   const valueToCommit = draft && draft.value !== latestWrite ? draft.value : null
+
+  const unsent = useRef<string | null>(null)
+  const flushRef = useRef(flush)
+  useEffect(() => {
+    unsent.current = valueToCommit
+    flushRef.current = flush
+  })
+  useEffect(
+    () => () => {
+      if (unsent.current !== null) flushRef.current?.(unsent.current)
+    },
+    [],
+  )
 
   useEffect(() => {
     if (valueToCommit === null) return

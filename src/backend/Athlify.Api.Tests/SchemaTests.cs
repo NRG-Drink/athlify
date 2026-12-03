@@ -38,7 +38,7 @@ public class SchemaTests : WebApiTestBase
         foreach (var input in new[]
                  {
                      "ActivityInput", "BodyStatsInput", "EventInput", "GadgetInput",
-                     "MaintenanceCycleInput", "SavedViewInput", "TagInput", "VehicleInput",
+                     "MaintenanceCycleInput", "SavedViewInput", "SavedViewUpdateInput", "TagInput", "VehicleInput",
                  })
         {
             await Assert.That(sdl).Contains($"input {input} {{");
@@ -88,6 +88,7 @@ public class SchemaTests : WebApiTestBase
         await Assert.That(savedView).DoesNotContain("\n  userId:");
         await Assert.That(sdl).Contains("enum SavedViewScope {\n  ACTIVITIES\n  EVENTS\n  BODY_STATS\n  DASHBOARD\n}");
         await Assert.That(sdl).Contains("savedViews(scope: SavedViewScope!): [SavedView!]!");
+        await Assert.That(sdl).Contains("updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView");
     }
 
     [Test]

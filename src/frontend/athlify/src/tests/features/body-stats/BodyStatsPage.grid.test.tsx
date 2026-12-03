@@ -209,9 +209,13 @@ describe('BodyStatsPage grid', () => {
     await user.click(grouping.getByRole('button', { name: 'Monat' }))
     expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
 
-    await user.click(screen.getByRole('button', { name: 'Aktuelle Ansicht speichern' }))
-    await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Körper')
-    await user.click(screen.getByRole('button', { name: 'Ansicht speichern' }))
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(
+      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
+      'Körper',
+    )
+    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')[0]!
@@ -308,9 +312,13 @@ describe('BodyStatsPage grid', () => {
       ).toBe(true)
     })
 
-    await user.click(screen.getByRole('button', { name: 'Aktuelle Ansicht speichern' }))
-    await user.type(await screen.findByRole('textbox', { name: 'Name der Ansicht' }), 'Locker')
-    await user.click(screen.getByRole('button', { name: 'Ansicht speichern' }))
+    await user.click(screen.getByRole('button', { name: 'Neu' }))
+    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(
+      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
+      'Locker',
+    )
+    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')
@@ -319,8 +327,8 @@ describe('BodyStatsPage grid', () => {
       .columns
     expect(savedColumns.find(({ colId }) => colId === 'comment')?.hide).toBe(true)
 
-    await user.clear(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }))
-    await user.type(screen.getByRole('textbox', { name: 'Notizen durchsuchen' }), 'hard')
+    await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
+    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'hard')
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hard')
     })
@@ -331,10 +339,12 @@ describe('BodyStatsPage grid', () => {
     )
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
-      expect(screen.getByRole('button', { name: 'Ansicht löschen' })).toBeEnabled()
+      expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
     })
 
-    await user.click(screen.getByRole('button', { name: 'Ansicht löschen' }))
+    await user.click(screen.getByRole('button', { name: 'Löschen' }))
+    const deleteDialog = await screen.findByRole('alertdialog')
+    await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toEqual([]))
   }, 30000)
 
@@ -355,19 +365,6 @@ describe('BodyStatsPage grid', () => {
       ).toBe(false)
     })
   }, 20000)
-
-  it('resets filters, sorting and column preferences', async () => {
-    const { user, router } = page(undefined, '/body-stats?q=easy&tableFrom=2026-01-01')
-    await waitForRows()
-
-    await user.click(screen.getByRole('button', { name: 'Tabelle zurücksetzen' }))
-
-    await waitFor(() => {
-      const params = new URLSearchParams(router.state.location.search)
-      expect(params.get('q')).toBeNull()
-      expect(params.get('tableFrom')).toBeNull()
-    })
-  })
 
   it('sets the from-date to the start of the year', async () => {
     const { user, router } = page()

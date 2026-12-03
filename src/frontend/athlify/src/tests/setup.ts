@@ -48,3 +48,8 @@ afterEach(() => {
   toaster.remove()
   vi.restoreAllMocks()
 })
+
+// Pages remember their filters in the browser; a test must not see the filters of the one before.
+afterEach(() => {
+  window.localStorage.clear()
+})

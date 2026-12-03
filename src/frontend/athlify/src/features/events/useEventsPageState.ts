@@ -44,10 +44,11 @@ const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
   codec: eventsGridStateCodec,
   urlParams: { quick: 'q', from: 'from', to: 'to' },
   columnStorageKey: EVENTS_COLUMN_STORAGE_KEY,
+  searchStorageKey: 'athlify.events.search.v1',
+  viewStorageKey: 'athlify.events.view.v1',
   savedViewScope: 'EVENTS',
   storageLabel: 'My Events',
   buildWhere: buildEventsWhere,
-  selectViewByColumns: false,
 }
 
 export function useEventsPageState() {

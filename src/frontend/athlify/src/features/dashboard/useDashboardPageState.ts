@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { parseGrouping, type Grouping } from '../../lib/aggregate'
 import {
   parseCompareMode,
@@ -78,6 +79,7 @@ export interface DashboardStateActions {
 
 /** The dashboard's filters as read from, and written to, the URL. */
 export function useDashboardPageState(): DashboardState & DashboardStateActions {
+  useRememberedSearch('athlify.dashboard.search.v1')
   const [params, setParams] = useSearchParams()
   const paramsKey = params.toString()
   const today = useMemo(() => new Date(), [])

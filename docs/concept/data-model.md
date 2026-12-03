@@ -395,7 +395,9 @@ Rules that the diagram cannot express:
 10. An Event's end date is not before its start date; a maintenance cycle has
     at least one interval.
 11. `(userId, scope, name)` is unique for Saved views; a scope holds at most
-    100 views of a user, and `data` is a JSON object of at most 32 KB.
+    100 views of a user, and `data` is a JSON object of at most 32 KB. A
+    save or rename through an update changes a view by id and never creates
+    another one; a name another view of the page has is refused (`NAME_TAKEN`).
 12. A vehicle photo is unique per vehicle and has the same owner as that
     vehicle.
 

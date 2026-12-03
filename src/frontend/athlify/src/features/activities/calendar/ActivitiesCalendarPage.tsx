@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useSearchParams } from 'react-router-dom'
+import { useRememberedSearch } from '../../../components/useRememberedSearch'
 import { Page, PageErrorState } from '../../../components/Page'
 import { QueryBoundary } from '../../../components/QueryBoundary'
 import { localeFor } from '../../../i18n/useFormat'
@@ -13,7 +14,10 @@ import { useFetchKey } from '../../../relay/useFetchKey'
 import { ActivitiesViewToggle } from '../ActivitiesViewToggle'
 import { ActivityCategoryFilters } from '../ActivityCategoryFilters'
 import { defaultActivitySort } from '../activityQuery'
-import { useActivityFilterState } from '../useActivityFilterState'
+import {
+  ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
+  useActivityFilterState,
+} from '../useActivityFilterState'
 import { ActivityEditDialog } from './ActivityEditDialog'
 import { CalendarMonthPicker } from './CalendarMonthPicker'
 import { CalendarGrid, type CalendarGridHandle } from './CalendarGrid'
@@ -72,7 +76,11 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
     (next: URLSearchParams) => setSearchParams(next, { replace: true }),
     [setSearchParams],
   )
-  const filterState = useActivityFilterState(searchParams, replaceParams)
+  const filterState = useActivityFilterState(
+    searchParams,
+    replaceParams,
+    ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
+  )
   const { query } = filterState
   const options = useLazyLoadQuery<ActivitiesCalendarPageQuery>(
     pageQuery,
@@ -280,6 +288,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
 export function ActivitiesCalendarPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
+  const restored = useRememberedSearch(ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY)
   return (
     <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="calendar" />}>
       <QueryBoundary
@@ -289,7 +298,11 @@ export function ActivitiesCalendarPage() {
         }
         errorMessage={t('activities.loadFailed')}
       >
-        <CalendarContent fetchKey={fetchKey} />
+        {restored ? (
+          <CalendarContent fetchKey={fetchKey} />
+        ) : (
+          <Skeleton h="48rem" role="status" aria-busy="true" aria-label={t('page.loading')} />
+        )}
       </QueryBoundary>
     </Page>
   )

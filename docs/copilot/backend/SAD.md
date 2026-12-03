@@ -226,6 +226,9 @@ Each area should separate domain logic, data access and presentation so that per
 - Saved views and Presets are stored per user with an opaque `jsonb` payload;
   the backend validates only its shape and size, never its fields
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).
+- `updateSavedView` changes a Saved view by id and optionally its name in the
+  same save, so a rename is not mistaken for a new view; a taken name is reported as
+  `NAME_TAKEN` (also for a concurrent unique violation).
 - `InitialSavedViews` copies the six Initial presets into a new user's Saved
   views in the same transaction that creates the user (`createUser` and the
   development provisioner); the migration `SeedInitialDashboardViews` did so

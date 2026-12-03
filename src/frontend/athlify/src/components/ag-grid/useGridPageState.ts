@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
 import { yearStartKey } from '../../lib/period'
-import { useChosenSavedView } from '../saved-views/useChosenSavedView'
+import { useSavedViewControls } from '../saved-views/useSavedViewControls'
 import {
-  maxSavedViewNameLength,
   useSavedViews,
   type SavedViewControls,
   type SavedViewScope,
@@ -21,7 +21,6 @@ export type GridPageFilterControls = {
   onToFilterChange: (value: string) => void
   onFilterYearToDate: () => void
   onResetFilters: () => void
-  onResetTable: () => void
 }
 
 export type GridSavedViewControls<
@@ -48,12 +47,14 @@ export interface GridPageStateConfig<
   /** Names of the URL parameters of the quick filter and the date range. */
   urlParams: { quick: string; from: string; to: string }
   columnStorageKey: string
+  /** Where the page remembers its URL filters in the browser. */
+  searchStorageKey: string
+  /** Where the page remembers the chosen saved view in the browser. */
+  viewStorageKey: string
   savedViewScope: SavedViewScope
   /** Names the grid in the console message when the browser storage fails. */
   storageLabel: string
   buildWhere: (filters: { from: string; to: string; term: string }) => TWhere | null
-  /** Whether a saved view is only selected when its columns match the shown columns too. */
-  selectViewByColumns: boolean
 }
 
 function stableStringify(value: unknown): string {
@@ -80,7 +81,17 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   config: GridPageStateConfig<TColumnState, TWhere, TExtra>,
   extra?: GridPageExtra<TExtra>,
 ) {
-  const { codec, urlParams, columnStorageKey, savedViewScope, storageLabel, buildWhere } = config
+  const {
+    codec,
+    urlParams,
+    columnStorageKey,
+    searchStorageKey,
+    viewStorageKey,
+    savedViewScope,
+    storageLabel,
+    buildWhere,
+  } = config
+  useRememberedSearch(searchStorageKey)
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
   const fromFilter = searchParams.get(urlParams.from) ?? ''
@@ -106,30 +117,23 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       }),
     [updateSearchParams, urlParams.quick],
   )
+  const flushQuickFilter = useCallback(
+    (value: string) =>
+      updateRememberedSearch(searchStorageKey, (params) => {
+        setOrDelete(params, urlParams.quick, value)
+        return params
+      }),
+    [searchStorageKey, urlParams.quick],
+  )
   const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
     urlQuickFilter,
     commitQuickFilter,
+    flushQuickFilter,
   )
 
   const where = useMemo(
     () => buildWhere({ from: fromFilter, to: toFilter, term: urlQuickFilter.trim() }),
     [buildWhere, fromFilter, toFilter, urlQuickFilter],
-  )
-
-  const { selectedId: selectedSavedViewId, choose: chooseSavedView } = useChosenSavedView(
-    savedViews.items,
-    (view) =>
-      view.filters.quick === quickFilter &&
-      view.filters.from === fromFilter &&
-      view.filters.to === toFilter &&
-      stableStringify(view.filters.grid) === stableStringify(filterModel) &&
-      stableStringify(view.sort) === stableStringify(sortModel) &&
-      (!config.selectViewByColumns ||
-        codec.columns.serialize(view.columns) === codec.columns.serialize(columnState)) &&
-      (!extra ||
-        view.extra === undefined ||
-        extra.value === undefined ||
-        extra.matches(view.extra, extra.value)),
   )
 
   const onFromFilterChange = useCallback(
@@ -204,52 +208,8 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     [codec, updateSearchParams],
   )
 
-  const { items: savedViewItems, save: saveView, remove: removeView } = savedViews
-
-  const onSaveView = useCallback(
-    async (rawName: string) => {
-      const name = rawName.trim()
-      const duplicateName = savedViewItems.some(
-        (view) => view.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
-      )
-      if (
-        !name ||
-        name.length > maxSavedViewNameLength ||
-        duplicateName ||
-        columnState.length === 0
-      ) {
-        return false
-      }
-
-      const savedId = await saveView(name, {
-        filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
-        sort: sortModel,
-        columns: columnState,
-        extra: extra?.value,
-      })
-      if (savedId) chooseSavedView(savedId)
-      return savedId !== null
-    },
-    [
-      chooseSavedView,
-      columnState,
-      filterModel,
-      fromFilter,
-      quickFilter,
-      saveView,
-      savedViewItems,
-      sortModel,
-      toFilter,
-      extra?.value,
-    ],
-  )
-
-  const onApplySavedView = useCallback(
-    (id: string) => {
-      chooseSavedView(id)
-      const view = savedViewItems.find(({ id: savedViewId }) => savedViewId === id)
-      if (!view) return
-
+  const applyView = useCallback(
+    (view: GridSavedView<TColumnState, TExtra>) => {
       showWrittenValue(view.filters.quick)
       updateSearchParams((params) => {
         setOrDelete(params, urlParams.quick, view.filters.quick)
@@ -261,22 +221,53 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       setColumnState(view.columns)
     },
     [
-      chooseSavedView,
       codec,
-      savedViewItems,
+      extra,
       showWrittenValue,
       updateSearchParams,
       urlParams.from,
       urlParams.quick,
       urlParams.to,
-      extra,
     ],
   )
 
-  const onDeleteSavedView = useCallback(
-    async () => (selectedSavedViewId ? removeView(selectedSavedViewId) : false),
-    [removeView, selectedSavedViewId],
+  const viewMatches = useCallback(
+    (view: GridSavedView<TColumnState, TExtra>) =>
+      view.filters.quick === quickFilter &&
+      view.filters.from === fromFilter &&
+      view.filters.to === toFilter &&
+      stableStringify(view.filters.grid) === stableStringify(filterModel) &&
+      stableStringify(view.sort) === stableStringify(sortModel) &&
+      codec.columns.serialize(view.columns) === codec.columns.serialize(columnState) &&
+      (!extra ||
+        view.extra === undefined ||
+        extra.value === undefined ||
+        extra.matches(view.extra, extra.value)),
+    [codec, columnState, extra, filterModel, fromFilter, quickFilter, sortModel, toFilter],
   )
+
+  const extraValue = extra?.value
+  const currentView = useMemo(
+    () =>
+      columnState.length > 0 && (!extra || extraValue !== undefined)
+        ? {
+            filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
+            sort: sortModel,
+            columns: columnState,
+            extra: extraValue,
+          }
+        : undefined,
+    [columnState, extra, extraValue, filterModel, fromFilter, quickFilter, sortModel, toFilter],
+  )
+
+  const views = useSavedViewControls({
+    savedViews,
+    current: currentView,
+    matches: viewMatches,
+    apply: applyView,
+    clear: onResetTable,
+    storageKey: viewStorageKey,
+  })
 
   return {
     where,
@@ -295,19 +286,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       onToFilterChange,
       onFilterYearToDate,
       onResetFilters,
-      onResetTable,
     } satisfies GridPageFilterControls,
-    views: {
-      items: savedViewItems,
-      selectedId: selectedSavedViewId,
-      status: savedViews.status,
-      isSaving: savedViews.isSaving,
-      changeError: savedViews.changeError,
-      canSave: columnState.length > 0 && (!extra || extra.value !== undefined),
-      onApply: onApplySavedView,
-      onSave: onSaveView,
-      onDelete: onDeleteSavedView,
-      onRetry: savedViews.retry,
-    } satisfies GridSavedViewControls<TColumnState, TExtra>,
+    views,
   }
 }

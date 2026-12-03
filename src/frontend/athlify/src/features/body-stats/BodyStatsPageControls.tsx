@@ -1,21 +1,17 @@
-import {
-  Box,
-  Button,
-  Collapsible,
-  Field,
-  Grid,
-  Input,
-  Text,
-} from '@chakra-ui/react'
+import { Box, Button, Collapsible, Field, Grid, Input, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BorderedGroup } from '../../components/BorderedGroup'
 import { DateField } from '../../components/DateField'
 import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
 import { gridSavedViewTexts } from '../../components/saved-views/savedViewTexts'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
 import { localDateKey } from '../../lib/period'
 import { parseDate } from '../../lib/dates'
-import type { BodyStatsPageFilterControls, BodyStatsSavedViewControls } from './useBodyStatsPageState'
+import type {
+  BodyStatsPageFilterControls,
+  BodyStatsSavedViewControls,
+} from './useBodyStatsPageState'
 import { LuChevronRight } from 'react-icons/lu'
 
 type BodyStatsPageControlsProps = {
@@ -95,7 +91,7 @@ export function BodyStatsPageControls({
         borderWidth="1px"
         borderColor="border"
         borderRadius="15px"
-        p="6"
+        p="3"
       >
         <Collapsible.Trigger display="flex" gap="2" alignItems="center">
           <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(90deg)' }}>
@@ -105,75 +101,68 @@ export function BodyStatsPageControls({
         </Collapsible.Trigger>
         <Collapsible.Content>
           <Box display="grid" gap="3">
-            <Grid
-              templateColumns={{
-                base: 'repeat(2, minmax(0, 1fr))',
-                md: 'minmax(12rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) max-content',
-              }}
-              alignItems="center"
-              gap="3"
-            >
-              <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
-                <Field.Label>{t('bodyStats.controls.quickFilter')}</Field.Label>
-                <Input
-                  aria-label={t('bodyStats.controls.quickFilter')}
-                  value={filters.quickFilter}
-                  onChange={(event) => filters.onQuickFilterChange(event.target.value)}
-                />
-              </Field.Root>
-              <Field.Root invalid={fromInvalid}>
-                <Field.Label>{t('bodyStats.controls.fromFilter')}</Field.Label>
-                <DateField
-                  label={t('bodyStats.controls.fromFilter')}
-                  value={visibleDateDraft.from}
-                  invalid={fromInvalid}
-                  onChange={(value) => updateDateDraft('from', value)}
-                />
-                {fromInvalid && <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>}
-              </Field.Root>
-              <Field.Root invalid={toInvalid}>
-                <Field.Label>{t('bodyStats.controls.toFilter')}</Field.Label>
-                <DateField
-                  label={t('bodyStats.controls.toFilter')}
-                  value={visibleDateDraft.to}
-                  invalid={toInvalid}
-                  onChange={(value) => updateDateDraft('to', value)}
-                />
-                {toInvalid && <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>}
-              </Field.Root>
-              <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
-                <Field.Label>{t('bodyStats.controls.filterActions')}</Field.Label>
-                <Grid templateColumns="repeat(2, max-content)" gap="2">
-                  <Button size="sm" onClick={filters.onFilterYearToDate}>
-                    {t('bodyStats.controls.filterYtd')}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={filters.onResetFilters}>
-                    {t('bodyStats.controls.resetFilters')}
-                  </Button>
-                </Grid>
-              </Field.Root>
-            </Grid>
-
-            <Grid
-              templateColumns={{
-                base: 'repeat(2, minmax(0, 1fr))',
-                md: 'minmax(12rem, 1fr) repeat(4, max-content)',
-              }}
-              alignItems="center"
-              gap="2"
-            >
-              <SavedViewPicker
-                views={views}
-                texts={viewTexts}
-                saveBlocked={fromInvalid || toInvalid}
-                selectProps={{ gridColumn: { base: '1 / -1', md: 'auto' } }}
-              />
-              <Button size="sm" variant="outline" onClick={filters.onResetTable}>
-                {t('bodyStats.controls.resetTable')}
-              </Button>
-            </Grid>
+            <SavedViewPicker
+              views={views}
+              texts={viewTexts}
+              saveBlocked={fromInvalid || toInvalid}
+            />
 
             <SavedViewsFeedback views={views} texts={viewTexts} />
+
+            <BorderedGroup label={t('savedViews.filterGroup')}>
+              <Grid
+                templateColumns={{
+                  base: 'repeat(2, minmax(0, 1fr))',
+                  md: 'minmax(12rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) max-content',
+                }}
+                alignItems="center"
+                gap="3"
+              >
+                <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+                  <Field.Label>{t('bodyStats.controls.quickFilter')}</Field.Label>
+                  <Input
+                    aria-label={t('bodyStats.controls.quickFilter')}
+                    value={filters.quickFilter}
+                    onChange={(event) => filters.onQuickFilterChange(event.target.value)}
+                  />
+                </Field.Root>
+                <Field.Root invalid={fromInvalid}>
+                  <Field.Label>{t('bodyStats.controls.fromFilter')}</Field.Label>
+                  <DateField
+                    label={t('bodyStats.controls.fromFilter')}
+                    value={visibleDateDraft.from}
+                    invalid={fromInvalid}
+                    onChange={(value) => updateDateDraft('from', value)}
+                  />
+                  {fromInvalid && (
+                    <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>
+                  )}
+                </Field.Root>
+                <Field.Root invalid={toInvalid}>
+                  <Field.Label>{t('bodyStats.controls.toFilter')}</Field.Label>
+                  <DateField
+                    label={t('bodyStats.controls.toFilter')}
+                    value={visibleDateDraft.to}
+                    invalid={toInvalid}
+                    onChange={(value) => updateDateDraft('to', value)}
+                  />
+                  {toInvalid && (
+                    <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>
+                  )}
+                </Field.Root>
+                <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+                  <Field.Label>{t('bodyStats.controls.filterActions')}</Field.Label>
+                  <Grid templateColumns="repeat(2, max-content)" gap="2">
+                    <Button size="sm" onClick={filters.onFilterYearToDate}>
+                      {t('bodyStats.controls.filterYtd')}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={filters.onResetFilters}>
+                      {t('bodyStats.controls.resetFilters')}
+                    </Button>
+                  </Grid>
+                </Field.Root>
+              </Grid>
+            </BorderedGroup>
           </Box>
         </Collapsible.Content>
       </Box>

@@ -184,6 +184,8 @@ type Mutation {
   deleteGadget(id: ID!): ID @cost(weight: "10")
   saveSavedView(savedView: SavedViewInput!): SavedView! @cost(weight: "10")
   deleteSavedView(id: ID!): ID @cost(weight: "10")
+  updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
+    @cost(weight: "10")
   createTag(tag: TagInput!): Tag! @cost(weight: "10")
   updateTag(id: ID!, tag: TagInput!): Tag @cost(weight: "10")
   deleteTag(id: ID!): ID @cost(weight: "10")
@@ -962,6 +964,12 @@ input ResetUserPasswordInput {
 input SavedViewInput {
   scope: SavedViewScope!
   name: String!
+  version: Int!
+  data: Any!
+}
+
+input SavedViewUpdateInput {
+  name: String
   version: Int!
   data: Any!
 }

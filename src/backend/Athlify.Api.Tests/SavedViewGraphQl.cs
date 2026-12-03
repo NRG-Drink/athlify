@@ -28,6 +28,17 @@ public static class SavedViewGraphQl
         mutation($id: ID!) { deleteSavedView(id: $id) }
         """;
 
+    public static readonly string UpdateMutation = $$"""
+        mutation($id: ID!, $input: SavedViewUpdateInput!) { updateSavedView(id: $id, savedView: $input) { {{Fields}} } }
+        """;
+
+    public static object UpdateInput(int version = 1, object? data = null, string? name = null) => new
+    {
+        name,
+        version,
+        data = data ?? new { query = "type=WALK" },
+    };
+
     public static object Input(
         string name = "Long rides",
         string scope = "ACTIVITIES",

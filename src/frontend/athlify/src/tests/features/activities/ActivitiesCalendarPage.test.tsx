@@ -131,7 +131,7 @@ describe('ActivitiesCalendarPage', () => {
     await screen.findByRole('group', { name: /03\.11\.2026/ })
     expect(screen.getByRole('button', { name: /Aktivitätstyp/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Tag/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Beschreibung durchsuchen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Schnellfilter' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Wind/ })).not.toBeInTheDocument()
   })
 

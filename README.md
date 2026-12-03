@@ -40,7 +40,7 @@ The product is not implemented yet. The repository currently contains:
   user. Strava synchronization and Dashboard analyses are not implemented.
 - **Frontend**: a React app with light/dark color mode, a German/English
   language switcher and routing. The Activities page uses a grid with
-  URL-backed filters and sorting, browser-local saved views, configurable
+  URL-backed filters and sorting, saved views stored per user, configurable
   columns and cursor scrolling. The Body-Stats page shows summary tiles, a
   chart, a paged history table and add/edit/delete. Both use the backend API.
 

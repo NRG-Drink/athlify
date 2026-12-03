@@ -53,10 +53,11 @@ const config: GridPageStateConfig<
     to: BODY_STATS_TO_PARAM,
   },
   columnStorageKey: BODY_STATS_COLUMN_STORAGE_KEY,
+  searchStorageKey: 'athlify.bodyStats.search.v1',
+  viewStorageKey: 'athlify.bodyStats.view.v1',
   savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',
   buildWhere: buildBodyStatsWhere,
-  selectViewByColumns: true,
 }
 
 /** The table's filters and saved views; a saved view also stores the chart selection (`chart`). */
