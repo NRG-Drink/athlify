@@ -121,7 +121,7 @@ async function loadAll<T>(
 const network = { fetchPolicy: 'network-only' } as const
 
 /** Fetches every page of a connection, oldest first, past the cache. */
-function fetchAllPages<Q extends OperationType, T>(
+export function fetchAllPages<Q extends OperationType, T>(
   environment: Environment,
   query: GraphQLTaggedNode,
   where: Q['variables'] extends { where?: infer W } ? W | undefined : never,
@@ -278,7 +278,7 @@ async function loadEvents(environment: Environment, range: DateRange): Promise<D
  * Loads one source of the dashboard. The request is compared by value, so the load only runs
  * again when it changes or when `refreshKey` changes; the other sources are not affected.
  */
-function useSource<R, T>(
+export function useSource<R, T>(
   request: R | undefined,
   load: (environment: Environment, request: R) => Promise<T>,
   refreshKey: number,
