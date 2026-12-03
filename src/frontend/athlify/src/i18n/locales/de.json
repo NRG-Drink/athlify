@@ -679,15 +679,13 @@
       },
       "chart": {
         "title": "Verlauf",
-        "metricGroup": "Messwert",
-        "latest": "Aktuell",
-        "change": "Veränderung",
-        "average": "Durchschnitt",
-        "range": "Min – Max",
+        "metricGroup": "Messwerte",
+        "note": "Mittelwerte pro Zeitraum; bei langen Zeiträumen wird nach Woche, Monat oder Jahr zusammengefasst. Es gelten die Filter der Tabelle.",
         "empty": "Keine Messungen für die aktuellen Filter.",
-        "summary_one": "{{metric}}, {{fromDate}}: {{from}}, 1 Messung",
-        "summary_other": "{{metric}}, {{fromDate}} bis {{toDate}}: von {{from}} auf {{to}}, {{count}} Messungen",
-        "emptySummary": "{{metric}}: {{message}}"
+        "summary_one": "{{title}}: {{metrics}}, {{count}} Messung von {{fromDate}} bis {{toDate}}",
+        "summary_other": "{{title}}: {{metrics}}, {{count}} Messungen von {{fromDate}} bis {{toDate}}",
+        "emptySummary": "{{title}}: keine Daten",
+        "saveFailed": "Die Auswahl konnte nicht gespeichert werden."
       },
       "add": {
         "open": "Messung erfassen",

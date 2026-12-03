@@ -1,5 +1,5 @@
 import { Box, Text } from '@chakra-ui/react'
-import type { GridApi } from 'ag-grid-community'
+import type { GridApi, RowClassRules } from 'ag-grid-community'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useRelayEnvironment } from 'react-relay'
@@ -11,6 +11,8 @@ import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumn
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { bucketKey, type Grouping } from '../../lib/aggregate'
+import { ACTIVE_ROW_CLASS } from '../dashboard/DashboardTable'
 import { useFormat } from '../../i18n/useFormat'
 import type { BodyStatsFilterInput } from './__generated__/BodyStatsGridPageQuery.graphql'
 import { BodyStatsDataSource } from './BodyStatsDataSource'
@@ -43,6 +45,12 @@ type BodyStatsGridProps = {
   onDataChanged: () => void
   onColumnStateChange: (columns: BodyStatsColumnState[]) => void
   onGridStateChange: (filters: BodyStatsFilterModel, sort: BodyStatsSortModel) => void
+  /** How the chart groups the measurements; rows of the hovered chart bucket are highlighted. */
+  grouping: Grouping
+  /** Key of the chart bucket under the pointer, or of the bucket of the hovered row. */
+  activeKey: string | undefined
+  /** Called with the bucket key of the hovered or focused row, and with undefined when it ends. */
+  onActiveKeyChange: (key: string | undefined) => void
 }
 
 const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')
@@ -87,6 +95,9 @@ export function BodyStatsGrid({
   onDataChanged,
   onColumnStateChange,
   onGridStateChange,
+  grouping,
+  activeKey,
+  onActiveKeyChange,
 }: BodyStatsGridProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -98,6 +109,41 @@ export function BodyStatsGrid({
   const [deleting, setDeleting] = useState<BodyStatsRow | null>(null)
   const [gridApi, setGridApi] = useState<GridApi<BodyStatsRow> | null>(null)
   const handledRefreshVersion = useRef(refreshVersion)
+  const gridRootRef = useRef<HTMLDivElement>(null)
+  const activeKeyRef = useRef(activeKey)
+  const groupingRef = useRef(grouping)
+  const bucketKeyOfRow = useCallback(
+    (row: BodyStatsRow | undefined) =>
+      row ? bucketKey(new Date(row.date), groupingRef.current) : undefined,
+    [],
+  )
+  const rowClassRules = useMemo<RowClassRules<BodyStatsRow>>(
+    () => ({
+      [ACTIVE_ROW_CLASS]: ({ data }) =>
+        activeKeyRef.current !== undefined && bucketKeyOfRow(data) === activeKeyRef.current,
+    }),
+    [bucketKeyOfRow],
+  )
+
+  useEffect(() => {
+    const previousKey = activeKeyRef.current
+    const previousGrouping = groupingRef.current
+    activeKeyRef.current = activeKey
+    groupingRef.current = grouping
+    if (!gridApi || gridApi.isDestroyed()) return
+    if (previousKey === activeKey && previousGrouping === grouping) return
+    gridApi.forEachNode((node) => {
+      if (!node.data) return
+      const date = new Date(node.data.date)
+      const was = previousKey !== undefined && bucketKey(date, previousGrouping) === previousKey
+      const is = activeKey !== undefined && bucketKey(date, grouping) === activeKey
+      if (was === is) return
+      // Toggling the class on the row elements leaves an open editor and tooltip alone, which a redraw would close.
+      gridRootRef.current
+        ?.querySelectorAll(`.ag-row[row-id="${CSS.escape(node.data.id)}"]`)
+        .forEach((element) => element.classList.toggle(ACTIVE_ROW_CLASS, is))
+    })
+  }, [activeKey, grouping, gridApi])
   const {
     rows: pinnedRows,
     ids: pinnedIds,
@@ -232,34 +278,49 @@ export function BodyStatsGrid({
         onCreate={onCreate}
         onColumnVisibleChange={setColumnVisible}
       />
-      <InfiniteAgGridTable<BodyStatsRow>
-        ariaLabel={t('bodyStats.table.caption')}
-        localeNamespace="bodyStats"
-        datasource={datasource}
-        getRowId={({ data }) => data?.id}
-        columnDefs={columnDefs}
-        loading={loading}
-        pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
-        onGridReady={({ api }) => {
-          setGridApi(api)
-          restoreColumnState(api)
-          applyUrlState(api)
-        }}
-        onFilterChanged={({ api }) =>
-          handleGridFilterChanged(
-            api,
-            () => saveGridState(api),
-            'Could not clear no-op body stats filters.',
-          )
-        }
-        onSortChanged={({ api }) => saveGridState(api)}
-        onCellValueChanged={onCellValueChanged}
-        onColumnMoved={({ api }) => persistColumnState(api)}
-        onColumnVisible={({ api }) => persistColumnState(api)}
-        onColumnResized={({ api, finished }) => {
-          if (finished) persistColumnState(api)
-        }}
-      />
+      <Box
+        ref={gridRootRef}
+        css={{ [`& .ag-row.${ACTIVE_ROW_CLASS}`]: { bg: 'colorPalette.subtle' } }}
+        onMouseLeave={() => onActiveKeyChange(undefined)}
+      >
+        <InfiniteAgGridTable<BodyStatsRow>
+          ariaLabel={t('bodyStats.table.caption')}
+          localeNamespace="bodyStats"
+          datasource={datasource}
+          getRowId={({ data }) => data?.id}
+          columnDefs={columnDefs}
+          loading={loading}
+          rowClassRules={rowClassRules}
+          onCellMouseOver={({ data }) => onActiveKeyChange(bucketKeyOfRow(data))}
+          onCellFocused={({ api, rowIndex }) =>
+            onActiveKeyChange(
+              rowIndex === null
+                ? undefined
+                : bucketKeyOfRow(api.getDisplayedRowAtIndex(rowIndex)?.data),
+            )
+          }
+          pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+          onGridReady={({ api }) => {
+            setGridApi(api)
+            restoreColumnState(api)
+            applyUrlState(api)
+          }}
+          onFilterChanged={({ api }) =>
+            handleGridFilterChanged(
+              api,
+              () => saveGridState(api),
+              'Could not clear no-op body stats filters.',
+            )
+          }
+          onSortChanged={({ api }) => saveGridState(api)}
+          onCellValueChanged={onCellValueChanged}
+          onColumnMoved={({ api }) => persistColumnState(api)}
+          onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnResized={({ api, finished }) => {
+            if (finished) persistColumnState(api)
+          }}
+        />
+      </Box>
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

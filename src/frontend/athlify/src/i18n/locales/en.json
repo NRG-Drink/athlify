@@ -679,15 +679,13 @@
       },
       "chart": {
         "title": "Trend",
-        "metricGroup": "Measurement",
-        "latest": "Latest",
-        "change": "Change",
-        "average": "Average",
-        "range": "Min – max",
+        "metricGroup": "Measurements",
+        "note": "Means per period; long spans are grouped by week, month or year. The filters of the table apply.",
         "empty": "No measurements match the current filters.",
-        "summary_one": "{{metric}}, {{fromDate}}: {{from}}, 1 measurement",
-        "summary_other": "{{metric}}, {{fromDate}} to {{toDate}}: from {{from}} to {{to}}, {{count}} measurements",
-        "emptySummary": "{{metric}}: {{message}}"
+        "summary_one": "{{title}}: {{metrics}}, {{count}} measurement from {{fromDate}} to {{toDate}}",
+        "summary_other": "{{title}}: {{metrics}}, {{count}} measurements from {{fromDate}} to {{toDate}}",
+        "emptySummary": "{{title}}: no data",
+        "saveFailed": "The selection could not be saved."
       },
       "add": {
         "open": "Add measurement",
