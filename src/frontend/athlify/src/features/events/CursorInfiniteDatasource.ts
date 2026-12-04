@@ -62,7 +62,10 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
     void request
       .then(
         (rows) => {
-          if (!this.isCurrent(generation) || rows === null) return
+          if (!this.isCurrent(generation) || rows === null) {
+            this.releaseStaleRequest(params)
+            return
+          }
           this.options.onLoadFailed(false)
           params.successCallback(
             rows.map((row) => (this.options.mapRow ?? identity)(row)),
@@ -70,7 +73,10 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
           )
         },
         () => {
-          if (!this.isCurrent(generation)) return
+          if (!this.isCurrent(generation)) {
+            this.releaseStaleRequest(params)
+            return
+          }
           this.options.onLoadFailed(true)
           params.failCallback()
         },
@@ -79,6 +85,15 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
         this.pendingRequests -= 1
         this.options.onLoadStateChange(this.pendingRequests > 0)
       })
+  }
+
+  /**
+   * AG Grid frees a loader slot only when a request is answered and allows two requests at once, so
+   * a request that became stale must still be answered. The grid ignores the answer of a block it
+   * has already refreshed or destroyed.
+   */
+  private releaseStaleRequest(params: IGetRowsParams<TRow>): void {
+    params.failCallback()
   }
 
   destroy(): void {
