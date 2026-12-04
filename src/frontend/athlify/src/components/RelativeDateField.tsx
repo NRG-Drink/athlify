@@ -1,9 +1,21 @@
-import { Button, HStack, Input, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import {
+  Box,
+  Code,
+  HStack,
+  IconButton,
+  Input,
+  InputGroup,
+  Popover,
+  Portal,
+  Stack,
+  Text,
+} from '@chakra-ui/react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDate, parseDate } from '../lib/dates'
+import { LuCalendarClock, LuCalendarDays, LuInfo } from 'react-icons/lu'
+import { formatDate, formatDayMonth, parseDate, two } from '../lib/dates'
 import { dateFromKey, localDateKey, resolveDateKey } from '../lib/period'
-import { isRelativeDate } from '../lib/relativeDate'
+import { isRelativeDate, relativeDateUnits, resolveRelativeDate } from '../lib/relativeDate'
 import { DateField } from './DateField'
 
 interface RelativeDateFieldProps {
@@ -31,6 +43,70 @@ interface Draft {
 }
 
 const DAY_MS = 86_400_000
+
+interface SyntaxHelpProps {
+  portalled: boolean
+}
+
+const helpExamples = ['now', 'now-7d', 'now-1d/d', 'now/w', 'now/M', 'now-1M/M', 'now/y'] as const
+
+/** A small info button that explains the relative date syntax; the examples show today's dates. */
+function SyntaxHelp({ portalled }: SyntaxHelpProps) {
+  const { t } = useTranslation()
+  const now = new Date()
+  const content = (
+    <Popover.Positioner>
+      <Popover.Content
+        width="min(21rem, calc(100vw - 2rem))"
+        bg="bg.panel"
+        borderWidth="1px"
+        borderRadius="l3"
+        _dark={{ shadow: 'none' }}
+      >
+        <Popover.Body p="3" fontSize="sm">
+          <Stack gap="2">
+            <Text fontWeight="medium">{t('relativeDate.help.title')}</Text>
+            <Code size="sm" alignSelf="start">
+              now[±N unit][/unit]
+            </Code>
+            <Text>{t('relativeDate.help.shift')}</Text>
+            <Text>{t('relativeDate.help.round')}</Text>
+            <Box display="flex" flexWrap="wrap" columnGap="3" rowGap="0.5">
+              {relativeDateUnits.map((unit) => (
+                <Text key={unit} as="span">
+                  <Code size="sm">{unit}</Code> {t(`relativeDate.help.units.${unit}`)}
+                </Text>
+              ))}
+            </Box>
+            <Text color="fg.muted">{t('relativeDate.help.zone')}</Text>
+            <Text color="fg.muted">
+              {t('relativeDate.help.examples', { date: formatDate(now) })}
+            </Text>
+            <Box display="grid" gridTemplateColumns="max-content 1fr" columnGap="3" rowGap="0.5">
+              {helpExamples.map((example) => (
+                <Fragment key={example}>
+                  <Code size="sm">{example}</Code>
+                  <Text>{formatDate(resolveRelativeDate(example, now)!)}</Text>
+                </Fragment>
+              ))}
+            </Box>
+          </Stack>
+        </Popover.Body>
+      </Popover.Content>
+    </Popover.Positioner>
+  )
+
+  return (
+    <Popover.Root positioning={{ placement: 'bottom-end', gutter: 8 }} lazyMount>
+      <Popover.Trigger asChild>
+        <IconButton size="2xs" variant="ghost" aria-label={t('relativeDate.help.open')}>
+          <LuInfo aria-hidden />
+        </IconButton>
+      </Popover.Trigger>
+      {portalled ? <Portal>{content}</Portal> : content}
+    </Popover.Root>
+  )
+}
 
 const COMPLETE_DATE = /^\d{1,2}\.\d{1,2}\.(?:\d{2}|\d{4})$/
 const FOUR_DIGIT_YEAR = /^\d{1,2}\.\d{1,2}\.\d{4}$/
@@ -119,17 +195,57 @@ export function RelativeDateField({
 
   const previewDate = relative && trimmed && !invalid ? dateFromKey(resolveDateKey(trimmed)) : null
 
+  const previewText = previewDate
+    ? `${formatDayMonth(previewDate)}${two(previewDate.getFullYear() % 100)}`
+    : ''
+
+  const endRef = useRef<HTMLDivElement>(null)
+  const [endWidth, setEndWidth] = useState(0)
+  useLayoutEffect(() => {
+    const element = endRef.current
+    if (!element) return
+    const update = () => setEndWidth(element.offsetWidth)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [relative, previewText])
+
+  const toggleLabel = t(relative ? 'relativeDate.useAbsolute' : 'relativeDate.useRelative', {
+    label,
+  })
+
   return (
     <Stack gap="1">
-      <HStack gap="1" align="start">
+      <HStack gap="1" align="center">
         {relative ? (
-          <Input
-            aria-label={label}
-            aria-invalid={invalid || undefined}
-            placeholder={t('relativeDate.placeholder')}
-            value={draft.text}
-            onChange={(event) => change(event.target.value)}
-          />
+          <InputGroup
+            endElement={
+              <HStack ref={endRef} gap="0.5">
+                {previewText && (
+                  <Text
+                    fontSize="xs"
+                    color="fg.muted"
+                    whiteSpace="nowrap"
+                    title={t('relativeDate.preview', { date: formatDate(previewDate!) })}
+                  >
+                    {previewText}
+                  </Text>
+                )}
+                <SyntaxHelp portalled={portalled ?? true} />
+              </HStack>
+            }
+            endElementProps={{ pe: '1' }}
+          >
+            <Input
+              aria-label={label}
+              aria-invalid={invalid || undefined}
+              placeholder={t('relativeDate.placeholder')}
+              value={draft.text}
+              pe={`${endWidth + 8}px`}
+              onChange={(event) => change(event.target.value)}
+            />
+          </InputGroup>
         ) : (
           <DateField
             label={label}
@@ -139,23 +255,17 @@ export function RelativeDateField({
             portalled={portalled}
           />
         )}
-        <Button
+        <IconButton
           size="xs"
-          variant="ghost"
+          variant={relative ? 'subtle' : 'ghost'}
           aria-pressed={relative}
-          aria-label={t(relative ? 'relativeDate.useAbsolute' : 'relativeDate.useRelative', {
-            label,
-          })}
+          aria-label={toggleLabel}
+          title={toggleLabel}
           onClick={toggle}
         >
-          {t(relative ? 'relativeDate.absolute' : 'relativeDate.relative')}
-        </Button>
+          {relative ? <LuCalendarDays aria-hidden /> : <LuCalendarClock aria-hidden />}
+        </IconButton>
       </HStack>
-      {previewDate && (
-        <Text fontSize="xs" color="fg.muted">
-          {t('relativeDate.preview', { date: formatDate(previewDate) })}
-        </Text>
-      )}
       {invalid && (
         <Text role="alert" fontSize="xs" color="fg.error">
           {relative ? t('relativeDate.invalid') : invalidDateText}

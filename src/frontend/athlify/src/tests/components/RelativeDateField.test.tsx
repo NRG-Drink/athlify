@@ -55,7 +55,7 @@ describe('RelativeDateField', () => {
     renderField('now-3d/d')
 
     expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue('now-3d/d')
-    expect(screen.getByText('Heute: 07.10.2026')).toBeInTheDocument()
+    expect(screen.getByTitle('Heute: 07.10.2026')).toBeInTheDocument()
   })
 
   it('commits a relative expression as typed and not its resolved date', async () => {
@@ -66,7 +66,7 @@ describe('RelativeDateField', () => {
     await user.type(screen.getByRole('textbox', { name: 'Von' }), 'now-7d')
 
     expect(commits.at(-1)).toBe('now-7d')
-    expect(screen.getByText('Heute: 03.10.2026')).toBeInTheDocument()
+    expect(screen.getByTitle('Heute: 03.10.2026')).toBeInTheDocument()
   })
 
   it('shows a translated error for an invalid expression and does not commit it', async () => {
@@ -90,6 +90,19 @@ describe('RelativeDateField', () => {
 
     expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue('now-3d/d')
     expect(commits.at(-1)).toBe('now-3d/d')
+  })
+
+  it('explains the syntax in a help popover in relative mode only', async () => {
+    const user = userEvent.setup()
+    renderField()
+
+    expect(
+      screen.queryByRole('button', { name: 'Hilfe zu relativen Daten' }),
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Von: relatives Datum verwenden' }))
+    await user.click(screen.getByRole('button', { name: 'Hilfe zu relativen Daten' }))
+
+    expect(await screen.findByText(/Lokale Zeitzone/)).toBeInTheDocument()
   })
 
   it('switches back to the date it resolves to today', async () => {

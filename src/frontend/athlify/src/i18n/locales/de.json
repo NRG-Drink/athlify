@@ -211,8 +211,22 @@
     },
     "relativeDate": {
       "placeholder": "now-7d",
-      "relative": "Relativ",
-      "absolute": "Datum",
+      "help": {
+        "open": "Hilfe zu relativen Daten",
+        "title": "Relative Daten",
+        "shift": "±N Einheit verschiebt vom aktuellen Zeitpunkt.",
+        "round": "/Einheit rundet auf den Beginn der Einheit ab.",
+        "units": {
+          "m": "Minute",
+          "h": "Stunde",
+          "d": "Tag",
+          "w": "Woche",
+          "M": "Monat",
+          "y": "Jahr"
+        },
+        "zone": "Lokale Zeitzone, die Woche beginnt am Montag.",
+        "examples": "Beispiele (heute ist {{date}}):"
+      },
       "useRelative": "{{label}}: relatives Datum verwenden",
       "useAbsolute": "{{label}}: festes Datum verwenden",
       "preview": "Heute: {{date}}",

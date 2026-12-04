@@ -44,7 +44,7 @@ function RangeField({ label, committed, onCommit }: RangeFieldProps) {
   const [invalid, setInvalid] = useState(false)
 
   return (
-    <Field.Root invalid={invalid} w={{ base: 'full', sm: '12rem' }}>
+    <Field.Root invalid={invalid} w={{ base: 'full', sm: '14rem' }}>
       <Field.Label fontSize="xs">{label}</Field.Label>
       <RelativeDateField
         label={label}
