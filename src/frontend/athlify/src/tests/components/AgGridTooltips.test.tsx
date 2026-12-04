@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ColDef } from 'ag-grid-community'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -96,7 +96,7 @@ describe('data table tooltips', () => {
     expect(cell).toHaveAttribute('tabindex', '0')
     await user.hover(cell)
 
-    expect(await screen.findAllByText(rows[0].note)).toHaveLength(2)
+    await waitFor(() => expect(screen.getAllByText(rows[0].note)).toHaveLength(2))
   })
 
   it('adds no tooltip to a cell whose text fits', async () => {

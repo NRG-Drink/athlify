@@ -189,8 +189,8 @@ describe('BodyStatsPage', () => {
         },
       )
 
-      const alert = await screen.findByRole('alert')
-      expect(alert).toHaveTextContent('Body-Stats konnten nicht geladen werden.')
+      const message = await screen.findByText('Body-Stats konnten nicht geladen werden.')
+      const alert = message.closest<HTMLElement>('[role="alert"]')!
       expect(screen.getByRole('grid')).toBeInTheDocument()
 
       await user.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
