@@ -1,4 +1,6 @@
 import { Box, Button } from '@chakra-ui/react'
+import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
+import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
@@ -56,7 +58,7 @@ export function createBodyStatsColumnDefs({
   onTogglePin,
 }: BodyStatsColumnOptions): ColDef<BodyStatsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'bodyStats')
-  const dateFilterParams = createGridRequiredDateFilterParams(t, 'bodyStats')
+  const dateFilterParams = createGridRequiredDateFilterParams('bodyStats')
   const numberFilterParams = createGridRequiredNumberFilterParams(t, 'bodyStats')
   const idFilterParams = createGridIdFilterParams(t, 'bodyStats')
 
@@ -140,7 +142,7 @@ export function createBodyStatsColumnDefs({
     {
       field: 'date',
       headerName: t('bodyStats.columns.date'),
-      filter: 'agDateColumnFilter',
+      filter: GridDateFilter,
       filterParams: dateFilterParams,
       minWidth: 120,
       initialWidth: 150,
@@ -148,8 +150,9 @@ export function createBodyStatsColumnDefs({
       valueFormatter: ({ value }) => (value ? format.dateTime(value) : emptyValue),
       valueParser: ({ newValue }) => parseDateTime(String(newValue))?.toISOString() ?? newValue,
       editable: !isUpdating,
-      cellEditor: 'agTextCellEditor',
-      cellEditorParams: { useFormatter: true },
+      cellEditor: DateTimeCellEditor,
+      cellEditorParams: { label: t('bodyStats.columns.date') },
+      cellEditorPopup: true,
     },
     {
       colId: 'bucket',

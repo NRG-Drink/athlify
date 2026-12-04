@@ -1,4 +1,5 @@
 import { Box, Button, Text } from '@chakra-ui/react'
+import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
@@ -14,7 +15,8 @@ import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
-import { ActivityDateTimeCellEditor, ActivityDurationCellEditor } from './ActivityPickerCellEditors'
+import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
+import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { activityTypes, moods, winds, type FilterOption } from './activityFilters'
 import type { Formatter } from '../../i18n/useFormat'
 import {
@@ -128,7 +130,7 @@ export function useActivitiesGridColumns({
     [gadgets, t, tags, vehicles],
   )
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
-  const dateFilterParams = useMemo(() => createGridDateFilterParams(t, 'activities'), [t])
+  const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
   const checklistFilterParams = useMemo<ActivitiesChecklistFilterParams>(
     () => ({
@@ -223,10 +225,11 @@ export function useActivitiesGridColumns({
         minWidth: 170,
         initialPinned: 'left',
         sortable: true,
-        filter: 'agDateColumnFilter',
+        filter: GridDateFilter,
         filterParams: dateFilterParams,
         editable: !isUpdating,
-        cellEditor: ActivityDateTimeCellEditor,
+        cellEditor: DateTimeCellEditor,
+        cellEditorParams: { label: t('activities.columns.date') },
         cellEditorPopup: true,
         valueFormatter: ({ value }) => {
           if (typeof value !== 'string') return ''

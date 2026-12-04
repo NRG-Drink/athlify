@@ -278,6 +278,18 @@ reference is `src/features/body-stats/`.
   (shown instead of the page when no measurement exists) and the latest values
   for a new measurement. After an add, edit or delete the
   page loads both again.
+- **Relative dates:** `lib/relativeDate.ts` parses and resolves expressions
+  (`now`, `now-3d`, `now/w`; units `m h d w M y`, calendar arithmetic so that
+  daylight saving does not shift days, Monday as week start) and `resolveDateKey`
+  in `lib/period.ts` turns a stored value into a local `YYYY-MM-DD`. Every query
+  builder resolves at build time (`dayStartIso`/`dayEndIso`, the Activities
+  `localDayBounds`, the Events date filter, `validateDateRange`), so the URL,
+  the grid filter model and Saved views keep the expression and the API only gets
+  absolute values; Saved view payloads stay at version 1. The Dashboard state
+  exposes the resolved `range` and the stored `rangeInput`. `RelativeDateField`
+  is the shared input (absolute calendar or expression with preview), and
+  `GridDateFilter` replaces `agDateColumnFilter` because AG Grid's date
+  component can only hold a `Date`.
 - **Saved views:** `components/saved-views/useSavedViews` loads the Saved
   views of one page without suspending (`fetchQuery`, `network-only`) and saves
   updates (with an optional new name) or deletes them through Relay mutations. Each page passes a codec that turns

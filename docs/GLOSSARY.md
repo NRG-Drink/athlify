@@ -264,7 +264,22 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
   that defines the exact interval shown by the Body-Stats chart and KPI
     comparisons. Activities also use an inclusive date range in their URL-backed
-    list filters.
+    list filters. Either bound of a Date range can be a Relative date, which the
+    Dashboard, Activities, Events and Body-Stats resolve to a calendar date each
+    time they load their data; the URL keeps the expression.
+
+**Relative date** — A date given relative to now instead of a fixed day,
+  written as `now`, optionally followed by an offset (`-` or `+`, a whole
+  number and a unit) and a rounding (`/` and a unit), for example `now-3d`,
+  `now-1M/M` or `now/w`. Units are `m` (minute), `h` (hour), `d` (day), `w`
+  (week), `M` (month) and `y` (year); `/unit` rounds down to the start of that
+  unit, and the week starts on Monday. It is resolved in the user's local time
+  zone each time the data is queried, so a Saved view with `now-30d/d` always
+  shows the last 30 days. Date fields and the date column filters of Activities,
+  Events and Body-Stats switch between an absolute date (calendar) and a
+  Relative date (text with a preview of today's date); an invalid expression
+  shows an error and is not applied. The API only receives the resolved
+  absolute dates.
 
   **Saved view** — A named Activities, Events or Body-Stats grid preset containing its
     filters, sort order and column layout; a Body-Stats view also holds the
@@ -272,7 +287,9 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
     stored on the server and is available on every device. Names are 1–80
     characters and unique per page; a page keeps at most 100 Saved views. Its
     content is an opaque JSON payload that the frontend owns and versions
-    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)). The toolbar
+    ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)); a date filter
+    stores a Relative date as the expression, not as the date it resolved to, so
+    the view shows the new window when it is opened later. The toolbar
     always shows New, Copy, Save, Reset and Delete, each enabled only where it
     applies: New stores the current state under a name, Copy duplicates the
     selected view with a "copy" suffix in the user language, Reset drops the
