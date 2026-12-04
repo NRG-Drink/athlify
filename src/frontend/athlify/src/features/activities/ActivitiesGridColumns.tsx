@@ -15,7 +15,8 @@ import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
-import { ActivityDateTimeCellEditor, ActivityDurationCellEditor } from './ActivityPickerCellEditors'
+import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
+import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { activityTypes, moods, winds, type FilterOption } from './activityFilters'
 import type { Formatter } from '../../i18n/useFormat'
 import {
@@ -227,7 +228,8 @@ export function useActivitiesGridColumns({
         filter: GridDateFilter,
         filterParams: dateFilterParams,
         editable: !isUpdating,
-        cellEditor: ActivityDateTimeCellEditor,
+        cellEditor: DateTimeCellEditor,
+        cellEditorParams: { label: t('activities.columns.date') },
         cellEditorPopup: true,
         valueFormatter: ({ value }) => {
           if (typeof value !== 'string') return ''

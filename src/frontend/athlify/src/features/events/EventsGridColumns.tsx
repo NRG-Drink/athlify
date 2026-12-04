@@ -1,4 +1,5 @@
 import { Box, Button } from '@chakra-ui/react'
+import { DateCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
@@ -144,7 +145,9 @@ export function createEventsColumnDefs({
       filterParams: dateFilterParams,
       valueFormatter: ({ value }) => formatEventDate(value, formatDate, emptyValue),
       editable: !isUpdating,
-      cellEditor: 'agDateStringCellEditor',
+      cellEditor: DateCellEditor,
+      cellEditorParams: { label: t('events.columns.startDate') },
+      cellEditorPopup: true,
     },
     {
       field: 'endDate',
@@ -153,7 +156,9 @@ export function createEventsColumnDefs({
       filterParams: dateFilterParams,
       valueFormatter: ({ value }) => formatEventDate(value, formatDate, emptyValue),
       editable: !isUpdating,
-      cellEditor: 'agDateStringCellEditor',
+      cellEditor: DateCellEditor,
+      cellEditorParams: { label: t('events.columns.endDate') },
+      cellEditorPopup: true,
     },
     {
       field: 'type',
