@@ -97,7 +97,14 @@ function SyntaxHelp({ portalled }: SyntaxHelpProps) {
   )
 
   return (
-    <Popover.Root positioning={{ placement: 'bottom-end', gutter: 8 }} lazyMount>
+    <Popover.Root
+      positioning={{
+        placement: 'bottom-end',
+        gutter: 8,
+        strategy: portalled ? 'absolute' : 'fixed',
+      }}
+      lazyMount
+    >
       <Popover.Trigger asChild>
         <IconButton size="2xs" variant="ghost" aria-label={t('relativeDate.help.open')}>
           <LuInfo aria-hidden />
@@ -217,44 +224,46 @@ export function RelativeDateField({
 
   return (
     <Stack gap="1">
-      <HStack gap="1" align="center">
-        {relative ? (
-          <InputGroup
-            endElement={
-              <HStack ref={endRef} gap="0.5">
-                {previewText && (
-                  <Text
-                    fontSize="xs"
-                    color="fg.muted"
-                    whiteSpace="nowrap"
-                    title={t('relativeDate.preview', { date: formatDate(previewDate!) })}
-                  >
-                    {previewText}
-                  </Text>
-                )}
-                <SyntaxHelp portalled={portalled ?? true} />
-              </HStack>
-            }
-            endElementProps={{ pe: '1' }}
-          >
-            <Input
-              aria-label={label}
-              aria-invalid={invalid || undefined}
-              placeholder={t('relativeDate.placeholder')}
+      <HStack gap="1" align="center" w="full">
+        <Box flex="1" minW="0">
+          {relative ? (
+            <InputGroup
+              endElement={
+                <HStack ref={endRef} gap="0.5">
+                  {previewText && (
+                    <Text
+                      fontSize="xs"
+                      color="fg.muted"
+                      whiteSpace="nowrap"
+                      title={t('relativeDate.preview', { date: formatDate(previewDate!) })}
+                    >
+                      {previewText}
+                    </Text>
+                  )}
+                  <SyntaxHelp portalled={portalled ?? true} />
+                </HStack>
+              }
+              endElementProps={{ pe: '1' }}
+            >
+              <Input
+                aria-label={label}
+                aria-invalid={invalid || undefined}
+                placeholder={t('relativeDate.placeholder')}
+                value={draft.text}
+                pe={`${endWidth + 8}px`}
+                onChange={(event) => change(event.target.value)}
+              />
+            </InputGroup>
+          ) : (
+            <DateField
+              label={label}
               value={draft.text}
-              pe={`${endWidth + 8}px`}
-              onChange={(event) => change(event.target.value)}
+              invalid={invalid}
+              onChange={change}
+              portalled={portalled}
             />
-          </InputGroup>
-        ) : (
-          <DateField
-            label={label}
-            value={draft.text}
-            invalid={invalid}
-            onChange={change}
-            portalled={portalled}
-          />
-        )}
+          )}
+        </Box>
         <IconButton
           size="xs"
           variant={relative ? 'subtle' : 'ghost'}

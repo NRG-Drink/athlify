@@ -60,7 +60,7 @@ export function GridDateFilter({ model, onModelChange, namespace, required }: Gr
   const fromLabel = t(type === 'inRange' ? 'relativeDate.rangeFrom' : 'relativeDate.date')
 
   return (
-    <Box display="grid" gap="2" padding="3" minW="16rem">
+    <Box display="grid" gap="2" padding="3" w="18rem">
       <NativeSelect.Root size="sm">
         <NativeSelect.Field
           aria-label={t(`${namespace}.gridFilter.type`)}
