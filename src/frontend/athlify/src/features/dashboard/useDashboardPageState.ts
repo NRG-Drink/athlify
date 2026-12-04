@@ -14,6 +14,7 @@ import {
   localDateKey,
   parseDateRange,
   periods,
+  validateDateRange,
   type DateRange,
   type Period,
 } from '../../lib/period'
@@ -47,7 +48,10 @@ export { ALL_SINCE }
 const OUTDOOR_TYPES: ActivityType[] = ['ROAD', 'MOUNTAIN', 'GRAVEL']
 
 export interface DashboardState {
+  /** The range as absolute dates, with any relative date resolved against today. */
   range: DateRange
+  /** The range as stored in the URL, where a bound may be a relative date such as `now-7d`. */
+  rangeInput: DateRange
   /** The quick range that is active; undefined for a custom range. */
   period: Period | undefined
   grouping: Grouping
@@ -97,6 +101,11 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       today,
       period,
     )
+    const rawFrom = current.get(DASHBOARD_FROM_PARAM) ?? ''
+    const rawTo = current.get(DASHBOARD_TO_PARAM) ?? ''
+    const rangeInput = validateDateRange(rawFrom, rawTo, today).valid
+      ? { from: rawFrom, to: rawTo }
+      : range
     const grouping = parseGrouping(current.get(DASHBOARD_GROUPING_PARAM))
     const { types, tagIds } = parseActivityFilters(current)
     const indoor = types?.includes('INDOOR') ?? false
@@ -113,8 +122,8 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     const canonical = new URLSearchParams()
     if (period) canonical.set(DASHBOARD_PERIOD_PARAM, period)
     else {
-      canonical.set(DASHBOARD_FROM_PARAM, range.from)
-      canonical.set(DASHBOARD_TO_PARAM, range.to)
+      canonical.set(DASHBOARD_FROM_PARAM, rangeInput.from)
+      canonical.set(DASHBOARD_TO_PARAM, rangeInput.to)
     }
     canonical.set(DASHBOARD_GROUPING_PARAM, grouping)
     for (const type of types ?? []) canonical.append(TYPE_PARAM, type)
@@ -125,6 +134,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
 
     return {
       range,
+      rangeInput,
       period,
       grouping,
       filters: { types, tagIds },
@@ -172,12 +182,12 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     setFrom: (from) =>
       update((next) => {
         next.set(DASHBOARD_FROM_PARAM, from || ALL_SINCE)
-        next.set(DASHBOARD_TO_PARAM, state.range.to)
+        next.set(DASHBOARD_TO_PARAM, state.rangeInput.to)
         next.delete(DASHBOARD_PERIOD_PARAM)
       }),
     setTo: (to) =>
       update((next) => {
-        next.set(DASHBOARD_FROM_PARAM, state.range.from)
+        next.set(DASHBOARD_FROM_PARAM, state.rangeInput.from)
         next.set(DASHBOARD_TO_PARAM, to || localDateKey(today))
         next.delete(DASHBOARD_PERIOD_PARAM)
       }),

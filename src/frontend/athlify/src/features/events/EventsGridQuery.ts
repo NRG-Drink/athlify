@@ -1,4 +1,5 @@
 import type { SortModelItem } from 'ag-grid-community'
+import { resolveDateKey } from '../../lib/period'
 import type {
   EventFilterInput,
   EventSortInput,
@@ -84,10 +85,12 @@ export function getGridQuery(
       dateFilterOperators[filter.type ?? 'equals']
     ) {
       const operator = dateFilterOperators[filter.type ?? 'equals']!
-      clauses.push({ [field]: { [operator]: filter.dateFrom } })
+      clauses.push({ [field]: { [operator]: resolveDateKey(filter.dateFrom) } })
     } else if ((field === 'startDate' || field === 'endDate') && filter.type === 'inRange' &&
       filter.dateFrom && filter.dateTo) {
-      clauses.push({ [field]: { gte: filter.dateFrom, lte: filter.dateTo } })
+      clauses.push({
+        [field]: { gte: resolveDateKey(filter.dateFrom), lte: resolveDateKey(filter.dateTo) },
+      })
     }
   }
 

@@ -1,3 +1,5 @@
+import { resolveRelativeDate } from './relativeDate'
+
 /** Range start for "all": earlier than any measurement; the page cuts it at the first data. */
 export const ALL_SINCE = '1900-01-01'
 
@@ -61,6 +63,15 @@ export const localDateKey = (date: Date): string =>
     .toString()
     .padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`
 
+/**
+ * Turns a relative date expression such as `now-7d` into the local `YYYY-MM-DD` of that moment.
+ * Anything else, including an absolute date or text that is not a date, is returned unchanged.
+ */
+export function resolveDateKey(value: string, now = new Date()): string {
+  const resolved = resolveRelativeDate(value, now)
+  return resolved ? localDateKey(resolved) : value
+}
+
 /** `2026-01-01`, the first day of the year of `date`. */
 export const yearStartKey = (date: Date): string => `${date.getFullYear()}-01-01`
 
@@ -80,8 +91,14 @@ function isValidDateString(value: string): boolean {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
 }
 
-export function validateDateRange(from: string, to: string): DateRangeValidation {
-  if (!from || !to) return { valid: false, error: 'missing' }
+export function validateDateRange(
+  rawFrom: string,
+  rawTo: string,
+  now = new Date(),
+): DateRangeValidation {
+  if (!rawFrom || !rawTo) return { valid: false, error: 'missing' }
+  const from = resolveDateKey(rawFrom, now)
+  const to = resolveDateKey(rawTo, now)
   if (!isValidDateString(from) || !isValidDateString(to)) {
     return { valid: false, error: 'invalidDate' }
   }
@@ -96,7 +113,7 @@ export function parseDateRange(
   now = new Date(),
   legacyPeriod?: string | null,
 ): DateRange {
-  const parsed = from && to ? validateDateRange(from, to) : undefined
+  const parsed = from && to ? validateDateRange(from, to, now) : undefined
   if (parsed?.valid) return parsed.range
   if (legacyPeriod) {
     return periodRange(parsePeriod(legacyPeriod, '42d'), now)

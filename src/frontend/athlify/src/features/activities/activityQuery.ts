@@ -6,6 +6,7 @@ import {
   setActivityFilterValues,
   type ActivityFilters,
 } from './activityFilters'
+import { resolveDateKey } from '../../lib/period'
 import type { ActivityType, Mood, Wind } from './activityFilters'
 
 export const activitySortColumns = [
@@ -124,7 +125,7 @@ export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery
 }
 
 function localDayBounds(value: string) {
-  const match = dateOnly.exec(value)
+  const match = dateOnly.exec(resolveDateKey(value))
   if (!match) return null
   const [, year, month, day] = match
   const start = new Date(Number(year), Number(month) - 1, Number(day))

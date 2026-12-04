@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
 import type { ChecklistOption } from '../../components/Checklist'
 import { BorderedGroup } from '../../components/BorderedGroup'
-import { DateField } from '../../components/DateField'
+import { RelativeDateField } from '../../components/RelativeDateField'
 import { groupings } from '../../lib/aggregate'
 import { compareModes, type CompareMode } from '../../lib/compareRange'
-import { parseDate } from '../../lib/dates'
-import { localDateKey, periods } from '../../lib/period'
+import { periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
 import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
@@ -34,42 +33,26 @@ interface DashboardFiltersProps {
   onOpenChange: (open: boolean) => void
 }
 
-function toFieldValue(key: string): string {
-  if (key === ALL_SINCE) return ''
-  const match = key.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : ''
-}
-
-const isCompleteDate = (value: string) => /^\d{1,2}\.\d{1,2}\.(?:\d{2}|\d{4})$/.test(value.trim())
-const hasFourDigitYear = (value: string) => /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(value.trim())
-
 interface RangeFieldProps {
   label: string
   committed: string
   onCommit: (key: string) => void
 }
 
-/** A date field that keeps the typed text and commits to the URL once it is a full valid date. */
 function RangeField({ label, committed, onCommit }: RangeFieldProps) {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState<{ text: string; basedOn: string }>({
-    text: toFieldValue(committed),
-    basedOn: committed,
-  })
-  const text = draft.basedOn === committed ? draft.text : toFieldValue(committed)
-  const invalid = isCompleteDate(text) && !parseDate(text)
-
-  const change = (value: string) => {
-    setDraft({ text: value, basedOn: committed })
-    const date = parseDate(value)
-    if (date && hasFourDigitYear(value)) onCommit(localDateKey(date))
-  }
+  const [invalid, setInvalid] = useState(false)
 
   return (
-    <Field.Root invalid={invalid} w={{ base: 'full', sm: '10rem' }}>
+    <Field.Root invalid={invalid} w={{ base: 'full', sm: '14rem' }}>
       <Field.Label fontSize="xs">{label}</Field.Label>
-      <DateField label={label} value={text} invalid={invalid} onChange={change} />
-      {invalid && <Field.ErrorText>{t('dashboard.filters.invalidDate')}</Field.ErrorText>}
+      <RelativeDateField
+        label={label}
+        value={committed === ALL_SINCE ? '' : committed}
+        invalidDateText={t('dashboard.filters.invalidDate')}
+        onInvalidChange={setInvalid}
+        onCommit={onCommit}
+      />
     </Field.Root>
   )
 }
@@ -182,12 +165,12 @@ export function DashboardFilters({
                   <Flex gap="2" w={{ base: 'full', sm: 'auto' }}>
                     <RangeField
                       label={t('dashboard.filters.from')}
-                      committed={state.range.from}
+                      committed={state.rangeInput.from}
                       onCommit={state.setFrom}
                     />
                     <RangeField
                       label={t('dashboard.filters.to')}
-                      committed={state.range.to}
+                      committed={state.rangeInput.to}
                       onCommit={state.setTo}
                     />
                   </Flex>
