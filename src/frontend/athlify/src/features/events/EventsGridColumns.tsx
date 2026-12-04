@@ -1,4 +1,5 @@
 import { Box, Button } from '@chakra-ui/react'
+import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
@@ -64,7 +65,7 @@ export function createEventsColumnDefs({
   onTogglePin,
 }: EventsColumnOptions): ColDef<EventsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'events')
-  const dateFilterParams = createGridDateFilterParams(t, 'events')
+  const dateFilterParams = createGridDateFilterParams('events')
 
   const columns: ColDef<EventsRow>[] = [
     {
@@ -139,7 +140,7 @@ export function createEventsColumnDefs({
     {
       field: 'startDate',
       headerName: t('events.columns.startDate'),
-      filter: 'agDateColumnFilter',
+      filter: GridDateFilter,
       filterParams: dateFilterParams,
       valueFormatter: ({ value }) => formatEventDate(value, formatDate, emptyValue),
       editable: !isUpdating,
@@ -148,7 +149,7 @@ export function createEventsColumnDefs({
     {
       field: 'endDate',
       headerName: t('events.columns.endDate'),
-      filter: 'agDateColumnFilter',
+      filter: GridDateFilter,
       filterParams: dateFilterParams,
       valueFormatter: ({ value }) => formatEventDate(value, formatDate, emptyValue),
       editable: !isUpdating,

@@ -16,7 +16,10 @@ the merge UI and Strava synchronization are not implemented yet.
   screens it also shows average heart rate, effort, mood, wind, gadgets and
   tags (as chips). The source is not a column. Missing values are shown as
   "—", never as 0. Users can search descriptions and filter by an inclusive
-  date range or year-to-date from the controls above the grid. Column filters
+  date range or year-to-date from the controls above the grid. Each bound of
+  the date range and each date column filter takes either a fixed date or a
+  relative date such as `now-30d/d` (see the glossary), which is resolved
+  each time the list is loaded. Column filters
   provide text, date and numeric operators, plus checklists for type, bicycle,
   tags, wind, mood and gadgets. All filters are applied by the server and
   combine with AND semantics; multiple selected values in a checklist match

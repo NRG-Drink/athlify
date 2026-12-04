@@ -209,6 +209,19 @@
         "sessionRestoreFailed": "Your session could not be restored. Please sign in again."
       }
     },
+    "relativeDate": {
+      "placeholder": "now-7d",
+      "relative": "Relative",
+      "absolute": "Date",
+      "useRelative": "{{label}}: use a relative date",
+      "useAbsolute": "{{label}}: use a fixed date",
+      "preview": "Today: {{date}}",
+      "invalid": "Invalid expression. Examples: now, now-7d, now-1M/M or now/w.",
+      "date": "Date",
+      "rangeFrom": "From",
+      "rangeTo": "To",
+      "invalidDate": "Invalid date"
+    },
     "form": {
       "cancel": "Cancel",
       "save": "Save",
@@ -542,6 +555,7 @@
         "label": "Choose columns"
       },
       "gridFilter": {
+        "type": "Filter type",
         "none": "No filter",
         "options": {
           "equals": "Equals",
@@ -844,6 +858,7 @@
         "group": "View"
       },
       "gridFilter": {
+        "type": "Filter type",
         "none": "No filter",
         "options": {
           "equals": "Equals",
@@ -879,6 +894,7 @@
         "title": "Views & filters"
       },
       "gridFilter": {
+        "type": "Filter type",
         "none": "No filter",
         "options": {
           "equals": "Equals",

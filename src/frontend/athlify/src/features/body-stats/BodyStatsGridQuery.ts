@@ -3,6 +3,7 @@ import type {
   BodyStatsFilterInput,
   BodyStatsSortInput,
 } from './__generated__/BodyStatsGridPageQuery.graphql'
+import { resolveDateKey } from '../../lib/period'
 import { bodyStatsSortableColumnIds } from './BodyStatsGridState'
 
 export const defaultOrder: BodyStatsSortInput[] = [{ date: 'DESC' }, { id: 'DESC' }]
@@ -43,14 +44,14 @@ type GridFilter = {
 
 const DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})/
 
-export function dayStartIso(dateKey: string): string | null {
-  const match = DATE_KEY.exec(dateKey)
+export function dayStartIso(dateKey: string, now = new Date()): string | null {
+  const match = DATE_KEY.exec(resolveDateKey(dateKey, now))
   if (!match) return null
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toISOString()
 }
 
-export function dayEndIso(dateKey: string): string | null {
-  const match = DATE_KEY.exec(dateKey)
+export function dayEndIso(dateKey: string, now = new Date()): string | null {
+  const match = DATE_KEY.exec(resolveDateKey(dateKey, now))
   if (!match) return null
   return new Date(
     Number(match[1]),

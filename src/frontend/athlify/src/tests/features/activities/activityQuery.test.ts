@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   activityFilterModel,
   activityQueryVariables,
@@ -157,5 +157,59 @@ describe('activity query', () => {
       wind: { values: ['CALM'] },
       description: { type: 'contains', filter: 'ride' },
     })
+  })
+})
+
+describe('relative dates', () => {
+  afterEach(() => vi.useRealTimers())
+
+  const query = {
+    filters: {},
+    quickFilter: '',
+    sort: defaultActivitySort,
+  }
+
+  it('resolves the from and to filters against the current time', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 9, 10, 15))
+    const variables = () =>
+      activityQueryVariables({ ...query, gridFilters: {}, fromFilter: 'now-7d/d', toFilter: 'now/d' })
+    expect(variables().where).toEqual({
+      and: [
+        { date: { gte: new Date(2026, 9, 3).toISOString() } },
+        { date: { lte: new Date(new Date(2026, 9, 11).getTime() - 1).toISOString() } },
+      ],
+    })
+    vi.setSystemTime(new Date(2026, 9, 20, 8))
+    expect(variables().where).toEqual({
+      and: [
+        { date: { gte: new Date(2026, 9, 13).toISOString() } },
+        { date: { lte: new Date(new Date(2026, 9, 21).getTime() - 1).toISOString() } },
+      ],
+    })
+  })
+
+  it('resolves a relative date column filter', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 9, 10, 15))
+    const variables = activityQueryVariables({
+      ...query,
+      gridFilters: { date: { type: 'greaterThan', dateFrom: 'now-1M/M' } },
+      fromFilter: '',
+      toFilter: '',
+    })
+    expect(variables.where).toEqual({
+      date: { gt: new Date(new Date(2026, 8, 2).getTime() - 1).toISOString() },
+    })
+  })
+
+  it('ignores an invalid relative date', () => {
+    const variables = activityQueryVariables({
+      ...query,
+      gridFilters: {},
+      fromFilter: 'now-3x',
+      toFilter: '',
+    })
+    expect(variables.where).toBeUndefined()
   })
 })

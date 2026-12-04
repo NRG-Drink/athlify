@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { GridDateFilter } from '../../../components/ag-grid/GridDateFilter'
 import i18next from 'i18next'
 import { createEventsColumnDefs, formatEventTags } from '../../../features/events/EventsGridColumns'
 import { clearNoOpGridFilters } from '../../../components/ag-grid/GridFilterParams'
@@ -217,7 +218,7 @@ describe('EventsPage grid type filter', () => {
     expect(notifyFilterChanged).not.toHaveBeenCalled()
   })
 
-  it('configures none as the default option for text and date column filters', () => {
+  it('configures none as the default option for text filters and a relative date filter for dates', () => {
     const columns = createEventsColumnDefs({
       t: i18next.t,
       formatDate: (date) => date.toISOString(),
@@ -231,14 +232,13 @@ describe('EventsPage grid type filter', () => {
     const textColumn = columns.find(({ field }) => field === 'name')
     const dateColumn = columns.find(({ field }) => field === 'startDate')
     const textParams = textColumn?.filterParams as { defaultOption?: string; filterOptions?: { displayKey?: string; displayName?: string }[] }
-    const dateParams = dateColumn?.filterParams as { defaultOption?: string; filterOptions?: { displayKey?: string; displayName?: string }[] }
+    const dateParams = dateColumn?.filterParams as { namespace?: string }
 
     expect(textParams.defaultOption).toBe('none')
     expect(textParams.filterOptions?.[0]?.displayKey).toBe('none')
     expect(textParams.filterOptions?.[0]?.displayName).toBe('Kein Filter')
-    expect(dateParams.defaultOption).toBe('none')
-    expect(dateParams.filterOptions?.[0]?.displayKey).toBe('none')
-    expect(dateParams.filterOptions?.[0]?.displayName).toBe('Kein Filter')
+    expect(dateColumn?.filter).toBe(GridDateFilter)
+    expect(dateParams.namespace).toBe('events')
   })
 
   it('round-trips the saved-view payload of filters, sorting and a column preset', () => {
@@ -270,5 +270,26 @@ describe('EventsPage grid type filter', () => {
         columns: [{ colId: 'unknown', width: 10 }],
       }),
     ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] })
+  })
+})
+
+describe('EventsPage relative date filters', () => {
+  it('resolves relative dates to date-only values without a time zone shift', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date(2026, 2, 1, 0, 30))
+      expect(
+        getGridQuery([], { startDate: { type: 'greaterThan', dateFrom: 'now-1d/d' } }, null).where,
+      ).toEqual({ startDate: { gt: '2026-02-28' } })
+      expect(
+        getGridQuery(
+          [],
+          { endDate: { type: 'inRange', dateFrom: 'now-7d', dateTo: 'now/M' } },
+          null,
+        ).where,
+      ).toEqual({ endDate: { gte: '2026-02-22', lte: '2026-03-01' } })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

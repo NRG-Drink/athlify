@@ -87,3 +87,6 @@ JSON object.
 - The frontend payload codecs live next to each page's grid state and set
   their own `version`. Column layouts and last-used preferences stay in
   `localStorage`.
+- Relative dates (`now-30d/d`, #179) are plain strings in the existing date
+  fields of the payload, so they need no new `version` and no backend change;
+  the frontend resolves them when it builds a query.

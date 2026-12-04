@@ -88,3 +88,23 @@ describe('periodRange', () => {
     })
   })
 })
+
+describe('relative date ranges', () => {
+  const now = new Date(2026, 9, 10, 15)
+
+  it('resolves relative bounds to absolute dates', () => {
+    expect(validateDateRange('now-6d/d', 'now/d', now)).toEqual({
+      valid: true,
+      range: { from: '2026-10-04', to: '2026-10-10' },
+    })
+    expect(parseDateRange('now-1M/M', 'now', defaultDateRange(now), now)).toEqual({
+      from: '2026-09-01',
+      to: '2026-10-10',
+    })
+  })
+
+  it('rejects an invalid or reversed relative range', () => {
+    expect(validateDateRange('now-3x', 'now', now)).toEqual({ valid: false, error: 'invalidDate' })
+    expect(validateDateRange('now+2d', 'now', now)).toEqual({ valid: false, error: 'fromAfterTo' })
+  })
+})

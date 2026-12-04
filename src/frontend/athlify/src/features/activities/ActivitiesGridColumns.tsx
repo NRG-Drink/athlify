@@ -1,4 +1,5 @@
 import { Box, Button, Text } from '@chakra-ui/react'
+import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
@@ -128,7 +129,7 @@ export function useActivitiesGridColumns({
     [gadgets, t, tags, vehicles],
   )
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
-  const dateFilterParams = useMemo(() => createGridDateFilterParams(t, 'activities'), [t])
+  const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
   const checklistFilterParams = useMemo<ActivitiesChecklistFilterParams>(
     () => ({
@@ -223,7 +224,7 @@ export function useActivitiesGridColumns({
         minWidth: 170,
         initialPinned: 'left',
         sortable: true,
-        filter: 'agDateColumnFilter',
+        filter: GridDateFilter,
         filterParams: dateFilterParams,
         editable: !isUpdating,
         cellEditor: ActivityDateTimeCellEditor,
