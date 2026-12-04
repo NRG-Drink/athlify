@@ -10,6 +10,7 @@ type Query = { search: string }
 function createParams(
   startRow: number,
   successCallback: (rowsThisBlock: string[], lastRow?: number) => void,
+  failCallback: () => void = vi.fn(),
 ): IGetRowsParams<string> {
   return {
     startRow,
@@ -17,7 +18,7 @@ function createParams(
     sortModel: [],
     filterModel: {},
     successCallback,
-    failCallback: vi.fn(),
+    failCallback,
     api: {} as unknown as IGetRowsParams<string>['api'],
     context: undefined,
   }
@@ -59,8 +60,9 @@ it('ignores a pending request and its cursor after reset', async () => {
     onResultCountChange,
   })
   const staleSuccess = vi.fn()
+  const staleFail = vi.fn()
 
-  datasource.getRows(createParams(0, staleSuccess))
+  datasource.getRows(createParams(0, staleSuccess, staleFail))
   await vi.waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1))
 
   datasource.reset()
@@ -73,6 +75,7 @@ it('ignores a pending request and its cursor after reset', async () => {
   await vi.waitFor(() => expect(onLoadStateChange).toHaveBeenLastCalledWith(false))
 
   expect(staleSuccess).not.toHaveBeenCalled()
+  expect(staleFail).toHaveBeenCalledOnce()
   expect(onLoadFailed).not.toHaveBeenCalled()
   expect(onResultCountChange).not.toHaveBeenCalled()
   expect(datasource.rowCount).toBe(0)
@@ -116,8 +119,9 @@ it('serves a remounted grid after the previous grid destroyed the datasource', a
     onLoadStateChange,
   })
   const staleSuccess = vi.fn()
+  const staleFail = vi.fn()
 
-  datasource.getRows(createParams(0, staleSuccess))
+  datasource.getRows(createParams(0, staleSuccess, staleFail))
   await vi.waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(1))
 
   datasource.destroy()
@@ -128,6 +132,7 @@ it('serves a remounted grid after the previous grid destroyed the datasource', a
   await vi.waitFor(() => expect(freshSuccess).toHaveBeenCalledOnce())
 
   expect(staleSuccess).not.toHaveBeenCalled()
+  expect(staleFail).toHaveBeenCalledOnce()
   expect(freshSuccess).toHaveBeenCalledWith(['fresh row'], 1)
   expect(onLoadStateChange).toHaveBeenLastCalledWith(false)
 })
