@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { graphql, useMutation } from 'react-relay'
 import { toaster } from '../../components/ui/toaster'
+import { relayErrorsOf, translateFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
+import { mapEquipmentErrors, type EquipmentErrors } from './equipmentValues'
 import type { useGarageMutationsCreateCycleMutation } from './__generated__/useGarageMutationsCreateCycleMutation.graphql'
 import type { useGarageMutationsCreateGadgetMutation } from './__generated__/useGarageMutationsCreateGadgetMutation.graphql'
 import type { useGarageMutationsCreateVehicleMutation } from './__generated__/useGarageMutationsCreateVehicleMutation.graphql'
@@ -74,6 +76,12 @@ const deleteCycleMutation = graphql`
   }
 `
 
+interface SaveCallbacks<Result> {
+  onSuccess: (result: Result) => void
+  /** Called with the translated message of each field the server rejected. */
+  onFieldErrors: (errors: EquipmentErrors) => void
+}
+
 export function useGarageMutations() {
   const { t } = useTranslation()
   const [commitCreateVehicle, creatingVehicle] =
@@ -102,82 +110,99 @@ export function useGarageMutations() {
     toaster.create({ type: 'success', title: t(message) })
   }
 
+  const rejected = <Result>(
+    errors: readonly GraphQLErrorLike[],
+    { onFieldErrors }: SaveCallbacks<Result>,
+  ) => {
+    const mapped = mapEquipmentErrors(errors)
+    const fieldErrors = translateFieldErrors(t, mapped)
+    onFieldErrors(fieldErrors)
+    if (mapped.general || Object.keys(fieldErrors).length === 0) fail('garage.errors.saveFailed')
+  }
+
+  const settle = <Result>(
+    result: Result | null | undefined,
+    errors: readonly GraphQLErrorLike[] | null | undefined,
+    messageKey: string,
+    callbacks: SaveCallbacks<Result>,
+  ) => {
+    if (errors?.length || result == null) return rejected(errors ?? [], callbacks)
+    succeed(messageKey)
+    callbacks.onSuccess(result)
+  }
+
   const createVehicle = (
     vehicle: useGarageMutationsCreateVehicleMutation['variables']['vehicle'],
-    onSaved: (uid: string) => void,
+    callbacks: SaveCallbacks<string>,
   ) =>
     commitCreateVehicle({
       variables: { vehicle },
-      onCompleted: (response, errors) => {
-        const saved = response.createVehicle
-        if (errors?.length || !saved) return fail('garage.errors.saveFailed')
-        succeed('garage.bicycles.saved')
-        onSaved(saved.uid)
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      onCompleted: (response, errors) =>
+        settle(response.createVehicle?.uid, errors, 'garage.bicycles.saved', callbacks),
+      onError: (error) => rejected(relayErrorsOf(error), callbacks),
     })
 
   const updateVehicle = (
     id: string,
     vehicle: useGarageMutationsUpdateVehicleMutation['variables']['vehicle'],
-    onSaved: (uid: string) => void,
+    callbacks: SaveCallbacks<string>,
   ) =>
     commitUpdateVehicle({
       variables: { id, vehicle },
-      onCompleted: (response, errors) => {
-        const saved = response.updateVehicle
-        if (errors?.length || !saved) return fail('garage.errors.saveFailed')
-        succeed('garage.bicycles.saved')
-        onSaved(saved.uid)
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      onCompleted: (response, errors) =>
+        settle(response.updateVehicle?.uid, errors, 'garage.bicycles.saved', callbacks),
+      onError: (error) => rejected(relayErrorsOf(error), callbacks),
     })
 
-  const deleteVehicle = (id: string, onSaved: () => void) =>
-    commitDeleteVehicle({
-      variables: { id },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.deleteVehicle) return fail('garage.errors.deleteFailed')
-        succeed('garage.bicycles.deleted')
-        onSaved()
-      },
-      onError: () => fail('garage.errors.deleteFailed'),
-    })
-
-  const createGadget = (gadget: useGarageMutationsCreateGadgetMutation['variables']['gadget'], onSaved: () => void) =>
+  const createGadget = (
+    gadget: useGarageMutationsCreateGadgetMutation['variables']['gadget'],
+    callbacks: SaveCallbacks<string>,
+  ) =>
     commitCreateGadget({
       variables: { gadget },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.createGadget) return fail('garage.errors.saveFailed')
-        succeed('garage.gadgets.saved')
-        onSaved()
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      onCompleted: (response, errors) =>
+        settle(response.createGadget?.id, errors, 'garage.gadgets.saved', callbacks),
+      onError: (error) => rejected(relayErrorsOf(error), callbacks),
     })
 
   const updateGadget = (
     id: string,
     gadget: useGarageMutationsUpdateGadgetMutation['variables']['gadget'],
-    onSaved: () => void,
+    callbacks: SaveCallbacks<string>,
   ) =>
     commitUpdateGadget({
       variables: { id, gadget },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.updateGadget) return fail('garage.errors.saveFailed')
-        succeed('garage.gadgets.saved')
-        onSaved()
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      onCompleted: (response, errors) =>
+        settle(response.updateGadget?.id, errors, 'garage.gadgets.saved', callbacks),
+      onError: (error) => rejected(relayErrorsOf(error), callbacks),
     })
 
-  const deleteGadget = (id: string, onSaved: () => void) =>
+  /** `onGone` runs when the record is no longer there, so also after another client deleted it. */
+  const deleted = (
+    result: string | null | undefined,
+    errors: readonly GraphQLErrorLike[] | null | undefined,
+    messageKey: string,
+    onGone: () => void,
+  ) => {
+    if (errors?.length) return fail('garage.errors.deleteFailed')
+    if (result) succeed(messageKey)
+    else fail('garage.errors.deleteFailed')
+    onGone()
+  }
+
+  const deleteVehicle = (id: string, onGone: () => void) =>
+    commitDeleteVehicle({
+      variables: { id },
+      onCompleted: (response, errors) =>
+        deleted(response.deleteVehicle, errors, 'garage.bicycles.deleted', onGone),
+      onError: () => fail('garage.errors.deleteFailed'),
+    })
+
+  const deleteGadget = (id: string, onGone: () => void) =>
     commitDeleteGadget({
       variables: { id },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.deleteGadget) return fail('garage.errors.deleteFailed')
-        succeed('garage.gadgets.deleted')
-        onSaved()
-      },
+      onCompleted: (response, errors) =>
+        deleted(response.deleteGadget, errors, 'garage.gadgets.deleted', onGone),
       onError: () => fail('garage.errors.deleteFailed'),
     })
 
@@ -188,7 +213,8 @@ export function useGarageMutations() {
     commitCreateCycle({
       variables: { maintenanceCycle },
       onCompleted: (response, errors) => {
-        if (errors?.length || !response.createMaintenanceCycle) return fail('garage.errors.saveFailed')
+        if (errors?.length || !response.createMaintenanceCycle)
+          return fail('garage.errors.saveFailed')
         succeed('garage.maintenance.saved')
         onSaved()
       },
@@ -203,7 +229,8 @@ export function useGarageMutations() {
     commitUpdateCycle({
       variables: { id, maintenanceCycle },
       onCompleted: (response, errors) => {
-        if (errors?.length || !response.updateMaintenanceCycle) return fail('garage.errors.saveFailed')
+        if (errors?.length || !response.updateMaintenanceCycle)
+          return fail('garage.errors.saveFailed')
         succeed('garage.maintenance.saved')
         onSaved()
       },
@@ -214,7 +241,8 @@ export function useGarageMutations() {
     commitDeleteCycle({
       variables: { id },
       onCompleted: (response, errors) => {
-        if (errors?.length || !response.deleteMaintenanceCycle) return fail('garage.errors.deleteFailed')
+        if (errors?.length || !response.deleteMaintenanceCycle)
+          return fail('garage.errors.deleteFailed')
         succeed('garage.maintenance.deleted')
         onSaved()
       },
@@ -231,7 +259,13 @@ export function useGarageMutations() {
     createCycle,
     updateCycle,
     deleteCycle,
-    isSaving: creatingVehicle || updatingVehicle || creatingGadget || updatingGadget || creatingCycle || updatingCycle,
+    isSaving:
+      creatingVehicle ||
+      updatingVehicle ||
+      creatingGadget ||
+      updatingGadget ||
+      creatingCycle ||
+      updatingCycle,
     isDeleting: deletingVehicle || deletingGadget || deletingCycle,
   }
 }
