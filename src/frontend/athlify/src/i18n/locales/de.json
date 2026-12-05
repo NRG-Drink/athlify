@@ -1162,7 +1162,6 @@
       "notConfigured": "Wahoo ist auf diesem Server nicht eingerichtet.",
       "intro": "Importiert deine Velofahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
       "setupHelp": "Registriere auf developers.wahooligan.com eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
-      "redirectUri": "Weiterleitungsadresse für deine Wahoo-App",
       "clientId": "Client-ID",
       "clientSecret": "Client-Secret",
       "secretNote": "Das Secret wird verschlüsselt gespeichert und nie wieder angezeigt.",

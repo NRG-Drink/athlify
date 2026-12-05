@@ -1,7 +1,6 @@
 import { Button, Field, Flex, Input, Stack, Text } from '@chakra-ui/react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { wahooRedirectUri } from './useWahoo'
 
 const MAX_LENGTH = 200
 
@@ -34,10 +33,6 @@ export function WahooCredentialsForm({
     <form onSubmit={submit} noValidate>
       <Stack gap="4" maxW="md">
         <Text textStyle="sm">{t('wahoo.setupHelp')}</Text>
-        <Field.Root>
-          <Field.Label>{t('wahoo.redirectUri')}</Field.Label>
-          <Input readOnly value={wahooRedirectUri()} onFocus={(event) => event.target.select()} />
-        </Field.Root>
         <Field.Root required>
           <Field.Label>{t('wahoo.clientId')}</Field.Label>
           <Input

@@ -243,7 +243,7 @@ In short:
 The third Settings panel, "Wahoo", shows one state at a time:
 
 - **Not set up on the server:** one muted sentence, no action.
-- **No credentials:** intro, setup help, the read-only redirect address, client
+- **No credentials:** intro, setup help, client
   ID, client secret (password field, never prefilled) and a `brand` save button.
 - **Credentials stored:** the client ID, the `brand` connect button, and ghost
   buttons to change or delete the credentials.

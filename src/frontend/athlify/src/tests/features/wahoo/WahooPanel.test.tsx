@@ -53,9 +53,7 @@ describe('WahooPanel', () => {
 
     const save = await screen.findByRole('button', { name: 'Zugangsdaten speichern' })
     expect(save).toBeDisabled()
-    expect(screen.getByLabelText('Weiterleitungsadresse für deine Wahoo-App')).toHaveValue(
-      `${window.location.origin}/settings`,
-    )
+    expect(screen.queryByLabelText(/Weiterleitungsadresse/)).not.toBeInTheDocument()
     expect(screen.getByLabelText(/Client-Secret/)).toHaveAttribute('type', 'password')
 
     await user.type(screen.getByLabelText(/Client-ID/), 'my-app')
