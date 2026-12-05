@@ -176,7 +176,10 @@ src/backend/
   ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooConnections` is the
   only module that decrypts secrets and tokens; it refreshes tokens under a
   per-user lock and calls Wahoo through `IWahooApi` (`HttpWahooApi`, or
-  `FakeWahooApi` in development). The HTTP client logs nothing, so no token
+  `FakeWahooApi` in development). The user can check the connection on request
+  (`CheckAsync`): a revoked grant, unreadable tokens or a grant of another
+  Wahoo account removes the connection, while Wahoo outages and rate limits
+  change nothing. The HTTP client logs nothing, so no token
   reaches the logs. Deleting a user deauthorizes outside the delete
   transaction, because that transaction may be retried.
 

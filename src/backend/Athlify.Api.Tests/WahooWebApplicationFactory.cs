@@ -42,6 +42,7 @@ public sealed class ScriptedWahooApi : IWahooApi
     public WahooFailure? ExchangeFailure { get; set; }
     public WahooFailure? RefreshFailure { get; set; }
     public WahooFailure? DeauthorizeFailure { get; set; }
+    public WahooFailure? UserFailure { get; set; }
     public int Refreshes => _refreshes;
     public List<string> Deauthorized { get; } = [];
 
@@ -76,7 +77,8 @@ public sealed class ScriptedWahooApi : IWahooApi
         return new WahooTokens($"access-{number}", $"refresh-{number}", TimeSpan.FromHours(2));
     }
 
-    public Task<long> GetUserIdAsync(string accessToken, CancellationToken cancellationToken) => Task.FromResult(UserId);
+    public Task<long> GetUserIdAsync(string accessToken, CancellationToken cancellationToken) =>
+        UserFailure is { } failure ? throw new WahooApiException(failure) : Task.FromResult(UserId);
 
     public Task EnsureWorkoutsReadableAsync(string accessToken, CancellationToken cancellationToken) =>
         CanReadWorkouts ? Task.CompletedTask : throw new WahooApiException(WahooFailure.Forbidden);

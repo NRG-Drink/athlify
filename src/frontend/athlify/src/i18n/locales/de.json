@@ -1161,7 +1161,9 @@
       "title": "Wahoo",
       "notConfigured": "Wahoo ist auf diesem Server nicht eingerichtet.",
       "intro": "Importiert deine Velofahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
-      "setupHelp": "Registriere auf developers.wahooligan.com eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
+      "setupHelp": "Erstelle ein Wahoo-Entwicklerkonto, registriere eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
+      "registerLink": "Beim Wahoo-Entwicklerportal registrieren",
+      "redirectHelp": "Trage diese Weiterleitungsadresse in deiner Wahoo-App ein und ersetze <your-host> durch die Adresse, unter der du Athlify aufrufst:",
       "clientId": "Client-ID",
       "clientSecret": "Client-Secret",
       "secretNote": "Das Secret wird verschlüsselt gespeichert und nie wieder angezeigt.",
@@ -1172,6 +1174,14 @@
         "title": "Zugangsdaten löschen?",
         "description": "Client-ID und Secret werden gelöscht. Importierte Fahrten bleiben erhalten.",
         "confirm": "Löschen"
+      },
+      "check": {
+        "action": "Verbindung prüfen",
+        "OK": "Die Verbindung funktioniert. Deine Fahrten können importiert werden.",
+        "DISCONNECTED": "Wahoo akzeptiert die Verbindung nicht mehr. Verbinde dich erneut.",
+        "MISSING_PERMISSION": "Wahoo erlaubt das Lesen deiner Fahrten nicht mehr. Trenne die Verbindung, verbinde dich erneut und erlaube den Zugriff auf deine Fahrten.",
+        "RATE_LIMITED": "Wahoo nimmt gerade keine Anfragen an. Versuche es später erneut.",
+        "UNAVAILABLE": "Wahoo ist nicht erreichbar. Versuche es später erneut."
       },
       "storedClientId": "Client-ID: {{clientId}}",
       "connect": "Mit Wahoo verbinden",

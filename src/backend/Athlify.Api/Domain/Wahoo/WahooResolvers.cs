@@ -13,6 +13,28 @@ public sealed record WahooStatus(bool Configured, string? ClientId, bool Connect
 /// <summary>Result of disconnecting; <c>Deauthorized</c> is false when Wahoo may still hold the grant.</summary>
 public sealed record WahooDisconnectResult(WahooStatus Status, bool Deauthorized);
 
+/// <summary>What a connection check found.</summary>
+public enum WahooCheckOutcome
+{
+    /// <summary>Wahoo accepts the connection and Athlify may read the workouts.</summary>
+    Ok,
+
+    /// <summary>The grant was revoked or does not belong to the stored account; the connection was removed.</summary>
+    Disconnected,
+
+    /// <summary>The connection works but no longer allows reading workouts.</summary>
+    MissingPermission,
+
+    /// <summary>Wahoo asked to try again later; nothing changed.</summary>
+    RateLimited,
+
+    /// <summary>Wahoo could not be reached or answered unexpectedly; nothing changed.</summary>
+    Unavailable,
+}
+
+/// <summary>Result of a connection check with the status as it is afterwards.</summary>
+public sealed record WahooCheckResult(WahooCheckOutcome Outcome, WahooStatus Status);
+
 [QueryType]
 public sealed partial class WahooQuery
 {
@@ -64,6 +86,16 @@ public sealed partial class WahooMutation
     {
         await connections.ConnectAsync(db, RequireUser(currentUser), code, state, cancellationToken);
         return await connections.GetStatusAsync(db, cancellationToken);
+    }
+
+    public async Task<WahooCheckResult> CheckWahooConnection(
+        ICurrentUser currentUser,
+        AthlifyDbContext db,
+        WahooConnections connections,
+        CancellationToken cancellationToken)
+    {
+        var outcome = await connections.CheckAsync(db, RequireUser(currentUser), cancellationToken);
+        return new WahooCheckResult(outcome, await connections.GetStatusAsync(db, cancellationToken));
     }
 
     public async Task<WahooDisconnectResult> DisconnectWahoo(

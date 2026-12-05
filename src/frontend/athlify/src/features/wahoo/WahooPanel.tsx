@@ -8,7 +8,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { SettingsPanel } from '../settings/SettingsPanel'
-import { useWahoo } from './useWahoo'
+import { useWahoo, type WahooCheckOutcome } from './useWahoo'
 import { WahooCredentialsForm } from './WahooCredentialsForm'
 import type { WahooPanelQuery } from './__generated__/WahooPanelQuery.graphql'
 
@@ -25,6 +25,15 @@ const query = graphql`
 /** What Wahoo appends to the Settings address when it sends the user back. */
 const CALLBACK_PARAMS = ['code', 'state', 'error', 'error_description']
 
+const CHECK_STATUS: Readonly<Record<WahooCheckOutcome, 'success' | 'warning' | 'error'>> = {
+  OK: 'success',
+  DISCONNECTED: 'error',
+  MISSING_PERMISSION: 'warning',
+  RATE_LIMITED: 'warning',
+  UNAVAILABLE: 'warning',
+  '%future added value': 'warning',
+}
+
 function WahooContent({ fetchKey }: { fetchKey: number }) {
   const { t } = useTranslation()
   const { wahooStatus } = useLazyLoadQuery<WahooPanelQuery>(
@@ -37,6 +46,7 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState<'disconnect' | 'remove' | null>(null)
   const [grantMayRemain, setGrantMayRemain] = useState(false)
+  const [checkOutcome, setCheckOutcome] = useState<WahooCheckOutcome | null>(null)
   const handledCallback = useRef(false)
   const { complete, setErrorKey } = wahoo
 
@@ -66,8 +76,14 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
   const disconnect = () =>
     wahoo.disconnect((deauthorized) => {
       setConfirming(null)
+      setCheckOutcome(null)
       setGrantMayRemain(!deauthorized)
     })
+
+  const check = () => {
+    setCheckOutcome(null)
+    wahoo.check(setCheckOutcome)
+  }
 
   const remove = () => wahoo.remove(() => setConfirming(null))
 
@@ -86,6 +102,16 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
         </Alert.Root>
       )}
 
+      {checkOutcome && (
+        <Alert.Root
+          status={CHECK_STATUS[checkOutcome]}
+          role={checkOutcome === 'OK' ? 'status' : 'alert'}
+        >
+          <Alert.Indicator />
+          <Alert.Description>{t(`wahoo.check.${checkOutcome}`)}</Alert.Description>
+        </Alert.Root>
+      )}
+
       {wahoo.isCompleting ? (
         <Flex role="status" align="center" gap="2">
           <Spinner size="sm" color="colorPalette.solid" />
@@ -100,9 +126,14 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
           <Text textStyle="sm" color="fg.muted">
             {t('wahoo.storedClientId', { clientId })}
           </Text>
-          <Button variant="outline" alignSelf="start" onClick={() => setConfirming('disconnect')}>
-            {t('wahoo.disconnect.action')}
-          </Button>
+          <Flex gap="2" wrap="wrap">
+            <Button variant="outline" loading={wahoo.isChecking} onClick={check}>
+              {t('wahoo.check.action')}
+            </Button>
+            <Button variant="outline" onClick={() => setConfirming('disconnect')}>
+              {t('wahoo.disconnect.action')}
+            </Button>
+          </Flex>
         </>
       ) : (
         <>

@@ -121,6 +121,50 @@ public sealed class WahooConnections(
         }
     }
 
+    /// <summary>
+    /// Asks Wahoo whether the stored grant still works. A revoked grant or a grant of another Wahoo account removes the
+    /// connection; every other problem leaves it as it is.
+    /// </summary>
+    public async Task<WahooCheckOutcome> CheckAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
+    {
+        ThrowIfNotConfigured();
+        var storedWahooUserId = await Owned(db, userId)
+            .Select(c => (long?)c.WahooUserId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (storedWahooUserId is null)
+        {
+            return WahooCheckOutcome.Disconnected;
+        }
+
+        try
+        {
+            var accessToken = await GetAccessTokenAsync(db, userId, cancellationToken);
+            if (await api.GetUserIdAsync(accessToken, cancellationToken) != storedWahooUserId)
+            {
+                await RemoveConnectionAsync(db, userId, cancellationToken);
+                return WahooCheckOutcome.Disconnected;
+            }
+
+            await api.EnsureWorkoutsReadableAsync(accessToken, cancellationToken);
+            return WahooCheckOutcome.Ok;
+        }
+        catch (WahooApiException exception)
+        {
+            if (exception.Failure is WahooFailure.Unauthorized or WahooFailure.TokenUnreadable)
+            {
+                await RemoveConnectionAsync(db, userId, cancellationToken);
+            }
+
+            return exception.Failure switch
+            {
+                WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => WahooCheckOutcome.Disconnected,
+                WahooFailure.Forbidden => WahooCheckOutcome.MissingPermission,
+                WahooFailure.RateLimited => WahooCheckOutcome.RateLimited,
+                _ => WahooCheckOutcome.Unavailable,
+            };
+        }
+    }
+
     /// <summary>Removes the signed-in user's connection and returns whether Wahoo was deauthorized.</summary>
     public async Task<bool> DisconnectAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
@@ -201,6 +245,12 @@ public sealed class WahooConnections(
         {
             gate.Release();
         }
+    }
+
+    private async Task RemoveConnectionAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
+    {
+        db.WahooConnections.RemoveRange(await Owned(db, userId).ToListAsync(cancellationToken));
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private Task<bool> IsConnectedAsync(AthlifyDbContext db, CancellationToken cancellationToken) =>

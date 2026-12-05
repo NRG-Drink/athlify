@@ -5,6 +5,7 @@ import { relayErrorsOf, type GraphQLErrorLike } from '../../lib/fieldErrors'
 import { paths } from '../../navigation/paths'
 import { redirectTo } from './redirect'
 import { wahooErrorKey } from './wahooErrors'
+import type { useWahooCheckMutation } from './__generated__/useWahooCheckMutation.graphql'
 import type { useWahooCompleteMutation } from './__generated__/useWahooCompleteMutation.graphql'
 import type { useWahooDisconnectMutation } from './__generated__/useWahooDisconnectMutation.graphql'
 import type { useWahooRemoveMutation } from './__generated__/useWahooRemoveMutation.graphql'
@@ -47,6 +48,19 @@ const completeMutation = graphql`
   }
 `
 
+const checkMutation = graphql`
+  mutation useWahooCheckMutation {
+    checkWahooConnection {
+      outcome
+      status {
+        configured
+        clientId
+        connected
+      }
+    }
+  }
+`
+
 const disconnectMutation = graphql`
   mutation useWahooDisconnectMutation {
     disconnectWahoo {
@@ -71,6 +85,9 @@ const showStatus =
     if (status) store.getRoot().setLinkedRecord(status, 'wahooStatus')
   }
 
+/** What a connection check found; the server removes the connection when it is `DISCONNECTED`. */
+export type WahooCheckOutcome = useWahooCheckMutation['response']['checkWahooConnection']['outcome']
+
 /** The Wahoo mutations of the Settings panel, with the i18n key of the latest failure. */
 export function useWahoo() {
   const [errorKey, setErrorKey] = useState<string | null>(null)
@@ -78,6 +95,7 @@ export function useWahoo() {
   const [commitRemove, isRemoving] = useMutation<useWahooRemoveMutation>(removeMutation)
   const [commitStart, isStarting] = useMutation<useWahooStartMutation>(startMutation)
   const [commitComplete, isCompleting] = useMutation<useWahooCompleteMutation>(completeMutation)
+  const [commitCheck, isChecking] = useMutation<useWahooCheckMutation>(checkMutation)
   const [commitDisconnect, isDisconnecting] =
     useMutation<useWahooDisconnectMutation>(disconnectMutation)
 
@@ -124,6 +142,17 @@ export function useWahoo() {
     [commitComplete, handlers],
   )
 
+  const check = (onSuccess: (outcome: WahooCheckOutcome) => void) =>
+    commitCheck({
+      variables: {},
+      updater: showStatus((store) =>
+        store.getRootField('checkWahooConnection')?.getLinkedRecord('status'),
+      ),
+      ...handlers<useWahooCheckMutation['response']>(({ checkWahooConnection }) =>
+        onSuccess(checkWahooConnection.outcome),
+      ),
+    })
+
   const disconnect = (onSuccess: (deauthorized: boolean) => void) =>
     commitDisconnect({
       variables: {},
@@ -142,11 +171,13 @@ export function useWahoo() {
     remove,
     connect,
     complete,
+    check,
     disconnect,
     isSaving,
     isRemoving,
     isStarting,
     isCompleting,
+    isChecking,
     isDisconnecting,
   }
 }

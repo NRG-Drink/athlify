@@ -1161,7 +1161,9 @@
       "title": "Wahoo",
       "notConfigured": "Wahoo is not set up on this server.",
       "intro": "Imports the rides you recorded with Wahoo. Wahoo does not share rides from other apps.",
-      "setupHelp": "Register your own Wahoo app at developers.wahooligan.com and enter its credentials here.",
+      "setupHelp": "Create a Wahoo developer account, register your own Wahoo app and enter its credentials here.",
+      "registerLink": "Register at the Wahoo developer portal",
+      "redirectHelp": "Enter this redirect URL in your Wahoo app and replace <your-host> with the address you use for Athlify:",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "secretNote": "The secret is stored encrypted and never shown again.",
@@ -1172,6 +1174,14 @@
         "title": "Delete credentials?",
         "description": "Client ID and secret are deleted. Imported rides are kept.",
         "confirm": "Delete"
+      },
+      "check": {
+        "action": "Check connection",
+        "OK": "The connection works. Your rides can be imported.",
+        "DISCONNECTED": "Wahoo no longer accepts the connection. Connect again.",
+        "MISSING_PERMISSION": "Wahoo no longer allows reading your rides. Disconnect and connect again, and grant access to your rides.",
+        "RATE_LIMITED": "Wahoo is not accepting requests right now. Try again later.",
+        "UNAVAILABLE": "Wahoo cannot be reached. Try again later."
       },
       "storedClientId": "Client ID: {{clientId}}",
       "connect": "Connect with Wahoo",

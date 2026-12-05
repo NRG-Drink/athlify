@@ -426,6 +426,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   including the connection's tokens and the last synchronization time, status
   and error. A user has at most one. See [`data-model.md`](concept/data-model.md).
 
+**Wahoo connection check** — A check the user starts in Settings to see
+  whether the Wahoo connection still works. It reports the connection as
+  working, ended (the connection is removed), missing the permission to read
+  rides, or not verifiable while Wahoo is unavailable or rate limiting. See
+  [`api-design.md`](concept/api-design.md).
+
 **Wahoo synchronization** — Importing a user's cycling rides from Wahoo, once
   each, while preserving ownership, external identifiers and deletion rules. It
   replaces the earlier Strava plan, whose API now requires a paid subscription

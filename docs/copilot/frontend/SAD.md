@@ -64,8 +64,8 @@ on the server ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)); newly
 created activities and any existing rows the user pins can remain temporarily
 above the current results at the same time. The Settings page lets the
 signed-in user edit their own profile, language and password, and set up the
-Wahoo connection (`features/wahoo/`): their app credentials, connecting and
-disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
+Wahoo connection (`features/wahoo/`): their app credentials, connecting,
+checking the connection on request and disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
 connection once and removes the query
 ([ADR-022](../adr/ADR-022-wahoo-integration.md)). Administrators
 manage users (list, create, edit, set a new password, delete with a

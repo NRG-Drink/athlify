@@ -13,6 +13,7 @@ const REMOVE = 'useWahooRemoveMutation'
 const START = 'useWahooStartMutation'
 const COMPLETE = 'useWahooCompleteMutation'
 const DISCONNECT = 'useWahooDisconnectMutation'
+const CHECK = 'useWahooCheckMutation'
 
 const status = (clientId: string | null, connected = false, configured = true) => ({
   configured,
@@ -54,6 +55,11 @@ describe('WahooPanel', () => {
     const save = await screen.findByRole('button', { name: 'Zugangsdaten speichern' })
     expect(save).toBeDisabled()
     expect(screen.queryByLabelText(/Weiterleitungsadresse/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Wahoo-Entwicklerportal/ })).toHaveAttribute(
+      'href',
+      'https://developers.wahooligan.com/cloud',
+    )
+    expect(screen.getByText('https://<your-host>/settings')).toBeInTheDocument()
     expect(screen.getByLabelText(/Client-Secret/)).toHaveAttribute('type', 'password')
 
     await user.type(screen.getByLabelText(/Client-ID/), 'my-app')
@@ -159,5 +165,55 @@ describe('WahooPanel', () => {
 
     expect(await screen.findByRole('button', { name: 'Mit Wahoo verbinden' })).toBeVisible()
     expect(screen.queryByText(/Wahoo war nicht erreichbar/) !== null).toBe(warns)
+  })
+
+  it('confirms a working connection', async () => {
+    const { user, calls } = render(
+      answer(status('my-app', true), {
+        [CHECK]: {
+          data: { checkWahooConnection: { outcome: 'OK', status: status('my-app', true) } },
+        },
+      }),
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Verbindung prüfen' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Die Verbindung funktioniert.')
+    expect(calls(CHECK)).toHaveLength(1)
+    expect(screen.getByText('Verbunden')).toBeVisible()
+  })
+
+  it('offers to connect again when Wahoo ended the connection', async () => {
+    const { user } = render(
+      answer(status('my-app', true), {
+        [CHECK]: {
+          data: { checkWahooConnection: { outcome: 'DISCONNECTED', status: status('my-app') } },
+        },
+      }),
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Verbindung prüfen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'akzeptiert die Verbindung nicht mehr',
+    )
+    expect(screen.getByRole('button', { name: 'Mit Wahoo verbinden' })).toBeVisible()
+  })
+
+  it.each([
+    ['MISSING_PERMISSION', 'erlaubt das Lesen deiner Fahrten nicht mehr'],
+    ['RATE_LIMITED', 'nimmt gerade keine Anfragen an'],
+    ['UNAVAILABLE', 'nicht erreichbar'],
+  ])('warns about %s and keeps the connection', async (outcome, text) => {
+    const { user } = render(
+      answer(status('my-app', true), {
+        [CHECK]: { data: { checkWahooConnection: { outcome, status: status('my-app', true) } } },
+      }),
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Verbindung prüfen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(screen.getByText('Verbunden')).toBeVisible()
   })
 })

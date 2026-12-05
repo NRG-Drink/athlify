@@ -243,15 +243,19 @@ In short:
 The third Settings panel, "Wahoo", shows one state at a time:
 
 - **Not set up on the server:** one muted sentence, no action.
-- **No credentials:** intro, setup help, client
+- **No credentials:** intro, setup help, a link to the Wahoo developer portal, the redirect URL pattern
+  `https://<your-host>/settings`, client
   ID, client secret (password field, never prefilled) and a `brand` save button.
 - **Credentials stored:** the client ID, the `brand` connect button, and ghost
   buttons to change or delete the credentials.
 - **Connecting:** spinner with text (`role="status"`).
-- **Connected:** check icon with "Verbunden" and an outline disconnect button.
+- **Connected:** check icon with "Verbunden", an outline button to check the
+  connection and an outline disconnect button.
 
 Failures are an `error` alert above the state; a disconnect Wahoo did not
-confirm is a `warning`. Disconnecting and deleting ask in a `ConfirmDialog`.
+confirm is a `warning`. The result of a connection check is an alert above the
+state: `success` when it works, `error` when Wahoo ended the connection, and
+`warning` for a missing permission or an unavailable Wahoo. Disconnecting and deleting ask in a `ConfirmDialog`.
 Primary buttons are full width on phones. The panel ends with the attribution
 "Daten von Wahoo"; logos follow only with Wahoo's media kit. After returning
 from Wahoo, focus moves to the panel heading.

@@ -32,6 +32,8 @@ public class WahooConnectionTests
 
     private const string Disconnect = "mutation { disconnectWahoo { deauthorized status { connected } } }";
 
+    private const string Check = "mutation { checkWahooConnection { outcome status { connected } } }";
+
     private const string Status = "query { wahooStatus { configured clientId connected } }";
 
     [Test]
@@ -244,6 +246,125 @@ public class WahooConnectionTests
     }
 
     [Test]
+    public async Task CheckingAWorkingConnectionKeepsIt()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("OK");
+        await Assert.That(result.GetProperty("status").GetProperty("connected").GetBoolean()).IsTrue();
+        await Assert.That(await ConnectionAsync(factory)).IsNotNull();
+    }
+
+    [Test]
+    public async Task CheckingWithoutAConnectionSaysDisconnected()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("DISCONNECTED");
+    }
+
+    [Test]
+    public async Task CheckingARevokedGrantRemovesTheConnection()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        factory.Wahoo.UserFailure = WahooFailure.Unauthorized;
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("DISCONNECTED");
+        await Assert.That(result.GetProperty("status").GetProperty("connected").GetBoolean()).IsFalse();
+        await Assert.That(await ConnectionAsync(factory)).IsNull();
+    }
+
+    [Test]
+    public async Task CheckingAnExpiredTokenWithARevokedRefreshRemovesTheConnection()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        factory.Wahoo.RefreshFailure = WahooFailure.Unauthorized;
+        factory.Clock.Now += TimeSpan.FromHours(3);
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("DISCONNECTED");
+        await Assert.That(await ConnectionAsync(factory)).IsNull();
+    }
+
+    [Test]
+    public async Task CheckingAGrantOfAnotherWahooAccountRemovesTheConnection()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        factory.Wahoo.UserId += 1;
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("DISCONNECTED");
+        await Assert.That(await ConnectionAsync(factory)).IsNull();
+    }
+
+    [Test]
+    public async Task CheckingWithoutTheWorkoutsPermissionKeepsTheConnection()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        factory.Wahoo.CanReadWorkouts = false;
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("MISSING_PERMISSION");
+        await Assert.That(await ConnectionAsync(factory)).IsNotNull();
+    }
+
+    [Test]
+    [Arguments(WahooFailure.RateLimited, "RATE_LIMITED")]
+    [Arguments(WahooFailure.Unavailable, "UNAVAILABLE")]
+    public async Task CheckingWhileWahooIsUnwellChangesNothing(WahooFailure failure, string outcome)
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        factory.Wahoo.UserFailure = failure;
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo(outcome);
+        await Assert.That(await ConnectionAsync(factory)).IsNotNull();
+    }
+
+    [Test]
+    public async Task CheckingUnreadableTokensRemovesTheConnection()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await ConnectAsync(client);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+            var connection = await db.WahooConnections.IgnoreQueryFilters().SingleAsync();
+            connection.AccessToken = "encrypted-with-another-key";
+            await db.SaveChangesAsync();
+        }
+
+        var result = await CheckAsync(client);
+
+        await Assert.That(result.GetProperty("outcome").GetString()).IsEqualTo("DISCONNECTED");
+        await Assert.That(await ConnectionAsync(factory)).IsNull();
+    }
+
+    [Test]
     public async Task ConcurrentRequestsRefreshAnExpiredTokenOnce()
     {
         await using var factory = new WahooWebApplicationFactory();
@@ -320,6 +441,9 @@ public class WahooConnectionTests
 
     private static Task<JsonElement> CompleteAsync(HttpClient client, string state) =>
         PostAsync(client, Complete, new { code = "code", state });
+
+    private static async Task<JsonElement> CheckAsync(HttpClient client) =>
+        (await DataAsync(client, Check)).GetProperty("checkWahooConnection");
 
     private static async Task<JsonElement> ConnectAsync(HttpClient client)
     {

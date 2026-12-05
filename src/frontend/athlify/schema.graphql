@@ -189,6 +189,7 @@ type Mutation {
   startWahooConnection(redirectUri: String!): String! @cost(weight: "10")
   completeWahooConnection(code: String!, state: String!): WahooStatus!
     @cost(weight: "10")
+  checkWahooConnection: WahooCheckResult! @cost(weight: "10")
   disconnectWahoo: WahooDisconnectResult! @cost(weight: "10")
 }
 
@@ -476,6 +477,11 @@ type VehicleEdge {
   node: Vehicle!
   "A cursor for use in pagination."
   cursor: String!
+}
+
+type WahooCheckResult {
+  outcome: WahooCheckOutcome!
+  status: WahooStatus!
 }
 
 type WahooDisconnectResult {
@@ -1104,6 +1110,14 @@ enum Source {
 enum UserRole {
   USER
   ADMIN
+}
+
+enum WahooCheckOutcome {
+  OK
+  DISCONNECTED
+  MISSING_PERMISSION
+  RATE_LIMITED
+  UNAVAILABLE
 }
 
 enum Wind {

@@ -91,6 +91,7 @@ stored credentials) and `connected`. Secrets and tokens are never returned.
 | `removeWahooCredentials` | Deletes the credentials. Refused while connected. |
 | `startWahooConnection(redirectUri)` | Returns Wahoo's authorization address with the scopes `user_read workouts_read`. `redirectUri` is an `http` or `https` address of at most 500 characters. |
 | `completeWahooConnection(code, state)` | Checks `state` (signed, same user, ten minutes), exchanges the code and stores the encrypted tokens. A Wahoo account can be linked to one user only. |
+| `checkWahooConnection` | Asks Wahoo whether the stored grant still works and returns `outcome` and `status`. `OK`: it works. `DISCONNECTED`: the grant was revoked, its tokens are unreadable, it belongs to another Wahoo account or no connection exists; an existing connection is deleted. `MISSING_PERMISSION`: reading workouts is no longer allowed. `RATE_LIMITED` and `UNAVAILABLE`: Wahoo could not answer; nothing changes. The last two and `MISSING_PERMISSION` keep the connection. |
 | `disconnectWahoo` | Deauthorizes at Wahoo and deletes the connection; `deauthorized` is `false` when Wahoo could not confirm it. Imported activities and credentials stay. |
 
 Error codes: `WAHOO_NOT_CONFIGURED`, `WAHOO_NOT_CONNECTED`,
