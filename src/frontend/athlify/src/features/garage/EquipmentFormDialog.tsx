@@ -1,5 +1,5 @@
 import { Stack, Text } from '@chakra-ui/react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checklist } from '../../components/Checklist'
 import { FormDialog } from '../../components/FormDialog'
@@ -19,11 +19,9 @@ import {
 } from './equipmentValues'
 import { PhotoField, type PhotoChange } from './PhotoField'
 import { TagPicker } from './TagPicker'
+import type { Gadget, Vehicle } from './garageTypes'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
-
-type Vehicle = NonNullable<NonNullable<GaragePageQuery$data['vehicles']['nodes']>[number]>
-type Gadget = NonNullable<NonNullable<GaragePageQuery$data['gadgets']['nodes']>[number]>
 
 export type EquipmentDialog =
   { kind: 'vehicle'; item: Vehicle | null } | { kind: 'gadget'; item: Gadget | null }
@@ -63,11 +61,12 @@ export function EquipmentFormDialog({
   const [photo, setPhoto] = useState<PhotoChange>({ photoFile: null, removePhoto: false })
   const [errors, setErrors] = useState<EquipmentErrors>({})
   const [details, setDetails] = useState(() => ({
-    open: DETAIL_FIELDS.some((field) => toEquipmentValues(dialog.item)[field] !== ''),
+    open: DETAIL_FIELDS.some((field) => values[field] !== ''),
     revision: 0,
   }))
+  const [rejected, setRejected] = useState<EquipmentErrors>({})
   const bodyRef = useRef<HTMLDivElement>(null)
-  useFocusFirstInvalid(bodyRef, errors)
+  useFocusFirstInvalid(bodyRef, rejected)
 
   const showErrors = (found: EquipmentErrors) => {
     if (DETAIL_FIELDS.some((field) => found[field]))
@@ -75,7 +74,14 @@ export function EquipmentFormDialog({
         current.open ? current : { open: true, revision: current.revision + 1 },
       )
     setErrors(found)
+    setRejected(found)
   }
+
+  const setTagIds = (update: SetStateAction<string[]>) =>
+    setValues((current) => ({
+      ...current,
+      tagIds: typeof update === 'function' ? update(current.tagIds) : update,
+    }))
 
   const change = (field: EquipmentField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
@@ -91,17 +97,19 @@ export function EquipmentFormDialog({
     showErrors(found)
     if (Object.keys(found).length > 0) return
     const input = toEquipmentInput(values)
-    const onFieldErrors = showErrors
     if (dialog.kind === 'vehicle') {
-      const onSuccess = (uid: string) => onSaved({ kind: 'vehicle', uid, ...photo })
-      if (dialog.item) mutations.updateVehicle(dialog.item.id, input, { onSuccess, onFieldErrors })
-      else mutations.createVehicle(input, { onSuccess, onFieldErrors })
+      const callbacks = {
+        onSuccess: (uid: string) => onSaved({ kind: 'vehicle', uid, ...photo }),
+        onFieldErrors: showErrors,
+      }
+      if (dialog.item) mutations.updateVehicle(dialog.item.id, input, callbacks)
+      else mutations.createVehicle(input, callbacks)
       return
     }
     const gadget = { ...input, vehicleIds }
-    const onSuccess = () => onSaved({ kind: 'gadget' })
-    if (dialog.item) mutations.updateGadget(dialog.item.id, gadget, { onSuccess, onFieldErrors })
-    else mutations.createGadget(gadget, { onSuccess, onFieldErrors })
+    const callbacks = { onSuccess: () => onSaved({ kind: 'gadget' }), onFieldErrors: showErrors }
+    if (dialog.item) mutations.updateGadget(dialog.item.id, gadget, callbacks)
+    else mutations.createGadget(gadget, callbacks)
   }
 
   const today = localDateKey(new Date())
@@ -140,37 +148,30 @@ export function EquipmentFormDialog({
                 {t('garage.form.noBicycles')}
               </Text>
             ) : (
-              <Stack gap="2">
-                <Text textStyle="sm" fontWeight="medium">
-                  {t('garage.fields.mountedOn')}
-                </Text>
-                <Checklist
-                  label={t('garage.fields.mountedOn')}
-                  options={vehicles.map((vehicle) => ({
+              <Checklist
+                label={t('garage.fields.mountedOn')}
+                showLabel
+                options={vehicles.map((vehicle) => {
+                  const name = vehicleLabel(vehicle)
+                  return {
                     id: vehicle.id,
                     label: isDeactivated(vehicle, today)
-                      ? t('garage.form.deactivatedOption', { name: vehicleLabel(vehicle) })
-                      : vehicleLabel(vehicle),
-                  }))}
-                  value={vehicleIds}
-                  onChange={setVehicleIds}
-                  searchable={vehicles.length > 8}
-                  hasMore={hasMoreVehicles}
-                />
-              </Stack>
+                      ? t('garage.form.deactivatedOption', { name })
+                      : name,
+                  }
+                })}
+                value={vehicleIds}
+                onChange={setVehicleIds}
+                searchable={vehicles.length > 8}
+                hasMore={hasMoreVehicles}
+              />
             ))}
           <TagPicker
             options={(tags?.nodes ?? []).map((tag) => ({ id: tag.id, label: tag.name }))}
             value={values.tagIds}
             hasMore={tags?.pageInfo.hasNextPage ?? false}
             isCreating={isCreating}
-            onChange={(tagIds) => setValues((current) => ({ ...current, tagIds }))}
-            onSelect={(tagId) =>
-              setValues((current) => ({
-                ...current,
-                tagIds: [...new Set([...current.tagIds, tagId])],
-              }))
-            }
+            onChange={setTagIds}
             onCreate={createTag}
           />
         </EquipmentFields>

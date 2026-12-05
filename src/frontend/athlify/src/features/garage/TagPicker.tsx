@@ -1,5 +1,5 @@
-import { Button, Field, Grid, Input, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import { Button, Field, Grid, Input, Stack } from '@chakra-ui/react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checklist, type ChecklistOption } from '../../components/Checklist'
 import { MAX_TAG_LENGTH } from '../../lib/tags'
@@ -9,8 +9,7 @@ interface TagPickerProps {
   value: readonly string[]
   hasMore: boolean
   isCreating: boolean
-  onChange: (tagIds: string[]) => void
-  onSelect: (tagId: string) => void
+  onChange: Dispatch<SetStateAction<string[]>>
   onCreate: (name: string, onCreated: (tagId: string) => void) => void
 }
 
@@ -20,43 +19,36 @@ export function TagPicker({
   hasMore,
   isCreating,
   onChange,
-  onSelect,
   onCreate,
 }: TagPickerProps) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const trimmed = name.trim()
 
+  const select = (tagId: string) => {
+    onChange((current) => [...new Set([...current, tagId])])
+    setName('')
+  }
+
   const add = () => {
     if (!trimmed || isCreating) return
     const existing = options.find((tag) => tag.label.toUpperCase() === trimmed.toUpperCase())
-    if (existing) {
-      onSelect(existing.id)
-      setName('')
-      return
-    }
-    onCreate(trimmed, (tagId) => {
-      onSelect(tagId)
-      setName('')
-    })
+    if (existing) select(existing.id)
+    else onCreate(trimmed, select)
   }
 
   return (
     <Stack gap="2">
       {options.length > 0 && (
-        <Stack gap="2">
-          <Text textStyle="sm" fontWeight="medium">
-            {t('garage.fields.tags')}
-          </Text>
-          <Checklist
-            label={t('garage.fields.tags')}
-            options={options}
-            value={value}
-            onChange={onChange}
-            searchable={options.length > 8}
-            hasMore={hasMore}
-          />
-        </Stack>
+        <Checklist
+          label={t('garage.fields.tags')}
+          showLabel
+          options={options}
+          value={value}
+          onChange={onChange}
+          searchable={options.length > 8}
+          hasMore={hasMore}
+        />
       )}
       <Grid gap="2" templateColumns="minmax(0, 1fr) auto" alignItems="end">
         <Field.Root>

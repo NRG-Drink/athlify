@@ -4,11 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { FormDialog } from '../../components/FormDialog'
 import { SelectField } from '../../components/SelectField'
 import { vehicleLabel } from '../../lib/equipment'
-import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
-
-type Vehicle = NonNullable<NonNullable<GaragePageQuery$data['vehicles']['nodes']>[number]>
-type Gadget = NonNullable<NonNullable<GaragePageQuery$data['gadgets']['nodes']>[number]>
-export type MaintenanceCycle = NonNullable<Vehicle['maintenanceCycles'][number]>
+import { numberText } from '../../lib/formValues'
+import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
 
 export interface MaintenanceFormValues {
   name: string
@@ -28,8 +25,6 @@ interface MaintenanceFormDialogProps {
   onClose: () => void
   onSave: (values: MaintenanceFormValues) => void
 }
-
-const numberText = (value: number | null | undefined) => (value == null ? '' : String(value))
 
 export function MaintenanceFormDialog({
   cycle,
@@ -61,7 +56,6 @@ export function MaintenanceFormDialog({
       return
     }
 
-    setValidationMessage(null)
     onSave(values)
   }
 

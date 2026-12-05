@@ -12,17 +12,11 @@ vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
 
 const CREATE_BICYCLE = 'useGarageMutationsCreateVehicleMutation'
 const UPDATE_BICYCLE = 'useGarageMutationsUpdateVehicleMutation'
-const DELETE_BICYCLE = 'useGarageMutationsDeleteVehicleMutation'
 const CREATE_GADGET = 'useGarageMutationsCreateGadgetMutation'
 const UPDATE_GADGET = 'useGarageMutationsUpdateGadgetMutation'
 const CREATE_TAG = 'useCreateTagMutation'
 
-const detailed = {
-  ...bicycle,
-  price: 2400,
-  description: 'Winterlaufräder',
-  deactivationDate: null,
-}
+const detailed = { ...bicycle, price: 2400, description: 'Winterlaufräder' }
 
 function renderPage(
   mutations: Record<string, () => unknown> = {},
@@ -128,6 +122,19 @@ describe('equipment form', () => {
     expect(within(dialog).getByLabelText(/Marke/)).toHaveAttribute('aria-invalid', 'true')
     await waitFor(() => expect(within(dialog).getByLabelText(/Marke/)).toHaveFocus())
     expect(page.calls(CREATE_BICYCLE)).toHaveLength(0)
+  })
+
+  it('keeps the focus in the field being corrected', async () => {
+    const page = renderPage()
+    const dialog = await open(page, 'Velo hinzufügen')
+    await save(page, dialog)
+    const brand = within(dialog).getByLabelText(/Marke/)
+    await waitFor(() => expect(brand).toHaveFocus())
+
+    await page.user.type(brand, 'Canyon')
+
+    expect(brand).toHaveValue('Canyon')
+    expect(brand).toHaveFocus()
   })
 
   it('opens the fold for an error inside it and focuses the field', async () => {
@@ -285,105 +292,5 @@ describe('equipment form', () => {
     const dialog = await open(page, 'Gadget hinzufügen')
 
     expect(within(dialog).getByText('Noch keine Velos zum Zuordnen.')).toBeVisible()
-  })
-})
-
-describe('equipment display and delete', () => {
-  it('folds price and description away until asked', async () => {
-    const page = renderPage({}, { vehicles: [detailed], gadgets: [] })
-    const toggle = await screen.findByRole('button', { name: 'Details' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-
-    await page.user.click(toggle)
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(/2['’]400\.00/)).toBeVisible()
-    expect(screen.getByText('Winterlaufräder')).toBeVisible()
-  })
-
-  it('offers no details without any', async () => {
-    renderPage()
-    await screen.findByRole('heading', { level: 3, name: 'Computer' })
-
-    expect(screen.queryByRole('button', { name: 'Details' })).not.toBeInTheDocument()
-  })
-
-  it('shows source, tags and deactivation of a gadget', async () => {
-    renderPage(
-      {},
-      {
-        vehicles: [],
-        gadgets: [
-          { ...gadget, deactivationDate: '2020-03-01', tags: [{ id: 'tag-3', name: 'Licht' }] },
-        ],
-      },
-    )
-
-    const tile = (await screen.findByRole('heading', { level: 3, name: 'Computer' })).closest(
-      'article',
-    )!
-
-    expect(within(tile).getByText('Manuell')).toBeVisible()
-    expect(within(tile).getByText('Licht')).toBeVisible()
-    expect(within(tile).getByText('Deaktiviert am 01.03.2020')).toBeVisible()
-  })
-
-  const confirm = (page: Page) =>
-    page.user.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Löschen' }),
-    )
-
-  it('names the consequences, deletes and focuses the add button', async () => {
-    const page = renderPage({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: bicycle.id } }) })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
-    expect(screen.getByRole('alertdialog')).toHaveTextContent(
-      'Aktivitäten und Gadgets bleiben, verlieren aber die Zuordnung.',
-    )
-
-    await confirm(page)
-
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(page.calls(DELETE_BICYCLE)).toEqual([{ id: bicycle.id }])
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Velo hinzufügen' })).toHaveFocus(),
-    )
-  })
-
-  it('deletes nothing when cancelled', async () => {
-    const page = renderPage()
-    await page.user.click(await screen.findByRole('button', { name: '«Computer» löschen' }))
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('mit seinen Wartungsintervallen')
-
-    await page.user.click(
-      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Abbrechen' }),
-    )
-
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(page.calls('useGarageMutationsDeleteGadgetMutation')).toHaveLength(0)
-  })
-
-  it('keeps the dialog when the delete fails', async () => {
-    const page = renderPage({
-      [DELETE_BICYCLE]: () => ({
-        data: { deleteVehicle: null },
-        errors: [{ message: 'server text' }],
-      }),
-    })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
-
-    await confirm(page)
-
-    expect(await screen.findByText('Eintrag konnte nicht gelöscht werden.')).toBeVisible()
-    expect(screen.getByRole('alertdialog')).toBeVisible()
-  })
-
-  it('closes and reloads when the record is already gone', async () => {
-    const page = renderPage({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: null } }) })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
-
-    await confirm(page)
-
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
   })
 })

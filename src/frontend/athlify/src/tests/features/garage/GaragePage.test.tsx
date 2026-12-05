@@ -1,10 +1,14 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
-import { getVehiclePhoto, putVehiclePhoto } from '../../../features/garage/vehiclePhotoApi'
+import {
+  deleteVehiclePhoto,
+  getVehiclePhoto,
+  putVehiclePhoto,
+} from '../../../features/garage/vehiclePhotoApi'
 import { renderWithRelay, type Handler } from '../../utils/relay'
-import { bicycle, garage } from './garageFixtures'
+import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
   getVehiclePhoto: vi.fn().mockResolvedValue(null),
@@ -15,6 +19,23 @@ vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
 function renderPage(handler: Handler = () => garage(), path = '/garage') {
   return renderWithRelay(<GaragePage />, handler, { path, routePath: '/garage' })
 }
+
+const DELETE_BICYCLE = 'useGarageMutationsDeleteVehicleMutation'
+const UPDATE_CYCLE = 'useGarageMutationsUpdateCycleMutation'
+const DELETE_CYCLE = 'useGarageMutationsDeleteCycleMutation'
+
+const detailed = { ...bicycle, price: 2400, description: 'Winterlaufräder' }
+
+function renderWith(
+  mutations: Record<string, () => unknown> = {},
+  data: Parameters<typeof garage>[0] = {},
+) {
+  return renderPage((operation) =>
+    operation === 'GaragePageQuery' ? garage(data) : (mutations[operation]?.() ?? { data: null }),
+  )
+}
+
+type Page = ReturnType<typeof renderPage>
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -66,18 +87,6 @@ describe('GaragePage', () => {
       'Die Garage konnte nicht geladen werden.',
     )
     expect(screen.queryByText('Noch keine Gadgets')).not.toBeInTheDocument()
-  })
-
-  it('opens the bicycle form from the section action', async () => {
-    const { user } = renderPage()
-    await screen.findByRole('heading', { level: 2, name: 'Velos' })
-
-    await user.click(screen.getByRole('button', { name: 'Velo hinzufügen' }))
-
-    const dialog = screen.getByRole('dialog', { name: 'Velo hinzufügen' })
-    expect(within(dialog).getByLabelText('Marke')).toBeVisible()
-    expect(within(dialog).getByLabelText('Modell')).toBeVisible()
-    expect(within(dialog).getByLabelText('Foto auswählen')).toBeVisible()
   })
 
   it('clears equipment validation and creates maintenance after selecting a bicycle', async () => {
@@ -158,5 +167,188 @@ describe('GaragePage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Bicycles' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Maintenance' })).toBeVisible()
+  })
+})
+
+const confirm = (page: Page) =>
+  page.user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Löschen' }))
+
+describe('equipment display and delete', () => {
+  it('folds price and description away until asked', async () => {
+    const page = renderWith({}, { vehicles: [detailed], gadgets: [] })
+    const toggle = await screen.findByRole('button', { name: 'Details' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await page.user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/2['’]400\.00/)).toBeVisible()
+    expect(screen.getByText('Winterlaufräder')).toBeVisible()
+  })
+
+  it('offers no details without any', async () => {
+    renderWith()
+    await screen.findByRole('heading', { level: 3, name: 'Computer' })
+
+    expect(screen.queryByRole('button', { name: 'Details' })).not.toBeInTheDocument()
+  })
+
+  it('shows source, tags and deactivation of a gadget', async () => {
+    renderWith(
+      {},
+      {
+        vehicles: [],
+        gadgets: [
+          { ...gadget, deactivationDate: '2020-03-01', tags: [{ id: 'tag-3', name: 'Licht' }] },
+        ],
+      },
+    )
+
+    const tile = (await screen.findByRole('heading', { level: 3, name: 'Computer' })).closest(
+      'article',
+    )!
+
+    expect(within(tile).getByText('Manuell')).toBeVisible()
+    expect(within(tile).getByText('Licht')).toBeVisible()
+    expect(within(tile).getByText('Deaktiviert am 01.03.2020')).toBeVisible()
+  })
+
+  it('names the consequences, deletes and focuses the add button', async () => {
+    const page = renderWith({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: bicycle.id } }) })
+    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      'Aktivitäten und Gadgets bleiben, verlieren aber die Zuordnung.',
+    )
+
+    await confirm(page)
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(page.calls(DELETE_BICYCLE)).toEqual([{ id: bicycle.id }])
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Velo hinzufügen' })).toHaveFocus(),
+    )
+  })
+
+  it('deletes nothing when cancelled', async () => {
+    const page = renderWith()
+    await page.user.click(await screen.findByRole('button', { name: '«Computer» löschen' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('mit seinen Wartungsintervallen')
+
+    await page.user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Abbrechen' }),
+    )
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(page.calls('useGarageMutationsDeleteGadgetMutation')).toHaveLength(0)
+  })
+
+  it('keeps the dialog when the delete fails', async () => {
+    const page = renderWith({
+      [DELETE_BICYCLE]: () => ({
+        data: { deleteVehicle: null },
+        errors: [{ message: 'server text' }],
+      }),
+    })
+    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+
+    await confirm(page)
+
+    expect(await screen.findByText('Eintrag konnte nicht gelöscht werden.')).toBeVisible()
+    expect(screen.getByRole('alertdialog')).toBeVisible()
+  })
+
+  it('closes and reloads when the record is already gone', async () => {
+    const page = renderWith({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: null } }) })
+    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+
+    await confirm(page)
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+  })
+})
+
+describe('maintenance cycles', () => {
+  it('prefills an edit and sends the changed cycle', async () => {
+    const page = renderWith({
+      [UPDATE_CYCLE]: () => ({ data: { updateMaintenanceCycle: { id: 'cycle-1' } } }),
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
+    const section = screen.getByRole('region', { name: 'Wartung' })
+    await page.user.click(within(section).getByRole('button', { name: 'Bearbeiten' }))
+    const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall bearbeiten' })
+    const name = within(dialog).getByLabelText(/Name des Intervalls/)
+    expect(name).toHaveValue('Kette reinigen')
+
+    await page.user.clear(name)
+    await page.user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    expect(within(dialog).getByText('Gib einen Namen für das Intervall ein.')).toBeVisible()
+    expect(page.calls(UPDATE_CYCLE)).toHaveLength(0)
+    await page.user.type(name, 'Kette ölen')
+    await page.user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(page.calls(UPDATE_CYCLE)[0]).toMatchObject({
+      id: 'cycle-1',
+      maintenanceCycle: {
+        name: 'Kette ölen',
+        vehicleId: 'vehicle-1',
+        intervalDistance: 500,
+        intervalDays: null,
+        lastServiceDate: '2026-01-01',
+      },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('deletes a cycle after a confirmation', async () => {
+    const page = renderWith({
+      [DELETE_CYCLE]: () => ({ data: { deleteMaintenanceCycle: 'cycle-1' } }),
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
+    const section = screen.getByRole('region', { name: 'Wartung' })
+
+    await page.user.click(within(section).getByRole('button', { name: 'Löschen' }))
+    expect(page.calls(DELETE_CYCLE)).toHaveLength(0)
+    await confirm(page)
+
+    expect(page.calls(DELETE_CYCLE)).toEqual([{ id: 'cycle-1' }])
+    await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+  })
+})
+
+describe('bicycle photo', () => {
+  const withPhoto = { ...bicycle, hasPhoto: true }
+
+  it('shows the stored photo', async () => {
+    vi.mocked(getVehiclePhoto).mockResolvedValue(new Blob(['image']))
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    renderWith({}, { vehicles: [withPhoto] })
+
+    const photo = await screen.findByRole('img', { name: 'Foto von Gravi' })
+
+    await waitFor(() => expect(photo.querySelector('img')).toHaveAttribute('src', 'blob:photo'))
+    createObjectUrl.mockRestore()
+  })
+
+  it('removes the photo after the bicycle was saved', async () => {
+    vi.mocked(getVehiclePhoto).mockResolvedValue(null)
+    const page = renderWith(
+      {
+        useGarageMutationsUpdateVehicleMutation: () => ({
+          data: { updateVehicle: { id: bicycle.id, uid: bicycle.uid } },
+        }),
+      },
+      { vehicles: [withPhoto] },
+    )
+    await page.user.click(await screen.findByRole('button', { name: '«Gravi» bearbeiten' }))
+    const dialog = screen.getByRole('dialog')
+
+    await page.user.click(within(dialog).getByRole('button', { name: 'Foto entfernen' }))
+    expect(within(dialog).getByText('Das Foto wird nach dem Speichern entfernt.')).toBeVisible()
+    expect(deleteVehiclePhoto).not.toHaveBeenCalled()
+    await page.user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(deleteVehiclePhoto).toHaveBeenCalledWith(bicycle.uid))
+    expect(putVehiclePhoto).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,7 @@
 import { Badge, Button, Collapsible, Flex, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { LuArchive, LuChevronRight, LuPencil, LuRefreshCw, LuTrash2 } from 'react-icons/lu'
+import { LuArchive, LuPencil, LuRefreshCw, LuTrash2 } from 'react-icons/lu'
+import { FoldIndicator } from '../../components/FoldIndicator'
 import { useFormat } from '../../i18n/useFormat'
 import { isDeactivated } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
@@ -51,13 +52,7 @@ export function EquipmentDetails({ price, description, purchaseDate }: Equipment
     <Collapsible.Root>
       <Collapsible.Trigger asChild>
         <Button size="sm" variant="ghost">
-          <Collapsible.Indicator
-            transition="transform 0.15s"
-            _open={{ transform: 'rotate(90deg)' }}
-            _motionReduce={{ transition: 'none' }}
-          >
-            <LuChevronRight aria-hidden />
-          </Collapsible.Indicator>
+          <FoldIndicator />
           {t('garage.details.toggle')}
         </Button>
       </Collapsible.Trigger>

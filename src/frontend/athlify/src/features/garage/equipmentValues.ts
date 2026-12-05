@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { formatDate, parseDate } from '../../lib/dates'
 import { mapFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
-import { parseDecimal } from '../../lib/formValues'
+import { numberText, parseDecimal } from '../../lib/formValues'
 import { dateFromKey, localDateKey } from '../../lib/period'
 
 /** Longest brand, model and nickname the server accepts. */
@@ -9,7 +9,7 @@ export const MAX_EQUIPMENT_NAME_LENGTH = 100
 /** Longest description the server accepts. */
 export const MAX_EQUIPMENT_DESCRIPTION_LENGTH = 2000
 /** Largest price the database stores. */
-export const MAX_PRICE = 99_999_999.99
+const MAX_PRICE = 99_999_999.99
 
 export interface EquipmentFormValues {
   brand: string
@@ -29,16 +29,6 @@ export type EquipmentField = Exclude<keyof EquipmentFormValues, 'tagIds'>
 
 export type EquipmentErrors = Partial<Record<EquipmentField, string>>
 
-const EQUIPMENT_FIELDS: readonly EquipmentField[] = [
-  'brand',
-  'model',
-  'nickname',
-  'purchaseDate',
-  'deactivationDate',
-  'price',
-  'description',
-]
-
 /** Fields inside the "more details" fold of the form. */
 export const DETAIL_FIELDS: readonly EquipmentField[] = [
   'purchaseDate',
@@ -46,6 +36,8 @@ export const DETAIL_FIELDS: readonly EquipmentField[] = [
   'price',
   'description',
 ]
+
+const EQUIPMENT_FIELDS: readonly EquipmentField[] = ['brand', 'model', 'nickname', ...DETAIL_FIELDS]
 
 /** i18n key per server validation rule. */
 const RULE_KEYS = {
@@ -87,7 +79,7 @@ export function toEquipmentValues(item: EquipmentRecord | null): EquipmentFormVa
     nickname: item.nickname ?? '',
     purchaseDate: dateText(item.purchaseDate),
     deactivationDate: dateText(item.deactivationDate),
-    price: item.price == null ? '' : String(item.price),
+    price: numberText(item.price),
     description: item.description ?? '',
     tagIds: item.tags.map((tag) => tag.id),
   }

@@ -2,16 +2,14 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
-import { vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, vehicleLabel } from '../../lib/equipment'
 import {
   DeactivatedBadge,
   EquipmentActions,
   EquipmentDetails,
   SourceBadge,
 } from './EquipmentSummary'
-import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
-
-type Gadget = NonNullable<NonNullable<GaragePageQuery$data['gadgets']['nodes']>[number]>
+import type { Gadget } from './garageTypes'
 
 interface GadgetTileProps {
   gadget: Gadget
@@ -41,7 +39,7 @@ export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
           </Heading>
           {gadget.nickname && (
             <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
-              {gadget.brand} {gadget.model}
+              {brandAndModel(gadget)}
             </Text>
           )}
         </Stack>

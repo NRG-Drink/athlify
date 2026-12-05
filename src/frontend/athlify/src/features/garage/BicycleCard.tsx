@@ -2,7 +2,7 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
-import { vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, vehicleLabel } from '../../lib/equipment'
 import { BicyclePhoto } from './BicyclePhoto'
 import {
   DeactivatedBadge,
@@ -10,9 +10,7 @@ import {
   EquipmentDetails,
   SourceBadge,
 } from './EquipmentSummary'
-import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
-
-type Vehicle = NonNullable<NonNullable<GaragePageQuery$data['vehicles']['nodes']>[number]>
+import type { Vehicle } from './garageTypes'
 
 interface BicycleCardProps {
   bicycle: Vehicle
@@ -49,7 +47,7 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
           </Heading>
           {bicycle.nickname && (
             <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
-              {bicycle.brand} {bicycle.model}
+              {brandAndModel(bicycle)}
             </Text>
           )}
         </Stack>

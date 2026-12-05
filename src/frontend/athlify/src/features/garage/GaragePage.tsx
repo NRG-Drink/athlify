@@ -35,13 +35,11 @@ import {
   type EquipmentDialog,
   type SavedEquipment,
 } from './EquipmentFormDialog'
+import type { PhotoChange } from './PhotoField'
 import { GadgetTile } from './GadgetTile'
 import { GarageSkeleton } from './GarageSkeleton'
-import {
-  MaintenanceFormDialog,
-  type MaintenanceCycle,
-  type MaintenanceFormValues,
-} from './MaintenanceFormDialog'
+import type { MaintenanceCycle } from './garageTypes'
+import { MaintenanceFormDialog, type MaintenanceFormValues } from './MaintenanceFormDialog'
 import { deleteVehiclePhoto, putVehiclePhoto } from './vehiclePhotoApi'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
@@ -152,7 +150,7 @@ type DeleteTarget =
 
 type GarageDialog = EquipmentDialog | { kind: 'maintenance'; item: MaintenanceCycle | null }
 
-type PendingPhoto = { uid: string; file: File | null; remove: boolean }
+type PendingPhoto = { uid: string } & PhotoChange
 
 const statusOrder: Record<string, number> = {
   DUE: 0,
@@ -227,8 +225,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     ? (statusIcons[selectedCycle.cycle.status] ?? LuCircleHelp)
     : null
 
-  const savePhoto = async (uid: string, file: File | null, remove: boolean) => {
-    if (!file && !remove) {
+  const savePhoto = async ({ uid, photoFile, removePhoto }: PendingPhoto) => {
+    if (!photoFile && !removePhoto) {
       setPendingPhoto(null)
       refresh()
       return
@@ -236,13 +234,13 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
     setPhotoBusy(true)
     try {
-      if (file) await putVehiclePhoto(uid, file)
+      if (photoFile) await putVehiclePhoto(uid, photoFile)
       else await deleteVehiclePhoto(uid)
       setPendingPhoto(null)
       setPhotoVersion((version) => version + 1)
       refresh()
     } catch {
-      setPendingPhoto({ uid, file, remove })
+      setPendingPhoto({ uid, photoFile, removePhoto })
       refresh()
     } finally {
       setPhotoBusy(false)
@@ -251,7 +249,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
   const finishEquipment = (saved: SavedEquipment) => {
     setDialog(null)
-    if (saved.kind === 'vehicle') void savePhoto(saved.uid, saved.photoFile, saved.removePhoto)
+    if (saved.kind === 'vehicle') void savePhoto(saved)
     else refresh()
   }
 
@@ -298,7 +296,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
   const retryPhoto = async () => {
     if (!pendingPhoto) return
-    await savePhoto(pendingPhoto.uid, pendingPhoto.file, pendingPhoto.remove)
+    await savePhoto(pendingPhoto)
   }
 
   return (
@@ -309,7 +307,11 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             <Alert.Indicator />
             <Alert.Content>
               <Alert.Description>
-                {t(pendingPhoto.remove ? 'garage.photo.removeFailed' : 'garage.photo.uploadFailed')}
+                {t(
+                  pendingPhoto.removePhoto
+                    ? 'garage.photo.removeFailed'
+                    : 'garage.photo.uploadFailed',
+                )}
               </Alert.Description>
             </Alert.Content>
             <Button

@@ -11,6 +11,8 @@ export interface ChecklistOption {
 interface ChecklistProps {
   /** Accessible name of the group of checkboxes. */
   label: string
+  /** Also shows the group name above the list; a `Field.Root` would give it to every checkbox. */
+  showLabel?: boolean
   options: readonly ChecklistOption[]
   /** The ticked ids. */
   value: readonly string[]
@@ -28,6 +30,7 @@ interface ChecklistProps {
 /** A multi-select as a list of checkboxes, with the selected count and "clear selection" below it. */
 export function Checklist({
   label,
+  showLabel = false,
   options,
   value,
   onChange,
@@ -46,6 +49,11 @@ export function Checklist({
 
   return (
     <Stack gap="3">
+      {showLabel && (
+        <Text textStyle="sm" fontWeight="medium" aria-hidden>
+          {label}
+        </Text>
+      )}
       {searchable && (
         <Input
           type="search"

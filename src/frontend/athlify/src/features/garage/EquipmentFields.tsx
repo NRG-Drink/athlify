@@ -1,8 +1,8 @@
 import { Collapsible, Field, Input, SimpleGrid, Stack, Textarea } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight } from 'react-icons/lu'
 import { DateField } from '../../components/DateField'
+import { FoldIndicator } from '../../components/FoldIndicator'
 import { NumberField } from '../../components/NumberField'
 import {
   MAX_EQUIPMENT_DESCRIPTION_LENGTH,
@@ -24,6 +24,9 @@ interface EquipmentFieldsProps {
   onDetailsOpenChange: (open: boolean) => void
 }
 
+/** Twice the validated length, so an over-long value shows a message instead of being cut off. */
+const OVERFLOW_FACTOR = 2
+
 export function EquipmentFields({
   values,
   errors,
@@ -34,13 +37,13 @@ export function EquipmentFields({
   onDetailsOpenChange,
 }: EquipmentFieldsProps) {
   const { t } = useTranslation()
+  const inputLimit = (validated: number) => validated * OVERFLOW_FACTOR
 
-  // The inputs allow twice the validated length, so an over-long value shows a message instead of being cut off.
   const nameField = (field: 'brand' | 'model' | 'nickname', required: boolean) => (
     <Field.Root required={required} invalid={!!errors[field]}>
       <Field.Label>{t(`garage.fields.${field}`)}</Field.Label>
       <Input
-        maxLength={MAX_EQUIPMENT_NAME_LENGTH * 2}
+        maxLength={inputLimit(MAX_EQUIPMENT_NAME_LENGTH)}
         value={values[field]}
         onChange={(event) => onChange(field, event.target.value)}
       />
@@ -75,13 +78,7 @@ export function EquipmentFields({
         onOpenChange={(details) => onDetailsOpenChange(details.open)}
       >
         <Collapsible.Trigger display="flex" gap="2" alignItems="center" fontWeight="semibold">
-          <Collapsible.Indicator
-            transition="transform 0.15s"
-            _open={{ transform: 'rotate(90deg)' }}
-            _motionReduce={{ transition: 'none' }}
-          >
-            <LuChevronRight aria-hidden />
-          </Collapsible.Indicator>
+          <FoldIndicator />
           {t('garage.form.moreDetails')}
         </Collapsible.Trigger>
         <Collapsible.Content>
@@ -99,7 +96,7 @@ export function EquipmentFields({
             <Field.Root invalid={!!errors.description}>
               <Field.Label>{t('garage.fields.description')}</Field.Label>
               <Textarea
-                maxLength={MAX_EQUIPMENT_DESCRIPTION_LENGTH * 2}
+                maxLength={inputLimit(MAX_EQUIPMENT_DESCRIPTION_LENGTH)}
                 value={values.description}
                 onChange={(event) => onChange('description', event.target.value)}
               />
