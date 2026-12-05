@@ -87,7 +87,8 @@ Expected shape:
 | 18 | Dashboard | Chart with Form (TSB) below zero | A visible line marks 0 on the "Fitness" axis; charts without negative values have no such line | |
 | 19 | Dashboard and calendar | Colours | Fitness (CTL) blue, Fatigue (ATL) pink and Form (TSB) orange in the charts and in the calendar week summary, in light and dark mode | |
 | 20 | Calendar | Week summary layout | The calendar week title (like the chart tooltip title, a little larger) comes first, then three bordered tiles without a background (Fitness, Fatigue, Form) with the values in the small KPI style and no abbreviation below, then the rows for time, distance, TSS and elevation gain | |
-| 21 | Language | German and English | Labels and number format follow the language; the Fatigue (ATL) label reads "Müdigkeit (ATL)" in German | |
+| 21 | Dashboard | Chart hover details | One row per series: colour swatch, name, right-aligned value in the small KPI style (negative with a minus sign, digits aligned) and the unit in muted text; a series without a value shows a muted "—" | |
+| 22 | Language | German and English | Labels and number format follow the language; the Fatigue (ATL) label reads "Müdigkeit (ATL)" in German | |
 
 ## Findings
 
