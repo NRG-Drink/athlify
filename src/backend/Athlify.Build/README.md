@@ -11,6 +11,8 @@ Build pipeline for Athlify, written with [ModularPipelines](https://github.com/t
 
 Modules marked server-only (artifact upload, GitHub step summary, Docker login, release) are skipped on a local machine. Modules marked local-only (opening the test reports) are skipped in CI.
 
+The .NET report excludes generated and migration classes through `ExcludedFiles` and `ExcludedClasses` in `Modules/Dotnet/DotnetTestReportGenerate.cs`; the frontend report uses the `coverage.exclude` list in `vitest.config.ts`. Add new generator output to the matching list.
+
 ## Arguments
 
 | Argument | Effect |

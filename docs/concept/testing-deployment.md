@@ -29,6 +29,26 @@ and deletion of photos with their bicycle or account. Run the additive photo
 migration against PostgreSQL; EF Core InMemory does not enforce its foreign
 keys.
 
+### Coverage reports
+
+Coverage describes code we write and maintain, so generated and declarative
+code is excluded.
+
+- Frontend: the `coverage` block in `src/frontend/athlify/vitest.config.ts`
+  excludes Relay `__generated__` output, `.d.ts` files, `src/tests/**`,
+  the three Chakra snippets `color-mode.tsx`, `toaster.tsx` and `tooltip.tsx` in
+  `src/components/ui` and `src/main.tsx`. Only `.ts` and
+  `.tsx` files are included, so locale JSON is not counted.
+- Backend: `ExcludedFiles` and `ExcludedClasses` in
+  `DotnetTestReportGenerate.cs` filter every generated source file (`*.g.cs`,
+  which covers the Hot Chocolate `__Resolvers` classes and the `AddAthlifyTypes`
+  registration, and `*.Designer.cs`), EF Core migrations and the model
+  snapshot, the design-time `DbContext` factory, and the `HotChocolate` and
+  `Microsoft` namespaces. Hand-written database code (`DbContext`,
+  configurations) is reported.
+- When a new generator is introduced, add its output to the matching list
+  and check the report for the new entries.
+
 ## Deployment
 
 Athlify is self-hosted. The frontend and backend run together in one
