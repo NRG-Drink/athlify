@@ -58,7 +58,9 @@ describe('TrendChart', () => {
   it('shows the tooltip of the bucket hovered elsewhere and follows it', async () => {
     const { rerender } = render(chart({ activeIndex: 1 }))
     await waitFor(() => expect(tooltipText()).toContain('KW 2'))
-    expect(tooltipText()).toContain('Distanz: 20 km')
+    expect(tooltipText()).toContain('Distanz')
+    expect(tooltipText()).toContain('20')
+    expect(tooltipText()).toContain('km')
 
     rerender(chart({ activeIndex: 3 }))
 
@@ -102,12 +104,28 @@ describe('TrendChart', () => {
     await waitFor(() => expect(zeroLines()).toHaveLength(1))
   })
 
+  it('lists every series as a row with its colour, label, right-aligned value and unit', async () => {
+    const negative = [
+      { ...series[0], color: 'rgb(1, 2, 3)', values: new Map([[buckets[1].key, -20.4]]) },
+    ]
+    render(chart({ series: negative, activeIndex: 1 }))
+
+    await waitFor(() => expect(tooltipText()).toContain('KW 2'))
+    const row = document.querySelector(`.${ACTIVE_BUCKET_CLASS} [data-series]`) as HTMLElement
+    const [swatch, label, value, unit] = Array.from(row.children) as HTMLElement[]
+    expect(swatch.style.background).toBe('rgb(1, 2, 3)')
+    expect(label).toHaveTextContent('Distanz')
+    expect(value).toHaveTextContent('−20')
+    expect(unit).toHaveTextContent('km')
+  })
+
   it('shows the tooltip of a bucket without values', async () => {
     const sparse = [{ ...series[0], values: new Map([[buckets[0].key, 10]]) }]
     render(chart({ series: sparse, activeIndex: 2 }))
 
     await waitFor(() => expect(tooltipText()).toContain('KW 3'))
-    expect(tooltipText()).toContain('Distanz:')
+    expect(tooltipText()).toContain('Distanz')
+    expect(tooltipText()).toContain('—')
   })
 
   it('hides the tooltip when no bucket is hovered anywhere', async () => {

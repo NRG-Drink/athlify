@@ -1,4 +1,4 @@
-import { Box, Button, Center, Flex, Stack, Text, useBreakpointValue } from '@chakra-ui/react'
+import { Box, Button, Center, Flex, Grid, Stack, Text, useBreakpointValue } from '@chakra-ui/react'
 import { memo, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -471,14 +471,38 @@ function TrendTooltip({ row, series, markers }: TrendTooltipProps) {
       <Text fontSize="sm" color="fg.muted">
         {row.label}
       </Text>
-      {series.map((entry) => (
-        <Text key={entry.key} fontSize="sm">
-          {entry.label}:{' '}
-          <Text as="span" textStyle="kpiSmall">
-            {format.measure(row[entry.key] as number | undefined, entry.unit, entry.decimals)}
-          </Text>
-        </Text>
-      ))}
+      <Grid
+        templateColumns="auto auto auto auto"
+        columnGap="2"
+        rowGap="1"
+        alignItems="baseline"
+        fontSize="sm"
+      >
+        {series.map((entry) => {
+          const value = row[entry.key] as number | undefined
+          return (
+            <Box key={entry.key} display="contents" data-series={entry.key}>
+              <Box
+                aria-hidden
+                w="2.5"
+                h="2.5"
+                borderRadius="sm"
+                alignSelf="center"
+                style={{ background: entry.color }}
+              />
+              <Text>{entry.label}</Text>
+              <Text
+                textStyle="kpiSmall"
+                textAlign="end"
+                color={value === undefined ? 'fg.muted' : undefined}
+              >
+                {value === undefined ? '—' : format.number(value, entry.decimals).replace('-', '−')}
+              </Text>
+              <Text color="fg.muted">{value === undefined ? '' : entry.unit}</Text>
+            </Box>
+          )
+        })}
+      </Grid>
       {events.map((event) => (
         <Text key={event.id} fontSize="sm" style={{ color: event.color }}>
           {event.name}
