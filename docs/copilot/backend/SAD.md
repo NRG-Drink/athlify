@@ -279,6 +279,13 @@ additionally manage user accounts. Administrator privileges must not expose
 other users' personal data outside explicitly authorized user-management
 operations.
 
+`HashService` hashes and verifies passwords, including the earlier unsalted
+format, and `PasswordUpgrade` rewrites an outdated hash after a successful
+login ([ADR-023](adr/ADR-023-password-hashing.md)). A login stores its session
+only while the verified password is still current, and `PasswordChangeCommit`
+saves a changed or reset password and revokes sessions in one transaction. A
+user's own change is dropped if the password was changed since it was verified.
+Login is not rate limited yet.
 
 ## Scalability
 

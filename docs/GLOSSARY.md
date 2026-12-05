@@ -272,6 +272,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   description and actions, and exactly one UI state body (loading, empty,
   error or ready). See [`SAD.md`](copilot/frontend/SAD.md#page-frame).
 
+**Password hash** — The stored form of a password: a salted, deliberately
+  slow, one-way value that records its own work factor. See
+  [ADR-023](copilot/backend/adr/ADR-023-password-hashing.md).
+
   **Period** — A quick Dashboard range resolved against today: the last 42 days, this
   year to date (YTD), the first half (1 January – 30 June), the second half
   (1 July – 31 December) or the full year (1 January – 31 December) of this year, or all

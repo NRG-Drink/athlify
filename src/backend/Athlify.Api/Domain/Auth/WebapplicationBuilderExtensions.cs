@@ -1,5 +1,6 @@
 ﻿using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -23,7 +24,11 @@ public static class WebapplicationBuilderExtensions
             .AddSingleton<PasswordPolicy>()
             .AddScoped<ITokenService, TokenService>()
             .AddScoped<ICookieService, CookieService>()
-            .AddScoped<IHashService, HashService>()
+            .Configure<PasswordHasherOptions>(options => options.IterationCount = HashService.PasswordIterationCount)
+            .AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>()
+            .AddSingleton<IHashService, HashService>()
+            .AddScoped<PasswordUpgrade>()
+            .AddScoped<PasswordChangeCommit>()
             .AddScoped<ICurrentUser, CurrentUserFromHttpContext>();
 
         return builder;
