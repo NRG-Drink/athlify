@@ -244,7 +244,7 @@ export function useActivitiesGridColumns({
           if (!data) return null
           const label = t('activities.merge.select', { date: format.dateTime(data.date) })
           return (
-            <Box display="grid" gridAutoFlow="column" alignItems="center" justifyContent="center" gap="1">
+            <Box display="flex" alignItems="center" height="100%" gap="1">
               <Checkbox.Root
                 size="sm"
                 checked={selectedActivityIds.has(data.id)}
@@ -253,7 +253,7 @@ export function useActivitiesGridColumns({
                 <Checkbox.HiddenInput aria-label={label} title={label} />
                 <Checkbox.Control />
               </Checkbox.Root>
-              {data.source === 'MERGED' && (
+              {data.source === 'MERGED' ? (
                 <TableTooltip content={t('activities.merge.openOriginals')}>
                   <Button
                     size="xs"
@@ -264,6 +264,8 @@ export function useActivitiesGridColumns({
                     <LuLink aria-hidden />
                   </Button>
                 </TableTooltip>
+              ) : (
+                <Box boxSize="6" aria-hidden />
               )}
             </Box>
           )
