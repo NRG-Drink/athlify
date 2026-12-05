@@ -290,6 +290,15 @@ values; they are not stored, and the Garage only displays them
 - A last service date may be at most one day in the future, like activity
   dates.
 
+**Due badge in the navigation.** The Garage entry of the Primary Navigation
+shows how many of the user's maintenance cycles are `DUE`; `DUE_SOON` is not
+counted, and the number matches the "due" figure of the Garage. On small
+screens the menu button shows it too, so it is visible without opening the
+menu. Above 99 it reads "99+". Nothing is shown at zero or while the number is
+unknown (loading or failed). It is updated after a change in the Garage and
+otherwise at the next page change, also for changes caused by rides or by days
+passing; there is no polling.
+
 ### 3.6 Body-Stats
 
 The Body-Stats page lets users record and manage personal body data over time.
@@ -508,8 +517,9 @@ The wireframes show the domain views of the application. They do not prescribe a
 
 ```text
 ┌────────────────────────────────────────────────────┐
-│ Athlify  Dashboard | Activities | Garage | Stats    │
+│ Athlify  Dashboard | Activities | Garage ▲3 | Stats │
 │                         | Events                    │
+│ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
 │ Compare: [Off] [Last year] [Previous]              │

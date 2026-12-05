@@ -20,7 +20,7 @@ public sealed class GadgetDistanceDataLoader(
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        var usage = await usageQuery.LoadAsync(db, [], keys, cancellationToken);
+        var usage = await usageQuery.LoadAsync(db, [], keys, null, cancellationToken);
         return keys.Distinct().ToDictionary(id => id, id => usage.DistanceOfGadget(id));
     }
 }

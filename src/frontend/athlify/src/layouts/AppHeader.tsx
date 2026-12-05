@@ -4,9 +4,12 @@ import { BrandMark } from '../components/BrandMark'
 import { paths } from '../navigation/paths'
 import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
+import { useDueMaintenanceCount } from './useDueMaintenanceCount'
 import { UserMenu } from './UserMenu'
 
 export function AppHeader() {
+  const dueCount = useDueMaintenanceCount()
+
   return (
     <Box
       as="header"
@@ -19,7 +22,7 @@ export function AppHeader() {
     >
       <Container maxW="7xl">
         <Flex h="16" align="center" gap={{ base: '2', md: '8' }}>
-          <MobileNav />
+          <MobileNav dueCount={dueCount} />
           <Link
             asChild
             display="flex"
@@ -38,7 +41,7 @@ export function AppHeader() {
               Athlify
             </RouterLink>
           </Link>
-          <PrimaryNav />
+          <PrimaryNav dueCount={dueCount} />
           <Box ms="auto">
             <UserMenu />
           </Box>

@@ -117,6 +117,7 @@ type Query {
     @cost(weight: "10")
   users: [User!]! @cost(weight: "10")
   me: User! @cost(weight: "10")
+  dueMaintenanceCycleCount: Int! @cost(weight: "10")
   vehicles(
     "Returns the first _n_ elements from the list."
     first: Int

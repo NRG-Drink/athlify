@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-rout
 import { AuthContext, type AuthContextValue } from '../../auth/context'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 import { routes as appRoutes } from '../../routes'
-import { createTestEnvironment } from './relay'
+import { createTestEnvironment, type Handler } from './relay'
 
 export const defaultAuth: AuthContextValue = {
   isLoggedIn: true,
@@ -22,16 +22,22 @@ const emptyGarage = {
   gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
 }
 
+const emptyAnswers: Handler = (operation) => {
+  if (operation === 'useDueMaintenanceCountQuery') return { data: { dueMaintenanceCycleCount: 0 } }
+  return { data: operation === 'GaragePageQuery' ? emptyGarage : {} }
+}
+
 export function renderRoute(
   initialPath: string,
   routes: RouteObject[] = appRoutes,
   authOverrides: Partial<AuthContextValue> = {},
+  handler: Handler = () => undefined,
 ) {
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
   const user = userEvent.setup()
-  const { environment } = createTestEnvironment((operation) => ({
-    data: operation === 'GaragePageQuery' ? emptyGarage : {},
-  }))
+  const { environment, calls } = createTestEnvironment(
+    (operation, variables) => handler(operation, variables) ?? emptyAnswers(operation, variables),
+  )
   const result = render(
     <RelayEnvironmentProvider environment={environment}>
       <ChakraProviderAthlify>
@@ -41,5 +47,5 @@ export function renderRoute(
       </ChakraProviderAthlify>
     </RelayEnvironmentProvider>,
   )
-  return { ...result, router, user }
+  return { ...result, calls, router, user }
 }

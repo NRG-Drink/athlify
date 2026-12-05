@@ -3,9 +3,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuMenu } from 'react-icons/lu'
 import { BrandMark } from '../components/BrandMark'
+import { DueCountBadge } from './DueCountBadge'
 import { NavLinks } from './PrimaryNav'
 
-export function MobileNav() {
+interface MobileNavProps {
+  /** Due maintenance cycles shown on the menu button and the Garage entry; null while unknown. */
+  dueCount: number | null
+}
+
+export function MobileNav({ dueCount }: MobileNavProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -13,8 +19,18 @@ export function MobileNav() {
     <Box hideFrom="md">
       <Drawer.Root open={open} onOpenChange={(details) => setOpen(details.open)} placement="start">
         <Drawer.Trigger asChild>
-          <IconButton variant="ghost" size="sm" aria-label={t('layout.openMenu')}>
+          <IconButton
+            variant="ghost"
+            size="sm"
+            position="relative"
+            aria-label={
+              dueCount ? t('layout.openMenuWithDue', { count: dueCount }) : t('layout.openMenu')
+            }
+          >
             <LuMenu />
+            {!!dueCount && (
+              <DueCountBadge count={dueCount} position="absolute" top="-2" insetEnd="-2" />
+            )}
           </IconButton>
         </Drawer.Trigger>
         <Portal>
@@ -34,7 +50,11 @@ export function MobileNav() {
               </Drawer.Header>
               <Drawer.Body>
                 <Box as="nav" aria-label={t('nav.primaryLabel')}>
-                  <NavLinks direction="column" onNavigate={() => setOpen(false)} />
+                  <NavLinks
+                    dueCount={dueCount}
+                    direction="column"
+                    onNavigate={() => setOpen(false)}
+                  />
                 </Box>
               </Drawer.Body>
               <Drawer.CloseTrigger asChild>
