@@ -184,7 +184,7 @@ In short:
   read-only block below the fields, headed by a `kicker` "Berechnet", marked
   with `*` and explained by the note "* Wird automatisch berechnet."; a
   missing value shows "—".
-- Forms that remain (for example, Body-Stats) use `DateField` (a Chakra `DatePicker`, typed as
+- Dialog forms (for example, the Garage) use `DateField` (a Chakra `DatePicker`, typed as
   `TT.MM.JJJJ`, `1.2.25` is read as 01.02.2025; text that is not a date
   stays as typed and the form's validation reports it) and times with
   `TimeField` (`HH:MM`, typed or picked from hours and five-minute steps);
@@ -275,6 +275,16 @@ panel. These are permanent page sections, not tabbed views.
   and an icon; semantic status colors are supplementary, never the only
   signal. On narrow screens the details follow the list; at `lg` they sit
   beside it.
+- **Details fold.** Price and description (gadgets also the purchase date) sit
+  in a closed `Collapsible` ("Details"), rendered only when there is something
+  to show. Cards in a row align to the top, so opening one does not stretch the
+  others. Gadget tiles show tags and the source badge like bicycle cards.
+- **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
+  (gadgets) and tags come first; purchase date, deactivation date, price and
+  description sit under "Weitere Details", open when one has a value or an
+  error. A price has no currency unit until the currency is decided.
+- **Row buttons** name their item ("«Gravi» bearbeiten"); after a delete the
+  focus goes to the section's add button.
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
 
 ## Admin screens
@@ -311,11 +321,11 @@ Before designing something new, check whether one of these already covers it
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
 | `DataTable` | Every list table, sorted by the server (controlled `sort`; a first click sorts descending). It also renders the count above the rows (`count`, 0.875rem `fg.muted`) and "load more" with its inline error (`pagination`), so tables never build these themselves; `DataTableSkeleton` is their loading state. The header spans the full width: every header cell, the row-actions column included, is sticky on `bg`, so rows never show through it while scrolling. A column with a `description` explains itself in a tooltip (see below). A column can declare a `filter`: its trigger shows the ticked count (`brand.subtle` badge with `brand.fg`) and opens a `FilterPopover`. |
-| `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; forms use chips instead (see "Row actions and forms"). |
+| `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; forms use it directly under a text label (never inside `Field.Root`, which would give every checkbox the group's name). |
 | `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. `DataTable` columns set `description`; self-explaining headers there get none. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
-| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
+| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |

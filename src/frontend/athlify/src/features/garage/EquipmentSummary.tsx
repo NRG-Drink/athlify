@@ -50,7 +50,7 @@ export function EquipmentDetails({ price, description, purchaseDate }: Equipment
   return (
     <Collapsible.Root>
       <Collapsible.Trigger asChild>
-        <Button size="sm" variant="ghost" px="0">
+        <Button size="sm" variant="ghost">
           <Collapsible.Indicator
             transition="transform 0.15s"
             _open={{ transform: 'rotate(90deg)' }}

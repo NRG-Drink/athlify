@@ -57,6 +57,7 @@ export function EquipmentFields({
         onChange={(value) => onChange(field, value)}
         invalid={!!errors[field]}
         portalled={false}
+        floating
       />
       <Field.ErrorText>{errors[field]}</Field.ErrorText>
     </Field.Root>
