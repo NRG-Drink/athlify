@@ -94,6 +94,21 @@ describe('due maintenance badge', () => {
     expect(calls(COUNT_QUERY)).toHaveLength(2)
   })
 
+  it('hides a shown count when a later request fails', async () => {
+    let requests = 0
+    const { router } = render(
+      answering(() => {
+        requests += 1
+        return requests === 1 ? count(2) : graphqlError('SERVER_ERROR')
+      }),
+    )
+    await garageLink(dueName(2))
+
+    await act(() => router.navigate(paths.events))
+
+    expect(await garageLink('Garage')).toBeVisible()
+  })
+
   it('ignores an answer that a later request has replaced', async () => {
     let answerFirst: (value: unknown) => void = () => {}
     let requests = 0
