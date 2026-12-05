@@ -118,8 +118,12 @@ the complete overview and no longer select tabs.
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
   ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
-  sit in a "more details" fold that opens for a value or an error. Maintenance
-  cycles keep their own `MaintenanceFormDialog`.
+  sit in a "more details" fold that opens for a value or an error.
+- `MaintenanceFormDialog` does the same for maintenance cycles with
+  `maintenanceValues.ts`: it requires a name, a bicycle or gadget and at least
+  one positive interval, shows client and server errors under their fields and
+  moves the focus to the first one. "Log service" in a maintenance row reports
+  a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, adds a new tag to that list without a refetch.
 - Cards and tiles show price and description (gadgets also the purchase date)
