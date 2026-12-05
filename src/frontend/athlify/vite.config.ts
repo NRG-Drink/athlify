@@ -46,11 +46,5 @@ export default defineConfig({
     testTimeout: 15_000,
     // Half the cores: a worker per core spawned 40+ workers on a big machine and starved the rest, while 4 workers doubled the run time.
     maxWorkers: '50%',
-    coverage: {
-      provider: 'v8', // Use 'v8' for built-in coverage
-      reporter: ['text', 'json', 'html'], // Formats for the coverage report
-      include: ['src/**/*'], // Include files for coverage
-      exclude: ['node_modules'], // Exclude specific files
-    },
   },
 })
