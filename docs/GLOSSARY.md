@@ -168,8 +168,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Garage bicycle card grid** — The responsive photo-led cards in the Garage's
   Bicycles section. Each card identifies one bicycle and shows its total
-  distance and relevant details. See
-  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-bicycle-card-grid).
+  distance, maintenance state and relevant details. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
   break or goal, with an Event type, a start date and an optional end date.
@@ -192,8 +192,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   or sensor. See [`data-model.md`](concept/data-model.md).
 
 **Garage** — The personal area for managing bicycles, gadgets and maintenance
-  in one responsive overview. Its Bicycles, Gadgets and Maintenance sections
-  stay visible together. See [`CONCEPT.md`](concept/CONCEPT.md).
+  in one responsive overview: the "Up next" maintenance list, then Bicycles and
+  Gadgets. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
@@ -205,6 +205,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **Idempotency** — Repeated execution of the same synchronization operation does
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
+
+**Log service** — Garage action that sets the last service date of one
+  maintenance cycle. No service history is kept. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Indoor/Outdoor** **(open)** — The activity type indicating whether a cycling
   session took place indoors or outdoors; the authoritative determination rule
@@ -223,8 +227,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 ## M — R
 
 **Maintenance cycle** — A maintenance schedule of exactly one bicycle or
-  gadget, with an interval in kilometers, in days or both. Selecting it
-  shows its current details without hiding other Garage sections. See
+  gadget, with an interval in kilometers, in days or both. The Garage lists it
+  under "Up next" with its status and progress. See
   [`data-model.md`](concept/data-model.md).
 
 **Maintenance status** — Calculated state of a maintenance cycle: `OK`,

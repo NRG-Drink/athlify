@@ -3,35 +3,23 @@ import { useTranslation } from 'react-i18next'
 import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
 import { brandAndModel, vehicleLabel } from '../../lib/equipment'
-import {
-  DeactivatedBadge,
-  EquipmentActions,
-  EquipmentDetails,
-  SourceBadge,
-} from './EquipmentSummary'
+import { ActionsMenu } from './ActionsMenu'
+import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
 import type { Gadget } from './garageTypes'
 
-interface GadgetTileProps {
+interface GadgetRowProps {
   gadget: Gadget
   onEdit: () => void
   onDelete: () => void
 }
 
-export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
+export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
   const { t } = useTranslation()
   const name = vehicleLabel(gadget)
 
   return (
-    <Grid
-      as="article"
-      gap="3"
-      p="4"
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="l2"
-    >
-      <Flex align="center" gap="3">
+    <Stack as="li" gap="2" p="4" borderBottomWidth="1px" borderColor="border">
+      <Grid gap="4" alignItems="center" templateColumns="auto minmax(0, 1fr) auto">
         <LuWatch aria-hidden />
         <Stack gap="1" minW="0">
           <Heading as="h3" size="md" overflowWrap="anywhere">
@@ -43,7 +31,8 @@ export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
             </Text>
           )}
         </Stack>
-      </Flex>
+        <ActionsMenu name={name} onEdit={onEdit} onDelete={onDelete} />
+      </Grid>
       <Text textStyle="sm" color="fg.muted">
         {t('garage.gadgets.mountedOn', {
           equipment: gadget.vehicles.map(vehicleLabel).join(', ') || t('garage.noEquipment'),
@@ -54,12 +43,13 @@ export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
         <TagChips tags={gadget.tags} />
         <SourceBadge source={gadget.source} />
       </Flex>
-      <EquipmentDetails
-        price={gadget.price}
-        description={gadget.description}
-        purchaseDate={gadget.purchaseDate}
-      />
-      <EquipmentActions name={name} onEdit={onEdit} onDelete={onDelete} />
-    </Grid>
+      <Flex justify="flex-start">
+        <EquipmentDetails
+          price={gadget.price}
+          description={gadget.description}
+          purchaseDate={gadget.purchaseDate}
+        />
+      </Flex>
+    </Stack>
   )
 }

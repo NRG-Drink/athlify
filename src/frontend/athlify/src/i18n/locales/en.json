@@ -382,20 +382,25 @@
         "deleted": "Gadget deleted."
       },
       "maintenance": {
-        "title": "Maintenance",
+        "title": "Up next",
         "add": "Add maintenance interval",
         "editTitle": "Edit maintenance interval",
         "addTitle": "Add maintenance interval",
         "emptyTitle": "No maintenance intervals",
         "emptyMessage": "Add an interval to keep the next service in view.",
-        "distanceSinceService": "{{distance}} km since last service",
-        "daysSinceService": "{{days}} days since last service",
-        "intervalDistance": "Interval: {{distance}} km",
-        "intervalDays": "Interval: {{days}} days",
         "lastServiceDate": "Last service: {{date}}",
         "lastServiceDateMissing": "Last service: —",
         "saved": "Maintenance interval saved.",
-        "deleted": "Maintenance interval deleted."
+        "deleted": "Maintenance interval deleted.",
+        "distanceProgress": "{{used}} / {{interval}} km",
+        "daysProgress": "{{used}} / {{interval}} days",
+        "logService": "Log service",
+        "logServiceNamed": "Log service: {{name}}",
+        "serviceDate": "Service date",
+        "cancelService": "Cancel",
+        "nothingDue": "Nothing is due right now.",
+        "others_one": "{{count}} more interval",
+        "others_other": "{{count}} more intervals"
       },
       "distance": {
         "label": "Total",
@@ -411,7 +416,8 @@
         "edit": "Edit",
         "delete": "Delete",
         "editNamed": "Edit “{{name}}”",
-        "deleteNamed": "Delete “{{name}}”"
+        "deleteNamed": "Delete “{{name}}”",
+        "menuNamed": "Actions for “{{name}}”"
       },
       "delete": {
         "vehicle": {
@@ -468,7 +474,8 @@
         "invalidDate": "Enter a date as DD.MM.YYYY.",
         "priceNegative": "The price must not be negative.",
         "priceTooLarge": "The price is too large.",
-        "deactivationBeforePurchase": "The date must not be before the purchase date."
+        "deactivationBeforePurchase": "The date must not be before the purchase date.",
+        "serviceDateInFuture": "The date must not be in the future."
       },
       "errors": {
         "saveFailed": "The change could not be saved.",
@@ -481,6 +488,28 @@
         "moreDetails": "More details",
         "noBicycles": "No bicycles to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
+      },
+      "add": "Add",
+      "retired": "Out of service ({{count}})",
+      "summary": {
+        "due_one": "{{count}} due",
+        "due_other": "{{count}} due",
+        "dueSoon_one": "{{count}} due soon",
+        "dueSoon_other": "{{count}} due soon",
+        "bicycles_one": "{{count}} bicycle",
+        "bicycles_other": "{{count}} bicycles",
+        "gadgets_one": "{{count}} gadget",
+        "gadgets_other": "{{count}} gadgets"
+      },
+      "equipmentStatus": {
+        "DUE_one": "{{count}} due",
+        "DUE_other": "{{count}} due",
+        "DUE_SOON_one": "{{count}} due soon",
+        "DUE_SOON_other": "{{count}} due soon",
+        "UNKNOWN_one": "{{count}} unknown",
+        "UNKNOWN_other": "{{count}} unknown",
+        "OK_one": "All good",
+        "OK_other": "All good"
       }
     },
     "sources": {

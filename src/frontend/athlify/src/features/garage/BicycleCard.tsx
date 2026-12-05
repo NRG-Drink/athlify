@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
-import {
-  DeactivatedBadge,
-  EquipmentActions,
-  EquipmentDetails,
-  SourceBadge,
-} from './EquipmentSummary'
+import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
 import type { Vehicle } from './garageTypes'
+import { equipmentStatus } from './maintenance'
+import { StatusBadge } from './StatusBadge'
 
 interface BicycleCardProps {
   bicycle: Vehicle
@@ -23,6 +21,7 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
   const { t } = useTranslation()
   const format = useFormat()
   const name = vehicleLabel(bicycle)
+  const maintenance = equipmentStatus(bicycle.maintenanceCycles)
 
   return (
     <Grid
@@ -40,7 +39,7 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
         name={name}
         photoVersion={photoVersion}
       />
-      <Grid gap="3" templateColumns="minmax(0, 1fr) auto" alignItems="start">
+      <Flex justify="space-between" align="flex-start" gap="2">
         <Stack gap="1" minW="0">
           <Heading as="h3" size="lg" overflowWrap="anywhere">
             {name}
@@ -51,7 +50,10 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
             </Text>
           )}
         </Stack>
-        <Stack gap="1" align="flex-end">
+        <ActionsMenu name={name} onEdit={onEdit} onDelete={onDelete} />
+      </Flex>
+      <Flex justify="space-between" align="flex-end" gap="4" wrap="wrap">
+        <Stack gap="1">
           <Text textStyle="kicker" color="fg.muted">
             {t('garage.distance.label')}
           </Text>
@@ -64,7 +66,12 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
             </Text>
           </Flex>
         </Stack>
-      </Grid>
+        {maintenance && (
+          <StatusBadge status={maintenance.status}>
+            {t(`garage.equipmentStatus.${maintenance.status}`, { count: maintenance.count })}
+          </StatusBadge>
+        )}
+      </Flex>
       <Flex wrap="wrap" align="center" gap="2">
         <DeactivatedBadge date={bicycle.deactivationDate} />
         <TagChips tags={bicycle.tags} />
@@ -76,7 +83,6 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
           : t('garage.purchaseDateMissing')}
       </Text>
       <EquipmentDetails price={bicycle.price} description={bicycle.description} />
-      <EquipmentActions name={name} onEdit={onEdit} onDelete={onDelete} />
     </Grid>
   )
 }

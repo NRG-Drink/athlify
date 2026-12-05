@@ -181,10 +181,11 @@ presenting incomplete data as successfully imported.
 
 The Garage is the personal area for managing the user's bicycles and gadgets.
 All Garage entries belong to the owning user and can be viewed, created,
-updated and deleted from one responsive overview with separate Bicycles,
-Gadgets and Maintenance sections. Each section has its own empty state and
-create action. Selecting a maintenance interval shows its current details
-without hiding the other Garage sections.
+updated and deleted from one responsive overview. It starts with the
+maintenance that needs attention ("Up next"), followed by Bicycles and Gadgets.
+One "Add" menu creates all three; each section also has its own empty state with
+its create action. Deactivated bicycles and gadgets are folded away under
+"Out of service".
 
 **Bicycles** can be entered manually or imported and synchronized from Strava.
 A bicycle contains:
@@ -231,10 +232,11 @@ imported through Strava and must report synchronization errors without
 discarding local changes.
 
 When a gadget is selected, the user can view its details, all linked bicycles
-and its maintenance intervals. The Maintenance section lists current cycles
-with their calculated status and shows the selected cycle's interval and last
-service date. It does not create service-history records; the latest service
-date is part of the current cycle.
+and its maintenance intervals. The "Up next" section lists the current cycles
+with their calculated status, progress and last service date; cycles that are
+fine or inactive are folded away. "Log service" sets a cycle's last service
+date (today unless changed, never in the future). It does not create
+service-history records; the latest service date is part of the current cycle.
 
 **Ridden distance and maintenance status.** The backend calculates these
 values; they are not stored, and the Garage only displays them

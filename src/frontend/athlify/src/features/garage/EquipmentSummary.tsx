@@ -1,6 +1,6 @@
-import { Badge, Button, Collapsible, Flex, Stack, Text } from '@chakra-ui/react'
+import { Badge, Button, Collapsible, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { LuArchive, LuPencil, LuRefreshCw, LuTrash2 } from 'react-icons/lu'
+import { LuArchive, LuPencil, LuRefreshCw } from 'react-icons/lu'
 import { FoldIndicator } from '../../components/FoldIndicator'
 import { useFormat } from '../../i18n/useFormat'
 import { isDeactivated } from '../../lib/equipment'
@@ -71,38 +71,5 @@ export function EquipmentDetails({ price, description, purchaseDate }: Equipment
         </Stack>
       </Collapsible.Content>
     </Collapsible.Root>
-  )
-}
-
-interface EquipmentActionsProps {
-  name: string
-  onEdit: () => void
-  onDelete: () => void
-}
-
-export function EquipmentActions({ name, onEdit, onDelete }: EquipmentActionsProps) {
-  const { t } = useTranslation()
-
-  return (
-    <Flex gap="2" wrap="wrap">
-      <Button
-        size="sm"
-        variant="outline"
-        aria-label={t('garage.actions.editNamed', { name })}
-        onClick={onEdit}
-      >
-        <LuPencil aria-hidden />
-        {t('garage.actions.edit')}
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        aria-label={t('garage.actions.deleteNamed', { name })}
-        onClick={onDelete}
-      >
-        <LuTrash2 aria-hidden />
-        {t('garage.actions.delete')}
-      </Button>
-    </Flex>
   )
 }

@@ -7,7 +7,9 @@ import {
   getVehiclePhoto,
   putVehiclePhoto,
 } from '../../../features/garage/vehiclePhotoApi'
+import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
+import { chooseAction, chooseAdd } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
@@ -50,10 +52,11 @@ describe('GaragePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Velos' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
-    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 3, name: 'Gravi' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 3, name: 'Computer' })).toBeVisible()
-    expect(screen.getAllByText('Fällig')).toHaveLength(2)
+    expect(screen.getByText('Fällig')).toBeVisible()
+    expect(screen.getByText('1 fällig')).toBeVisible()
     expect(screen.getAllByRole('heading', { name: 'Kette reinigen' })).toHaveLength(1)
   })
 
@@ -62,18 +65,21 @@ describe('GaragePage', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Velos' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
-    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
   })
 
   it('shows independent empty states and keeps create actions available', async () => {
-    renderPage(() => garage({ vehicles: [], gadgets: [] }))
+    const { user } = renderPage(() => garage({ vehicles: [], gadgets: [] }))
 
     expect(await screen.findByText('Noch keine Velos')).toBeVisible()
     expect(screen.getByText('Noch keine Gadgets')).toBeVisible()
     expect(screen.getByText('Keine Wartungsintervalle')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Velo hinzufügen' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Gadget hinzufügen' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Wartungsintervall hinzufügen' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }))
+    expect(
+      await screen.findByRole('menuitem', { name: 'Wartungsintervall hinzufügen' }),
+    ).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('does not turn a missing equipment connection into an empty state', async () => {
@@ -98,8 +104,8 @@ describe('GaragePage', () => {
       return { data: null }
     })
 
-    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
-    await user.click(screen.getByRole('button', { name: 'Wartungsintervall hinzufügen' }))
+    await screen.findByRole('heading', { level: 2, name: 'Als Nächstes' })
+    await chooseAdd(user, 'Wartungsintervall hinzufügen')
     const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' })
     await user.type(within(dialog).getByLabelText('Name des Intervalls'), 'Service')
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
@@ -142,7 +148,7 @@ describe('GaragePage', () => {
 
     await screen.findByRole('heading', { level: 2, name: 'Velos' })
     expect(getVehiclePhoto).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Velo hinzufügen' }))
+    await chooseAdd(user, 'Velo hinzufügen')
     const dialog = screen.getByRole('dialog', { name: 'Velo hinzufügen' })
     await user.type(within(dialog).getByLabelText('Marke'), 'Canyon')
     await user.type(within(dialog).getByLabelText('Modell'), 'Endurace')
@@ -166,7 +172,7 @@ describe('GaragePage', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Bicycles' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
-    expect(screen.getByRole('heading', { level: 2, name: 'Maintenance' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Up next' })).toBeVisible()
   })
 })
 
@@ -194,7 +200,7 @@ describe('equipment display and delete', () => {
   })
 
   it('shows source, tags and deactivation of a gadget', async () => {
-    renderWith(
+    const page = renderWith(
       {},
       {
         vehicles: [],
@@ -204,9 +210,9 @@ describe('equipment display and delete', () => {
       },
     )
 
-    const tile = (await screen.findByRole('heading', { level: 3, name: 'Computer' })).closest(
-      'article',
-    )!
+    await page.user.click(await screen.findByRole('button', { name: 'Ausser Betrieb (1)' }))
+
+    const tile = (await screen.findByRole('heading', { level: 3, name: 'Computer' })).closest('li')!
 
     expect(within(tile).getByText('Manuell')).toBeVisible()
     expect(within(tile).getByText('Licht')).toBeVisible()
@@ -215,7 +221,7 @@ describe('equipment display and delete', () => {
 
   it('names the consequences, deletes and focuses the add button', async () => {
     const page = renderWith({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: bicycle.id } }) })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+    await chooseAction(page.user, 'Gravi', 'Löschen')
     expect(screen.getByRole('alertdialog')).toHaveTextContent(
       'Aktivitäten und Gadgets bleiben, verlieren aber die Zuordnung.',
     )
@@ -224,14 +230,12 @@ describe('equipment display and delete', () => {
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(page.calls(DELETE_BICYCLE)).toEqual([{ id: bicycle.id }])
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Velo hinzufügen' })).toHaveFocus(),
-    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Hinzufügen' })).toHaveFocus())
   })
 
   it('deletes nothing when cancelled', async () => {
     const page = renderWith()
-    await page.user.click(await screen.findByRole('button', { name: '«Computer» löschen' }))
+    await chooseAction(page.user, 'Computer', 'Löschen')
     expect(screen.getByRole('alertdialog')).toHaveTextContent('mit seinen Wartungsintervallen')
 
     await page.user.click(
@@ -249,7 +253,7 @@ describe('equipment display and delete', () => {
         errors: [{ message: 'server text' }],
       }),
     })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+    await chooseAction(page.user, 'Gravi', 'Löschen')
 
     await confirm(page)
 
@@ -259,7 +263,7 @@ describe('equipment display and delete', () => {
 
   it('closes and reloads when the record is already gone', async () => {
     const page = renderWith({ [DELETE_BICYCLE]: () => ({ data: { deleteVehicle: null } }) })
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» löschen' }))
+    await chooseAction(page.user, 'Gravi', 'Löschen')
 
     await confirm(page)
 
@@ -273,9 +277,8 @@ describe('maintenance cycles', () => {
     const page = renderWith({
       [UPDATE_CYCLE]: () => ({ data: { updateMaintenanceCycle: { id: 'cycle-1' } } }),
     })
-    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
-    const section = screen.getByRole('region', { name: 'Wartung' })
-    await page.user.click(within(section).getByRole('button', { name: 'Bearbeiten' }))
+    await screen.findByRole('heading', { level: 2, name: 'Als Nächstes' })
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Bearbeiten')
     const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall bearbeiten' })
     const name = within(dialog).getByLabelText(/Name des Intervalls/)
     expect(name).toHaveValue('Kette reinigen')
@@ -304,10 +307,9 @@ describe('maintenance cycles', () => {
     const page = renderWith({
       [DELETE_CYCLE]: () => ({ data: { deleteMaintenanceCycle: 'cycle-1' } }),
     })
-    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
-    const section = screen.getByRole('region', { name: 'Wartung' })
+    await screen.findByRole('heading', { level: 2, name: 'Als Nächstes' })
 
-    await page.user.click(within(section).getByRole('button', { name: 'Löschen' }))
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Löschen')
     expect(page.calls(DELETE_CYCLE)).toHaveLength(0)
     await confirm(page)
 
@@ -340,7 +342,7 @@ describe('bicycle photo', () => {
       },
       { vehicles: [withPhoto] },
     )
-    await page.user.click(await screen.findByRole('button', { name: '«Gravi» bearbeiten' }))
+    await chooseAction(page.user, 'Gravi', 'Bearbeiten')
     const dialog = screen.getByRole('dialog')
 
     await page.user.click(within(dialog).getByRole('button', { name: 'Foto entfernen' }))
@@ -350,5 +352,71 @@ describe('bicycle photo', () => {
 
     await waitFor(() => expect(deleteVehiclePhoto).toHaveBeenCalledWith(bicycle.uid))
     expect(putVehiclePhoto).not.toHaveBeenCalled()
+  })
+})
+
+const LOG_SERVICE = 'Service erfassen: Kette reinigen · Gravi'
+
+describe('logging a service', () => {
+  it('saves today and keeps the rest of the interval', async () => {
+    const page = renderWith({
+      [UPDATE_CYCLE]: () => ({ data: { updateMaintenanceCycle: { id: 'cycle-1' } } }),
+    })
+
+    await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
+    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    expect(page.calls(UPDATE_CYCLE)[0]).toMatchObject({
+      id: 'cycle-1',
+      maintenanceCycle: {
+        vehicleId: 'vehicle-1',
+        gadgetId: null,
+        name: 'Kette reinigen',
+        intervalDistance: 500,
+        lastServiceDate: localDateKey(new Date()),
+        description: 'Kette und Kassette prüfen',
+      },
+    })
+    await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+  })
+
+  it('does not save a date in the future', async () => {
+    const page = renderWith()
+
+    await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
+    const field = screen.getByRole('textbox', { name: 'Datum des Service' })
+    await page.user.clear(field)
+    await page.user.type(field, '01.01.2999')
+    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    expect(screen.getByText('Das Datum darf nicht in der Zukunft liegen.')).toBeVisible()
+    expect(page.calls(UPDATE_CYCLE)).toHaveLength(0)
+  })
+})
+
+describe('folded content', () => {
+  it('hides intervals that need nothing and retired equipment until asked', async () => {
+    const serviced = { ...bicycle.maintenanceCycles[0], status: 'OK' }
+    const retired = {
+      ...bicycle,
+      id: 'vehicle-2',
+      nickname: 'Oldie',
+      deactivationDate: '2020-01-01',
+      maintenanceCycles: [],
+    }
+    const page = renderWith(
+      {},
+      { vehicles: [{ ...bicycle, maintenanceCycles: [serviced] }, retired], gadgets: [] },
+    )
+
+    expect(await screen.findByText('Zurzeit ist nichts fällig.')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Kette reinigen' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Oldie' })).not.toBeInTheDocument()
+
+    await page.user.click(screen.getByRole('button', { name: '1 weiteres Intervall' }))
+    await page.user.click(screen.getByRole('button', { name: 'Ausser Betrieb (1)' }))
+
+    expect(await screen.findByRole('heading', { name: 'Kette reinigen' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Oldie' })).toBeVisible()
   })
 })
