@@ -14,17 +14,18 @@ simple and useful as input for future AI-assisted work.
 
 ## Workflow
 
-1. Derive a short, specific title from the request. Write the issue in the
-   user's language and use this body structure:
+1. Derive a short, specific title from the request. Write issue titles and
+   bodies in English, regardless of the request's language, unless the user
+   explicitly asks for another language. Use this body structure:
 
    ```markdown
-   ## Ziel
+   ## Goal
    <intended outcome>
 
-   ## Beschreibung
+   ## Description
    <brief scope and context>
 
-   ## Akzeptanzkriterien
+   ## Acceptance criteria
    - <observable outcome>
    ```
 
