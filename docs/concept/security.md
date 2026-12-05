@@ -4,7 +4,7 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 
 These are target security requirements. The backend implements authenticated
 sessions and enforces ownership for every personal record
-([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)); Strava
+([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)); Wahoo
 integration remains planned.
 
 ## Authentication and authorization
@@ -28,14 +28,17 @@ integration remains planned.
   accounts only and never grants access to another user's personal records.
 - Administrators can delete a user. This permanently removes the account and
   all of its data (activities including deleted ones, bicycles, gadgets, tags,
-  bicycle photos, maintenance cycles, Events, Body-Stats, Strava connection
+  bicycle photos, maintenance cycles, Events, Body-Stats, Wahoo connection
   and sessions) and cannot be undone.
   Nobody can delete their own account.
 
 ## Protection of personal data
 
 - Passwords are not stored in plain text.
-- Strava tokens are stored securely.
+- Wahoo tokens are stored securely.
+- Wahoo's API agreement requires deleting a user's data on revocation; keeping
+  imported rides after disconnecting is an accepted deviation
+  ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).
 - Communication is encrypted.
 - Inputs are validated server-side.
 - Bicycle photo reads, uploads and removal require authentication and enforce

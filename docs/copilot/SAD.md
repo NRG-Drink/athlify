@@ -7,13 +7,13 @@
 ## Overview
 
 Athlify is planned as a web application with a bilingual frontend, a backend
-API, persistent personal data and a Strava integration. The current repository
+API, persistent personal data and a Wahoo integration. The current repository
 contains an ASP.NET Core, Hot Chocolate GraphQL and PostgreSQL (EF Core, Npgsql)
 backend (`src/backend/`) with the owner-scoped domain model, and a
 React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
 the Activities list with add, edit, duplicate and delete already call the
 API. Authentication,
-Strava synchronization and the Dashboard analyses are planned. Planned
+Wahoo synchronization and the Dashboard analyses are planned. Planned
 architecture must not be presented as implemented behavior.
 
 This document is the canonical architecture entry point for the configured
@@ -32,7 +32,7 @@ flowchart LR
     FE[Frontend] --> API[Backend API / GraphQL]
     API --> DOMAIN[Domain modules]
     DOMAIN --> DB[(Persistence)]
-    DOMAIN --> STRAVA[Strava API]
+    DOMAIN --> WAHOO[Wahoo Cloud API]
 ```
 
 ## Technology Stack
@@ -50,7 +50,7 @@ flowchart LR
 | Test persistence | EF Core InMemory | Endpoint tests only |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
 | Authentication | Backend-owned authentication and authorization | Planned |
-| External integration | Strava API through backend synchronization | Planned |
+| External integration | Wahoo Cloud API through backend synchronization | Planned |
 
 See the [technology stack](../concept/technology-stack.md) and the
 [backend SAD](backend/SAD.md) for detail.
@@ -71,28 +71,28 @@ and ownership, and delegates to domain modules and persistence.
 ### Domain Modules
 
 The planned modules cover authentication and user assignment, Administrator
-user management, Activities and Strava synchronization, Dashboard analysis,
+user management, Activities and Wahoo synchronization, Dashboard analysis,
 Garage, Body-Stats and Events. Administrators retain the complete personal
 user experience.
 
 ### Persistence and Integration Boundaries
 
-Persistence owns durable personal records and synchronization state. Strava
-is an external source whose identifiers, updates, duplicate handling and
+Persistence owns durable personal records and synchronization state. Wahoo
+is an external source whose identifiers, duplicate handling and
 deletion behavior must be reconciled by the backend.
 
 ## Data Flow
 
 Authenticated frontend requests enter through the backend API, are checked
 against the logged-in owner context, and are handled by the relevant domain
-module and persistence boundary. Strava data enters through synchronization
+module and persistence boundary. Wahoo data enters through synchronization
 before it is exposed to the frontend.
 
 ## External Integrations
 
 | Service | Purpose | Authentication |
 | ------- | ------- | -------------- |
-| Strava | Import and update cycling activities through backend synchronization | Backend-managed OAuth/token flow |
+| Wahoo | Import cycling rides through backend synchronization | Backend-managed OAuth/token flow |
 
 ## Security Model
 
@@ -114,7 +114,7 @@ See the [security concept](../concept/security.md) and
 - Scaling strategy: self-hosted for individual users. The initial deployment
   uses one PostgreSQL instance and one Docker Compose project
   ([testing and deployment](../concept/testing-deployment.md)).
-- Known bottlenecks: Strava API rate limits; nested lists are loaded without
+- Known bottlenecks: Wahoo API rate limits; nested lists are loaded without
   DataLoaders.
 
 ## Detailed Architecture

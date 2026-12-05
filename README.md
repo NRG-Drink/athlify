@@ -27,7 +27,7 @@
 ## Overview & Features
 
 Athlify is a self-hosted web application for cyclists. It will import
-activities from Strava, support manual activity management and provide
+rides from Wahoo, support manual activity management and provide
 personal analysis of training, bicycles, body data and relevant events. The
 functional scope is defined in the [software concept](docs/concept/CONCEPT.md).
 
@@ -37,7 +37,7 @@ The product is not implemented yet. The repository currently contains:
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events — on
   PostgreSQL with EF Core migrations, plus endpoint tests. Every record
   belongs to a user; until login exists, every request acts as a development
-  user. Strava synchronization and Dashboard analyses are not implemented.
+  user. Wahoo synchronization and Dashboard analyses are not implemented.
 - **Frontend**: a React app with light/dark color mode, a German/English
   language switcher and routing. The Activities page uses a grid with
   URL-backed filters and sorting, saved views stored per user, configurable

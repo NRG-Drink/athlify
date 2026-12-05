@@ -7,7 +7,7 @@ The backend implements activity management (create, edit, soft delete,
 filters and merges) through the GraphQL API; see
 [`api-design.md`](api-design.md#activities-and-merges). The Activities page
 lists, adds, edits, soft-deletes and merges activities and has a calendar view;
-Strava synchronization is not implemented yet.
+Wahoo synchronization is not implemented yet.
 
 ## Views and functions
 
@@ -59,7 +59,7 @@ Strava synchronization is not implemented yet.
   confirmation and warns when the activity belongs to a merge.
 - Calendar view with weekly summary inspired by TrainingPeaks.
 - Full CRUD for manual and synchronized activities.
-- Visible Strava sync button on the Activities page.
+- Visible Wahoo sync button on the Activities page.
 - Display of the last synchronization time and a possible error status.
 
 ## Editability
@@ -72,26 +72,26 @@ Non-editable fields:
 - `averageSpeed`
 - `tss`
 - `source`
-- `stravaActivityId`
+- `wahooWorkoutId`
 - `createdAt`
 - `modifiedAt`
 - `mergeId`
 - `deletedAt`
 
-## Soft delete and Strava synchronization
+## Soft delete and Wahoo synchronization
 
 Deleted activities are not physically removed. Instead, `deletedAt` is set.
 Normal lists, detail views, calendar views and dashboard analyses include only
-active activities. During Strava synchronization, an activity that was already
+active activities. During Wahoo synchronization, an activity that was already
 soft-deleted must not be created or reactivated as an active activity.
 Synchronization matches external references within the authenticated owner
 context and reports failures explicitly.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Active: Created manually or imported from Strava
+    [*] --> Active: Created manually or imported from Wahoo
     Active --> SoftDeleted: Deleted, deletedAt is set
-    SoftDeleted --> SoftDeleted: Strava synchronization skips it
+    SoftDeleted --> SoftDeleted: Wahoo synchronization skips it
     note right of SoftDeleted
         Hidden from lists, details, calendar and dashboard.
         Never reactivated by synchronization.
@@ -123,8 +123,8 @@ stateDiagram-v2
 | `mood` | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood` | Yes |
 | `effort` | subjective effort from 1 to 10 | Yes |
 | `wind` | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy` | Yes/imported |
-| `source`* | Strava or manual | No |
-| `stravaActivityId`* | external Strava reference | No |
+| `source`* | Wahoo, manual or merged | No |
+| `wahooWorkoutId`* | external Wahoo reference | No |
 | `createdAt`* | creation timestamp | No |
 | `modifiedAt`* | modification timestamp | No |
 | `deletedAt`* | soft-delete timestamp | No |
@@ -199,5 +199,5 @@ A card opens an edit dialog with every property the table lets you change (date,
 
 ## Open technical learning points
 
-- Check how Indoor and Outdoor activities from Strava can be distinguished reliably.
+- Check how Indoor and Outdoor rides from Wahoo can be distinguished reliably.
 - Define how TSS is calculated when no power or heart-rate data is available.

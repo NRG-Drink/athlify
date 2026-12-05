@@ -4,12 +4,12 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 
 ## Architecture overview
 
-Athlify consists of a frontend, a web API and a database. The frontend communicates with the backend. The backend processes domain rules, stores personal data and integrates with Strava.
+Athlify consists of a frontend, a web API and a database. The frontend communicates with the backend. The backend processes domain rules, stores personal data and integrates with Wahoo.
 
 This is the planned architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
 owner-scoped domain model (Activities with merged activities, Garage, tags, Body-Stats and
-Events), authenticated sessions and the responsive Garage overview. Strava
+Events), authenticated sessions and the responsive Garage overview. Wahoo
 integration and Dashboard analysis are still planned. The frontend calls the
 backend for Body-Stats, Activities, Events, Settings, user management, the
 Dashboard and Garage equipment.
@@ -18,7 +18,7 @@ Dashboard and Garage equipment.
 flowchart LR
     FE[Frontend] --> API[Web API / GraphQL]
     API --> DB[(Database)]
-    API --> STRAVA[Strava API]
+    API --> WAHOO[Wahoo Cloud API]
 ```
 
 ## Domain modules
@@ -26,7 +26,7 @@ flowchart LR
 - Authentication and user administration, including the provisioned
   Administrator role
 - Activities
-- Strava synchronization
+- Wahoo synchronization
 - Garage with bicycles and gadgets
 - Body-Stats
 - Events
@@ -64,5 +64,5 @@ athlify/
 └── src/frontend/athlify/    # React/TypeScript/Vite app (standalone npm package)
 ```
 
-Database, reverse proxy and Strava integration boundaries are still planned.
+Database, reverse proxy and Wahoo integration boundaries are still planned.
 Introduce them deliberately rather than inferring them from the current tree.

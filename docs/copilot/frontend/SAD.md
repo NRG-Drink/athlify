@@ -177,7 +177,7 @@ when they are made.
 
 ## Responsibility boundary
 
-The frontend is responsible for navigation, presentation, input, local UI states, validation feedback and understandable presentation of backend errors. Authentication, authorization, ownership checks, persistence, TSS/Fitness calculation and Strava synchronization are backend responsibilities.
+The frontend is responsible for navigation, presentation, input, local UI states, validation feedback and understandable presentation of backend errors. Authentication, authorization, ownership checks, persistence, TSS/Fitness calculation and Wahoo synchronization are backend responsibilities.
 
 ## Language and naming conventions
 
@@ -435,7 +435,7 @@ flowchart LR
 | Service               | Purpose                                               | Authentication                   |
 | --------------------- | ----------------------------------------------------- | -------------------------------- |
 | Backend API / GraphQL | Personal data, calculations and mutations             | Application authentication       |
-| Strava                | Indirect activity synchronization through the backend | Backend-managed OAuth/token flow |
+| Wahoo                 | Indirect activity synchronization through the backend | Backend-managed OAuth/token flow |
 
 ## Security Model
 

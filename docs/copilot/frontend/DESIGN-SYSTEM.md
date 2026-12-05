@@ -273,7 +273,7 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 - **Gadgets.** A compact list in one panel, not photo cards: name, mounted
   bicycles, tags, source badge and details fold.
 - **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
-  plus the translated source, never Strava orange.
+  plus the translated source, never a provider's brand colour.
 - **Out of service.** Deactivated bicycles and gadgets are folded under "Ausser
   Betrieb"; their badge uses `bg.muted`/`fg.muted` and names the date, never red
   or orange.

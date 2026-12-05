@@ -33,15 +33,15 @@
 ## 1. Management summary
 
 Athlify is a personal cycling analysis and management application for
-recreational and hobby cyclists. It brings together activities imported from
-Strava and entered manually, then presents them alongside training metrics,
+recreational and hobby cyclists. It brings together rides imported from
+Wahoo and activities entered manually, then presents them alongside training metrics,
 bicycle and gadget information, Body-Stats and significant Events.
 
 The central value is a coherent, user-owned view of cycling progress. A
 Dashboard makes distance, time, elevation, training load, body development and
 activity trends understandable through metrics, charts, filters and a
 chronological timeline. Dedicated views support safe activity management,
-Strava synchronization, Garage administration, Body-Stats and Events while
+Wahoo synchronization, Garage administration, Body-Stats and Events while
 preserving traceability and personal-data boundaries.
 
 Athlify is deliberately scoped for a two-person student project. The initial
@@ -61,14 +61,14 @@ under `docs/concept/`.
 
 ### 2.1 Starting point
 
-Strava provides a good basis for recording activities, but only limited options for an individually designed overview of training development, bicycles, gadgets, body data and notable events. Athlify supplements this information with a personal, visually appealing analysis.
+Cycling platforms provide a good basis for recording activities, but only limited options for an individually designed overview of training development, bicycles, gadgets, body data and notable events. Athlify supplements this information with a personal, visually appealing analysis.
 
 ### 2.2 Objectives
 
 Athlify pursues the following objectives:
 
 - Display cycling activities clearly and attractively.
-- Import activities from Strava.
+- Import rides from Wahoo.
 - Enter, edit and delete activities manually.
 - Provide a Dashboard with meaningful metrics and charts.
 - Manage bicycles and gadgets in a personal Garage.
@@ -83,7 +83,7 @@ The primary target audience is cyclists, especially people who cycle recreationa
 
 ### 2.4 Boundaries
 
-Athlify is a supplementary analysis and management tool, not a replacement for Strava. The application does not record activities live. Sports other than cycling are outside the initial project scope. Group, club and social features are not planned either.
+Athlify is a supplementary analysis and management tool, not a replacement for Strava, Wahoo or other training platforms. The application does not record activities live. Sports other than cycling are outside the initial project scope. Group, club and social features are not planned either.
 
 ---
 
@@ -130,9 +130,9 @@ The Dashboard offers two layouts, chosen in the filters: side by side (the defau
 
 ### 3.3 Activity management
 
-The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Strava, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
+The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Wahoo, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
 
-The Activities page contains a visible **Strava sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
+The Activities page contains a visible **Wahoo sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
 
 An activity contains, from a domain perspective:
 
@@ -155,28 +155,42 @@ An activity contains, from a domain perspective:
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
-Supported activity types include road bike, mountain bike, gravel and indoor cycling or trainer rides. Activities from other sports are not required. For imported Strava activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
+Supported activity types include road bike, mountain bike, gravel and indoor cycling or trainer rides. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
 
 Multiple activities can be merged into one activity, for example when a device was paused during a stop. The merged activity is listed and counted instead of the originals, can be edited like any activity and can be split again; the original activities stay stored and hidden. An activity belongs to at most one merge.
 
-### 3.4 Strava synchronization
+### 3.4 Wahoo synchronization
 
-Users can connect their Athlify account to Strava, disconnect it again and
+Users can connect their Athlify account to Wahoo, disconnect it again and
 start synchronization manually from the Activities page or Settings. The
 connection status, last synchronization time and any synchronization error
 are visible to the user.
 
-Synchronization imports and updates the user's cycling activities and Strava
-Gear. Only relevant cycling activities are imported; unsupported sports remain
-outside the initial scope. Repeating synchronization must be idempotent:
-existing records are updated rather than duplicated, and internal Athlify IDs
-remain distinct from external Strava IDs.
+Synchronization imports the user's cycling rides that Wahoo offers, which are
+rides recorded with Wahoo devices and apps. Moving time, elapsed time,
+distance, elevation gain, average heart rate and TSS are taken over where Wahoo
+supplies them. Bicycles and gadgets are not imported; an imported ride has no bicycle
+until the user assigns one.
 
-Locally maintained information, such as activity descriptions, tags, bicycle
-details or gadget assignments, must not be discarded by an import. A deleted
-activity must remain excluded and must not be reactivated by a later
-synchronization. Synchronization failures are reported clearly without
-presenting incomplete data as successfully imported.
+A ride is imported once and never changed by a later synchronization, so the
+user's edits are kept. Rides that look like an already entered activity are
+shown for review before anything is saved. A deleted or ignored ride is not
+imported again. Internal Athlify IDs remain distinct from external Wahoo IDs.
+Synchronization failures are reported clearly without presenting incomplete
+data as successfully imported. Disconnecting keeps the imported rides.
+
+#### Why Wahoo instead of Strava
+
+Athlify first planned a Strava synchronization, because the Strava API was free
+to use when the project started. Strava now requires a paid subscription to
+create an API application
+([Getting Started](https://developers.strava.com/docs/getting-started/),
+checked on 5 December 2026). Athlify is a school project without a budget, so
+the team switched to the Wahoo Cloud API, which is currently provided at no
+charge ([agreement](https://eu.wahoofitness.com/wahoo-api-agreement)). The
+price of the switch: access must be approved by Wahoo, only rides from Wahoo
+are available and bicycles are not imported. See
+[ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md).
 
 ### 3.5 Garage: bicycles and gadgets
 
@@ -188,8 +202,7 @@ One "Add" menu creates all three; each section also has its own empty state with
 its create action. Deactivated bicycles and gadgets are folded away under
 "Out of service".
 
-**Bicycles** can be entered manually or imported and synchronized from Strava.
-A bicycle contains:
+**Bicycles** are entered manually. A bicycle contains:
 
 - brand;
 - model;
@@ -208,8 +221,8 @@ bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
 
 Activities can be assigned to a bicycle so that its usage and mileage can be
-analyzed on the Dashboard. Locally maintained bicycle details remain editable
-after a Strava synchronization.
+analyzed on the Dashboard. Synchronization never creates or changes
+bicycles.
 
 When a bicycle is selected, the user can either open its detailed information
 or filter the Garage to show the gadgets assigned to that bicycle.
@@ -228,9 +241,7 @@ monitors or sensors. A gadget contains the same equipment information:
 - a separate maintenance-cycle record.
 
 Gadgets can be assigned to activities and can be managed independently of
-bicycles. The Garage must clearly distinguish manually entered data from data
-imported through Strava and must report synchronization errors without
-discarding local changes.
+bicycles.
 
 When a gadget is selected, the user can view its details, all linked bicycles
 and its maintenance intervals. The "Up next" section lists the current cycles
@@ -248,8 +259,8 @@ values; they are not stored, and the Garage only displays them
   own distance and bicycle; its hidden originals do not count.
 - The total distance of a gadget counts the activities that list the gadget
   and the activities of the bicycles it is currently mounted on, each activity
-  once. Strava activities only name the bicycle, so mounted parts such as a
-  chain still collect distance. The link has no mounting date: a gadget moved
+  once. A ride names only its bicycle, so mounted parts such as a chain
+  still collect distance. The link has no mounting date: a gadget moved
   to another bicycle takes on that bicycle's whole history.
 - A maintenance cycle shows the **distance since service** (activities after
   the day of the last service, or all activities without one), the **days
@@ -341,7 +352,7 @@ development in context.
 
 The Settings page lets users manage their personal account information and
 application preferences. Users can update their first and last name, change their
-preferred language and password, and manage their Strava connection, including
+preferred language and password, and manage their Wahoo connection, including
 connecting, disconnecting and reviewing synchronization status. The preferred
 language is stored in the account and applied whenever the user signs in. Changing
 the password signs the user out on all devices. Administrators additionally
@@ -367,7 +378,7 @@ across the application and does not alter the user's other personal data.
 | ------------------------------- | :--: | :-----------: |
 | Register and log in             | Yes  |      Yes      |
 | Manage own Activities           | Yes  |      Yes      |
-| Connect and synchronize Strava  | Yes  |      Yes      |
+| Connect and synchronize Wahoo   | Yes  |      Yes      |
 | Manage own bicycles and gadgets | Yes  |      Yes      |
 | Manage own Body-Stats           | Yes  |      Yes      |
 | Manage own Events               | Yes  |      Yes      |
@@ -392,9 +403,9 @@ A registered user logs in and is taken directly to their personal Dashboard.
 
 The Dashboard displays metrics, charts, activity trends and relevant Events for the logged-in user.
 
-### UC-04 Connect and synchronize Strava
+### UC-04 Connect and synchronize Wahoo
 
-The user connects their Strava account and starts synchronization. New and updated cycling data is imported into Athlify.
+The user connects their Wahoo account and starts synchronization. New cycling rides are imported into Athlify after likely duplicates are reviewed.
 
 ### UC-05 Enter activity manually
 
@@ -406,7 +417,7 @@ The user edits available fields directly in the activity table or deletes the en
 
 ### UC-07 Manage Garage
 
-The user creates, edits, synchronizes or deletes bicycles and gadgets in the Garage.
+The user creates, edits or deletes bicycles and gadgets in the Garage.
 
 ### UC-08 Manage Body-Stats
 
@@ -423,8 +434,8 @@ The user enters the type, date, title and description of an Event. The Event app
 | # | User story | Priority |
 |---|---|:---:|
 | 1 | As a user, I want to register and log in so that my data is assigned to me. | Must Have |
-| 2 | As a user, I want to synchronize my Strava activities so that my training data is imported automatically. | Must Have |
-| 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Strava. | Must Have |
+| 2 | As a user, I want to synchronize my Wahoo rides so that my training data is imported automatically. | Must Have |
+| 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Wahoo. | Must Have |
 | 4 | As a user, I want to see a visually appealing Dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Must Have |
 | 5 | As a user, I want to manage bicycles, their primary photos and maintenance in my Garage so that I can identify each bicycle and track its use and service needs. | Must Have |
 | 6 | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Must Have |
@@ -508,11 +519,11 @@ The wireframes show the domain views of the application. They do not prescribe a
 ┌────────────────────────────────────────────────────┐
 │ Activities                    [+ New] [Sync]        │
 ├────────────────────────────────────────────────────┤
-│ Activities [+ New] [Strava Sync] [Merge]           │
+│ Activities [+ New] [Wahoo Sync]  [Merge]           │
 ├────────────────────────────────────────────────────┤
 │ [List] [Calendar]                                   │
 │ Date       Type      Distance  Duration  Source     │
-│ 24.07.26   Road bike 42 km     1:15 h    Strava     │
+│ 24.07.26   Road bike 42 km     1:15 h    Wahoo      │
 │ 22.07.26   Indoor     8 km     0:40 h    Manual     │
 └────────────────────────────────────────────────────┘
 ```
@@ -576,7 +587,7 @@ The calendar view is a separate page next to the Activities table, reachable thr
 |---|---|
 | 1. Foundation | Login, navigation and basic user guidance |
 | 2. Activities | Manual activities and activity-list management |
-| 3. Strava | Connecting and synchronizing activities and bicycles |
+| 3. Wahoo | Connecting and synchronizing rides |
 | 4. Dashboard | Metrics, charts and timeline analyses |
 | 5. Garage | Manage bicycles, bicycle photos, gadgets and maintenance |
 | 6. Personal data | Integrate Body-Stats and Events |
@@ -589,7 +600,7 @@ The calendar view is a separate page next to the Activities table, reachable thr
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Limited time due to the two-person team | Not all functions will be implemented completely. | Prioritize core functions and handle optional extensions afterward. |
-| Changes or restrictions at Strava | Synchronization may fail or be incomplete. | Offer manual entry as an equivalent alternative and display errors clearly. |
+| Wahoo refuses, charges for or restricts API access | Synchronization may be unavailable or incomplete. | Offer manual entry as an equivalent alternative and display errors clearly. |
 | Unclear or incomplete data | Dashboard analyses may be inaccurate. | Validate input and handle missing values transparently. |
 | Incorrect data ownership | Personal data could appear for the wrong user. | Check user ownership for every personal function. |
 | Scope that is too complex | Core functions will not be finished on time. | Review scope regularly and prioritize Must-Have functions. |
@@ -621,9 +632,8 @@ functional concept:
 | 2 | Should the language already be switchable on the login page? | UX decision for the entry point. |
 | 3 | Which charts are mandatory for academic assessment? | Helps prioritize Dashboard functions. |
 | 4 | How should TSS be calculated or represented when power or heart-rate data is missing? | Affects activity validation, analytics and transparency. |
-| 5 | How is Indoor/Outdoor determined reliably for imported Strava activities? | Affects filters, activity type mapping and synchronization. |
+| 5 | How is Indoor/Outdoor determined reliably for imported Wahoo rides? Wahoo workout types name indoor rides; this is not yet verified with real data. | Affects filters, activity type mapping and synchronization. |
 | 6 | Which authentication and deployment choices will replace the planned baseline as implementation begins? | Affects the API contract, security boundaries and operational architecture. |
-| 7 | Must deleting a bicycle imported from Strava prevent its re-import by a later synchronization? | Affects Garage deletion and synchronization rules. |
 
 Decided on 4 October 2026 (see [`data-model.md`](data-model.md)): tags are
 managed per user and shared by Activities, Garage and Events; an activity
@@ -637,6 +647,9 @@ mood has five levels from very bad to very good, effort ranges from 1 to 10
 and wind from calm to stormy. Personal data is stored in PostgreSQL with
 versioned schema migrations
 ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)).
+
+Decided on 5 December 2026: an imported ride takes over the TSS value Wahoo
+supplies and stays empty without one, because a ride is imported only once.
 
 ---
 

@@ -57,7 +57,7 @@ model (Activities with merged activities, Garage, tags, Body-Stats, Events) as a
 owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
 are inserted only by the explicit seed tests. Authenticated sessions and
-bicycle-photo HTTP endpoints are implemented; Strava synchronization and
+bicycle-photo HTTP endpoints are implemented; Wahoo synchronization and
 Dashboard analyses are not. Copilot must not present those missing parts as
 implemented.
 See [`SAD.md`](SAD.md) for the layout and known gaps compared with the concept.

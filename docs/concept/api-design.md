@@ -5,10 +5,10 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 The API is a GraphQL schema served by Hot Chocolate at `/graphql` (proposed
 in [ADR-001](../copilot/adr/ADR-001-graphql-api-contract.md), which replaces
 the earlier REST plan). Queries and mutations are organized around the domain
-modules. The Strava OAuth callback may still need a plain HTTP endpoint.
+modules. The Wahoo OAuth callback may still need a plain HTTP endpoint.
 
 The backend implements the domain areas marked as implemented below.
-Authentication and Strava synchronization are still planned. The Dashboard
+Authentication and Wahoo synchronization are still planned. The Dashboard
 analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
@@ -18,9 +18,9 @@ those rules.
 |---|---|---|
 | Auth | Registration, login, logout and token renewal | Planned |
 | User | Own profile (`me`); Administrator-only user administration | `me` implemented |
-| Strava | Connect, disconnect, status and synchronization | Planned (table only) |
+| Wahoo | Connect, disconnect, status and synchronization | Planned (a Strava-named table exists) |
 | Activities | List, view, create, edit, delete, merge and synchronize | Implemented except synchronization |
-| Vehicles | List, create, edit, delete and synchronize | Implemented except synchronization |
+| Vehicles | List, create, edit and delete | Implemented |
 | Vehicle photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
 | Tags | List, create, rename and delete | Implemented |
@@ -46,7 +46,7 @@ Every domain area follows the Body-Stats pattern described below.
   linked records take global IDs, for example
   `activities(where: { vehicle: { id: { eq: $bike } }, tags: { some: { id: { eq: $tag } } } })`.
 - **Inputs.** Create and update take an `…Input`. Identity, owner,
-  timestamps, `source`, Strava IDs and calculated values are never input.
+  timestamps, `source`, external IDs and calculated values are never input.
   Link lists such as `tagIds`, `gadgetIds` and `vehicleIds` are required and
   replace the complete set; send `[]` for none.
 - **Results.** Create returns the new record; update returns the record, or
@@ -93,7 +93,7 @@ negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,
 `effort` from 1 to 10, `description` up to 2000 characters, and a `date` no
 more than one day in the future. `mood`, `wind` and `type` are enums
 ([ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)).
-Internal IDs and external Strava IDs are separate references, and the future
+Internal IDs and external Wahoo IDs are separate references, and the future
 synchronization must be idempotent. Calendar data and weekly summaries are
 still planned.
 
