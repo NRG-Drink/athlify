@@ -65,7 +65,11 @@ The status values are `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` and `INACTIVE`.
 All of them are calculated per request from the active activities, through
 the owner and `NotDeleted` query filters. A gadget counts the activities that
 list it and those of the bicycles it is currently mounted on, each activity
-once.
+once. Activities of a mounted bicycle count only from the gadget's purchase
+date to its deactivation date (UTC days, both included; a missing date leaves
+that side open). An activity that lists the gadget always counts, because a
+user put it there. This date window was added on 2026-12-05 (#214), while the
+ADR was still proposed.
 
 ## Consequences
 
@@ -79,8 +83,10 @@ once.
 ### Negative / Trade-offs
 
 - A gadget's total distance is overstated after it moves between bicycles,
-  until a mounting date exists. The distance since service stays bounded by
-  the last service date, which users usually set when they fit a part.
+  until a mounting date exists; without a purchase date it also includes
+  activities from before the gadget was owned. The distance since service
+  stays bounded by the last service date, which users usually set when they
+  fit a part.
 - The enum values are public API. Removing or renaming one breaks clients.
 - A Garage read loads the activity rows of the requested equipment. This
   suits a personal history of a few thousand activities. A much larger

@@ -373,8 +373,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Total distance** — Calculated kilometers of a bicycle or gadget over its
   active activities. A gadget also collects the activities of the bicycles it
-  is mounted on (inherited distance), each activity once, without a mounting
-  date. See
+  is mounted on (inherited distance) from its purchase to its deactivation
+  date, each activity once, without a mounting date. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
 
 **Track Metrics** — Distance, time, elevation gain, TSS and speed. See
