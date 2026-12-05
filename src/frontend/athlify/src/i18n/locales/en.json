@@ -474,7 +474,12 @@
       "STRAVA": "Strava"
     },
     "tags": {
-      "more": "+{{count}}"
+      "more": "+{{count}}",
+      "new": "New tag",
+      "name": "Tag name",
+      "create": "Create",
+      "created": "Tag “{{name}}” created.",
+      "createFailed": "The tag could not be created. Does it already exist?"
     },
     "settings": {
       "loadFailed": "The settings could not be loaded.",
@@ -701,11 +706,6 @@
       },
       "form": {
         "date": "Date and start time",
-        "newTag": "New tag",
-        "tagName": "Tag name",
-        "createTag": "Create",
-        "tagCreated": "Tag “{{name}}” created.",
-        "tagCreateFailed": "The tag could not be created. Does it already exist?",
         "errors": {
           "duration": "Please use h:mm or hours (for example 1.5).",
           "durationRange": "At most {{max}} h.",

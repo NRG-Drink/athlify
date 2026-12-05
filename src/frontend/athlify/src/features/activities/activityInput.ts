@@ -68,7 +68,6 @@ export interface ActivityInputSource {
 }
 
 const MAX_DESCRIPTION_LENGTH = 2000
-export const MAX_TAG_LENGTH = 50
 const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
 const MIN_EFFORT = 1

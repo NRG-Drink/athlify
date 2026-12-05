@@ -474,7 +474,12 @@
       "STRAVA": "Strava"
     },
     "tags": {
-      "more": "+{{count}}"
+      "more": "+{{count}}",
+      "new": "Neuer Tag",
+      "name": "Name des Tags",
+      "create": "Erstellen",
+      "created": "Tag «{{name}}» erstellt.",
+      "createFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?"
     },
     "settings": {
       "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
@@ -701,11 +706,6 @@
       },
       "form": {
         "date": "Datum und Startzeit",
-        "newTag": "Neuer Tag",
-        "tagName": "Name des Tags",
-        "createTag": "Erstellen",
-        "tagCreated": "Tag «{{name}}» erstellt.",
-        "tagCreateFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?",
         "errors": {
           "duration": "Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.",
           "durationRange": "Höchstens {{max}} Std.",

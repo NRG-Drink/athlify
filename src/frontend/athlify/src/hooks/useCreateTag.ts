@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { graphql, useMutation } from 'react-relay'
 import { useTranslation } from 'react-i18next'
-import { toaster } from '../../components/ui/toaster'
+import { toaster } from '../components/ui/toaster'
 import type { useCreateTagMutation } from './__generated__/useCreateTagMutation.graphql'
 
 const createTagMutation = graphql`
@@ -14,7 +14,7 @@ const createTagMutation = graphql`
 `
 
 /**
- * Creates a tag from the activity form and adds it, in alphabetical order, to the tags the page
+ * Creates a tag from a form and adds it, in alphabetical order, to the tags the page
  * loaded (`tagsId` is that list's `__id`), so the form and the filters offer it at once.
  */
 export function useCreateTag(tagsId: string | undefined) {
@@ -22,7 +22,7 @@ export function useCreateTag(tagsId: string | undefined) {
   const [commit, isCreating] = useMutation<useCreateTagMutation>(createTagMutation)
 
   const fail = useCallback(() => {
-    toaster.create({ type: 'error', title: t('activities.form.tagCreateFailed') })
+    toaster.create({ type: 'error', title: t('tags.createFailed') })
   }, [t])
 
   // Stable, so the form's memoized tag chips do not render again with every parent render.
@@ -47,7 +47,7 @@ export function useCreateTag(tagsId: string | undefined) {
           }
           toaster.create({
             type: 'success',
-            title: t('activities.form.tagCreated', { name: response.createTag.name }),
+            title: t('tags.created', { name: response.createTag.name }),
           })
           onCreated(response.createTag.id)
         },
