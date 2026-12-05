@@ -49,7 +49,6 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
                 .Configure<JwtOptions>(context.Configuration.GetRequiredSection(JwtOptions.SectionName))
                 .AddScoped<ITokenService, TokenService>()
                 .AddScoped<ICookieService, CookieService>()
-                .AddScoped<IHashService, HashService>()
                 .AddDbContext<AthlifyDbContext>(options => options.UseSqlite(connectionString));
         });
     }
@@ -69,7 +68,7 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
         var testUser = new User()
         {
             Username = username ?? "test",
-            PasswordHash = new HashService().HashPassword(password ?? "test"),
+            PasswordHash = new TestHashService().HashPassword(password ?? "test"),
             Role = role ?? UserRole.Admin,
         };
         var user = db.Users.Add(testUser).Entity;
