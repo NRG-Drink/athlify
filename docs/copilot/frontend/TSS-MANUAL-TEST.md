@@ -90,6 +90,10 @@ Expected shape:
 | 21 | Dashboard | Chart hover details | One row per series: colour swatch, name, right-aligned value in the small KPI style (negative with a minus sign, digits aligned) and the unit in muted text; a series without a value shows a muted "—" | |
 | 22 | Language | German and English | Labels and number format follow the language; the Fatigue (ATL) label reads "Müdigkeit (ATL)" in German | |
 
+## Result
+
+Manual test of 6 December 2026 (issue #202) by the maintainer, with the seeds above: TSS, Fitness (CTL), Fatigue (ATL) and Form (TSB) are calculated and shown as expected. No defects were found, so no follow-up issues were needed. The cases were not ticked one by one, so the Result column stays empty.
+
 ## Findings
 
 Record defects here with the follow-up issue number.
