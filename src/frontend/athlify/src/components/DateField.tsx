@@ -20,6 +20,8 @@ interface DateFieldProps {
   invalid?: boolean
   /** In a dialog the calendar must stay inside its focus trap, so it is not portalled. */
   portalled?: boolean
+  /** For a field in a scrolling container: the calendar floats above it instead of being cut off. */
+  floating?: boolean
 }
 
 type DateParts = { year: number; month: number; day: number }
@@ -32,7 +34,14 @@ const toDate = (value: DateParts) => new Date(value.year, value.month - 1, value
  * `01.02.2025`) and invalid text stays, so the form's validation reports it. The calendar only
  * writes a picked day; it follows the UI language and starts the week on Monday.
  */
-export function DateField({ value, onChange, label, invalid, portalled = true }: DateFieldProps) {
+export function DateField({
+  value,
+  onChange,
+  label,
+  invalid,
+  portalled = true,
+  floating = false,
+}: DateFieldProps) {
   const { t, i18n } = useTranslation()
   const date = parseDate(value)
   const content = (
@@ -67,7 +76,10 @@ export function DateField({ value, onChange, label, invalid, portalled = true }:
       lazyMount
       unmountOnExit
       invalid={invalid}
-      positioning={{ placement: 'bottom-start' }}
+      positioning={{
+        placement: 'bottom-start',
+        ...(floating && { strategy: 'fixed', overlap: true }),
+      }}
     >
       {/* The picker's own input would replace unreadable text with another date on blur. */}
       <DatePicker.Control>

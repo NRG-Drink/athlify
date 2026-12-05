@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { formatDateTime, parseDateTime } from '../../lib/dates'
-import { parseDecimal } from '../../lib/formValues'
+import { parseDecimal, numberText } from '../../lib/formValues'
 import {
   activityTypes,
   asEnum,
@@ -68,7 +68,6 @@ export interface ActivityInputSource {
 }
 
 const MAX_DESCRIPTION_LENGTH = 2000
-export const MAX_TAG_LENGTH = 50
 const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
 const MIN_EFFORT = 1
@@ -99,8 +98,6 @@ export function parseDuration(raw: string): number | null {
   const hours = Number(`${decimal[1]}.${decimal[2] ?? 0}`)
   return Math.round(hours * 60) * 60
 }
-
-const text = (value: number | null | undefined) => (value == null ? '' : String(value))
 
 /** Minimal values for a new activity; callers set its type and valid duration and distance. */
 export function newActivityValues(
@@ -135,13 +132,13 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     duration: formatDuration(activity.time),
     time: activity.time,
     distance: String(activity.distance),
-    elevationGain: text(activity.elevationGain),
+    elevationGain: numberText(activity.elevationGain),
     vehicleId: activity.vehicle?.id ?? '',
     description: activity.description ?? '',
-    heartRateMin: text(activity.heartRateMin),
-    heartRateAverage: text(activity.heartRateAverage),
-    heartRateMax: text(activity.heartRateMax),
-    effort: text(activity.effort),
+    heartRateMin: numberText(activity.heartRateMin),
+    heartRateAverage: numberText(activity.heartRateAverage),
+    heartRateMax: numberText(activity.heartRateMax),
+    effort: numberText(activity.effort),
     mood: asEnum(moods, activity.mood) ?? '',
     wind: asEnum(winds, activity.wind) ?? '',
     gadgetIds: activity.gadgets.map((gadget) => gadget.id),

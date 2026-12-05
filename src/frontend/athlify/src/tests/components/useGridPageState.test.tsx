@@ -1,10 +1,11 @@
-import { act, renderHook, waitFor } from '@testing-library/react'
-import { useLocation } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, renderHook, waitFor, render } from '@testing-library/react'
+import { useLocation, createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import { EVENTS_COLUMN_STORAGE_KEY } from '../../features/events/EventsGridState'
 import { useEventsPageState } from '../../features/events/useEventsPageState'
-import { relayHookWrapper, type Handler } from '../utils/relay'
+import { relayHookWrapper, type Handler, createTestEnvironment } from '../utils/relay'
 import { createSavedViewsServer, SAVE_SAVED_VIEW } from '../utils/savedViews'
+import { RelayEnvironmentProvider } from 'react-relay'
 
 const columns = [{ colId: 'name', width: 200 }]
 const sort = JSON.stringify([{ colId: 'name', sort: 'asc' }])
@@ -305,5 +306,222 @@ describe('useGridPageState', () => {
 
     expect(result.current.state.views.changeError).toBe('save')
     expect(result.current.state.views.items).toEqual([])
+  })
+})
+
+describe('quick filter', () => {
+  type Snapshot = { quickFilter: string; q: string | null; where: unknown }
+
+  function renderPage(url = '/') {
+    const snapshots: Snapshot[] = []
+    const controls: { state?: ReturnType<typeof useEventsPageState> } = {}
+
+    function Probe() {
+      const state = useEventsPageState()
+      const q = new URLSearchParams(useLocation().search).get('q')
+      controls.state = state
+      snapshots.push({ quickFilter: state.filters.quickFilter, q, where: state.where })
+      return null
+    }
+
+    const router = createMemoryRouter([{ path: '/', element: <Probe /> }], {
+      initialEntries: [url],
+    })
+    const { environment } = createTestEnvironment(createSavedViewsServer().handle)
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <RouterProvider router={router} />
+      </RelayEnvironmentProvider>,
+    )
+
+    const latest = () => snapshots[snapshots.length - 1]
+    const type = (value: string) => act(() => controls.state?.filters.onQuickFilterChange(value))
+    return { snapshots, latest, type, router }
+  }
+
+  async function waitForDebounce() {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250)
+    })
+  }
+
+  async function flushRouter() {
+    await act(async () => {
+      await vi.runAllTimersAsync()
+    })
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    localStorage.clear()
+  })
+
+  describe('useGridPageState quick filter', () => {
+    it('keeps the typed text visible while the URL takes the committed value', async () => {
+      const page = renderPage()
+
+      page.type('run')
+      const typedAt = page.snapshots.length - 1
+      await waitForDebounce()
+      await flushRouter()
+
+      expect(page.snapshots.slice(typedAt).map(({ quickFilter }) => quickFilter)).not.toContain('')
+      expect(page.latest()).toMatchObject({ quickFilter: 'run', q: 'run' })
+      expect(JSON.stringify(page.latest().where)).toContain('run')
+    })
+
+    it('keeps text typed while an earlier value is still being written to the URL', async () => {
+      const page = renderPage()
+
+      page.type('ru')
+      await waitForDebounce()
+      page.type('run')
+      const typedAt = page.snapshots.length - 1
+      await flushRouter()
+
+      expect(page.snapshots.slice(typedAt).map(({ quickFilter }) => quickFilter)).not.toContain(
+        'ru',
+      )
+      expect(page.latest()).toMatchObject({ quickFilter: 'run', q: 'run' })
+    })
+
+    it('does not write the URL when nothing was typed', async () => {
+      const page = renderPage('/?q=run')
+      const navigations = vi.fn()
+      page.router.subscribe(navigations)
+
+      await flushRouter()
+
+      expect(navigations).not.toHaveBeenCalled()
+      expect(page.latest()).toMatchObject({ quickFilter: 'run', q: 'run' })
+    })
+
+    it('shows a URL value changed elsewhere instead of an older draft', async () => {
+      const page = renderPage('/?q=run')
+
+      page.type('ride')
+      await act(async () => {
+        await page.router.navigate('/?q=walk', { replace: true })
+      })
+      await flushRouter()
+
+      expect(page.latest()).toMatchObject({ quickFilter: 'walk', q: 'walk' })
+    })
+  })
+})
+
+describe('persistence', () => {
+  const columns = [{ colId: 'name', width: 200 }]
+  const sort = JSON.stringify([{ colId: 'name', sort: 'asc' }])
+  const filterModel = JSON.stringify({
+    name: { filterType: 'text', type: 'contains', filter: 'x' },
+  })
+
+  function visit(url: string, server = createSavedViewsServer()) {
+    const { wrapper } = relayHookWrapper(server.handle, { path: url })
+    return renderHook(() => ({ state: useEventsPageState(), search: useLocation().search }), {
+      wrapper,
+    })
+  }
+
+  const params = (search: string) => new URLSearchParams(search)
+
+  afterEach(() => localStorage.clear())
+
+  describe('remembered page state', () => {
+    it('brings back every filter and the sort after the page was left', async () => {
+      const query = new URLSearchParams({
+        q: 'run',
+        from: '2026-01-01',
+        to: '2026-03-01',
+        gridSort: sort,
+        gridFilters: filterModel,
+      })
+      const first = visit(`/?${query}`)
+      await waitFor(() => expect(first.result.current.state.views.status).toBe('ready'))
+      first.unmount()
+
+      const second = visit('/')
+
+      await waitFor(() =>
+        expect(params(second.result.current.search).toString()).toBe(query.toString()),
+      )
+      expect(second.result.current.state.filters.quickFilter).toBe('run')
+      expect(second.result.current.state.filters.fromFilter).toBe('2026-01-01')
+      expect(second.result.current.state.filters.toFilter).toBe('2026-03-01')
+    })
+
+    it('keeps a quick filter that was typed just before the page was left', async () => {
+      const first = visit('/')
+      act(() => first.result.current.state.filters.onQuickFilterChange('swim'))
+      first.unmount()
+
+      const second = visit('/')
+
+      await waitFor(() => expect(second.result.current.state.filters.quickFilter).toBe('swim'))
+    })
+
+    it('keeps a committed quick filter', async () => {
+      const first = visit('/')
+      act(() => first.result.current.state.filters.onQuickFilterChange('swim'))
+      await waitFor(() => expect(params(first.result.current.search).get('q')).toBe('swim'))
+      first.unmount()
+
+      const second = visit('/')
+
+      await waitFor(() => expect(second.result.current.state.filters.quickFilter).toBe('swim'))
+    })
+
+    it('forgets the filters once they are reset', async () => {
+      const first = visit('/?q=run')
+      act(() => first.result.current.state.filters.onResetFilters())
+      await waitFor(() => expect(first.result.current.search).toBe(''))
+      first.unmount()
+
+      const second = visit('/')
+
+      expect(second.result.current.search).toBe('')
+    })
+
+    it('remembers the chosen saved view', async () => {
+      const server = createSavedViewsServer()
+      const first = visit('/?q=run', server)
+      await waitFor(() => expect(first.result.current.state.views.status).toBe('ready'))
+      act(() => first.result.current.state.onColumnStateChange(columns))
+      await act(async () => {
+        await first.result.current.state.views.onCreate('Runs')
+      })
+      await waitFor(() => expect(first.result.current.state.views.selectedId).not.toBe(''))
+      const id = first.result.current.state.views.selectedId
+      first.unmount()
+
+      const second = visit('/', server)
+
+      await waitFor(() => expect(second.result.current.state.views.selectedId).toBe(id))
+      act(() => second.result.current.state.onColumnStateChange(columns))
+      await waitFor(() => expect(second.result.current.state.views.isModified).toBe(false))
+    })
+
+    it('forgets the chosen view when no view is chosen', async () => {
+      const server = createSavedViewsServer()
+      const first = visit('/?q=run', server)
+      await waitFor(() => expect(first.result.current.state.views.status).toBe('ready'))
+      act(() => first.result.current.state.onColumnStateChange(columns))
+      await act(async () => {
+        await first.result.current.state.views.onCreate('Runs')
+      })
+      await waitFor(() => expect(first.result.current.state.views.selectedId).not.toBe(''))
+      act(() => first.result.current.state.views.onApply(''))
+      first.unmount()
+
+      const second = visit('/', server)
+
+      await waitFor(() => expect(second.result.current.state.views.status).toBe('ready'))
+      expect(second.result.current.state.views.selectedId).toBe('')
+    })
   })
 })

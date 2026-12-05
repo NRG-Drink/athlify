@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/context'
 import { FormDialog } from '../../components/FormDialog'
-import { useFocusFirstInvalid } from '../settings/useFocusFirstInvalid'
+import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { useUserMutations } from './useUserMutations'
 import { newPasswordError } from '../settings/passwordValues'
 

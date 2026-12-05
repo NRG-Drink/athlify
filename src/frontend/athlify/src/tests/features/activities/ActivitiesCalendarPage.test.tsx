@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesCalendarPage } from '../../../features/activities/calendar/ActivitiesCalendarPage'
 import { ActivitiesViewToggle } from '../../../features/activities/ActivitiesViewToggle'
-import { renderWithRelay } from '../../utils/relay'
+import { renderWithRelay, type Handler } from '../../utils/relay'
 
 const CALENDAR = 'useCalendarDataActivitiesQuery'
 const noMore = { endCursor: null, hasNextPage: false }
@@ -51,7 +51,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-const render = (h = handler(), path = '/activities/calendar') =>
+const render = (h: Handler = handler(), path = '/activities/calendar') =>
   renderWithRelay(<ActivitiesCalendarPage />, h, { path, routePath: '/activities/calendar' })
 
 describe('ActivitiesCalendarPage', () => {
@@ -152,6 +152,57 @@ describe('ActivitiesCalendarPage', () => {
     render(handler('error'))
     expect(await screen.findByText('Der Kalender konnte nicht geladen werden.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
+  })
+
+  async function openEdit(user: ReturnType<typeof render>['user']) {
+    const day = await screen.findByRole('group', { name: /03\.11\.2026/ })
+    await user.click(within(day).getAllByRole('button')[0])
+    return screen.findByRole('dialog', { name: 'Aktivität bearbeiten' })
+  }
+
+  it('saves an edited activity and reloads the weeks', async () => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+    const distance = within(dialog).getByRole('textbox', { name: 'Distanz' })
+
+    await user.clear(distance)
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    expect(calls('useActivityMutationsUpdateMutation')).toHaveLength(0)
+    await user.type(distance, '42,5')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+      id: 'a1',
+      input: { distance: 42.5 },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(calls(CALENDAR).length).toBeGreaterThan(1))
+  })
+
+  it('deletes an activity only after a confirmation', async () => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsDeleteMutation'
+        ? { data: { deleteActivity: 'a1' } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
+    expect(calls('useActivityMutationsDeleteMutation')).toHaveLength(0)
+    const confirmation = await screen.findByRole('alertdialog')
+    await user.click(within(confirmation).getByRole('button', { name: 'Löschen' }))
+
+    await waitFor(() =>
+      expect(calls('useActivityMutationsDeleteMutation')).toEqual([
+        expect.objectContaining({ id: 'a1' }),
+      ]),
+    )
   })
 })
 

@@ -48,6 +48,9 @@ The frontend provides domain functions through an understandable, responsive use
     period) side by side with the same filters;
 - manage bicycles in the Garage, including one optional replaceable photo per
   bicycle;
+- record bicycles and gadgets completely (brand, model, nickname, purchase and
+  deactivation date, price, description and tags, creating new tags in place),
+  see invalid input under its field and learn what a delete removes;
 - manage gadgets and maintenance cycles in the Garage, with current
   server-calculated maintenance status and no service-history records;
 - assign personal data unambiguously to the logged-in user.

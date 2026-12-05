@@ -377,7 +377,6 @@
         "emptyTitle": "No gadgets yet",
         "emptyMessage": "Add gadgets to link them with your bicycles and activities.",
         "mountedOn": "Mounted on: {{equipment}}",
-        "inactive": "Inactive",
         "moreAvailable": "Only {{shown}} gadgets are shown.",
         "saved": "Gadget saved.",
         "deleted": "Gadget deleted."
@@ -410,16 +409,18 @@
       "noEquipment": "Not assigned",
       "actions": {
         "edit": "Edit",
-        "delete": "Delete"
+        "delete": "Delete",
+        "editNamed": "Edit “{{name}}”",
+        "deleteNamed": "Delete “{{name}}”"
       },
       "delete": {
         "vehicle": {
           "title": "Delete bicycle?",
-          "description": "Are you sure you want to delete “{{name}}”? Its maintenance intervals will also be deleted."
+          "description": "“{{name}}” is deleted with its photo and maintenance intervals. Activities and gadgets remain but lose the link."
         },
         "gadget": {
           "title": "Delete gadget?",
-          "description": "Are you sure you want to delete “{{name}}”?"
+          "description": "“{{name}}” is deleted with its maintenance intervals. Activities and bicycles remain but lose the link."
         },
         "maintenance": {
           "title": "Delete maintenance interval?",
@@ -439,7 +440,8 @@
         "equipment": "Bicycle or gadget",
         "intervalDistance": "Interval in kilometres",
         "intervalDays": "Interval in days",
-        "lastServiceDate": "Last service"
+        "lastServiceDate": "Last service",
+        "tags": "Tags"
       },
       "photo": {
         "label": "Photo of {{name}}",
@@ -461,12 +463,24 @@
       },
       "validation": {
         "nameRequired": "Enter a name for the interval.",
-        "brandAndModelRequired": "Enter a brand and model.",
-        "equipmentRequired": "Choose a bicycle or gadget."
+        "equipmentRequired": "Choose a bicycle or gadget.",
+        "tooLong": "At most {{max}} characters.",
+        "invalidDate": "Enter a date as DD.MM.YYYY.",
+        "priceNegative": "The price must not be negative.",
+        "priceTooLarge": "The price is too large.",
+        "deactivationBeforePurchase": "The date must not be before the purchase date."
       },
       "errors": {
         "saveFailed": "The change could not be saved.",
         "deleteFailed": "The entry could not be deleted."
+      },
+      "details": {
+        "toggle": "Details"
+      },
+      "form": {
+        "moreDetails": "More details",
+        "noBicycles": "No bicycles to link yet.",
+        "deactivatedOption": "{{name}} (out of service)"
       }
     },
     "sources": {
@@ -474,7 +488,12 @@
       "STRAVA": "Strava"
     },
     "tags": {
-      "more": "+{{count}}"
+      "more": "+{{count}}",
+      "new": "New tag",
+      "name": "Tag name",
+      "create": "Create",
+      "created": "Tag “{{name}}” created.",
+      "createFailed": "The tag could not be created. Does it already exist?"
     },
     "settings": {
       "loadFailed": "The settings could not be loaded.",
@@ -701,11 +720,6 @@
       },
       "form": {
         "date": "Date and start time",
-        "newTag": "New tag",
-        "tagName": "Tag name",
-        "createTag": "Create",
-        "tagCreated": "Tag “{{name}}” created.",
-        "tagCreateFailed": "The tag could not be created. Does it already exist?",
         "errors": {
           "duration": "Please use h:mm or hours (for example 1.5).",
           "durationRange": "At most {{max}} h.",

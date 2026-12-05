@@ -1,5 +1,15 @@
-import { Alert, Badge, Button, Flex, Grid, Heading, SimpleGrid, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import {
+  Alert,
+  Badge,
+  Button,
+  Flex,
+  Grid,
+  Heading,
+  SimpleGrid,
+  Stack,
+  Text,
+} from '@chakra-ui/react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IconType } from 'react-icons'
 import {
@@ -18,20 +28,34 @@ import { Page, PageEmptyState } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { useFormat } from '../../i18n/useFormat'
-import { localDateKey } from '../../lib/period'
+import { vehicleLabel } from '../../lib/equipment'
 import { BicycleCard } from './BicycleCard'
 import {
-  GarageFormDialog,
-  type GarageDialog,
-  type GarageFormValues,
-} from './GarageFormDialog'
+  EquipmentFormDialog,
+  type EquipmentDialog,
+  type SavedEquipment,
+} from './EquipmentFormDialog'
+import type { PhotoChange } from './PhotoField'
+import { GadgetTile } from './GadgetTile'
 import { GarageSkeleton } from './GarageSkeleton'
+import type { MaintenanceCycle } from './garageTypes'
+import { MaintenanceFormDialog, type MaintenanceFormValues } from './MaintenanceFormDialog'
 import { deleteVehiclePhoto, putVehiclePhoto } from './vehiclePhotoApi'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
 
 const pageQuery = graphql`
   query GaragePageQuery {
+    tags(first: 200) {
+      __id
+      nodes {
+        id
+        name
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
     vehicles(first: 200) {
       nodes {
         id
@@ -124,7 +148,9 @@ type DeleteTarget =
   | { kind: 'gadget'; id: string; name: string }
   | { kind: 'maintenance'; id: string; name: string }
 
-type PendingPhoto = { uid: string; file: File | null; remove: boolean }
+type GarageDialog = EquipmentDialog | { kind: 'maintenance'; item: MaintenanceCycle | null }
+
+type PendingPhoto = { uid: string } & PhotoChange
 
 const statusOrder: Record<string, number> = {
   DUE: 0,
@@ -150,28 +176,28 @@ const statusColors: Record<string, string> = {
   INACTIVE: 'maintenance.inactive',
 }
 
-function equipmentName(item: {
-  brand: string
-  model: string
-  nickname?: string | null
-}) {
-  return item.nickname || `${item.brand} ${item.model}`
-}
-
 function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () => void }) {
   const { t } = useTranslation()
   const format = useFormat()
   const [dialog, setDialog] = useState<GarageDialog | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const addBicycleRef = useRef<HTMLButtonElement>(null)
+  const addGadgetRef = useRef<HTMLButtonElement>(null)
+  const focusAfterDeleteRef = useRef<HTMLButtonElement | null>(null)
   const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null)
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoVersion, setPhotoVersion] = useState(0)
   const mutations = useGarageMutations()
-  const data = useLazyLoadQuery<GaragePageQueryType>(pageQuery, {}, {
-    ...freshData,
-    fetchKey,
-  })
+  const data = useLazyLoadQuery<GaragePageQueryType>(
+    pageQuery,
+    {},
+    {
+      ...freshData,
+      fetchKey,
+    },
+  )
 
   if (!data.vehicles.nodes || !data.gadgets.nodes) {
     throw new Error('The Garage response is missing equipment.')
@@ -183,27 +209,24 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     ...vehicles.flatMap((vehicle) =>
       vehicle.maintenanceCycles.map((cycle) => ({
         cycle,
-        equipment: equipmentName(vehicle),
+        equipment: vehicleLabel(vehicle),
       })),
     ),
     ...gadgets.flatMap((gadget) =>
       gadget.maintenanceCycles.map((cycle) => ({
         cycle,
-        equipment: equipmentName(gadget),
+        equipment: vehicleLabel(gadget),
       })),
     ),
-  ].sort(
-    (a, b) =>
-      (statusOrder[a.cycle.status] ?? 2) - (statusOrder[b.cycle.status] ?? 2),
-  )
+  ].sort((a, b) => (statusOrder[a.cycle.status] ?? 2) - (statusOrder[b.cycle.status] ?? 2))
   const selectedCycle =
     cycles.find(({ cycle }) => cycle.id === selectedCycleId) ?? cycles[0] ?? null
   const SelectedStatusIcon = selectedCycle
-    ? statusIcons[selectedCycle.cycle.status] ?? LuCircleHelp
+    ? (statusIcons[selectedCycle.cycle.status] ?? LuCircleHelp)
     : null
 
-  const savePhoto = async (uid: string, file: File | null, remove: boolean) => {
-    if (!file && !remove) {
+  const savePhoto = async ({ uid, photoFile, removePhoto }: PendingPhoto) => {
+    if (!photoFile && !removePhoto) {
       setPendingPhoto(null)
       refresh()
       return
@@ -211,67 +234,26 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
     setPhotoBusy(true)
     try {
-      if (file) await putVehiclePhoto(uid, file)
+      if (photoFile) await putVehiclePhoto(uid, photoFile)
       else await deleteVehiclePhoto(uid)
       setPendingPhoto(null)
       setPhotoVersion((version) => version + 1)
       refresh()
     } catch {
-      setPendingPhoto({ uid, file, remove })
+      setPendingPhoto({ uid, photoFile, removePhoto })
       refresh()
     } finally {
       setPhotoBusy(false)
     }
   }
 
-  const saveEquipment = (values: GarageFormValues) => {
-    if (values.kind === 'vehicle') {
-      const input = {
-        brand: values.brand,
-        model: values.model,
-        nickname: values.nickname || null,
-        purchaseDate: values.purchaseDate || null,
-        description: values.description || null,
-        deactivationDate: values.deactivationDate || null,
-        price: values.price ? Number(values.price) : null,
-        tagIds: values.tagIds,
-      }
-      const onSaved = (uid: string) => {
-        setDialog(null)
-        void savePhoto(uid, values.photoFile, values.removePhoto)
-      }
-      if (dialog?.kind === 'vehicle' && dialog.item) {
-        mutations.updateVehicle(dialog.item.id, input, onSaved)
-      } else {
-        mutations.createVehicle(input, onSaved)
-      }
-      return
-    }
+  const finishEquipment = (saved: SavedEquipment) => {
+    setDialog(null)
+    if (saved.kind === 'vehicle') void savePhoto(saved)
+    else refresh()
+  }
 
-    if (values.kind === 'gadget') {
-      const input = {
-        brand: values.brand,
-        model: values.model,
-        nickname: values.nickname || null,
-        purchaseDate: values.purchaseDate || null,
-        description: values.description || null,
-        deactivationDate: values.deactivationDate || null,
-        price: values.price ? Number(values.price) : null,
-        tagIds: values.tagIds,
-        vehicleIds: values.vehicleIds,
-      }
-      const onSaved = () => {
-        setDialog(null)
-        refresh()
-      }
-      if (dialog?.kind === 'gadget' && dialog.item) {
-        mutations.updateGadget(dialog.item.id, input, onSaved)
-      } else {
-        mutations.createGadget(input, onSaved)
-      }
-      return
-    }
-
+  const saveMaintenance = (values: MaintenanceFormValues) => {
     const input = {
       vehicleId: values.vehicleId || null,
       gadgetId: values.gadgetId || null,
@@ -292,20 +274,29 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     }
   }
 
+  const askDelete = (target: DeleteTarget) => {
+    focusAfterDeleteRef.current = null
+    setDeleteTarget(target)
+    setDeleteOpen(true)
+  }
+
   const confirmDelete = () => {
     if (!deleteTarget) return
-    const onSaved = () => {
-      setDeleteTarget(null)
+    const { kind, id } = deleteTarget
+    const close = () => {
+      const addButtons = { vehicle: addBicycleRef, gadget: addGadgetRef, maintenance: null }
+      focusAfterDeleteRef.current = addButtons[kind]?.current ?? null
+      setDeleteOpen(false)
       refresh()
     }
-    if (deleteTarget.kind === 'vehicle') mutations.deleteVehicle(deleteTarget.id, onSaved)
-    if (deleteTarget.kind === 'gadget') mutations.deleteGadget(deleteTarget.id, onSaved)
-    if (deleteTarget.kind === 'maintenance') mutations.deleteCycle(deleteTarget.id, onSaved)
+    if (kind === 'vehicle') mutations.deleteVehicle(id, close)
+    if (kind === 'gadget') mutations.deleteGadget(id, close)
+    if (kind === 'maintenance') mutations.deleteCycle(id, close)
   }
 
   const retryPhoto = async () => {
     if (!pendingPhoto) return
-    await savePhoto(pendingPhoto.uid, pendingPhoto.file, pendingPhoto.remove)
+    await savePhoto(pendingPhoto)
   }
 
   return (
@@ -317,13 +308,18 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             <Alert.Content>
               <Alert.Description>
                 {t(
-                  pendingPhoto.remove
+                  pendingPhoto.removePhoto
                     ? 'garage.photo.removeFailed'
                     : 'garage.photo.uploadFailed',
                 )}
               </Alert.Description>
             </Alert.Content>
-            <Button size="sm" variant="outline" loading={photoBusy} onClick={() => void retryPhoto()}>
+            <Button
+              size="sm"
+              variant="outline"
+              loading={photoBusy}
+              onClick={() => void retryPhoto()}
+            >
               {t('garage.photo.retry')}
             </Button>
           </Alert.Root>
@@ -335,7 +331,10 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
               <Heading id="garage-bicycles-heading" as="h2" size="xl">
                 {t('garage.bicycles.title')}
               </Heading>
-              <Button onClick={() => setDialog({ kind: 'vehicle', item: null })}>
+              <Button
+                ref={addBicycleRef}
+                onClick={() => setDialog({ kind: 'vehicle', item: null })}
+              >
                 <LuPlus aria-hidden />
                 {t('garage.bicycles.add')}
               </Button>
@@ -347,7 +346,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 message={t('garage.bicycles.emptyMessage')}
               />
             ) : (
-              <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4">
+              <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4" alignItems="start">
                 {vehicles.map((bicycle) => (
                   <BicycleCard
                     key={bicycle.id}
@@ -355,11 +354,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                     photoVersion={photoVersion}
                     onEdit={() => setDialog({ kind: 'vehicle', item: bicycle })}
                     onDelete={() =>
-                      setDeleteTarget({
-                        kind: 'vehicle',
-                        id: bicycle.id,
-                        name: equipmentName(bicycle),
-                      })
+                      askDelete({ kind: 'vehicle', id: bicycle.id, name: vehicleLabel(bicycle) })
                     }
                   />
                 ))}
@@ -379,7 +374,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
               <Heading id="garage-gadgets-heading" as="h2" size="xl">
                 {t('garage.gadgets.title')}
               </Heading>
-              <Button onClick={() => setDialog({ kind: 'gadget', item: null })}>
+              <Button ref={addGadgetRef} onClick={() => setDialog({ kind: 'gadget', item: null })}>
                 <LuPlus aria-hidden />
                 {t('garage.gadgets.add')}
               </Button>
@@ -391,68 +386,17 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 message={t('garage.gadgets.emptyMessage')}
               />
             ) : (
-              <SimpleGrid columns={{ base: 1, sm: 2, xl: 3 }} gap="3">
-                {gadgets.map((gadget) => {
-                  const name = equipmentName(gadget)
-                  const inactive =
-                    gadget.deactivationDate != null &&
-                    gadget.deactivationDate <= localDateKey(new Date())
-                  return (
-                    <Grid
-                      as="article"
-                      key={gadget.id}
-                      gap="3"
-                      p="4"
-                      bg="bg.panel"
-                      borderWidth="1px"
-                      borderColor="border"
-                      borderRadius="l2"
-                    >
-                      <Flex align="center" gap="3">
-                        <LuWatch aria-hidden />
-                        <Stack gap="1" minW="0">
-                          <Heading as="h3" size="md" overflowWrap="anywhere">
-                            {name}
-                          </Heading>
-                          {gadget.nickname && (
-                            <Text textStyle="sm" color="fg.muted">
-                              {gadget.brand} {gadget.model}
-                            </Text>
-                          )}
-                        </Stack>
-                      </Flex>
-                      <Text textStyle="sm" color="fg.muted">
-                        {t('garage.gadgets.mountedOn', {
-                          equipment:
-                            gadget.vehicles.map(equipmentName).join(', ') || t('garage.noEquipment'),
-                        })}
-                      </Text>
-                      {inactive && (
-                        <Badge w="fit-content" variant="subtle" bg="bg.muted" color="fg.muted">
-                          {t('garage.gadgets.inactive')}
-                        </Badge>
-                      )}
-                      <Flex gap="2" wrap="wrap">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setDialog({ kind: 'gadget', item: gadget })}
-                        >
-                          {t('garage.actions.edit')}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            setDeleteTarget({ kind: 'gadget', id: gadget.id, name })
-                          }
-                        >
-                          {t('garage.actions.delete')}
-                        </Button>
-                      </Flex>
-                    </Grid>
-                  )
-                })}
+              <SimpleGrid columns={{ base: 1, sm: 2, xl: 3 }} gap="3" alignItems="start">
+                {gadgets.map((gadget) => (
+                  <GadgetTile
+                    key={gadget.id}
+                    gadget={gadget}
+                    onEdit={() => setDialog({ kind: 'gadget', item: gadget })}
+                    onDelete={() =>
+                      askDelete({ kind: 'gadget', id: gadget.id, name: vehicleLabel(gadget) })
+                    }
+                  />
+                ))}
               </SimpleGrid>
             )}
             {data.gadgets.pageInfo.hasNextPage && (
@@ -580,7 +524,9 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                           })
                         : t('garage.maintenance.lastServiceDateMissing')}
                     </Text>
-                    {selectedCycle.cycle.description && <Text>{selectedCycle.cycle.description}</Text>}
+                    {selectedCycle.cycle.description && (
+                      <Text>{selectedCycle.cycle.description}</Text>
+                    )}
                     <Flex gap="2" wrap="wrap">
                       <Button
                         size="sm"
@@ -595,7 +541,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                         size="sm"
                         variant="outline"
                         onClick={() =>
-                          setDeleteTarget({
+                          askDelete({
                             kind: 'maintenance',
                             id: selectedCycle.cycle.id,
                             name: selectedCycle.cycle.name,
@@ -613,21 +559,32 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         </section>
       </Stack>
 
-      {dialog && (
-        <GarageFormDialog
+      {dialog && dialog.kind !== 'maintenance' && (
+        <EquipmentFormDialog
           key={`${dialog.kind}:${dialog.item?.id ?? 'new'}`}
           dialog={dialog}
           vehicles={vehicles}
-          gadgets={gadgets}
-          busy={mutations.isSaving || photoBusy}
+          hasMoreVehicles={data.vehicles.pageInfo.hasNextPage}
+          tags={data.tags}
           onClose={() => setDialog(null)}
-          onSave={saveEquipment}
+          onSaved={finishEquipment}
+        />
+      )}
+      {dialog?.kind === 'maintenance' && (
+        <MaintenanceFormDialog
+          key={dialog.item?.id ?? 'new'}
+          cycle={dialog.item}
+          vehicles={vehicles}
+          gadgets={gadgets}
+          busy={mutations.isSaving}
+          onClose={() => setDialog(null)}
+          onSave={saveMaintenance}
         />
       )}
       {deleteTarget && (
         <ConfirmDialog
-          open
-          onOpenChange={(open) => !open && setDeleteTarget(null)}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
           title={t(`garage.delete.${deleteTarget.kind}.title`)}
           description={t(`garage.delete.${deleteTarget.kind}.description`, {
             name: deleteTarget.name,
@@ -635,6 +592,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           confirmLabel={t('garage.actions.delete')}
           busy={mutations.isDeleting}
           onConfirm={confirmDelete}
+          finalFocusEl={() => focusAfterDeleteRef.current}
         />
       )}
     </>

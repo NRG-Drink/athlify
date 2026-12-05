@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useFocusFirstInvalid } from './useFocusFirstInvalid'
+import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 
 /**
  * The state shared by the Settings forms: values, field errors, focus on the first invalid field,

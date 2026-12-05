@@ -3,7 +3,7 @@ import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
-import { MAX_TAG_LENGTH } from './activityInput'
+import { MAX_TAG_LENGTH } from '../../lib/tags'
 import type { FilterOption } from './activityFilters'
 import type { ActivityRow } from './ActivitiesGridTypes'
 
@@ -72,7 +72,7 @@ export function ActivityMultiSelectCellEditor({
               onKeyDown={(event) => event.stopPropagation()}
             >
               <LuPlus aria-hidden />
-              {t('activities.form.newTag')}
+              {t('tags.new')}
             </Button>
           </Popover.Trigger>
           <Popover.Positioner>
@@ -80,7 +80,7 @@ export function ActivityMultiSelectCellEditor({
               <Popover.Body p="4">
                 <Stack gap="3">
                   <Field.Root>
-                    <Field.Label>{t('activities.form.tagName')}</Field.Label>
+                    <Field.Label>{t('tags.name')}</Field.Label>
                     <Input
                       ref={inputRef}
                       size="sm"
@@ -119,7 +119,7 @@ export function ActivityMultiSelectCellEditor({
                         })
                       }}
                     >
-                      {t('activities.form.createTag')}
+                      {t('tags.create')}
                     </Button>
                   </HStack>
                 </Stack>
