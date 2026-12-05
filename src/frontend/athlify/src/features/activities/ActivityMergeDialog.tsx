@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink, LuX } from 'react-icons/lu'
+import { useFittedGridHeight } from '../../components/ag-grid/useFittedGridHeight'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
@@ -130,6 +131,9 @@ function ActivityMergeDialogContent({
     { fetchKey, fetchPolicy: 'network-only' },
   )
   const [fullscreen, setFullscreen] = useState(false)
+  const { containerRef, gridRef, fixedHeight } = useFittedGridHeight(
+    `${data.node?.__typename === 'Activity' ? data.node.mergedActivities.length : 0}:${fullscreen}`,
+  )
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
   const mutations = useActivityMergeMutations()
   const parent: ActivityRow | null = data.node?.__typename === 'Activity' ? data.node : null
@@ -290,16 +294,16 @@ function ActivityMergeDialogContent({
                   </Dialog.ActionTrigger>
                 </Flex>
               </Dialog.Header>
-              <Dialog.Body>
+              <Dialog.Body ref={containerRef} overflow="hidden" minH="0">
                 <Stack gap="3">
                   <Text textStyle="sm" color="fg.muted">
                     {t('activities.merge.detail.description')}
                   </Text>
-                  <Box>
+                  <Box ref={gridRef}>
                     <AgGridTable<ActivityRow>
                       ariaLabel={t('activities.merge.detail.members')}
-                      height="auto"
-                      domLayout="autoHeight"
+                      height={fixedHeight === null ? 'auto' : `${fixedHeight}px`}
+                      domLayout={fixedHeight === null ? 'autoHeight' : 'normal'}
                       busy={mutations.isSaving}
                       rowData={[...originals]}
                       pinnedTopRowData={parent ? [parent] : undefined}
