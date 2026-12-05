@@ -8,7 +8,7 @@ Athlify consists of a frontend, a web API and a database. The frontend communica
 
 This is the planned architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
-owner-scoped domain model (Activities, merges, Garage, tags, Body-Stats and
+owner-scoped domain model (Activities with merged activities, Garage, tags, Body-Stats and
 Events), authenticated sessions and the responsive Garage overview. Strava
 integration and Dashboard analysis are still planned. The frontend calls the
 backend for Body-Stats, Activities, Events, Settings, user management, the

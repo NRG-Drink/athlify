@@ -9,7 +9,7 @@ public class SchemaTests : WebApiTestBase
     //{
     //    var sdl = await Factory.CreateClient().GetStringAsync("/graphql?sdl");
 
-    //    foreach (var type in new[] { "User", "BodyStats", "Tag", "Vehicle", "Gadget", "MaintenanceCycle", "Activity", "ActivityMerge", "Event" })
+    //    foreach (var type in new[] { "User", "BodyStats", "Tag", "Vehicle", "Gadget", "MaintenanceCycle", "Activity", "Event" })
     //    {
     //        await Assert.That(sdl).Contains($"type {type} implements Node");
     //    }

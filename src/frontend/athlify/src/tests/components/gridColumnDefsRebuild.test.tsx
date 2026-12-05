@@ -75,6 +75,9 @@ function ActivitiesGridProbe({ version, onApi }: Version & ProbeProps) {
     pinnedActivityIds: pinnedIds(version),
     onTogglePin: () => {},
     onDelete: () => {},
+    onOpenMerge: () => {},
+    selectedActivityIds: new Set<string>(),
+    onToggleSelected: () => {},
   })
   return <ProbeGrid columnDefs={columnDefs} onApi={onApi} />
 }

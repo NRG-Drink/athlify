@@ -33,7 +33,7 @@ functional scope is defined in the [software concept](docs/concept/CONCEPT.md).
 
 The product is not implemented yet. The repository currently contains:
 
-- **Backend**: a GraphQL API with the domain model — Activities with merges,
+- **Backend**: a GraphQL API with the domain model — Activities with merged activities,
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events — on
   PostgreSQL with EF Core migrations, plus endpoint tests. Every record
   belongs to a user; until login exists, every request acts as a development

@@ -38,8 +38,8 @@ domains).
   encrypted tokens, scope and synchronization status (last synchronization
   time, status and error).
 - **Activity**: see [Activity fields](#activity-fields).
-- **ActivityMerge**: a group of at least two activities shown as one merged
-  representation; see [Activity merges](#activity-merges).
+- **Merged activity**: an Activity with source `Merged` that stands for at
+  least two original activities; see [Activity merges](#activity-merges).
 - **Vehicle**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price, source and external Strava gear ID.
 - **VehiclePhoto**: optional primary image for one vehicle. This owner-scoped
@@ -79,7 +79,7 @@ domains).
 
 ## Relationships
 
-- A user owns any number of activities, merges, vehicles, gadgets, Body-Stats,
+- A user owns any number of activities, vehicles, gadgets, Body-Stats,
   Events, tags and Saved views, and has at most one Strava connection.
 - A vehicle has at most one optional primary photo. The photo and vehicle
   always have the same owner.
@@ -91,8 +91,8 @@ domains).
 - A maintenance cycle belongs to exactly one vehicle or one gadget; a vehicle
   or gadget can have several maintenance cycles. Selecting a cycle shows its
   current interval and service details in the Garage.
-- An activity belongs to at most one merge; a merge groups at least two
-  activities.
+- An original activity belongs to at most one merged activity; a merged
+  activity groups at least two originals.
 - Activities, vehicles, gadgets and Events can carry any number of tags.
 - Events are not linked to activities; the Dashboard timeline relates them by
   date.
@@ -110,7 +110,7 @@ domains).
 | `type`             |     Yes      | Activity type, e.g. road bike, MTB, gravel or indoor |
 | `vehicleId`        |     Yes      | Assigned bicycle                                     |
 | `gadgetIds`        |     Yes      | Gadgets used                                         |
-| `mergeId`*         |      No      | Merge the activity belongs to; set by merging        |
+| `mergedIntoId`*    |      No      | Merged activity this original belongs to; set by merging |
 | `time`             |     Yes      | Activity duration                                    |
 | `distance`         |     Yes      | Distance                                             |
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
@@ -137,15 +137,24 @@ decided, `tss` stays empty.
 
 ## Activity merges
 
-A merge consists of at least two activities. The assignment is stored as
-`mergeId` on the activity so that the original records are retained.
-Membership is exclusive: an activity belongs to at most one merge, and adding
-an activity that is already merged to another merge is rejected. If fewer than
-two active activities remain in a merge, for example after a soft delete, the
-merge is dissolved. The merged representation displays calculated totals for
-time, distance, elevation gain and TSS of its active activities. The totals
-are stored on the merge and recalculated whenever a member is added, removed,
-changed or soft-deleted; a total of values that are all missing stays empty.
+A merge is an activity of its own: an Activity with source `Merged` that holds
+the values of the whole ride. The original activities stay in the same table
+so that no data is lost and the Strava synchronization keeps matching them;
+each original points to the merged activity through `mergedIntoId`, and a
+named query filter (`NotMergeMember`) hides the originals from every list and
+total, so only the merged activity is listed and counted
+([ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md)).
+
+The merged activity starts at the earliest original's start with that
+original's type, description, bicycle, gadgets, tags, mood, effort and wind.
+Time, distance, elevation gain and TSS are the sums of the originals (a sum of
+missing values stays empty), the heart rate minimum and maximum are the
+extremes and the average is weighted by time. After that the merged activity
+is edited like any activity; its values are recalculated only when originals
+are merged, added or removed. An original belongs to at most one merge, a
+merging a merged activity merges flat (its originals join the new merge),
+and a merge with fewer than two originals is split. Splitting removes the merged activity and shows the
+originals again; deleting the merged activity soft-deletes its originals too.
 
 ## Entity relationship diagram
 
@@ -156,7 +165,6 @@ persistence details; the API exposes them as list fields such as
 ```mermaid
 erDiagram
     USER ||--o{ ACTIVITY : owns
-    USER ||--o{ ACTIVITY_MERGE : owns
     USER ||--o{ VEHICLE : owns
     USER ||--o{ VEHICLE_PHOTO : owns
     USER ||--o{ GADGET : owns
@@ -169,7 +177,7 @@ erDiagram
 
     VEHICLE |o--o{ ACTIVITY : "used for"
     VEHICLE ||--o| VEHICLE_PHOTO : "has primary photo"
-    ACTIVITY_MERGE |o--|{ ACTIVITY : groups
+    ACTIVITY |o--o{ ACTIVITY : "merges originals"
     ACTIVITY ||--o{ ACTIVITY_GADGET : uses
     GADGET ||--o{ ACTIVITY_GADGET : "used in"
     VEHICLE ||--o{ VEHICLE_GADGET : equips
@@ -218,7 +226,7 @@ erDiagram
         uuid uid UK
         int userId FK
         int vehicleId FK "nullable"
-        int mergeId FK "nullable, exclusive membership"
+        int mergedIntoId FK "nullable, original of a merged activity"
         datetime date "date and start time"
         enum type "Road | Mountain | Gravel | Indoor"
         int time "duration in seconds"
@@ -233,23 +241,11 @@ erDiagram
         enum mood "VeryBad | Bad | Neutral | Good | VeryGood, nullable"
         int effort "1-10, nullable"
         enum wind "Calm | Light | Moderate | Strong | Stormy, nullable"
-        enum source "Manual | Strava"
+        enum source "Manual | Strava | Merged"
         bigint stravaActivityId "nullable, unique per user"
         datetime createdAt
         datetime modifiedAt
         datetime deletedAt "nullable, soft delete"
-    }
-    ACTIVITY_MERGE {
-        int id PK
-        uuid uid UK
-        int userId FK
-        string name "nullable"
-        int totalTime "s, calculated"
-        double totalDistance "km, calculated"
-        double totalElevationGain "m, calculated, nullable"
-        double totalTss "calculated, nullable"
-        datetime createdAt
-        datetime modifiedAt
     }
     ACTIVITY_GADGET {
         int activityId PK, FK
@@ -378,9 +374,9 @@ erDiagram
 
 Rules that the diagram cannot express:
 
-1. A merge has at least two activities.
+1. A merged activity has at least two originals.
 2. A maintenance cycle has exactly one of `vehicleId` and `gadgetId`.
-3. Join tables and `mergeId` only connect records of the same owner.
+3. Join tables and `mergedIntoId` only connect records of the same owner.
 4. A Body-Stats entry holds at most one note, the `comment` string (max 2000 characters, validated by the API).
 5. `averageSpeed` and `tss` are calculated by the backend and are never
    client input. Equipment distances and maintenance status are calculated
@@ -390,7 +386,7 @@ Rules that the diagram cannot express:
 7. `(userId, normalizedName)` is unique for tags, so names are unique per
    user ignoring case.
 8. Soft-deleted activities keep their links but are excluded from normal views,
-   aggregates and merge totals.
+   aggregates; originals of a merged activity are hidden from both.
 9. A maintenance cycle has the same owner as its vehicle or gadget.
 10. An Event's end date is not before its start date; a maintenance cycle has
     at least one interval.
@@ -408,8 +404,8 @@ Rules that the diagram cannot express:
 | Vehicle | `vehicleId` of its activities (soft-deleted ones included) is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
 | Gadget | Links to activities (soft-deleted ones included), vehicles and tags and its maintenance cycles are deleted |
 | Tag | Its links are deleted; tagged records remain |
-| Activity | Soft delete only (`deletedAt`); a merge left with fewer than two active activities is dissolved |
-| Activity merge | The merge is dissolved; its activities remain and leave it |
+| Activity | Soft delete only (`deletedAt`); deleting a merged activity soft-deletes its originals too |
+| Merged activity | Split: the merged activity is removed and its originals are shown again |
 | Body-Stats entry | Its note is deleted |
 | Event | Its tag links are deleted |
 | Strava connection | Imported activities and vehicles remain with source `Strava` |

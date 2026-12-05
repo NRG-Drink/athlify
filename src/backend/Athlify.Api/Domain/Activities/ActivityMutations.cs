@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Domain.Activities;
 
 [MutationType]
-public sealed partial class ActivityMutation(ActivityValidation activityValidation, MergeMembership mergeMembership, ActivityNode activityNode)
+public sealed partial class ActivityMutation(ActivityValidation activityValidation, ActivityNode activityNode)
 {
     public async Task<Activity> CreateActivity(
         ActivityInput activity,
@@ -31,20 +31,16 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         CancellationToken cancellationToken)
     {
         activityValidation.ThrowIfInvalid(activity, DateTime.UtcNow);
-        var existing = await LoadWithMergeAsync(db, id, cancellationToken);
+        var existing = await LoadAsync(db, id, includeOriginals: true, cancellationToken);
         if (existing is null)
         {
             return null;
         }
 
         await ApplyAsync(existing, activity, db, cancellationToken);
-        if (existing.Merge is not null)
-        {
-            mergeMembership.Refresh(existing.Merge, db);
-        }
-
         await db.SaveChangesAsync(cancellationToken);
-        return await activityNode.GetAsync(id, query, db, cancellationToken);
+        return await Projection.FirstOrDefaultAsync(
+            ActivityMerging.WithoutMemberFilter(db), id, query, cancellationToken);
     }
 
     [ID<Activity>]
@@ -53,30 +49,41 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var existing = await LoadWithMergeAsync(db, id, cancellationToken);
+        var existing = await LoadAsync(db, id, includeOriginals: false, cancellationToken);
         if (existing is null)
         {
             return null;
         }
 
-        existing.DeletedAt = DateTime.UtcNow;
-        if (existing.Merge is not null)
+        var now = DateTime.UtcNow;
+        existing.DeletedAt = now;
+        if (existing.Source == Source.Merged)
         {
-            mergeMembership.Refresh(existing.Merge, db);
+            await foreach (var original in ActivityMerging.WithoutMemberFilter(db)
+                               .Where(a => a.MergedIntoId == id)
+                               .AsAsyncEnumerable()
+                               .WithCancellation(cancellationToken))
+            {
+                original.DeletedAt = now;
+            }
         }
 
         await db.SaveChangesAsync(cancellationToken);
         return id;
     }
 
-    private static Task<Activity?> LoadWithMergeAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken) =>
+    private static Task<Activity?> LoadAsync(
+        AthlifyDbContext db,
+        int id,
+        bool includeOriginals,
+        CancellationToken cancellationToken) =>
         db.Activities
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+            .IgnoreQueryFilters(includeOriginals
+                ? [AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter]
+                : [AthlifyDbContext.NotDeletedFilter])
             .Where(a => a.DeletedAt == null)
             .Include(a => a.Tags)
             .Include(a => a.Gadgets)
-            .Include(a => a.Merge!)
-            .ThenInclude(m => m.Activities)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     private static async Task ApplyAsync(Activity target, ActivityInput input, AthlifyDbContext db, CancellationToken cancellationToken)

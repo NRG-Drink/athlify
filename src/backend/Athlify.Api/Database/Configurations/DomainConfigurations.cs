@@ -88,19 +88,10 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
             .OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(a => a.Tags).WithMany(t => t.Activities).UsingEntity("ActivityTags");
         builder.HasMany(a => a.Gadgets).WithMany(g => g.Activities).UsingEntity("ActivityGadgets");
-        builder.HasOne(a => a.Merge)
-            .WithMany(m => m.Activities)
-            .HasForeignKey(a => a.MergeId)
+        builder.HasOne(a => a.MergedInto)
+            .WithMany(a => a.MergedActivities)
+            .HasForeignKey(a => a.MergedIntoId)
             .OnDelete(DeleteBehavior.SetNull);
-    }
-}
-
-public class ActivityMergeConfiguration : IEntityTypeConfiguration<ActivityMerge>
-{
-    public void Configure(EntityTypeBuilder<ActivityMerge> builder)
-    {
-        builder.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(m => m.Name).HasMaxLength(MergeMembership.MaxNameLength);
     }
 }
 

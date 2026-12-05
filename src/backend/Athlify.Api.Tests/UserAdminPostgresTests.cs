@@ -155,13 +155,17 @@ public class UserAdminPostgresTests
         var tag = new Tag { UserId = user.Id, Name = "Tour", NormalizedName = "TOUR" };
         var vehicle = new Vehicle { UserId = user.Id, Brand = "Canyon", Model = "Endurace", Tags = { tag } };
         var gadget = new Gadget { UserId = user.Id, Brand = "Garmin", Model = "Edge", Vehicles = { vehicle }, Tags = { tag } };
-        var merge = new ActivityMerge { UserId = user.Id, Name = "Double" };
+        var merged = new Activity
+        {
+            UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
+            Source = Source.Merged, Vehicle = vehicle,
+        };
         db.AddRange(
-            tag, vehicle, gadget, merge,
+            tag, vehicle, gadget, merged,
             new Activity
             {
                 UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
-                Vehicle = vehicle, Merge = merge, Tags = { tag }, Gadgets = { gadget },
+                Vehicle = vehicle, MergedInto = merged, Tags = { tag }, Gadgets = { gadget },
             },
             new Event
             {
@@ -185,7 +189,6 @@ public class UserAdminPostgresTests
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         return await db.Users.IgnoreQueryFilters().CountAsync(u => u.Id == userId)
             + await db.Activities.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
-            + await db.ActivityMerges.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Vehicles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Gadgets.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.MaintenanceCycles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)

@@ -26,9 +26,6 @@ const createMutation = graphql`
       effort
       wind
       source
-      merge {
-        id
-      }
       vehicle {
         id
         brand
@@ -68,9 +65,6 @@ const updateMutation = graphql`
       effort
       wind
       source
-      merge {
-        id
-      }
       vehicle {
         id
         brand

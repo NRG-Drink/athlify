@@ -205,7 +205,7 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
         onOpenChange={(open) => setConfirmingDelete(open)}
         title={t('activities.delete.title')}
         description={t(
-          activity.merge ? 'activities.delete.description_merged' : 'activities.delete.description',
+          activity.source === 'MERGED' ? 'activities.delete.description_merged' : 'activities.delete.description',
           { date: format.date(new Date(activity.date)), name },
         )}
         confirmLabel={t('activities.delete.confirm')}

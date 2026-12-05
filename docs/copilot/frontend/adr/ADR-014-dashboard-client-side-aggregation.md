@@ -57,7 +57,7 @@ before the range are loaded as well, in parallel. The rows are aggregated in `li
 
 - Large ranges transfer many rows. The "all" range starts at the first data
   point to avoid empty buckets.
-- Merged activities are summed as listed; no merge-specific handling exists.
+- The originals of a merged activity are hidden by the server, so the merged activity is summed as listed and no merge-specific handling exists ([ADR-020](../../adr/ADR-020-merged-activity-as-activity-row.md)).
 - A backend aggregation query should supersede this ADR once ranges or data
   volume make the transfer too large.
 

@@ -79,14 +79,14 @@ Every domain area follows the Body-Stats pattern described below.
 
 | Operation | Behavior |
 |---|---|
-| `activities(first, after, where, order)` | Active activities, newest first (ties by `id`). Soft-deleted activities are never returned. |
-| `createActivity(activity)` / `updateActivity(id, activity)` | Saves the editable fields with `vehicleId`, `gadgetIds` and `tagIds`; `averageSpeed` is calculated, `source` is `MANUAL` for created activities. Updating a merged activity recalculates the merge totals. |
-| `deleteActivity(id)` | Soft delete (`deletedAt`); a merge left with fewer than two active activities is dissolved. |
-| `activityMerges(first, after, where, order)` | Merges, newest first, with their active `activities` and stored totals. |
-| `createActivityMerge(name, activityIds)` | Merges at least two of the user's active activities that are not merged yet. |
-| `renameActivityMerge(id, name)` | Changes the optional name. |
-| `addActivityToMerge(mergeId, activityId)` / `removeActivityFromMerge(mergeId, activityId)` | Changes the membership and the totals. Remove returns `null` when the merge was dissolved. An activity in another merge is rejected. |
-| `deleteActivityMerge(id)` | Dissolves the merge; its activities remain. |
+| `activities(first, after, where, order)` | Active activities, newest first (ties by `id`). Soft-deleted activities and the originals of a merged activity are never returned. |
+| `createActivity(activity)` / `updateActivity(id, activity)` | Saves the editable fields with `vehicleId`, `gadgetIds` and `tagIds`; `updateActivity` also saves the hidden originals of a merged activity. `averageSpeed` is calculated, `source` is `MANUAL` for created activities. A merged activity is edited with the same input; its totals are not recalculated. |
+| `deleteActivity(id)` | Soft delete (`deletedAt`); deleting a merged activity soft-deletes its originals too. |
+| `mergeActivities(activityIds)` | Merges at least two of the user's active activities into a new activity with source `MERGED`; returns it. A merged activity among them is merged flat: it is removed and its originals join. An original cannot be picked directly. |
+| `resetMergedActivity(id)` | Calculates time, distance, elevation gain, TSS, heart rate and start of a merged activity from its originals again; `null` for an unknown, foreign or not merged activity. |
+| `addActivitiesToMerge(mergeId, activityIds)` / `removeActivityFromMerge(mergeId, activityId)` | Changes the originals and recalculates time, distance, elevation gain, TSS and heart rate of the merged activity. Remove returns `null` when fewer than two originals remained and the merge was split. An original of another merge is rejected. |
+| `splitActivity(id)` | Removes the merged activity and shows its originals again. |
+| `Activity.mergedActivities` | The originals of a merged activity, oldest first; empty for other activities. Originals are not returned by `activities` or `node`. |
 
 Activity validation: `time` greater than 0, `distance` and `elevationGain` not
 negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,

@@ -34,6 +34,9 @@ a data migration and API changes. The full model is the ERD in
 
 ### Merge membership
 
+> Amended by [ADR-020](ADR-020-merged-activity-as-activity-row.md): a merge is no longer a separate record but an
+> activity row (`source = Merged`); originals point to it through `Activity.mergedIntoId`. Exclusive membership stays.
+
 #### Option 1: Exclusive membership (`Activity.mergeId`)
 
 - Pros: Merge totals are unambiguous; no double counting on the Dashboard;
@@ -93,8 +96,9 @@ needs.
 - `Tag` names are unique per user ignoring case (unique
   `(userId, normalizedName)`); join tables only link records of the
   same owner.
-- `Activity.mergeId` is nullable; a merge needs at least two activities and is
-  dissolved when fewer than two active activities remain.
+- `Activity.mergedIntoId` is nullable (originally `mergeId`, see
+  [ADR-020](ADR-020-merged-activity-as-activity-row.md)); a merge needs at least
+  two originals and is split when fewer remain.
 - `MaintenanceCycle` has exactly one of `vehicleId` and `gadgetId`.
 - Join tables are not GraphQL types; they appear as list fields such as
   `Activity.tags` and `Activity.gadgets`.
