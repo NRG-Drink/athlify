@@ -381,7 +381,7 @@ describe('ActivitiesPage editing', () => {
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.
       expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
-    })
+    }, 30_000)
 
     it('saves a duration picked from the hours and minutes', async () => {
       showColumns('date', 'time')

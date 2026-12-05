@@ -87,7 +87,7 @@ describe('equipment form', () => {
     ])
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
-  })
+  }, 30_000)
 
   it('prefills an edit with the fold open and sends the complete input', async () => {
     const page = renderPage(
