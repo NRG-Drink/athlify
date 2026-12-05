@@ -1,8 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { graphql, useMutation } from 'react-relay'
 import { toaster } from '../../components/ui/toaster'
-import { relayErrorsOf, translateFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
-import { mapEquipmentErrors, type EquipmentErrors } from './equipmentValues'
+import {
+  relayErrorsOf,
+  translateFieldErrors,
+  type GraphQLErrorLike,
+  type MappedFieldErrors,
+} from '../../lib/fieldErrors'
+import { mapEquipmentErrors, type EquipmentField } from './equipmentValues'
+import {
+  mapMaintenanceErrors,
+  type MaintenanceCycleInput,
+  type MaintenanceField,
+} from './maintenanceValues'
 import type { useGarageMutationsCreateCycleMutation } from './__generated__/useGarageMutationsCreateCycleMutation.graphql'
 import type { useGarageMutationsCreateGadgetMutation } from './__generated__/useGarageMutationsCreateGadgetMutation.graphql'
 import type { useGarageMutationsCreateVehicleMutation } from './__generated__/useGarageMutationsCreateVehicleMutation.graphql'
@@ -76,10 +86,10 @@ const deleteCycleMutation = graphql`
   }
 `
 
-interface SaveCallbacks {
+interface SaveCallbacks<Field extends string = EquipmentField> {
   onSuccess: (result: string) => void
-  /** Called with the translated message of each field the server rejected. */
-  onFieldErrors: (errors: EquipmentErrors) => void
+  /** Receives the translated message of each rejected field; without it a rejection is a toast. */
+  onFieldErrors?: (errors: Partial<Record<Field, string>>) => void
 }
 
 export function useGarageMutations() {
@@ -110,29 +120,34 @@ export function useGarageMutations() {
     toaster.create({ type: 'success', title: t(message) })
   }
 
-  const rejected = (
-    errors: readonly GraphQLErrorLike[],
-    onFieldErrors: (errors: EquipmentErrors) => void,
+  const rejected = <Field extends string>(
+    mapped: MappedFieldErrors<Field>,
+    onFieldErrors: ((errors: Partial<Record<Field, string>>) => void) | undefined,
   ) => {
-    const mapped = mapEquipmentErrors(errors)
+    if (!onFieldErrors) return fail('garage.errors.saveFailed')
     const fieldErrors = translateFieldErrors(t, mapped)
     onFieldErrors(fieldErrors)
     if (mapped.general || Object.keys(fieldErrors).length === 0) fail('garage.errors.saveFailed')
   }
 
-  const saveHandlers = <Response>(
+  const saveHandlers = <Response, Field extends string = EquipmentField>(
     resultOf: (response: Response) => string | undefined,
     messageKey: string,
-    { onSuccess, onFieldErrors }: SaveCallbacks,
-  ) => ({
-    onCompleted: (response: Response, errors: readonly GraphQLErrorLike[] | null) => {
-      const result = resultOf(response)
-      if (errors?.length || result === undefined) return rejected(errors ?? [], onFieldErrors)
-      succeed(messageKey)
-      onSuccess(result)
-    },
-    onError: (error: Error) => rejected(relayErrorsOf(error), onFieldErrors),
-  })
+    { onSuccess, onFieldErrors }: SaveCallbacks<Field>,
+    mapErrors: (errors: readonly GraphQLErrorLike[]) => MappedFieldErrors<Field>,
+  ) => {
+    const reject = (errors: readonly GraphQLErrorLike[]) =>
+      rejected(mapErrors(errors), onFieldErrors)
+    return {
+      onCompleted: (response: Response, errors: readonly GraphQLErrorLike[] | null) => {
+        const result = resultOf(response)
+        if (errors?.length || result === undefined) return reject(errors ?? [])
+        succeed(messageKey)
+        onSuccess(result)
+      },
+      onError: (error: Error) => reject(relayErrorsOf(error)),
+    }
+  }
 
   const createVehicle = (
     vehicle: useGarageMutationsCreateVehicleMutation['variables']['vehicle'],
@@ -144,6 +159,7 @@ export function useGarageMutations() {
         (response) => response.createVehicle?.uid,
         'garage.bicycles.saved',
         callbacks,
+        mapEquipmentErrors,
       ),
     })
 
@@ -158,6 +174,7 @@ export function useGarageMutations() {
         (response) => response.updateVehicle?.uid,
         'garage.bicycles.saved',
         callbacks,
+        mapEquipmentErrors,
       ),
     })
 
@@ -171,6 +188,7 @@ export function useGarageMutations() {
         (response) => response.createGadget?.id,
         'garage.gadgets.saved',
         callbacks,
+        mapEquipmentErrors,
       ),
     })
 
@@ -185,6 +203,7 @@ export function useGarageMutations() {
         (response) => response.updateGadget?.id,
         'garage.gadgets.saved',
         callbacks,
+        mapEquipmentErrors,
       ),
     })
 
@@ -217,34 +236,32 @@ export function useGarageMutations() {
     })
 
   const createCycle = (
-    maintenanceCycle: useGarageMutationsCreateCycleMutation['variables']['maintenanceCycle'],
-    onSaved: () => void,
+    maintenanceCycle: MaintenanceCycleInput,
+    callbacks: SaveCallbacks<MaintenanceField>,
   ) =>
     commitCreateCycle({
       variables: { maintenanceCycle },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.createMaintenanceCycle)
-          return fail('garage.errors.saveFailed')
-        succeed('garage.maintenance.saved')
-        onSaved()
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      ...saveHandlers<useGarageMutationsCreateCycleMutation['response'], MaintenanceField>(
+        (response) => response.createMaintenanceCycle?.id,
+        'garage.maintenance.saved',
+        callbacks,
+        mapMaintenanceErrors,
+      ),
     })
 
   const updateCycle = (
     id: string,
-    maintenanceCycle: useGarageMutationsUpdateCycleMutation['variables']['maintenanceCycle'],
-    onSaved: () => void,
+    maintenanceCycle: MaintenanceCycleInput,
+    callbacks: SaveCallbacks<MaintenanceField>,
   ) =>
     commitUpdateCycle({
       variables: { id, maintenanceCycle },
-      onCompleted: (response, errors) => {
-        if (errors?.length || !response.updateMaintenanceCycle)
-          return fail('garage.errors.saveFailed')
-        succeed('garage.maintenance.saved')
-        onSaved()
-      },
-      onError: () => fail('garage.errors.saveFailed'),
+      ...saveHandlers<useGarageMutationsUpdateCycleMutation['response'], MaintenanceField>(
+        (response) => response.updateMaintenanceCycle?.id,
+        'garage.maintenance.saved',
+        callbacks,
+        mapMaintenanceErrors,
+      ),
     })
 
   const deleteCycle = (id: string, onSaved: () => void) =>

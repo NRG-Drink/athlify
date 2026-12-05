@@ -32,7 +32,8 @@ import { GarageSkeleton } from './GarageSkeleton'
 import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
 import { maintenanceEntries, type MaintenanceEntry } from './maintenance'
 import { MaintenanceList } from './MaintenanceList'
-import { MaintenanceFormDialog, type MaintenanceFormValues } from './MaintenanceFormDialog'
+import { MaintenanceFormDialog } from './MaintenanceFormDialog'
+import { serviceInput } from './maintenanceValues'
 import { deleteVehiclePhoto, putVehiclePhoto } from './vehiclePhotoApi'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
@@ -216,40 +217,17 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     else refresh()
   }
 
-  const saveMaintenance = (values: MaintenanceFormValues) => {
-    const input = {
-      vehicleId: values.vehicleId || null,
-      gadgetId: values.gadgetId || null,
-      name: values.name,
-      intervalDistance: values.intervalDistance ? Number(values.intervalDistance) : null,
-      intervalDays: values.intervalDays ? Number(values.intervalDays) : null,
-      lastServiceDate: values.lastServiceDate || null,
-      description: values.description || null,
-    }
-    const onSaved = () => {
-      setDialog(null)
-      refresh()
-    }
-    if (dialog?.kind === 'maintenance' && dialog.item) {
-      mutations.updateCycle(dialog.item.id, input, onSaved)
-    } else {
-      mutations.createCycle(input, onSaved)
-    }
+  const finishMaintenance = () => {
+    setDialog(null)
+    refresh()
   }
 
   const logService = ({ cycle }: MaintenanceEntry, date: string, onSaved: () => void) => {
-    const input = {
-      vehicleId: cycle.vehicle?.id ?? null,
-      gadgetId: cycle.gadget?.id ?? null,
-      name: cycle.name,
-      intervalDistance: cycle.intervalDistance,
-      intervalDays: cycle.intervalDays,
-      lastServiceDate: date,
-      description: cycle.description,
-    }
-    mutations.updateCycle(cycle.id, input, () => {
-      onSaved()
-      refresh()
+    mutations.updateCycle(cycle.id, serviceInput(cycle, date), {
+      onSuccess: () => {
+        onSaved()
+        refresh()
+      },
     })
   }
 
@@ -469,9 +447,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           cycle={dialog.item}
           vehicles={vehicles}
           gadgets={gadgets}
-          busy={mutations.isSaving}
           onClose={() => setDialog(null)}
-          onSave={saveMaintenance}
+          onSaved={finishMaintenance}
         />
       )}
       {deleteTarget && (

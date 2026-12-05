@@ -257,7 +257,8 @@
         "nonNegative": "Bitte einen Wert ab 0 eingeben.",
         "integer": "Bitte eine ganze Zahl eingeben.",
         "dateTime": "Bitte im Format TT.MM.JJJJ, HH:MM eingeben."
-      }
+      },
+      "choose": "Bitte wählen"
     },
     "period": {
       "label": "Zeitraum",
@@ -400,7 +401,9 @@
         "cancelService": "Abbrechen",
         "nothingDue": "Zurzeit ist nichts fällig.",
         "others_one": "{{count}} weiteres Intervall",
-        "others_other": "{{count}} weitere Intervalle"
+        "others_other": "{{count}} weitere Intervalle",
+        "daysUnit": "Tage",
+        "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen."
       },
       "distance": {
         "label": "Gesamt",
@@ -444,8 +447,8 @@
         "mountedOn": "Montiert an",
         "name": "Name des Intervalls",
         "equipment": "Velo oder Gadget",
-        "intervalDistance": "Intervall in Kilometern",
-        "intervalDays": "Intervall in Tagen",
+        "intervalDistance": "Streckenintervall",
+        "intervalDays": "Zeitintervall",
         "lastServiceDate": "Letzter Service",
         "tags": "Tags"
       },
@@ -475,7 +478,9 @@
         "priceNegative": "Der Preis darf nicht negativ sein.",
         "priceTooLarge": "Der Preis ist zu gross.",
         "deactivationBeforePurchase": "Das Datum darf nicht vor dem Kaufdatum liegen.",
-        "serviceDateInFuture": "Das Datum darf nicht in der Zukunft liegen."
+        "serviceDateInFuture": "Das Datum darf nicht in der Zukunft liegen.",
+        "intervalRequired": "Gib ein Intervall in Kilometern oder Tagen ein.",
+        "intervalNotPositive": "Das Intervall muss grösser als 0 sein."
       },
       "errors": {
         "saveFailed": "Änderung konnte nicht gespeichert werden.",
