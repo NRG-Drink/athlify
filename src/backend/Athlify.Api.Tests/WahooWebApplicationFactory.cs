@@ -5,10 +5,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The InMemory test host with a Wahoo token key, a scripted Wahoo and a clock tests can move.</summary>
+/// <summary>The InMemory test host with a Wahoo encryption key, a scripted Wahoo and a clock tests can move.</summary>
 public class WahooWebApplicationFactory(bool configured = true) : MyWebApplicationFactory
 {
-    public static readonly string TokenKey = Convert.ToBase64String(new byte[32]);
+    public static readonly string EncryptionKey = Convert.ToBase64String(new byte[32]);
 
     public ScriptedWahooApi Wahoo { get; } = new();
 
@@ -21,7 +21,7 @@ public class WahooWebApplicationFactory(bool configured = true) : MyWebApplicati
         {
             services.Configure<WahooOptions>(options =>
             {
-                options.TokenKey = configured ? TokenKey : null;
+                options.EncryptionKey = configured ? EncryptionKey : null;
             });
             services.RemoveAll<IWahooApi>();
             services.AddSingleton<IWahooApi>(Wahoo);

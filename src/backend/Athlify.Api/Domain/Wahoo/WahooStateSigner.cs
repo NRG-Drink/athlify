@@ -45,7 +45,7 @@ public sealed class WahooStateSigner(WahooSettings settings, TimeProvider timePr
 
     private byte[] Sign(byte[] payload)
     {
-        var key = HKDF.DeriveKey(HashAlgorithmName.SHA256, settings.TokenKey, 32, info: "wahoo-state"u8.ToArray());
+        var key = HKDF.DeriveKey(HashAlgorithmName.SHA256, settings.EncryptionKey, 32, info: "wahoo-state"u8.ToArray());
         return HMACSHA256.HashData(key, payload);
     }
 }

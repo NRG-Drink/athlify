@@ -28,7 +28,7 @@ be changed while the application runs, from the Settings page, without a server 
 
 - A user stores a client ID and secret in Settings. The secret is encrypted and never sent back to the browser.
   Credentials cannot be changed or deleted while the account is connected.
-- The only server setting is the encryption key (`Wahoo:TokenKey`). Secrets and tokens are encrypted with AES-GCM.
+- The only server setting is the encryption key (`Wahoo:EncryptionKey`). Secrets and tokens are encrypted with AES-GCM.
 - The frontend owns the OAuth callback: Wahoo returns to `/settings?code&state`, and the signed-in app completes the
   connection with a GraphQL mutation. No plain HTTP callback endpoint is added.
 - The browser supplies the redirect address (its own `/settings`). It travels inside `state`, which is signed by the

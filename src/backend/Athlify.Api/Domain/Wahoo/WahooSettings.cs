@@ -7,12 +7,12 @@ public sealed class WahooSettings(IOptions<WahooOptions> options)
 {
     private const int KeyBytes = 32;
 
-    private readonly byte[]? _tokenKey = ReadKey(options.Value.TokenKey);
+    private readonly byte[]? _encryptionKey = ReadKey(options.Value.EncryptionKey);
 
     /// <summary>True when the server can store secrets, so users can set up Wahoo.</summary>
-    public bool IsConfigured => _tokenKey is not null;
+    public bool IsConfigured => _encryptionKey is not null;
 
-    public byte[] TokenKey => _tokenKey ?? throw new InvalidOperationException("Wahoo:TokenKey is missing or invalid.");
+    public byte[] EncryptionKey => _encryptionKey ?? throw new InvalidOperationException("Wahoo:EncryptionKey is missing or invalid.");
 
     private static byte[]? ReadKey(string? base64)
     {

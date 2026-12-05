@@ -15,7 +15,7 @@ public sealed class WahooTokenCipher(WahooSettings settings)
         var payload = new byte[NonceBytes + TagBytes + plain.Length];
         var nonce = payload.AsSpan(0, NonceBytes);
         RandomNumberGenerator.Fill(nonce);
-        using var aes = new AesGcm(settings.TokenKey, TagBytes);
+        using var aes = new AesGcm(settings.EncryptionKey, TagBytes);
         aes.Encrypt(nonce, plain, payload.AsSpan(NonceBytes + TagBytes), payload.AsSpan(NonceBytes, TagBytes));
         return Convert.ToBase64String(payload);
     }
@@ -26,7 +26,7 @@ public sealed class WahooTokenCipher(WahooSettings settings)
         {
             var payload = Convert.FromBase64String(encrypted);
             var plain = new byte[payload.Length - NonceBytes - TagBytes];
-            using var aes = new AesGcm(settings.TokenKey, TagBytes);
+            using var aes = new AesGcm(settings.EncryptionKey, TagBytes);
             aes.Decrypt(
                 payload.AsSpan(0, NonceBytes),
                 payload.AsSpan(NonceBytes + TagBytes),

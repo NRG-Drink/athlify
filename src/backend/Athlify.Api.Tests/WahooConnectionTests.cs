@@ -165,7 +165,7 @@ public class WahooConnectionTests
     }
 
     [Test]
-    public async Task WithoutATokenKeyTheStatusSaysSoAndSetupFails()
+    public async Task WithoutAnEncryptionKeyTheStatusSaysSoAndSetupFails()
     {
         await using var factory = new WahooWebApplicationFactory(configured: false);
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
