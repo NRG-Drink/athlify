@@ -735,29 +735,30 @@
           "vehicle": "verschiedene Velos"
         },
         "create": {
-          "title": "Aktivitäten zusammenführen",
-          "submit": "Zusammenführen",
-          "description": "{{count}} Aktivitäten werden zu einer Aktivität. Die Originale bleiben erhalten und werden ausgeblendet; du kannst den Merge später wieder aufteilen.",
-          "totals": "Summen der zusammengeführten Aktivität",
+          "title": "Vorschau der Zusammenführung",
+          "submit": "Merge speichern",
           "mismatch": "Diese Aktivitäten unterscheiden sich ({{reasons}}). Du kannst sie trotzdem zusammenführen.",
           "success": "Aktivitäten zusammengeführt.",
-          "flat": "Ist unter den ausgewählten Aktivitäten eine zusammengeführte, wird flach zusammengeführt: Ihre ursprünglichen Aktivitäten kommen in die neue Zusammenführung, die alte zusammengeführte Aktivität wird entfernt."
+          "flat": "Ist unter den ausgewählten Aktivitäten eine zusammengeführte, wird flach zusammengeführt: Ihre ursprünglichen Aktivitäten kommen in die neue Zusammenführung, die alte zusammengeführte Aktivität wird entfernt.",
+          "preview": "Die zusammengeführte Aktivität, wie sie gespeichert wird",
+          "takes": "Start, Beschreibung, Typ und Fahrrad stammen von der ersten von {{count}} Aktivitäten. Es wird nichts gespeichert, bis du den Merge speicherst."
         },
         "detail": {
           "title": "Ursprüngliche Aktivitäten",
-          "description": "Die zusammengeführte Aktivität ersetzt diese Aktivitäten in der Liste und in allen Summen. Du kannst sie wie jede andere Aktivität bearbeiten.",
+          "description": "Die zusammengeführte Aktivität (oberste Zeile) ersetzt ihre ursprünglichen Aktivitäten in der Liste und in allen Summen. Bearbeite jede Zeile; setze die zusammengeführte Aktivität zurück, um ihre Werte erneut aus den Originalen zu berechnen. Beim Lösen bleibt die ursprüngliche Aktivität erhalten und erscheint wieder in der Liste.",
           "members": "Ursprüngliche Aktivitäten",
-          "remove": "Entfernen",
-          "removeMember": "Aktivität vom {{date}} aus dem Merge entfernen",
+          "remove": "Aus Merge lösen",
+          "removeMember": "Aktivität vom {{date}} aus dem Merge lösen; sie bleibt erhalten",
           "addSelected_one": "Ausgewählte Aktivität hinzufügen",
           "addSelected_other": "Ausgewählte Aktivitäten hinzufügen ({{count}})",
           "added": "Aktivität hinzugefügt; die Summen wurden neu berechnet.",
-          "removed": "Aktivität entfernt; die Summen wurden neu berechnet.",
+          "removed": "Aktivität aus dem Merge gelöst; die Summen wurden neu berechnet.",
           "split": "Merge aufgeteilt.",
           "close": "Schliessen",
-          "removeColumn": "Original",
+          "removeColumn": "Merge",
           "fullscreen": "Vollbild",
-          "exitFullscreen": "Vollbild beenden"
+          "exitFullscreen": "Vollbild beenden",
+          "parent": "Zusammengeführt"
         },
         "split": {
           "action": "Merge aufteilen",

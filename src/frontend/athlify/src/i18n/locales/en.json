@@ -735,29 +735,30 @@
           "vehicle": "different bicycles"
         },
         "create": {
-          "title": "Merge activities",
-          "submit": "Merge",
-          "description": "{{count}} activities become one activity. The originals are kept and hidden; you can split the merge later.",
-          "totals": "Totals of the merged activity",
+          "title": "Preview of the merge",
+          "submit": "Save merge",
           "mismatch": "These activities differ ({{reasons}}). You can still merge them.",
           "success": "Activities merged.",
-          "flat": "A merged activity among the selected ones is merged flat: its original activities join the new merge, and the old merged activity is removed."
+          "flat": "A merged activity among the selected ones is merged flat: its original activities join the new merge, and the old merged activity is removed.",
+          "preview": "The merged activity as it will be saved",
+          "takes": "Start, description, type and bicycle come from the first of {{count}} activities. Nothing is saved until you save the merge."
         },
         "detail": {
           "title": "Original activities",
-          "description": "The merged activity replaces these activities in the list and in all totals. You can edit the merged activity like any other.",
+          "description": "The merged activity (top row) replaces its original activities in the list and in all totals. Edit any row; reset the merged activity to calculate its values from the originals again. Unmerging keeps the original activity and shows it in the list again.",
           "members": "Original activities",
-          "remove": "Remove",
-          "removeMember": "Remove the activity from {{date}} from the merge",
+          "remove": "Unmerge",
+          "removeMember": "Unmerge the activity from {{date}}; it stays in the table",
           "addSelected_one": "Add selected activity",
           "addSelected_other": "Add selected activities ({{count}})",
           "added": "Activity added; the totals were recalculated.",
-          "removed": "Activity removed; the totals were recalculated.",
+          "removed": "Activity unmerged; the totals were recalculated.",
           "split": "Merge split.",
           "close": "Close",
-          "removeColumn": "Original",
+          "removeColumn": "Merge",
           "fullscreen": "Full screen",
-          "exitFullscreen": "Exit full screen"
+          "exitFullscreen": "Exit full screen",
+          "parent": "Merged activity"
         },
         "split": {
           "action": "Split merge",

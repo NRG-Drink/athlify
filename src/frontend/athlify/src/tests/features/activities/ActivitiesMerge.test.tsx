@@ -63,8 +63,7 @@ const original = (id: string, description: string) => ({ ...base, id, descriptio
 const detail = {
   data: {
     node: {
-      __typename: 'Activity',
-      id: merged.id,
+      ...merged,
       mergedActivities: [original('original-1', 'Teil eins'), original('original-2', 'Teil zwei')],
     },
   },
@@ -141,8 +140,13 @@ describe('merging activities in the table', () => {
     await user.click(screen.getByRole('button', { name: 'Merge (2)' }))
 
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/2 Aktivitäten werden zu einer Aktivität/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Zusammenführen' }))
+    const preview = within(dialog).getByRole('group', {
+      name: 'Die zusammengeführte Aktivität, wie sie gespeichert wird',
+    })
+    expect(preview).toHaveTextContent('3:00')
+    expect(preview).toHaveTextContent('85')
+    expect(calls(MERGE)).toHaveLength(0)
+    await user.click(within(dialog).getByRole('button', { name: 'Merge speichern' }))
 
     await waitFor(() => expect(calls(MERGE)).toHaveLength(1))
     expect(calls(MERGE)[0]).toEqual({ activityIds: ['activity-1', 'activity-2'] })
@@ -165,7 +169,7 @@ describe('merging activities in the table', () => {
     expect(within(dialog).getByRole('status')).toHaveTextContent(
       'verschiedene Tage, verschiedene Typen',
     )
-    expect(within(dialog).getByRole('button', { name: 'Zusammenführen' })).toBeEnabled()
+    expect(within(dialog).getByRole('button', { name: 'Merge speichern' })).toBeEnabled()
   })
 
   it('shows the checkbox and the originals button on a merged activity', async () => {
@@ -184,6 +188,20 @@ describe('merging activities in the table', () => {
     const { user, calls } = page(
       handlerFor([merged, other], {
         [MERGE]: { data: { mergeActivities: { __typename: 'Activity', id: 'merged-2' } } },
+        ActivityMergeCreateDialogQuery: {
+          data: {
+            nodes: [
+              {
+                __typename: 'Activity',
+                id: merged.id,
+                mergedActivities: [
+                  original('original-1', 'Teil eins'),
+                  original('original-2', 'Teil zwei'),
+                ],
+              },
+            ],
+          },
+        },
       }),
     )
 
@@ -194,9 +212,9 @@ describe('merging activities in the table', () => {
     await user.click(screen.getByRole('button', { name: 'Merge (2)' }))
 
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/Kaffeepause/)).toBeInTheDocument()
+    expect((await within(dialog).findAllByText(/Teil eins/)).length).toBeGreaterThan(0)
     expect(within(dialog).getByRole('note')).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Zusammenführen' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Merge speichern' }))
     await waitFor(() => expect(calls(MERGE)).toHaveLength(1))
   })
 
@@ -237,6 +255,8 @@ describe('merging activities in the table', () => {
 
     expect(await within(dialog).findByText(/Teil eins/)).toBeInTheDocument()
     expect(within(dialog).getByText(/Teil zwei/)).toBeInTheDocument()
+    expect(within(dialog).getByText('Kaffeepause')).toBeInTheDocument()
+    expect(within(dialog).getByText('Zusammengeführt')).toBeInTheDocument()
   })
 
   it('opens the originals from the merge parameter of the URL', async () => {
@@ -294,7 +314,7 @@ describe('merging activities in the table', () => {
 
     const dialog = await openOriginals(user)
     await within(dialog).findByText(/Teil eins/)
-    const [remove] = within(dialog).getAllByRole('button', { name: /aus dem Merge entfernen/ })
+    const [remove] = within(dialog).getAllByRole('button', { name: /aus dem Merge lösen/ })
     await user.click(remove)
 
     await waitFor(() => expect(calls(REMOVE)).toHaveLength(1))

@@ -3,7 +3,7 @@ import type { CellValueChangedEvent, ColDef, ICellRendererParams } from 'ag-grid
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink } from 'react-icons/lu'
+import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink, LuX } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
@@ -14,8 +14,40 @@ import { useActivityMergeMutations } from './useActivityMergeMutations'
 const dialogQuery = graphql`
   query ActivityMergeDialogQuery($id: ID!) {
     node(id: $id) {
+      __typename
       ... on Activity {
         id
+        date
+        type
+        description
+        time
+        distance
+        averageSpeed
+        elevationGain
+        tss
+        heartRateMin
+        heartRateMax
+        heartRateAverage
+        mood
+        effort
+        wind
+        source
+        vehicle {
+          id
+          brand
+          model
+          nickname
+        }
+        gadgets {
+          id
+          brand
+          model
+          nickname
+        }
+        tags {
+          id
+          name
+        }
         mergedActivities {
           id
           date
@@ -100,7 +132,9 @@ function ActivityMergeDialogContent({
   const [fullscreen, setFullscreen] = useState(false)
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
   const mutations = useActivityMergeMutations()
-  const originals: readonly ActivityRow[] = data.node?.mergedActivities ?? []
+  const parent: ActivityRow | null = data.node?.__typename === 'Activity' ? data.node : null
+  const originals: readonly ActivityRow[] =
+    data.node?.__typename === 'Activity' ? data.node.mergedActivities : []
   const missing = originals.length === 0
 
   useEffect(() => {
@@ -134,13 +168,15 @@ function ActivityMergeDialogContent({
       {
         colId: 'removeOriginal',
         headerName: t('activities.merge.detail.removeColumn'),
-        width: 120,
+        width: 150,
         pinned: 'right',
         sortable: false,
         filter: false,
         suppressHeaderMenuButton: true,
-        cellRenderer: ({ data: row }: ICellRendererParams<ActivityRow>) =>
-          row ? (
+        cellRenderer: ({ data: row, node }: ICellRendererParams<ActivityRow>) =>
+          row && node.rowPinned ? (
+            <Text fontWeight="medium">{t('activities.merge.detail.parent')}</Text>
+          ) : row ? (
             <Button
               size="xs"
               variant="ghost"
@@ -181,86 +217,100 @@ function ActivityMergeDialogContent({
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
-            <Dialog.Content colorPalette="brand">
+            <Dialog.Content
+              colorPalette="brand"
+              height="auto"
+              maxH={fullscreen ? '100dvh' : 'calc(100dvh - 5rem)'}
+            >
               <Dialog.Header
-                display="flex"
+                display="grid"
+                gridTemplateColumns="1fr auto 1fr"
                 alignItems="center"
-                justifyContent="space-between"
                 gap="3"
               >
                 <Dialog.Title>{t('activities.merge.detail.title')}</Dialog.Title>
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  aria-pressed={fullscreen}
-                  aria-label={t(
-                    fullscreen
-                      ? 'activities.merge.detail.exitFullscreen'
-                      : 'activities.merge.detail.fullscreen',
-                  )}
-                  onClick={() => setFullscreen((value) => !value)}
-                >
-                  {fullscreen ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
-                </Button>
+                <Flex gap="2" wrap="wrap" justifyContent="center">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={addable.length === 0 || mutations.isSaving}
+                    onClick={() =>
+                      mutations.add(
+                        mergedId,
+                        addable.map(({ id }) => id),
+                        { onSuccess: refresh },
+                      )
+                    }
+                  >
+                    {t('activities.merge.detail.addSelected', { count: addable.length })}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={mutations.isSaving}
+                    onClick={() => setConfirming('reset')}
+                  >
+                    <LuRotateCcw aria-hidden />
+                    {t('activities.merge.reset.action')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    colorPalette="red"
+                    disabled={mutations.isSaving}
+                    onClick={() => setConfirming('split')}
+                  >
+                    <LuUnlink aria-hidden />
+                    {t('activities.merge.split.action')}
+                  </Button>
+                </Flex>
+                <Flex gap="1" justifyContent="flex-end">
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    aria-pressed={fullscreen}
+                    aria-label={t(
+                      fullscreen
+                        ? 'activities.merge.detail.exitFullscreen'
+                        : 'activities.merge.detail.fullscreen',
+                    )}
+                    onClick={() => setFullscreen((value) => !value)}
+                  >
+                    {fullscreen ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
+                  </Button>
+                  <Dialog.ActionTrigger asChild>
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      disabled={mutations.isSaving}
+                      aria-label={t('activities.merge.detail.close')}
+                    >
+                      <LuX aria-hidden />
+                    </Button>
+                  </Dialog.ActionTrigger>
+                </Flex>
               </Dialog.Header>
               <Dialog.Body>
-                <Stack gap="4">
-                  <Text>{t('activities.merge.detail.description')}</Text>
-                  <AgGridTable<ActivityRow>
-                    ariaLabel={t('activities.merge.detail.members')}
-                    height={fullscreen ? 'calc(100dvh - 18rem)' : 'min(24rem, 50dvh)'}
-                    busy={mutations.isSaving}
-                    rowData={[...originals]}
-                    columnDefs={originalColumns}
-                    getRowId={({ data: row }) => row.id}
-                    defaultColDef={{ resizable: true, minWidth: 100 }}
-                    onCellValueChanged={onCellValueChanged}
-                  />
-                  <Flex gap="2" wrap="wrap">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={addable.length === 0 || mutations.isSaving}
-                      onClick={() =>
-                        mutations.add(
-                          mergedId,
-                          addable.map(({ id }) => id),
-                          { onSuccess: refresh },
-                        )
-                      }
-                    >
-                      {t('activities.merge.detail.addSelected', { count: addable.length })}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={mutations.isSaving}
-                      onClick={() => setConfirming('reset')}
-                    >
-                      <LuRotateCcw aria-hidden />
-                      {t('activities.merge.reset.action')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      colorPalette="red"
-                      disabled={mutations.isSaving}
-                      onClick={() => setConfirming('split')}
-                    >
-                      <LuUnlink aria-hidden />
-                      {t('activities.merge.split.action')}
-                    </Button>
-                  </Flex>
+                <Stack gap="3">
+                  <Text textStyle="sm" color="fg.muted">
+                    {t('activities.merge.detail.description')}
+                  </Text>
+                  <Box>
+                    <AgGridTable<ActivityRow>
+                      ariaLabel={t('activities.merge.detail.members')}
+                      height="auto"
+                      domLayout="autoHeight"
+                      busy={mutations.isSaving}
+                      rowData={[...originals]}
+                      pinnedTopRowData={parent ? [parent] : undefined}
+                      columnDefs={originalColumns}
+                      getRowId={({ data: row }) => row.id}
+                      defaultColDef={{ resizable: true, minWidth: 100 }}
+                      onCellValueChanged={onCellValueChanged}
+                    />
+                  </Box>
                 </Stack>
               </Dialog.Body>
-              <Dialog.Footer>
-                <Box flex="1" />
-                <Dialog.ActionTrigger asChild>
-                  <Button variant="outline" disabled={mutations.isSaving}>
-                    {t('activities.merge.detail.close')}
-                  </Button>
-                </Dialog.ActionTrigger>
-              </Dialog.Footer>
             </Dialog.Content>
           </Dialog.Positioner>
         </Portal>

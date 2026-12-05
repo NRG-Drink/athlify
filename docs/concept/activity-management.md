@@ -156,10 +156,12 @@ other fields stay as they are.
   filterable (merged, not merged). Users who do not merge hide the column in
   the column picker; the `Merge (n)` button is hidden with it and ticked rows
   are cleared.
-- **Create.** With at least two rows ticked in the merge column, `Merge (n)` opens a dialog with the totals of the
-  selected rows and the list of the selected activities. A ticked merged
-  activity is merged flat, and the dialog says so. If the activities differ in day, type or bicycle, the dialog
-  warns but still allows the merge.
+- **Create.** With at least two rows ticked in the merge column, `Merge (n)`
+  opens a preview of the merged activity (start, duration, distance, elevation
+  gain, average heart rate and the list of the selected activities). Nothing is
+  saved until the user chooses *Save merge*; *Cancel* discards it. A ticked
+  merged activity is merged flat, and the preview says so. If the activities
+  differ in day, type or bicycle, the preview warns but still allows the merge.
 - **Display.** The table, the calendar and all totals show only the merged
   activity. Its merge column shows the button that opens the originals.
 - **Edit.** The originals dialog is addressed by the URL parameter

@@ -12,8 +12,8 @@ export interface FormDialogProps {
   onSubmit: () => void
   /** The form cannot be submitted yet, for example while a required field is empty. */
   submitDisabled?: boolean
-  /** Width from `sm` up; long forms take `lg`. */
-  size?: 'md' | 'lg'
+  /** Width from `sm` up; long forms take `lg`, previews with a table `xl`. */
+  size?: 'md' | 'lg' | 'xl'
   children: ReactNode
 }
 

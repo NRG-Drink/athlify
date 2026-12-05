@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import { previewMerge, type MergeSource } from '../../../features/activities/activityMerge'
+
+const activity = (overrides: Partial<MergeSource>): MergeSource => ({
+  id: 'a',
+  date: '2026-10-16T08:00:00Z',
+  type: 'ROAD',
+  description: null,
+  time: 3600,
+  distance: 30,
+  elevationGain: null,
+  tss: null,
+  heartRateMin: null,
+  heartRateMax: null,
+  heartRateAverage: null,
+  vehicle: null,
+  ...overrides,
+})
+
+describe('previewMerge', () => {
+  it('sums the values and takes the first original as the base', () => {
+    const merged = previewMerge([
+      activity({
+        id: 'b',
+        date: '2026-10-16T12:00:00Z',
+        description: 'Heimweg',
+        time: 1800,
+        distance: 12.5,
+        elevationGain: 100,
+        heartRateMin: 85,
+        heartRateMax: 170,
+        heartRateAverage: 150,
+      }),
+      activity({
+        id: 'a',
+        description: 'Hinweg',
+        elevationGain: 300,
+        heartRateMin: 90,
+        heartRateMax: 150,
+        heartRateAverage: 120,
+      }),
+    ])
+
+    expect(merged).toMatchObject({
+      date: '2026-10-16T08:00:00Z',
+      description: 'Hinweg',
+      time: 5400,
+      distance: 42.5,
+      elevationGain: 400,
+      tss: null,
+      heartRateMin: 85,
+      heartRateMax: 170,
+      heartRateAverage: 130,
+    })
+  })
+
+  it('leaves heart rate and elevation empty when no original has them', () => {
+    const merged = previewMerge([activity({ id: 'a' }), activity({ id: 'b' })])
+
+    expect(merged).toMatchObject({
+      elevationGain: null,
+      heartRateMin: null,
+      heartRateAverage: null,
+    })
+  })
+})
