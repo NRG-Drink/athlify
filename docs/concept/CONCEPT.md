@@ -103,8 +103,8 @@ opens the personal Dashboard like any other user after login.
 
 The Dashboard is the central view after login. It shows an understandable summary of personal cycling data:
 
-- **Track Metrics**: distance in kilometers, time in hours, elevation gain, TSS (Training Stress Score) and speed in km/h.
-- **Fitness Metrics**: Fitness (CTL – Chronic Training Load), Fatigue (ATL – Acute Training Load) and Form (TSB – Training Stress Balance).
+- **Track Metrics**: distance in kilometers, time in hours, elevation gain and speed in km/h.
+- **Fitness Metrics**: TSS (Training Stress Score), Fitness (Chronic Training Load, CTL), Fatigue (Acute Training Load, ATL) and Form (Training Stress Balance, TSB). These values have no physical unit. The Dashboard shows the speaking name as description and the abbreviation as unit, for example "Fitness: 12 CTL", "Fatigue: 40 ATL" ("Müdigkeit" in German), "Form: -28 TSB" and "Training: 100 TSS". Metric pickers and table headers write the name with the abbreviation in brackets, such as "Fitness (CTL)".
 - **Body Metrics**: weight, body-fat percentage, muscle percentage, water percentage and bone mass.
 - Activity distribution by bicycle type.
 - Distance development over time.
@@ -511,10 +511,10 @@ The wireframes show the domain views of the application. They do not prescribe a
 │ Layout: [Side by side] [Stacked]                   │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
-│ [Distance] [Time] [Elevation] [TSS] [Speed]        │
+│ [Distance] [Time] [Elevation] [Speed]              │
 ├────────────────────────────────────────────────────┤
 │ FITNESS METRICS                                    │
-│ [Fitness / CTL] [Fatigue / ATL] [Form / TSB]       │
+│ [TSS] [Fitness / CTL] [Fatigue / ATL] [Form / TSB] │
 ├────────────────────────────────────────────────────┤
 │ BODY METRICS                                       │
 │ [Weight] [Fat] [Muscle] [Water] [Bone]             │

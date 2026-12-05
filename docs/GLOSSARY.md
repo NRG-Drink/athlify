@@ -28,7 +28,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   content area. See [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
 **ATL / Fatigue** — Acute Training Load, representing short-term training load.
-  See [`CONCEPT.md`](concept/CONCEPT.md).
+  Shown as "Fatigue (ATL)" in English and "Müdigkeit (ATL)" in German; its unit
+  is ATL, for example "Fatigue: 40 ATL". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
   Garage. Each bicycle has at most one; gadgets do not have photos. See
@@ -86,7 +87,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   comparison.
 
 **CTL / Fitness** — Chronic Training Load, representing long-term training load.
-  See [`CONCEPT.md`](concept/CONCEPT.md).
+  Shown as "Fitness (CTL)" in English and German; its unit is CTL, for example
+  "Fitness: 12 CTL". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 ## D — F
 
@@ -187,7 +189,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Filter** — A selection that determines which data is displayed in a view.
 
-**Fitness Metrics** — Training metrics such as Fitness/CTL, Fatigue/ATL and
+**Fitness Metrics** — The training load metrics TSS, Fitness/CTL, Fatigue/ATL and
   Form/TSB. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Form** — A user interface for entering or editing data.
@@ -355,7 +357,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Chart type** — How the Dashboard chart draws a metric: bar, line or area.
   Every metric has a default (bars for distance, time, elevation gain and TSS;
-  lines for speed, Fitness Metrics and Body Metrics) and the user can pick
+  lines for speed, Fitness, Fatigue, Form and Body Metrics) and the user can pick
   another type per metric; the choice is remembered in the browser. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
@@ -377,7 +379,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   date. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
 
-**Track Metrics** — Distance, time, elevation gain, TSS and speed. See
+**Track Metrics** — Distance, time, elevation gain and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Truncated-cell tooltip** — The tooltip that shows the full text of a data table cell
@@ -385,13 +387,17 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   open it with a long press.
 
 **TSB / Form** — Training Stress Balance, describing the relationship between
-  Fitness and Fatigue. See [`CONCEPT.md`](concept/CONCEPT.md).
+  Fitness and Fatigue. Shown as "Form (TSB)" in English and German; its unit is TSB, for example
+  "Form: -28 TSB". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Value axis** — A y-axis of the Dashboard chart. Series with the same unit
-  share one axis; each unit gets its own labelled axis, alternating left and
+  share one axis, and Fitness, Fatigue and Form share one axis labelled
+  "Fitness" so that their proportions stay true. TSS keeps its own axis because
+  its sums are much larger; each other unit gets its own labelled axis, alternating left and
   right. In Compare mode a unit uses the same range in both panels.
 
-**TSS** — Training Stress Score, a load value for an activity. Imported rides
+**TSS** — Training Stress Score, a load value for an activity. Shown as
+  "Training (TSS)" in the metric picker and with the unit TSS, for example "Training: 100 TSS". Imported rides
   take over Wahoo's value; Athlify's own calculation is still open. See
   [`activity-management.md`](concept/activity-management.md).
 

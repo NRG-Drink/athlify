@@ -75,6 +75,7 @@ follows the operating system. Every rule below holds in both modes.
 | `brand.focusRing` | Focus rings, drawn outside the element (`focusVisibleRing="outside"`). |
 | `spark.fg`, `spark.solid` | Effort and power data only (TSS, watts). |
 | `chart.primary`, `chart.secondary`, `chart.effort`, `chart.form` | Chart series, in that order. |
+| `chart.ctl`, `chart.atl`, `chart.tsb` | Fitness (blue), Fatigue (pink) and Form (orange): fixed colours that always mark these three values, in every chart and in the activities calendar week summary. They are never used for other series. |
 
 - **Blue means the app and interaction.** The App Layout sets
   `colorPalette="brand"`. Portal content (dialogs, toasts) sits outside it,
