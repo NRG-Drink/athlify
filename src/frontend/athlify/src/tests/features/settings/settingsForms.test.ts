@@ -11,10 +11,8 @@ import {
   toProfileInput,
   validateProfile,
 } from '../../../features/settings/profileValues'
-import {
-  mapUpdateMeErrors,
-  translateFieldErrors,
-} from '../../../features/settings/settingsErrors'
+import { mapUpdateMeErrors } from '../../../features/settings/settingsErrors'
+import { translateFieldErrors } from '../../../lib/fieldErrors'
 
 const t = i18n.t.bind(i18n) as TFunction
 

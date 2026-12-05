@@ -3,7 +3,7 @@ import {
   mapFieldErrors,
   type GraphQLErrorLike,
   type MappedFieldErrors,
-} from '../settings/settingsErrors'
+} from '../../lib/fieldErrors'
 
 const FIELDS = ['username', 'firstName', 'lastName', 'role', 'password', 'newPassword'] as const
 

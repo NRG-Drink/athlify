@@ -5,13 +5,8 @@ import { toaster } from '../../components/ui/toaster'
 import { toI18nLanguage } from '../../i18n/languages'
 import { toPasswordChangeInput, type PasswordValues } from './passwordValues'
 import { toProfileInput, type ProfileValues } from './profileValues'
-import {
-  mapUpdateMeErrors,
-  relayErrorsOf,
-  translateFieldErrors,
-  type GraphQLErrorLike,
-  type MappedErrors,
-} from './settingsErrors'
+import { mapUpdateMeErrors, type MappedErrors } from './settingsErrors'
+import { relayErrorsOf, translateFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
 import type { useUpdateMeMutation } from './__generated__/useUpdateMeMutation.graphql'
 
 const mutation = graphql`

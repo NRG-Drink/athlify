@@ -3,6 +3,7 @@ import { authEvents } from '../../../auth/events'
 import { refreshAccessToken } from '../../../auth/refresh'
 import { tokenStore } from '../../../auth/tokenStore'
 import {
+  deleteVehiclePhoto,
   getVehiclePhoto,
   putVehiclePhoto,
 } from '../../../features/garage/vehiclePhotoApi'
@@ -83,5 +84,22 @@ describe('vehiclePhotoApi', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect(onExpired).toHaveBeenCalledOnce()
     authEvents.removeEventListener('session-expired', onExpired)
+  })
+
+  it('reads a missing photo as none and deletes with the DELETE method', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }))
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    expect(await getVehiclePhoto('vehicle', new AbortController().signal)).toBeNull()
+    await deleteVehiclePhoto('vehicle')
+
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'DELETE' })
+  })
+
+  it('rejects a failed request', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 500 }))
+
+    await expect(getVehiclePhoto('vehicle', new AbortController().signal)).rejects.toThrow('500')
+    await expect(deleteVehiclePhoto('vehicle')).rejects.toThrow('500')
   })
 })

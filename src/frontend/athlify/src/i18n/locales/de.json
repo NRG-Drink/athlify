@@ -377,7 +377,6 @@
         "emptyTitle": "Noch keine Gadgets",
         "emptyMessage": "Füge Gadgets hinzu, um sie mit deinen Velos und Aktivitäten zu verknüpfen.",
         "mountedOn": "Montiert an: {{equipment}}",
-        "inactive": "Inaktiv",
         "moreAvailable": "Angezeigt werden nur {{shown}} Gadgets.",
         "saved": "Gadget gespeichert.",
         "deleted": "Gadget gelöscht."
@@ -410,16 +409,18 @@
       "noEquipment": "Nicht zugewiesen",
       "actions": {
         "edit": "Bearbeiten",
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "editNamed": "«{{name}}» bearbeiten",
+        "deleteNamed": "«{{name}}» löschen"
       },
       "delete": {
         "vehicle": {
           "title": "Velo löschen?",
-          "description": "Möchtest du «{{name}}» wirklich löschen? Zugeordnete Wartungsintervalle werden ebenfalls gelöscht."
+          "description": "«{{name}}» wird mit Foto und Wartungsintervallen gelöscht. Aktivitäten und Gadgets bleiben, verlieren aber die Zuordnung."
         },
         "gadget": {
           "title": "Gadget löschen?",
-          "description": "Möchtest du «{{name}}» wirklich löschen?"
+          "description": "«{{name}}» wird mit seinen Wartungsintervallen gelöscht. Aktivitäten und Velos bleiben, verlieren aber die Zuordnung."
         },
         "maintenance": {
           "title": "Wartungsintervall löschen?",
@@ -439,7 +440,8 @@
         "equipment": "Velo oder Gadget",
         "intervalDistance": "Intervall in Kilometern",
         "intervalDays": "Intervall in Tagen",
-        "lastServiceDate": "Letzter Service"
+        "lastServiceDate": "Letzter Service",
+        "tags": "Tags"
       },
       "photo": {
         "label": "Foto von {{name}}",
@@ -461,12 +463,24 @@
       },
       "validation": {
         "nameRequired": "Gib einen Namen für das Intervall ein.",
-        "brandAndModelRequired": "Gib Marke und Modell ein.",
-        "equipmentRequired": "Wähle ein Velo oder Gadget aus."
+        "equipmentRequired": "Wähle ein Velo oder Gadget aus.",
+        "tooLong": "Höchstens {{max}} Zeichen.",
+        "invalidDate": "Gib ein Datum als TT.MM.JJJJ ein.",
+        "priceNegative": "Der Preis darf nicht negativ sein.",
+        "priceTooLarge": "Der Preis ist zu gross.",
+        "deactivationBeforePurchase": "Das Datum darf nicht vor dem Kaufdatum liegen."
       },
       "errors": {
         "saveFailed": "Änderung konnte nicht gespeichert werden.",
         "deleteFailed": "Eintrag konnte nicht gelöscht werden."
+      },
+      "details": {
+        "toggle": "Details"
+      },
+      "form": {
+        "moreDetails": "Weitere Details",
+        "noBicycles": "Noch keine Velos zum Zuordnen.",
+        "deactivatedOption": "{{name}} (ausser Betrieb)"
       }
     },
     "sources": {
@@ -474,7 +488,12 @@
       "STRAVA": "Strava"
     },
     "tags": {
-      "more": "+{{count}}"
+      "more": "+{{count}}",
+      "new": "Neuer Tag",
+      "name": "Name des Tags",
+      "create": "Erstellen",
+      "created": "Tag «{{name}}» erstellt.",
+      "createFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?"
     },
     "settings": {
       "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
@@ -705,11 +724,6 @@
       },
       "form": {
         "date": "Datum und Startzeit",
-        "newTag": "Neuer Tag",
-        "tagName": "Name des Tags",
-        "createTag": "Erstellen",
-        "tagCreated": "Tag «{{name}}» erstellt.",
-        "tagCreateFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?",
         "errors": {
           "duration": "Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.",
           "durationRange": "Höchstens {{max}} Std.",

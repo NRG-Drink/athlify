@@ -133,8 +133,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Deactivated** — State of a bicycle or gadget whose deactivation date is today
-  or earlier. The Garage marks it with the date and lists it after the active
-  ones. See
+  or earlier. The Garage marks it with the date; the bicycle selection of a
+  gadget calls it "out of service". See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Distance since service** — Calculated value of a maintenance cycle: the
@@ -323,7 +323,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md).
 
 **Source** — The origin of an activity, bicycle or gadget, especially Strava or
-  manual entry. The Garage names it on every bicycle. See
+  manual entry. The Garage names it on every bicycle and gadget. See
   [`activity-management.md`](concept/activity-management.md).
 
 **Settings page** — The `/settings` view where the signed-in user edits their
@@ -340,7 +340,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   See [`activity-management.md`](concept/activity-management.md).
 
 **Tag** — A label that a user defines once and can assign to activities,
-  bicycles, gadgets and Events. Tag names are unique per user. See
+  bicycles, gadgets and Events. Tag names are unique per user. New tags can be
+  created in the Activities grid and in the bicycle and gadget forms. See
   [`data-model.md`](concept/data-model.md).
 
 **Toast / feedback** — Short-lived visible information about an action's

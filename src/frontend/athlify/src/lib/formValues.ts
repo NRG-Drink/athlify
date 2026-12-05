@@ -1,5 +1,9 @@
 /** Helpers shared by the create/edit forms: their inputs hold text, the API takes numbers. */
 
+export function numberText(value: number | null | undefined): string {
+  return value == null ? '' : String(value)
+}
+
 /**
  * The canonical text of a number field, used when the field is left: `42,50` becomes `42.5`.
  * Text that is not a number stays as typed, so its error message still makes sense.

@@ -110,6 +110,16 @@ the complete overview and no longer select tabs.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
+- `EquipmentFormDialog` serves bicycles and gadgets. `equipmentValues.ts`
+  holds the pure conversion and the client copy of the server rules; server
+  errors reach the same fields through `lib/fieldErrors.ts`
+  ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
+  sit in a "more details" fold that opens for a value or an error. Maintenance
+  cycles keep their own `MaintenanceFormDialog`.
+- The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
+  Activities, adds a new tag to that list without a refetch.
+- Cards and tiles show price and description (gadgets also the purchase date)
+  behind a "Details" fold that only exists when there is something to show.
 - The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
   uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
   vehicle UID. The client loads binary responses through revocable Blob URLs,

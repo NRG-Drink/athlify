@@ -1,11 +1,7 @@
 import { graphql, useMutation } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { toaster } from '../../components/ui/toaster'
-import {
-  relayErrorsOf,
-  translateFieldErrors,
-  type GraphQLErrorLike,
-} from '../settings/settingsErrors'
+import { relayErrorsOf, translateFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
 import { mapAdminUserErrors, type MappedAdminErrors } from './adminUserErrors'
 import type { useUserMutationsDeleteMutation } from './__generated__/useUserMutationsDeleteMutation.graphql'
 import type { useUserMutationsCreateMutation } from './__generated__/useUserMutationsCreateMutation.graphql'

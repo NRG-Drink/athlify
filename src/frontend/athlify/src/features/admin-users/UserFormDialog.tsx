@@ -5,7 +5,7 @@ import { FormDialog } from '../../components/FormDialog'
 import { SelectField } from '../../components/SelectField'
 import { LANGUAGE_OPTIONS, toI18nLanguage } from '../../i18n/languages'
 import { MAX_NAME_LENGTH } from '../settings/profileValues'
-import { useFocusFirstInvalid } from '../settings/useFocusFirstInvalid'
+import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import {
   API_ROLES,
   emptyUserValues,

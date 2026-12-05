@@ -77,4 +77,26 @@ describe('activityInputFromCellChange', () => {
   it('ignores columns which are not editable activity inputs', () => {
     expect(activityInputFromCellChange(row, 'averageSpeed', 25, t)).toBeNull()
   })
+
+  it.each([
+    ['type', 'GRAVEL', { type: 'GRAVEL' }],
+    ['description', 'Intervalle', { description: 'Intervalle' }],
+    ['distance', '50,5', { distance: 50.5 }],
+    ['elevationGain', '', { elevationGain: null }],
+    ['heartRateMin', '100', { heartRateMin: 100 }],
+    ['heartRateMax', '180', { heartRateMax: 180 }],
+    ['effort', '8', { effort: 8 }],
+    ['mood', '', { mood: null }],
+    ['wind', '', { wind: null }],
+    ['vehicle', '', { vehicleId: null }],
+    ['tags', [], { tagIds: [] }],
+  ])('writes an edit of the %s column', (column, value, changed) => {
+    expect(activityInputFromCellChange(row, column, value, t)).toMatchObject({ input: changed })
+  })
+
+  it.each(['type', 'mood', 'wind'])('rejects an unknown %s', (column) => {
+    expect(activityInputFromCellChange(row, column, 'NOPE', t)).toEqual({
+      error: expect.any(String),
+    })
+  })
 })
