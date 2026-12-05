@@ -78,6 +78,19 @@ describe('activity query', () => {
     ])
   })
 
+  it('maps the merge column filter to the activity source', () => {
+    const where = (values: string[]) =>
+      activityQueryVariables(
+        parseActivityQuery(
+          new URLSearchParams({ gridFilters: JSON.stringify({ merge: { values } }) }),
+        ),
+      ).where
+
+    expect(where(['MERGED'])).toEqual({ source: { eq: 'MERGED' } })
+    expect(where(['PLAIN'])).toEqual({ source: { neq: 'MERGED' } })
+    expect(where(['MERGED', 'PLAIN'])).toBeUndefined()
+  })
+
   it('converts an inclusive local date range to server-side DateTime bounds', () => {
     const variables = activityQueryVariables({
       filters: {},

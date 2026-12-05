@@ -566,6 +566,7 @@
         "INDOOR": "Indoor"
       },
       "columnHints": {
+        "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
         "duration": "Riding time as h:mm or in hours, for example 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elevationGain": "Total climbing of the ride in metres.",
         "speed": "Average speed: distance divided by riding time. Athlify calculates it automatically.",
@@ -583,9 +584,11 @@
         "distance": "Distance ridden in kilometres.",
         "tags": "Your own keywords for grouping and filtering rides.",
         "heartRateMin": "Lowest heart rate of the ride in beats per minute.",
-        "heartRateMax": "Highest heart rate of the ride in beats per minute."
+        "heartRateMax": "Highest heart rate of the ride in beats per minute.",
+        "select": "Select"
       },
       "columns": {
+        "merge": "Merge",
         "date": "Date",
         "type": "Type",
         "description": "Description",
@@ -602,7 +605,8 @@
         "mood": "Mood",
         "wind": "Wind",
         "gadgets": "Gadgets",
-        "tags": "Tags"
+        "tags": "Tags",
+        "select": "Select"
       },
       "table": {
         "caption": "Activities"
@@ -657,7 +661,7 @@
         "action": "Delete",
         "title": "Delete activity?",
         "description": "The activity from {{date}} ({{name}}) is removed from all lists and analyses.",
-        "description_merged": "The activity from {{date}} ({{name}}) is removed from all lists and analyses. It is part of a merge. If fewer than two activities remain in it, the merge is dissolved.",
+        "description_merged": "The activity from {{date}} ({{name}}) is removed from all lists and analyses. It is a merged activity: its original activities are deleted too.",
         "confirm": "Delete",
         "success": "Activity deleted.",
         "errors": {
@@ -719,6 +723,60 @@
           "fri": "Fri",
           "sat": "Sat",
           "sun": "Sun"
+        }
+      },
+      "merge": {
+        "action": "Merge ({{count}})",
+        "select": "Select the activity from {{date}} for a merge",
+        "openOriginals": "Show original activities",
+        "mismatch": {
+          "day": "different days",
+          "type": "different types",
+          "vehicle": "different bicycles"
+        },
+        "create": {
+          "title": "Merge activities",
+          "submit": "Merge",
+          "description": "{{count}} activities become one activity. The originals are kept and hidden; you can split the merge later.",
+          "totals": "Totals of the merged activity",
+          "mismatch": "These activities differ ({{reasons}}). You can still merge them.",
+          "success": "Activities merged.",
+          "flat": "A merged activity among the selected ones is merged flat: its original activities join the new merge, and the old merged activity is removed."
+        },
+        "detail": {
+          "title": "Original activities",
+          "description": "The merged activity replaces these activities in the list and in all totals. You can edit the merged activity like any other.",
+          "members": "Original activities",
+          "remove": "Remove",
+          "removeMember": "Remove the activity from {{date}} from the merge",
+          "addSelected_one": "Add selected activity",
+          "addSelected_other": "Add selected activities ({{count}})",
+          "added": "Activity added; the totals were recalculated.",
+          "removed": "Activity removed; the totals were recalculated.",
+          "split": "Merge split.",
+          "close": "Close",
+          "removeColumn": "Original"
+        },
+        "split": {
+          "action": "Split merge",
+          "title": "Split merge?",
+          "description": "The merged activity is removed, including your edits to it. The original activities appear in the list again.",
+          "confirm": "Split"
+        },
+        "errors": {
+          "createFailed": "Merging failed. Please try again.",
+          "saveFailed": "Could not change the merge. Please try again."
+        },
+        "filter": {
+          "merged": "Merged",
+          "plain": "Not merged"
+        },
+        "reset": {
+          "action": "Reset to originals",
+          "title": "Reset merged activity",
+          "description": "This replaces the time, distance, elevation gain, TSS, heart rate and start of the merged activity with the values calculated from its original activities. Your manual changes to these values are lost.",
+          "confirm": "Reset",
+          "success": "The merged activity was reset to its originals."
         }
       }
     },

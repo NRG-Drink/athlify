@@ -40,6 +40,7 @@ const gridFilterColumnIds = [
   'effort',
   'mood',
   'gadgets',
+  'merge',
 ] as const
 type GridFilterColumn = (typeof gridFilterColumnIds)[number]
 
@@ -199,6 +200,11 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
       if (filter) clauses.push(filter)
     } else if (column === 'mood' && Array.isArray(raw.values)) {
       clauses.push({ mood: { in: raw.values.filter((value): value is Mood => typeof value === 'string') } })
+    } else if (column === 'merge' && Array.isArray(raw.values)) {
+      const merged = raw.values.includes('MERGED')
+      const plain = raw.values.includes('PLAIN')
+      if (merged && !plain) clauses.push({ source: { eq: 'MERGED' } })
+      else if (plain && !merged) clauses.push({ source: { neq: 'MERGED' } })
     } else if (column === 'gadgets' && Array.isArray(raw.values)) {
       clauses.push({
         gadgets: { some: { id: { in: raw.values.filter((value): value is string => typeof value === 'string') } } },

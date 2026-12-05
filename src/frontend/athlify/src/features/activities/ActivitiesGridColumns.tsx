@@ -1,8 +1,8 @@
-import { Box, Button, Text } from '@chakra-ui/react'
+import { Box, Button, Checkbox, Text } from '@chakra-ui/react'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
-import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuLink, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import {
   createGridDateFilterParams,
   createGridNumberFilterParams,
@@ -38,6 +38,7 @@ type ActivitiesChecklistFilterParams = {
   gadgets: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   wind: { options: FilterOption[]; label: string }
   mood: { options: FilterOption[]; label: string }
+  merge: { options: FilterOption[]; label: string }
 }
 
 type ActivitiesGridColumnOptions = {
@@ -61,6 +62,9 @@ type ActivitiesGridColumnOptions = {
   pinnedActivityIds: ReadonlySet<string>
   onTogglePin: (row: ActivityRow) => void
   onDelete: (row: ActivityRow) => void
+  onOpenMerge: (mergedId: string) => void
+  selectedActivityIds: ReadonlySet<string>
+  onToggleSelected: (row: ActivityRow) => void
 }
 
 const VISIBLE_TAGS = 2
@@ -115,6 +119,9 @@ export function useActivitiesGridColumns({
   pinnedActivityIds,
   onTogglePin,
   onDelete,
+  onOpenMerge,
+  selectedActivityIds,
+  onToggleSelected,
 }: ActivitiesGridColumnOptions): ColDef<ActivityRow>[] {
   const filterOptions = useMemo(
     () => ({
@@ -124,6 +131,10 @@ export function useActivitiesGridColumns({
       gadgets: [...gadgets],
       wind: enumOptions(t, 'winds', winds),
       mood: enumOptions(t, 'moods', moods),
+      merge: [
+        { id: 'MERGED', label: t('activities.merge.filter.merged') },
+        { id: 'PLAIN', label: t('activities.merge.filter.plain') },
+      ],
     }),
     [gadgets, t, tags, vehicles],
   )
@@ -162,6 +173,10 @@ export function useActivitiesGridColumns({
         options: filterOptions.mood,
         label: t('activities.columns.mood'),
       },
+      merge: {
+        options: filterOptions.merge,
+        label: t('activities.columns.merge'),
+      },
     }),
     [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreVehicles, t],
   )
@@ -170,9 +185,9 @@ export function useActivitiesGridColumns({
       {
         colId: 'actions',
         headerName: t('activities.row.actionsColumn'),
-        initialWidth: 100,
-        minWidth: 100,
-        maxWidth: 100,
+        initialWidth: 88,
+        minWidth: 88,
+        maxWidth: 88,
         initialPinned: 'left',
         sortable: false,
         filter: false,
@@ -184,7 +199,8 @@ export function useActivitiesGridColumns({
           return (
             <Box
               display="grid"
-              gridTemplateColumns="max-content max-content"
+              gridAutoFlow="column"
+              gridAutoColumns="max-content"
               alignItems="center"
               justifyContent="center"
               gap="1"
@@ -211,6 +227,44 @@ export function useActivitiesGridColumns({
                   <LuTrash2 aria-hidden />
                 </Button>
               </TableTooltip>
+            </Box>
+          )
+        },
+      },
+      {
+        colId: 'merge',
+        headerName: t('activities.columns.merge'),
+        initialWidth: 120,
+        minWidth: 120,
+        initialPinned: 'left',
+        sortable: false,
+        filter: ActivityGridChecklistFilter,
+        filterParams: checklistFilterParams.merge,
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
+          if (!data) return null
+          const label = t('activities.merge.select', { date: format.dateTime(data.date) })
+          return (
+            <Box display="grid" gridAutoFlow="column" alignItems="center" justifyContent="center" gap="1">
+              <Checkbox.Root
+                size="sm"
+                checked={selectedActivityIds.has(data.id)}
+                onCheckedChange={() => onToggleSelected(data)}
+              >
+                <Checkbox.HiddenInput aria-label={label} title={label} />
+                <Checkbox.Control />
+              </Checkbox.Root>
+              {data.source === 'MERGED' && (
+                <TableTooltip content={t('activities.merge.openOriginals')}>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    aria-label={t('activities.merge.openOriginals')}
+                    onClick={() => onOpenMerge(data.id)}
+                  >
+                    <LuLink aria-hidden />
+                  </Button>
+                </TableTooltip>
+              )}
             </Box>
           )
         },
@@ -587,7 +641,10 @@ export function useActivitiesGridColumns({
     isUpdating,
     numberFilterParams,
     onDelete,
+    onOpenMerge,
+    onToggleSelected,
     onTogglePin,
+    selectedActivityIds,
     pinnedActivityIds,
     show2xl,
     showLg,
