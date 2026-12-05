@@ -57,6 +57,23 @@ afterEach(() => {
 })
 
 describe('equipment form', () => {
+  it.each([
+    [
+      'Gadget hinzufügen',
+      'Fahrten montierter Velos zählen ab diesem Tag.',
+      'Fahrten montierter Velos zählen bis und mit diesem Tag.',
+    ],
+    ['Velo hinzufügen', '', ''],
+  ])('describes the dates after «%s»', async (command, purchase, deactivation) => {
+    const page = renderPage()
+    const dialog = await open(page, command)
+
+    await page.user.click(moreDetails(dialog))
+
+    expect(textbox(dialog, 'Kaufdatum')).toHaveAccessibleDescription(purchase)
+    expect(textbox(dialog, 'Ausser Betrieb ab')).toHaveAccessibleDescription(deactivation)
+  })
+
   it('creates a bicycle with all fields and tags', async () => {
     const page = renderPage({ [CREATE_BICYCLE]: created })
     const dialog = await open(page, 'Velo hinzufügen')

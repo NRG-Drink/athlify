@@ -361,6 +361,8 @@
     },
     "garage": {
       "bicycles": {
+        "mountedGadgets": "Gadgets: {{gadgets}}",
+        "noMountedGadgets": "Gadgets: none",
         "title": "Bicycles",
         "add": "Add bicycle",
         "editTitle": "Edit bicycle",
@@ -371,6 +373,7 @@
         "deleted": "Bicycle deleted."
       },
       "gadgets": {
+        "allRidesWithoutPurchaseDate": "No purchase date: all rides of its bicycles",
         "title": "Gadgets",
         "add": "Add gadget",
         "editTitle": "Edit gadget",
@@ -383,6 +386,7 @@
         "deleted": "Gadget deleted."
       },
       "maintenance": {
+        "unknownReason": "Last service: — (no service or purchase date recorded)",
         "title": "Up next",
         "add": "Add maintenance interval",
         "editTitle": "Edit maintenance interval",
@@ -418,8 +422,6 @@
       "actions": {
         "edit": "Edit",
         "delete": "Delete",
-        "editNamed": "Edit “{{name}}”",
-        "deleteNamed": "Delete “{{name}}”",
         "menuNamed": "Actions for “{{name}}”"
       },
       "delete": {
@@ -490,6 +492,8 @@
         "toggle": "Details"
       },
       "form": {
+        "purchaseDateRideHint": "Rides of mounted bicycles count from this day.",
+        "deactivationDateRideHint": "Rides of mounted bicycles count up to and including this day.",
         "moreDetails": "More details",
         "noBicycles": "No bicycles to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
