@@ -13,8 +13,8 @@ backend (`src/backend/`) with the owner-scoped domain model, and a
 React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
 the Activities list with add, edit, duplicate and delete already call the
 API. Authentication,
-Users can connect Wahoo. Wahoo synchronization and the Dashboard analyses are
-planned. Planned
+Users can connect Wahoo and import their rides; this is not yet verified
+against Wahoo. The Dashboard analyses are planned. Planned
 architecture must not be presented as implemented behavior.
 
 This document is the canonical architecture entry point for the configured
@@ -24,7 +24,7 @@ documentation root.
 
 The target is a modular application with separated frontend views, backend
 domain areas, persistence and integration boundaries. The backend domain
-areas exist; authentication, synchronization and analytics are still missing.
+areas exist; authentication and backend analytics are still missing.
 
 ## System Components
 
@@ -51,7 +51,7 @@ flowchart LR
 | Test persistence | EF Core InMemory | Endpoint tests only |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
 | Authentication | Backend-owned authentication and authorization | Planned |
-| External integration | Wahoo Cloud API through backend synchronization | Account connection implemented; synchronization planned |
+| External integration | Wahoo Cloud API through backend synchronization | Connection and synchronization implemented, not yet verified against Wahoo |
 
 See the [technology stack](../concept/technology-stack.md) and the
 [backend SAD](backend/SAD.md) for detail.

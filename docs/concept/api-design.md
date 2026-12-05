@@ -9,8 +9,8 @@ modules. The Wahoo OAuth callback is a frontend route that completes the
 connection with a mutation ([Wahoo connection](#wahoo-connection)).
 
 The backend implements the domain areas marked as implemented below.
-Authentication and Wahoo synchronization are still planned; connecting Wahoo
-is implemented. The Dashboard
+Authentication is still planned; connecting and synchronizing Wahoo are
+implemented, tested against a local stand-in for Wahoo only. The Dashboard
 analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
@@ -20,8 +20,8 @@ those rules.
 |---|---|---|
 | Auth | Registration, login, logout and token renewal | Planned |
 | User | Own profile (`me`); Administrator-only user administration | `me` implemented |
-| Wahoo | Credentials, connect, disconnect and status; synchronization | Connection implemented; synchronization planned |
-| Activities | List, view, create, edit, delete, merge and synchronize | Implemented except synchronization |
+| Wahoo | Credentials, connect, disconnect and status; preview and import | Implemented |
+| Activities | List, view, create, edit, delete and merge; rides are imported through Wahoo | Implemented |
 | Vehicles | List, create, edit and delete | Implemented |
 | Vehicle photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
@@ -82,7 +82,9 @@ Every domain area follows the Body-Stats pattern described below.
 Every operation acts on the signed-in user
 ([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)). `WahooStatus` has
 `configured` (the server has an encryption key), `clientId` (`null` without
-stored credentials) and `connected`. Secrets and tokens are never returned.
+stored credentials), `connected` and, from the connection, `lastSyncAt`,
+`lastSyncStatus` and `lastSyncError` (an error code). Secrets and tokens are
+never returned.
 
 | Operation | Behavior |
 |---|---|
@@ -93,11 +95,22 @@ stored credentials) and `connected`. Secrets and tokens are never returned.
 | `completeWahooConnection(code, state)` | Checks `state` (signed, same user, ten minutes), exchanges the code and stores the encrypted tokens. A Wahoo account can be linked to one user only. |
 | `checkWahooConnection` | Asks Wahoo whether the stored grant still works and returns `outcome` and `status`. `OK`: it works. `DISCONNECTED`: the grant was revoked, its tokens are unreadable, it belongs to another Wahoo account or no connection exists; an existing connection is deleted. `MISSING_PERMISSION`: reading workouts is no longer allowed. `RATE_LIMITED` and `UNAVAILABLE`: Wahoo could not answer; nothing changes. The last two and `MISSING_PERMISSION` keep the connection. |
 | `disconnectWahoo` | Deauthorizes at Wahoo and deletes the connection; `deauthorized` is `false` when Wahoo could not confirm it. Imported activities and credentials stay. |
+| `previewWahooSync` | Reads the whole ride list and returns the number and distance of new rides, the number of unusable ones and each possible duplicate with the matching manual activity and whether linking is preselected. Nothing about the preview is stored. |
+| `importWahooSync(decisions)` | Reads the list again and imports every new ride. A decision (`wahooWorkoutId`, `LINK`, `IMPORT` or `SKIP`, with `activityId` or `type`) settles a duplicate; an undecided duplicate waits. A decision that no longer fits is counted and not applied. All changes are saved together. |
+
+A ride is a possible duplicate of a manual activity that starts within 24 hours
+and differs by at most 10 % in distance or in duration; one activity matches
+only the closest ride. Linking is preselected only for an unambiguous match on
+the same local day with both distance and duration within 5 %. A sync can read
+many pages, so the GraphQL execution timeout is two minutes.
 
 Error codes: `WAHOO_NOT_CONFIGURED`, `WAHOO_NOT_CONNECTED`,
 `WAHOO_CREDENTIALS_MISSING`, `WAHOO_CREDENTIALS_REJECTED`,
 `WAHOO_ALREADY_CONNECTED`, `WAHOO_STATE_INVALID`, `WAHOO_SCOPE_MISSING`,
-`WAHOO_ACCOUNT_ALREADY_LINKED`, `WAHOO_RATE_LIMITED` and `WAHOO_UNAVAILABLE`.
+`WAHOO_ACCOUNT_ALREADY_LINKED`, `WAHOO_AUTHORIZATION_REVOKED` (Wahoo
+rejected the token; the connection is removed), `WAHOO_SYNC_CONFLICT` (another
+synchronization ran at the same time), `WAHOO_RATE_LIMITED` and
+`WAHOO_UNAVAILABLE`.
 Invalid input is a `VALIDATION_ERROR`.
 
 ## Activities and merges
@@ -127,7 +140,7 @@ still planned.
 | Operation | Behavior |
 |---|---|
 | `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |

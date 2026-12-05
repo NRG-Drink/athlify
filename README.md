@@ -26,19 +26,21 @@
 
 ## Overview & Features
 
-Athlify is a self-hosted web application for cyclists. It will import
-rides from Wahoo, support manual activity management and provide
-personal analysis of training, bicycles, body data and relevant events. The
-functional scope is defined in the [software concept](docs/concept/CONCEPT.md).
+Athlify is a self-hosted web application for cyclists. It imports rides from
+Wahoo (not yet verified against Wahoo itself), supports manual activity
+management and provides personal analysis of training, bicycles, body data and
+relevant events. The functional scope is defined in the
+[software concept](docs/concept/CONCEPT.md).
 
-The product is not implemented yet. The repository currently contains:
+The product is under active development. The repository currently contains:
 
 - **Backend**: a GraphQL API with the domain model — Activities with merged activities,
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events — on
   PostgreSQL with EF Core migrations, plus endpoint tests. Every record
-  belongs to a user; until login exists, every request acts as a development
-  user. Users can connect Wahoo; synchronization and Dashboard analyses are not
-  implemented.
+  belongs to a user, and authenticated requests are owner-scoped. Users can
+  connect Wahoo and import their rides after reviewing possible
+  duplicates; this is tested against a local stand-in for Wahoo only. Dashboard
+  analyses are not implemented.
 - **Frontend**: a React app with light/dark color mode, a German/English
   language switcher and routing. The Activities page uses a grid with
   URL-backed filters and sorting, saved views stored per user, configurable

@@ -24,6 +24,7 @@ function renderPage(handler: Handler = () => garage(), path = '/garage') {
 
 const DELETE_BICYCLE = 'useGarageMutationsDeleteVehicleMutation'
 const UPDATE_CYCLE = 'useGarageMutationsUpdateCycleMutation'
+const CREATE_CYCLE = 'useGarageMutationsCreateCycleMutation'
 const DELETE_CYCLE = 'useGarageMutationsDeleteCycleMutation'
 
 const detailed = { ...bicycle, price: 2400, description: 'Winterlaufräder' }
@@ -107,12 +108,14 @@ describe('GaragePage', () => {
     await screen.findByRole('heading', { level: 2, name: 'Als Nächstes' })
     await chooseAdd(user, 'Wartungsintervall hinzufügen')
     const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' })
-    await user.type(within(dialog).getByLabelText('Name des Intervalls'), 'Service')
+    await user.type(within(dialog).getByLabelText(/Name des Intervalls/), 'Service')
+    await user.type(within(dialog).getByLabelText('Streckenintervall'), '500')
+    expect(within(dialog).getByLabelText(/Velo oder Gadget/)).toHaveDisplayValue('Bitte wählen')
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
     expect(within(dialog).getByText('Wähle ein Velo oder Gadget aus.')).toBeVisible()
 
-    await user.selectOptions(within(dialog).getByLabelText('Velo oder Gadget'), 'vehicle:vehicle-1')
+    await user.selectOptions(within(dialog).getByLabelText(/Velo oder Gadget/), 'vehicle:vehicle-1')
 
     expect(within(dialog).queryByText('Wähle ein Velo oder Gadget aus.')).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
@@ -318,6 +321,119 @@ describe('maintenance cycles', () => {
   })
 })
 
+describe('maintenance cycle form errors', () => {
+  const openNewCycle = async (page: Page) => {
+    await screen.findByRole('heading', { level: 2, name: 'Als Nächstes' })
+    await chooseAdd(page.user, 'Wartungsintervall hinzufügen')
+    return within(screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' }))
+  }
+
+  const fillCycle = async (page: Page, equipment = 'vehicle:vehicle-1') => {
+    const dialog = await openNewCycle(page)
+    await page.user.type(dialog.getByLabelText(/Name des Intervalls/), 'Service')
+    await page.user.selectOptions(dialog.getByLabelText(/Velo oder Gadget/), equipment)
+    return dialog
+  }
+
+  const save = (page: Page, dialog: ReturnType<typeof within>) =>
+    page.user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+  it('asks for an interval and sends nothing without one', async () => {
+    const page = renderWith()
+    const dialog = await fillCycle(page)
+
+    await save(page, dialog)
+
+    expect(dialog.getByText('Gib ein Intervall in Kilometern oder Tagen ein.')).toBeVisible()
+    const distance = dialog.getByLabelText('Streckenintervall')
+    expect(distance).toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => expect(distance).toHaveFocus())
+    expect(page.calls(CREATE_CYCLE)).toHaveLength(0)
+
+    await page.user.type(dialog.getByLabelText('Zeitintervall'), '90')
+    expect(
+      dialog.queryByText('Gib ein Intervall in Kilometern oder Tagen ein.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('does not send a service date in the future', async () => {
+    const page = renderWith()
+    const dialog = await fillCycle(page)
+    await page.user.type(dialog.getByLabelText('Zeitintervall'), '90')
+    await page.user.type(dialog.getByRole('textbox', { name: 'Letzter Service' }), '01.01.2999')
+
+    await save(page, dialog)
+
+    expect(dialog.getByText('Das Datum darf nicht in der Zukunft liegen.')).toBeVisible()
+    expect(page.calls(CREATE_CYCLE)).toHaveLength(0)
+  })
+
+  it('creates a cycle for a gadget, closes and loads again', async () => {
+    const page = renderWith({
+      [CREATE_CYCLE]: () => ({ data: { createMaintenanceCycle: { id: 'cycle-created' } } }),
+    })
+    const dialog = await fillCycle(page, 'gadget:gadget-1')
+    await page.user.type(dialog.getByLabelText('Zeitintervall'), '90')
+
+    await save(page, dialog)
+
+    expect(page.calls(CREATE_CYCLE)[0]).toMatchObject({
+      maintenanceCycle: {
+        vehicleId: null,
+        gadgetId: 'gadget-1',
+        intervalDistance: null,
+        intervalDays: 90,
+      },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+  })
+
+  it('shows a server rejection under its field and keeps the dialog', async () => {
+    const page = renderWith({
+      [CREATE_CYCLE]: () => ({
+        data: { createMaintenanceCycle: null },
+        errors: [
+          {
+            message: 'The last service date must not be in the future.',
+            extensions: {
+              code: 'VALIDATION_ERROR',
+              field: 'lastServiceDate',
+              rule: 'DATE_IN_FUTURE',
+            },
+          },
+        ],
+      }),
+    })
+    const dialog = await fillCycle(page)
+    await page.user.type(dialog.getByLabelText('Streckenintervall'), '500')
+
+    await save(page, dialog)
+
+    expect(await dialog.findByText('Das Datum darf nicht in der Zukunft liegen.')).toBeVisible()
+    expect(dialog.getByRole('textbox', { name: 'Letzter Service' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.queryByText('Änderung konnte nicht gespeichert werden.')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['the server rejects without a field', () => ({ data: null, errors: [{ message: 'gone' }] })],
+    ['the network fails', () => Promise.reject(new Error('offline'))],
+    ['nothing was saved', () => ({ data: { createMaintenanceCycle: null } })],
+  ])('keeps the input and says so when %s', async (_, response) => {
+    const page = renderWith({ [CREATE_CYCLE]: response })
+    const dialog = await fillCycle(page)
+    await page.user.type(dialog.getByLabelText('Streckenintervall'), '500')
+
+    await save(page, dialog)
+
+    expect(await screen.findByText('Änderung konnte nicht gespeichert werden.')).toBeVisible()
+    expect(dialog.getByLabelText(/Name des Intervalls/)).toHaveValue('Service')
+  })
+})
+
 describe('bicycle photo', () => {
   const withPhoto = { ...bicycle, hasPhoto: true }
 
@@ -378,6 +494,18 @@ describe('logging a service', () => {
       },
     })
     await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+  })
+
+  it('keeps the row form and says so when the server rejects the service', async () => {
+    const page = renderWith({
+      [UPDATE_CYCLE]: () => ({ data: null, errors: [{ message: 'rejected' }] }),
+    })
+
+    await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
+    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    expect(await screen.findByText('Änderung konnte nicht gespeichert werden.')).toBeVisible()
+    expect(screen.getByRole('textbox', { name: 'Datum des Service' })).toBeVisible()
   })
 
   it('does not save a date in the future', async () => {

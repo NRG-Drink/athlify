@@ -1,4 +1,20 @@
+import { formatDate, parseDate } from './dates'
+import { dateFromKey, localDateKey } from './period'
+
 /** Helpers shared by the create/edit forms: their inputs hold text, the API takes numbers. */
+
+/** Twice the validated length, so an over-long value shows a message instead of being cut off. */
+const OVERFLOW_FACTOR = 2
+
+export const inputLimit = (validated: number) => validated * OVERFLOW_FACTOR
+
+export const dateText = (key: string | null | undefined) =>
+  key ? formatDate(dateFromKey(key)) : ''
+
+export function dateKeyOf(text: string): string | null {
+  const date = parseDate(text)
+  return date ? localDateKey(date) : null
+}
 
 export function numberText(value: number | null | undefined): string {
   return value == null ? '' : String(value)

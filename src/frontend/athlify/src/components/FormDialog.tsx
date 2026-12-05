@@ -14,12 +14,16 @@ export interface FormDialogProps {
   submitDisabled?: boolean
   /** Width from `sm` up; long forms take `lg`, previews with a table `xl`. */
   size?: 'md' | 'lg' | 'xl'
+  /** False once there is nothing left to cancel, for example while a result is shown. */
+  cancelable?: boolean
+  /** False when a click beside the dialog must not close it. */
+  dismissOnOutsideClick?: boolean
   children: ReactNode
 }
 
 /**
  * Dialog shell for create/edit forms: title, submit/cancel footer, busy handling. A bottom sheet on
- * phones. "Abbrechen", Escape and a click beside the dialog discard the input without asking;
+ * phones. "Abbrechen", Escape and, unless turned off, a click beside the dialog report a close;
  * there is no close button.
  */
 export function FormDialog({
@@ -31,6 +35,8 @@ export function FormDialog({
   onSubmit,
   submitDisabled = false,
   size = 'md',
+  cancelable = true,
+  dismissOnOutsideClick = true,
   children,
 }: FormDialogProps) {
   const { t } = useTranslation()
@@ -50,6 +56,8 @@ export function FormDialog({
       motionPreset="slide-in-bottom"
       scrollBehavior="inside"
       size={size}
+      closeOnEscape={cancelable}
+      closeOnInteractOutside={dismissOnOutsideClick}
     >
       <Portal>
         <Dialog.Backdrop />
@@ -71,11 +79,13 @@ export function FormDialog({
               </Dialog.Header>
               <Dialog.Body>{children}</Dialog.Body>
               <Dialog.Footer>
-                <Dialog.ActionTrigger asChild>
-                  <Button variant="outline" disabled={busy}>
-                    {t('form.cancel')}
-                  </Button>
-                </Dialog.ActionTrigger>
+                {cancelable && (
+                  <Dialog.ActionTrigger asChild>
+                    <Button variant="outline" disabled={busy}>
+                      {t('form.cancel')}
+                    </Button>
+                  </Dialog.ActionTrigger>
+                )}
                 <Button type="submit" loading={busy} disabled={submitDisabled}>
                   {submitLabel}
                 </Button>

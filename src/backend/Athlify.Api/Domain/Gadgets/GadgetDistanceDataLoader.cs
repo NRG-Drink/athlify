@@ -4,8 +4,8 @@ using Athlify.Api.Domain.Common;
 namespace Athlify.Api.Domain.Gadgets;
 
 /// <summary>
-/// Batches <c>Gadget.totalDistance</c>, including the activities of the bicycles a gadget is mounted on. Each
-/// batch uses its own scope and context, because the request's context may be in use by other resolvers or batches.
+/// Batches <c>Gadget.totalDistance</c> as <see cref="EquipmentUsage"/> counts it. Each batch uses its own scope
+/// and context, because the request's context may be in use by other resolvers or batches.
 /// </summary>
 public sealed class GadgetDistanceDataLoader(
     IServiceScopeFactory scopes,

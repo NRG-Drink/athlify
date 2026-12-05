@@ -45,6 +45,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<Event> Events => Set<Event>();
     public DbSet<WahooConnection> WahooConnections => Set<WahooConnection>();
     public DbSet<WahooCredentials> WahooCredentials => Set<WahooCredentials>();
+    public DbSet<WahooSkippedWorkout> WahooSkippedWorkouts => Set<WahooSkippedWorkout>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -83,6 +84,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<Event>().HasQueryFilter(OwnerFilter, e => e.UserId == CurrentUserId);
         modelBuilder.Entity<WahooConnection>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);
         modelBuilder.Entity<WahooCredentials>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);
+        modelBuilder.Entity<WahooSkippedWorkout>().HasQueryFilter(OwnerFilter, s => s.UserId == CurrentUserId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

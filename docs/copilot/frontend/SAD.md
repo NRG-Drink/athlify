@@ -67,7 +67,11 @@ signed-in user edit their own profile, language and password, and set up the
 Wahoo connection (`features/wahoo/`): their app credentials, connecting,
 checking the connection on request and disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
 connection once and removes the query
-([ADR-022](../adr/ADR-022-wahoo-integration.md)). Administrators
+([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooSyncAction` in the
+Activities toolbar and the connected panel open `WahooSyncDialog` (preview,
+duplicate decisions, result). The action loads its own status inside a silent
+boundary, so it never delays or breaks the grid, and the grid reloads its rows
+after an import. Administrators
 manage users (list, create, edit, set a new password, delete with a
 confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
@@ -118,8 +122,12 @@ the complete overview and no longer select tabs.
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
   ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
-  sit in a "more details" fold that opens for a value or an error. Maintenance
-  cycles keep their own `MaintenanceFormDialog`.
+  sit in a "more details" fold that opens for a value or an error.
+- `MaintenanceFormDialog` does the same for maintenance cycles with
+  `maintenanceValues.ts`: it requires a name, a bicycle or gadget and at least
+  one positive interval, shows client and server errors under their fields and
+  moves the focus to the first one. "Log service" in a maintenance row reports
+  a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, adds a new tag to that list without a refetch.
 - Cards and tiles show price and description (gadgets also the purchase date)
@@ -439,7 +447,7 @@ flowchart LR
 | Service               | Purpose                                               | Authentication                   |
 | --------------------- | ----------------------------------------------------- | -------------------------------- |
 | Backend API / GraphQL | Personal data, calculations and mutations             | Application authentication       |
-| Wahoo                 | Account connection (the browser visits its consent page); synchronization planned | Backend-managed OAuth/token flow |
+| Wahoo                 | Account connection (the browser visits its consent page), sync preview and import | Backend-managed OAuth/token flow |
 
 ## Security Model
 

@@ -50,7 +50,7 @@ public sealed class MaintenanceProgressDataLoader(
 
         return cycles.ToDictionary(c => c.Id, c =>
         {
-            var serviceStart = calculator.ServiceStartUtc(c.Facts.LastServiceDate);
+            var serviceStart = calculator.FirstDayAfterService(c.Facts.LastServiceDate);
             var distance = c.VehicleId is { } vehicleId
                 ? usage.DistanceOfVehicle(vehicleId, serviceStart)
                 : usage.DistanceOfGadget(c.GadgetId!.Value, serviceStart);

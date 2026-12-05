@@ -36,16 +36,20 @@ simple and useful as input for future AI-assisted work.
      NRG-Drink/athlify`. Apply only existing labels that directly fit the
      issue; do not add labels just to fill a slot.
    - When GitHub issue types are enabled, choose an existing type only when
-     it clearly matches the request. Recent types can be checked with
-     `gh issue list --repo NRG-Drink/athlify --limit 20 --json issueType`.
-     Omit the type rather than guessing if there is no clear match.
-4. Create the issue with `gh issue create --repo NRG-Drink/athlify`, passing
-   the title and body, plus `--label` and/or `--type` when appropriate. Add
-   `--assignee` only when the user explicitly asks for an assignee. For
-   "assign it to me", resolve the authenticated GitHub user rather than
-   guessing a username.
+     it clearly matches the request. Check the available types with the
+     repository's `issueTypes` GraphQL field. Omit the type rather than
+     guessing if there is no clear match.
+4. Create the issue with `gh issue create --repo NRG-Drink/athlify
+   --project "Plan" --milestone "2_Work"`, passing the title and body, plus
+   `--label` when appropriate. Add `--assignee` only when the user explicitly
+   asks for an assignee. For "assign it to me", resolve the authenticated
+   GitHub user rather than guessing a username. If a type was selected, set
+   it after creation with the GraphQL `updateIssue` mutation and its
+   `issueTypeId`; `gh issue create` does not accept `--type`.
 5. Verify the created issue with `gh issue view <number> --repo
-   NRG-Drink/athlify --json title,body,labels,issueType,assignees,url`.
+   NRG-Drink/athlify --json title,body,labels,issueType,assignees,milestone,projectItems,url`
+   and confirm it is linked to the `Plan` project and assigned to milestone
+   `2_Work`.
 6. Return the issue URL and briefly confirm the assignment state.
 
 If GitHub CLI authentication or repository access fails, report the error

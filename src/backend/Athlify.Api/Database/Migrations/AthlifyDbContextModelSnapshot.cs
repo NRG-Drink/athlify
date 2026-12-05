@@ -781,6 +781,40 @@ namespace Athlify.Api.Database.Migrations
                     b.ToTable("WahooCredentials");
                 });
 
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooSkippedWorkout", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("WorkoutId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "WorkoutId")
+                        .IsUnique();
+
+                    b.ToTable("WahooSkippedWorkouts");
+                });
+
             modelBuilder.Entity("EventTags", b =>
                 {
                     b.Property<int>("EventsId")
@@ -1017,6 +1051,15 @@ namespace Athlify.Api.Database.Migrations
                     b.HasOne("Athlify.Api.Domain.Users.User", null)
                         .WithOne()
                         .HasForeignKey("Athlify.Api.Domain.Wahoo.WahooCredentials", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooSkippedWorkout", b =>
+                {
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

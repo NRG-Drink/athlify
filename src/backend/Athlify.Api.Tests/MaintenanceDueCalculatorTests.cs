@@ -114,10 +114,9 @@ public class MaintenanceDueCalculatorTests
     [Test]
     public async Task ServiceStartsTheDayAfterTheService()
     {
-        var start = _calculator.ServiceStartUtc(new DateOnly(2025, 6, 10));
+        var start = _calculator.FirstDayAfterService(new DateOnly(2025, 6, 10));
 
-        await Assert.That(start).IsEqualTo(new DateTime(2025, 6, 11, 0, 0, 0, DateTimeKind.Utc));
-        await Assert.That(start!.Value.Kind).IsEqualTo(DateTimeKind.Utc);
-        await Assert.That(_calculator.ServiceStartUtc(null)).IsNull();
+        await Assert.That(start).IsEqualTo(new DateOnly(2025, 6, 11));
+        await Assert.That(_calculator.FirstDayAfterService(null)).IsNull();
     }
 }

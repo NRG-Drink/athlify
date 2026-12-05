@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.WebUtilities;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -52,11 +53,46 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
             Authorized(HttpMethod.Get, "v1/workouts?per_page=1", accessToken), cancellationToken);
     }
 
+    public async Task<WahooWorkoutPage> GetWorkoutsAsync(
+        string accessToken,
+        int page,
+        int perPage,
+        CancellationToken cancellationToken)
+    {
+        var response = await ReadAsync<WorkoutListResponse>(
+            Authorized(HttpMethod.Get, $"v1/workouts?page={page}&per_page={perPage}", accessToken),
+            cancellationToken);
+        return response.Workouts is { } workouts
+            ? new WahooWorkoutPage(workouts.Select(ToWorkout).ToList(), response.Total)
+            : throw new WahooApiException(WahooFailure.Unavailable);
+    }
+
     public async Task DeauthorizeAsync(string accessToken, CancellationToken cancellationToken)
     {
         using var response = await SendAsync(
             Authorized(HttpMethod.Delete, "v1/permissions", accessToken), cancellationToken);
     }
+
+    private WahooWorkout ToWorkout(WorkoutResponse workout) => new(
+        workout.Id,
+        workout.Starts,
+        workout.TypeId,
+        workout.Name,
+        workout.Summary is { } summary
+            ? new WahooWorkoutSummary(
+                Number(summary.MovingSeconds),
+                Number(summary.ElapsedSeconds),
+                Number(summary.DistanceMeters),
+                Number(summary.AscentMeters),
+                Number(summary.HeartRateAverage),
+                Number(summary.Tss),
+                summary.TimeZone)
+            : null);
+
+    private double? Number(string? text) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+            ? value
+            : null;
 
     private async Task<WahooTokens> RequestTokensAsync(
         WahooApp app,
@@ -127,6 +163,26 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
         new(method, path) { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", accessToken) } };
 
     private sealed record UserResponse([property: JsonPropertyName("id")] long Id);
+
+    private sealed record WorkoutListResponse(
+        [property: JsonPropertyName("workouts")] IReadOnlyList<WorkoutResponse>? Workouts,
+        [property: JsonPropertyName("total")] int Total);
+
+    private sealed record WorkoutResponse(
+        [property: JsonPropertyName("id")] long Id,
+        [property: JsonPropertyName("starts")] DateTime Starts,
+        [property: JsonPropertyName("workout_type_id")] int TypeId,
+        [property: JsonPropertyName("name")] string? Name,
+        [property: JsonPropertyName("workout_summary")] SummaryResponse? Summary);
+
+    private sealed record SummaryResponse(
+        [property: JsonPropertyName("duration_active_accum")] string? MovingSeconds,
+        [property: JsonPropertyName("duration_total_accum")] string? ElapsedSeconds,
+        [property: JsonPropertyName("distance_accum")] string? DistanceMeters,
+        [property: JsonPropertyName("ascent_accum")] string? AscentMeters,
+        [property: JsonPropertyName("heart_rate_avg")] string? HeartRateAverage,
+        [property: JsonPropertyName("power_bike_tss_last")] string? Tss,
+        [property: JsonPropertyName("time_zone")] string? TimeZone);
 
     private sealed record TokenResponse(
         [property: JsonPropertyName("access_token")] string? AccessToken,

@@ -1,68 +1,84 @@
-import { Field, Input, Stack, Text, Textarea } from '@chakra-ui/react'
-import { useState } from 'react'
+import { Field, Input, SimpleGrid, Stack, Text, Textarea } from '@chakra-ui/react'
+import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DateField } from '../../components/DateField'
 import { FormDialog } from '../../components/FormDialog'
+import { NumberField } from '../../components/NumberField'
 import { SelectField } from '../../components/SelectField'
-import { vehicleLabel } from '../../lib/equipment'
-import { numberText } from '../../lib/formValues'
+import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
+import { equipmentOptionLabel } from '../../lib/equipment'
+import { inputLimit } from '../../lib/formValues'
+import { localDateKey } from '../../lib/period'
 import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
-
-export interface MaintenanceFormValues {
-  name: string
-  vehicleId: string
-  gadgetId: string
-  intervalDistance: string
-  intervalDays: string
-  lastServiceDate: string
-  description: string
-}
+import {
+  equipmentValue,
+  MAX_CYCLE_DESCRIPTION_LENGTH,
+  MAX_CYCLE_NAME_LENGTH,
+  toMaintenanceInput,
+  toMaintenanceValues,
+  validateMaintenance,
+  type MaintenanceErrors,
+  type MaintenanceField,
+  type MaintenanceFormValues,
+} from './maintenanceValues'
+import { useGarageMutations } from './useGarageMutations'
 
 interface MaintenanceFormDialogProps {
   cycle: MaintenanceCycle | null
   vehicles: readonly Vehicle[]
   gadgets: readonly Gadget[]
-  busy: boolean
   onClose: () => void
-  onSave: (values: MaintenanceFormValues) => void
+  /** The server confirmed the save. */
+  onSaved: () => void
 }
 
 export function MaintenanceFormDialog({
   cycle,
   vehicles,
   gadgets,
-  busy,
   onClose,
-  onSave,
+  onSaved,
 }: MaintenanceFormDialogProps) {
   const { t } = useTranslation()
-  const [values, setValues] = useState<MaintenanceFormValues>(() => ({
-    name: cycle?.name ?? '',
-    vehicleId: cycle?.vehicle?.id ?? '',
-    gadgetId: cycle?.gadget?.id ?? '',
-    intervalDistance: numberText(cycle?.intervalDistance),
-    intervalDays: numberText(cycle?.intervalDays),
-    lastServiceDate: cycle?.lastServiceDate ?? '',
-    description: cycle?.description ?? '',
-  }))
-  const [validationMessage, setValidationMessage] = useState<string | null>(null)
+  const mutations = useGarageMutations()
+  const [values, setValues] = useState<MaintenanceFormValues>(() => toMaintenanceValues(cycle))
+  const [errors, setErrors] = useState<MaintenanceErrors>({})
+  const [rejected, setRejected] = useState<MaintenanceErrors>({})
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const intervalHintId = useId()
+  useFocusFirstInvalid(bodyRef, rejected)
+
+  const showErrors = (found: MaintenanceErrors) => {
+    setErrors(found)
+    setRejected(found)
+  }
+
+  const change = (field: MaintenanceField, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }))
+    setErrors((current) => {
+      const next = { ...current, [field]: undefined }
+      if (field === 'intervalDays' && values.intervalDistance.trim() === '')
+        next.intervalDistance = undefined
+      return next
+    })
+  }
 
   const submit = () => {
-    if (!values.name.trim()) {
-      setValidationMessage(t('garage.validation.nameRequired'))
-      return
-    }
-    if (!values.vehicleId && !values.gadgetId) {
-      setValidationMessage(t('garage.validation.equipmentRequired'))
-      return
-    }
-
-    onSave(values)
+    const found = validateMaintenance(values, t)
+    showErrors(found)
+    if (Object.keys(found).length > 0) return
+    const input = toMaintenanceInput(values)
+    const callbacks = { onSuccess: onSaved, onFieldErrors: showErrors }
+    if (cycle) mutations.updateCycle(cycle.id, input, callbacks)
+    else mutations.createCycle(input, callbacks)
   }
 
-  const setText = (key: keyof MaintenanceFormValues, value: string) => {
-    setValidationMessage(null)
-    setValues((current) => ({ ...current, [key]: value }))
-  }
+  const today = localDateKey(new Date())
+  const options = (kind: 'vehicle' | 'gadget', items: readonly (Vehicle | Gadget)[]) =>
+    items.map((item) => ({
+      id: equipmentValue(kind, item.id),
+      label: equipmentOptionLabel(item, today, t),
+    }))
 
   return (
     <FormDialog
@@ -70,88 +86,70 @@ export function MaintenanceFormDialog({
       onOpenChange={(open) => !open && onClose()}
       title={t(cycle ? 'garage.maintenance.editTitle' : 'garage.maintenance.addTitle')}
       submitLabel={t('form.save')}
-      busy={busy}
+      busy={mutations.isSaving}
       onSubmit={submit}
       size="lg"
     >
-      <Stack gap="4">
-        <Field.Root required>
+      <Stack ref={bodyRef} gap="4">
+        <Field.Root required invalid={!!errors.name}>
           <Field.Label>{t('garage.fields.name')}</Field.Label>
           <Input
             value={values.name}
-            onChange={(event) => setText('name', event.target.value)}
-            maxLength={100}
+            onChange={(event) => change('name', event.target.value)}
+            maxLength={inputLimit(MAX_CYCLE_NAME_LENGTH)}
           />
+          <Field.ErrorText>{errors.name}</Field.ErrorText>
         </Field.Root>
         <SelectField
           label={t('garage.fields.equipment')}
-          value={
-            values.vehicleId
-              ? `vehicle:${values.vehicleId}`
-              : values.gadgetId
-                ? `gadget:${values.gadgetId}`
-                : ''
-          }
-          onChange={(value) => {
-            setValidationMessage(null)
-            const [kind, id] = value?.split(':') ?? ['', '']
-            setValues((current) => ({
-              ...current,
-              vehicleId: kind === 'vehicle' ? id : '',
-              gadgetId: kind === 'gadget' ? id : '',
-            }))
-          }}
-          options={[
-            ...vehicles.map((vehicle) => ({
-              id: `vehicle:${vehicle.id}`,
-              label: vehicleLabel(vehicle),
-            })),
-            ...gadgets.map((gadget) => ({
-              id: `gadget:${gadget.id}`,
-              label: vehicleLabel(gadget),
-            })),
-          ]}
+          value={values.equipment}
+          onChange={(value) => change('equipment', value)}
+          options={[...options('vehicle', vehicles), ...options('gadget', gadgets)]}
+          error={errors.equipment}
         />
-        <Field.Root>
-          <Field.Label>{t('garage.fields.intervalDistance')}</Field.Label>
-          <Input
-            type="number"
-            min="0"
-            step="0.1"
-            value={values.intervalDistance}
-            onChange={(event) => setText('intervalDistance', event.target.value)}
-          />
-        </Field.Root>
-        <Field.Root>
-          <Field.Label>{t('garage.fields.intervalDays')}</Field.Label>
-          <Input
-            type="number"
-            min="0"
-            step="1"
-            value={values.intervalDays}
-            onChange={(event) => setText('intervalDays', event.target.value)}
-          />
-        </Field.Root>
-        <Field.Root>
+        <Stack gap="2" role="group" aria-labelledby={intervalHintId}>
+          <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4" alignItems="start">
+            <NumberField
+              label={t('garage.fields.intervalDistance')}
+              unit={t('garage.distance.unit')}
+              value={values.intervalDistance}
+              onChange={(value) => change('intervalDistance', value)}
+              error={errors.intervalDistance}
+            />
+            <NumberField
+              label={t('garage.fields.intervalDays')}
+              unit={t('garage.maintenance.daysUnit')}
+              inputMode="numeric"
+              value={values.intervalDays}
+              onChange={(value) => change('intervalDays', value)}
+              error={errors.intervalDays}
+            />
+          </SimpleGrid>
+          <Text id={intervalHintId} textStyle="sm" color="fg.muted">
+            {t('garage.maintenance.intervalHint')}
+          </Text>
+        </Stack>
+        <Field.Root invalid={!!errors.lastServiceDate}>
           <Field.Label>{t('garage.fields.lastServiceDate')}</Field.Label>
-          <Input
-            type="date"
+          <DateField
+            label={t('garage.fields.lastServiceDate')}
             value={values.lastServiceDate}
-            onChange={(event) => setText('lastServiceDate', event.target.value)}
+            onChange={(value) => change('lastServiceDate', value)}
+            invalid={!!errors.lastServiceDate}
+            portalled={false}
+            floating
           />
+          <Field.ErrorText>{errors.lastServiceDate}</Field.ErrorText>
         </Field.Root>
-        <Field.Root>
+        <Field.Root invalid={!!errors.description}>
           <Field.Label>{t('garage.fields.description')}</Field.Label>
           <Textarea
             value={values.description}
-            onChange={(event) => setText('description', event.target.value)}
+            onChange={(event) => change('description', event.target.value)}
+            maxLength={inputLimit(MAX_CYCLE_DESCRIPTION_LENGTH)}
           />
+          <Field.ErrorText>{errors.description}</Field.ErrorText>
         </Field.Root>
-        {validationMessage && (
-          <Text role="alert" color="fg">
-            {validationMessage}
-          </Text>
-        )}
       </Stack>
     </FormDialog>
   )

@@ -184,6 +184,8 @@ In short:
   read-only block below the fields, headed by a `kicker` "Berechnet", marked
   with `*` and explained by the note "* Wird automatisch berechnet."; a
   missing value shows "—".
+- **Required selects.** A required `SelectField` without a chosen value shows
+  "Bitte wählen", never its first option.
 - Dialog forms (for example, the Garage) use `DateField` (a Chakra `DatePicker`, typed as
   `TT.MM.JJJJ`, `1.2.25` is read as 01.02.2025; text that is not a date
   stays as typed and the form's validation reports it) and times with
@@ -212,7 +214,10 @@ In short:
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the
-  input without a confirmation question.
+  input without a confirmation question. A dialog whose input took a server
+  request to build, such as the Wahoo preview, sets
+  `dismissOnOutsideClick={false}`, and a result view sets
+  `cancelable={false}` so that only "Fertig" remains.
 
 ## Account forms (Settings)
 
@@ -249,8 +254,9 @@ The third Settings panel, "Wahoo", shows one state at a time:
 - **Credentials stored:** the client ID, the `brand` connect button, and ghost
   buttons to change or delete the credentials.
 - **Connecting:** spinner with text (`role="status"`).
-- **Connected:** check icon with "Verbunden", an outline button to check the
-  connection and an outline disconnect button.
+- **Connected:** check icon with "Verbunden", the last synchronization time or
+  error, an outline button to check the connection, a `brand` "Synchronisieren"
+  button and a ghost disconnect button.
 
 Failures are an `error` alert above the state; a disconnect Wahoo did not
 confirm is a `warning`. The result of a connection check is an alert above the
@@ -259,6 +265,19 @@ state: `success` when it works, `error` when Wahoo ended the connection, and
 Primary buttons are full width on phones. The panel ends with the attribution
 "Daten von Wahoo"; logos follow only with Wahoo's media kit. After returning
 from Wahoo, focus moves to the panel heading.
+
+### Synchronization
+
+- **Activities toolbar:** an outline button "Wahoo synchronisieren" ("Sync" on
+  phones, with the full accessible name) after "Zuletzt: …" or an error icon
+  with text and a "Details" link. Without a connection it is a link "Wahoo
+  verbinden"; without a server setup nothing is shown.
+- **Dialog** (`FormDialog`, `lg`): loading text, preview, "Alles aktuell" or the
+  result. The count and distance use `textStyle="kpi"`.
+- **Comparing a possible duplicate:** a `fieldset` per ride with a small table
+  "Wahoo" against "Deine Fahrt" (differing values semibold) and the four choices
+  as radios, stacked below md. A permanent choice says so under the radios.
+- Closing after changed choices asks in a `ConfirmDialog`.
 
 ## Tabs
 
@@ -311,6 +330,10 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
   (gadgets) and tags come first; purchase date, deactivation date, price and
   description sit under "Weitere Details", open when one has a value or an
   error. A price has no currency unit until the currency is decided.
+- **Maintenance form.** Name and equipment first, then the distance and time
+  intervals side by side from `sm` with "km" and "Tage" as addons and the note
+  that one of them is required, then the last service (`DateField`) and the
+  description. Deactivated equipment is marked in the list.
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
@@ -362,7 +385,7 @@ Before designing something new, check whether one of these already covers it
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |
-| `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
+| `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. The buttons wrap onto further lines when the row is too narrow. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
 
 ## Grids
 
