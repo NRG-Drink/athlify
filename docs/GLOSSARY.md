@@ -417,6 +417,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **User Menu** — The header menu for Settings, the color mode and logout. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
+**Wahoo app credentials** — The client ID and client secret of the Wahoo
+  application a user registers for themselves and enters on the Settings page.
+  The secret is stored encrypted and never shown again. See
+  [`ADR-022`](copilot/adr/ADR-022-wahoo-integration.md).
+
 **Wahoo connection** — The link between a user's account and Wahoo,
   including the connection's tokens and the last synchronization time, status
   and error. A user has at most one. See [`data-model.md`](concept/data-model.md).

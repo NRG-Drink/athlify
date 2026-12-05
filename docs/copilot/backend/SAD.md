@@ -63,7 +63,7 @@ src/backend/
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
-│   │   └── Strava/                 # StravaConnection placeholder (stored, not exposed; becomes the Wahoo connection)
+│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, Wahoo client and its fake (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
 ```
@@ -171,8 +171,14 @@ src/backend/
   of them deactivated, gadgets and maintenance cycles; assigned to activities
   without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
 - Authenticated sessions and owner-scoped access are implemented. Wahoo
-  synchronization and Dashboard analysis are not; a Strava-named connection
-  placeholder is stored but not exposed (see ADR-021).
+  synchronization and Dashboard analysis are not.
+- Users connect Wahoo with their own app credentials
+  ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooConnections` is the
+  only module that decrypts secrets and tokens; it refreshes tokens under a
+  per-user lock and calls Wahoo through `IWahooApi` (`HttpWahooApi`, or
+  `FakeWahooApi` in development). The HTTP client logs nothing, so no token
+  reaches the logs. Deleting a user deauthorizes outside the delete
+  transaction, because that transaction may be retried.
 
 ## Backend responsibility
 
@@ -261,7 +267,7 @@ are reconciled before records are exposed to the frontend.
 
 | Service | Purpose | Authentication |
 | ------- | ------- | -------------- |
-| Wahoo | Import cycling rides | Backend-managed OAuth/token flow |
+| Wahoo | Connect an account; importing cycling rides is planned | OAuth2 with each user's own app credentials, managed by the backend |
 
 ## Security Model
 

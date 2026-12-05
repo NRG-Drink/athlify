@@ -33,7 +33,8 @@ The frontend provides domain functions through an understandable, responsive use
 - manually record, view, edit and delete personal activities;
 - filter and server-sort activities, save views per user, and manage the
   visible table layout;
-- connect Wahoo and synchronize activities;
+- connect Wahoo with their own app credentials, entered in Settings, and
+  synchronize activities;
 - Dashboard with:
   - Track Metrics: distance, time, elevation gain, TSS and speed;
   - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;

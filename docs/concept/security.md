@@ -4,8 +4,8 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 
 These are target security requirements. The backend implements authenticated
 sessions and enforces ownership for every personal record
-([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)); Wahoo
-integration remains planned.
+([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)). Users can
+connect Wahoo; synchronization remains planned.
 
 ## Authentication and authorization
 
@@ -28,14 +28,20 @@ integration remains planned.
   accounts only and never grants access to another user's personal records.
 - Administrators can delete a user. This permanently removes the account and
   all of its data (activities including deleted ones, bicycles, gadgets, tags,
-  bicycle photos, maintenance cycles, Events, Body-Stats, Wahoo connection
-  and sessions) and cannot be undone.
+  bicycle photos, maintenance cycles, Events, Body-Stats, Wahoo credentials
+  and connection, and sessions) and cannot be undone.
   Nobody can delete their own account.
 
 ## Protection of personal data
 
 - Passwords are not stored in plain text.
-- Wahoo tokens are stored securely.
+- Wahoo client secrets and tokens are encrypted with AES-GCM using a key that
+  only the server configuration holds. They are never returned to the browser
+  or written to logs.
+- The OAuth `state` is signed, bound to the signed-in user and expires after
+  ten minutes. A Wahoo account can be linked to only one Athlify user.
+- Deleting a user also tries to revoke the access at Wahoo; a failure there
+  does not block the deletion.
 - Wahoo's API agreement requires deleting a user's data on revocation; keeping
   imported rides after disconnecting is an accepted deviation
   ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).

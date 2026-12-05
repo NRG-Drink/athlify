@@ -5,10 +5,12 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 The API is a GraphQL schema served by Hot Chocolate at `/graphql` (proposed
 in [ADR-001](../copilot/adr/ADR-001-graphql-api-contract.md), which replaces
 the earlier REST plan). Queries and mutations are organized around the domain
-modules. The Wahoo OAuth callback may still need a plain HTTP endpoint.
+modules. The Wahoo OAuth callback is a frontend route that completes the
+connection with a mutation ([Wahoo connection](#wahoo-connection)).
 
 The backend implements the domain areas marked as implemented below.
-Authentication and Wahoo synchronization are still planned. The Dashboard
+Authentication and Wahoo synchronization are still planned; connecting Wahoo
+is implemented. The Dashboard
 analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
@@ -18,7 +20,7 @@ those rules.
 |---|---|---|
 | Auth | Registration, login, logout and token renewal | Planned |
 | User | Own profile (`me`); Administrator-only user administration | `me` implemented |
-| Wahoo | Connect, disconnect, status and synchronization | Planned (a Strava-named table exists) |
+| Wahoo | Credentials, connect, disconnect and status; synchronization | Connection implemented; synchronization planned |
 | Activities | List, view, create, edit, delete, merge and synchronize | Implemented except synchronization |
 | Vehicles | List, create, edit and delete | Implemented |
 | Vehicle photos | Authenticated upload, read and removal | Implemented |
@@ -74,6 +76,28 @@ Every domain area follows the Body-Stats pattern described below.
   most of their rules carry no `rule` yet.
 - **Cost.** The query cost limits are raised to 10,000 so that a filtered page
   of 200 activities passes; larger nested selections must page.
+
+## Wahoo connection
+
+Every operation acts on the signed-in user
+([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)). `WahooStatus` has
+`configured` (the server has an encryption key), `clientId` (`null` without
+stored credentials) and `connected`. Secrets and tokens are never returned.
+
+| Operation | Behavior |
+|---|---|
+| `wahooStatus` | The user's Wahoo setup. |
+| `saveWahooCredentials(clientId, clientSecret)` | Stores both (required, at most 200 characters, trimmed); the secret encrypted. Refused while connected. |
+| `removeWahooCredentials` | Deletes the credentials. Refused while connected. |
+| `startWahooConnection(redirectUri)` | Returns Wahoo's authorization address with the scopes `user_read workouts_read`. `redirectUri` is an `http` or `https` address of at most 500 characters. |
+| `completeWahooConnection(code, state)` | Checks `state` (signed, same user, ten minutes), exchanges the code and stores the encrypted tokens. A Wahoo account can be linked to one user only. |
+| `disconnectWahoo` | Deauthorizes at Wahoo and deletes the connection; `deauthorized` is `false` when Wahoo could not confirm it. Imported activities and credentials stay. |
+
+Error codes: `WAHOO_NOT_CONFIGURED`, `WAHOO_NOT_CONNECTED`,
+`WAHOO_CREDENTIALS_MISSING`, `WAHOO_CREDENTIALS_REJECTED`,
+`WAHOO_ALREADY_CONNECTED`, `WAHOO_STATE_INVALID`, `WAHOO_SCOPE_MISSING`,
+`WAHOO_ACCOUNT_ALREADY_LINKED`, `WAHOO_RATE_LIMITED` and `WAHOO_UNAVAILABLE`.
+Invalid input is a `VALIDATION_ERROR`.
 
 ## Activities and merges
 

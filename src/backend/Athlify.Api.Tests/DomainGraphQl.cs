@@ -9,13 +9,13 @@ public static class DomainGraphQl
     public const string TagFields = "id name createdAt modifiedAt";
 
     public const string VehicleFields = """
-        id uid brand model nickname purchaseDate description deactivationDate price source stravaGearId
+        id uid brand model nickname purchaseDate description deactivationDate price source
         tags { id name }
         """;
 
     public const string ActivityFields = """
         id date type time elapsedTime distance averageSpeed elevationGain tss description
-        heartRateMin heartRateMax heartRateAverage mood effort wind source stravaActivityId
+        heartRateMin heartRateMax heartRateAverage mood effort wind source wahooWorkoutId
         createdAt modifiedAt
         vehicle { id brand tags { id name } }
         gadgets { id model }

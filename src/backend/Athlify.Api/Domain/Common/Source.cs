@@ -4,6 +4,6 @@ namespace Athlify.Api.Domain.Common;
 public enum Source
 {
     Manual,
-    Strava,
+    Wahoo,
     Merged,
 }

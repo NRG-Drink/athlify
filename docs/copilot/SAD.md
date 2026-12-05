@@ -13,7 +13,8 @@ backend (`src/backend/`) with the owner-scoped domain model, and a
 React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
 the Activities list with add, edit, duplicate and delete already call the
 API. Authentication,
-Wahoo synchronization and the Dashboard analyses are planned. Planned
+Users can connect Wahoo. Wahoo synchronization and the Dashboard analyses are
+planned. Planned
 architecture must not be presented as implemented behavior.
 
 This document is the canonical architecture entry point for the configured
@@ -50,7 +51,7 @@ flowchart LR
 | Test persistence | EF Core InMemory | Endpoint tests only |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
 | Authentication | Backend-owned authentication and authorization | Planned |
-| External integration | Wahoo Cloud API through backend synchronization | Planned |
+| External integration | Wahoo Cloud API through backend synchronization | Account connection implemented; synchronization planned |
 
 See the [technology stack](../concept/technology-stack.md) and the
 [backend SAD](backend/SAD.md) for detail.

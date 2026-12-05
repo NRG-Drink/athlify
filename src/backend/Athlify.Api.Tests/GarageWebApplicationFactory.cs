@@ -34,7 +34,10 @@ public class GarageWebApplicationFactory : MyWebApplicationFactory
 /// <summary>A clock that always returns the same instant.</summary>
 public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
 {
-    public override DateTimeOffset GetUtcNow() => utcNow;
+    /// <summary>The instant the clock stands at until a test moves it.</summary>
+    public DateTimeOffset Now { get; set; } = utcNow;
+
+    public override DateTimeOffset GetUtcNow() => Now;
 }
 
 /// <summary>Records the DataLoader type of each executed batch.</summary>

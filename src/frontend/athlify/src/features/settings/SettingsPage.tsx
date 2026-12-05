@@ -5,6 +5,7 @@ import { Page } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import type { ApiLanguage } from '../../i18n/languages'
 import { useFetchKey } from '../../relay/useFetchKey'
+import { WahooPanel } from '../wahoo/WahooPanel'
 import { PasswordForm } from './PasswordForm'
 import { ProfileForm } from './ProfileForm'
 import type { SettingsPageQuery } from './__generated__/SettingsPageQuery.graphql'
@@ -33,6 +34,7 @@ function SettingsSkeleton() {
     <SettingsGrid role="status" aria-busy="true" aria-label={t('page.loading')}>
       <Skeleton h="80" borderRadius="l3" />
       <Skeleton h="80" borderRadius="l3" />
+      <Skeleton h="80" borderRadius="l3" />
     </SettingsGrid>
   )
 }
@@ -54,6 +56,7 @@ function SettingsForms({ fetchKey }: { fetchKey: number }) {
         }}
       />
       <PasswordForm />
+      <WahooPanel />
     </SettingsGrid>
   )
 }

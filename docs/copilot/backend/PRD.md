@@ -31,7 +31,8 @@ The backend provides the reliable data and domain-logic contract for the fronten
 
 - Registration, login and logout;
 - manually record, view, edit and delete personal activities;
-- connect Wahoo and synchronize activities;
+- connect Wahoo with their own app credentials, entered in Settings, and
+  synchronize activities;
 - Dashboard with:
   - Track Metrics: distance, time, elevation gain, TSS and speed;
   - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;

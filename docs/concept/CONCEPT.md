@@ -166,6 +166,12 @@ start synchronization manually from the Activities page or Settings. The
 connection status, last synchronization time and any synchronization error
 are visible to the user.
 
+Each user connects with their own Wahoo application: they register it with
+Wahoo and enter its client ID and secret on the Settings page, without any
+change to or restart of the server. The secret is stored encrypted and is not
+shown again. Connecting and disconnecting are implemented; synchronization is
+still planned ([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)).
+
 Synchronization imports the user's cycling rides that Wahoo offers, which are
 rides recorded with Wahoo devices and apps. Moving time, elapsed time,
 distance, elevation gain, average heart rate and TSS are taken over where Wahoo
@@ -353,7 +359,8 @@ development in context.
 The Settings page lets users manage their personal account information and
 application preferences. Users can update their first and last name, change their
 preferred language and password, and manage their Wahoo connection, including
-connecting, disconnecting and reviewing synchronization status. The preferred
+entering their Wahoo app credentials, connecting, disconnecting and reviewing
+synchronization status. The preferred
 language is stored in the account and applied whenever the user signs in. Changing
 the password signs the user out on all devices. Administrators additionally
 manage user accounts from the User Menu: they list, create and edit users (name,
@@ -405,7 +412,7 @@ The Dashboard displays metrics, charts, activity trends and relevant Events for 
 
 ### UC-04 Connect and synchronize Wahoo
 
-The user connects their Wahoo account and starts synchronization. New cycling rides are imported into Athlify after likely duplicates are reviewed.
+The user enters their Wahoo app credentials, connects their Wahoo account and starts synchronization. New cycling rides are imported into Athlify after likely duplicates are reviewed.
 
 ### UC-05 Enter activity manually
 

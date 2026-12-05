@@ -137,6 +137,7 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  wahooStatus: WahooStatus! @cost(weight: "10")
 }
 
 type Mutation {
@@ -182,6 +183,13 @@ type Mutation {
   createVehicle(vehicle: VehicleInput!): Vehicle! @cost(weight: "10")
   updateVehicle(id: ID!, vehicle: VehicleInput!): Vehicle @cost(weight: "10")
   deleteVehicle(id: ID!): ID @cost(weight: "10")
+  saveWahooCredentials(clientId: String!, clientSecret: String!): WahooStatus!
+    @cost(weight: "10")
+  removeWahooCredentials: WahooStatus! @cost(weight: "10")
+  startWahooConnection(redirectUri: String!): String! @cost(weight: "10")
+  completeWahooConnection(code: String!, state: String!): WahooStatus!
+    @cost(weight: "10")
+  disconnectWahoo: WahooDisconnectResult! @cost(weight: "10")
 }
 
 type Activity implements Node {
@@ -203,7 +211,7 @@ type Activity implements Node {
   effort: Int
   wind: Wind
   source: Source!
-  stravaActivityId: Long
+  wahooWorkoutId: Long
   vehicle: Vehicle
   tags: [Tag!]!
   gadgets: [Gadget!]!
@@ -435,7 +443,6 @@ type Vehicle implements Node {
   totalDistance: Float! @cost(weight: "10")
   hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
-  stravaGearId: String
   tags: [Tag!]!
   gadgets: [Gadget!]!
   maintenanceCycles: [MaintenanceCycle!]!
@@ -471,6 +478,17 @@ type VehicleEdge {
   cursor: String!
 }
 
+type WahooDisconnectResult {
+  status: WahooStatus!
+  deauthorized: Boolean!
+}
+
+type WahooStatus {
+  configured: Boolean!
+  clientId: String
+  connected: Boolean!
+}
+
 "The node interface is implemented by entities that have a global unique identifier."
 interface Node {
   id: ID!
@@ -495,7 +513,7 @@ input ActivityFilterInput {
   effort: IntOperationFilterInput
   wind: NullableOfWindOperationFilterInput
   source: SourceOperationFilterInput
-  stravaActivityId: LongOperationFilterInput
+  wahooWorkoutId: LongOperationFilterInput
   vehicle: VehicleFilterInput
   mergedActivities: ListFilterInputTypeOfActivityFilterInput
   tags: ListFilterInputTypeOfTagFilterInput
@@ -542,7 +560,7 @@ input ActivitySortInput {
   effort: SortEnumType @cost(weight: "10")
   wind: SortEnumType @cost(weight: "10")
   source: SortEnumType @cost(weight: "10")
-  stravaActivityId: SortEnumType @cost(weight: "10")
+  wahooWorkoutId: SortEnumType @cost(weight: "10")
   vehicle: VehicleSortInput @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")
@@ -974,7 +992,6 @@ input UuidOperationFilterInput {
 input VehicleFilterInput {
   and: [VehicleFilterInput!]
   or: [VehicleFilterInput!]
-  stravaGearId: StringOperationFilterInput
   tags: ListFilterInputTypeOfTagFilterInput
   gadgets: ListFilterInputTypeOfGadgetFilterInput
   maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
@@ -1004,7 +1021,6 @@ input VehicleInput {
 }
 
 input VehicleSortInput {
-  stravaGearId: SortEnumType @cost(weight: "10")
   brand: SortEnumType @cost(weight: "10")
   model: SortEnumType @cost(weight: "10")
   nickname: SortEnumType @cost(weight: "10")
@@ -1081,7 +1097,7 @@ enum SortEnumType {
 
 enum Source {
   MANUAL
-  STRAVA
+  WAHOO
   MERGED
 }
 

@@ -514,7 +514,7 @@
     },
     "sources": {
       "MANUAL": "Manual",
-      "STRAVA": "Strava"
+      "WAHOO": "Wahoo"
     },
     "tags": {
       "more": "+{{count}}",
@@ -1156,6 +1156,46 @@
     "savedViews": {
       "copySuffix": "copy",
       "filterGroup": "Filters"
+    },
+    "wahoo": {
+      "title": "Wahoo",
+      "notConfigured": "Wahoo is not set up on this server.",
+      "intro": "Imports the rides you recorded with Wahoo. Wahoo does not share rides from other apps.",
+      "setupHelp": "Register your own Wahoo app at developers.wahooligan.com and enter its credentials here.",
+      "redirectUri": "Redirect address for your Wahoo app",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretNote": "The secret is stored encrypted and never shown again.",
+      "save": "Save credentials",
+      "edit": "Change credentials",
+      "remove": {
+        "action": "Delete credentials",
+        "title": "Delete credentials?",
+        "description": "Client ID and secret are deleted. Imported rides are kept.",
+        "confirm": "Delete"
+      },
+      "storedClientId": "Client ID: {{clientId}}",
+      "connect": "Connect with Wahoo",
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "disconnect": {
+        "action": "Disconnect",
+        "title": "Disconnect Wahoo?",
+        "description": "Imported rides are kept. New rides are no longer imported.",
+        "confirm": "Disconnect",
+        "notDeauthorized": "Disconnected. Wahoo could not be reached – also remove the access in your Wahoo account."
+      },
+      "attribution": "Data from Wahoo",
+      "errors": {
+        "denied": "Wahoo did not grant access.",
+        "stateInvalid": "The connection took too long or is not valid. Try again.",
+        "scopeMissing": "Wahoo did not grant access to your rides.",
+        "accountTaken": "This Wahoo account is already connected to another Athlify account.",
+        "credentialsRejected": "Wahoo rejected the sign-in. Check the client ID and client secret.",
+        "rateLimited": "Wahoo is not accepting requests right now. Try again later.",
+        "unavailable": "Wahoo cannot be reached. Try again later.",
+        "generic": "That did not work. Try again."
+      }
     }
   }
 }

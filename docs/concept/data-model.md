@@ -4,12 +4,10 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 
 The backend implements this model in PostgreSQL with EF Core migrations and
 exposes it through the GraphQL API. Authenticated requests determine the
-owner context; Wahoo synchronization is not implemented yet, so the Wahoo
-fields are only filled by future synchronization. The code still carries the
-earlier Strava placeholders (`StravaConnection`, `stravaActivityId`,
-`stravaGearId`, `Source.Strava`); they are renamed or removed when the
-synchronization is built
-([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).
+owner context. Users can connect Wahoo
+([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)); synchronization is
+not implemented yet, so the activity and synchronization fields for Wahoo stay
+empty.
 See the [backend SAD](../copilot/backend/SAD.md) for the current state. The
 frontend does not store domain data; it keeps only column layouts and
 last-used page choices in the browser. The modelling decisions are recorded in
@@ -38,9 +36,12 @@ domains).
   empty until the user chooses, then the chart shows the weight).
   The role is an enum (`User`, `Administrator`); an Administrator retains all
   regular-user permissions and gains user-management permissions.
+- **WahooCredentials**: the client ID and encrypted client secret of the
+  user's own Wahoo application. At most one per user; never exposed through
+  GraphQL except for the client ID.
 - **WahooConnection**: a user's Wahoo connection with Wahoo user ID,
-  encrypted tokens, scope and synchronization status (last synchronization
-  time, status and error).
+  encrypted tokens and synchronization status (last synchronization time,
+  status and error).
 - **Activity**: see [Activity fields](#activity-fields).
 - **Merged activity**: an Activity with source `Merged` that stands for at
   least two original activities; see [Activity merges](#activity-merges).
@@ -84,7 +85,8 @@ domains).
 ## Relationships
 
 - A user owns any number of activities, vehicles, gadgets, Body-Stats,
-  Events, tags and Saved views, and has at most one Wahoo connection.
+  Events, tags and Saved views, and has at most one Wahoo connection
+  and one set of Wahoo credentials.
 - A vehicle has at most one optional primary photo. The photo and vehicle
   always have the same owner.
 - An activity can optionally be assigned to a vehicle.
@@ -180,6 +182,7 @@ erDiagram
     USER ||--o{ EVENT : records
     USER ||--o{ TAG : defines
     USER ||--o| WAHOO_CONNECTION : connects
+    USER ||--o| WAHOO_CREDENTIALS : stores
     USER ||--o{ MAINTENANCE_CYCLE : owns
     USER ||--o{ SAVED_VIEW : saves
 
@@ -215,6 +218,14 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
+    WAHOO_CREDENTIALS {
+        int id PK
+        int userId FK, UK
+        string clientId
+        string clientSecret "encrypted"
+        datetime createdAt
+        datetime modifiedAt
+    }
     WAHOO_CONNECTION {
         int id PK
         int userId FK, UK
@@ -222,7 +233,6 @@ erDiagram
         string accessToken "encrypted"
         string refreshToken "encrypted"
         datetime tokenExpiresAt
-        string scope
         datetime lastSyncAt "nullable"
         enum lastSyncStatus "Never | Success | Failed"
         string lastSyncError "nullable"

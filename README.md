@@ -37,7 +37,8 @@ The product is not implemented yet. The repository currently contains:
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events — on
   PostgreSQL with EF Core migrations, plus endpoint tests. Every record
   belongs to a user; until login exists, every request acts as a development
-  user. Wahoo synchronization and Dashboard analyses are not implemented.
+  user. Users can connect Wahoo; synchronization and Dashboard analyses are not
+  implemented.
 - **Frontend**: a React app with light/dark color mode, a German/English
   language switcher and routing. The Activities page uses a grid with
   URL-backed filters and sorting, saved views stored per user, configurable

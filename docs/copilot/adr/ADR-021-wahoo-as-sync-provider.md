@@ -57,8 +57,8 @@ project without a budget, so it cannot depend on a paid API. The synchronization
 - "Strava" in earlier ADRs ([ADR-008](ADR-008-domain-data-model.md), [ADR-009](ADR-009-ownership-query-filters.md),
   [ADR-016](ADR-016-equipment-usage-calculated-by-backend.md), [ADR-020](ADR-020-merged-activity-as-activity-row.md))
   now means the synchronization provider; their decisions are unchanged.
-- The code still carries the Strava placeholders (`StravaConnection`, `stravaActivityId`, `stravaGearId`,
-  `Source.Strava`). They are renamed or removed when the synchronization is built.
+- The unused Strava placeholders were renamed or removed with the Wahoo connection. How a user connects is decided in
+  [ADR-022](ADR-022-wahoo-integration.md).
 - References: [API reference](https://cloud-api.wahooligan.com/),
   [developer page](https://developers.wahooligan.com/cloud),
   [concept](../../concept/CONCEPT.md#34-wahoo-synchronization).

@@ -4,6 +4,7 @@ using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -60,6 +61,7 @@ public partial class Program
         builder.AddAuth();
         builder.AddUserManagement();
         builder.AddDomainServices();
+        builder.AddWahoo();
         var app = builder.Build();
         app.UseAuth();
         app.MapVehiclePhotoEndpoints();

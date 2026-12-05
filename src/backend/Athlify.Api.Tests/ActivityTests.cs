@@ -21,7 +21,7 @@ public class ActivityTests : WebApiTestBase
         await Assert.That(Id(created.GetProperty("vehicle"))).IsEqualTo(vehicle);
         await Assert.That(TagNames(created.GetProperty("vehicle"))).IsEquivalentTo(new[] { "race" });
         await Assert.That(created.GetProperty("source").GetString()).IsEqualTo("MANUAL");
-        await Assert.That(IsNull(created.GetProperty("stravaActivityId"))).IsTrue();
+        await Assert.That(IsNull(created.GetProperty("wahooWorkoutId"))).IsTrue();
     }
 
     [Test]

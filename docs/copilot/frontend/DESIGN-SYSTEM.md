@@ -238,6 +238,24 @@ In short:
   first invalid field, and the server's English messages are never shown;
   the field and error code select the translated text.
 
+## Wahoo (Settings)
+
+The third Settings panel, "Wahoo", shows one state at a time:
+
+- **Not set up on the server:** one muted sentence, no action.
+- **No credentials:** intro, setup help, the read-only redirect address, client
+  ID, client secret (password field, never prefilled) and a `brand` save button.
+- **Credentials stored:** the client ID, the `brand` connect button, and ghost
+  buttons to change or delete the credentials.
+- **Connecting:** spinner with text (`role="status"`).
+- **Connected:** check icon with "Verbunden" and an outline disconnect button.
+
+Failures are an `error` alert above the state; a disconnect Wahoo did not
+confirm is a `warning`. Disconnecting and deleting ask in a `ConfirmDialog`.
+Primary buttons are full width on phones. The panel ends with the attribution
+"Daten von Wahoo"; logos follow only with Wahoo's media kit. After returning
+from Wahoo, focus moves to the panel heading.
+
 ## Tabs
 
 - Chakra `Tabs` in the `brand` palette. The selected tab is `brand.fg` with

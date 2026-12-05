@@ -9,8 +9,9 @@ Athlify consists of a frontend, a web API and a database. The frontend communica
 This is the planned architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
 owner-scoped domain model (Activities with merged activities, Garage, tags, Body-Stats and
-Events), authenticated sessions and the responsive Garage overview. Wahoo
-integration and Dashboard analysis are still planned. The frontend calls the
+Events), authenticated sessions, the responsive Garage overview and the Wahoo
+account connection. Wahoo synchronization and Dashboard analysis are still
+planned. The frontend calls the
 backend for Body-Stats, Activities, Events, Settings, user management, the
 Dashboard and Garage equipment.
 
@@ -64,5 +65,5 @@ athlify/
 └── src/frontend/athlify/    # React/TypeScript/Vite app (standalone npm package)
 ```
 
-Database, reverse proxy and Wahoo integration boundaries are still planned.
+The reverse proxy and Wahoo synchronization boundaries are still planned.
 Introduce them deliberately rather than inferring them from the current tree.

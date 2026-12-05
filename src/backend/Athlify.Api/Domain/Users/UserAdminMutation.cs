@@ -3,6 +3,7 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.SavedViews;
+using Athlify.Api.Domain.Wahoo;
 using HotChocolate.Authorization;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
@@ -135,8 +136,13 @@ public sealed partial class UserAdminMutation(
         [ID<User>] int id,
         ICurrentUser currentUser,
         AthlifyDbContext db,
+        WahooConnections wahooConnections,
         CancellationToken cancellationToken)
     {
+        var admin = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
+        userAdminRules.CheckDelete(admin.Id, id);
+        await wahooConnections.TryDeauthorizeAsync(db, id, cancellationToken);
+
         return await InSerializableTransactionAsync(db, async () =>
         {
             var caller = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);

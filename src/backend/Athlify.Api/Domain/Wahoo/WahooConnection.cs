@@ -1,7 +1,8 @@
 using Athlify.Api.Domain.Common;
 
-namespace Athlify.Api.Domain.Strava;
+namespace Athlify.Api.Domain.Wahoo;
 
+/// <summary>Outcome of the latest synchronization.</summary>
 public enum SyncStatus
 {
     Never,
@@ -9,15 +10,13 @@ public enum SyncStatus
     Failed,
 }
 
-/// <summary>
-/// A user's Strava connection. Prepared for the Strava synchronization feature and not exposed through the
-/// API: the tokens must be stored encrypted and never leave the backend.
-/// </summary>
-public class StravaConnection : Entity, IOwned
+/// <summary>A user's Wahoo connection. Never exposed through the API: the tokens never leave the backend.</summary>
+public class WahooConnection : Entity, IOwned
 {
     public int UserId { get; set; }
 
-    public long StravaAthleteId { get; set; }
+    /// <summary>External Wahoo user id; one Wahoo account belongs to at most one Athlify user.</summary>
+    public long WahooUserId { get; set; }
 
     /// <summary>Encrypted access token.</summary>
     public string AccessToken { get; set; } = string.Empty;
@@ -26,8 +25,9 @@ public class StravaConnection : Entity, IOwned
     public string RefreshToken { get; set; } = string.Empty;
 
     public DateTime TokenExpiresAt { get; set; }
-    public string Scope { get; set; } = string.Empty;
     public DateTime? LastSyncAt { get; set; }
     public SyncStatus LastSyncStatus { get; set; } = SyncStatus.Never;
+
+    /// <summary>Error code of the latest failed synchronization, never Wahoo's own text.</summary>
     public string? LastSyncError { get; set; }
 }

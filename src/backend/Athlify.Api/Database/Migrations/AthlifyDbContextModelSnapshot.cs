@@ -111,9 +111,6 @@ namespace Athlify.Api.Database.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<long?>("StravaActivityId")
-                        .HasColumnType("bigint");
-
                     b.Property<int>("Time")
                         .HasColumnType("integer");
 
@@ -133,6 +130,9 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<int?>("VehicleId")
                         .HasColumnType("integer");
 
+                    b.Property<long?>("WahooWorkoutId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Wind")
                         .HasColumnType("text");
 
@@ -147,9 +147,9 @@ namespace Athlify.Api.Database.Migrations
 
                     b.HasIndex("UserId", "Date");
 
-                    b.HasIndex("UserId", "StravaActivityId")
+                    b.HasIndex("UserId", "WahooWorkoutId")
                         .IsUnique()
-                        .HasFilter("\"StravaActivityId\" IS NOT NULL");
+                        .HasFilter("\"WahooWorkoutId\" IS NOT NULL");
 
                     b.ToTable("Activities");
                 });
@@ -437,70 +437,6 @@ namespace Athlify.Api.Database.Migrations
                     b.ToTable("SavedViews");
                 });
 
-            modelBuilder.Entity("Athlify.Api.Domain.Strava.StravaConnection", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AccessToken")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("LastSyncAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("LastSyncError")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
-
-                    b.Property<string>("LastSyncStatus")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("ModifiedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("RefreshToken")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Scope")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<long>("StravaAthleteId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime>("TokenExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("Uid")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StravaAthleteId")
-                        .IsUnique();
-
-                    b.HasIndex("Uid")
-                        .IsUnique();
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.ToTable("StravaConnections");
-                });
-
             modelBuilder.Entity("Athlify.Api.Domain.Tags.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -706,9 +642,6 @@ namespace Athlify.Api.Database.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("StravaGearId")
-                        .HasColumnType("text");
-
                     b.Property<Guid>("Uid")
                         .HasColumnType("uuid");
 
@@ -720,9 +653,7 @@ namespace Athlify.Api.Database.Migrations
                     b.HasIndex("Uid")
                         .IsUnique();
 
-                    b.HasIndex("UserId", "StravaGearId")
-                        .IsUnique()
-                        .HasFilter("\"StravaGearId\" IS NOT NULL");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Vehicles");
                 });
@@ -749,6 +680,105 @@ namespace Athlify.Api.Database.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("VehiclePhotos");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooConnection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastSyncError")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LastSyncStatus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("TokenExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("WahooUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("WahooUserId")
+                        .IsUnique();
+
+                    b.ToTable("WahooConnections");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooCredentials", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ClientSecret")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("WahooCredentials");
                 });
 
             modelBuilder.Entity("EventTags", b =>
@@ -917,15 +947,6 @@ namespace Athlify.Api.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Athlify.Api.Domain.Strava.StravaConnection", b =>
-                {
-                    b.HasOne("Athlify.Api.Domain.Users.User", null)
-                        .WithOne()
-                        .HasForeignKey("Athlify.Api.Domain.Strava.StravaConnection", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Athlify.Api.Domain.Tags.Tag", b =>
                 {
                     b.HasOne("Athlify.Api.Domain.Users.User", null)
@@ -978,6 +999,24 @@ namespace Athlify.Api.Database.Migrations
                     b.HasOne("Athlify.Api.Domain.Vehicles.Vehicle", null)
                         .WithOne()
                         .HasForeignKey("Athlify.Api.Domain.Vehicles.VehiclePhoto", "VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooConnection", b =>
+                {
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithOne()
+                        .HasForeignKey("Athlify.Api.Domain.Wahoo.WahooConnection", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Wahoo.WahooCredentials", b =>
+                {
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithOne()
+                        .HasForeignKey("Athlify.Api.Domain.Wahoo.WahooCredentials", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
