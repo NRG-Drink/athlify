@@ -209,6 +209,33 @@
         "sessionRestoreFailed": "Deine Sitzung konnte nicht wiederhergestellt werden. Melde dich bitte erneut an."
       }
     },
+    "relativeDate": {
+      "placeholder": "now-7d",
+      "help": {
+        "open": "Hilfe zu relativen Daten",
+        "title": "Relative Daten",
+        "shift": "±N Einheit verschiebt vom aktuellen Zeitpunkt.",
+        "round": "/Einheit rundet auf den Beginn der Einheit ab.",
+        "units": {
+          "m": "Minute",
+          "h": "Stunde",
+          "d": "Tag",
+          "w": "Woche",
+          "M": "Monat",
+          "y": "Jahr"
+        },
+        "zone": "Lokale Zeitzone, die Woche beginnt am Montag.",
+        "examples": "Beispiele (heute ist {{date}}):"
+      },
+      "useRelative": "{{label}}: relatives Datum verwenden",
+      "useAbsolute": "{{label}}: festes Datum verwenden",
+      "preview": "Heute: {{date}}",
+      "invalid": "Ungültiger Ausdruck. Erlaubt sind z. B. now, now-7d, now-1M/M oder now/w.",
+      "date": "Datum",
+      "rangeFrom": "Von",
+      "rangeTo": "Bis",
+      "invalidDate": "Ungültiges Datum"
+    },
     "form": {
       "cancel": "Abbrechen",
       "save": "Speichern",
@@ -542,6 +569,7 @@
         "label": "Spalten auswählen"
       },
       "gridFilter": {
+        "type": "Filterart",
         "none": "Kein Filter",
         "options": {
           "equals": "Ist gleich",
@@ -905,6 +933,7 @@
         "group": "Ansicht"
       },
       "gridFilter": {
+        "type": "Filterart",
         "none": "Kein Filter",
         "options": {
           "equals": "Ist gleich",
@@ -940,6 +969,7 @@
         "title": "Ansichten & Filter"
       },
       "gridFilter": {
+        "type": "Filterart",
         "none": "Kein Filter",
         "options": {
           "equals": "Ist gleich",

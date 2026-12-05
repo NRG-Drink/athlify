@@ -11,17 +11,30 @@ interface DateTimeFieldProps {
   onChange: (value: string) => void
   error?: string
   required?: boolean
+  /** Sizes the date and the time to their text instead of sharing the full width. */
+  compact?: boolean
 }
 
 /** A date with a calendar and a time with a picker side by side, under one label and error. */
-export function DateTimeField({ label, value, onChange, error, required }: DateTimeFieldProps) {
+export function DateTimeField({
+  label,
+  value,
+  onChange,
+  error,
+  required,
+  compact,
+}: DateTimeFieldProps) {
   const { t } = useTranslation()
   const [date, time] = splitDateTime(value)
 
   return (
     <Field.Root required={required} invalid={!!error}>
       <Field.Label>{label}</Field.Label>
-      <Grid templateColumns="minmax(0, 3fr) minmax(0, 2fr)" gap="2" width="full">
+      <Grid
+        templateColumns={compact ? '9.5rem 6rem' : 'minmax(0, 3fr) minmax(0, 2fr)'}
+        gap="2"
+        width="full"
+      >
         <DateField
           label={t('form.date')}
           value={date}

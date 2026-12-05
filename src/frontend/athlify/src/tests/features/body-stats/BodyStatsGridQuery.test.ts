@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   dayEndIso,
   dayStartIso,
@@ -76,6 +76,31 @@ describe('getGridQuery', () => {
         null,
       ).where,
     ).toEqual({ date: { gte: start, lte: dayEndIso('2026-10-05') } })
+  })
+
+  it('resolves relative dates against the current time on every query', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date(2026, 9, 10, 15))
+      const filter = { date: { dateFrom: 'now-3d/d', type: 'equals' } }
+      expect(getGridQuery([], filter, null).where).toEqual({
+        date: { gte: dayStartIso('2026-10-07'), lte: dayEndIso('2026-10-07') },
+      })
+      vi.setSystemTime(new Date(2026, 9, 20, 9))
+      expect(getGridQuery([], filter, null).where).toEqual({
+        date: { gte: dayStartIso('2026-10-17'), lte: dayEndIso('2026-10-17') },
+      })
+      expect(
+        getGridQuery([], { date: { dateFrom: 'now-7d', dateTo: 'now', type: 'inRange' } }, null)
+          .where,
+      ).toEqual({ date: { gte: dayStartIso('2026-10-13'), lte: dayEndIso('2026-10-20') } })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('ignores an invalid relative date', () => {
+    expect(getGridQuery([], { date: { dateFrom: 'now-3x', type: 'equals' } }, null).where).toBeNull()
   })
 
   it('ignores no-op filters and combines them with the page filter', () => {

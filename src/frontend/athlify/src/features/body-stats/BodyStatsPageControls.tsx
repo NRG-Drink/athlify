@@ -2,12 +2,10 @@ import { Box, Button, Collapsible, Field, Grid, Input, Text } from '@chakra-ui/r
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BorderedGroup } from '../../components/BorderedGroup'
-import { DateField } from '../../components/DateField'
+import { RelativeDateField } from '../../components/RelativeDateField'
 import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
 import { gridSavedViewTexts } from '../../components/saved-views/savedViewTexts'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
-import { localDateKey } from '../../lib/period'
-import { parseDate } from '../../lib/dates'
 import type {
   BodyStatsPageFilterControls,
   BodyStatsSavedViewControls,
@@ -21,30 +19,6 @@ type BodyStatsPageControlsProps = {
   onOpenChange: (open: boolean) => void
 }
 
-type DateFilterDraft = {
-  from: string
-  to: string
-  basedOn: string
-}
-
-function toDateFieldValue(value: string): string {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : ''
-}
-
-function toDateFilterValue(value: string): string | null {
-  const date = parseDate(value)
-  return date ? localDateKey(date) : null
-}
-
-function isCompleteDate(value: string): boolean {
-  return /^\d{1,2}\.\d{1,2}\.(?:\d{2}|\d{4})$/.test(value.trim())
-}
-
-function hasFourDigitYear(value: string): boolean {
-  return /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(value.trim())
-}
-
 export function BodyStatsPageControls({
   filters,
   views,
@@ -53,34 +27,7 @@ export function BodyStatsPageControls({
 }: BodyStatsPageControlsProps) {
   const { t } = useTranslation()
   const viewTexts = gridSavedViewTexts(t, 'bodyStats')
-  const dateFilterKey = JSON.stringify([filters.fromFilter, filters.toFilter])
-  const [dateDraft, setDateDraft] = useState<DateFilterDraft>(() => ({
-    from: toDateFieldValue(filters.fromFilter),
-    to: toDateFieldValue(filters.toFilter),
-    basedOn: dateFilterKey,
-  }))
-  const visibleDateDraft =
-    dateDraft.basedOn === dateFilterKey
-      ? dateDraft
-      : {
-          from: toDateFieldValue(filters.fromFilter),
-          to: toDateFieldValue(filters.toFilter),
-          basedOn: dateFilterKey,
-        }
-  const fromInvalid = isCompleteDate(visibleDateDraft.from) && !parseDate(visibleDateDraft.from)
-  const toInvalid = isCompleteDate(visibleDateDraft.to) && !parseDate(visibleDateDraft.to)
-
-  const updateDateDraft = (field: 'from' | 'to', value: string) => {
-    setDateDraft({ ...visibleDateDraft, [field]: value, basedOn: dateFilterKey })
-    const filterValue = toDateFilterValue(value)
-    if (filterValue !== null && hasFourDigitYear(value)) {
-      if (field === 'from') filters.onFromFilterChange(filterValue)
-      else filters.onToFilterChange(filterValue)
-    } else if (value.trim() === '') {
-      if (field === 'from') filters.onFromFilterChange('')
-      else filters.onToFilterChange('')
-    }
-  }
+  const [invalidFields, setInvalidFields] = useState({ from: false, to: false })
 
   return (
     <Collapsible.Root open={open} onOpenChange={(details) => onOpenChange(details.open)}>
@@ -104,7 +51,7 @@ export function BodyStatsPageControls({
             <SavedViewPicker
               views={views}
               texts={viewTexts}
-              saveBlocked={fromInvalid || toInvalid}
+              saveBlocked={invalidFields.from || invalidFields.to}
             />
 
             <SavedViewsFeedback views={views} texts={viewTexts} />
@@ -126,29 +73,27 @@ export function BodyStatsPageControls({
                     onChange={(event) => filters.onQuickFilterChange(event.target.value)}
                   />
                 </Field.Root>
-                <Field.Root invalid={fromInvalid}>
+                <Field.Root invalid={invalidFields.from}>
                   <Field.Label>{t('bodyStats.controls.fromFilter')}</Field.Label>
-                  <DateField
+                  <RelativeDateField
                     label={t('bodyStats.controls.fromFilter')}
-                    value={visibleDateDraft.from}
-                    invalid={fromInvalid}
-                    onChange={(value) => updateDateDraft('from', value)}
+                    value={filters.fromFilter}
+                    commitEmpty
+                    invalidDateText={t('bodyStats.controls.invalidDate')}
+                    onInvalidChange={(from) => setInvalidFields((current) => ({ ...current, from }))}
+                    onCommit={filters.onFromFilterChange}
                   />
-                  {fromInvalid && (
-                    <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>
-                  )}
                 </Field.Root>
-                <Field.Root invalid={toInvalid}>
+                <Field.Root invalid={invalidFields.to}>
                   <Field.Label>{t('bodyStats.controls.toFilter')}</Field.Label>
-                  <DateField
+                  <RelativeDateField
                     label={t('bodyStats.controls.toFilter')}
-                    value={visibleDateDraft.to}
-                    invalid={toInvalid}
-                    onChange={(value) => updateDateDraft('to', value)}
+                    value={filters.toFilter}
+                    commitEmpty
+                    invalidDateText={t('bodyStats.controls.invalidDate')}
+                    onInvalidChange={(to) => setInvalidFields((current) => ({ ...current, to }))}
+                    onCommit={filters.onToFilterChange}
                   />
-                  {toInvalid && (
-                    <Field.ErrorText>{t('bodyStats.controls.invalidDate')}</Field.ErrorText>
-                  )}
                 </Field.Root>
                 <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
                   <Field.Label>{t('bodyStats.controls.filterActions')}</Field.Label>

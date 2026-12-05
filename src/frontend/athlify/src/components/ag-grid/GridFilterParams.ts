@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import type { GridDateFilterSettings } from './GridDateFilter'
 
 export async function clearNoOpGridFilters(
   filterModel: Record<string, unknown>,
@@ -48,21 +49,8 @@ export function createGridTextFilterParams(t: TFunction, namespace: GridFilterNa
   }
 }
 
-export function createGridDateFilterParams(t: TFunction, namespace: GridFilterNamespace) {
-  return {
-    filterOptions: [
-      noFilterOption(t(`${namespace}.gridFilter.none`)),
-      'equals',
-      'notEqual',
-      'lessThan',
-      'greaterThan',
-      'inRange',
-      'blank',
-      'notBlank',
-    ],
-    defaultOption: 'none',
-    maxNumConditions: 1,
-  }
+export function createGridDateFilterParams(namespace: GridFilterNamespace): GridDateFilterSettings {
+  return { namespace }
 }
 
 export function createGridNumberFilterParams(t: TFunction, namespace: GridFilterNamespace) {
@@ -94,9 +82,10 @@ const isEqualityOption = (option: unknown) =>
     option.displayKey === 'none')
 
 /** For a column that always holds a value, so "blank" and "not blank" make no sense. */
-export function createGridRequiredDateFilterParams(t: TFunction, namespace: GridFilterNamespace) {
-  const params = createGridDateFilterParams(t, namespace)
-  return { ...params, filterOptions: requiredValueOptions(params.filterOptions) }
+export function createGridRequiredDateFilterParams(
+  namespace: GridFilterNamespace,
+): GridDateFilterSettings {
+  return { namespace, required: true }
 }
 
 export function createGridRequiredNumberFilterParams(t: TFunction, namespace: GridFilterNamespace) {
