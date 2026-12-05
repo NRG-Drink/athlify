@@ -6,8 +6,8 @@ Technical detail documentation for the functional concept in
 The backend implements activity management (create, edit, soft delete,
 filters and merges) through the GraphQL API; see
 [`api-design.md`](api-design.md#activities-and-merges). The Activities page
-lists, adds, edits and soft-deletes activities; the calendar view,
-the merge UI and Strava synchronization are not implemented yet.
+lists, adds, edits, soft-deletes and merges activities and has a calendar view;
+Strava synchronization is not implemented yet.
 
 ## Views and functions
 
@@ -123,23 +123,56 @@ stateDiagram-v2
 
 ## Merging activities
 
-Activities can be merged through a separate merge record. A merge contains at
-least two activities, and an activity belongs to at most one merge. The
-original activities remain available and can still be displayed individually.
-If fewer than two active activities remain, the merge is dissolved. See
-[`data-model.md`](data-model.md#activity-merges).
+Activities can be merged into one **merged activity**, for example when a
+device was switched off during a stop and recorded two tracks. The merged
+activity is an activity of its own (source `Merged`). It is listed and counted
+instead of its **original activities**, which stay stored and are hidden
+everywhere. An original belongs to at most one merge. Merging a merged activity with
+others merges flat: the old merged activity is removed and its originals join
+the new merge. If fewer than two originals remain, the merge is split. See [`data-model.md`](data-model.md#activity-merges) and
+[ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
-At least the following values are aggregated for the merged representation:
+When merging, the merged activity takes the following values:
 
-- Time
-- Distance
-- Elevation gain
-- TSS
+- Start: the earliest start of the originals.
+- Description, type, bicycle, gadgets, tags, mood, effort and wind: those of
+  the first original (earliest start).
+- Time, distance, elevation gain and TSS: the sums of the originals.
+- Heart rate: the lowest minimum, the highest maximum and the average
+  weighted by time.
 
-The totals cover the active activities only. They are stored on the merge and
-recalculated whenever a member is added, removed, edited or soft-deleted. The
-future Strava synchronization must recalculate them too when it updates a
-merged activity.
+The sums are calculated only when originals are merged, added or removed.
+Afterwards the merged activity is edited like any other activity, and its
+values may differ from the sums; nothing recalculates them silently. TSS stays
+calculated and read-only. **Reset to originals** calculates time, distance,
+elevation gain, TSS, heart rate and start from the originals again and so
+discards manual edits of these values; description, bicycle, tags and the
+other fields stay as they are.
+
+### Merge in the Activities table
+
+- **Merge column.** One `Merge` column holds the checkbox of every row and, on
+  a merged activity, the button that opens its originals. The column is
+  filterable (merged, not merged). Users who do not merge hide the column in
+  the column picker; the `Merge (n)` button is hidden with it and ticked rows
+  are cleared.
+- **Create.** With at least two rows ticked in the merge column, `Merge (n)` opens a dialog with the totals of the
+  selected rows and the list of the selected activities. A ticked merged
+  activity is merged flat, and the dialog says so. If the activities differ in day, type or bicycle, the dialog
+  warns but still allows the merge.
+- **Display.** The table, the calendar and all totals show only the merged
+  activity. Its merge column shows the button that opens the originals.
+- **Edit.** The originals dialog shows the originals in a table with the
+  columns of the Activities table, where they can be edited inline (edits of an
+  original do not change the merged activity until it is reset). It lets the
+  user remove one, add the activities currently ticked in the table, reset the
+  merged activity to its originals and split the merge, each after a
+  confirmation where values are lost. Removing an original from a merge of two splits it.
+- **Delete.** Deleting a merged activity asks for a confirmation that tells
+  the user the original activities are deleted too.
+- **Counting.** The Dashboard, calendar week summary, fitness, fatigue and
+  form, Body-Stats and equipment usage count the merged activity once; the
+  hidden originals never count.
 
 ## Calendar weekly summary
 

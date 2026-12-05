@@ -10,7 +10,7 @@ Every personal record belongs to exactly one user, and every query, mutation
 and synchronization must enforce that server-side
 ([security](../../concept/security.md)). The domain model has more than ten
 addressable entities, each reachable through a list, `node(id:)`, mutations
-and links from other records (tags, gadgets, bicycles, merges). Real
+and links from other records (tags, gadgets, bicycles, merges). A further named filter, `NotMergeMember`, hides the originals of a merged activity ([ADR-020](ADR-020-merged-activity-as-activity-row.md)). Real
 authentication is not decided yet, but the data model must not be built
 without owners and fixed later: every query would change.
 
