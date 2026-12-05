@@ -26,6 +26,10 @@ export interface TrendSeries {
   key: string
   label: string
   unit: MetricUnit
+  /** Series with the same axis share one y-axis; defaults to the unit. */
+  axis?: string
+  /** Title of a shared axis; defaults to the units of its series. */
+  axisLabel?: string
   decimals: number
   /** A CSS colour, normally a `var(--chakra-colors-chart-…)` token. */
   color: string
@@ -59,7 +63,7 @@ export interface TrendChartProps {
   emptyMessage: string
   emptyAction?: ReactNode
   height: number
-  /** Fixed y-axis range per unit, so charts shown side by side use the same scale; unset scales to the data. */
+  /** Fixed y-axis range per axis (the unit unless the series name an axis), so charts shown side by side use the same scale; unset scales to the data. */
   yDomain?: Readonly<Record<string, readonly [number, number]>>
   /** Called with the key of a legend entry that is clicked; without it the legend only explains. */
   onToggleSeries?: (key: string) => void
@@ -132,9 +136,18 @@ export const TrendChart = memo(function TrendChart({
     [snapToValues, buckets, series],
   )
   const axes = useMemo(() => {
-    const byUnit = new Map<MetricUnit, TrendSeries[]>()
-    for (const entry of series) byUnit.set(entry.unit, [...(byUnit.get(entry.unit) ?? []), entry])
-    return [...byUnit].map(([unit, entries]) => ({ unit, entries }))
+    const byAxis = new Map<string, TrendSeries[]>()
+    for (const entry of series) {
+      const axis = entry.axis ?? entry.unit
+      byAxis.set(axis, [...(byAxis.get(axis) ?? []), entry])
+    }
+    return [...byAxis].map(([axis, entries]) => ({
+      axis,
+      label:
+        entries.find((entry) => entry.axisLabel)?.axisLabel ??
+        [...new Set(entries.map((entry) => entry.unit))].join(' / '),
+      entries,
+    }))
   }, [series])
 
   if (!hasValues) {
@@ -192,14 +205,14 @@ export const TrendChart = memo(function TrendChart({
               tickMargin={8}
               stroke="var(--chakra-colors-fg-muted)"
             />
-            {axes.map(({ unit, entries }, index) => {
-              const domain = yDomain?.[unit]
+            {axes.map(({ axis, label, entries }, index) => {
+              const domain = yDomain?.[axis]
               const color =
                 entries.length === 1 ? entries[0].color : 'var(--chakra-colors-fg-muted)'
               return (
                 <YAxis
-                  key={unit}
-                  yAxisId={unit}
+                  key={axis}
+                  yAxisId={axis}
                   orientation={index % 2 === 0 ? 'left' : 'right'}
                   domain={domain ? [domain[0], domain[1]] : undefined}
                   tickFormatter={(value: number) => format.number(value, 0)}
@@ -207,15 +220,31 @@ export const TrendChart = memo(function TrendChart({
                   tickLine={false}
                   width={44}
                   stroke={color}
-                  label={{ value: unit, position: 'top', offset: 8, fill: color, fontSize: 12 }}
+                  label={{ value: label, position: 'top', offset: 8, fill: color, fontSize: 12 }}
                 />
               )
             })}
+            {axes
+              .filter(
+                ({ axis, entries }) =>
+                  (yDomain?.[axis]?.[0] ?? 0) < 0 ||
+                  entries.some((entry) => [...entry.values.values()].some((value) => value < 0)),
+              )
+              .map(({ axis }) => (
+                <ReferenceLine
+                  key={`zero-${axis}`}
+                  yAxisId={axis}
+                  y={0}
+                  stroke="var(--chakra-colors-fg-muted)"
+                  strokeWidth={1.5}
+                  ifOverflow="visible"
+                />
+              ))}
             {markers.map((marker) => {
               if (!labelByKey.has(marker.startKey) || !labelByKey.has(marker.endKey)) return null
               return marker.startKey === marker.endKey ? (
                 <ReferenceLine
-                  yAxisId={axes[0].unit}
+                  yAxisId={axes[0].axis}
                   key={marker.id}
                   x={marker.startKey}
                   stroke={marker.color}
@@ -225,7 +254,7 @@ export const TrendChart = memo(function TrendChart({
                 />
               ) : (
                 <ReferenceArea
-                  yAxisId={axes[0].unit}
+                  yAxisId={axes[0].axis}
                   key={marker.id}
                   x1={marker.startKey}
                   x2={marker.endKey}
@@ -240,7 +269,7 @@ export const TrendChart = memo(function TrendChart({
                 <Bar
                   key={entry.key}
                   dataKey={entry.key}
-                  yAxisId={entry.unit}
+                  yAxisId={entry.axis ?? entry.unit}
                   fill={entry.color}
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={false}
@@ -249,7 +278,7 @@ export const TrendChart = memo(function TrendChart({
                 <Area
                   key={entry.key}
                   dataKey={entry.key}
-                  yAxisId={entry.unit}
+                  yAxisId={entry.axis ?? entry.unit}
                   stroke={entry.color}
                   strokeDasharray={entry.dash}
                   strokeWidth={2}
@@ -263,7 +292,7 @@ export const TrendChart = memo(function TrendChart({
                 <Line
                   key={entry.key}
                   dataKey={entry.key}
-                  yAxisId={entry.unit}
+                  yAxisId={entry.axis ?? entry.unit}
                   stroke={entry.color}
                   strokeDasharray={entry.dash}
                   strokeWidth={2}
@@ -445,7 +474,7 @@ function TrendTooltip({ row, series, markers }: TrendTooltipProps) {
       {series.map((entry) => (
         <Text key={entry.key} fontSize="sm">
           {entry.label}:{' '}
-          <Text as="span" textStyle="kpi">
+          <Text as="span" textStyle="kpiSmall">
             {format.measure(row[entry.key] as number | undefined, entry.unit, entry.decimals)}
           </Text>
         </Text>

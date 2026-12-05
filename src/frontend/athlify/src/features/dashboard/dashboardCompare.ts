@@ -96,19 +96,20 @@ export function sharedDomain(
   return [min, Math.max(max, 0)]
 }
 
-/** The shared range of every unit that appears in the series, by unit; series of one unit share an axis. */
+/** The shared range of every axis that appears in the series, by axis; series of one unit share an axis unless they name another. */
 export type ValueDomains = Readonly<Record<string, ValueDomain>>
 
 export function sharedDomainsByUnit(
   ...seriesLists: ReadonlyArray<readonly TrendSeries[]>
 ): ValueDomains {
-  const units = new Set(seriesLists.flatMap((series) => series.map((entry) => entry.unit)))
+  const axisOf = (entry: TrendSeries) => entry.axis ?? entry.unit
+  const axes = new Set(seriesLists.flatMap((series) => series.map(axisOf)))
   const domains: Record<string, ValueDomain> = {}
-  for (const unit of units) {
+  for (const axis of axes) {
     const domain = sharedDomain(
-      ...seriesLists.map((series) => series.filter((entry) => entry.unit === unit)),
+      ...seriesLists.map((series) => series.filter((entry) => axisOf(entry) === axis)),
     )
-    if (domain) domains[unit] = domain
+    if (domain) domains[axis] = domain
   }
   return domains
 }

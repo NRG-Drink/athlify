@@ -9,14 +9,24 @@ import {
 
 describe('chart metrics', () => {
   it('offers every metric of the track, fitness and body topics once', () => {
-    expect(chartMetricGroups.map((group) => chartMetricsOfGroup(group).length)).toEqual([5, 3, 5])
+    expect(chartMetricGroups.map((group) => chartMetricsOfGroup(group).length)).toEqual([4, 4, 5])
     expect(new Set(chartMetrics.map((metric) => metric.id)).size).toBe(chartMetrics.length)
+  })
+
+  it('lets Fitness, Fatigue and Form share one axis, apart from Training', () => {
+    const axisOf = (id: string) => {
+      const metric = chartMetrics.find((candidate) => candidate.id === id)
+      return metric?.axis ?? metric?.unit
+    }
+    expect(new Set(['ctl', 'atl', 'tsb'].map((key) => axisOf(`fitness.${key}`))).size).toBe(1)
+    expect(axisOf('fitness.tss')).toBe('TSS')
   })
 
   it('draws totals as bars and rates and body values as lines', () => {
     const kind = (id: string) => chartMetrics.find((metric) => metric.id === id)?.defaultKind
     expect(kind('track.distance')).toBe('bar')
     expect(kind('track.speed')).toBe('line')
+    expect(kind('fitness.tss')).toBe('bar')
     expect(kind('fitness.ctl')).toBe('line')
     expect(kind('body.weight')).toBe('line')
   })

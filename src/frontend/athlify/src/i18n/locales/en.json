@@ -90,7 +90,7 @@
         "distance": "Distance",
         "hours": "Time",
         "elevationGain": "Elevation gain",
-        "tss": "TSS",
+        "tss": "Training",
         "speed": "Speed"
       },
       "track": {
@@ -98,9 +98,9 @@
       },
       "fitness": {
         "title": "Fitness",
-        "ctl": "CTL",
-        "atl": "ATL",
-        "tsb": "TSB"
+        "ctl": "Fitness",
+        "atl": "Fatigue",
+        "tsb": "Form"
       },
       "body": {
         "title": "Body"

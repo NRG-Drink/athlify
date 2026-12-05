@@ -90,6 +90,18 @@ describe('TrendChart', () => {
     expect(tooltipText()).not.toContain('KW 1')
   })
 
+  it('draws a zero line only on an axis that shows negative values', async () => {
+    const zeroLines = () => document.querySelectorAll('.recharts-reference-line')
+    const { rerender } = render(chart({}))
+    await waitFor(() => expect(surface()).not.toBeNull())
+    expect(zeroLines()).toHaveLength(0)
+
+    const negative = [{ ...series[0], values: new Map([[buckets[0].key, -10]]) }]
+    rerender(chart({ series: negative }))
+
+    await waitFor(() => expect(zeroLines()).toHaveLength(1))
+  })
+
   it('shows the tooltip of a bucket without values', async () => {
     const sparse = [{ ...series[0], values: new Map([[buckets[0].key, 10]]) }]
     render(chart({ series: sparse, activeIndex: 2 }))

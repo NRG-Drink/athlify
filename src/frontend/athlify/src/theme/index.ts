@@ -90,6 +90,16 @@ const config = defineConfig({
           fontVariantNumeric: 'tabular-nums',
         },
       },
+      kpiSmall: {
+        value: {
+          fontFamily: 'heading',
+          fontStyle: 'italic',
+          fontWeight: '600',
+          fontSize: '1.375rem',
+          lineHeight: '1.2',
+          fontVariantNumeric: 'tabular-nums',
+        },
+      },
     },
     recipes: {
       button: {
