@@ -178,7 +178,7 @@ public sealed class WahooConnections(
     {
         var deauthorized = await TryDeauthorizeAsync(db, userId, cancellationToken)
             ?? throw DomainErrors.Wahoo(DomainErrors.WahooNotConnectedCode);
-        await RemoveAsync(db, userId, cancellationToken);
+        await RemoveConnectionAsync(db, userId, cancellationToken);
         return deauthorized;
     }
 
