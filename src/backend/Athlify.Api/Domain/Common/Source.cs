@@ -5,4 +5,5 @@ public enum Source
 {
     Manual,
     Strava,
+    Merged,
 }

@@ -55,38 +55,42 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             .FinishWith((_, activity) => activity.Recalculate());
         var activities = activityFaker.Generate(numberOfEntries);
 
-        var merge = new ActivityMerge
+        var merged = new Activity
         {
             UserId = database.OwnerUserId,
-            Name = "Weekend double",
-            Activities = activities.Take(2).ToList(),
+            Date = activities.Take(2).Min(activity => activity.Date),
+            Type = activities[0].Type,
+            Description = "Weekend double",
+            Source = Athlify.Api.Domain.Common.Source.Merged,
+            MergedActivities = activities.Take(2).ToList(),
         };
-        new MergeMembership().Refresh(merge, database.Context);
-        database.Context.ActivityMerges.Add(merge);
+        merged.Time = merged.MergedActivities.Sum(activity => activity.Time);
+        merged.Distance = merged.MergedActivities.Sum(activity => activity.Distance);
+        merged.Recalculate();
+        database.Context.Activities.Add(merged);
 
         database.Context.Activities.AddRange(activities);
         await database.Context.SaveChangesAsync();
 
         var ids = activities.Select(activity => activity.Id).ToArray();
         var persistedActivities = await database.Context.Activities
+            .IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter])
             .AsNoTracking()
             .Where(activity => ids.Contains(activity.Id))
             .ToListAsync();
 
         await Assert.That(persistedActivities.Count).IsEqualTo(numberOfEntries);
         await Assert.That(persistedActivities.All(activity => activity.AverageSpeed is not null)).IsTrue();
-        await Assert.That(persistedActivities.Count(activity => activity.MergeId == merge.Id)).IsEqualTo(2);
+        await Assert.That(persistedActivities.Count(activity => activity.MergedIntoId == merged.Id)).IsEqualTo(2);
     }
 
     [Test, Explicit]
-    public async Task ClearsActivitiesAndMerges()
+    public async Task ClearsActivities()
     {
-        var includeSoftDeleted = new[] { AthlifyDbContext.NotDeletedFilter };
-        await database.Context.Activities.IgnoreQueryFilters(includeSoftDeleted).ExecuteDeleteAsync();
-        await database.Context.ActivityMerges.IgnoreQueryFilters(includeSoftDeleted).ExecuteDeleteAsync();
+        var includeHidden = new[] { AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter };
+        await database.Context.Activities.IgnoreQueryFilters(includeHidden).ExecuteDeleteAsync();
 
-        await Assert.That(await database.Context.Activities.IgnoreQueryFilters(includeSoftDeleted).CountAsync()).IsEqualTo(0);
-        await Assert.That(await database.Context.ActivityMerges.IgnoreQueryFilters(includeSoftDeleted).CountAsync()).IsEqualTo(0);
+        await Assert.That(await database.Context.Activities.IgnoreQueryFilters(includeHidden).CountAsync()).IsEqualTo(0);
     }
 
     private async Task<List<Tag>> GetOrCreateTagsAsync()

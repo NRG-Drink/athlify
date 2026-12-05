@@ -6,7 +6,7 @@ using Athlify.Api.Domain.Vehicles;
 namespace Athlify.Api.Domain.Activities;
 
 /// <summary>
-/// One cycling session. Deleting it is a soft delete: <see cref="DeletedAt"/> is set and the named query
+/// One cycling session, or the merge of several (<see cref="Source.Merged"/>). Deleting it is a soft delete: <see cref="DeletedAt"/> is set and the named query
 /// filter <c>NotDeleted</c> hides it everywhere, so a later Strava synchronization can still recognize it.
 /// </summary>
 public class Activity : Entity, IOwned
@@ -54,10 +54,16 @@ public class Activity : Entity, IOwned
 
     public Vehicle? Vehicle { get; set; }
 
-    public int? MergeId { get; set; }
+    public int? MergedIntoId { get; set; }
 
-    /// <summary>The merge this activity belongs to; changed only through the merge mutations.</summary>
-    public ActivityMerge? Merge { get; set; }
+    /// <summary>
+    /// The merged activity this original belongs to. The named query filter <c>NotMergeMember</c> hides such
+    /// originals, so only the merged activity is listed and counted; changed only through the merge mutations.
+    /// </summary>
+    public Activity? MergedInto { get; set; }
+
+    /// <summary>The originals of a merged activity (<see cref="Source.Merged"/>); empty for every other activity.</summary>
+    public ICollection<Activity> MergedActivities { get; set; } = [];
 
     public ICollection<Tag> Tags { get; set; } = [];
 
