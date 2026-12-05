@@ -18,7 +18,9 @@ public static class WahooServiceExtensions
             .AddSingleton<WahooStateSigner>()
             .AddSingleton<WahooRefreshLocks>()
             .AddTransient<IWahooApi>(services => services.GetRequiredService<HttpWahooApi>())
+            .AddSingleton<WahooImportPlanner>()
             .AddScoped<WahooConnections>()
+            .AddScoped<WahooSync>()
             .AddScoped<WahooQuery>()
             .AddScoped<WahooMutation>();
 

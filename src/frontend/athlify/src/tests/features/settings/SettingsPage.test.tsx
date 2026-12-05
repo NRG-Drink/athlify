@@ -19,7 +19,15 @@ const me = {
 const okQuery = () => ({ data: { me } })
 
 const okWahooQuery = () => ({
-  data: { wahooStatus: { configured: false, clientId: null, connected: false } },
+  data: {
+    wahooStatus: {
+      configured: false,
+      clientId: null,
+      connected: false,
+      lastSyncAt: null,
+      lastSyncError: null,
+    },
+  },
 })
 
 const auth = (logout = vi.fn().mockResolvedValue(undefined)): AuthContextValue => ({

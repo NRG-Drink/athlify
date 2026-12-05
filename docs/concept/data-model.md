@@ -5,9 +5,8 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 The backend implements this model in PostgreSQL with EF Core migrations and
 exposes it through the GraphQL API. Authenticated requests determine the
 owner context. Users can connect Wahoo
-([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)); synchronization is
-not implemented yet, so the activity and synchronization fields for Wahoo stay
-empty.
+([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)) and import their
+rides, which fills the Wahoo fields of activities and connections.
 See the [backend SAD](../copilot/backend/SAD.md) for the current state. The
 frontend does not store domain data; it keeps only column layouts and
 last-used page choices in the browser. The modelling decisions are recorded in
@@ -39,6 +38,8 @@ domains).
 - **WahooCredentials**: the client ID and encrypted client secret of the
   user's own Wahoo application. At most one per user; never exposed through
   GraphQL except for the client ID.
+- **WahooSkippedWorkout**: a Wahoo ride the user chose never to import. It
+  stays after disconnecting.
 - **WahooConnection**: a user's Wahoo connection with Wahoo user ID,
   encrypted tokens and synchronization status (last synchronization time,
   status and error).
@@ -183,6 +184,7 @@ erDiagram
     USER ||--o{ TAG : defines
     USER ||--o| WAHOO_CONNECTION : connects
     USER ||--o| WAHOO_CREDENTIALS : stores
+    USER ||--o{ WAHOO_SKIPPED_WORKOUT : "never imports"
     USER ||--o{ MAINTENANCE_CYCLE : owns
     USER ||--o{ SAVED_VIEW : saves
 
@@ -223,6 +225,13 @@ erDiagram
         int userId FK, UK
         string clientId
         string clientSecret "encrypted"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    WAHOO_SKIPPED_WORKOUT {
+        int id PK
+        int userId FK
+        bigint workoutId "unique per user"
         datetime createdAt
         datetime modifiedAt
     }
@@ -399,8 +408,8 @@ Rules that the diagram cannot express:
 5. `averageSpeed` and `tss` are calculated by the backend and are never
    client input. Equipment distances and maintenance status are calculated
    by the backend on read and have no column.
-6. `(userId, wahooWorkoutId)` is unique, which keeps Wahoo synchronization
-   idempotent.
+6. `(userId, wahooWorkoutId)` is unique for activities and `(userId,
+   workoutId)` for skipped rides, which keeps Wahoo synchronization idempotent.
 7. `(userId, normalizedName)` is unique for tags, so names are unique per
    user ignoring case.
 8. Soft-deleted activities keep their links but are excluded from normal views,

@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { graphql, useMutation } from 'react-relay'
 import type { RecordProxy, RecordSourceSelectorProxy } from 'relay-runtime'
-import { relayErrorsOf, type GraphQLErrorLike } from '../../lib/fieldErrors'
 import { paths } from '../../navigation/paths'
 import { redirectTo } from './redirect'
-import { wahooErrorKey } from './wahooErrors'
 import type { useWahooCheckMutation } from './__generated__/useWahooCheckMutation.graphql'
+import { useWahooHandlers } from './useWahooHandlers'
 import type { useWahooCompleteMutation } from './__generated__/useWahooCompleteMutation.graphql'
 import type { useWahooDisconnectMutation } from './__generated__/useWahooDisconnectMutation.graphql'
 import type { useWahooRemoveMutation } from './__generated__/useWahooRemoveMutation.graphql'
@@ -18,6 +17,8 @@ const saveMutation = graphql`
       configured
       clientId
       connected
+      lastSyncAt
+      lastSyncError
     }
   }
 `
@@ -28,6 +29,8 @@ const removeMutation = graphql`
       configured
       clientId
       connected
+      lastSyncAt
+      lastSyncError
     }
   }
 `
@@ -44,6 +47,8 @@ const completeMutation = graphql`
       configured
       clientId
       connected
+      lastSyncAt
+      lastSyncError
     }
   }
 `
@@ -69,6 +74,8 @@ const disconnectMutation = graphql`
         configured
         clientId
         connected
+        lastSyncAt
+        lastSyncError
       }
     }
   }
@@ -90,7 +97,7 @@ export type WahooCheckOutcome = useWahooCheckMutation['response']['checkWahooCon
 
 /** The Wahoo mutations of the Settings panel, with the i18n key of the latest failure. */
 export function useWahoo() {
-  const [errorKey, setErrorKey] = useState<string | null>(null)
+  const { errorKey, setErrorKey, handlers } = useWahooHandlers()
   const [commitSave, isSaving] = useMutation<useWahooSaveMutation>(saveMutation)
   const [commitRemove, isRemoving] = useMutation<useWahooRemoveMutation>(removeMutation)
   const [commitStart, isStarting] = useMutation<useWahooStartMutation>(startMutation)
@@ -98,17 +105,6 @@ export function useWahoo() {
   const [commitCheck, isChecking] = useMutation<useWahooCheckMutation>(checkMutation)
   const [commitDisconnect, isDisconnecting] =
     useMutation<useWahooDisconnectMutation>(disconnectMutation)
-
-  const handlers = useCallback(<T>(onSuccess?: (response: T) => void) => {
-    setErrorKey(null)
-    return {
-      onCompleted: (response: T, errors: readonly GraphQLErrorLike[] | null | undefined) => {
-        if (errors?.length) setErrorKey(wahooErrorKey(errors))
-        else onSuccess?.(response)
-      },
-      onError: (error: Error) => setErrorKey(wahooErrorKey(relayErrorsOf(error))),
-    }
-  }, [])
 
   const save = (clientId: string, clientSecret: string, onSuccess: () => void) =>
     commitSave({

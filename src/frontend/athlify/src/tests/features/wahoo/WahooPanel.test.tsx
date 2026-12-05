@@ -19,6 +19,8 @@ const status = (clientId: string | null, connected = false, configured = true) =
   configured,
   clientId,
   connected,
+  lastSyncAt: null,
+  lastSyncError: null,
 })
 
 const answer =

@@ -8,9 +8,16 @@ const KEYS: Readonly<Record<string, string>> = {
   WAHOO_CREDENTIALS_REJECTED: 'wahoo.errors.credentialsRejected',
   WAHOO_RATE_LIMITED: 'wahoo.errors.rateLimited',
   WAHOO_UNAVAILABLE: 'wahoo.errors.unavailable',
+  WAHOO_NOT_CONNECTED: 'wahoo.errors.notConnected',
+  WAHOO_AUTHORIZATION_REVOKED: 'wahoo.errors.revoked',
+  WAHOO_SYNC_CONFLICT: 'wahoo.errors.syncConflict',
+}
+
+export function wahooErrorKeyForCode(code: unknown): string {
+  return ownValue(KEYS, code) ?? 'wahoo.errors.generic'
 }
 
 /** The i18n key for a failed Wahoo mutation; server messages are never shown. */
 export function wahooErrorKey(errors: readonly GraphQLErrorLike[]): string {
-  return ownValue(KEYS, errors[0]?.extensions?.code) ?? 'wahoo.errors.generic'
+  return wahooErrorKeyForCode(errors[0]?.extensions?.code)
 }

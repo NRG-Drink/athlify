@@ -417,6 +417,13 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **User Menu** — The header menu for Settings, the color mode and logout. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
+**Possible duplicate** — A Wahoo ride that looks like a manually entered
+  activity and is reviewed before import: link, import as new, never import or
+  decide later. See [`api-design.md`](concept/api-design.md#wahoo-connection).
+
+**Skipped ride** — A Wahoo ride the user chose never to import. See
+  [`data-model.md`](concept/data-model.md).
+
 **Wahoo app credentials** — The client ID and client secret of the Wahoo
   application a user registers for themselves and enters on the Settings page.
   The secret is stored encrypted and never shown again. See
@@ -437,6 +444,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   replaces the earlier Strava plan, whose API now requires a paid subscription
   ([ADR-021](copilot/adr/ADR-021-wahoo-as-sync-provider.md)). See
   [`activity-management.md`](concept/activity-management.md).
+
+**Wahoo workout ID** — Wahoo's identifier of a ride, stored on the imported or
+  linked activity or on a skipped ride, never used as an Athlify ID. See
+  [`data-model.md`](concept/data-model.md).
 
 **Wind** — The wind conditions of an activity: calm, light, moderate, strong
   or stormy. See

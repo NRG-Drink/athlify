@@ -50,6 +50,8 @@ project without a budget, so it cannot depend on a paid API. The synchronization
 - Riders without a Wahoo device or app get no synchronization; manual entry remains.
 - The agreement requires deleting a user's personal data when authorization is revoked. Keeping imported rides goes
   against this; the team accepted the risk for a school project. It must be reconsidered before any other use.
+- The agreement does not allow modifying Wahoo's data. Athlify keeps imported rides fully editable like every other
+  activity, accepting the same risk.
 - Approval by Wahoo is not guaranteed, and the live behavior is unverified until a sandbox application exists.
 
 ## Implementation Notes

@@ -72,7 +72,8 @@ Priorities (Must/Should/Could Have) are in the
 
 - The backend under `src/backend/` implements the owner-scoped GraphQL
   domain model, authenticated sessions and bicycle-photo HTTP endpoints;
-  Wahoo synchronization and Dashboard analyses are not implemented.
+  Wahoo synchronization is implemented but not yet verified against Wahoo;
+  Dashboard analyses are not implemented.
 - The frontend app shell exists under `src/frontend/athlify/`. The Body-Stats
   page, the Activities list (with add, edit, duplicate and delete), the Settings
   page (profile, language and password), the Events management page and the

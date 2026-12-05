@@ -1,4 +1,4 @@
-import { Box, Button, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, Text } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
@@ -40,7 +40,7 @@ export function GridToolbar({
   return (
     <Box
       display="grid"
-      gridTemplateColumns={{ base: '1fr', sm: '1fr auto' }}
+      gridTemplateColumns={{ base: '1fr', sm: 'auto minmax(0, 1fr)' }}
       alignItems="center"
       gap="3"
     >
@@ -54,13 +54,7 @@ export function GridToolbar({
       >
         {resultCount === null ? '' : t(`${namespace}.resultCount`, { count: resultCount })}
       </Text>
-      <Box
-        display="grid"
-        gridAutoFlow="column"
-        gridAutoColumns="max-content"
-        justifyContent={{ base: 'start', sm: 'end' }}
-        gap="2"
-      >
+      <Flex wrap="wrap" justify={{ base: 'start', sm: 'end' }} gap="2">
         {actions}
         <Button size="sm" onClick={onCreate} loading={isCreating}>
           <LuPlus aria-hidden />
@@ -76,7 +70,7 @@ export function GridToolbar({
           dialogLabel={t(`${namespace}.columnPicker.label`)}
           onColumnVisibleChange={onColumnVisibleChange}
         />
-      </Box>
+      </Flex>
     </Box>
   )
 }

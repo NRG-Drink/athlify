@@ -169,8 +169,9 @@ are visible to the user.
 Each user connects with their own Wahoo application: they register it with
 Wahoo and enter its client ID and secret on the Settings page, without any
 change to or restart of the server. The secret is stored encrypted and is not
-shown again. Connecting and disconnecting are implemented; synchronization is
-still planned ([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)).
+shown again ([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)). Connecting,
+disconnecting and synchronization are implemented, but they have only been
+tested against a local stand-in for Wahoo, not against Wahoo itself.
 
 Synchronization imports the user's cycling rides that Wahoo offers, which are
 rides recorded with Wahoo devices and apps. Moving time, elapsed time,
@@ -180,7 +181,9 @@ until the user assigns one.
 
 A ride is imported once and never changed by a later synchronization, so the
 user's edits are kept. Rides that look like an already entered activity are
-shown for review before anything is saved. A deleted or ignored ride is not
+shown for review before anything is saved: the user links the ride to that
+activity, imports it as a new one, never imports it or decides later. Linking
+keeps the user's values and cannot be undone. A deleted or ignored ride is not
 imported again. Internal Athlify IDs remain distinct from external Wahoo IDs.
 Synchronization failures are reported clearly without presenting incomplete
 data as successfully imported. Disconnecting keeps the imported rides.

@@ -29,6 +29,7 @@ public sealed class UserDataDeletion
         typeof(Event),
         typeof(WahooConnection),
         typeof(WahooCredentials),
+        typeof(WahooSkippedWorkout),
         typeof(SavedView),
         typeof(Tag),
         typeof(VehiclePhoto),
@@ -45,6 +46,7 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<Event>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<WahooConnection>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<WahooCredentials>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<WahooSkippedWorkout>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<SavedView>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<VehiclePhoto>(db, user.Id, cancellationToken);

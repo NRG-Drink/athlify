@@ -98,6 +98,31 @@ public class HttpWahooApiTests
     }
 
     [Test]
+    public async Task WorkoutsAreReadPageByPageWithDecimalStrings()
+    {
+        var handler = new StubHandler(body: """
+            {"total":2,"page":1,"per_page":100,"workouts":[
+              {"id":7,"starts":"2026-06-20T08:00:00.000Z","workout_type_id":0,"name":"Ride",
+               "workout_summary":{"duration_active_accum":"3600.5","duration_total_accum":"4000.00",
+                 "distance_accum":"24909.71","ascent_accum":"450.00","heart_rate_avg":"142.00",
+                 "power_bike_tss_last":"68.40","time_zone":"Europe/Zurich"}},
+              {"id":8,"starts":"2026-06-21T08:00:00.000Z","workout_type_id":0,"name":null,"workout_summary":null}
+            ]}
+            """);
+
+        var page = await Api(handler).GetWorkoutsAsync("token", 2, 100, CancellationToken.None);
+
+        await Assert.That(handler.Url).IsEqualTo("https://api.wahooligan.com/v1/workouts?page=2&per_page=100");
+        await Assert.That(handler.Authorization).IsEqualTo("Bearer token");
+        await Assert.That(handler.ResponseDisposed).IsTrue();
+        await Assert.That(page.Total).IsEqualTo(2);
+        await Assert.That(page.Workouts[0].Starts.ToUniversalTime()).IsEqualTo(new DateTime(2026, 6, 20, 8, 0, 0, DateTimeKind.Utc));
+        await Assert.That(page.Workouts[0].Summary)
+            .IsEqualTo(new WahooWorkoutSummary(3600.5, 4000, 24909.71, 450, 142, 68.4, "Europe/Zurich"));
+        await Assert.That(page.Workouts[1].Summary).IsNull();
+    }
+
+    [Test]
     public async Task ARejectedGrantIsUnauthorized()
     {
         var exception = await Assert.ThrowsAsync<WahooApiException>(

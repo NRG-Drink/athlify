@@ -1207,7 +1207,61 @@
         "credentialsRejected": "Wahoo hat die Anmeldung abgelehnt. Prüfe Client-ID und Client-Secret.",
         "rateLimited": "Wahoo lässt gerade keine Abfragen zu. Versuche es später erneut.",
         "unavailable": "Wahoo ist nicht erreichbar. Versuche es später erneut.",
-        "generic": "Das hat nicht geklappt. Versuche es erneut."
+        "generic": "Das hat nicht geklappt. Versuche es erneut.",
+        "notConnected": "Wahoo ist nicht verbunden.",
+        "revoked": "Die Verbindung zu Wahoo ist abgelaufen. Verbinde Wahoo neu.",
+        "syncConflict": "Es lief gleichzeitig eine andere Synchronisierung. Es wurde nichts importiert."
+      },
+      "sync": {
+        "action": "Wahoo synchronisieren",
+        "shortAction": "Sync",
+        "now": "Synchronisieren",
+        "connect": "Wahoo verbinden",
+        "details": "Details",
+        "last": "Zuletzt: {{date}}",
+        "never": "Noch nie synchronisiert",
+        "title": "Wahoo-Synchronisierung",
+        "loading": "Wahoo wird abgefragt …",
+        "upToDate": "Alles aktuell. Keine neuen Fahrten.",
+        "total_one": "{{count}} neue Fahrt · {{distance}}",
+        "total_other": "{{count}} neue Fahrten · {{distance}}",
+        "noBicycle": "Neue Fahrten haben noch kein Velo.",
+        "duplicates_one": "Mögliches Duplikat ({{count}})",
+        "duplicates_other": "Mögliche Duplikate ({{count}})",
+        "linkNote": "Verknüpfen behält deine Werte. Das lässt sich nicht rückgängig machen.",
+        "duplicate": "{{date}} · «{{name}}»",
+        "yourRide": "Deine Fahrt",
+        "start": "Start",
+        "distance": "Distanz",
+        "duration": "Dauer",
+        "type": "Typ",
+        "choice": {
+          "LINK": "Verknüpfen",
+          "IMPORT": "Neu importieren",
+          "SKIP": "Nie importieren",
+          "LATER": "Später entscheiden"
+        },
+        "skipForever": "Wird nie mehr angeboten.",
+        "import_one": "{{count}} Fahrt importieren",
+        "import_other": "{{count}} Fahrten importieren",
+        "apply": "Auswahl übernehmen",
+        "applied": "Auswahl übernommen.",
+        "done": "Fertig",
+        "linked_one": "{{count}} Fahrt verknüpft",
+        "linked_other": "{{count}} Fahrten verknüpft",
+        "waiting_one": "{{count}} Fahrt wartet auf deine Entscheidung",
+        "waiting_other": "{{count}} Fahrten warten auf deine Entscheidung",
+        "skipped_one": "{{count}} Fahrt übersprungen (ohne Dauer oder mit Datum in der Zukunft)",
+        "skipped_other": "{{count}} Fahrten übersprungen (ohne Dauer oder mit Datum in der Zukunft)",
+        "stale_one": "{{count}} Entscheidung galt nicht mehr und wurde nicht angewendet.",
+        "stale_other": "{{count}} Entscheidungen galten nicht mehr und wurden nicht angewendet.",
+        "assignBicycle": "Ordne den neuen Fahrten in der Tabelle ein Velo zu, damit Distanz und Wartung stimmen.",
+        "toActivities": "Zu den Aktivitäten",
+        "discard": {
+          "title": "Auswahl verwerfen?",
+          "description": "Es wird nichts importiert.",
+          "confirm": "Verwerfen"
+        }
       }
     }
   }

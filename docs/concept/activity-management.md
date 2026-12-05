@@ -7,7 +7,8 @@ The backend implements activity management (create, edit, soft delete,
 filters and merges) through the GraphQL API; see
 [`api-design.md`](api-design.md#activities-and-merges). The Activities page
 lists, adds, edits, soft-deletes and merges activities and has a calendar view;
-Wahoo synchronization is not implemented yet.
+Rides are imported through the Wahoo synchronization, so far tested against a
+local stand-in for Wahoo only.
 
 ## Views and functions
 
@@ -59,8 +60,13 @@ Wahoo synchronization is not implemented yet.
   confirmation and warns when the activity belongs to a merge.
 - Calendar view with weekly summary inspired by TrainingPeaks.
 - Full CRUD for manual and synchronized activities.
-- Visible Wahoo sync button on the Activities page.
-- Display of the last synchronization time and a possible error status.
+- Wahoo sync button on the Activities page, shown when the server has Wahoo set
+  up; without a connection it leads to Settings.
+- Display of the last synchronization time or error.
+- Preview with duplicate review before anything is imported, and a summary
+  afterwards.
+- Imported activities have source `Wahoo`, no bicycle, and are edited and
+  deleted like manual ones.
 
 ## Editability
 

@@ -101,6 +101,8 @@ function serve(before: Activity[], after: Activity[] = before, latest?: Activity
       changed = true
     },
     handler: (operation: string) => {
+      if (operation === 'WahooSyncActionQuery')
+        return { data: { wahooStatus: { configured: false } } }
       if (operation === QUERY) return lookups(latest ?? before[0])
       if (operation === GRID) return rows(changed ? after : before)
       return undefined

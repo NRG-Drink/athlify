@@ -1,4 +1,5 @@
 import { Box, Button, Flex, Text, useBreakpointValue } from '@chakra-ui/react'
+import { WahooSyncAction } from '../wahoo/WahooSyncAction'
 import type { ColDef, FilterModel, GridApi, GridState, IOverlayParams } from 'ag-grid-community'
 import { LuLink } from 'react-icons/lu'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -328,17 +329,20 @@ export const ActivitiesTable = memo(function ActivitiesTable({
         onCreate={actions.createActivity}
         onColumnVisibleChange={setColumnVisible}
         actions={
-          mergeVisible ? (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={selectedRows.length < 2}
-              onClick={() => setCreatingMerge(true)}
-            >
-              <LuLink aria-hidden />
-              {t('activities.merge.action', { count: selectedRows.length })}
-            </Button>
-          ) : undefined
+          <>
+            <WahooSyncAction onImported={reloadRows} />
+            {mergeVisible && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={selectedRows.length < 2}
+                onClick={() => setCreatingMerge(true)}
+              >
+                <LuLink aria-hidden />
+                {t('activities.merge.action', { count: selectedRows.length })}
+              </Button>
+            )}
+          </>
         }
       />
       <InfiniteAgGridTable<ActivityRow>

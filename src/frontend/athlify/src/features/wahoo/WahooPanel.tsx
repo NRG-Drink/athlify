@@ -9,6 +9,9 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { SettingsPanel } from '../settings/SettingsPanel'
 import { useWahoo, type WahooCheckOutcome } from './useWahoo'
+import { WahooAttribution } from './WahooAttribution'
+import { WahooSyncDialog } from './WahooSyncDialog'
+import { WahooSyncStatus } from './WahooSyncStatus'
 import { WahooCredentialsForm } from './WahooCredentialsForm'
 import type { WahooPanelQuery } from './__generated__/WahooPanelQuery.graphql'
 
@@ -18,6 +21,8 @@ const query = graphql`
       configured
       clientId
       connected
+      lastSyncAt
+      lastSyncError
     }
   }
 `
@@ -34,7 +39,7 @@ const CHECK_STATUS: Readonly<Record<WahooCheckOutcome, 'success' | 'warning' | '
   '%future added value': 'warning',
 }
 
-function WahooContent({ fetchKey }: { fetchKey: number }) {
+function WahooContent({ fetchKey, onSynced }: { fetchKey: number; onSynced: () => void }) {
   const { t } = useTranslation()
   const { wahooStatus } = useLazyLoadQuery<WahooPanelQuery>(
     query,
@@ -47,6 +52,7 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
   const [confirming, setConfirming] = useState<'disconnect' | 'remove' | null>(null)
   const [grantMayRemain, setGrantMayRemain] = useState(false)
   const [checkOutcome, setCheckOutcome] = useState<WahooCheckOutcome | null>(null)
+  const [syncing, setSyncing] = useState(false)
   const handledCallback = useRef(false)
   const { complete, setErrorKey } = wahoo
 
@@ -134,11 +140,18 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
           <Text textStyle="sm" color="fg.muted">
             {t('wahoo.storedClientId', { clientId })}
           </Text>
+          <WahooSyncStatus
+            lastSyncAt={wahooStatus.lastSyncAt}
+            lastSyncError={wahooStatus.lastSyncError}
+          />
           <Flex gap="2" wrap="wrap">
             <Button variant="outline" loading={wahoo.isChecking} onClick={check}>
               {t('wahoo.check.action')}
             </Button>
-            <Button variant="outline" onClick={() => setConfirming('disconnect')}>
+            <Button colorPalette="brand" onClick={() => setSyncing(true)}>
+              {t('wahoo.sync.now')}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirming('disconnect')}>
               {t('wahoo.disconnect.action')}
             </Button>
           </Flex>
@@ -185,9 +198,16 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
         </>
       )}
 
-      <Text textStyle="sm" color="fg.muted">
-        {t('wahoo.attribution')}
-      </Text>
+      <WahooAttribution />
+
+      {syncing && (
+        <WahooSyncDialog
+          onClose={() => {
+            setSyncing(false)
+            onSynced()
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={confirming === 'disconnect'}
@@ -226,7 +246,7 @@ export function WahooPanel() {
   return (
     <SettingsPanel title={t('wahoo.title')} headingRef={headingRef}>
       <QueryBoundary onRetry={retry} fallback={<Skeleton h="32" borderRadius="l3" />}>
-        <WahooContent fetchKey={fetchKey} />
+        <WahooContent fetchKey={fetchKey} onSynced={retry} />
       </QueryBoundary>
     </SettingsPanel>
   )

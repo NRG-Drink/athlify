@@ -1207,7 +1207,61 @@
         "credentialsRejected": "Wahoo rejected the sign-in. Check the client ID and client secret.",
         "rateLimited": "Wahoo is not accepting requests right now. Try again later.",
         "unavailable": "Wahoo cannot be reached. Try again later.",
-        "generic": "That did not work. Try again."
+        "generic": "That did not work. Try again.",
+        "notConnected": "Wahoo is not connected.",
+        "revoked": "The connection to Wahoo has expired. Connect Wahoo again.",
+        "syncConflict": "Another synchronization ran at the same time. Nothing was imported."
+      },
+      "sync": {
+        "action": "Synchronize Wahoo",
+        "shortAction": "Sync",
+        "now": "Synchronize",
+        "connect": "Connect Wahoo",
+        "details": "Details",
+        "last": "Last: {{date}}",
+        "never": "Never synchronized",
+        "title": "Wahoo synchronization",
+        "loading": "Asking Wahoo …",
+        "upToDate": "All up to date. No new rides.",
+        "total_one": "{{count}} new ride · {{distance}}",
+        "total_other": "{{count}} new rides · {{distance}}",
+        "noBicycle": "New rides have no bicycle yet.",
+        "duplicates_one": "Possible duplicate ({{count}})",
+        "duplicates_other": "Possible duplicates ({{count}})",
+        "linkNote": "Linking keeps your values. It cannot be undone.",
+        "duplicate": "{{date}} · “{{name}}”",
+        "yourRide": "Your ride",
+        "start": "Start",
+        "distance": "Distance",
+        "duration": "Duration",
+        "type": "Type",
+        "choice": {
+          "LINK": "Link",
+          "IMPORT": "Import as new",
+          "SKIP": "Never import",
+          "LATER": "Decide later"
+        },
+        "skipForever": "Will not be offered again.",
+        "import_one": "Import {{count}} ride",
+        "import_other": "Import {{count}} rides",
+        "apply": "Apply choices",
+        "applied": "Choices applied.",
+        "done": "Done",
+        "linked_one": "{{count}} ride linked",
+        "linked_other": "{{count}} rides linked",
+        "waiting_one": "{{count}} ride waits for your decision",
+        "waiting_other": "{{count}} rides wait for your decision",
+        "skipped_one": "{{count}} ride skipped (without duration or dated in the future)",
+        "skipped_other": "{{count}} rides skipped (without duration or dated in the future)",
+        "stale_one": "{{count}} decision no longer applied and was ignored.",
+        "stale_other": "{{count}} decisions no longer applied and were ignored.",
+        "assignBicycle": "Assign a bicycle to the new rides in the table, so that distance and maintenance are right.",
+        "toActivities": "Go to activities",
+        "discard": {
+          "title": "Discard your choices?",
+          "description": "Nothing will be imported.",
+          "confirm": "Discard"
+        }
       }
     }
   }
