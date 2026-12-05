@@ -1,4 +1,5 @@
 import { Field, NativeSelect } from '@chakra-ui/react'
+import { useTranslation } from 'react-i18next'
 import type { ChecklistOption } from './Checklist'
 
 interface SelectProps<T extends string> {
@@ -22,16 +23,19 @@ export function SelectField<T extends string>({
   error,
   disabled,
 }: SelectProps<T>) {
+  const { t } = useTranslation()
+
   return (
     <Field.Root invalid={!!error} required={emptyLabel === undefined} disabled={disabled}>
       <Field.Label>{label}</Field.Label>
       <NativeSelect.Root>
-        {/* The options are exactly the values of T, and '' only when emptyLabel offers it. */}
+        {/* The options are exactly the values of T, plus '' while nothing is chosen. */}
         <NativeSelect.Field
           value={value}
           onChange={(event) => onChange(event.target.value as T | '')}
         >
           {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
+          {emptyLabel === undefined && value === '' && <option value="">{t('form.choose')}</option>}
           {options.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}

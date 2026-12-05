@@ -257,7 +257,8 @@
         "nonNegative": "Please enter a value of 0 or more.",
         "integer": "Please enter a whole number.",
         "dateTime": "Please use DD.MM.YYYY, HH:MM."
-      }
+      },
+      "choose": "Choose one"
     },
     "period": {
       "label": "Period",
@@ -400,7 +401,9 @@
         "cancelService": "Cancel",
         "nothingDue": "Nothing is due right now.",
         "others_one": "{{count}} more interval",
-        "others_other": "{{count}} more intervals"
+        "others_other": "{{count}} more intervals",
+        "daysUnit": "days",
+        "intervalHint": "Fill in at least one of the two intervals."
       },
       "distance": {
         "label": "Total",
@@ -444,8 +447,8 @@
         "mountedOn": "Mounted on",
         "name": "Interval name",
         "equipment": "Bicycle or gadget",
-        "intervalDistance": "Interval in kilometres",
-        "intervalDays": "Interval in days",
+        "intervalDistance": "Distance interval",
+        "intervalDays": "Time interval",
         "lastServiceDate": "Last service",
         "tags": "Tags"
       },
@@ -475,7 +478,9 @@
         "priceNegative": "The price must not be negative.",
         "priceTooLarge": "The price is too large.",
         "deactivationBeforePurchase": "The date must not be before the purchase date.",
-        "serviceDateInFuture": "The date must not be in the future."
+        "serviceDateInFuture": "The date must not be in the future.",
+        "intervalRequired": "Enter an interval in kilometres or days.",
+        "intervalNotPositive": "The interval must be greater than 0."
       },
       "errors": {
         "saveFailed": "The change could not be saved.",

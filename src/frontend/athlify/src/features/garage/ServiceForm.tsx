@@ -2,8 +2,9 @@ import { Button, Field, Flex } from '@chakra-ui/react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
-import { formatDate, parseDate } from '../../lib/dates'
-import { localDateKey } from '../../lib/period'
+import { formatDate } from '../../lib/dates'
+import { dateKeyOf } from '../../lib/formValues'
+import { serviceDateError } from './maintenanceValues'
 
 interface ServiceFormProps {
   busy: boolean
@@ -19,11 +20,10 @@ export function ServiceForm({ busy, onCancel, onSave }: ServiceFormProps) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const date = parseDate(value)
-    if (!date) return setError(t('garage.validation.invalidDate'))
-    if (localDateKey(date) > localDateKey(new Date()))
-      return setError(t('garage.validation.serviceDateInFuture'))
-    onSave(localDateKey(date))
+    const message = serviceDateError(value, t)
+    const date = dateKeyOf(value)
+    if (message || !date) return setError(message)
+    onSave(date)
   }
 
   return (

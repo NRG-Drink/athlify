@@ -1,8 +1,7 @@
 import type { TFunction } from 'i18next'
-import { formatDate, parseDate } from '../../lib/dates'
+import { parseDate } from '../../lib/dates'
 import { mapFieldErrors, type GraphQLErrorLike } from '../../lib/fieldErrors'
-import { numberText, parseDecimal } from '../../lib/formValues'
-import { dateFromKey, localDateKey } from '../../lib/period'
+import { dateKeyOf, dateText, numberText, parseDecimal } from '../../lib/formValues'
 
 /** Longest brand, model and nickname the server accepts. */
 export const MAX_EQUIPMENT_NAME_LENGTH = 100
@@ -69,8 +68,6 @@ interface EquipmentRecord {
   tags: readonly { id: string }[]
 }
 
-const dateText = (key: string | null | undefined) => (key ? formatDate(dateFromKey(key)) : '')
-
 export function toEquipmentValues(item: EquipmentRecord | null): EquipmentFormValues {
   if (!item) return emptyEquipmentValues
   return {
@@ -124,16 +121,12 @@ export function validateEquipment(values: EquipmentFormValues, t: TFunction): Eq
 
 export function toEquipmentInput(values: EquipmentFormValues) {
   const optional = (text: string) => text.trim() || null
-  const dateKey = (text: string) => {
-    const date = parseDate(text)
-    return date ? localDateKey(date) : null
-  }
   return {
     brand: values.brand.trim(),
     model: values.model.trim(),
     nickname: optional(values.nickname),
-    purchaseDate: dateKey(values.purchaseDate),
-    deactivationDate: dateKey(values.deactivationDate),
+    purchaseDate: dateKeyOf(values.purchaseDate),
+    deactivationDate: dateKeyOf(values.deactivationDate),
     price: values.price.trim() === '' ? null : parseDecimal(values.price),
     description: optional(values.description),
     tagIds: values.tagIds,

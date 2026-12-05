@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
 import { FoldIndicator } from '../../components/FoldIndicator'
 import { NumberField } from '../../components/NumberField'
+import { inputLimit } from '../../lib/formValues'
 import {
   MAX_EQUIPMENT_DESCRIPTION_LENGTH,
   MAX_EQUIPMENT_NAME_LENGTH,
@@ -24,9 +25,6 @@ interface EquipmentFieldsProps {
   onDetailsOpenChange: (open: boolean) => void
 }
 
-/** Twice the validated length, so an over-long value shows a message instead of being cut off. */
-const OVERFLOW_FACTOR = 2
-
 export function EquipmentFields({
   values,
   errors,
@@ -37,7 +35,6 @@ export function EquipmentFields({
   onDetailsOpenChange,
 }: EquipmentFieldsProps) {
   const { t } = useTranslation()
-  const inputLimit = (validated: number) => validated * OVERFLOW_FACTOR
 
   const nameField = (field: 'brand' | 'model' | 'nickname', required: boolean) => (
     <Field.Root required={required} invalid={!!errors[field]}>

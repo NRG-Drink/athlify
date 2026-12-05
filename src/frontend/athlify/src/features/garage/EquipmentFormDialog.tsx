@@ -5,7 +5,7 @@ import { Checklist } from '../../components/Checklist'
 import { FormDialog } from '../../components/FormDialog'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
-import { isDeactivated, vehicleLabel } from '../../lib/equipment'
+import { equipmentOptionLabel, vehicleLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { EquipmentFields } from './EquipmentFields'
 import {
@@ -151,15 +151,10 @@ export function EquipmentFormDialog({
               <Checklist
                 label={t('garage.fields.mountedOn')}
                 showLabel
-                options={vehicles.map((vehicle) => {
-                  const name = vehicleLabel(vehicle)
-                  return {
-                    id: vehicle.id,
-                    label: isDeactivated(vehicle, today)
-                      ? t('garage.form.deactivatedOption', { name })
-                      : name,
-                  }
-                })}
+                options={vehicles.map((vehicle) => ({
+                  id: vehicle.id,
+                  label: equipmentOptionLabel(vehicle, today, t),
+                }))}
                 value={vehicleIds}
                 onChange={setVehicleIds}
                 searchable={vehicles.length > 8}

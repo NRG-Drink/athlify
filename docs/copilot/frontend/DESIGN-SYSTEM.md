@@ -184,6 +184,8 @@ In short:
   read-only block below the fields, headed by a `kicker` "Berechnet", marked
   with `*` and explained by the note "* Wird automatisch berechnet."; a
   missing value shows "—".
+- **Required selects.** A required `SelectField` without a chosen value shows
+  "Bitte wählen", never its first option.
 - Dialog forms (for example, the Garage) use `DateField` (a Chakra `DatePicker`, typed as
   `TT.MM.JJJJ`, `1.2.25` is read as 01.02.2025; text that is not a date
   stays as typed and the form's validation reports it) and times with
@@ -328,6 +330,10 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
   (gadgets) and tags come first; purchase date, deactivation date, price and
   description sit under "Weitere Details", open when one has a value or an
   error. A price has no currency unit until the currency is decided.
+- **Maintenance form.** Name and equipment first, then the distance and time
+  intervals side by side from `sm` with "km" and "Tage" as addons and the note
+  that one of them is required, then the last service (`DateField`) and the
+  description. Deactivated equipment is marked in the list.
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
