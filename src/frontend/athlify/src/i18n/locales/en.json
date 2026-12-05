@@ -755,7 +755,9 @@
           "removed": "Activity removed; the totals were recalculated.",
           "split": "Merge split.",
           "close": "Close",
-          "removeColumn": "Original"
+          "removeColumn": "Original",
+          "fullscreen": "Full screen",
+          "exitFullscreen": "Exit full screen"
         },
         "split": {
           "action": "Split merge",

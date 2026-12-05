@@ -239,6 +239,32 @@ describe('merging activities in the table', () => {
     expect(within(dialog).getByText(/Teil zwei/)).toBeInTheDocument()
   })
 
+  it('opens the originals from the merge parameter of the URL', async () => {
+    showColumns('merge', 'date')
+    renderWithRelay(<ActivitiesPage />, handlerFor([merged]), {
+      path: `/activities?merge=${merged.id}`,
+      routePath: '/activities',
+    })
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText(/Teil eins/)).toBeInTheDocument()
+  })
+
+  it('switches the originals dialog to full screen and back', async () => {
+    showColumns('merge', 'date')
+    const { user } = page(handlerFor([merged]))
+
+    const dialog = await openOriginals(user)
+    const toggle = await within(dialog).findByRole('button', { name: 'Vollbild' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await user.click(toggle)
+
+    expect(await within(dialog).findByRole('button', { name: 'Vollbild beenden' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('adds the ticked activities to a merge', async () => {
     showColumns('merge', 'date')
     const { user, calls } = page(

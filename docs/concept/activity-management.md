@@ -162,7 +162,9 @@ other fields stay as they are.
   warns but still allows the merge.
 - **Display.** The table, the calendar and all totals show only the merged
   activity. Its merge column shows the button that opens the originals.
-- **Edit.** The originals dialog shows the originals in a table with the
+- **Edit.** The originals dialog is addressed by the URL parameter
+  `merge=<id>` (a link opens it, the back button closes it; it is not
+  remembered with the page filters) and can be switched to full screen. It shows the originals in a table with the
   columns of the Activities table, where they can be edited inline (edits of an
   original do not change the merged activity until it is reset). It lets the
   user remove one, add the activities currently ticked in the table, reset the

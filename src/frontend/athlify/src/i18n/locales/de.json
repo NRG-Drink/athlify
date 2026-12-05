@@ -755,7 +755,9 @@
           "removed": "Aktivität entfernt; die Summen wurden neu berechnet.",
           "split": "Merge aufgeteilt.",
           "close": "Schliessen",
-          "removeColumn": "Original"
+          "removeColumn": "Original",
+          "fullscreen": "Vollbild",
+          "exitFullscreen": "Vollbild beenden"
         },
         "split": {
           "action": "Merge aufteilen",

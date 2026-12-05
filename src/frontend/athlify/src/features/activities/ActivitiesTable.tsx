@@ -4,6 +4,7 @@ import { LuLink } from 'react-icons/lu'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { graphql } from 'react-relay'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -26,6 +27,7 @@ import {
   serializeActivitiesColumnState,
   type ActivitiesColumnState,
 } from './ActivitiesGridState'
+import { MERGE_PARAM } from './activityMerge'
 import { ActivityMergeCreateDialog } from './ActivityMergeCreateDialog'
 import { ActivityMergeDialog } from './ActivityMergeDialog'
 import { useActivitiesRows } from './useActivitiesRows'
@@ -83,9 +85,7 @@ const pageQuery = graphql`
   }
 `
 
-const activitiesToolbarColumnIds = activitiesColumnIds.filter(
-  (id) => id !== 'actions',
-)
+const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
 
 const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
 
@@ -186,9 +186,30 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     clear: clearSelection,
   } = useSelectedRows<ActivityRow>()
   const [creatingMerge, setCreatingMerge] = useState(false)
-  const [openMergeId, setOpenMergeId] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const openMergeId = searchParams.get(MERGE_PARAM)
+  const openMerge = useCallback(
+    (id: string) =>
+      setSearchParams((params) => {
+        const next = new URLSearchParams(params)
+        next.set(MERGE_PARAM, id)
+        return next
+      }),
+    [setSearchParams],
+  )
   const mergeMutations = useActivityMergeMutations()
-  const closeMerge = useCallback(() => setOpenMergeId(null), [])
+  const closeMerge = useCallback(
+    () =>
+      setSearchParams(
+        (params) => {
+          const next = new URLSearchParams(params)
+          next.delete(MERGE_PARAM)
+          return next
+        },
+        { replace: true },
+      ),
+    [setSearchParams],
+  )
 
   const columnDefs = useActivitiesGridColumns({
     t,
@@ -211,7 +232,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     pinnedActivityIds,
     onTogglePin: togglePinnedActivity,
     onDelete: actions.requestDelete,
-    onOpenMerge: setOpenMergeId,
+    onOpenMerge: openMerge,
     selectedActivityIds: selectedIds,
     onToggleSelected: toggleSelected,
   })

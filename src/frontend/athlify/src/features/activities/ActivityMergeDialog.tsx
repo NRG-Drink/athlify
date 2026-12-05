@@ -3,7 +3,7 @@ import type { CellValueChangedEvent, ColDef, ICellRendererParams } from 'ag-grid
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { LuRotateCcw, LuUnlink } from 'react-icons/lu'
+import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
@@ -97,6 +97,7 @@ function ActivityMergeDialogContent({
     { id: mergedId },
     { fetchKey, fetchPolicy: 'network-only' },
   )
+  const [fullscreen, setFullscreen] = useState(false)
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
   const mutations = useActivityMergeMutations()
   const originals: readonly ActivityRow[] = data.node?.mergedActivities ?? []
@@ -175,21 +176,39 @@ function ActivityMergeDialogContent({
         placement={{ base: 'bottom', sm: 'center' }}
         motionPreset="slide-in-bottom"
         scrollBehavior="inside"
-        size="cover"
+        size={fullscreen ? 'full' : 'cover'}
       >
         <Portal>
           <Dialog.Backdrop />
           <Dialog.Positioner>
             <Dialog.Content colorPalette="brand">
-              <Dialog.Header>
+              <Dialog.Header
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                gap="3"
+              >
                 <Dialog.Title>{t('activities.merge.detail.title')}</Dialog.Title>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  aria-pressed={fullscreen}
+                  aria-label={t(
+                    fullscreen
+                      ? 'activities.merge.detail.exitFullscreen'
+                      : 'activities.merge.detail.fullscreen',
+                  )}
+                  onClick={() => setFullscreen((value) => !value)}
+                >
+                  {fullscreen ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
+                </Button>
               </Dialog.Header>
               <Dialog.Body>
                 <Stack gap="4">
                   <Text>{t('activities.merge.detail.description')}</Text>
                   <AgGridTable<ActivityRow>
                     ariaLabel={t('activities.merge.detail.members')}
-                    height="min(24rem, 50dvh)"
+                    height={fullscreen ? 'calc(100dvh - 18rem)' : 'min(24rem, 50dvh)'}
                     busy={mutations.isSaving}
                     rowData={[...originals]}
                     columnDefs={originalColumns}

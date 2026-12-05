@@ -18,15 +18,26 @@ function writeSearch(storageKey: string, search: string) {
   }
 }
 
+function withoutParams(params: URLSearchParams, ignored: readonly string[]): string {
+  const kept = new URLSearchParams(params)
+  for (const name of ignored) kept.delete(name)
+  return kept.toString()
+}
+
 /**
  * Keeps the URL filters of a page in the browser, so they come back when the user returns to the
  * page or reloads it. A page opened with its own URL parameters, such as from a link, keeps them.
  * It returns false until the remembered filters are in the URL: a page that writes the URL from
- * its own, older state must not mount before that.
+ * its own, older state must not mount before that. Parameters in `ignoredParams` stay in the URL but are
+ * not remembered, such as the id of an open dialog.
  */
-export function useRememberedSearch(storageKey: string): boolean {
+export function useRememberedSearch(
+  storageKey: string,
+  ignoredParams: readonly string[] = [],
+): boolean {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.toString()
+  const remembered = withoutParams(searchParams, ignoredParams)
   const [restoring, setRestoring] = useState(() => search === '' && readSearch(storageKey) !== '')
 
   const restored = restoring && search !== ''
@@ -36,9 +47,9 @@ export function useRememberedSearch(storageKey: string): boolean {
     if (restoring && !restored) {
       setSearchParams(new URLSearchParams(readSearch(storageKey)), { replace: true })
     } else if (!restoring) {
-      writeSearch(storageKey, search)
+      writeSearch(storageKey, remembered)
     }
-  }, [restoring, restored, search, storageKey, setSearchParams])
+  }, [restoring, restored, remembered, storageKey, setSearchParams])
 
   return !restoring
 }
