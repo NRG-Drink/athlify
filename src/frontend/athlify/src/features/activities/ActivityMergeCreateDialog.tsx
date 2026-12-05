@@ -20,6 +20,7 @@ const originalsQuery = graphql`
           type
           description
           time
+          elapsedTime
           distance
           elevationGain
           tss
@@ -88,12 +89,13 @@ function MergePreview({
   const mismatches = mergeMismatches(originals)
   const hasMismatch = mismatches.day || mismatches.type || mismatches.vehicle
 
+  const duration = (seconds: number) =>
+    `${formatDuration(seconds)} ${t('activities.units.duration')}`
+
   const summary = [
     [t('activities.columns.date'), format.dateTime(merged.date)],
-    [
-      t('activities.columns.duration'),
-      `${formatDuration(merged.time)} ${t('activities.units.duration')}`,
-    ],
+    [t('activities.columns.duration'), duration(merged.time)],
+    [t('activities.columns.elapsedTime'), duration(merged.elapsedTime)],
     [
       t('activities.columns.distance'),
       `${formatOptionalNumber(format, merged.distance, 1)} ${t('activities.units.distance')}`,

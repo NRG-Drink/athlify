@@ -11,6 +11,7 @@ export type MergeSource = Pick<
   | 'type'
   | 'description'
   | 'time'
+  | 'elapsedTime'
   | 'distance'
   | 'elevationGain'
   | 'tss'
@@ -47,7 +48,8 @@ const extreme = (values: readonly Optional[], pick: (...numbers: number[]) => nu
 /**
  * The merged activity as the server will create it: the start, description, type and bicycle of the
  * first original, the sums of time, distance, elevation gain and TSS, the heart rate extremes and the
- * average weighted by time.
+ * average weighted by time. The elapsed time reaches from the first start to the last end and is at
+ * least the summed time.
  */
 export function previewMerge(originals: readonly MergeSource[]) {
   const ordered = [...originals].sort(
@@ -62,12 +64,17 @@ export function previewMerge(originals: readonly MergeSource[]) {
       : Math.round(
           measured.reduce((sum, row) => sum + (row.heartRateAverage ?? 0) * row.time, 0) / seconds,
         )
+  const time = originals.reduce((sum, row) => sum + row.time, 0)
+  const end = Math.max(
+    ...originals.map((row) => Date.parse(row.date) + (row.elapsedTime ?? row.time) * 1000),
+  )
   return {
     date: first.date,
     type: first.type,
     description: first.description,
     vehicle: first.vehicle,
-    time: originals.reduce((sum, row) => sum + row.time, 0),
+    time,
+    elapsedTime: Math.max(Math.round((end - Date.parse(first.date)) / 1000), time),
     distance: originals.reduce((sum, row) => sum + row.distance, 0),
     elevationGain: sumOrNull(originals.map((row) => row.elevationGain)),
     tss: sumOrNull(originals.map((row) => row.tss)),

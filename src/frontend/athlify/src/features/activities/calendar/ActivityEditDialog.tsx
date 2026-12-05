@@ -93,6 +93,17 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
               />
               <Field.ErrorText>{errors.duration}</Field.ErrorText>
             </Field.Root>
+            <Field.Root invalid={!!errors.elapsedDuration}>
+              <Field.Label>{t('activities.columns.elapsedTime')}</Field.Label>
+              <DurationField
+                label={t('activities.columns.elapsedTime')}
+                value={values.elapsedDuration}
+                onChange={(value) => set('elapsedDuration', value)}
+                invalid={!!errors.elapsedDuration}
+              />
+              <Field.HelperText>{t('activities.form.elapsedTimeHint')}</Field.HelperText>
+              <Field.ErrorText>{errors.elapsedDuration}</Field.ErrorText>
+            </Field.Root>
             <NumberField
               label={t('activities.columns.distance')}
               unit={t('activities.units.distance')}

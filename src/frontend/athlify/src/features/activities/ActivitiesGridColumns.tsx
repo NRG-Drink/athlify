@@ -340,8 +340,32 @@ export function useActivitiesGridColumns({
         filterParams: numberFilterParams,
         editable: !isUpdating,
         cellEditor: ActivityDurationCellEditor,
+        cellEditorParams: { label: t('activities.columns.duration') },
         cellEditorPopup: true,
         valueFormatter: ({ value }) => (typeof value === 'number' ? formatDuration(value) : '—'),
+        cellStyle: numericCellStyle,
+      },
+      {
+        colId: 'elapsedTime',
+        field: 'elapsedTime',
+        headerName: `${t('activities.columns.elapsedTime')} (${t('activities.units.duration')})`,
+        initialWidth: 150,
+        minWidth: 140,
+        initialHide: true,
+        sortable: false,
+        filter: false,
+        editable: !isUpdating,
+        cellEditor: ActivityDurationCellEditor,
+        cellEditorParams: { label: t('activities.columns.elapsedTime') },
+        cellEditorPopup: true,
+        cellRenderer: ({ value }: ICellRendererParams<ActivityRow, number | string | null>) =>
+          typeof value === 'number' ? (
+            formatDuration(value)
+          ) : (
+            <span role="img" aria-label={t('activities.notRecorded')}>
+              —
+            </span>
+          ),
         cellStyle: numericCellStyle,
       },
       {

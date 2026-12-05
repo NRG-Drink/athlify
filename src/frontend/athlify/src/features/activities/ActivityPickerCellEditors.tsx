@@ -1,7 +1,6 @@
 import { PickerCellEditorBox } from '../../components/ag-grid/PickerCellEditors'
 import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { ActivityRow } from './ActivitiesGridTypes'
 import { DurationField } from './DurationField'
 import { formatDuration } from './activityFormatting'
@@ -13,8 +12,8 @@ import { formatDuration } from './activityFormatting'
 export function ActivityDurationCellEditor({
   value,
   onValueChange,
-}: CustomCellEditorProps<ActivityRow, number | string>) {
-  const { t } = useTranslation()
+  label,
+}: CustomCellEditorProps<ActivityRow, number | string> & { label: string }) {
   const [text, setText] = useState(() =>
     typeof value === 'number' ? formatDuration(value) : (value ?? ''),
   )
@@ -22,7 +21,7 @@ export function ActivityDurationCellEditor({
   return (
     <PickerCellEditorBox width="9.5rem">
       <DurationField
-        label={t('activities.columns.duration')}
+        label={label}
         value={text}
         onChange={(next) => {
           setText(next)

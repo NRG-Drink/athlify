@@ -14,6 +14,7 @@ public record ActivityInput
     public DateTime Date { get; set; }
     public ActivityType Type { get; set; }
     public int Time { get; set; }
+    public int? ElapsedTime { get; set; }
     public double Distance { get; set; }
     public double? ElevationGain { get; set; }
     public string? Description { get; set; }

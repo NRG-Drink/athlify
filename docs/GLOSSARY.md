@@ -161,6 +161,12 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Effort** — How hard an activity felt to the user, from 1 to 10. See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 
+**Elapsed time** — The optional duration of an activity from its start to its
+  end, stops included (`elapsedTime`, German *Gesamtzeit*). It is never shorter
+  than the moving time; without a value it equals the moving time. Totals and
+  average speed use the moving time. See
+  [`activity-management.md`](concept/activity-management.md#activity-fields).
+
 **Entry** — A single Body-Stats record (one measurement on one date), called
   "measurement" in the UI. Users create and edit entries through a Dialog and
   delete them with the trash button at the end of a row, after confirming. See
@@ -249,6 +255,10 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Mood** — How the user felt during an activity: very bad, bad, neutral, good
   or very good. See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+
+**Moving time** — The duration of an activity as entered or recorded without
+  stops (`time`, shown as *Dauer* / *Duration*). See
+  [`activity-management.md`](concept/activity-management.md#activity-fields).
 
 **Note** — The one optional free-text field of a Body-Stats entry. The API stores
   it as the plain string field `comment`; there is no separate table or list.

@@ -13,6 +13,7 @@ const node = (id: string, date: string, extra: Record<string, unknown> = {}) => 
   type: 'ROAD',
   description: 'Feierabendrunde',
   time: 3600,
+  elapsedTime: 4500,
   distance: 30,
   averageSpeed: 30,
   elevationGain: 200,
@@ -178,10 +179,26 @@ describe('ActivitiesCalendarPage', () => {
 
     expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
       id: 'a1',
-      input: { distance: 42.5 },
+      input: { distance: 42.5, elapsedTime: 4500 },
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(calls(CALENDAR).length).toBeGreaterThan(1))
+  })
+
+  it('rejects an elapsed time shorter than the duration in the dialog', async () => {
+    const { user, calls } = render()
+    const dialog = await openEdit(user)
+    const elapsed = within(dialog).getByRole('textbox', { name: 'Gesamtzeit' })
+    expect(elapsed).toHaveValue('1:15')
+
+    await user.clear(elapsed)
+    await user.type(elapsed, '0:30')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(
+      within(dialog).getByText('Die Gesamtzeit darf nicht kürzer als die Dauer sein.'),
+    ).toBeInTheDocument()
+    expect(calls('useActivityMutationsUpdateMutation')).toHaveLength(0)
   })
 
   it('deletes an activity only after a confirmation', async () => {

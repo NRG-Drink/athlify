@@ -113,6 +113,34 @@ public class ActivityTests : WebApiTestBase
     }
 
     [Test]
+    public async Task ElapsedTimeIsStoredUpdatedAndCleared()
+    {
+        var client = await CreateUserClientAsync();
+
+        var created = await CreateActivityAsync(client, ActivityInput(time: 3600, elapsedTime: 4500));
+        var id = Id(created);
+        var updated = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(time: 3600, elapsedTime: 3600) })).GetProperty("updateActivity");
+        var cleared = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(time: 3600) })).GetProperty("updateActivity");
+
+        await Assert.That(created.GetProperty("elapsedTime").GetInt32()).IsEqualTo(4500);
+        await Assert.That(updated.GetProperty("elapsedTime").GetInt32()).IsEqualTo(3600);
+        await Assert.That(IsNull(cleared.GetProperty("elapsedTime"))).IsTrue();
+    }
+
+    [Test]
+    public async Task ElapsedTimeShorterThanTheTimeIsRejectedAndNothingChanges()
+    {
+        var client = await CreateUserClientAsync();
+        var id = Id(await CreateActivityAsync(client, ActivityInput(time: 3600, elapsedTime: 4000)));
+
+        var root = await PostAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(time: 3600, elapsedTime: 3599) });
+        var stored = (await DataAsync(client, ActivityNodeQuery, new { id })).GetProperty("node");
+
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(stored.GetProperty("elapsedTime").GetInt32()).IsEqualTo(4000);
+    }
+
+    [Test]
     public async Task DateInTheFutureIsRejected()
     {
         var client = await CreateUserClientAsync();

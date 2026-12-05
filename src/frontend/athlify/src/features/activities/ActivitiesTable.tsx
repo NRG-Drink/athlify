@@ -49,6 +49,7 @@ const pageQuery = graphql`
         type
         description
         time
+        elapsedTime
         distance
         averageSpeed
         elevationGain
@@ -275,6 +276,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   const [initialState] = useState<GridState>(() => ({
     sort: { sortModel: sort.map(({ colId, sort: direction }) => ({ colId, sort: direction })) },
     filter: { filterModel: filterModel as FilterModel },
+    columnVisibility: { hiddenColIds: ['elapsedTime'] },
   }))
 
   const overlayComponentSelector = useCallback(

@@ -23,7 +23,8 @@ Strava synchronization is not implemented yet.
   provide text, date and numeric operators, plus checklists for type, bicycle,
   tags, wind, mood and gadgets. All filters are applied by the server and
   combine with AND semantics; multiple selected values in a checklist match
-  any selected value. Filter and sort state is kept in the URL. Sorting is
+  any selected value. The optional elapsed time is a further column, hidden by
+  default and neither sortable nor filterable. Filter and sort state is kept in the URL. Sorting is
   server-side across all matching activities, not only the loaded page, and
   supports multiple sort columns; newest first is the default. Type,
   description, bicycle, mood, wind, gadgets and tags are not sortable because
@@ -45,6 +46,9 @@ Strava synchronization is not implemented yet.
   heart rate. Date and start time and the duration are typed or picked in
   popup cell editors; a duration is at most 596523:14 hours (the stored
   32-bit seconds), and a rejected edit keeps the old value without saving.
+  The elapsed time (start to end, stops included) is optional, is edited the
+  same way and must not be shorter than the duration; an empty value means the
+  same as the duration.
   Calculated and system-managed values remain read-only. "Add
   activity" immediately creates a row with the most recent activity type (or
   ROAD), the current date and time, a one-minute duration, zero distance and a
@@ -105,7 +109,8 @@ stateDiagram-v2
 | `vehicleId` | optional bicycle | Yes |
 | `gadgetIds` | n:m to gadgets | Yes |
 | `mergeId`* | optional merge, set by merging | No |
-| `time` | duration | Yes |
+| `time` | duration (moving time) | Yes |
+| `elapsedTime` | optional elapsed time, stops included; not shorter than `time` | Yes |
 | `distance` | distance | Yes |
 | `averageSpeed`* | calculated value | No |
 | `elevationGain` | elevation gain | Yes/imported |
@@ -141,14 +146,17 @@ When merging, the merged activity takes the following values:
 - Description, type, bicycle, gadgets, tags, mood, effort and wind: those of
   the first original (earliest start).
 - Time, distance, elevation gain and TSS: the sums of the originals.
+- Elapsed time: from the first start to the last end, where an original ends
+  after its elapsed time, or after its duration if it has none; never less than
+  the summed time (overlapping originals).
 - Heart rate: the lowest minimum, the highest maximum and the average
   weighted by time.
 
 The sums are calculated only when originals are merged, added or removed.
 Afterwards the merged activity is edited like any other activity, and its
 values may differ from the sums; nothing recalculates them silently. TSS stays
-calculated and read-only. **Reset to originals** calculates time, distance,
-elevation gain, TSS, heart rate and start from the originals again and so
+calculated and read-only. **Reset to originals** calculates time, elapsed time,
+distance, elevation gain, TSS, heart rate and start from the originals again and so
 discards manual edits of these values; description, bicycle, tags and the
 other fields stay as they are.
 
@@ -160,8 +168,8 @@ other fields stay as they are.
   the column picker; the `Merge (n)` button is hidden with it and ticked rows
   are cleared.
 - **Create.** With at least two rows ticked in the merge column, `Merge (n)`
-  opens a preview of the merged activity (start, duration, distance, elevation
-  gain, average heart rate and the list of the selected activities). Nothing is
+  opens a preview of the merged activity (start, duration, elapsed time,
+  distance, elevation gain, average heart rate and the list of the selected activities). Nothing is
   saved until the user chooses *Save merge*; *Cancel* discards it. A ticked
   merged activity is merged flat, and the preview says so. If the activities
   differ in day, type or bicycle, the preview warns but still allows the merge.
@@ -187,7 +195,7 @@ The calendar view is its own page, `/activities/calendar`, next to the Activitie
 
 The week summary shows time, distance, TSS and elevation gain of the week's activities, and fitness, fatigue and form. All values respect the active filters: the calendar uses the same type, bicycle, tag, quick and numeric column filters as the table (the calendar has no wind control; a wind filter from the URL still applies); the table's date range does not apply, because the calendar has its own scroll position. Fitness, fatigue and form are computed from the filtered activities only, including the 126 days (three times the fitness time constant) before the loaded weeks for warm-up, and are the values at the end of the week (at today for the current week; none for future weeks). Under a filter they therefore describe the load of the matching activities, not the athlete's overall form.
 
-A card opens an edit dialog with every property the table lets you change (date, type, duration, distance, elevation gain, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
+A card opens an edit dialog with every property the table lets you change (date, type, duration, elapsed time, distance, elevation gain, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
 
 ## Open technical learning points
 

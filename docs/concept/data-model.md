@@ -111,7 +111,8 @@ domains).
 | `vehicleId`        |     Yes      | Assigned bicycle                                     |
 | `gadgetIds`        |     Yes      | Gadgets used                                         |
 | `mergedIntoId`*    |      No      | Merged activity this original belongs to; set by merging |
-| `time`             |     Yes      | Activity duration                                    |
+| `time`             |     Yes      | Activity duration (moving time)                      |
+| `elapsedTime`      |     Yes      | Optional start to end, stops included; not below `time` |
 | `distance`         |     Yes      | Distance                                             |
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
@@ -148,7 +149,9 @@ total, so only the merged activity is listed and counted
 The merged activity starts at the earliest original's start with that
 original's type, description, bicycle, gadgets, tags, mood, effort and wind.
 Time, distance, elevation gain and TSS are the sums of the originals (a sum of
-missing values stays empty), the heart rate minimum and maximum are the
+missing values stays empty), the elapsed time runs from the first start to the
+last end (an original without one ends after its `time`) and is never below the
+summed time, the heart rate minimum and maximum are the
 extremes and the average is weighted by time. After that the merged activity
 is edited like any activity; its values are recalculated only when originals
 are merged, added or removed. An original belongs to at most one merge, a
@@ -230,6 +233,7 @@ erDiagram
         datetime date "date and start time"
         enum type "Road | Mountain | Gravel | Indoor"
         int time "duration in seconds"
+        int elapsedTime "seconds incl. stops, nullable"
         double distance "km"
         double averageSpeed "calculated"
         double elevationGain "m, nullable"

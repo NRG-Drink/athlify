@@ -8,7 +8,7 @@ namespace Athlify.Api.Tests;
 public class MergeTests : WebApiTestBase
 {
     private const string MergedFields =
-        "id source date time distance elevationGain tss description heartRateMin heartRateMax heartRateAverage mergedActivities { id }";
+        "id source date time elapsedTime distance elevationGain tss description heartRateMin heartRateMax heartRateAverage mergedActivities { id }";
 
     private static readonly string Merge = $$"""
         mutation($ids: [ID!]!) { mergeActivities(activityIds: $ids) { {{MergedFields}} } }
@@ -160,6 +160,53 @@ public class MergeTests : WebApiTestBase
         await Assert.That(reset.GetProperty("time").GetInt32()).IsEqualTo(1800);
         await Assert.That(reset.GetProperty("distance").GetDouble()).IsEqualTo(20.0);
         await Assert.That(IsNull(plainReset)).IsTrue();
+    }
+
+    [Test]
+    public async Task MergedElapsedTimeReachesFromTheFirstStartToTheLastEnd()
+    {
+        var client = await CreateUserClientAsync();
+        var start = DateTime.UtcNow.AddDays(-1);
+        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, time: 600, elapsedTime: 900)));
+        var second = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(1), time: 600, elapsedTime: 1000)));
+
+        var merged = await MergeAsync(client, second, first);
+
+        await Assert.That(merged.GetProperty("time").GetInt32()).IsEqualTo(1200);
+        await Assert.That(merged.GetProperty("elapsedTime").GetInt32()).IsEqualTo(4600);
+    }
+
+    [Test]
+    public async Task MergedElapsedTimeOfOverlappingOriginalsIsTheSummedTime()
+    {
+        var client = await CreateUserClientAsync();
+        var start = DateTime.UtcNow.AddDays(-1);
+        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, time: 3600)));
+        var second = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddMinutes(10), time: 3600)));
+
+        var merged = await MergeAsync(client, first, second);
+
+        await Assert.That(merged.GetProperty("elapsedTime").GetInt32()).IsEqualTo(7200);
+    }
+
+    [Test]
+    public async Task ChangingTheMembershipOrResettingRecalculatesTheElapsedTime()
+    {
+        var client = await CreateUserClientAsync();
+        var start = DateTime.UtcNow.AddDays(-1);
+        var a = Id(await CreateActivityAsync(client, ActivityInput(date: start, time: 600)));
+        var b = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(1), time: 600)));
+        var c = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(2), time: 600)));
+        var merged = Id(await MergeAsync(client, a, b));
+
+        var added = (await DataAsync(client, Add, new { merge = merged, ids = new[] { c } })).GetProperty("addActivitiesToMerge");
+        var removed = (await DataAsync(client, Remove, new { merge = merged, activity = c })).GetProperty("removeActivityFromMerge");
+        await DataAsync(client, UpdateActivityMutation, new { id = merged, input = ActivityInput(date: start, time: 1200) });
+        var reset = (await DataAsync(client, Reset, new { id = merged })).GetProperty("resetMergedActivity");
+
+        await Assert.That(added.GetProperty("elapsedTime").GetInt32()).IsEqualTo(7800);
+        await Assert.That(removed.GetProperty("elapsedTime").GetInt32()).IsEqualTo(4200);
+        await Assert.That(reset.GetProperty("elapsedTime").GetInt32()).IsEqualTo(4200);
     }
 
     [Test]

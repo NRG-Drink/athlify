@@ -262,7 +262,8 @@ reference is `src/features/body-stats/`.
 - **Merges:** a merged activity is an ordinary row (`source: MERGED`) and its
   originals are hidden by the server, so no client filter exists. The table
   ticks rows through `useSelectedRows`, and `ActivityMergeDialog` (a
-  `node(id:)` query plus `useActivityMergeMutations`) shows the originals in an AG Grid table built from the page's column definitions, edited through the page's `onCellValueChanged`; see
+  `node(id:)` query plus `useActivityMergeMutations`) shows the originals in an AG Grid table built from the page's column definitions, edited through the page's `onCellValueChanged`; the grid gets copies of the
+  Relay rows because it writes an edited value into the row object; see
   [ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md).
 - **Lists:** a list is a Relay connection (`@connection` in a `@refetchable`
   fragment on the page) with cursor paging from the API. A page that only needs

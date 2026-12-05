@@ -99,8 +99,8 @@ src/backend/
 - Activities are soft deleted (`NotDeleted` filter). The originals of a merged
   activity are hidden by the `NotMergeMember` filter
   ([ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md)).
-  `averageSpeed` and the sums of a merged activity are calculated by the
-  domain code and stored.
+  `averageSpeed`, and the sums and elapsed time of a merged activity, are
+  calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
   - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and

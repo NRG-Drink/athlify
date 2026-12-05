@@ -21,6 +21,9 @@ public class Activity : Entity, IOwned
     /// <summary>Duration in seconds.</summary>
     public int Time { get; set; }
 
+    /// <summary>Seconds from the start to the end, stops included; empty means the same as <see cref="Time"/>.</summary>
+    public int? ElapsedTime { get; set; }
+
     /// <summary>Distance in kilometers.</summary>
     public double Distance { get; set; }
 

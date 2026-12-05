@@ -25,6 +25,10 @@ export interface ActivityInputValues {
    * Imported rides have seconds the form does not show; they are kept while the minutes are unchanged.
    */
   time: number | null
+  /** Like `duration`; empty for "same as the duration". */
+  elapsedDuration: string
+  /** The stored elapsed time in seconds, kept like `time`; `null` when not recorded. */
+  elapsedTime: number | null
   distance: string
   elevationGain: string
   /** Empty for "no bicycle". */
@@ -53,6 +57,7 @@ export interface ActivityInputSource {
   date: string
   type: string
   time: number
+  elapsedTime: number | null | undefined
   distance: number
   elevationGain?: number | null
   description?: string | null
@@ -109,6 +114,8 @@ export function newActivityValues(
     type: asEnum(activityTypes, defaults.type) ?? 'ROAD',
     duration: '',
     time: null,
+    elapsedDuration: '',
+    elapsedTime: null,
     distance: '',
     elevationGain: '',
     vehicleId: defaults.vehicleId ?? '',
@@ -131,6 +138,8 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     type: asEnum(activityTypes, activity.type) ?? 'ROAD',
     duration: formatDuration(activity.time),
     time: activity.time,
+    elapsedDuration: activity.elapsedTime == null ? '' : formatDuration(activity.elapsedTime),
+    elapsedTime: activity.elapsedTime ?? null,
     distance: String(activity.distance),
     elevationGain: numberText(activity.elevationGain),
     vehicleId: activity.vehicle?.id ?? '',
@@ -167,15 +176,26 @@ export function validate(
   else if (date.getTime() > now.getTime() + DAY_MS)
     errors.date = t('activities.form.errors.futureDate')
 
-  if (values.duration.trim() === '') errors.duration = t('form.errors.required')
-  else {
-    const seconds = parseDuration(values.duration)
-    if (seconds === null) errors.duration = t('activities.form.errors.duration')
-    else if (seconds <= 0) errors.duration = t('form.errors.positive')
-    else if (!(seconds <= MAX_DURATION_SECONDS))
-      errors.duration = t('activities.form.errors.durationRange', {
+  const durationError = (raw: string) => {
+    const entered = parseDuration(raw)
+    if (entered === null) return t('activities.form.errors.duration')
+    if (entered <= 0) return t('form.errors.positive')
+    if (!(entered <= MAX_DURATION_SECONDS))
+      return t('activities.form.errors.durationRange', {
         max: formatDuration(MAX_DURATION_SECONDS),
       })
+    return undefined
+  }
+
+  const durationProblem =
+    values.duration.trim() === '' ? t('form.errors.required') : durationError(values.duration)
+  if (durationProblem) errors.duration = durationProblem
+
+  if (values.elapsedDuration.trim() !== '') {
+    const elapsed = durationError(values.elapsedDuration)
+    if (elapsed) errors.elapsedDuration = elapsed
+    else if (!errors.duration && elapsedSeconds(values)! < seconds(values))
+      errors.elapsedDuration = t('activities.form.errors.elapsedShorter')
   }
 
   const distance = parseDecimal(values.distance)
@@ -227,11 +247,21 @@ export function validate(
   return errors
 }
 
-/** The entered duration; the stored seconds when the minutes still match them. */
+function keepingStoredSeconds(raw: string, stored: number | null): number {
+  const entered = parseDuration(raw) ?? 0
+  return stored !== null && entered === stored - (stored % 60) ? stored : entered
+}
+
 function seconds(values: ActivityInputValues): number {
-  const entered = parseDuration(values.duration) ?? 0
-  const { time } = values
-  return time !== null && entered === time - (time % 60) ? time : entered
+  return keepingStoredSeconds(values.duration, values.time)
+}
+
+function elapsedSeconds(values: ActivityInputValues): number | null {
+  if (values.elapsedDuration.trim() === '') return null
+  const elapsed = keepingStoredSeconds(values.elapsedDuration, values.elapsedTime)
+  const time = seconds(values)
+  const sameMinuteAsTime = elapsed < time && elapsed >= time - (time % 60)
+  return sameMinuteAsTime ? time : elapsed
 }
 
 const optionalNumber = (raw: string) => (raw.trim() === '' ? null : parseDecimal(raw))
@@ -242,6 +272,7 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     date: (parseDateTime(values.date) ?? new Date(NaN)).toISOString(),
     type: values.type,
     time: seconds(values),
+    elapsedTime: elapsedSeconds(values),
     distance: parseDecimal(values.distance),
     elevationGain: optionalNumber(values.elevationGain),
     description: values.description.trim() || null,

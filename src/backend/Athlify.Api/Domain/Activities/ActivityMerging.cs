@@ -129,11 +129,19 @@ public sealed class ActivityMerging
         merged.HeartRateMax = originals.Max(a => a.HeartRateMax);
         merged.HeartRateAverage = WeightedHeartRate(originals);
         merged.Date = Ordered(originals).First().Date;
+        merged.ElapsedTime = SpanOrSummedTime(originals, merged.Date, merged.Time);
         merged.Recalculate();
     }
 
     private static IEnumerable<Activity> Ordered(IEnumerable<Activity> originals) =>
         originals.OrderBy(a => a.Date).ThenBy(a => a.Id);
+
+    private static int SpanOrSummedTime(IEnumerable<Activity> originals, DateTime start, int summedTime)
+    {
+        var end = originals.Max(a => a.Date.AddSeconds(a.ElapsedTime ?? a.Time));
+        var span = (int)Math.Min(Math.Round((end - start).TotalSeconds), int.MaxValue);
+        return Math.Max(span, summedTime);
+    }
 
     private static int? WeightedHeartRate(IReadOnlyCollection<Activity> originals)
     {

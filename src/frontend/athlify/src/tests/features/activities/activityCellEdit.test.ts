@@ -9,6 +9,7 @@ const row: ActivityInputSource = {
   date: '2025-05-15T07:30:00.000Z',
   type: 'ROAD',
   time: 5400,
+  elapsedTime: 9000,
   distance: 42.5,
   elevationGain: 300,
   description: 'Morning ride',
@@ -24,6 +25,24 @@ const row: ActivityInputSource = {
 }
 
 describe('activityInputFromCellChange', () => {
+  it('keeps the elapsed time when another cell changes, and clears or sets it from its own', () => {
+    expect(activityInputFromCellChange(row, 'distance', '50', t)).toMatchObject({
+      input: { elapsedTime: 9000 },
+    })
+    expect(activityInputFromCellChange(row, 'elapsedTime', '2:45', t)).toMatchObject({
+      input: { elapsedTime: 9900 },
+    })
+    expect(activityInputFromCellChange(row, 'elapsedTime', '', t)).toMatchObject({
+      input: { elapsedTime: null },
+    })
+  })
+
+  it('rejects a duration above the elapsed time', () => {
+    expect(activityInputFromCellChange(row, 'time', '3:00', t)).toEqual({
+      error: 'Die Gesamtzeit darf nicht kürzer als die Dauer sein.',
+    })
+  })
+
   it('converts edited date, duration and decimal cells into one valid input', () => {
     expect(activityInputFromCellChange(row, 'time', '1,25', t)).toMatchObject({
       input: { time: 4500 },

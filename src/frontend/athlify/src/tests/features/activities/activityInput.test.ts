@@ -60,6 +60,35 @@ describe('parseDuration', () => {
   })
 })
 
+describe('elapsed time', () => {
+  it('is optional and sent as null when empty', () => {
+    expect(toInput(valid()).elapsedTime).toBeNull()
+    expect(toInput(valid({ elapsedDuration: '2:00' })).elapsedTime).toBe(7200)
+  })
+
+  it('keeps the stored seconds while the minutes are unchanged', () => {
+    const values = valid({ elapsedDuration: '2:00', elapsedTime: 7259 })
+
+    expect(toInput(values).elapsedTime).toBe(7259)
+  })
+
+  it('is raised to the stored time when the typed minutes equal those of the time', () => {
+    const values = valid({ duration: '1:02', time: 3725, elapsedDuration: '1:02' })
+
+    expect(validate(values, t, now)).toEqual({})
+    expect(toInput(values)).toMatchObject({ time: 3725, elapsedTime: 3725 })
+  })
+
+  it('must not be shorter than the duration and must be a duration', () => {
+    expect(validate(valid({ elapsedDuration: '1:29' }), t, now).elapsedDuration).toBe(
+      'Die Gesamtzeit darf nicht kürzer als die Dauer sein.',
+    )
+    expect(validate(valid({ elapsedDuration: 'abc' }), t, now).elapsedDuration).toBe(
+      'Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.',
+    )
+  })
+})
+
 describe('validate', () => {
   it('accepts a minimal ride', () => {
     expect(validate(valid(), t, now)).toEqual({})
@@ -166,6 +195,7 @@ describe('toInput', () => {
       date: now.toISOString(),
       type: 'ROAD',
       time: 5400,
+      elapsedTime: null,
       distance: 42.5,
       elevationGain: null,
       description: null,
@@ -226,6 +256,7 @@ describe('input values', () => {
     date: new Date(2026, 9, 1, 18, 15).toISOString(),
     type: 'GRAVEL',
     time: 3725,
+    elapsedTime: null,
     distance: 98,
     elevationGain: null,
     description: 'Gotthard-Runde',

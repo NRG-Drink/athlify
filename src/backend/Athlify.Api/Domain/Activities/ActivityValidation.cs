@@ -12,6 +12,7 @@ public sealed class ActivityValidation
     {
         var errors = new ValidationErrors();
         errors.AddIf(input.Time <= 0, "Time must be greater than 0.");
+        errors.AddIf(input.ElapsedTime < input.Time, "Elapsed time must not be shorter than the time.");
         errors.AddIf(!(input.Distance >= 0), "Distance must not be negative.");
         errors.AddIf(input.ElevationGain < 0, "Elevation gain must not be negative.");
         errors.AddIf(UtcDateTime.Normalize(input.Date) > now.AddDays(UtcDateTime.FutureToleranceDays), "The date must not be in the future.");

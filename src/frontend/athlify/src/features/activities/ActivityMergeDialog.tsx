@@ -22,6 +22,7 @@ const dialogQuery = graphql`
         type
         description
         time
+        elapsedTime
         distance
         averageSpeed
         elevationGain
@@ -55,6 +56,7 @@ const dialogQuery = graphql`
           type
           description
           time
+          elapsedTime
           distance
           averageSpeed
           elevationGain
@@ -130,15 +132,21 @@ function ActivityMergeDialogContent({
     { id: mergedId },
     { fetchKey, fetchPolicy: 'network-only' },
   )
+  const merged = data.node?.__typename === 'Activity' ? data.node : null
   const [fullscreen, setFullscreen] = useState(false)
   const { containerRef, gridRef, fixedHeight } = useFittedGridHeight(
-    `${data.node?.__typename === 'Activity' ? data.node.mergedActivities.length : 0}:${fullscreen}`,
+    `${merged?.mergedActivities.length ?? 0}:${fullscreen}`,
   )
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
   const mutations = useActivityMergeMutations()
-  const parent: ActivityRow | null = data.node?.__typename === 'Activity' ? data.node : null
-  const originals: readonly ActivityRow[] =
-    data.node?.__typename === 'Activity' ? data.node.mergedActivities : []
+  const parentRows = useMemo<ActivityRow[] | undefined>(
+    () => (merged ? [{ ...merged }] : undefined),
+    [merged],
+  )
+  const originals = useMemo<ActivityRow[]>(
+    () => merged?.mergedActivities.map((original) => ({ ...original })) ?? [],
+    [merged],
+  )
   const missing = originals.length === 0
 
   useEffect(() => {
@@ -305,8 +313,8 @@ function ActivityMergeDialogContent({
                       height={fixedHeight === null ? 'auto' : `${fixedHeight}px`}
                       domLayout={fixedHeight === null ? 'autoHeight' : 'normal'}
                       busy={mutations.isSaving}
-                      rowData={[...originals]}
-                      pinnedTopRowData={parent ? [parent] : undefined}
+                      rowData={originals}
+                      pinnedTopRowData={parentRows}
                       columnDefs={originalColumns}
                       getRowId={({ data: row }) => row.id}
                       defaultColDef={{ resizable: true, minWidth: 100 }}
