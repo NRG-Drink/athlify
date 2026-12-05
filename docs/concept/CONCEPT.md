@@ -233,8 +233,9 @@ Activities can be assigned to a bicycle so that its usage and mileage can be
 analyzed on the Dashboard. Synchronization never creates or changes
 bicycles.
 
-When a bicycle is selected, the user can either open its detailed information
-or filter the Garage to show the gadgets assigned to that bicycle.
+The Garage shows everything inline; there is no detail view and no filter. A
+bicycle shows its distance, most urgent maintenance state and the names of its
+mounted gadgets that are not deactivated.
 
 **Gadgets** are additional equipment such as bike computers, heart-rate
 monitors or sensors. A gadget contains the same equipment information:
@@ -252,8 +253,9 @@ monitors or sensors. A gadget contains the same equipment information:
 Gadgets can be assigned to activities and can be managed independently of
 bicycles.
 
-When a gadget is selected, the user can view its details, all linked bicycles
-and its maintenance intervals. The "Up next" section lists the current cycles
+A gadget shows its distance, most urgent maintenance state and all linked
+bicycles. A mounted gadget without a purchase date says that all rides of its
+bicycles count. The "Up next" section lists the current cycles
 with their calculated status, progress and last service date; cycles that are
 fine or inactive are folded away. "Log service" sets a cycle's last service
 date (today unless changed, never in the future). It does not create
@@ -566,18 +568,21 @@ The calendar view is a separate page next to the Activities table, reachable thr
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ Garage                                      [+ Bicycle]     │
+│ Garage                                          [+ Add]     │
+│ 0 due · 1 due soon · 2 bicycles · 1 gadget                  │
 ├─────────────────────────────────────────────────────────────┤
+│ Up next                                                     │
+│ Brake pads · Speedy    Due soon    [Log service]  […]       │
 │ Bicycles                                                    │
 │ ┌──────────────────────┐  ┌──────────────────────┐         │
 │ │   Bicycle photo       │  │   Bicycle photo       │         │
-│ │ Road bike "Speedy"    │  │ Gravel bike "Trail"   │         │
-│ │ 1,240 km       [Edit] │  │ 580 km         [Edit] │         │
+│ │ Speedy          […]   │  │ Trail           […]   │         │
+│ │ 1,240 km   Due soon   │  │ 580 km                │         │
+│ │ Gadgets: Computer     │  │ Gadgets: none         │         │
 │ └──────────────────────┘  └──────────────────────┘         │
 │ Gadgets                                                     │
-│ Bike computer                                     [Edit]   │
-│ Maintenance                                                 │
-│ Brake pads      Due soon       [View details]               │
+│ Computer   320 km     All good                    […]       │
+│ Mounted on: Speedy                                          │
 └─────────────────────────────────────────────────────────────┘
 ```
 
