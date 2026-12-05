@@ -21,6 +21,8 @@ public static class DomainErrors
     public const string WahooAlreadyConnectedCode = "WAHOO_ALREADY_CONNECTED";
     public const string WahooRateLimitedCode = "WAHOO_RATE_LIMITED";
     public const string WahooUnavailableCode = "WAHOO_UNAVAILABLE";
+    public const string WahooAuthorizationRevokedCode = "WAHOO_AUTHORIZATION_REVOKED";
+    public const string WahooSyncConflictCode = "WAHOO_SYNC_CONFLICT";
 
     public static GraphQLException Validation(string message) =>
         new(ErrorBuilder.New().SetMessage(message).SetCode(ValidationCode).Build());

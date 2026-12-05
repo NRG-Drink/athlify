@@ -34,6 +34,8 @@ public partial class Program
             .AddProjections()
             .AddFiltering()
             .AddSorting()
+            // A first Wahoo synchronization reads the whole ride history page by page.
+            .ModifyRequestOptions(options => options.ExecutionTimeout = TimeSpan.FromMinutes(2))
             .ModifyPagingOptions(options =>
             {
                 options.DefaultPageSize = 100;

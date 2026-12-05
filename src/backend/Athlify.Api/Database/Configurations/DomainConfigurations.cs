@@ -149,6 +149,15 @@ public class WahooCredentialsConfiguration : IEntityTypeConfiguration<WahooCrede
     }
 }
 
+public class WahooSkippedWorkoutConfiguration : IEntityTypeConfiguration<WahooSkippedWorkout>
+{
+    public void Configure(EntityTypeBuilder<WahooSkippedWorkout> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(s => new { s.UserId, s.WorkoutId }).IsUnique();
+    }
+}
+
 public class WahooConnectionConfiguration : IEntityTypeConfiguration<WahooConnection>
 {
     public void Configure(EntityTypeBuilder<WahooConnection> builder)

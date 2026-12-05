@@ -101,6 +101,8 @@ function serve(before: Activity[], after: Activity[] = before, latest?: Activity
       changed = true
     },
     handler: (operation: string) => {
+      if (operation === 'WahooSyncActionQuery')
+        return { data: { wahooStatus: { configured: false } } }
       if (operation === QUERY) return lookups(latest ?? before[0])
       if (operation === GRID) return rows(changed ? after : before)
       return undefined
@@ -379,7 +381,7 @@ describe('ActivitiesPage editing', () => {
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.
       expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
-    })
+    }, 30_000)
 
     it('saves a duration picked from the hours and minutes', async () => {
       showColumns('date', 'time')

@@ -190,6 +190,9 @@ type Mutation {
   completeWahooConnection(code: String!, state: String!): WahooStatus!
     @cost(weight: "10")
   checkWahooConnection: WahooCheckResult! @cost(weight: "10")
+  previewWahooSync: WahooPreview! @cost(weight: "10")
+  importWahooSync(decisions: [WahooRideDecisionInput!]!): WahooImportResult!
+    @cost(weight: "10")
   disconnectWahoo: WahooDisconnectResult! @cost(weight: "10")
 }
 
@@ -489,10 +492,53 @@ type WahooDisconnectResult {
   deauthorized: Boolean!
 }
 
+type WahooDuplicateRide {
+  ride: WahooRideValues!
+  match: WahooMatch!
+  preselected: Boolean!
+}
+
+type WahooImportResult {
+  importedCount: Int!
+  importedDistance: Float!
+  linkedCount: Int!
+  waitingCount: Int!
+  skippedCount: Int!
+  staleCount: Int!
+  singleRide: WahooRideValues
+}
+
+type WahooMatch {
+  activityId: ID!
+  date: DateTime!
+  time: Int!
+  distance: Float!
+}
+
+type WahooPreview {
+  newRideCount: Int!
+  newRideDistance: Float!
+  duplicates: [WahooDuplicateRide!]!
+  skippedCount: Int!
+}
+
+type WahooRideValues {
+  wahooWorkoutId: String!
+  date: DateTime!
+  type: ActivityType!
+  time: Int!
+  distance: Float!
+  elevationGain: Float
+  description: String
+}
+
 type WahooStatus {
   configured: Boolean!
   clientId: String
   connected: Boolean!
+  lastSyncAt: DateTime
+  lastSyncStatus: SyncStatus!
+  lastSyncError: String
 }
 
 "The node interface is implemented by entities that have a global unique identifier."
@@ -1041,6 +1087,13 @@ input VehicleSortInput {
   modifiedAt: SortEnumType @cost(weight: "10")
 }
 
+input WahooRideDecisionInput {
+  wahooWorkoutId: String!
+  action: WahooDecisionAction!
+  activityId: ID
+  type: ActivityType
+}
+
 enum ActivityType {
   ROAD
   MOUNTAIN
@@ -1107,6 +1160,12 @@ enum Source {
   MERGED
 }
 
+enum SyncStatus {
+  NEVER
+  SUCCESS
+  FAILED
+}
+
 enum UserRole {
   USER
   ADMIN
@@ -1118,6 +1177,12 @@ enum WahooCheckOutcome {
   MISSING_PERMISSION
   RATE_LIMITED
   UNAVAILABLE
+}
+
+enum WahooDecisionAction {
+  LINK
+  IMPORT
+  SKIP
 }
 
 enum Wind {

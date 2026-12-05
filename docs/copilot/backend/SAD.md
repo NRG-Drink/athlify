@@ -9,16 +9,15 @@
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
 provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
-endpoints. Wahoo synchronization and Dashboard analyses are not implemented
-yet.
+endpoints and the Wahoo synchronization. Dashboard analyses are not
+implemented yet.
 
 ## Architecture Style
 
 The backend is a modular monolith with one folder per domain area under
 `Domain/`, a shared EF Core DbContext as the data-access boundary and Hot
 Chocolate resolvers as the GraphQL layer. Authenticated sessions and
-owner-scoped data access are implemented; Wahoo synchronization and
-analytics remain future modules.
+owner-scoped data access are implemented; analytics remain a future module.
 
 ## Technology Stack
 
@@ -63,7 +62,7 @@ src/backend/
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
-│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, Wahoo client (ADR-022)
+│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
 ```
@@ -170,8 +169,13 @@ src/backend/
   Events, Activities (with tags; merged activities with hidden originals), Garage equipment (bicycles, one
   of them deactivated, gadgets and maintenance cycles; assigned to activities
   without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
-- Authenticated sessions and owner-scoped access are implemented. Wahoo
-  synchronization and Dashboard analysis are not.
+- Authenticated sessions and owner-scoped access are implemented. Dashboard
+  analysis is not.
+- `WahooSync` previews and imports rides. It reads all pages through
+  `WahooConnections.CallAsync`, lets `WahooImportPlanner` (no I/O) map them and
+  find possible duplicates, and saves one import in a single `SaveChanges`.
+  Known rides include soft-deleted and merged-away activities and the skipped
+  ones. Every attempt records time, status and error code on the connection.
 - Users connect Wahoo with their own app credentials
   ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooConnections` is the
   only module that decrypts secrets and tokens; it refreshes tokens under a
@@ -270,7 +274,7 @@ are reconciled before records are exposed to the frontend.
 
 | Service | Purpose | Authentication |
 | ------- | ------- | -------------- |
-| Wahoo | Connect an account; importing cycling rides is planned | OAuth2 with each user's own app credentials, managed by the backend |
+| Wahoo | Connect an account and import cycling rides | OAuth2 with each user's own app credentials, managed by the backend |
 
 ## Security Model
 

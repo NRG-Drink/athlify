@@ -8,12 +8,15 @@ interface QueryBoundaryProps {
   /** Replaces the default spinner while the query is loading, for example with a skeleton of the page. */
   fallback?: ReactNode
   errorMessage?: string
+  /** Replaces the error state with its retry, for an optional part of a page; `null` shows nothing. */
+  errorFallback?: ReactNode
 }
 
 interface ErrorBoundaryProps {
   children: ReactNode
   onRetry: () => void
   errorMessage?: string
+  errorFallback?: ReactNode
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
@@ -34,6 +37,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
 
   render() {
     if (this.state.failed) {
+      if (this.props.errorFallback !== undefined) return this.props.errorFallback
       return <PageErrorState message={this.props.errorMessage} onRetry={this.retry} />
     }
     return this.props.children
@@ -44,10 +48,18 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
  * Maps a data component's three states onto the Page states: loading (Suspense), failed (error
  * boundary with retry) and loaded. The page header stays visible in all of them.
  */
-export function QueryBoundary({ children, onRetry, fallback, errorMessage }: QueryBoundaryProps) {
+export function QueryBoundary({
+  children,
+  onRetry,
+  fallback,
+  errorMessage,
+  errorFallback,
+}: QueryBoundaryProps) {
   return (
-    <ErrorBoundary onRetry={onRetry} errorMessage={errorMessage}>
-      <Suspense fallback={fallback ?? <LoadingIndicator />}>{children}</Suspense>
+    <ErrorBoundary onRetry={onRetry} errorMessage={errorMessage} errorFallback={errorFallback}>
+      <Suspense fallback={fallback === undefined ? <LoadingIndicator /> : fallback}>
+        {children}
+      </Suspense>
     </ErrorBoundary>
   )
 }

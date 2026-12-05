@@ -5,7 +5,7 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 These are target security requirements. The backend implements authenticated
 sessions and enforces ownership for every personal record
 ([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)). Users can
-connect Wahoo; synchronization remains planned.
+connect Wahoo and import their rides.
 
 ## Authentication and authorization
 
@@ -44,6 +44,10 @@ connect Wahoo; synchronization remains planned.
   does not block the deletion.
 - Wahoo's API agreement requires deleting a user's data on revocation; keeping
   imported rides after disconnecting is an accepted deviation
+  ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).
+- Wahoo's agreement also does not allow changing its data. Imported rides stay
+  fully editable; the team accepts this deviation for the school project, and it
+  must be reconsidered before any other use
   ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).
 - Communication is encrypted.
 - Inputs are validated server-side.

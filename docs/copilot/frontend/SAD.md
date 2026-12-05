@@ -67,7 +67,11 @@ signed-in user edit their own profile, language and password, and set up the
 Wahoo connection (`features/wahoo/`): their app credentials, connecting,
 checking the connection on request and disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
 connection once and removes the query
-([ADR-022](../adr/ADR-022-wahoo-integration.md)). Administrators
+([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooSyncAction` in the
+Activities toolbar and the connected panel open `WahooSyncDialog` (preview,
+duplicate decisions, result). The action loads its own status inside a silent
+boundary, so it never delays or breaks the grid, and the grid reloads its rows
+after an import. Administrators
 manage users (list, create, edit, set a new password, delete with a
 confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
@@ -443,7 +447,7 @@ flowchart LR
 | Service               | Purpose                                               | Authentication                   |
 | --------------------- | ----------------------------------------------------- | -------------------------------- |
 | Backend API / GraphQL | Personal data, calculations and mutations             | Application authentication       |
-| Wahoo                 | Account connection (the browser visits its consent page); synchronization planned | Backend-managed OAuth/token flow |
+| Wahoo                 | Account connection (the browser visits its consent page), sync preview and import | Backend-managed OAuth/token flow |
 
 ## Security Model
 

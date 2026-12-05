@@ -44,6 +44,12 @@ public sealed class ScriptedWahooApi : IWahooApi
     public WahooFailure? UserFailure { get; set; }
     public int Refreshes => _refreshes;
     public List<string> Deauthorized { get; } = [];
+    public List<WahooWorkout> Workouts { get; } = [];
+    public WahooFailure? WorkoutsFailure { get; set; }
+    public List<int> RequestedPages { get; } = [];
+
+    /// <summary>Caps the page size so tests can force several pages.</summary>
+    public int MaxPerPage { get; set; } = int.MaxValue;
 
     public WahooApp? ExchangedWith { get; private set; }
     public string? ExchangedRedirectUri { get; private set; }
@@ -81,6 +87,22 @@ public sealed class ScriptedWahooApi : IWahooApi
 
     public Task EnsureWorkoutsReadableAsync(string accessToken, CancellationToken cancellationToken) =>
         CanReadWorkouts ? Task.CompletedTask : throw new WahooApiException(WahooFailure.Forbidden);
+
+    public Task<WahooWorkoutPage> GetWorkoutsAsync(
+        string accessToken,
+        int page,
+        int perPage,
+        CancellationToken cancellationToken)
+    {
+        if (WorkoutsFailure is { } failure)
+        {
+            throw new WahooApiException(failure);
+        }
+
+        RequestedPages.Add(page);
+        var size = Math.Min(perPage, MaxPerPage);
+        return Task.FromResult(new WahooWorkoutPage(Workouts.Skip((page - 1) * size).Take(size).ToList(), Workouts.Count));
+    }
 
     public Task DeauthorizeAsync(string accessToken, CancellationToken cancellationToken)
     {

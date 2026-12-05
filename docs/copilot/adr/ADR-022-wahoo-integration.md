@@ -35,7 +35,8 @@ be changed while the application runs, from the Settings page, without a server 
   server, bound to the user and valid for ten minutes.
 - One backend module (`Domain/Wahoo`) sees secrets and tokens. It talks to Wahoo through `IWahooApi`; tests replace it with a
   scripted client.
-- For the synchronization (planned): the preview stores nothing, and a ride is imported once.
+- For the synchronization: the preview stores nothing, the import reads Wahoo again and takes every value from that
+  answer (the browser only sends decisions), and a ride is imported once.
 
 ## Consequences
 
@@ -49,10 +50,12 @@ be changed while the application runs, from the Settings page, without a server 
 - Losing or changing the encryption key makes stored secrets and tokens unreadable; users enter their credentials and
   connect again.
 - Not verified against Wahoo: that the callback returns `state`, that `localhost` is accepted as redirect address, and
-  that refreshing works with the requested scopes.
+  that refreshing works with the requested scopes. For the synchronization also: that the ride list contains each
+  ride's summary, the page size of 100, the TSS field and the rate limits.
 
 ## Implementation Notes
 
 - GraphQL: [API design](../../concept/api-design.md#wahoo-connection).
 - Settings: [configuration](../../CONFIGURATION.md#wahoo).
-- The migration `AddWahooConnection` replaces the unused Strava placeholders.
+- The migration `AddWahooConnection` replaces the unused Strava placeholders; `AddWahooSkippedWorkouts` adds the rides
+  never to import.

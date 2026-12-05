@@ -25,4 +25,21 @@ public class WahooPostgresTests
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
+
+    [Test]
+    public async Task ARideIsSkippedOncePerUserOnPostgreSql()
+    {
+        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
+            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
+        await using var factory = new PostgresWebApplicationFactory();
+        await factory.CreateClientForNewUserAsync("luca@example.com");
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        var userId = await db.Users.IgnoreQueryFilters().Select(u => u.Id).OrderBy(id => id).LastAsync();
+        db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { UserId = userId, WorkoutId = 5 });
+        await db.SaveChangesAsync();
+        db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { UserId = userId, WorkoutId = 5 });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
 }

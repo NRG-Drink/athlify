@@ -17,10 +17,18 @@ public sealed class WahooConnections(
     private const int MaxRedirectUriLength = 500;
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromMinutes(1);
 
-    public async Task<WahooStatus> GetStatusAsync(AthlifyDbContext db, CancellationToken cancellationToken) => new(
-        settings.IsConfigured,
-        await db.WahooCredentials.Select(c => c.ClientId).FirstOrDefaultAsync(cancellationToken),
-        await IsConnectedAsync(db, cancellationToken));
+    public async Task<WahooStatus> GetStatusAsync(AthlifyDbContext db, CancellationToken cancellationToken)
+    {
+        var clientId = await db.WahooCredentials.Select(c => c.ClientId).FirstOrDefaultAsync(cancellationToken);
+        var connection = await db.WahooConnections.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+        return new WahooStatus(
+            settings.IsConfigured,
+            clientId,
+            connection is not null,
+            connection?.LastSyncAt,
+            connection?.LastSyncStatus ?? SyncStatus.Never,
+            connection?.LastSyncError);
+    }
 
     public async Task SaveCredentialsAsync(
         AthlifyDbContext db,
@@ -170,13 +178,7 @@ public sealed class WahooConnections(
     {
         var deauthorized = await TryDeauthorizeAsync(db, userId, cancellationToken)
             ?? throw DomainErrors.Wahoo(DomainErrors.WahooNotConnectedCode);
-        var connection = await db.WahooConnections.FirstOrDefaultAsync(cancellationToken);
-        if (connection is not null)
-        {
-            db.WahooConnections.Remove(connection);
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
+        await RemoveConnectionAsync(db, userId, cancellationToken);
         return deauthorized;
     }
 
@@ -247,6 +249,36 @@ public sealed class WahooConnections(
         }
     }
 
+    /// <summary>
+    /// Runs a Wahoo request with the user's access token; a rejected token removes the connection.
+    /// </summary>
+    public async Task<T> CallAsync<T>(
+        AthlifyDbContext db,
+        int userId,
+        Func<string, Task<T>> request,
+        CancellationToken cancellationToken)
+    {
+        ThrowIfNotConfigured();
+        var accessToken = await GetAccessTokenAsync(db, userId, cancellationToken);
+        try
+        {
+            return await request(accessToken);
+        }
+        catch (WahooApiException exception) when (exception.Failure == WahooFailure.Unauthorized)
+        {
+            await RemoveConnectionAsync(db, userId, cancellationToken);
+            throw;
+        }
+    }
+
+    public string ErrorCode(WahooFailure failure, string unauthorizedCode) => failure switch
+    {
+        WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => unauthorizedCode,
+        WahooFailure.Forbidden => DomainErrors.WahooScopeMissingCode,
+        WahooFailure.RateLimited => DomainErrors.WahooRateLimitedCode,
+        _ => DomainErrors.WahooUnavailableCode,
+    };
+
     private async Task RemoveConnectionAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         db.WahooConnections.RemoveRange(await Owned(db, userId).ToListAsync(cancellationToken));
@@ -309,11 +341,6 @@ public sealed class WahooConnections(
         }
     }
 
-    private GraphQLException ToError(WahooApiException exception) => DomainErrors.Wahoo(exception.Failure switch
-    {
-        WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => DomainErrors.WahooCredentialsRejectedCode,
-        WahooFailure.Forbidden => DomainErrors.WahooScopeMissingCode,
-        WahooFailure.RateLimited => DomainErrors.WahooRateLimitedCode,
-        _ => DomainErrors.WahooUnavailableCode,
-    });
+    private GraphQLException ToError(WahooApiException exception) =>
+        DomainErrors.Wahoo(ErrorCode(exception.Failure, DomainErrors.WahooCredentialsRejectedCode));
 }

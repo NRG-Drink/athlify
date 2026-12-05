@@ -1,14 +1,72 @@
 using Athlify.Api.Database;
+using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
+using HotChocolate.Types.Relay;
+using System.Globalization;
 
 namespace Athlify.Api.Domain.Wahoo;
 
 /// <summary>
 /// The signed-in user's Wahoo setup as the API shows it: whether the server allows it, the client ID they entered
-/// and whether their account is connected.
+/// whether their account is connected and how the latest synchronization went.
 /// </summary>
-public sealed record WahooStatus(bool Configured, string? ClientId, bool Connected);
+public sealed record WahooStatus(
+    bool Configured,
+    string? ClientId,
+    bool Connected,
+    DateTime? LastSyncAt,
+    SyncStatus LastSyncStatus,
+    string? LastSyncError);
+
+/// <summary>The values of a Wahoo ride; the Wahoo id travels as a string.</summary>
+public sealed record WahooRideValues(
+    string WahooWorkoutId,
+    DateTime Date,
+    ActivityType Type,
+    int Time,
+    double Distance,
+    double? ElevationGain,
+    string? Description);
+
+/// <summary>The manual activity a ride may be the same as.</summary>
+public sealed record WahooMatch(
+    [property: ID<Activity>] int ActivityId,
+    DateTime Date,
+    int Time,
+    double Distance);
+
+/// <summary>A possible duplicate to decide.</summary>
+public sealed record WahooDuplicateRide(WahooRideValues Ride, WahooMatch Match, bool Preselected);
+
+/// <summary>What a synchronization would do.</summary>
+public sealed record WahooPreview(
+    int NewRideCount,
+    double NewRideDistance,
+    IReadOnlyList<WahooDuplicateRide> Duplicates,
+    int SkippedCount);
+
+/// <summary>What an import did; <c>SingleRide</c> is set when exactly one ride was imported.</summary>
+public sealed record WahooImportResult(
+    int ImportedCount,
+    double ImportedDistance,
+    int LinkedCount,
+    int WaitingCount,
+    int SkippedCount,
+    int StaleCount,
+    WahooRideValues? SingleRide);
+
+/// <summary>The user's choice for a possible duplicate; a ride without one stays for later.</summary>
+public record WahooRideDecisionInput
+{
+    public string WahooWorkoutId { get; set; } = string.Empty;
+    public WahooDecisionAction Action { get; set; }
+
+    [ID<Activity>]
+    public int? ActivityId { get; set; }
+
+    public ActivityType? Type { get; set; }
+}
 
 /// <summary>Result of disconnecting; <c>Deauthorized</c> is false when Wahoo may still hold the grant.</summary>
 public sealed record WahooDisconnectResult(WahooStatus Status, bool Deauthorized);
@@ -98,6 +156,54 @@ public sealed partial class WahooMutation
         return new WahooCheckResult(outcome, await connections.GetStatusAsync(db, cancellationToken));
     }
 
+    public async Task<WahooPreview> PreviewWahooSync(
+        ICurrentUser currentUser,
+        AthlifyDbContext db,
+        WahooSync sync,
+        CancellationToken cancellationToken)
+    {
+        var plan = await sync.PreviewAsync(db, RequireUser(currentUser), cancellationToken);
+        return new WahooPreview(
+            plan.NewRides.Count,
+            plan.NewRides.Sum(r => r.Distance),
+            plan.Duplicates
+                .Select(d => new WahooDuplicateRide(
+                    Values(d.Ride),
+                    new WahooMatch(
+                        d.Activity.ActivityId,
+                        d.Activity.Date,
+                        d.Activity.Time,
+                        d.Activity.Distance),
+                    d.Preselected))
+                .ToList(),
+            plan.SkippedCount);
+    }
+
+    public async Task<WahooImportResult> ImportWahooSync(
+        IReadOnlyList<WahooRideDecisionInput> decisions,
+        ICurrentUser currentUser,
+        AthlifyDbContext db,
+        WahooSync sync,
+        CancellationToken cancellationToken)
+    {
+        var chosen = decisions
+            .Select(d => new WahooDecision(
+                long.TryParse(d.WahooWorkoutId, out var workoutId) ? workoutId : 0,
+                d.Action,
+                d.ActivityId,
+                d.Type))
+            .ToList();
+        var outcome = await sync.ImportAsync(db, RequireUser(currentUser), chosen, cancellationToken);
+        return new WahooImportResult(
+            outcome.Imported.Count,
+            outcome.Imported.Sum(r => r.Distance),
+            outcome.LinkedCount,
+            outcome.WaitingCount,
+            outcome.SkippedCount,
+            outcome.StaleCount,
+            outcome.Imported.Count == 1 ? Values(outcome.Imported[0]) : null);
+    }
+
     public async Task<WahooDisconnectResult> DisconnectWahoo(
         ICurrentUser currentUser,
         AthlifyDbContext db,
@@ -107,6 +213,15 @@ public sealed partial class WahooMutation
         var deauthorized = await connections.DisconnectAsync(db, RequireUser(currentUser), cancellationToken);
         return new WahooDisconnectResult(await connections.GetStatusAsync(db, cancellationToken), deauthorized);
     }
+
+    private static WahooRideValues Values(WahooRide ride) => new(
+        ride.WorkoutId.ToString(CultureInfo.InvariantCulture),
+        ride.Date,
+        ride.Type,
+        ride.Time,
+        ride.Distance,
+        ride.ElevationGain,
+        ride.Description);
 
     private static int RequireUser(ICurrentUser currentUser) =>
         currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
