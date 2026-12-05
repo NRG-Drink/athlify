@@ -1,5 +1,13 @@
 import { Box, chakra, Flex, Grid, Text } from '@chakra-ui/react'
-import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type Ref,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike } from 'react-icons/lu'
 import { useFormat } from '../../../i18n/useFormat'
@@ -11,7 +19,7 @@ import type { CalendarNode } from './useCalendarData'
 
 const weekdayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
-const COLUMNS = 'repeat(7, minmax(8rem, 1fr)) minmax(11rem, 1.1fr)'
+const COLUMNS = 'repeat(7, minmax(8rem, 1fr)) minmax(13rem, 1.2fr)'
 const WEEK_MIN_HEIGHT = '9.5rem'
 const DAY_MAX_HEIGHT = '16rem'
 /** Loading starts when this many viewport heights of weeks are left before an edge. */
@@ -173,6 +181,37 @@ function SummaryItem({ label, value }: { label: string; value: string }) {
   )
 }
 
+type FitnessColor = 'chart.ctl' | 'chart.atl' | 'chart.tsb'
+
+function FitnessTile({
+  label,
+  value,
+  color,
+}: {
+  label: string
+  value: string
+  color: FitnessColor
+}) {
+  return (
+    <Flex
+      direction="column"
+      align="center"
+      gap="0"
+      py="1"
+      borderRadius="md"
+      borderWidth="1px"
+      borderColor={`${color}/40`}
+    >
+      <Text as="dt" fontSize="xs" fontWeight="semibold" color={color}>
+        {label}
+      </Text>
+      <Text as="dd" m="0" textStyle="kpiSmall" color={color}>
+        {value}
+      </Text>
+    </Flex>
+  )
+}
+
 function WeekSummaryCell({ week, summary }: { week: CalendarWeek; summary: WeekSummary }) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -184,9 +223,26 @@ function WeekSummaryCell({ week, summary }: { week: CalendarWeek; summary: WeekS
       aria-label={t('activities.calendar.summaryLabel', { date: format.date(week.days[0].date) })}
       p="2"
     >
-      <Text fontSize="xs" fontWeight="semibold" mb="1" color="fg.muted">
+      <Text fontSize="md" color="fg.muted" mb="2">
         {t('activities.calendar.weekNumber', { number: isoWeek(week.days[0].date).week })}
       </Text>
+      <Grid as="dl" templateColumns="repeat(3, 1fr)" gap="1" m="0" mb="3">
+        <FitnessTile
+          label={t('activities.calendar.fitness')}
+          value={fitness(summary.fitness?.ctl)}
+          color="chart.ctl"
+        />
+        <FitnessTile
+          label={t('activities.calendar.fatigue')}
+          value={fitness(summary.fitness?.atl)}
+          color="chart.atl"
+        />
+        <FitnessTile
+          label={t('activities.calendar.form')}
+          value={fitness(summary.fitness?.tsb)}
+          color="chart.tsb"
+        />
+      </Grid>
       <Flex as="dl" direction="column" gap="1" m="0">
         <SummaryItem
           label={t('activities.calendar.time')}
@@ -196,14 +252,14 @@ function WeekSummaryCell({ week, summary }: { week: CalendarWeek; summary: WeekS
           label={t('activities.columns.distance')}
           value={`${format.number(summary.distance, 1)} ${t('activities.units.distance')}`}
         />
-        <SummaryItem label={t('activities.columns.tss')} value={format.number(summary.tss, 0)} />
+        <SummaryItem
+          label={t('activities.columns.tss')}
+          value={`${format.number(summary.tss, 0)} TSS`}
+        />
         <SummaryItem
           label={t('activities.columns.elevationGain')}
           value={`${format.number(summary.elevationGain, 0)} ${t('activities.units.elevation')}`}
         />
-        <SummaryItem label={t('activities.calendar.fitness')} value={fitness(summary.fitness?.ctl)} />
-        <SummaryItem label={t('activities.calendar.fatigue')} value={fitness(summary.fitness?.atl)} />
-        <SummaryItem label={t('activities.calendar.form')} value={fitness(summary.fitness?.tsb)} />
       </Flex>
     </Box>
   )
@@ -296,7 +352,8 @@ export function CalendarGrid({
         const area = scroller.current
         if (!element || !area) return
         const target = element.offsetTop - headerHeight()
-        if (smooth && typeof area.scrollTo === 'function') area.scrollTo({ top: target, behavior: 'smooth' })
+        if (smooth && typeof area.scrollTo === 'function')
+          area.scrollTo({ top: target, behavior: 'smooth' })
         else area.scrollTop = target
       },
       scrollByWeeks: (count) => {
@@ -317,7 +374,8 @@ export function CalendarGrid({
     const area = scroller.current
     const anchor = top.current
     const element = anchor && weekElement(anchor.key)
-    if (area && anchor && element) area.scrollTop = element.offsetTop - headerHeight() - anchor.offset
+    if (area && anchor && element)
+      area.scrollTop = element.offsetTop - headerHeight() - anchor.offset
   }, [firstKey, weekElement])
 
   const frame = useRef(0)
