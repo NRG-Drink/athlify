@@ -23,10 +23,80 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
         }
 
         var tags = await GetOrCreateTagsAsync();
+        var activities = CreateActivityFaker(seed, tags, years).Generate(numberOfEntries);
+
+        database.Context.Activities.AddRange(activities);
+        await database.Context.SaveChangesAsync();
+
+        var ids = activities.Select(activity => activity.Id).ToArray();
+        var persistedActivities = await database.Context.Activities
+            .AsNoTracking()
+            .Where(activity => ids.Contains(activity.Id))
+            .ToListAsync();
+
+        await Assert.That(persistedActivities.Count).IsEqualTo(numberOfEntries);
+        await Assert.That(persistedActivities.All(activity => activity.AverageSpeed is not null)).IsTrue();
+    }
+
+    [Test, Explicit]
+    [Arguments(20261205, 5, 3, 2)]
+    public async Task InsertsMergedActivities(int seed, int numberOfMerges, int originalsPerMerge, int years)
+    {
+        if (numberOfMerges < 1 || originalsPerMerge < ActivityMerging.MinimumMembers)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(originalsPerMerge),
+                $"At least one merge with at least {ActivityMerging.MinimumMembers} originals must be inserted.");
+        }
+
+        var tags = await GetOrCreateTagsAsync();
+        var activityFaker = CreateActivityFaker(seed, tags, years);
+        var merging = new ActivityMerging();
+        var merges = new List<Activity>();
+        for (var index = 0; index < numberOfMerges; index++)
+        {
+            var originals = activityFaker.Generate(originalsPerMerge);
+            AlignAsOneRide(originals);
+            merges.Add(merging.Create(originals));
+        }
+
+        database.Context.Activities.AddRange(merges);
+        await database.Context.SaveChangesAsync();
+
+        var mergeIds = merges.Select(merge => merge.Id).ToArray();
+        var originalCounts = await database.Context.Activities
+            .IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter])
+            .AsNoTracking()
+            .Where(activity => activity.MergedIntoId != null && mergeIds.Contains(activity.MergedIntoId.Value))
+            .GroupBy(activity => activity.MergedIntoId!.Value)
+            .Select(group => group.Count())
+            .ToListAsync();
+        var listedIds = await database.Context.Activities
+            .AsNoTracking()
+            .Where(activity => mergeIds.Contains(activity.Id))
+            .Select(activity => activity.Id)
+            .ToListAsync();
+
+        await Assert.That(listedIds.Count).IsEqualTo(numberOfMerges);
+        await Assert.That(originalCounts.Count).IsEqualTo(numberOfMerges);
+        await Assert.That(originalCounts.All(count => count == originalsPerMerge)).IsTrue();
+    }
+
+    [Test, Explicit]
+    public async Task ClearsActivities()
+    {
+        var includeHidden = new[] { AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter };
+        await database.Context.Activities.IgnoreQueryFilters(includeHidden).ExecuteDeleteAsync();
+
+        await Assert.That(await database.Context.Activities.IgnoreQueryFilters(includeHidden).CountAsync()).IsEqualTo(0);
+    }
+
+    private Faker<Activity> CreateActivityFaker(int seed, List<Tag> tags, int years)
+    {
         var now = DateTime.UtcNow;
         var to = now.AddDays(-1);
         var from = now.AddDays(-365 * years);
-        var activityFaker = new Faker<Activity>()
+        return new Faker<Activity>()
             .UseSeed(seed)
             .RuleFor(activity => activity.UserId, _ => database.OwnerUserId)
             .RuleFor(activity => activity.Date, faker => DateTime.SpecifyKind(faker.Date.Between(from, to), DateTimeKind.Utc))
@@ -53,44 +123,25 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
                     : faker.PickRandom(Enum.GetValues<Wind>()))
             .RuleFor(activity => activity.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
             .FinishWith((_, activity) => activity.Recalculate());
-        var activities = activityFaker.Generate(numberOfEntries);
-
-        var merged = new Activity
-        {
-            UserId = database.OwnerUserId,
-            Date = activities.Take(2).Min(activity => activity.Date),
-            Type = activities[0].Type,
-            Description = "Weekend double",
-            Source = Athlify.Api.Domain.Common.Source.Merged,
-            MergedActivities = activities.Take(2).ToList(),
-        };
-        merged.Time = merged.MergedActivities.Sum(activity => activity.Time);
-        merged.Distance = merged.MergedActivities.Sum(activity => activity.Distance);
-        merged.Recalculate();
-        database.Context.Activities.Add(merged);
-
-        database.Context.Activities.AddRange(activities);
-        await database.Context.SaveChangesAsync();
-
-        var ids = activities.Select(activity => activity.Id).ToArray();
-        var persistedActivities = await database.Context.Activities
-            .IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter])
-            .AsNoTracking()
-            .Where(activity => ids.Contains(activity.Id))
-            .ToListAsync();
-
-        await Assert.That(persistedActivities.Count).IsEqualTo(numberOfEntries);
-        await Assert.That(persistedActivities.All(activity => activity.AverageSpeed is not null)).IsTrue();
-        await Assert.That(persistedActivities.Count(activity => activity.MergedIntoId == merged.Id)).IsEqualTo(2);
     }
 
-    [Test, Explicit]
-    public async Task ClearsActivities()
+    /// <summary>Makes the generated activities follow each other on one day with the type of the first, like a ride with stops.</summary>
+    private static void AlignAsOneRide(List<Activity> originals)
     {
-        var includeHidden = new[] { AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter };
-        await database.Context.Activities.IgnoreQueryFilters(includeHidden).ExecuteDeleteAsync();
+        var first = originals[0];
+        var start = first.Date;
+        foreach (var original in originals)
+        {
+            original.Date = start;
+            original.Type = first.Type;
+            if (first.Type == ActivityType.Indoor)
+            {
+                original.ElevationGain = null;
+                original.Wind = null;
+            }
 
-        await Assert.That(await database.Context.Activities.IgnoreQueryFilters(includeHidden).CountAsync()).IsEqualTo(0);
+            start = start.AddSeconds(original.Time).AddMinutes(45);
+        }
     }
 
     private async Task<List<Tag>> GetOrCreateTagsAsync()
