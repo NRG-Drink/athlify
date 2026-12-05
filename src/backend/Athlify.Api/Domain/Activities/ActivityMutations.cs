@@ -95,6 +95,7 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         target.Date = UtcDateTime.Normalize(input.Date);
         target.Type = input.Type;
         target.Time = input.Time;
+        target.ElapsedTime = input.ElapsedTime;
         target.Distance = input.Distance;
         target.ElevationGain = input.ElevationGain;
         target.Description = Text.OrNull(input.Description);

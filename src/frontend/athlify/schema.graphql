@@ -190,6 +190,7 @@ type Activity implements Node {
   date: DateTime!
   type: ActivityType!
   time: Int!
+  elapsedTime: Int
   distance: Float!
   averageSpeed: Float
   elevationGain: Float
@@ -481,6 +482,7 @@ input ActivityFilterInput {
   date: DateTimeOperationFilterInput
   type: ActivityTypeOperationFilterInput
   time: IntOperationFilterInput
+  elapsedTime: IntOperationFilterInput
   distance: FloatOperationFilterInput
   averageSpeed: FloatOperationFilterInput
   elevationGain: FloatOperationFilterInput
@@ -508,6 +510,7 @@ input ActivityInput {
   date: DateTime!
   type: ActivityType!
   time: Int!
+  elapsedTime: Int
   distance: Float!
   elevationGain: Float
   description: String
@@ -526,6 +529,7 @@ input ActivitySortInput {
   date: SortEnumType @cost(weight: "10")
   type: SortEnumType @cost(weight: "10")
   time: SortEnumType @cost(weight: "10")
+  elapsedTime: SortEnumType @cost(weight: "10")
   distance: SortEnumType @cost(weight: "10")
   averageSpeed: SortEnumType @cost(weight: "10")
   elevationGain: SortEnumType @cost(weight: "10")

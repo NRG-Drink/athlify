@@ -37,6 +37,7 @@ const resetMutation = graphql`
       id
       date
       time
+      elapsedTime
       distance
       averageSpeed
       elevationGain

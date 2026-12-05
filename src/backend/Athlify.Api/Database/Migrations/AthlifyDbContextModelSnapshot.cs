@@ -83,6 +83,9 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<int?>("Effort")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("ElapsedTime")
+                        .HasColumnType("integer");
+
                     b.Property<double?>("ElevationGain")
                         .HasColumnType("double precision");
 

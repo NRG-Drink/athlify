@@ -140,7 +140,8 @@ An activity contains, from a domain perspective:
 - activity type (enum);
 - optionally assigned bicycle;
 - assigned gadgets;
-- time or duration;
+- time or duration (moving time);
+- optionally the elapsed time from start to end, stops included, never shorter than the duration;
 - distance;
 - average speed;
 - elevation gain;

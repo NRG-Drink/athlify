@@ -7,6 +7,7 @@ const activity = (overrides: Partial<MergeSource>): MergeSource => ({
   type: 'ROAD',
   description: null,
   time: 3600,
+  elapsedTime: null,
   distance: 30,
   elevationGain: null,
   tss: null,
@@ -18,6 +19,24 @@ const activity = (overrides: Partial<MergeSource>): MergeSource => ({
 })
 
 describe('previewMerge', () => {
+  it('spans from the first start to the last end, stops included', () => {
+    const merged = previewMerge([
+      activity({ id: 'a', time: 600, elapsedTime: 900 }),
+      activity({ id: 'b', date: '2026-10-16T09:00:00Z', time: 600, elapsedTime: 1000 }),
+    ])
+
+    expect(merged.elapsedTime).toBe(4600)
+  })
+
+  it('takes the summed time when the originals overlap', () => {
+    const merged = previewMerge([
+      activity({ id: 'a' }),
+      activity({ id: 'b', date: '2026-10-16T08:10:00Z' }),
+    ])
+
+    expect(merged.elapsedTime).toBe(7200)
+  })
+
   it('sums the values and takes the first original as the base', () => {
     const merged = previewMerge([
       activity({

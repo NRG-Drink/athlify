@@ -14,7 +14,7 @@ public static class DomainGraphQl
         """;
 
     public const string ActivityFields = """
-        id date type time distance averageSpeed elevationGain tss description
+        id date type time elapsedTime distance averageSpeed elevationGain tss description
         heartRateMin heartRateMax heartRateAverage mood effort wind source stravaActivityId
         createdAt modifiedAt
         vehicle { id brand tags { id name } }
@@ -79,11 +79,13 @@ public static class DomainGraphQl
         string? wind = null,
         string? vehicleId = null,
         string[]? gadgetIds = null,
+        int? elapsedTime = null,
         params string[] tagIds) => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
             type,
             time,
+            elapsedTime,
             distance,
             elevationGain,
             description = (string?)null,

@@ -34,6 +34,9 @@ export function activityInputFromCellChange(
     case 'time':
       values.duration = nextText
       break
+    case 'elapsedTime':
+      values.elapsedDuration = nextText
+      break
     case 'distance':
       values.distance = nextText
       break

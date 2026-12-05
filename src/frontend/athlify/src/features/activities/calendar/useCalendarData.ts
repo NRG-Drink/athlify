@@ -25,6 +25,7 @@ const activitiesQuery = graphql`
         type
         description
         time
+        elapsedTime
         distance
         averageSpeed
         elevationGain

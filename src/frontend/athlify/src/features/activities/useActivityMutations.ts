@@ -15,6 +15,7 @@ const createMutation = graphql`
       type
       description
       time
+      elapsedTime
       distance
       averageSpeed
       elevationGain
@@ -54,6 +55,7 @@ const updateMutation = graphql`
       type
       description
       time
+      elapsedTime
       distance
       averageSpeed
       elevationGain

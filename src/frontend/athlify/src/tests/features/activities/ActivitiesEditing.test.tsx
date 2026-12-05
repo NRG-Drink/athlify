@@ -29,6 +29,7 @@ const base: Activity = {
   date: '2026-10-16T08:00:00Z',
   type: 'ROAD',
   time: 5400,
+  elapsedTime: null,
   distance: 42.5,
   averageSpeed: 28.3,
   elevationGain: null,
@@ -118,6 +119,16 @@ function mockWideViewport() {
         addEventListener: () => {},
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
+  )
+}
+
+function showColumns(...columnIds: (typeof activitiesColumnIds)[number][]) {
+  mockWideViewport()
+  window.localStorage.setItem(
+    ACTIVITIES_COLUMN_STORAGE_KEY,
+    JSON.stringify(
+      activitiesColumnIds.map((colId) => ({ colId, hide: !columnIds.includes(colId) })),
+    ),
   )
 }
 
@@ -254,25 +265,97 @@ describe('ActivitiesPage editing', () => {
     })
   })
 
-  describe('picker cell editors', () => {
-    const showDateAndDuration = () => {
-      mockWideViewport()
-      window.localStorage.setItem(
-        ACTIVITIES_COLUMN_STORAGE_KEY,
-        JSON.stringify(
-          activitiesColumnIds.map((colId) => ({
-            colId,
-            hide: colId !== 'date' && colId !== 'time',
-          })),
-        ),
+  describe('elapsed time', () => {
+    const stopped: Activity = { ...base, elapsedTime: 6300 }
+    const render = () =>
+      page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: stopped } }
+          : serve([stopped]).handler(operation),
       )
+    const edit = async (
+      { user }: ReturnType<typeof render>,
+      shown: string,
+      editorName: string,
+      text: string,
+    ) => {
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: shown })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByRole('textbox', { name: editorName })
+      await waitFor(() => expect(editor).toHaveFocus())
+      await user.clear(editor)
+      await user.type(editor, `${text}{Enter}`)
     }
+
+    it('offers the column and hides it by default', async () => {
+      mockWideViewport()
+      const { user } = render()
+
+      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+
+      const elapsed = await screen.findByRole('checkbox', { name: 'Gesamtzeit' })
+      await waitFor(() => expect(elapsed).not.toBeChecked())
+      expect(screen.getByRole('checkbox', { name: 'Dauer' })).toBeChecked()
+    })
+
+    it('shows "—" as not recorded', async () => {
+      showColumns('date', 'elapsedTime')
+      page(serve([base]).handler)
+
+      expect(await screen.findByRole('img', { name: 'Nicht erfasst' })).toHaveTextContent('—')
+    })
+
+    it('saves an edited elapsed time', async () => {
+      showColumns('date', 'elapsedTime')
+      const view = render()
+
+      await edit(view, '1:45', 'Gesamtzeit', '2:00')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 5400, elapsedTime: 7200 } })
+    })
+
+    it('clears the elapsed time', async () => {
+      showColumns('date', 'elapsedTime')
+      const view = render()
+
+      await edit(view, '1:45', 'Gesamtzeit', '')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { elapsedTime: null } })
+    })
+
+    it('keeps the elapsed time when the duration changes', async () => {
+      showColumns('date', 'time')
+      const view = render()
+
+      await edit(view, '1:30', 'Dauer', '1:40')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 6000, elapsedTime: 6300 } })
+    })
+
+    it('rejects a duration above the elapsed time', async () => {
+      showColumns('date', 'time')
+      const view = render()
+
+      await edit(view, '1:30', 'Dauer', '2:00')
+
+      expect(
+        await screen.findByText('Die Gesamtzeit darf nicht kürzer als die Dauer sein.'),
+      ).toBeInTheDocument()
+      expect(view.calls(UPDATE)).toHaveLength(0)
+    })
+  })
+
+  describe('picker cell editors', () => {
     const updated = (input: Record<string, unknown>) => ({
       data: { updateActivity: { ...base, ...input } },
     })
 
     it('rejects a duration that overflows without sending a mutation', async () => {
-      showDateAndDuration()
+      showColumns('date', 'time')
       const { user, calls } = page((operation) =>
         operation === UPDATE ? updated({}) : okQuery(operation),
       )
@@ -299,7 +382,7 @@ describe('ActivitiesPage editing', () => {
     })
 
     it('saves a duration picked from the hours and minutes', async () => {
-      showDateAndDuration()
+      showColumns('date', 'time')
       const { user, calls } = page((operation) =>
         operation === UPDATE ? updated({ time: 8100 }) : okQuery(operation),
       )
@@ -328,7 +411,7 @@ describe('ActivitiesPage editing', () => {
     })
 
     it('saves a start time picked in the date editor', async () => {
-      showDateAndDuration()
+      showColumns('date', 'time')
       const { user, calls } = page((operation) =>
         operation === UPDATE ? updated({}) : okQuery(operation),
       )
@@ -357,7 +440,7 @@ describe('ActivitiesPage editing', () => {
     })
 
     it('rejects an unreadable date without sending a mutation', async () => {
-      showDateAndDuration()
+      showColumns('date', 'time')
       const { user, calls } = page((operation) =>
         operation === UPDATE ? updated({}) : okQuery(operation),
       )

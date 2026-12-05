@@ -32,6 +32,7 @@ const base: Activity = {
   date: '2026-10-16T08:00:00Z',
   type: 'ROAD',
   time: 5400,
+  elapsedTime: null,
   distance: 42.5,
   averageSpeed: 28.3,
   elevationGain: 300,
@@ -145,6 +146,8 @@ describe('merging activities in the table', () => {
     })
     expect(preview).toHaveTextContent('3:00')
     expect(preview).toHaveTextContent('85')
+    expect(preview).toHaveTextContent('Gesamtzeit')
+    expect(preview).toHaveTextContent('5:30')
     expect(calls(MERGE)).toHaveLength(0)
     await user.click(within(dialog).getByRole('button', { name: 'Merge speichern' }))
 
@@ -283,6 +286,33 @@ describe('merging activities in the table', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  it('keeps the elapsed time of an original edited in the dialog', async () => {
+    showColumns('merge', 'date')
+    const stopped = { ...original('original-1', 'Teil eins'), elapsedTime: 6300 }
+    const { user, calls } = page((operation: string) => {
+      if (operation === DETAIL) {
+        return { data: { node: { ...merged, mergedActivities: [stopped] } } }
+      }
+      if (operation === 'useActivityMutationsUpdateMutation') {
+        return { data: { updateActivity: stopped } }
+      }
+      return handlerFor([merged])(operation)
+    })
+    const dialog = await openOriginals(user)
+
+    const cell = await within(dialog).findByRole('gridcell', { name: 'Teil eins' })
+    cell.focus()
+    await user.keyboard('{Enter}')
+    const editor = (await screen.findAllByDisplayValue('Teil eins')).at(-1)!
+    await user.clear(editor)
+    await user.type(editor, 'Hinweg{Enter}')
+
+    await waitFor(() => expect(calls('useActivityMutationsUpdateMutation')).toHaveLength(1))
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+      input: { description: 'Hinweg', elapsedTime: 6300 },
+    })
   })
 
   it('adds the ticked activities to a merge', async () => {

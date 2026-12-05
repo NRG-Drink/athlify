@@ -10,6 +10,7 @@ export const activitiesColumnIds = [
   'type',
   'description',
   'time',
+  'elapsedTime',
   'distance',
   'vehicle',
   'elevationGain',
