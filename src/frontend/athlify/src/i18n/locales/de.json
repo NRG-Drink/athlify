@@ -361,6 +361,8 @@
     },
     "garage": {
       "bicycles": {
+        "mountedGadgets": "Gadgets: {{gadgets}}",
+        "noMountedGadgets": "Gadgets: keine",
         "title": "Velos",
         "add": "Velo hinzufügen",
         "editTitle": "Velo bearbeiten",
@@ -371,6 +373,7 @@
         "deleted": "Velo gelöscht."
       },
       "gadgets": {
+        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Velos",
         "title": "Gadgets",
         "add": "Gadget hinzufügen",
         "editTitle": "Gadget bearbeiten",
@@ -383,6 +386,7 @@
         "deleted": "Gadget gelöscht."
       },
       "maintenance": {
+        "unknownReason": "Letzter Service: — (kein Service- oder Kaufdatum erfasst)",
         "title": "Als Nächstes",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
@@ -418,8 +422,6 @@
       "actions": {
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "editNamed": "«{{name}}» bearbeiten",
-        "deleteNamed": "«{{name}}» löschen",
         "menuNamed": "Aktionen für «{{name}}»"
       },
       "delete": {
@@ -490,6 +492,8 @@
         "toggle": "Details"
       },
       "form": {
+        "purchaseDateRideHint": "Fahrten montierter Velos zählen ab diesem Tag.",
+        "deactivationDateRideHint": "Fahrten montierter Velos zählen bis und mit diesem Tag.",
         "moreDetails": "Weitere Details",
         "noBicycles": "Noch keine Velos zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"

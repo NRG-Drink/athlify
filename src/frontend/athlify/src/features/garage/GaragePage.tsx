@@ -101,6 +101,7 @@ const pageQuery = graphql`
         description
         price
         source
+        totalDistance
         tags {
           id
           name
@@ -365,6 +366,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             ) : (
               <BicycleGrid
                 items={activeVehicles}
+                gadgets={activeGadgets}
                 photoVersion={photoVersion}
                 onEdit={editBicycle}
                 onDelete={deleteBicycle}
@@ -416,6 +418,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 {retiredVehicles.length > 0 && (
                   <BicycleGrid
                     items={retiredVehicles}
+                    gadgets={activeGadgets}
                     photoVersion={photoVersion}
                     onEdit={editBicycle}
                     onDelete={deleteBicycle}

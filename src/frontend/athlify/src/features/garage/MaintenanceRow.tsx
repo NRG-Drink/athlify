@@ -60,7 +60,11 @@ export function MaintenanceRow({
               ? t('garage.maintenance.lastServiceDate', {
                   date: format.date(cycle.lastServiceDate),
                 })
-              : t('garage.maintenance.lastServiceDateMissing')}
+              : t(
+                  cycle.status === 'UNKNOWN'
+                    ? 'garage.maintenance.unknownReason'
+                    : 'garage.maintenance.lastServiceDateMissing',
+                )}
           </Text>
           {cycle.description && (
             <Text textStyle="sm" whiteSpace="pre-line" overflowWrap="anywhere">

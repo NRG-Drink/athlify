@@ -19,6 +19,8 @@ interface EquipmentFieldsProps {
   onChange: (field: EquipmentField, value: string) => void
   /** Fields of one equipment kind, shown between the nickname and the fold. */
   children: ReactNode
+  /** Helper texts of the two dates, for equipment whose dates change what is calculated. */
+  dateHints?: { purchaseDate: string; deactivationDate: string }
   detailsOpen: boolean
   /** A new value remounts the fold, so it is open before the first invalid field gets the focus. */
   detailsRevision: number
@@ -30,6 +32,7 @@ export function EquipmentFields({
   errors,
   onChange,
   children,
+  dateHints,
   detailsOpen,
   detailsRevision,
   onDetailsOpenChange,
@@ -59,6 +62,7 @@ export function EquipmentFields({
         portalled={false}
         floating
       />
+      {dateHints && <Field.HelperText>{dateHints[field]}</Field.HelperText>}
       <Field.ErrorText>{errors[field]}</Field.ErrorText>
     </Field.Root>
   )
