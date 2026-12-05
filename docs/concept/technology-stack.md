@@ -15,14 +15,14 @@ The application provides a German and English user interface. Project documentat
 | API | GraphQL with Hot Chocolate | Proposed; implemented for the domain areas | One typed schema for all domain modules ([ADR-001](../copilot/adr/ADR-001-graphql-api-contract.md)) |
 | Database | PostgreSQL | In use | Relational data model and suitable time-series aggregations; runs through Aspire in development and Docker Compose in self-hosted deployment with EF Core migrations ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)), the endpoint tests use EF Core InMemory |
 | Image decoding | SkiaSharp 4.148.0 | In use for bicycle-photo validation | Decodes JPEG, PNG and WebP uploads server-side with platform-specific Windows and Linux native assets; MIT licensed |
-| External API | Strava API | Planned integration | Source for activities and bicycles/Gear |
-| Authentication | JWT access tokens and rotating refresh tokens | In use; Strava OAuth remains planned | User login and owner-scoped API access |
+| External API | Wahoo Cloud API | Planned integration | Source for cycling rides; replaces Strava ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)) |
+| Authentication | JWT access tokens and rotating refresh tokens | In use; Wahoo OAuth2 connects a user’s account | User login and owner-scoped API access |
 
 The repository contains a React/TypeScript frontend under
 `src/frontend/athlify/` and an ASP.NET Core backend under `src/backend/`.
 The backend implements the owner-scoped domain model and authenticated
-sessions, but not Strava synchronization or Dashboard analyses.
+sessions, but not Wahoo synchronization or Dashboard analyses.
 
 ## Rationale
 
-Separating the React frontend and ASP.NET Core web API supports a clear division between the user interface and domain processing. PostgreSQL represents personal data and its relationships. The Strava API is accessed through a dedicated integration layer so that external specifics do not determine the rest of the application.
+Separating the React frontend and ASP.NET Core web API supports a clear division between the user interface and domain processing. PostgreSQL represents personal data and its relationships. The Wahoo Cloud API is accessed through a dedicated integration layer so that external specifics do not determine the rest of the application.

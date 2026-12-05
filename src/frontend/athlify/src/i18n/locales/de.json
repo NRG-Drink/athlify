@@ -514,7 +514,7 @@
     },
     "sources": {
       "MANUAL": "Manuell",
-      "STRAVA": "Strava"
+      "WAHOO": "Wahoo"
     },
     "tags": {
       "more": "+{{count}}",
@@ -1156,6 +1156,59 @@
     "savedViews": {
       "copySuffix": "Kopie",
       "filterGroup": "Filter"
+    },
+    "wahoo": {
+      "title": "Wahoo",
+      "notConfigured": "Wahoo ist auf diesem Server nicht eingerichtet.",
+      "keyMissing": {
+        "title": "Wahoo ist noch nicht aktiviert",
+        "description": "Der Server braucht einen Verschlüsselungsschlüssel, um deine Wahoo-Zugangsdaten zu speichern. Setze die Servereinstellung Wahoo:EncryptionKey (Umgebungsvariable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) auf einen Base64-Wert aus 32 Zufallsbytes und starte den Server neu."
+      },
+      "intro": "Importiert deine Velofahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
+      "setupHelp": "Erstelle ein Wahoo-Entwicklerkonto, registriere eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
+      "registerLink": "Beim Wahoo-Entwicklerportal registrieren",
+      "redirectHelp": "Trage diese Weiterleitungsadresse in deiner Wahoo-App ein und ersetze <your-host> durch die Adresse, unter der du Athlify aufrufst:",
+      "clientId": "Client-ID",
+      "clientSecret": "Client-Secret",
+      "secretNote": "Das Secret wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "save": "Zugangsdaten speichern",
+      "edit": "Zugangsdaten ändern",
+      "remove": {
+        "action": "Zugangsdaten löschen",
+        "title": "Zugangsdaten löschen?",
+        "description": "Client-ID und Secret werden gelöscht. Importierte Fahrten bleiben erhalten.",
+        "confirm": "Löschen"
+      },
+      "check": {
+        "action": "Verbindung prüfen",
+        "OK": "Die Verbindung funktioniert. Deine Fahrten können importiert werden.",
+        "DISCONNECTED": "Wahoo akzeptiert die Verbindung nicht mehr. Verbinde dich erneut.",
+        "MISSING_PERMISSION": "Wahoo erlaubt das Lesen deiner Fahrten nicht mehr. Trenne die Verbindung, verbinde dich erneut und erlaube den Zugriff auf deine Fahrten.",
+        "RATE_LIMITED": "Wahoo nimmt gerade keine Anfragen an. Versuche es später erneut.",
+        "UNAVAILABLE": "Wahoo ist nicht erreichbar. Versuche es später erneut."
+      },
+      "storedClientId": "Client-ID: {{clientId}}",
+      "connect": "Mit Wahoo verbinden",
+      "connecting": "Verbindung wird hergestellt …",
+      "connected": "Verbunden",
+      "disconnect": {
+        "action": "Trennen",
+        "title": "Wahoo trennen?",
+        "description": "Importierte Fahrten bleiben erhalten. Neue Fahrten werden nicht mehr importiert.",
+        "confirm": "Trennen",
+        "notDeauthorized": "Getrennt. Wahoo war nicht erreichbar – entferne den Zugriff zusätzlich in deinem Wahoo-Konto."
+      },
+      "attribution": "Daten von Wahoo",
+      "errors": {
+        "denied": "Wahoo hat den Zugriff nicht erlaubt.",
+        "stateInvalid": "Die Verbindung hat zu lange gedauert oder ist ungültig. Versuche es erneut.",
+        "scopeMissing": "Wahoo hat den Zugriff auf deine Fahrten nicht erlaubt.",
+        "accountTaken": "Dieses Wahoo-Konto ist bereits mit einem anderen Athlify-Konto verbunden.",
+        "credentialsRejected": "Wahoo hat die Anmeldung abgelehnt. Prüfe Client-ID und Client-Secret.",
+        "rateLimited": "Wahoo lässt gerade keine Abfragen zu. Versuche es später erneut.",
+        "unavailable": "Wahoo ist nicht erreichbar. Versuche es später erneut.",
+        "generic": "Das hat nicht geklappt. Versuche es erneut."
+      }
     }
   }
 }

@@ -20,6 +20,8 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-018](ADR-018-saved-views-as-opaque-jsonb.md) | Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb` | Proposed |
 | [ADR-019](ADR-019-initial-presets-seeded-per-user.md) | Initial Dashboard presets are copied once into each user's own Saved views instead of being shared built-ins | Proposed |
 | [ADR-020](ADR-020-merged-activity-as-activity-row.md) | A merge is an activity row; its originals are hidden by a query filter (amends ADR-008, ADR-009) | Proposed |
+| [ADR-021](ADR-021-wahoo-as-sync-provider.md) | Wahoo Cloud API replaces Strava as the synchronization provider | Proposed |
+| [ADR-022](ADR-022-wahoo-integration.md) | Each user connects Wahoo with their own app credentials; frontend callback route, server encryption key | Proposed |
 
 ## When to create an ADR
 

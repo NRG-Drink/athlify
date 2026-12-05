@@ -6,18 +6,18 @@
 
 ## Purpose
 
-Athlify is a self-hosted web application for cyclists. It records personal cycling activities, imports data from Strava and makes training, body and equipment data easy to analyze.
+Athlify is a self-hosted web application for cyclists. It records personal cycling activities, imports rides from Wahoo and makes training, body and equipment data easy to analyze.
 
 The functional reference document is [`../../concept/CONCEPT.md`](../../concept/CONCEPT.md). This PRD summarizes the implementation-relevant scope for Copilot; it does not replace the concept.
 
 ## Target Users and Problem
 
-The target audience is people who cycle recreationally or as a hobby. Strava provides activity records, but does not present the desired individual combination of activities, bicycles, gadgets, body data and Events in one view.
+The target audience is people who cycle recreationally or as a hobby. Training platforms provide activity records, but does not present the desired individual combination of activities, bicycles, gadgets, body data and Events in one view.
 
 ## Goals
 
 - capture and manage personal cycling data centrally;
-- synchronize Strava activities without creating duplicates;
+- synchronize Wahoo rides without creating duplicates;
 - visualize trends clearly in the Dashboard;
 - add and enrich activities manually afterward;
 - document bicycles, gadgets, Body-Stats and Events in a personal context;
@@ -33,7 +33,8 @@ The frontend provides domain functions through an understandable, responsive use
 - manually record, view, edit and delete personal activities;
 - filter and server-sort activities, save views per user, and manage the
   visible table layout;
-- connect Strava and synchronize activities;
+- connect Wahoo with their own app credentials, entered in Settings, and
+  synchronize activities;
 - Dashboard with:
   - Track Metrics: distance, time, elevation gain, TSS and speed;
   - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;
@@ -87,7 +88,7 @@ The frontend provides domain functions through an understandable, responsive use
 - Dashboard filters apply consistently to metrics, charts, activity timeline and Events, in both ranges of the Compare mode.
 - Activities without data show a clear empty state instead of misleading zero values.
 - Values that cannot be changed directly or are calculated automatically are clearly recognizable in the form.
-- After an Activity is deleted, a later Strava sync must not unexpectedly make it active again.
+- After an Activity is deleted, a later Wahoo sync must not unexpectedly make it active again.
 - Changes and errors are reported clearly to the user.
 - Navigation, forms and dialogs are usable with keyboard and screen reader.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
@@ -102,7 +103,7 @@ When requirements compete, first preserve data ownership and safe activity manag
 ## Open domain decisions
 
 - Which TSS values are permitted without power or heart-rate data?
-- How is Indoor/Outdoor determined unambiguously from Strava?
+- How is Indoor/Outdoor determined unambiguously from Wahoo?
 
 Tags (managed per user), merge membership (exclusive) and the value domains of
 mood, effort, wind and Event type are decided; see

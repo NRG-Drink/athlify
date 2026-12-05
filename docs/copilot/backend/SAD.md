@@ -9,7 +9,7 @@
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
 provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
-endpoints. Strava synchronization and Dashboard analyses are not implemented
+endpoints. Wahoo synchronization and Dashboard analyses are not implemented
 yet.
 
 ## Architecture Style
@@ -17,7 +17,7 @@ yet.
 The backend is a modular monolith with one folder per domain area under
 `Domain/`, a shared EF Core DbContext as the data-access boundary and Hot
 Chocolate resolvers as the GraphQL layer. Authenticated sessions and
-owner-scoped data access are implemented; Strava synchronization and
+owner-scoped data access are implemented; Wahoo synchronization and
 analytics remain future modules.
 
 ## Technology Stack
@@ -37,7 +37,7 @@ analytics remain future modules.
 flowchart TD
     FE[Frontend] --> API[Hot Chocolate GraphQL API]
     API --> DOMAIN[Domain modules and persistence]
-    DOMAIN --> STRAVA[Strava synchronization]
+    DOMAIN --> WAHOO[Wahoo synchronization]
 ```
 
 ## Scope
@@ -63,7 +63,7 @@ src/backend/
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
-│   │   └── Strava/                 # StravaConnection (stored, not exposed)
+│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
 ```
@@ -170,20 +170,29 @@ src/backend/
   Events, Activities (with tags; merged activities with hidden originals), Garage equipment (bicycles, one
   of them deactivated, gadgets and maintenance cycles; assigned to activities
   without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
-- Authenticated sessions and owner-scoped access are implemented. Strava
-  synchronization and Dashboard analysis are not; the Strava connection is
-  stored but not exposed.
+- Authenticated sessions and owner-scoped access are implemented. Wahoo
+  synchronization and Dashboard analysis are not.
+- Users connect Wahoo with their own app credentials
+  ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooConnections` is the
+  only module that decrypts secrets and tokens; it refreshes tokens under a
+  per-user lock and calls Wahoo through `IWahooApi` (`HttpWahooApi`; tests
+  replace it with a scripted client). The user can check the connection on request
+  (`CheckAsync`): a revoked grant, unreadable tokens or a grant of another
+  Wahoo account removes the connection, while Wahoo outages and rate limits
+  change nothing. The HTTP client logs nothing, so no token
+  reaches the logs. Deleting a user deauthorizes outside the delete
+  transaction, because that transaction may be retried.
 
 ## Backend responsibility
 
-The backend is authoritative for authentication, authorization, ownership checks, persistence, domain calculations, Strava synchronization and the API/GraphQL contract. The frontend must not replace these rules.
+The backend is authoritative for authentication, authorization, ownership checks, persistence, domain calculations, Wahoo synchronization and the API/GraphQL contract. The frontend must not replace these rules.
 
 ## Target architecture
 
 The application should grow into clearly separated domain areas:
 
 1. Authentication and user assignment
-2. Activities and Strava synchronization
+2. Activities and Wahoo synchronization
 3. Dashboard and analyses
 4. Garage with bicycles, bicycle photos, gadgets and maintenance
 5. Body-Stats
@@ -247,21 +256,21 @@ The contract must define clear queries/mutations, input validation, return data 
 
 ## Integration boundaries
 
-Strava is an external source. Synchronization must explicitly handle duplicate, update, deletion and error cases. External IDs must not be confused with internal IDs. Credentials or tokens do not belong in source code, documentation, fixtures or logs.
+Wahoo is an external source ([ADR-021](../adr/ADR-021-wahoo-as-sync-provider.md)). Synchronization must explicitly handle duplicate, deletion and error cases. External IDs must not be confused with internal IDs. Credentials or tokens do not belong in source code, documentation, fixtures or logs.
 
 ## Data Flow
 
 Authenticated frontend requests enter through the GraphQL API, are checked
 against the logged-in owner context, and are handled by the relevant domain
-module and persistence boundary. Strava data enters through synchronization,
-where external identifiers, duplicate handling, updates, deletions and errors
+module and persistence boundary. Wahoo data enters through synchronization,
+where external identifiers, duplicate handling, deletions and errors
 are reconciled before records are exposed to the frontend.
 
 ## External Integrations
 
 | Service | Purpose | Authentication |
 | ------- | ------- | -------------- |
-| Strava | Import and update cycling activities | Backend-managed OAuth/token flow |
+| Wahoo | Connect an account; importing cycling rides is planned | OAuth2 with each user's own app credentials, managed by the backend |
 
 ## Security Model
 

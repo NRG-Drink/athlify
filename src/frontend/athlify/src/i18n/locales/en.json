@@ -514,7 +514,7 @@
     },
     "sources": {
       "MANUAL": "Manual",
-      "STRAVA": "Strava"
+      "WAHOO": "Wahoo"
     },
     "tags": {
       "more": "+{{count}}",
@@ -1156,6 +1156,59 @@
     "savedViews": {
       "copySuffix": "copy",
       "filterGroup": "Filters"
+    },
+    "wahoo": {
+      "title": "Wahoo",
+      "notConfigured": "Wahoo is not set up on this server.",
+      "keyMissing": {
+        "title": "Wahoo is not enabled yet",
+        "description": "The server needs an encryption key to store your Wahoo credentials. Set the server setting Wahoo:EncryptionKey (environment variable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) to a Base64 value of 32 random bytes and restart the server."
+      },
+      "intro": "Imports the rides you recorded with Wahoo. Wahoo does not share rides from other apps.",
+      "setupHelp": "Create a Wahoo developer account, register your own Wahoo app and enter its credentials here.",
+      "registerLink": "Register at the Wahoo developer portal",
+      "redirectHelp": "Enter this redirect URL in your Wahoo app and replace <your-host> with the address you use for Athlify:",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretNote": "The secret is stored encrypted and never shown again.",
+      "save": "Save credentials",
+      "edit": "Change credentials",
+      "remove": {
+        "action": "Delete credentials",
+        "title": "Delete credentials?",
+        "description": "Client ID and secret are deleted. Imported rides are kept.",
+        "confirm": "Delete"
+      },
+      "check": {
+        "action": "Check connection",
+        "OK": "The connection works. Your rides can be imported.",
+        "DISCONNECTED": "Wahoo no longer accepts the connection. Connect again.",
+        "MISSING_PERMISSION": "Wahoo no longer allows reading your rides. Disconnect and connect again, and grant access to your rides.",
+        "RATE_LIMITED": "Wahoo is not accepting requests right now. Try again later.",
+        "UNAVAILABLE": "Wahoo cannot be reached. Try again later."
+      },
+      "storedClientId": "Client ID: {{clientId}}",
+      "connect": "Connect with Wahoo",
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "disconnect": {
+        "action": "Disconnect",
+        "title": "Disconnect Wahoo?",
+        "description": "Imported rides are kept. New rides are no longer imported.",
+        "confirm": "Disconnect",
+        "notDeauthorized": "Disconnected. Wahoo could not be reached – also remove the access in your Wahoo account."
+      },
+      "attribution": "Data from Wahoo",
+      "errors": {
+        "denied": "Wahoo did not grant access.",
+        "stateInvalid": "The connection took too long or is not valid. Try again.",
+        "scopeMissing": "Wahoo did not grant access to your rides.",
+        "accountTaken": "This Wahoo account is already connected to another Athlify account.",
+        "credentialsRejected": "Wahoo rejected the sign-in. Check the client ID and client secret.",
+        "rateLimited": "Wahoo is not accepting requests right now. Try again later.",
+        "unavailable": "Wahoo cannot be reached. Try again later.",
+        "generic": "That did not work. Try again."
+      }
     }
   }
 }

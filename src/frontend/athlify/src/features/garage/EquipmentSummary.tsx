@@ -21,7 +21,7 @@ export function DeactivatedBadge({ date }: { date: string | null | undefined }) 
 
 export function SourceBadge({ source }: { source: string }) {
   const { t } = useTranslation()
-  const SourceIcon = source === 'STRAVA' ? LuRefreshCw : LuPencil
+  const SourceIcon = source === 'WAHOO' ? LuRefreshCw : LuPencil
 
   return (
     <Badge variant="plain" px="2" borderWidth="1px" borderColor="border" color="fg.muted">

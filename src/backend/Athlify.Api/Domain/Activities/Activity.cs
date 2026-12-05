@@ -7,7 +7,7 @@ namespace Athlify.Api.Domain.Activities;
 
 /// <summary>
 /// One cycling session, or the merge of several (<see cref="Source.Merged"/>). Deleting it is a soft delete: <see cref="DeletedAt"/> is set and the named query
-/// filter <c>NotDeleted</c> hides it everywhere, so a later Strava synchronization can still recognize it.
+/// filter <c>NotDeleted</c> hides it everywhere, so a later Wahoo synchronization can still recognize it.
 /// </summary>
 public class Activity : Entity, IOwned
 {
@@ -48,8 +48,8 @@ public class Activity : Entity, IOwned
     public Wind? Wind { get; set; }
     public Source Source { get; set; } = Source.Manual;
 
-    /// <summary>External Strava activity id; set only by the Strava synchronization.</summary>
-    public long? StravaActivityId { get; set; }
+    /// <summary>External Wahoo workout id; set only by the Wahoo synchronization.</summary>
+    public long? WahooWorkoutId { get; set; }
 
     public DateTime? DeletedAt { get; set; }
 

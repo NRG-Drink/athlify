@@ -6,14 +6,14 @@ Keep terse — this is agent context, not a PM document._
 ## Luca — hobby cyclist who wants their whole riding history in one place
 
 - **Context:** One of the two Athlify developers; rides regularly and
-  records every ride on Strava. Uses Athlify in two moments: a quick check
+  records every ride with a Wahoo bike computer. Uses Athlify in two moments: a quick check
   on the phone right after a ride (was the tour logged, distance,
   elevation), and a longer session on the laptop in the evening or at the
   weekend to look at weeks, months and years.
 - **Goals (ranked):**
   1. See the overall picture: kilometers, hours, elevation and TSS per
-     week, month, year and bicycle, in one place and independent of Strava.
-  2. Keep the history complete: Strava imports plus manual rides, the
+     week, month, year and bicycle, in one place and independent of other platforms.
+  2. Keep the history complete: Wahoo imports plus manual rides, the
      bicycles and gadgets used, Body-Stats and Events (crashes, injuries,
      breaks) next to the training data.
   3. Understand trends without studying sports science: what changed

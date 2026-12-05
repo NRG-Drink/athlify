@@ -14,7 +14,7 @@ configuration for self-hosting.
 | Test level | Focus |
 |---|---|
 | Unit tests | Individual services, analyses and UI components |
-| Integration tests | Interaction of API, data access and Strava integration |
+| Integration tests | Interaction of API, data access and Wahoo integration (against a scripted client) |
 | API tests | Contract-compliant behavior of domain endpoints |
 | End-to-end tests | Login, synchronization, activity management and dashboard |
 | Manual tests | Usability, responsive presentation and visual consistency |

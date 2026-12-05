@@ -3,10 +3,10 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
-using Athlify.Api.Domain.Strava;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -48,9 +48,6 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.Nickname).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(v => v.Description).HasMaxLength(EquipmentValidation.MaxDescriptionLength);
         builder.Property(v => v.Price).HasPrecision(EquipmentValidation.PricePrecision, EquipmentValidation.PriceScale);
-        builder.HasIndex(v => new { v.UserId, v.StravaGearId })
-            .IsUnique()
-            .HasFilter("\"StravaGearId\" IS NOT NULL");
         builder.HasMany(v => v.Tags).WithMany(t => t.Vehicles).UsingEntity("VehicleTags");
     }
 }
@@ -79,9 +76,9 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
         builder.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.Property(a => a.Description).HasMaxLength(ActivityValidation.MaxDescriptionLength);
         builder.HasIndex(a => new { a.UserId, a.Date });
-        builder.HasIndex(a => new { a.UserId, a.StravaActivityId })
+        builder.HasIndex(a => new { a.UserId, a.WahooWorkoutId })
             .IsUnique()
-            .HasFilter("\"StravaActivityId\" IS NOT NULL");
+            .HasFilter("\"WahooWorkoutId\" IS NOT NULL");
         builder.HasOne(a => a.Vehicle)
             .WithMany(v => v.Activities)
             .HasForeignKey(a => a.VehicleId)
@@ -143,13 +140,21 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
     }
 }
 
-public class StravaConnectionConfiguration : IEntityTypeConfiguration<StravaConnection>
+public class WahooCredentialsConfiguration : IEntityTypeConfiguration<WahooCredentials>
 {
-    public void Configure(EntityTypeBuilder<StravaConnection> builder)
+    public void Configure(EntityTypeBuilder<WahooCredentials> builder)
     {
-        builder.HasOne<User>().WithOne().HasForeignKey<StravaConnection>(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(s => s.StravaAthleteId).IsUnique();
-        builder.Property(s => s.Scope).HasMaxLength(200);
-        builder.Property(s => s.LastSyncError).HasMaxLength(2000);
+        builder.HasOne<User>().WithOne().HasForeignKey<WahooCredentials>(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(c => c.ClientId).HasMaxLength(WahooCredentials.MaxLength);
+    }
+}
+
+public class WahooConnectionConfiguration : IEntityTypeConfiguration<WahooConnection>
+{
+    public void Configure(EntityTypeBuilder<WahooConnection> builder)
+    {
+        builder.HasOne<User>().WithOne().HasForeignKey<WahooConnection>(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(c => c.WahooUserId).IsUnique();
+        builder.Property(c => c.LastSyncError).HasMaxLength(50);
     }
 }

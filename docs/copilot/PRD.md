@@ -23,7 +23,7 @@ design and UI decisions is described in [`personas.md`](personas.md).
 
 ## Goals
 
-- Import cycling activities from Strava without creating duplicates.
+- Import cycling rides from Wahoo without creating duplicates.
 - Support manual activity management and personal data ownership.
 - Provide understandable Dashboard metrics, trends, filters and timelines.
 - Manage bicycles, gadgets, Body-Stats and Events in the user's context.
@@ -45,7 +45,7 @@ The functional scope of each feature area is defined in the concept:
 - [Login and user account](../concept/CONCEPT.md#31-login-and-user-account)
 - [Dashboard](../concept/CONCEPT.md#32-dashboard)
 - [Activity management](../concept/CONCEPT.md#33-activity-management)
-- [Strava synchronization](../concept/CONCEPT.md#34-strava-synchronization)
+- [Wahoo synchronization](../concept/CONCEPT.md#34-wahoo-synchronization)
 - [Garage: bicycles and gadgets](../concept/CONCEPT.md#35-garage-bicycles-and-gadgets)
 - [Body-Stats](../concept/CONCEPT.md#36-body-stats)
 - [Events](../concept/CONCEPT.md#37-events)
@@ -72,7 +72,7 @@ Priorities (Must/Should/Could Have) are in the
 
 - The backend under `src/backend/` implements the owner-scoped GraphQL
   domain model, authenticated sessions and bicycle-photo HTTP endpoints;
-  Strava synchronization and Dashboard analyses are not implemented.
+  Wahoo synchronization and Dashboard analyses are not implemented.
 - The frontend app shell exists under `src/frontend/athlify/`. The Body-Stats
   page, the Activities list (with add, edit, duplicate and delete), the Settings
   page (profile, language and password), the Events management page and the

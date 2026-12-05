@@ -22,7 +22,7 @@ export function relayErrorsOf(error: Error): readonly GraphQLErrorLike[] {
   return source?.errors ?? []
 }
 
-function ownValue<V>(table: Readonly<Record<string, V>>, key: unknown): V | undefined {
+export function ownValue<V>(table: Readonly<Record<string, V>>, key: unknown): V | undefined {
   return typeof key === 'string' && Object.hasOwn(table, key) ? table[key] : undefined
 }
 

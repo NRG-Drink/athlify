@@ -15,7 +15,7 @@
   [`CONCEPT.md`](concept/CONCEPT.md#38-settings-and-language).
 
 **Activity** — A single cycling session, entered manually or imported from
-Strava. See [`activity-management.md`](concept/activity-management.md).
+Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Administrator** — A User with all regular personal-area permissions plus
   permission to manage user accounts. See [`CONCEPT.md`](concept/CONCEPT.md).
@@ -223,7 +223,7 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 **Input** — The record a client sends to create or update one entity, named
   `<Entity>Input` in the GraphQL schema (for example `ActivityInput`). It holds
   only the fields a client may set: identity, owner, timestamps and calculated
-  or Strava-owned values are never part of it. Link lists such as `tagIds` are
+  or provider-owned values are never part of it. Link lists such as `tagIds` are
   complete sets. See [`api-design.md`](concept/api-design.md).
 
 **KPI tile** — A large, self-explaining value on a page: label, latest value
@@ -336,22 +336,14 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   synchronization and traceability rules. See
   [`activity-management.md`](concept/activity-management.md).
 
-**Source** — The origin of an activity, bicycle or gadget, especially Strava or
-  manual entry. The Garage names it on every bicycle and gadget. See
+**Source** — The origin of an activity (Wahoo, manual entry or merged),
+  bicycle or gadget. The Garage names it on every bicycle and gadget. See
   [`activity-management.md`](concept/activity-management.md).
 
 **Settings page** — The `/settings` view where the signed-in user edits their
   own first name, last name, account language and password in two independent
   forms. A password change signs the user out. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
-
-**Strava connection** — The link between a user's account and Strava,
-  including the connection's tokens and the last synchronization time, status
-  and error. A user has at most one. See [`data-model.md`](concept/data-model.md).
-
-**Strava synchronization** — Importing and updating a user's cycling data from
-  Strava while preserving ownership, external identifiers and deletion rules.
-  See [`activity-management.md`](concept/activity-management.md).
 
 **Tag** — A label that a user defines once and can assign to activities,
   bicycles, gadgets and Events. Tag names are unique per user. New tags can be
@@ -399,7 +391,8 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   share one axis; each unit gets its own labelled axis, alternating left and
   right. In Compare mode a unit uses the same range in both panels.
 
-**TSS** — Training Stress Score, a load value for an activity. See
+**TSS** — Training Stress Score, a load value for an activity. Imported rides
+  take over Wahoo's value; Athlify's own calculation is still open. See
   [`activity-management.md`](concept/activity-management.md).
 
 **UI state** — The loading, empty, error or populated state of a view.
@@ -423,6 +416,27 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
 
 **User Menu** — The header menu for Settings, the color mode and logout. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
+
+**Wahoo app credentials** — The client ID and client secret of the Wahoo
+  application a user registers for themselves and enters on the Settings page.
+  The secret is stored encrypted and never shown again. See
+  [`ADR-022`](copilot/adr/ADR-022-wahoo-integration.md).
+
+**Wahoo connection** — The link between a user's account and Wahoo,
+  including the connection's tokens and the last synchronization time, status
+  and error. A user has at most one. See [`data-model.md`](concept/data-model.md).
+
+**Wahoo connection check** — A check the user starts in Settings to see
+  whether the Wahoo connection still works. It reports the connection as
+  working, ended (the connection is removed), missing the permission to read
+  rides, or not verifiable while Wahoo is unavailable or rate limiting. See
+  [`api-design.md`](concept/api-design.md).
+
+**Wahoo synchronization** — Importing a user's cycling rides from Wahoo, once
+  each, while preserving ownership, external identifiers and deletion rules. It
+  replaces the earlier Strava plan, whose API now requires a paid subscription
+  ([ADR-021](copilot/adr/ADR-021-wahoo-as-sync-provider.md)). See
+  [`activity-management.md`](concept/activity-management.md).
 
 **Wind** — The wind conditions of an activity: calm, light, moderate, strong
   or stormy. See

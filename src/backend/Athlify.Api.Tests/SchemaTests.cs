@@ -25,7 +25,7 @@ public class SchemaTests : WebApiTestBase
     //        await Assert.That(sdl).DoesNotContain($"\n  {hidden}:");
     //    }
 
-    //    await Assert.That(sdl).DoesNotContain("StravaConnection");
+    //    await Assert.That(sdl).DoesNotContain("WahooConnection");
     //    await Assert.That(InputType(sdl, "ActivityInput")).DoesNotContain("averageSpeed");
     //    await Assert.That(InputType(sdl, "ActivityInput")).DoesNotContain("source");
     //}

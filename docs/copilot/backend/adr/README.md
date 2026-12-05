@@ -63,7 +63,7 @@ Use the structure from the shared
   synchronization behaviour must be checked against the frontend context and
   shared technical documentation.
 - The backend remains authoritative for authorization, ownership checks,
-  persistence, calculated values and Strava synchronization.
+  persistence, calculated values and Wahoo synchronization.
 - Never place credentials, access tokens or personal activity data in ADRs.
 
 ## Related documentation

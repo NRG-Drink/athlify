@@ -4,11 +4,11 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Strava;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Database;
@@ -27,7 +27,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
 {
     public const string OwnerFilter = "Owner";
 
-    /// <summary>Hides soft-deleted activities; Strava synchronization and deletes that must see them ignore it.</summary>
+    /// <summary>Hides soft-deleted activities; Wahoo synchronization and deletes that must see them ignore it.</summary>
     public const string NotDeletedFilter = "NotDeleted";
 
     /// <summary>Hides the originals of a merged activity; the merge mutations and the originals list ignore it.</summary>
@@ -43,7 +43,8 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<Event> Events => Set<Event>();
-    public DbSet<StravaConnection> StravaConnections => Set<StravaConnection>();
+    public DbSet<WahooConnection> WahooConnections => Set<WahooConnection>();
+    public DbSet<WahooCredentials> WahooCredentials => Set<WahooCredentials>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -80,7 +81,8 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<Activity>().HasQueryFilter(NotDeletedFilter, a => a.DeletedAt == null);
         modelBuilder.Entity<Activity>().HasQueryFilter(NotMergeMemberFilter, a => a.MergedIntoId == null);
         modelBuilder.Entity<Event>().HasQueryFilter(OwnerFilter, e => e.UserId == CurrentUserId);
-        modelBuilder.Entity<StravaConnection>().HasQueryFilter(OwnerFilter, s => s.UserId == CurrentUserId);
+        modelBuilder.Entity<WahooConnection>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);
+        modelBuilder.Entity<WahooCredentials>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

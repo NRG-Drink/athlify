@@ -8,9 +8,6 @@ namespace Athlify.Api.Domain.Vehicles;
 /// <summary>A bicycle in the Garage.</summary>
 public class Vehicle : Equipment
 {
-    /// <summary>External Strava gear id; set only by the Strava synchronization.</summary>
-    public string? StravaGearId { get; set; }
-
     public ICollection<Tag> Tags { get; set; } = [];
 
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>

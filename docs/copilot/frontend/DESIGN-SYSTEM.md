@@ -238,6 +238,28 @@ In short:
   first invalid field, and the server's English messages are never shown;
   the field and error code select the translated text.
 
+## Wahoo (Settings)
+
+The third Settings panel, "Wahoo", shows one state at a time:
+
+- **Server key missing:** an info alert with a title and the setting to add (`Wahoo:EncryptionKey`), no action.
+- **No credentials:** intro, setup help, a link to the Wahoo developer portal, the redirect URL pattern
+  `https://<your-host>/settings`, client
+  ID, client secret (password field, never prefilled) and a `brand` save button.
+- **Credentials stored:** the client ID, the `brand` connect button, and ghost
+  buttons to change or delete the credentials.
+- **Connecting:** spinner with text (`role="status"`).
+- **Connected:** check icon with "Verbunden", an outline button to check the
+  connection and an outline disconnect button.
+
+Failures are an `error` alert above the state; a disconnect Wahoo did not
+confirm is a `warning`. The result of a connection check is an alert above the
+state: `success` when it works, `error` when Wahoo ended the connection, and
+`warning` for a missing permission or an unavailable Wahoo. Disconnecting and deleting ask in a `ConfirmDialog`.
+Primary buttons are full width on phones. The panel ends with the attribution
+"Daten von Wahoo"; logos follow only with Wahoo's media kit. After returning
+from Wahoo, focus moves to the panel heading.
+
 ## Tabs
 
 - Chakra `Tabs` in the `brand` palette. The selected tab is `brand.fg` with
@@ -273,7 +295,7 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 - **Gadgets.** A compact list in one panel, not photo cards: name, mounted
   bicycles, tags, source badge and details fold.
 - **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
-  plus the translated source, never Strava orange.
+  plus the translated source, never a provider's brand colour.
 - **Out of service.** Deactivated bicycles and gadgets are folded under "Ausser
   Betrieb"; their badge uses `bg.muted`/`fg.muted` and names the date, never red
   or orange.

@@ -4,8 +4,10 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 
 The backend implements this model in PostgreSQL with EF Core migrations and
 exposes it through the GraphQL API. Authenticated requests determine the
-owner context; Strava synchronization is not implemented yet, so the Strava
-fields are only filled by future synchronization.
+owner context. Users can connect Wahoo
+([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)); synchronization is
+not implemented yet, so the activity and synchronization fields for Wahoo stay
+empty.
 See the [backend SAD](../copilot/backend/SAD.md) for the current state. The
 frontend does not store domain data; it keeps only column layouts and
 last-used page choices in the browser. The modelling decisions are recorded in
@@ -24,7 +26,7 @@ domains).
 - Every personal record belongs to exactly one user (`userId`), directly or
   through its parent record. A record of another user behaves like a record
   that does not exist.
-- External Strava IDs are stored separately from internal IDs.
+- External Wahoo IDs are stored separately from internal IDs.
 - Enum values are stored as strings.
 
 ## Entities
@@ -34,14 +36,17 @@ domains).
   empty until the user chooses, then the chart shows the weight).
   The role is an enum (`User`, `Administrator`); an Administrator retains all
   regular-user permissions and gains user-management permissions.
-- **StravaConnection**: a user's Strava connection with Strava athlete ID,
-  encrypted tokens, scope and synchronization status (last synchronization
-  time, status and error).
+- **WahooCredentials**: the client ID and encrypted client secret of the
+  user's own Wahoo application. At most one per user; never exposed through
+  GraphQL except for the client ID.
+- **WahooConnection**: a user's Wahoo connection with Wahoo user ID,
+  encrypted tokens and synchronization status (last synchronization time,
+  status and error).
 - **Activity**: see [Activity fields](#activity-fields).
 - **Merged activity**: an Activity with source `Merged` that stands for at
   least two original activities; see [Activity merges](#activity-merges).
 - **Vehicle**: brand, model, nickname, purchase date, tags, description,
-  deactivation date, price, source and external Strava gear ID.
+  deactivation date, price and source.
 - **VehiclePhoto**: optional primary image for one vehicle. This owner-scoped
   persistence record contains the image bytes and content type; it is not a
   GraphQL entity.
@@ -80,7 +85,8 @@ domains).
 ## Relationships
 
 - A user owns any number of activities, vehicles, gadgets, Body-Stats,
-  Events, tags and Saved views, and has at most one Strava connection.
+  Events, tags and Saved views, and has at most one Wahoo connection
+  and one set of Wahoo credentials.
 - A vehicle has at most one optional primary photo. The photo and vehicle
   always have the same owner.
 - An activity can optionally be assigned to a vehicle.
@@ -98,7 +104,7 @@ domains).
   date.
 - A Body-Stats entry has at most one note; the note lives in the entry itself.
 - A soft-deleted activity remains with its deletion timestamp and is hidden from
-  normal views and synchronization. A later Strava synchronization must not
+  normal views and synchronization. A later Wahoo synchronization must not
   reactivate it.
 
 ## Activity fields
@@ -116,7 +122,7 @@ domains).
 | `distance`         |     Yes      | Distance                                             |
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
-| `tss`*             |      No      | Calculated Training Stress Score                     |
+| `tss`*             |      No      | Training Stress Score, set by the system             |
 | `description`      |     Yes      | Description or note                                  |
 | `tags`             |     Yes      | The user's tags (n:m to Tag)                         |
 | `heartRateMin`     | Yes/imported | Minimum heart rate                                   |
@@ -125,22 +131,23 @@ domains).
 | `mood`             |     Yes      | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood`    |
 | `effort`           |     Yes      | Subjective effort from 1 to 10                       |
 | `wind`             | Yes/imported | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy`    |
-| `source`           |      No      | Activity source: Strava or manual                    |
-| `stravaActivityId` |      No      | External reference for Strava activities             |
+| `source`           |      No      | Activity source: Wahoo, manual or merged             |
+| `wahooWorkoutId`   |      No      | External reference for Wahoo rides                   |
 | `createdAt`*       |      No      | Creation timestamp                                   |
 | `modifiedAt`*      |      No      | Last modification timestamp                          |
 | `deletedAt`*       |      No      | Soft-delete timestamp; empty for active activities   |
 
 An asterisk marks system or calculated data. These fields are displayed but
 cannot be edited directly through the form. `averageSpeed` is distance
-divided by time in km/h. The calculation of TSS remains open; until it is
-decided, `tss` stays empty.
+divided by time in km/h. Athlify's own TSS calculation remains open; until it
+is decided, `tss` is empty except for imported rides, which take over the value
+Wahoo supplies.
 
 ## Activity merges
 
 A merge is an activity of its own: an Activity with source `Merged` that holds
 the values of the whole ride. The original activities stay in the same table
-so that no data is lost and the Strava synchronization keeps matching them;
+so that no data is lost and the Wahoo synchronization keeps matching them;
 each original points to the merged activity through `mergedIntoId`, and a
 named query filter (`NotMergeMember`) hides the originals from every list and
 total, so only the merged activity is listed and counted
@@ -174,7 +181,8 @@ erDiagram
     USER ||--o{ BODY_STATS : records
     USER ||--o{ EVENT : records
     USER ||--o{ TAG : defines
-    USER ||--o| STRAVA_CONNECTION : connects
+    USER ||--o| WAHOO_CONNECTION : connects
+    USER ||--o| WAHOO_CREDENTIALS : stores
     USER ||--o{ MAINTENANCE_CYCLE : owns
     USER ||--o{ SAVED_VIEW : saves
 
@@ -210,14 +218,21 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
-    STRAVA_CONNECTION {
+    WAHOO_CREDENTIALS {
         int id PK
         int userId FK, UK
-        bigint stravaAthleteId UK
+        string clientId
+        string clientSecret "encrypted"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    WAHOO_CONNECTION {
+        int id PK
+        int userId FK, UK
+        bigint wahooUserId UK
         string accessToken "encrypted"
         string refreshToken "encrypted"
         datetime tokenExpiresAt
-        string scope
         datetime lastSyncAt "nullable"
         enum lastSyncStatus "Never | Success | Failed"
         string lastSyncError "nullable"
@@ -245,8 +260,8 @@ erDiagram
         enum mood "VeryBad | Bad | Neutral | Good | VeryGood, nullable"
         int effort "1-10, nullable"
         enum wind "Calm | Light | Moderate | Strong | Stormy, nullable"
-        enum source "Manual | Strava | Merged"
-        bigint stravaActivityId "nullable, unique per user"
+        enum source "Manual | Wahoo | Merged"
+        bigint wahooWorkoutId "nullable, unique per user"
         datetime createdAt
         datetime modifiedAt
         datetime deletedAt "nullable, soft delete"
@@ -266,8 +281,7 @@ erDiagram
         string description "nullable"
         date deactivationDate "nullable"
         decimal price "nullable"
-        enum source "Manual | Strava"
-        string stravaGearId "nullable, unique per user"
+        enum source "Manual"
         datetime createdAt
         datetime modifiedAt
     }
@@ -288,7 +302,7 @@ erDiagram
         string description "nullable"
         date deactivationDate "nullable"
         decimal price "nullable"
-        enum source "Manual | Strava"
+        enum source "Manual"
         datetime createdAt
         datetime modifiedAt
     }
@@ -385,8 +399,8 @@ Rules that the diagram cannot express:
 5. `averageSpeed` and `tss` are calculated by the backend and are never
    client input. Equipment distances and maintenance status are calculated
    by the backend on read and have no column.
-6. `(userId, stravaActivityId)` and `(userId, stravaGearId)` are unique, which
-   keeps Strava synchronization idempotent.
+6. `(userId, wahooWorkoutId)` is unique, which keeps Wahoo synchronization
+   idempotent.
 7. `(userId, normalizedName)` is unique for tags, so names are unique per
    user ignoring case.
 8. Soft-deleted activities keep their links but are excluded from normal views,
@@ -412,11 +426,9 @@ Rules that the diagram cannot express:
 | Merged activity | Split: the merged activity is removed and its originals are shown again |
 | Body-Stats entry | Its note is deleted |
 | Event | Its tag links are deleted |
-| Strava connection | Imported activities and vehicles remain with source `Strava` |
+| Wahoo connection | Imported activities remain with source `Wahoo` |
 | User | All records owned by the user, including bicycle photos, are deleted |
 
 ## Open points
 
 - How TSS is calculated (see [open questions](CONCEPT.md#12-open-questions)).
-- Whether deleting a vehicle imported from Strava must prevent its re-import
-  (see [open questions](CONCEPT.md#12-open-questions)).

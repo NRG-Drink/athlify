@@ -18,6 +18,10 @@ const me = {
 
 const okQuery = () => ({ data: { me } })
 
+const okWahooQuery = () => ({
+  data: { wahooStatus: { configured: false, clientId: null, connected: false } },
+})
+
 const auth = (logout = vi.fn().mockResolvedValue(undefined)): AuthContextValue => ({
   ...defaultAuth,
   logout,
@@ -29,7 +33,8 @@ function renderPage(handler: Handler, logout = vi.fn().mockResolvedValue(undefin
     <AuthContext.Provider value={auth(logout)}>
       <SettingsPage />
     </AuthContext.Provider>,
-    handler,
+    (operation, variables) =>
+      operation === 'WahooPanelQuery' ? okWahooQuery() : handler(operation, variables),
     { path: '/settings', routePath: '/settings' },
   )
   return { ...rendered, logout }

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Exported ASP.NET dev certificate for the HTTPS dev server
+.certs
