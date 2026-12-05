@@ -50,8 +50,15 @@ only for development.
 
 A user registers an application at
 [developers.wahooligan.com](https://developers.wahooligan.com/cloud) and gives
-Wahoo the redirect address shown on the Settings page (the application's own
-address followed by `/settings`). With the fake, any client ID and secret work.
+Wahoo the redirect address: the application's own
+address followed by `/settings`. With the fake, any client ID and secret work.
+
+The AppHost serves the dev frontend over HTTPS at `https://localhost:7096`. On the first start it
+trusts the ASP.NET dev certificate (`dotnet dev-certs https --trust`, which may show a confirmation
+dialog) and exports it to `src/frontend/athlify/.certs/` as `dev.pem` and `dev.key` for Vite. The
+folder is git-ignored and nothing needs to be set up by hand. If the export fails, the frontend
+falls back to `http://localhost:5096`. Delete `.certs/` to export again, for example after
+`dotnet dev-certs https --clean`.
 
 ### Database migrations
 

@@ -40,10 +40,15 @@ internal class Program
         if (shouldStartFrontend)
         {
             var shouldOpenFrontendInBrowser = !args.Any(e => e.Contains("--disable-open-frontend", StringComparison.OrdinalIgnoreCase));
+            var frontendUsesHttps = new FrontendDevCertificate(Path.Combine(_frontendDir, ".certs")).EnsureExported();
             var webfrontend = builder
                 .OpenInBrowserAfterCreated("react-frontend", shouldOpenFrontendInBrowser)
                 .AddViteApp("react-frontend", _frontendDir, runScriptName: "dev:relay")
-                .WithHttpEndpoint(5096)
+                .WithEndpoint("http", endpoint =>
+                {
+                    endpoint.Port = frontendUsesHttps ? 7096 : 5096;
+                    endpoint.UriScheme = frontendUsesHttps ? "https" : "http";
+                })
                 .WithReference(api);
         }
 
