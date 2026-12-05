@@ -237,11 +237,14 @@ Strava. See [`activity-management.md`](concept/activity-management.md).
   gadget is deactivated). The worse interval decides. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
 
-**Merge** — Grouping at least two activities into one shared representation
-  without removing the original activities. An activity belongs to at most one
-  merge. Its totals (time, distance, elevation gain, TSS) cover the active
-  activities only, and it is dissolved when fewer than two remain. See
-  [`activity-management.md`](concept/activity-management.md).
+**Merge** — Combining at least two activities into one **merged activity**
+  (source `Merged`) that is listed and counted instead of the **original
+  activities**, which stay stored and hidden. An original belongs to at most
+  one merge. The merged activity starts with the sums of the originals, can be
+  edited like any activity, can be reset to the values calculated from its
+  originals and is split to show the originals again. See
+  [`activity-management.md`](concept/activity-management.md#merging-activities) and
+  [ADR-020](copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
 **Mood** — How the user felt during an activity: very bad, bad, neutral, good
   or very good. See

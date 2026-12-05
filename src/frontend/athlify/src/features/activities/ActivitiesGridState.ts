@@ -23,6 +23,7 @@ export const activitiesColumnIds = [
   'wind',
   'gadgets',
   'tags',
+  'merge',
   'actions',
 ] as const
 

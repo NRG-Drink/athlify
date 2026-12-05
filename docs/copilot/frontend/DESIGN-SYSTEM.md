@@ -281,6 +281,10 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
   in a closed `Collapsible` ("Details"), rendered only when there is something
   to show. Cards in a row align to the top, so opening one does not stretch the
   others.
+- **Maintenance.** Order due items first. Status always has translated text
+  and an icon; semantic status colors are supplementary, never the only
+  signal. On narrow screens the details follow the list; at `lg` they sit
+  beside it.
 - **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
   (gadgets) and tags come first; purchase date, deactivation date, price and
   description sit under "Weitere Details", open when one has a value or an

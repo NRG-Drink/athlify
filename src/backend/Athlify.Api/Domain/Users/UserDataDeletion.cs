@@ -24,7 +24,6 @@ public sealed class UserDataDeletion
     public static readonly Type[] OwnedEntityTypes =
     [
         typeof(Activity),
-        typeof(ActivityMerge),
         typeof(RefreshToken),
         typeof(BodyStats),
         typeof(Event),
@@ -40,7 +39,6 @@ public sealed class UserDataDeletion
     public async Task RemoveAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)
     {
         await RemoveOwnedAsync<Activity>(db, user.Id, cancellationToken);
-        await RemoveOwnedAsync<ActivityMerge>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<RefreshToken>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<BodyStats>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Event>(db, user.Id, cancellationToken);

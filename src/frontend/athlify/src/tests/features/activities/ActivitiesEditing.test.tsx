@@ -41,7 +41,6 @@ const base: Activity = {
   effort: null,
   wind: null,
   source: 'MANUAL',
-  merge: null,
   vehicle: null,
   gadgets: [],
   tags: [],
@@ -63,7 +62,7 @@ const second: Activity = {
   description: null,
   heartRateAverage: 142,
   vehicle: canyon,
-  merge: { __typename: 'ActivityMerge', id: 'merge-1' },
+  source: 'MERGED',
 }
 
 const rows = (nodes: Activity[]) => ({
@@ -435,14 +434,14 @@ describe('ActivitiesPage editing', () => {
       expect(rowCount()).toBe(2)
     })
 
-    it('warns that a merge may be dissolved and names the type when there is no description', async () => {
+    it('warns that the originals of a merged activity are deleted too and names the type when there is no description', async () => {
       page(okQuery)
       await clickRowAction('14.10.2026', 'Löschen')
 
       const confirm = await screen.findByRole('alertdialog')
       expect(confirm).toHaveTextContent('Die Aktivität vom 14.10.2026 (Gravel)')
       expect(confirm).toHaveTextContent(
-        'Sie gehört zu einem Merge. Bleiben darin weniger als zwei Aktivitäten, wird der Merge aufgelöst.',
+        'Ihre ursprünglichen Aktivitäten werden ebenfalls gelöscht.',
       )
     })
 

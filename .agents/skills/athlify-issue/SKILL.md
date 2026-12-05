@@ -30,15 +30,23 @@ simple and useful as input for future AI-assisted work.
    ```
 
 2. Keep acceptance criteria observable and limited to what the user asked
-   for. Do not invent implementation details, labels, milestones, or extra
-   scope.
-3. Create the issue with `gh issue create --repo NRG-Drink/athlify`, passing
-   the title and body. Add `--assignee` only when the user explicitly asks
-   for an assignee. For "assign it to me", resolve the authenticated GitHub
-   user rather than guessing a username.
-4. Verify the created issue with `gh issue view <number> --repo
-   NRG-Drink/athlify --json title,body,assignees,url`.
-5. Return the issue URL and briefly confirm the assignment state.
+   for. Do not invent implementation details, milestones, or extra scope.
+3. Use metadata when it improves triage:
+   - Check available repository labels with `gh label list --repo
+     NRG-Drink/athlify`. Apply only existing labels that directly fit the
+     issue; do not add labels just to fill a slot.
+   - When GitHub issue types are enabled, choose an existing type only when
+     it clearly matches the request. Recent types can be checked with
+     `gh issue list --repo NRG-Drink/athlify --limit 20 --json issueType`.
+     Omit the type rather than guessing if there is no clear match.
+4. Create the issue with `gh issue create --repo NRG-Drink/athlify`, passing
+   the title and body, plus `--label` and/or `--type` when appropriate. Add
+   `--assignee` only when the user explicitly asks for an assignee. For
+   "assign it to me", resolve the authenticated GitHub user rather than
+   guessing a username.
+5. Verify the created issue with `gh issue view <number> --repo
+   NRG-Drink/athlify --json title,body,labels,issueType,assignees,url`.
+6. Return the issue URL and briefly confirm the assignment state.
 
 If GitHub CLI authentication or repository access fails, report the error
 instead of claiming the issue was created.

@@ -14,6 +14,15 @@ public static partial class ActivityObjectType
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.DeletedAt);
         descriptor.Ignore(x => x.VehicleId);
-        descriptor.Ignore(x => x.MergeId);
+        descriptor.Ignore(x => x.MergedIntoId);
+        descriptor.Ignore(x => x.MergedInto);
+        descriptor.Ignore(x => x.MergedActivities);
     }
+
+    /// <summary>The originals of a merged activity, oldest first; empty for every other activity.</summary>
+    public static async Task<IReadOnlyList<Activity>> GetMergedActivitiesAsync(
+        [Parent(requires: nameof(Activity.Id))] Activity activity,
+        MergedActivitiesDataLoader originals,
+        CancellationToken cancellationToken) =>
+        await originals.LoadRequiredAsync(activity.Id, cancellationToken);
 }

@@ -1,3 +1,4 @@
+import { MERGE_PARAM } from './activityMerge'
 import { Button, Stack } from '@chakra-ui/react'
 import { useCallback, useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -160,7 +161,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 export function ActivitiesPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
-  const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY)
+  const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, [MERGE_PARAM])
 
   return (
     <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="table" />}>

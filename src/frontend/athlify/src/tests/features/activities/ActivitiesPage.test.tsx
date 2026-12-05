@@ -107,6 +107,7 @@ afterEach(() => {
 
 describe('ActivitiesPage', () => {
   it('renders an activity and requests the default server order without filters', async () => {
+    showColumns('date', 'type')
     const { calls } = renderWithRelay(<ActivitiesPage />, () => response(), {
       path: '/activities',
       routePath: '/activities',
@@ -123,6 +124,7 @@ describe('ActivitiesPage', () => {
   })
 
   it('keeps the page visible while the lookups refresh after returning to it', async () => {
+    showColumns('date', 'type')
     let holdLookups = false
     let releaseLookups: (() => void) | undefined
     const relay = createTestEnvironment(async (operation) => {
@@ -181,6 +183,7 @@ describe('ActivitiesPage', () => {
   })
 
   it('shows localized date and start time in the date cell without a source column', async () => {
+    showColumns('date', 'type')
     renderWithRelay(<ActivitiesPage />, () => response(), {
       path: '/activities',
       routePath: '/activities',

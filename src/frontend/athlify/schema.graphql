@@ -8,26 +8,6 @@ type Query {
   node("ID of the object." id: ID!): Node @cost(weight: "10")
   "Lookup nodes by a list of IDs."
   nodes("The list of node IDs." ids: [ID!]!): [Node]! @cost(weight: "10")
-  activityMerges(
-    "Returns the first _n_ elements from the list."
-    first: Int
-    "Returns the elements in the list that come after the specified cursor."
-    after: String
-    "Returns the last _n_ elements from the list."
-    last: Int
-    "Returns the elements in the list that come before the specified cursor."
-    before: String
-    where: ActivityMergeFilterInput @cost(weight: "10")
-    order: [ActivityMergeSortInput!] @cost(weight: "10")
-  ): ActivityMergeConnection!
-    @listSize(
-      assumedSize: 200
-      slicingArguments: ["first", "last"]
-      slicingArgumentDefaultValue: 100
-      sizedFields: ["edges", "nodes"]
-      requireOneSlicingArgument: false
-    )
-    @cost(weight: "10")
   activities(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -160,14 +140,13 @@ type Query {
 }
 
 type Mutation {
-  createActivityMerge(name: String, activityIds: [ID!]!): ActivityMerge!
+  mergeActivities(activityIds: [ID!]!): Activity! @cost(weight: "10")
+  addActivitiesToMerge(mergeId: ID!, activityIds: [ID!]!): Activity
     @cost(weight: "10")
-  renameActivityMerge(id: ID!, name: String): ActivityMerge @cost(weight: "10")
-  addActivityToMerge(mergeId: ID!, activityId: ID!): ActivityMerge
+  removeActivityFromMerge(mergeId: ID!, activityId: ID!): Activity
     @cost(weight: "10")
-  removeActivityFromMerge(mergeId: ID!, activityId: ID!): ActivityMerge
-    @cost(weight: "10")
-  deleteActivityMerge(id: ID!): ID @cost(weight: "10")
+  resetMergedActivity(id: ID!): Activity @cost(weight: "10")
+  splitActivity(id: ID!): ID @cost(weight: "10")
   createActivity(activity: ActivityInput!): Activity! @cost(weight: "10")
   updateActivity(id: ID!, activity: ActivityInput!): Activity
     @cost(weight: "10")
@@ -206,6 +185,7 @@ type Mutation {
 }
 
 type Activity implements Node {
+  mergedActivities: [Activity!]! @cost(weight: "10")
   id: ID!
   date: DateTime!
   type: ActivityType!
@@ -224,7 +204,6 @@ type Activity implements Node {
   source: Source!
   stravaActivityId: Long
   vehicle: Vehicle
-  merge: ActivityMerge
   tags: [Tag!]!
   gadgets: [Gadget!]!
   uid: UUID!
@@ -247,38 +226,6 @@ type ActivityConnection {
 type ActivityEdge {
   "The item at the end of the edge."
   node: Activity!
-  "A cursor for use in pagination."
-  cursor: String!
-}
-
-type ActivityMerge implements Node {
-  id: ID!
-  name: String
-  activities: [Activity!]!
-  totalTime: Int!
-  totalDistance: Float!
-  totalElevationGain: Float
-  totalTss: Float
-  uid: UUID!
-  createdAt: DateTime!
-  modifiedAt: DateTime!
-}
-
-"A connection to a list of items."
-type ActivityMergeConnection {
-  "A list of edges."
-  edges: [ActivityMergeEdge!]
-  "A flattened list of the nodes"
-  nodes: [ActivityMerge!]
-  "Information to aid in pagination."
-  pageInfo: PageInfo!
-  "Identifies the total count of items in the connection."
-  totalCount: Int! @cost(weight: "10")
-}
-
-type ActivityMergeEdge {
-  "The item at the end of the edge."
-  node: ActivityMerge!
   "A cursor for use in pagination."
   cursor: String!
 }
@@ -548,7 +495,7 @@ input ActivityFilterInput {
   source: SourceOperationFilterInput
   stravaActivityId: LongOperationFilterInput
   vehicle: VehicleFilterInput
-  merge: ActivityMergeFilterInput
+  mergedActivities: ListFilterInputTypeOfActivityFilterInput
   tags: ListFilterInputTypeOfTagFilterInput
   gadgets: ListFilterInputTypeOfGadgetFilterInput
   id: IdOperationFilterInput
@@ -575,33 +522,6 @@ input ActivityInput {
   tagIds: [ID!]!
 }
 
-input ActivityMergeFilterInput {
-  and: [ActivityMergeFilterInput!]
-  or: [ActivityMergeFilterInput!]
-  name: StringOperationFilterInput
-  activities: ListFilterInputTypeOfActivityFilterInput
-  totalTime: IntOperationFilterInput
-  totalDistance: FloatOperationFilterInput
-  totalElevationGain: FloatOperationFilterInput
-  totalTss: FloatOperationFilterInput
-  id: IdOperationFilterInput
-  uid: UuidOperationFilterInput
-  createdAt: DateTimeOperationFilterInput
-  modifiedAt: DateTimeOperationFilterInput
-}
-
-input ActivityMergeSortInput {
-  name: SortEnumType @cost(weight: "10")
-  totalTime: SortEnumType @cost(weight: "10")
-  totalDistance: SortEnumType @cost(weight: "10")
-  totalElevationGain: SortEnumType @cost(weight: "10")
-  totalTss: SortEnumType @cost(weight: "10")
-  id: SortEnumType @cost(weight: "10")
-  uid: SortEnumType @cost(weight: "10")
-  createdAt: SortEnumType @cost(weight: "10")
-  modifiedAt: SortEnumType @cost(weight: "10")
-}
-
 input ActivitySortInput {
   date: SortEnumType @cost(weight: "10")
   type: SortEnumType @cost(weight: "10")
@@ -620,7 +540,6 @@ input ActivitySortInput {
   source: SortEnumType @cost(weight: "10")
   stravaActivityId: SortEnumType @cost(weight: "10")
   vehicle: VehicleSortInput @cost(weight: "10")
-  merge: ActivityMergeSortInput @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")
   createdAt: SortEnumType @cost(weight: "10")
@@ -1159,6 +1078,7 @@ enum SortEnumType {
 enum Source {
   MANUAL
   STRAVA
+  MERGED
 }
 
 enum UserRole {

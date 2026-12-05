@@ -2,120 +2,110 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using GreenDonut.Data;
 using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Activities;
 
 [MutationType]
-public sealed partial class ActivityMergeMutation(ActivityMergeNode activityMergeNode, MergeMembership mergeMembership)
+public sealed partial class ActivityMergeMutation(ActivityMerging merging, ActivityNode activityNode)
 {
-    public async Task<ActivityMerge> CreateActivityMerge(
-        string? name,
+    public async Task<Activity> MergeActivities(
         [ID<Activity>] IReadOnlyList<int> activityIds,
-        QueryContext<ActivityMerge> query,
+        QueryContext<Activity> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
+        ThrowIfTooFew(activityIds);
+        var originals = await merging.LoadCandidatesAsync(db, activityIds, cancellationToken);
+        var merged = merging.Create(originals);
+        db.Activities.Add(merged);
+        await db.SaveChangesAsync(cancellationToken);
+        return (await activityNode.GetAsync(merged.Id, query, db, cancellationToken))!;
+    }
+
+    public async Task<Activity?> AddActivitiesToMerge(
+        [ID<Activity>] int mergeId,
+        [ID<Activity>] IReadOnlyList<int> activityIds,
+        QueryContext<Activity> query,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var merged = await merging.LoadMergedAsync(db, mergeId, cancellationToken);
+        if (merged is null)
+        {
+            return null;
+        }
+
         var errors = new ValidationErrors();
-        errors.Text(name, "Name", MergeMembership.MaxNameLength, required: false);
-        errors.AddIf(activityIds.Distinct().Count() < MergeMembership.MinimumMembers,
-            $"A merge needs at least {MergeMembership.MinimumMembers} activities.");
+        errors.AddIf(activityIds.Contains(mergeId), "A merge cannot be added to itself.");
         errors.ThrowIfAny();
-
-        var activities = await Links.LoadAllAsync(db.Activities, activityIds, "Activity", cancellationToken);
-        mergeMembership.ThrowIfMergedElsewhere(activities, mergeId: null);
-
-        var merge = new ActivityMerge { Name = Text.OrNull(name), Activities = activities };
-        mergeMembership.Refresh(merge, db);
-        db.ActivityMerges.Add(merge);
+        var originals = await merging.LoadCandidatesAsync(db, activityIds, cancellationToken);
+        merging.Add(merged, originals);
         await db.SaveChangesAsync(cancellationToken);
-        return (await activityMergeNode.GetAsync(merge.Id, query, db, cancellationToken))!;
+        return await activityNode.GetAsync(mergeId, query, db, cancellationToken);
     }
 
-    public async Task<ActivityMerge?> RenameActivityMerge(
-        [ID<ActivityMerge>] int id,
-        string? name,
-        QueryContext<ActivityMerge> query,
-        AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var errors = new ValidationErrors();
-        errors.Text(name, "Name", MergeMembership.MaxNameLength, required: false);
-        errors.ThrowIfAny();
-
-        var merge = await db.ActivityMerges.FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
-        if (merge is null)
-        {
-            return null;
-        }
-
-        merge.Name = Text.OrNull(name);
-        await db.SaveChangesAsync(cancellationToken);
-        return await activityMergeNode.GetAsync(id, query, db, cancellationToken);
-    }
-
-    public async Task<ActivityMerge?> AddActivityToMerge(
-        [ID<ActivityMerge>] int mergeId,
+    /// <summary>Returns null when fewer than two originals remain and the merge dissolved.</summary>
+    public async Task<Activity?> RemoveActivityFromMerge(
+        [ID<Activity>] int mergeId,
         [ID<Activity>] int activityId,
-        QueryContext<ActivityMerge> query,
+        QueryContext<Activity> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var merge = await mergeMembership.LoadAsync(db, mergeId, cancellationToken);
-        if (merge is null)
+        var merged = await merging.LoadMergedAsync(db, mergeId, cancellationToken);
+        if (merged is null)
         {
             return null;
         }
 
-        var activity = (await Links.LoadAllAsync(db.Activities, [activityId], "Activity", cancellationToken)).Single();
-        mergeMembership.ThrowIfMergedElsewhere([activity], mergeId);
-        if (activity.MergeId is null)
-        {
-            merge.Activities.Add(activity);
-        }
-
-        mergeMembership.Refresh(merge, db);
-        await db.SaveChangesAsync(cancellationToken);
-        return await activityMergeNode.GetAsync(mergeId, query, db, cancellationToken);
-    }
-
-    public async Task<ActivityMerge?> RemoveActivityFromMerge(
-        [ID<ActivityMerge>] int mergeId,
-        [ID<Activity>] int activityId,
-        QueryContext<ActivityMerge> query,
-        AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var merge = await mergeMembership.LoadAsync(db, mergeId, cancellationToken);
-        if (merge is null)
-        {
-            return null;
-        }
-
-        var activity = merge.Activities.FirstOrDefault(a => a.Id == activityId && a.DeletedAt is null)
+        var original = merged.MergedActivities.FirstOrDefault(a => a.Id == activityId)
             ?? throw DomainErrors.Validation("The activity is not part of this merge.");
-        merge.Activities.Remove(activity);
-
-        var kept = mergeMembership.Refresh(merge, db);
+        var kept = merging.Remove(db, merged, original);
         await db.SaveChangesAsync(cancellationToken);
-        return kept ? await activityMergeNode.GetAsync(mergeId, query, db, cancellationToken) : null;
+        return kept ? await activityNode.GetAsync(mergeId, query, db, cancellationToken) : null;
     }
 
-    [ID<ActivityMerge>]
-    public async Task<int?> DeleteActivityMerge(
-        [ID<ActivityMerge>] int id,
+    /// <summary>Calculates the merged activity's values from its originals again.</summary>
+    public async Task<Activity?> ResetMergedActivity(
+        [ID<Activity>] int id,
+        QueryContext<Activity> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var merge = await mergeMembership.LoadAsync(db, id, cancellationToken);
-        if (merge is null)
+        var merged = await merging.LoadMergedAsync(db, id, cancellationToken);
+        if (merged is null)
         {
             return null;
         }
 
-        merge.Activities.Clear();
-        db.ActivityMerges.Remove(merge);
+        merging.Reset(merged);
+        await db.SaveChangesAsync(cancellationToken);
+        return await activityNode.GetAsync(id, query, db, cancellationToken);
+    }
+
+    /// <summary>Removes the merged activity and shows its originals again.</summary>
+    [ID<Activity>]
+    public async Task<int?> SplitActivity(
+        [ID<Activity>] int id,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var merged = await merging.LoadMergedAsync(db, id, cancellationToken);
+        if (merged is null)
+        {
+            return null;
+        }
+
+        merging.Split(db, merged);
         await db.SaveChangesAsync(cancellationToken);
         return id;
+    }
+
+    private static void ThrowIfTooFew(IReadOnlyList<int> activityIds)
+    {
+        var errors = new ValidationErrors();
+        errors.AddIf(activityIds.Distinct().Count() < ActivityMerging.MinimumMembers,
+            $"A merge needs at least {ActivityMerging.MinimumMembers} activities.");
+        errors.ThrowIfAny();
     }
 }

@@ -156,7 +156,7 @@ Some values are maintained or calculated automatically by the application and ar
 
 Supported activity types include road bike, mountain bike, gravel and indoor cycling or trainer rides. Activities from other sports are not required. For imported Strava activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
 
-Multiple activities can be grouped into a merged activity. The original activities remain traceable. An activity belongs to at most one merge.
+Multiple activities can be merged into one activity, for example when a device was paused during a stop. The merged activity is listed and counted instead of the originals, can be edited like any activity and can be split again; the original activities stay stored and hidden. An activity belongs to at most one merge.
 
 ### 3.4 Strava synchronization
 
@@ -243,8 +243,8 @@ values; they are not stored, and the Garage only displays them
 ([ADR-016](../copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md)).
 
 - The **total distance** of a bicycle is the sum of the distances of its
-  active (not deleted) activities. Merged activities count once, through
-  their original activities.
+  active (not deleted) activities. A merged activity counts once, with its
+  own distance and bicycle; its hidden originals do not count.
 - The total distance of a gadget counts the activities that list the gadget
   and the activities of the bicycles it is currently mounted on, each activity
   once. Strava activities only name the bicycle, so mounted parts such as a
@@ -626,7 +626,7 @@ functional concept:
 
 Decided on 4 October 2026 (see [`data-model.md`](data-model.md)): tags are
 managed per user and shared by Activities, Garage and Events; an activity
-belongs to at most one merge; Events are not linked to individual activities
+belongs to at most one merge (a merged activity is an activity of its own, [ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md)); Events are not linked to individual activities
 and are related to them by date in the Dashboard timeline.
 
 Decided on 7 October 2026 (see

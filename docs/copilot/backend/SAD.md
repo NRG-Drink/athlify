@@ -96,8 +96,11 @@ src/backend/
   `CurrentUserFromHttpContext`, which reads the user id from the validated
   principal. Development startup provisions local accounts
   ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
-- Activities are soft deleted (`NotDeleted` filter). `averageSpeed` and the
-  merge totals are calculated by the domain code and stored.
+- Activities are soft deleted (`NotDeleted` filter). The originals of a merged
+  activity are hidden by the `NotMergeMember` filter
+  ([ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md)).
+  `averageSpeed` and the sums of a merged activity are calculated by the
+  domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
   - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
@@ -164,7 +167,7 @@ src/backend/
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
   `DatabaseSeed` tests in `Athlify.Api.Tests/DatabaseSeeds/` insert random
-  Events, Activities (with tags and one merge), Garage equipment (bicycles, one
+  Events, Activities (with tags; merged activities with hidden originals), Garage equipment (bicycles, one
   of them deactivated, gadgets and maintenance cycles; assigned to activities
   without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
 - Authenticated sessions and owner-scoped access are implemented. Strava
@@ -203,7 +206,7 @@ Each area should separate domain logic, data access and presentation so that per
 - **Responsibility**: Enforce ownership, calculations, synchronization and
   domain invariants for Activities, Dashboard, Garage, Body-Stats and Events.
 - **Interfaces**: Resolvers per area plus small domain modules where rules
-  span records (for example `MergeMembership`, `Links`).
+  span records (for example `ActivityMerging`, `Links`).
 - **Data ownership**: Personal domain records belong to one user context.
 
 ### Persistence
@@ -221,7 +224,7 @@ Each area should separate domain logic, data access and presentation so that per
 - Calculated values such as average speed and TSS are not treated as freely editable inputs.
 - Deleted synchronized Activities must not be unexpectedly reactivated by a later sync.
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
-- Merges retain the original Activities traceably; an Activity belongs to at most one merge.
+- A merged activity retains its original Activities traceably (hidden, not deleted); an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
 - Saved views and Presets are stored per user with an opaque `jsonb` payload;
   the backend validates only its shape and size, never its fields

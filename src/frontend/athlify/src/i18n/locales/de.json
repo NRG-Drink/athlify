@@ -642,6 +642,7 @@
         "INDOOR": "Indoor"
       },
       "columnHints": {
+        "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
         "duration": "Fahrzeit als Std:Min oder in Stunden, z. B. 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elevationGain": "Summe aller Anstiege der Fahrt in Metern.",
         "speed": "Durchschnittsgeschwindigkeit: Distanz geteilt durch Fahrzeit. Athlify berechnet sie automatisch.",
@@ -659,9 +660,11 @@
         "distance": "Gefahrene Strecke in Kilometern.",
         "tags": "Eigene Stichwörter, mit denen du Fahrten gruppierst und filterst.",
         "heartRateMin": "Tiefster Puls der Fahrt in Schlägen pro Minute.",
-        "heartRateMax": "Höchster Puls der Fahrt in Schlägen pro Minute."
+        "heartRateMax": "Höchster Puls der Fahrt in Schlägen pro Minute.",
+        "select": "Auswahl"
       },
       "columns": {
+        "merge": "Zusammenführen",
         "date": "Datum",
         "type": "Typ",
         "description": "Beschreibung",
@@ -678,7 +681,8 @@
         "mood": "Stimmung",
         "wind": "Wind",
         "gadgets": "Gadgets",
-        "tags": "Tags"
+        "tags": "Tags",
+        "select": "Auswahl"
       },
       "table": {
         "caption": "Aktivitäten"
@@ -733,7 +737,7 @@
         "action": "Löschen",
         "title": "Aktivität löschen?",
         "description": "Die Aktivität vom {{date}} ({{name}}) verschwindet aus allen Listen und Auswertungen.",
-        "description_merged": "Die Aktivität vom {{date}} ({{name}}) verschwindet aus allen Listen und Auswertungen. Sie gehört zu einem Merge. Bleiben darin weniger als zwei Aktivitäten, wird der Merge aufgelöst.",
+        "description_merged": "Die Aktivität vom {{date}} ({{name}}) verschwindet aus allen Listen und Auswertungen. Sie ist eine zusammengeführte Aktivität: Ihre ursprünglichen Aktivitäten werden ebenfalls gelöscht.",
         "confirm": "Löschen",
         "success": "Aktivität gelöscht.",
         "errors": {
@@ -790,6 +794,63 @@
           "fri": "Fr",
           "sat": "Sa",
           "sun": "So"
+        }
+      },
+      "merge": {
+        "action": "Merge ({{count}})",
+        "select": "Aktivität vom {{date}} für einen Merge auswählen",
+        "openOriginals": "Ursprüngliche Aktivitäten anzeigen",
+        "mismatch": {
+          "day": "verschiedene Tage",
+          "type": "verschiedene Typen",
+          "vehicle": "verschiedene Velos"
+        },
+        "create": {
+          "title": "Vorschau der Zusammenführung",
+          "submit": "Merge speichern",
+          "mismatch": "Diese Aktivitäten unterscheiden sich ({{reasons}}). Du kannst sie trotzdem zusammenführen.",
+          "success": "Aktivitäten zusammengeführt.",
+          "flat": "Ist unter den ausgewählten Aktivitäten eine zusammengeführte, wird flach zusammengeführt: Ihre ursprünglichen Aktivitäten kommen in die neue Zusammenführung, die alte zusammengeführte Aktivität wird entfernt.",
+          "preview": "Die zusammengeführte Aktivität, wie sie gespeichert wird",
+          "takes": "Start, Beschreibung, Typ und Fahrrad stammen von der ersten von {{count}} Aktivitäten. Es wird nichts gespeichert, bis du den Merge speicherst."
+        },
+        "detail": {
+          "title": "Ursprüngliche Aktivitäten",
+          "description": "Die zusammengeführte Aktivität (oberste Zeile) ersetzt ihre ursprünglichen Aktivitäten in der Liste und in allen Summen. Bearbeite jede Zeile; setze die zusammengeführte Aktivität zurück, um ihre Werte erneut aus den Originalen zu berechnen. Beim Lösen bleibt die ursprüngliche Aktivität erhalten und erscheint wieder in der Liste.",
+          "members": "Ursprüngliche Aktivitäten",
+          "remove": "Aus Merge lösen",
+          "removeMember": "Aktivität vom {{date}} aus dem Merge lösen; sie bleibt erhalten",
+          "addSelected_one": "Ausgewählte Aktivität hinzufügen",
+          "addSelected_other": "Ausgewählte Aktivitäten hinzufügen ({{count}})",
+          "added": "Aktivität hinzugefügt; die Summen wurden neu berechnet.",
+          "removed": "Aktivität aus dem Merge gelöst; die Summen wurden neu berechnet.",
+          "split": "Merge aufgeteilt.",
+          "close": "Schliessen",
+          "removeColumn": "Merge",
+          "fullscreen": "Vollbild",
+          "exitFullscreen": "Vollbild beenden",
+          "parent": "Zusammengeführt"
+        },
+        "split": {
+          "action": "Merge aufteilen",
+          "title": "Merge aufteilen?",
+          "description": "Die zusammengeführte Aktivität wird samt deinen Änderungen daran entfernt. Die ursprünglichen Aktivitäten erscheinen wieder in der Liste.",
+          "confirm": "Aufteilen"
+        },
+        "errors": {
+          "createFailed": "Zusammenführen fehlgeschlagen. Bitte versuche es nochmals.",
+          "saveFailed": "Der Merge konnte nicht geändert werden. Bitte versuche es nochmals."
+        },
+        "filter": {
+          "merged": "Zusammengeführt",
+          "plain": "Nicht zusammengeführt"
+        },
+        "reset": {
+          "action": "Auf Originale zurücksetzen",
+          "title": "Zusammengeführte Aktivität zurücksetzen",
+          "description": "Dadurch werden Dauer, Distanz, Höhenmeter, TSS, Herzfrequenz und Start der zusammengeführten Aktivität durch die aus ihren ursprünglichen Aktivitäten berechneten Werte ersetzt. Deine manuellen Änderungen an diesen Werten gehen verloren.",
+          "confirm": "Zurücksetzen",
+          "success": "Die zusammengeführte Aktivität wurde auf ihre Originale zurückgesetzt."
         }
       }
     },

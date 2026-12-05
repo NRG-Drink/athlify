@@ -58,7 +58,7 @@ public class EquipmentDistanceTests
     }
 
     [Test]
-    public async Task MergedActivitiesCountOnce()
+    public async Task MergedActivityCountsInsteadOfItsOriginals()
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
@@ -66,7 +66,7 @@ public class EquipmentDistanceTests
         var first = await RideAsync(client, Day(1, 8), 30, bike);
         var second = await RideAsync(client, Day(1, 14), 20, bike);
         await DataAsync(client, """
-            mutation($ids: [ID!]!) { createActivityMerge(name: "Two-part ride", activityIds: $ids) { id } }
+            mutation($ids: [ID!]!) { mergeActivities(activityIds: $ids) { id } }
             """, new { ids = new[] { first, second } });
 
         var garage = await GarageAsync(client);

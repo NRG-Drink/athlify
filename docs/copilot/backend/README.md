@@ -53,7 +53,7 @@ If a requirement is not supported by these sources, do not invent a function. Do
 The backend is under `../../../src/backend/`. The solution
 `Athlify.slnx` contains `Athlify.Api` (ASP.NET Core, Hot Chocolate GraphQL,
 EF Core, PostgreSQL) and `Athlify.Api.Tests` (TUnit). It exposes the domain
-model (Activities with merges, Garage, tags, Body-Stats, Events) as an
+model (Activities with merged activities, Garage, tags, Body-Stats, Events) as an
 owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
 are inserted only by the explicit seed tests. Authenticated sessions and

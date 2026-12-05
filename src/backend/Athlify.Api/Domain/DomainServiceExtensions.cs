@@ -17,7 +17,7 @@ public static class DomainServiceExtensions
     {
         builder.Services
             .AddSingleton<ActivityValidation>()
-            .AddSingleton<MergeMembership>()
+            .AddSingleton<ActivityMerging>()
             .AddSingleton<BodyStatsValidation>()
             .AddSingleton<EventValidation>()
             .AddSingleton<EquipmentValidation>()
@@ -28,11 +28,9 @@ public static class DomainServiceExtensions
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()
             .AddScoped<ActivityNode>()
-            .AddScoped<ActivityMergeNode>()
             .AddScoped<ActivityMutation>()
             .AddScoped<ActivityQuery>()
             .AddScoped<ActivityMergeMutation>()
-            .AddScoped<ActivityMergeQuery>()
             .AddScoped<BodyStatsNode>()
             .AddScoped<BodyStatsMutation>()
             .AddScoped<BodyStatsQuery>()

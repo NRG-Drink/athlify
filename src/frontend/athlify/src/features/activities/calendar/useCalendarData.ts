@@ -35,9 +35,7 @@ const activitiesQuery = graphql`
         mood
         effort
         wind
-        merge {
-          id
-        }
+        source
         vehicle {
           id
           brand

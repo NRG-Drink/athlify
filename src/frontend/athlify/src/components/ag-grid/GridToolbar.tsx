@@ -1,5 +1,5 @@
 import { Box, Button, Text } from '@chakra-ui/react'
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
 import { GridColumnPicker } from './GridColumnPicker'
@@ -18,6 +18,8 @@ type GridToolbarProps = {
   countRef?: Ref<HTMLParagraphElement>
   /** The `columns.*` translation key of a column whose key differs from its id. */
   columnLabelKeys?: Readonly<Record<string, string>>
+  /** Extra buttons shown before the add button. */
+  actions?: ReactNode
 }
 
 /** Result count, add button and column picker above a grid. */
@@ -31,6 +33,7 @@ export function GridToolbar({
   onColumnVisibleChange,
   countRef,
   columnLabelKeys = {},
+  actions,
 }: GridToolbarProps) {
   const { t } = useTranslation()
 
@@ -53,10 +56,12 @@ export function GridToolbar({
       </Text>
       <Box
         display="grid"
-        gridTemplateColumns="max-content max-content"
+        gridAutoFlow="column"
+        gridAutoColumns="max-content"
         justifyContent={{ base: 'start', sm: 'end' }}
         gap="2"
       >
+        {actions}
         <Button size="sm" onClick={onCreate} loading={isCreating}>
           <LuPlus aria-hidden />
           {t(`${namespace}.add.open`)}
