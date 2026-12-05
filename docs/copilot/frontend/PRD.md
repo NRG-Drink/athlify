@@ -52,7 +52,8 @@ The frontend provides domain functions through an understandable, responsive use
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
 - manage gadgets and maintenance cycles in the Garage, with current
-  server-calculated maintenance status and no service-history records;
+  server-calculated maintenance status, due maintenance first, one-step service
+  logging and no service-history records;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the
   Administrator's access to their own Dashboard and personal domain views;

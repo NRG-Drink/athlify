@@ -250,41 +250,47 @@ In short:
 
 ## Garage equipment
 
-The Garage keeps bicycles, gadgets and maintenance visible together. The
-bicycle section uses a responsive photo-card grid; gadgets remain compact
-text-led tiles and maintenance uses a status list with a selected-cycle detail
-panel. These are permanent page sections, not tabbed views.
+The Garage answers "what needs doing?" first. Its permanent sections, in order,
+are "Als Nächstes" (maintenance), "Velos" and "Gadgets"; they are not tabs.
+Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
+primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 
-- **Bicycles.** A named section with a `SimpleGrid` at one column
-  on phones, two from `md`, and three from `xl`; use `gap="4"`. Loading shows
-  card-shaped skeletons. Each card uses `bg.panel`, hairline `border`, `l3`
-  and padding `4`, with no shadow or coloured left border.
+- **Maintenance.** One panel with a row per cycle, due first: name, equipment,
+  last service, status badge (translated text and icon), used/interval values, a
+  decorative progress bar (the further of distance and days) and "Service
+  erfassen". Cycles that are `OK` or `INACTIVE` are folded away.
+- **Log service.** An inline form in the row with a `DateField` preset to today;
+  no dialog. Inactive cycles do not offer it.
+- **Bicycles.** A `SimpleGrid` at one column on phones, two from `md`, three
+  from `xl`, `gap="4"`. Each card uses `bg.panel`, hairline `border`, `l3` and
+  padding `4`, with no shadow or coloured left border.
 - **Photo.** A 16:9 panel uses `bg.subtle` and `l2`; contain the image without
   cropping, and show a bicycle icon when no photo is available. The image
   has an accessible name even though the decorative fallback icon is hidden.
-- **Card content.** The name wraps beside the headline distance (`kicker`,
-  `kpi` and unit). Tags, source, purchase date, deactivation date and edit /
-  delete actions remain available below; details must not disappear on phones.
+- **Card content.** Name and actions menu, then the headline distance (`kicker`,
+  `kpi` and unit) beside the bicycle's most urgent maintenance state. Tags,
+  source, purchase date and the details fold stay available below.
+- **Gadgets.** A compact list in one panel, not photo cards: name, mounted
+  bicycles, tags, source badge and details fold.
 - **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
   plus the translated source, never Strava orange.
-- **Deactivated.** Use `bg.muted`/`fg.muted` and name the date. It is not an
-  error, so never red or orange.
-- **Gadgets.** Use compact text-led tiles in a responsive grid; do not make
-  them photo cards.
+- **Out of service.** Deactivated bicycles and gadgets are folded under "Ausser
+  Betrieb"; their badge uses `bg.muted`/`fg.muted` and names the date, never red
+  or orange.
+- **Details fold.** Price and description (gadgets also the purchase date) sit
+  in a closed `Collapsible` ("Details"), rendered only when there is something
+  to show. Cards in a row align to the top, so opening one does not stretch the
+  others.
 - **Maintenance.** Order due items first. Status always has translated text
   and an icon; semantic status colors are supplementary, never the only
   signal. On narrow screens the details follow the list; at `lg` they sit
   beside it.
-- **Details fold.** Price and description (gadgets also the purchase date) sit
-  in a closed `Collapsible` ("Details"), rendered only when there is something
-  to show. Cards in a row align to the top, so opening one does not stretch the
-  others. Gadget tiles show tags and the source badge like bicycle cards.
 - **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
   (gadgets) and tags come first; purchase date, deactivation date, price and
   description sit under "Weitere Details", open when one has a value or an
   error. A price has no currency unit until the currency is decided.
-- **Row buttons** name their item ("«Gravi» bearbeiten"); after a delete the
-  focus goes to the section's add button.
+- **Item actions.** Edit and delete sit in a "…" menu named after the item
+  ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
 
 ## Admin screens

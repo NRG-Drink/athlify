@@ -382,20 +382,25 @@
         "deleted": "Gadget gelöscht."
       },
       "maintenance": {
-        "title": "Wartung",
+        "title": "Als Nächstes",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
         "addTitle": "Wartungsintervall hinzufügen",
         "emptyTitle": "Keine Wartungsintervalle",
         "emptyMessage": "Erfasse ein Intervall, damit du den nächsten Service im Blick hast.",
-        "distanceSinceService": "{{distance}} km seit dem letzten Service",
-        "daysSinceService": "{{days}} Tage seit dem letzten Service",
-        "intervalDistance": "Intervall: {{distance}} km",
-        "intervalDays": "Intervall: {{days}} Tage",
         "lastServiceDate": "Letzter Service: {{date}}",
         "lastServiceDateMissing": "Letzter Service: —",
         "saved": "Wartungsintervall gespeichert.",
-        "deleted": "Wartungsintervall gelöscht."
+        "deleted": "Wartungsintervall gelöscht.",
+        "distanceProgress": "{{used}} / {{interval}} km",
+        "daysProgress": "{{used}} / {{interval}} Tage",
+        "logService": "Service erfassen",
+        "logServiceNamed": "Service erfassen: {{name}}",
+        "serviceDate": "Datum des Service",
+        "cancelService": "Abbrechen",
+        "nothingDue": "Zurzeit ist nichts fällig.",
+        "others_one": "{{count}} weiteres Intervall",
+        "others_other": "{{count}} weitere Intervalle"
       },
       "distance": {
         "label": "Gesamt",
@@ -411,7 +416,8 @@
         "edit": "Bearbeiten",
         "delete": "Löschen",
         "editNamed": "«{{name}}» bearbeiten",
-        "deleteNamed": "«{{name}}» löschen"
+        "deleteNamed": "«{{name}}» löschen",
+        "menuNamed": "Aktionen für «{{name}}»"
       },
       "delete": {
         "vehicle": {
@@ -468,7 +474,8 @@
         "invalidDate": "Gib ein Datum als TT.MM.JJJJ ein.",
         "priceNegative": "Der Preis darf nicht negativ sein.",
         "priceTooLarge": "Der Preis ist zu gross.",
-        "deactivationBeforePurchase": "Das Datum darf nicht vor dem Kaufdatum liegen."
+        "deactivationBeforePurchase": "Das Datum darf nicht vor dem Kaufdatum liegen.",
+        "serviceDateInFuture": "Das Datum darf nicht in der Zukunft liegen."
       },
       "errors": {
         "saveFailed": "Änderung konnte nicht gespeichert werden.",
@@ -481,6 +488,28 @@
         "moreDetails": "Weitere Details",
         "noBicycles": "Noch keine Velos zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
+      },
+      "add": "Hinzufügen",
+      "retired": "Ausser Betrieb ({{count}})",
+      "summary": {
+        "due_one": "{{count}} fällig",
+        "due_other": "{{count}} fällig",
+        "dueSoon_one": "{{count}} bald fällig",
+        "dueSoon_other": "{{count}} bald fällig",
+        "bicycles_one": "{{count}} Velo",
+        "bicycles_other": "{{count}} Velos",
+        "gadgets_one": "{{count}} Gadget",
+        "gadgets_other": "{{count}} Gadgets"
+      },
+      "equipmentStatus": {
+        "DUE_one": "{{count}} fällig",
+        "DUE_other": "{{count}} fällig",
+        "DUE_SOON_one": "{{count}} bald fällig",
+        "DUE_SOON_other": "{{count}} bald fällig",
+        "UNKNOWN_one": "{{count}} unbekannt",
+        "UNKNOWN_other": "{{count}} unbekannt",
+        "OK_one": "Alles in Ordnung",
+        "OK_other": "Alles in Ordnung"
       }
     },
     "sources": {

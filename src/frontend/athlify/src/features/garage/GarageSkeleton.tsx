@@ -6,7 +6,7 @@ export function GarageSkeleton() {
 
   return (
     <Stack gap="8" role="status" aria-busy="true" aria-label={t('page.loading')}>
-      {['bicycles', 'gadgets', 'maintenance'].map((section) => (
+      {['maintenance', 'bicycles', 'gadgets'].map((section) => (
         <Stack key={section} gap="4">
           <Heading as="h2" size="xl" srOnly>
             {t(`garage.${section}.title`)}

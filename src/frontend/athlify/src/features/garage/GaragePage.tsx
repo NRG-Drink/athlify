@@ -1,44 +1,37 @@
 import {
   Alert,
-  Badge,
   Button,
+  Collapsible,
   Flex,
-  Grid,
   Heading,
-  SimpleGrid,
+  Menu,
+  Portal,
   Stack,
   Text,
 } from '@chakra-ui/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { IconType } from 'react-icons'
-import {
-  LuBike,
-  LuCircleCheck,
-  LuCircleHelp,
-  LuClock3,
-  LuGauge,
-  LuPlus,
-  LuTriangleAlert,
-  LuWatch,
-} from 'react-icons/lu'
+import { LuBike, LuGauge, LuPlus, LuWatch } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page, PageEmptyState } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
-import { useFormat } from '../../i18n/useFormat'
-import { vehicleLabel } from '../../lib/equipment'
-import { BicycleCard } from './BicycleCard'
+import { FoldIndicator } from '../../components/FoldIndicator'
+import { isDeactivated, vehicleLabel } from '../../lib/equipment'
+import { localDateKey } from '../../lib/period'
+import { BicycleGrid } from './BicycleGrid'
 import {
   EquipmentFormDialog,
   type EquipmentDialog,
   type SavedEquipment,
 } from './EquipmentFormDialog'
 import type { PhotoChange } from './PhotoField'
-import { GadgetTile } from './GadgetTile'
+import { GadgetList } from './GadgetList'
 import { GarageSkeleton } from './GarageSkeleton'
-import type { MaintenanceCycle } from './garageTypes'
+import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
+import { maintenanceEntries, type MaintenanceEntry } from './maintenance'
+import { MaintenanceList } from './MaintenanceList'
 import { MaintenanceFormDialog, type MaintenanceFormValues } from './MaintenanceFormDialog'
 import { deleteVehiclePhoto, putVehiclePhoto } from './vehiclePhotoApi'
 import { useGarageMutations } from './useGarageMutations'
@@ -152,40 +145,13 @@ type GarageDialog = EquipmentDialog | { kind: 'maintenance'; item: MaintenanceCy
 
 type PendingPhoto = { uid: string } & PhotoChange
 
-const statusOrder: Record<string, number> = {
-  DUE: 0,
-  DUE_SOON: 1,
-  UNKNOWN: 2,
-  OK: 3,
-  INACTIVE: 4,
-}
-
-const statusIcons: Record<string, IconType> = {
-  OK: LuCircleCheck,
-  DUE_SOON: LuClock3,
-  DUE: LuTriangleAlert,
-  UNKNOWN: LuCircleHelp,
-  INACTIVE: LuGauge,
-} as const
-
-const statusColors: Record<string, string> = {
-  OK: 'maintenance.ok',
-  DUE_SOON: 'maintenance.dueSoon',
-  DUE: 'maintenance.due',
-  UNKNOWN: 'maintenance.unknown',
-  INACTIVE: 'maintenance.inactive',
-}
-
 function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () => void }) {
   const { t } = useTranslation()
-  const format = useFormat()
   const [dialog, setDialog] = useState<GarageDialog | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const addBicycleRef = useRef<HTMLButtonElement>(null)
-  const addGadgetRef = useRef<HTMLButtonElement>(null)
+  const addRef = useRef<HTMLButtonElement>(null)
   const focusAfterDeleteRef = useRef<HTMLButtonElement | null>(null)
-  const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null)
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoVersion, setPhotoVersion] = useState(0)
@@ -205,25 +171,22 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
   const vehicles = data.vehicles.nodes
   const gadgets = data.gadgets.nodes
-  const cycles = [
-    ...vehicles.flatMap((vehicle) =>
-      vehicle.maintenanceCycles.map((cycle) => ({
-        cycle,
-        equipment: vehicleLabel(vehicle),
-      })),
-    ),
-    ...gadgets.flatMap((gadget) =>
-      gadget.maintenanceCycles.map((cycle) => ({
-        cycle,
-        equipment: vehicleLabel(gadget),
-      })),
-    ),
-  ].sort((a, b) => (statusOrder[a.cycle.status] ?? 2) - (statusOrder[b.cycle.status] ?? 2))
-  const selectedCycle =
-    cycles.find(({ cycle }) => cycle.id === selectedCycleId) ?? cycles[0] ?? null
-  const SelectedStatusIcon = selectedCycle
-    ? (statusIcons[selectedCycle.cycle.status] ?? LuCircleHelp)
-    : null
+  const cycles = maintenanceEntries(vehicles, gadgets)
+  const today = localDateKey(new Date())
+  const retired = (item: Vehicle | Gadget) => isDeactivated(item, today)
+  const activeVehicles = vehicles.filter((item) => !retired(item))
+  const activeGadgets = gadgets.filter((item) => !retired(item))
+  const retiredVehicles = vehicles.filter(retired)
+  const retiredGadgets = gadgets.filter(retired)
+  const retiredCount = retiredVehicles.length + retiredGadgets.length
+  const hasEquipment = vehicles.length + gadgets.length > 0
+  const countOf = (status: string) => cycles.filter(({ cycle }) => cycle.status === status).length
+  const summary = [
+    t('garage.summary.due', { count: countOf('DUE') }),
+    t('garage.summary.dueSoon', { count: countOf('DUE_SOON') }),
+    t('garage.summary.bicycles', { count: activeVehicles.length }),
+    t('garage.summary.gadgets', { count: activeGadgets.length }),
+  ].join(' · ')
 
   const savePhoto = async ({ uid, photoFile, removePhoto }: PendingPhoto) => {
     if (!photoFile && !removePhoto) {
@@ -274,6 +237,22 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     }
   }
 
+  const logService = ({ cycle }: MaintenanceEntry, date: string, onSaved: () => void) => {
+    const input = {
+      vehicleId: cycle.vehicle?.id ?? null,
+      gadgetId: cycle.gadget?.id ?? null,
+      name: cycle.name,
+      intervalDistance: cycle.intervalDistance,
+      intervalDays: cycle.intervalDays,
+      lastServiceDate: date,
+      description: cycle.description,
+    }
+    mutations.updateCycle(cycle.id, input, () => {
+      onSaved()
+      refresh()
+    })
+  }
+
   const askDelete = (target: DeleteTarget) => {
     focusAfterDeleteRef.current = null
     setDeleteTarget(target)
@@ -284,8 +263,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     if (!deleteTarget) return
     const { kind, id } = deleteTarget
     const close = () => {
-      const addButtons = { vehicle: addBicycleRef, gadget: addGadgetRef, maintenance: null }
-      focusAfterDeleteRef.current = addButtons[kind]?.current ?? null
+      focusAfterDeleteRef.current = addRef.current
       setDeleteOpen(false)
       refresh()
     }
@@ -299,9 +277,52 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     await savePhoto(pendingPhoto)
   }
 
+  const addBicycle = () => setDialog({ kind: 'vehicle', item: null })
+  const addGadget = () => setDialog({ kind: 'gadget', item: null })
+  const addCycle = () => setDialog({ kind: 'maintenance', item: null })
+  const addButton = (label: string, onClick: () => void) => (
+    <Button onClick={onClick}>
+      <LuPlus aria-hidden />
+      {label}
+    </Button>
+  )
+  const editBicycle = (item: Vehicle) => setDialog({ kind: 'vehicle', item })
+  const editGadget = (item: Gadget) => setDialog({ kind: 'gadget', item })
+  const deleteBicycle = (item: Vehicle) =>
+    askDelete({ kind: 'vehicle', id: item.id, name: vehicleLabel(item) })
+  const deleteGadget = (item: Gadget) =>
+    askDelete({ kind: 'gadget', id: item.id, name: vehicleLabel(item) })
+
   return (
     <>
       <Stack gap="8">
+        <Flex justify="space-between" align="center" gap="4" wrap="wrap">
+          <Text color="fg.muted">{summary}</Text>
+          <Menu.Root positioning={{ placement: 'bottom-end' }} lazyMount unmountOnExit>
+            <Menu.Trigger asChild>
+              <Button ref={addRef}>
+                <LuPlus aria-hidden />
+                {t('garage.add')}
+              </Button>
+            </Menu.Trigger>
+            <Portal>
+              <Menu.Positioner>
+                <Menu.Content colorPalette="brand">
+                  <Menu.Item value="vehicle" onClick={addBicycle}>
+                    {t('garage.bicycles.add')}
+                  </Menu.Item>
+                  <Menu.Item value="gadget" onClick={addGadget}>
+                    {t('garage.gadgets.add')}
+                  </Menu.Item>
+                  <Menu.Item value="maintenance" disabled={!hasEquipment} onClick={addCycle}>
+                    {t('garage.maintenance.add')}
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Positioner>
+            </Portal>
+          </Menu.Root>
+        </Flex>
+
         {pendingPhoto && (
           <Alert.Root status="error">
             <Alert.Indicator />
@@ -325,40 +346,51 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           </Alert.Root>
         )}
 
+        <section aria-labelledby="garage-maintenance-heading">
+          <Stack gap="4">
+            <Heading id="garage-maintenance-heading" as="h2" size="xl">
+              {t('garage.maintenance.title')}
+            </Heading>
+            {cycles.length === 0 ? (
+              <PageEmptyState
+                icon={LuGauge}
+                title={t('garage.maintenance.emptyTitle')}
+                message={t('garage.maintenance.emptyMessage')}
+                action={hasEquipment ? addButton(t('garage.maintenance.add'), addCycle) : undefined}
+              />
+            ) : (
+              <MaintenanceList
+                entries={cycles}
+                busy={mutations.isSaving}
+                onLogService={logService}
+                onEdit={({ cycle }) => setDialog({ kind: 'maintenance', item: cycle })}
+                onDelete={({ cycle }) =>
+                  askDelete({ kind: 'maintenance', id: cycle.id, name: cycle.name })
+                }
+              />
+            )}
+          </Stack>
+        </section>
+
         <section aria-labelledby="garage-bicycles-heading">
           <Stack gap="4">
-            <Flex align="center" justify="space-between" gap="4" wrap="wrap">
-              <Heading id="garage-bicycles-heading" as="h2" size="xl">
-                {t('garage.bicycles.title')}
-              </Heading>
-              <Button
-                ref={addBicycleRef}
-                onClick={() => setDialog({ kind: 'vehicle', item: null })}
-              >
-                <LuPlus aria-hidden />
-                {t('garage.bicycles.add')}
-              </Button>
-            </Flex>
+            <Heading id="garage-bicycles-heading" as="h2" size="xl">
+              {t('garage.bicycles.title')}
+            </Heading>
             {vehicles.length === 0 ? (
               <PageEmptyState
                 icon={LuBike}
                 title={t('garage.bicycles.emptyTitle')}
                 message={t('garage.bicycles.emptyMessage')}
+                action={addButton(t('garage.bicycles.add'), addBicycle)}
               />
             ) : (
-              <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4" alignItems="start">
-                {vehicles.map((bicycle) => (
-                  <BicycleCard
-                    key={bicycle.id}
-                    bicycle={bicycle}
-                    photoVersion={photoVersion}
-                    onEdit={() => setDialog({ kind: 'vehicle', item: bicycle })}
-                    onDelete={() =>
-                      askDelete({ kind: 'vehicle', id: bicycle.id, name: vehicleLabel(bicycle) })
-                    }
-                  />
-                ))}
-              </SimpleGrid>
+              <BicycleGrid
+                items={activeVehicles}
+                photoVersion={photoVersion}
+                onEdit={editBicycle}
+                onDelete={deleteBicycle}
+              />
             )}
             {data.vehicles.pageInfo.hasNextPage && (
               <Text textStyle="sm" color="fg.muted">
@@ -370,34 +402,20 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
         <section aria-labelledby="garage-gadgets-heading">
           <Stack gap="4">
-            <Flex align="center" justify="space-between" gap="4" wrap="wrap">
-              <Heading id="garage-gadgets-heading" as="h2" size="xl">
-                {t('garage.gadgets.title')}
-              </Heading>
-              <Button ref={addGadgetRef} onClick={() => setDialog({ kind: 'gadget', item: null })}>
-                <LuPlus aria-hidden />
-                {t('garage.gadgets.add')}
-              </Button>
-            </Flex>
+            <Heading id="garage-gadgets-heading" as="h2" size="xl">
+              {t('garage.gadgets.title')}
+            </Heading>
             {gadgets.length === 0 ? (
               <PageEmptyState
                 icon={LuWatch}
                 title={t('garage.gadgets.emptyTitle')}
                 message={t('garage.gadgets.emptyMessage')}
+                action={addButton(t('garage.gadgets.add'), addGadget)}
               />
             ) : (
-              <SimpleGrid columns={{ base: 1, sm: 2, xl: 3 }} gap="3" alignItems="start">
-                {gadgets.map((gadget) => (
-                  <GadgetTile
-                    key={gadget.id}
-                    gadget={gadget}
-                    onEdit={() => setDialog({ kind: 'gadget', item: gadget })}
-                    onDelete={() =>
-                      askDelete({ kind: 'gadget', id: gadget.id, name: vehicleLabel(gadget) })
-                    }
-                  />
-                ))}
-              </SimpleGrid>
+              activeGadgets.length > 0 && (
+                <GadgetList items={activeGadgets} onEdit={editGadget} onDelete={deleteGadget} />
+              )
             )}
             {data.gadgets.pageInfo.hasNextPage && (
               <Text textStyle="sm" color="fg.muted">
@@ -407,156 +425,31 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           </Stack>
         </section>
 
-        <section aria-labelledby="garage-maintenance-heading">
-          <Stack gap="4">
-            <Flex align="center" justify="space-between" gap="4" wrap="wrap">
-              <Heading id="garage-maintenance-heading" as="h2" size="xl">
-                {t('garage.maintenance.title')}
-              </Heading>
-              <Button
-                onClick={() => setDialog({ kind: 'maintenance', item: null })}
-                disabled={vehicles.length + gadgets.length === 0}
-              >
-                <LuPlus aria-hidden />
-                {t('garage.maintenance.add')}
+        {retiredCount > 0 && (
+          <Collapsible.Root lazyMount unmountOnExit>
+            <Collapsible.Trigger asChild>
+              <Button variant="ghost">
+                <FoldIndicator />
+                {t('garage.retired', { count: retiredCount })}
               </Button>
-            </Flex>
-            {cycles.length === 0 ? (
-              <PageEmptyState
-                icon={LuGauge}
-                title={t('garage.maintenance.emptyTitle')}
-                message={t('garage.maintenance.emptyMessage')}
-              />
-            ) : (
-              <SimpleGrid columns={{ base: 1, lg: 2 }} gap="4" alignItems="start">
-                <Stack as="ul" role="list" gap="2" listStyleType="none">
-                  {cycles.map(({ cycle, equipment }) => {
-                    const StatusIcon = statusIcons[cycle.status] ?? LuCircleHelp
-                    return (
-                      <li key={cycle.id}>
-                        <Button
-                          w="full"
-                          h="auto"
-                          justifyContent="space-between"
-                          whiteSpace="normal"
-                          textAlign="left"
-                          variant={selectedCycle?.cycle.id === cycle.id ? 'subtle' : 'outline'}
-                          aria-pressed={selectedCycle?.cycle.id === cycle.id}
-                          onClick={() => setSelectedCycleId(cycle.id)}
-                        >
-                          <Stack gap="1" align="start">
-                            <Text fontWeight="semibold">{cycle.name}</Text>
-                            <Text textStyle="sm" color="fg.muted">
-                              {equipment}
-                            </Text>
-                          </Stack>
-                          <Badge
-                            bg={`${statusColors[cycle.status] ?? 'maintenance.unknown'}.subtle`}
-                            color={`${statusColors[cycle.status] ?? 'maintenance.unknown'}.fg`}
-                            flexShrink="0"
-                          >
-                            <StatusIcon aria-hidden />
-                            {t(`garage.status.${cycle.status}`, {
-                              defaultValue: t('garage.status.UNKNOWN'),
-                            })}
-                          </Badge>
-                        </Button>
-                      </li>
-                    )
-                  })}
-                </Stack>
-                {selectedCycle && (
-                  <Grid
-                    gap="4"
-                    p="4"
-                    bg="bg.panel"
-                    borderWidth="1px"
-                    borderColor="border"
-                    borderRadius="l3"
-                  >
-                    <Flex align="center" justify="space-between" gap="2" wrap="wrap">
-                      <Heading as="h3" size="lg">
-                        {selectedCycle.cycle.name}
-                      </Heading>
-                      <Badge
-                        bg={`${statusColors[selectedCycle.cycle.status] ?? 'maintenance.unknown'}.subtle`}
-                        color={`${statusColors[selectedCycle.cycle.status] ?? 'maintenance.unknown'}.fg`}
-                      >
-                        {SelectedStatusIcon && <SelectedStatusIcon aria-hidden />}
-                        {t(`garage.status.${selectedCycle.cycle.status}`, {
-                          defaultValue: t('garage.status.UNKNOWN'),
-                        })}
-                      </Badge>
-                    </Flex>
-                    <Text color="fg.muted">{selectedCycle.equipment}</Text>
-                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
-                      <Text>
-                        {t('garage.maintenance.distanceSinceService', {
-                          distance:
-                            selectedCycle.cycle.distanceSinceService == null
-                              ? '—'
-                              : format.number(selectedCycle.cycle.distanceSinceService, 1),
-                        })}
-                      </Text>
-                      <Text>
-                        {t('garage.maintenance.daysSinceService', {
-                          days: selectedCycle.cycle.daysSinceService ?? '—',
-                        })}
-                      </Text>
-                      <Text>
-                        {t('garage.maintenance.intervalDistance', {
-                          distance:
-                            selectedCycle.cycle.intervalDistance == null
-                              ? '—'
-                              : format.number(selectedCycle.cycle.intervalDistance, 1),
-                        })}
-                      </Text>
-                      <Text>
-                        {t('garage.maintenance.intervalDays', {
-                          days: selectedCycle.cycle.intervalDays ?? '—',
-                        })}
-                      </Text>
-                    </SimpleGrid>
-                    <Text textStyle="sm" color="fg.muted">
-                      {selectedCycle.cycle.lastServiceDate
-                        ? t('garage.maintenance.lastServiceDate', {
-                            date: format.date(selectedCycle.cycle.lastServiceDate),
-                          })
-                        : t('garage.maintenance.lastServiceDateMissing')}
-                    </Text>
-                    {selectedCycle.cycle.description && (
-                      <Text>{selectedCycle.cycle.description}</Text>
-                    )}
-                    <Flex gap="2" wrap="wrap">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          setDialog({ kind: 'maintenance', item: selectedCycle.cycle })
-                        }
-                      >
-                        {t('garage.actions.edit')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          askDelete({
-                            kind: 'maintenance',
-                            id: selectedCycle.cycle.id,
-                            name: selectedCycle.cycle.name,
-                          })
-                        }
-                      >
-                        {t('garage.actions.delete')}
-                      </Button>
-                    </Flex>
-                  </Grid>
+            </Collapsible.Trigger>
+            <Collapsible.Content>
+              <Stack gap="4" pt="4">
+                {retiredVehicles.length > 0 && (
+                  <BicycleGrid
+                    items={retiredVehicles}
+                    photoVersion={photoVersion}
+                    onEdit={editBicycle}
+                    onDelete={deleteBicycle}
+                  />
                 )}
-              </SimpleGrid>
-            )}
-          </Stack>
-        </section>
+                {retiredGadgets.length > 0 && (
+                  <GadgetList items={retiredGadgets} onEdit={editGadget} onDelete={deleteGadget} />
+                )}
+              </Stack>
+            </Collapsible.Content>
+          </Collapsible.Root>
+        )}
       </Stack>
 
       {dialog && dialog.kind !== 'maintenance' && (

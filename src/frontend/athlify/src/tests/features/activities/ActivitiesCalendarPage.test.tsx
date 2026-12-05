@@ -32,7 +32,7 @@ const node = (id: string, date: string, extra: Record<string, unknown> = {}) => 
 
 const handler =
   (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
-  (operation: string) => {
+  (operation: string): unknown => {
     if (operation === 'ActivitiesCalendarPageQuery') {
       return { data: { vehicles: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
     }

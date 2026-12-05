@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay, type Handler } from '../../utils/relay'
+import { chooseAction, chooseAdd } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
@@ -31,8 +32,10 @@ type Page = ReturnType<typeof renderPage>
 
 const created = () => ({ data: { createVehicle: { id: 'vehicle-new', uid: 'uid-new' } } })
 
-async function open(page: Page, button: string) {
-  await page.user.click(await screen.findByRole('button', { name: button }))
+async function open(page: Page, command: string) {
+  const edited = /^«(.+)» bearbeiten$/.exec(command)?.[1]
+  if (edited) await chooseAction(page.user, edited, 'Bearbeiten')
+  else await chooseAdd(page.user, command)
   return screen.getByRole('dialog')
 }
 
