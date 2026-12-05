@@ -67,7 +67,15 @@ function WahooContent({ fetchKey }: { fetchKey: number }) {
   }, [searchParams, setSearchParams, complete, setErrorKey])
 
   if (!wahooStatus.configured) {
-    return <Text color="fg.muted">{t('wahoo.notConfigured')}</Text>
+    return (
+      <Alert.Root status="info">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>{t('wahoo.keyMissing.title')}</Alert.Title>
+          <Alert.Description>{t('wahoo.keyMissing.description')}</Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
+    )
   }
 
   const { clientId, connected } = wahooStatus

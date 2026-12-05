@@ -34,7 +34,7 @@ needs only the key that encrypts secrets and tokens.
 
 | Setting | Environment variable | Behavior |
 | --- | --- | --- |
-| `Wahoo:EncryptionKey` | `Wahoo__EncryptionKey` (Compose: `WAHOO_ENCRYPTION_KEY`) | Base64 of 32 random bytes. Missing or invalid: the application starts and Settings says Wahoo is not set up |
+| `Wahoo:EncryptionKey` | `Wahoo__EncryptionKey` (Compose: `WAHOO_ENCRYPTION_KEY`) | Base64 of 32 random bytes. Missing or invalid: the application starts and the Wahoo card in Settings tells how to add the key |
 
 Create a key with PowerShell and put it in `.env` or a secret store, never in
 the repository:

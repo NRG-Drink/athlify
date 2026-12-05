@@ -40,10 +40,11 @@ describe('WahooPanel', () => {
     vi.mocked(redirectTo).mockClear()
   })
 
-  it('says when the server has no Wahoo setup', async () => {
+  it('shows the card with the setting to add when the server has no encryption key', async () => {
     render(answer(status(null, false, false)))
 
-    expect(await screen.findByText('Wahoo ist auf diesem Server nicht eingerichtet.')).toBeVisible()
+    expect(await screen.findByText('Wahoo ist noch nicht aktiviert')).toBeVisible()
+    expect(screen.getByText(/Wahoo:EncryptionKey/)).toBeVisible()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 

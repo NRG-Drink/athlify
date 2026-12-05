@@ -242,7 +242,7 @@ In short:
 
 The third Settings panel, "Wahoo", shows one state at a time:
 
-- **Not set up on the server:** one muted sentence, no action.
+- **Server key missing:** an info alert with a title and the setting to add (`Wahoo:EncryptionKey`), no action.
 - **No credentials:** intro, setup help, a link to the Wahoo developer portal, the redirect URL pattern
   `https://<your-host>/settings`, client
   ID, client secret (password field, never prefilled) and a `brand` save button.

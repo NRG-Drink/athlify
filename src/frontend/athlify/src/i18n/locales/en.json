@@ -1160,6 +1160,10 @@
     "wahoo": {
       "title": "Wahoo",
       "notConfigured": "Wahoo is not set up on this server.",
+      "keyMissing": {
+        "title": "Wahoo is not enabled yet",
+        "description": "The server needs an encryption key to store your Wahoo credentials. Set the server setting Wahoo:EncryptionKey (environment variable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) to a Base64 value of 32 random bytes and restart the server."
+      },
       "intro": "Imports the rides you recorded with Wahoo. Wahoo does not share rides from other apps.",
       "setupHelp": "Create a Wahoo developer account, register your own Wahoo app and enter its credentials here.",
       "registerLink": "Register at the Wahoo developer portal",

@@ -1160,6 +1160,10 @@
     "wahoo": {
       "title": "Wahoo",
       "notConfigured": "Wahoo ist auf diesem Server nicht eingerichtet.",
+      "keyMissing": {
+        "title": "Wahoo ist noch nicht aktiviert",
+        "description": "Der Server braucht einen Verschlüsselungsschlüssel, um deine Wahoo-Zugangsdaten zu speichern. Setze die Servereinstellung Wahoo:EncryptionKey (Umgebungsvariable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) auf einen Base64-Wert aus 32 Zufallsbytes und starte den Server neu."
+      },
       "intro": "Importiert deine Velofahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
       "setupHelp": "Erstelle ein Wahoo-Entwicklerkonto, registriere eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
       "registerLink": "Beim Wahoo-Entwicklerportal registrieren",
