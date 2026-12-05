@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesCalendarPage } from '../../../features/activities/calendar/ActivitiesCalendarPage'
 import { ActivitiesViewToggle } from '../../../features/activities/ActivitiesViewToggle'
-import { renderWithRelay } from '../../utils/relay'
+import { renderWithRelay, type Handler } from '../../utils/relay'
 
 const CALENDAR = 'useCalendarDataActivitiesQuery'
 const noMore = { endCursor: null, hasNextPage: false }
@@ -51,7 +51,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-const render = (h = handler(), path = '/activities/calendar') =>
+const render = (h: Handler = handler(), path = '/activities/calendar') =>
   renderWithRelay(<ActivitiesCalendarPage />, h, { path, routePath: '/activities/calendar' })
 
 describe('ActivitiesCalendarPage', () => {
