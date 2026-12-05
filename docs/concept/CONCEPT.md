@@ -266,8 +266,11 @@ values; they are not stored, and the Garage only displays them
 - The total distance of a gadget counts the activities that list the gadget
   and the activities of the bicycles it is currently mounted on, each activity
   once. A ride names only its bicycle, so mounted parts such as a chain
-  still collect distance. The link has no mounting date: a gadget moved
-  to another bicycle takes on that bicycle's whole history.
+  still collect distance. A bicycle's activities count only from the gadget's
+  purchase date to its deactivation date, both days included (UTC); a missing
+  date leaves that side open. An activity that lists the gadget always counts.
+  The link has no mounting date: a gadget moved to another bicycle takes on
+  that bicycle's activities of the same period.
 - A maintenance cycle shows the **distance since service** (activities after
   the day of the last service, or all activities without one), the **days
   since service** (from the last service date, else from the purchase date,

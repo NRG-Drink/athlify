@@ -15,18 +15,26 @@ public sealed class EquipmentUsageQuery
         IReadOnlyCollection<int> gadgetIds,
         CancellationToken cancellationToken)
     {
-        var mountings = gadgetIds.Count == 0
+        var gadgets = gadgetIds.Count == 0
             ? []
             : await db.Gadgets
                 .AsNoTracking()
                 .Where(g => gadgetIds.Contains(g.Id))
-                .Select(g => new { g.Id, VehicleIds = g.Vehicles.Select(v => v.Id).ToList() })
+                .Select(g => new
+                {
+                    g.Id,
+                    VehicleIds = g.Vehicles.Select(v => v.Id).ToList(),
+                    g.PurchaseDate,
+                    g.DeactivationDate,
+                })
                 .ToListAsync(cancellationToken);
-        var vehicleIdsByGadget = mountings.ToDictionary(m => m.Id, IReadOnlyList<int> (m) => m.VehicleIds);
-        var countedVehicleIds = vehicleIds.Concat(mountings.SelectMany(m => m.VehicleIds)).Distinct().ToList();
+        var mountingsByGadget = gadgets.ToDictionary(
+            g => g.Id,
+            g => new GadgetMounting(g.VehicleIds, g.PurchaseDate, g.DeactivationDate));
+        var countedVehicleIds = vehicleIds.Concat(gadgets.SelectMany(g => g.VehicleIds)).Distinct().ToList();
         if (countedVehicleIds.Count == 0 && gadgetIds.Count == 0)
         {
-            return new EquipmentUsage([], vehicleIdsByGadget);
+            return new EquipmentUsage([], mountingsByGadget);
         }
 
         var activities = await db.Activities
@@ -36,6 +44,6 @@ public sealed class EquipmentUsageQuery
             .Select(a => new ActivityUsage(a.Date, a.Distance, a.VehicleId, a.Gadgets.Select(g => g.Id).ToList()))
             .ToListAsync(cancellationToken);
 
-        return new EquipmentUsage(activities, vehicleIdsByGadget);
+        return new EquipmentUsage(activities, mountingsByGadget);
     }
 }

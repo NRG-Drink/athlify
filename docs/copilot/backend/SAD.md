@@ -112,7 +112,8 @@ src/backend/
     filter still applies through `ICurrentUser`.
   - `EquipmentUsageQuery` loads projected activity rows.
   - The rules live in the pure classes `EquipmentUsage` (a gadget counts its
-    own and its mounted bicycles' activities, each once) and
+    own activities and those of its mounted bicycles between its purchase and
+    deactivation dates, each once) and
     `MaintenanceDueCalculator`.
   - "Today" comes from `TimeProvider`.
 - `VehiclePhoto` is an owner-scoped one-to-one persistence record keyed by

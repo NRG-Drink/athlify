@@ -157,6 +157,44 @@ public class EquipmentDistanceTests
     }
 
     [Test]
+    public async Task MountedBicycleRidesCountOnlyBetweenPurchaseAndDeactivation()
+    {
+        await using var factory = new GarageWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        var bike = Id(await CreateVehicleAsync(client));
+        var computer = Id(await CreateGadgetAsync(client,
+            GadgetInput(vehicleIds: [bike], purchaseDate: "2025-06-02", deactivationDate: "2025-06-04")));
+        await RideAsync(client, Day(1, 23), 1, bike);
+        await RideAsync(client, Day(2, 0), 2, bike);
+        await RideAsync(client, Day(4, 23), 4, bike);
+        await RideAsync(client, Day(5, 0), 8, bike);
+        await RideAsync(client, Day(6), 16, bike, computer);
+
+        var garage = await GarageAsync(client);
+
+        await Assert.That(TotalDistance(garage, "gadgets", computer)).IsEqualTo(2 + 4 + 16);
+        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(1 + 2 + 4 + 8 + 16);
+    }
+
+    [Test]
+    public async Task GadgetCycleIgnoresBicycleRidesBeforePurchase()
+    {
+        await using var factory = new GarageWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        var bike = Id(await CreateVehicleAsync(client));
+        var chain = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike], purchaseDate: "2025-06-02")));
+        var cycle = Id(await CreateCycleAsync(client, CycleInput(gadgetId: chain, intervalDistance: 100, lastServiceDate: null)));
+        await RideAsync(client, Day(1), 90, bike);
+        await RideAsync(client, Day(2), 40, bike);
+
+        var garage = await GarageAsync(client);
+        var progress = GarageCycle(garage, "gadgets", chain, cycle);
+
+        await Assert.That(progress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(40);
+        await Assert.That(progress.GetProperty("status").GetString()).IsEqualTo("OK");
+    }
+
+    [Test]
     public async Task CycleOfDeactivatedEquipmentIsInactive()
     {
         await using var factory = new GarageWebApplicationFactory();

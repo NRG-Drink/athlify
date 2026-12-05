@@ -19,8 +19,7 @@ public sealed class MaintenanceDueCalculator
     /// <summary>Share of an interval from which a cycle is due soon.</summary>
     public const double DueSoonShare = 0.9;
 
-    public DateTime? ServiceStartUtc(DateOnly? lastServiceDate) =>
-        lastServiceDate?.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+    public DateOnly? FirstDayAfterService(DateOnly? lastServiceDate) => lastServiceDate?.AddDays(1);
 
     public MaintenanceProgress Evaluate(MaintenanceFacts facts, double distanceSinceService, DateOnly today)
     {
