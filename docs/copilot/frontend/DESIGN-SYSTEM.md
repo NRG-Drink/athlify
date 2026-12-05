@@ -74,7 +74,7 @@ follows the operating system. Every rule below holds in both modes.
 | `brand.emphasized` | Hover outline of an unselected KPI tile. |
 | `brand.focusRing` | Focus rings, drawn outside the element (`focusVisibleRing="outside"`). |
 | `spark.fg`, `spark.solid` | Effort and power data only (TSS, watts). |
-| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon. |
+| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon; also the navigation's due badge (count and icon). |
 | `chart.primary`, `chart.secondary`, `chart.effort`, `chart.form` | Chart series, in that order. |
 
 - **Blue means the app and interaction.** The App Layout sets
@@ -146,6 +146,12 @@ In short:
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
+- **Due badge:** the `DUE` `StatusBadge` with the number of due maintenance
+  cycles ("99+" above 99), hidden at zero or while unknown. It sits above
+  the end of the header's Garage label, never reaching into the next tab, and
+  at the top right of the menu button, taking no width; in the drawer it ends
+  the Garage row. No animation; it is hidden from
+  screen readers, and the link's and button's accessible names say the number.
 
 ## Shape, depth and motion
 
@@ -388,6 +394,7 @@ Before designing something new, check whether one of these already covers it
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
 | `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
+| `DueCountBadge` (`layouts/`) | The navigation's due maintenance count, placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |

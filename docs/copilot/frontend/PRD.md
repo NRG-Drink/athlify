@@ -57,6 +57,8 @@ The frontend provides domain functions through an understandable, responsive use
 - manage gadgets and maintenance cycles in the Garage, with current
   server-calculated maintenance status, due maintenance first, one-step service
   logging and no service-history records;
+- see on every page how many maintenance cycles are due, as a badge on the
+  Garage entry and, on small screens, on the menu button;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the
   Administrator's access to their own Dashboard and personal domain views;

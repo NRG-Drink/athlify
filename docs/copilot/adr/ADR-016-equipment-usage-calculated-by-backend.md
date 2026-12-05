@@ -58,7 +58,10 @@ because it needs the whole filtered history anyway.
 The GraphQL fields are:
 
 - `Vehicle.totalDistance` and `Gadget.totalDistance`;
-- `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
+- `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`;
+- `dueMaintenanceCycleCount` on the query root, the number of the caller's
+  cycles with status `DUE`, for the navigation badge (added with #166, while
+  the ADR was still proposed).
 
 The status values are `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` and `INACTIVE`.
 
@@ -101,7 +104,10 @@ ADR was still proposed.
   - `EquipmentUsage` holds the inherited gadget distance.
   - Both are in `src/backend/Athlify.Api/Domain/`.
 - **Loading:**
-  - `EquipmentUsageQuery` loads projected rows.
+  - `EquipmentUsageQuery` loads projected rows, optionally only from a day
+    on.
+  - `MaintenanceProgressQuery` calculates cycle progress from the rides since
+    the earliest last service of the selected cycles.
   - Class-based GreenDonut DataLoaders (`VehicleDistanceDataLoader`,
     `GadgetDistanceDataLoader`, `MaintenanceProgressDataLoader`) batch per
     list.

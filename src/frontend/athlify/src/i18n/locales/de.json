@@ -8,7 +8,9 @@
       "bodyStats": "Body-Stats",
       "events": "Events",
       "settings": "Einstellungen",
-      "adminUsers": "Benutzerverwaltung"
+      "adminUsers": "Benutzerverwaltung",
+      "dueMaintenance_one": ", {{count}} Wartungsintervall fällig",
+      "dueMaintenance_other": ", {{count}} Wartungsintervalle fällig"
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
@@ -181,6 +183,8 @@
     "layout": {
       "skipToContent": "Zum Inhalt springen",
       "openMenu": "Menü öffnen",
+      "openMenuWithDue_one": "Menü öffnen, {{count}} Wartungsintervall fällig",
+      "openMenuWithDue_other": "Menü öffnen, {{count}} Wartungsintervalle fällig",
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
       "colorMode": "Farbmodus wechseln"

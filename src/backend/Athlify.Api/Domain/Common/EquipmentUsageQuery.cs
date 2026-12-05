@@ -13,6 +13,7 @@ public sealed class EquipmentUsageQuery
         AthlifyDbContext db,
         IReadOnlyCollection<int> vehicleIds,
         IReadOnlyCollection<int> gadgetIds,
+        DateOnly? from,
         CancellationToken cancellationToken)
     {
         var gadgets = gadgetIds.Count == 0
@@ -37,8 +38,14 @@ public sealed class EquipmentUsageQuery
             return new EquipmentUsage([], mountingsByGadget);
         }
 
-        var activities = await db.Activities
-            .AsNoTracking()
+        var counted = db.Activities.AsNoTracking();
+        if (from is { } firstDay)
+        {
+            var start = firstDay.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            counted = counted.Where(a => a.Date >= start);
+        }
+
+        var activities = await counted
             .Where(a => (a.VehicleId != null && countedVehicleIds.Contains(a.VehicleId.Value))
                 || a.Gadgets.Any(g => gadgetIds.Contains(g.Id)))
             .Select(a => new ActivityUsage(a.Date, a.Distance, a.VehicleId, a.Gadgets.Select(g => g.Id).ToList()))
