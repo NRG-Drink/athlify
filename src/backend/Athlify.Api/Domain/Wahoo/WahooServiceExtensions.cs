@@ -17,10 +17,7 @@ public static class WahooServiceExtensions
             .AddSingleton<WahooTokenCipher>()
             .AddSingleton<WahooStateSigner>()
             .AddSingleton<WahooRefreshLocks>()
-            .AddSingleton<FakeWahooApi>()
-            .AddTransient<IWahooApi>(services => services.GetRequiredService<WahooSettings>().UsesFake
-                ? services.GetRequiredService<FakeWahooApi>()
-                : services.GetRequiredService<HttpWahooApi>())
+            .AddTransient<IWahooApi>(services => services.GetRequiredService<HttpWahooApi>())
             .AddScoped<WahooConnections>()
             .AddScoped<WahooQuery>()
             .AddScoped<WahooMutation>();

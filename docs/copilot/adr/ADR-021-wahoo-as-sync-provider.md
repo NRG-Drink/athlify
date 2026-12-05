@@ -37,7 +37,7 @@ project without a budget, so it cannot depend on a paid API. The synchronization
 - Synchronization is manual and imports cycling rides only; bicycles are not imported and are assigned in Athlify.
 - A ride is imported once; later synchronizations never change or revive it. Likely duplicates are reviewed first.
 - Disconnecting keeps the imported rides.
-- The backend accesses Wahoo through a replaceable client; development and tests use a fake until access is granted.
+- The backend accesses Wahoo through a replaceable client; tests replace it with a scripted client.
 
 ## Consequences
 

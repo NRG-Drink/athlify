@@ -21,7 +21,6 @@ public class WahooWebApplicationFactory(bool configured = true) : MyWebApplicati
         {
             services.Configure<WahooOptions>(options =>
             {
-                options.UseFake = false;
                 options.TokenKey = configured ? TokenKey : null;
             });
             services.RemoveAll<IWahooApi>();

@@ -10,7 +10,4 @@ public class WahooOptions
 
     /// <summary>Base64 of 32 random bytes; encrypts stored secrets and tokens and signs the connect state.</summary>
     public string? TokenKey { get; set; }
-
-    /// <summary>Replaces Wahoo with a local fake; honored in Development only.</summary>
-    public bool UseFake { get; set; }
 }

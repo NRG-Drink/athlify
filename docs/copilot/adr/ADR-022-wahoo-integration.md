@@ -33,8 +33,8 @@ be changed while the application runs, from the Settings page, without a server 
   connection with a GraphQL mutation. No plain HTTP callback endpoint is added.
 - The browser supplies the redirect address (its own `/settings`). It travels inside `state`, which is signed by the
   server, bound to the user and valid for ten minutes.
-- One backend module (`Domain/Wahoo`) sees secrets and tokens. It talks to Wahoo through `IWahooApi`; a fake answers in
-  development.
+- One backend module (`Domain/Wahoo`) sees secrets and tokens. It talks to Wahoo through `IWahooApi`; tests replace it with a
+  scripted client.
 - For the synchronization (planned): the preview stores nothing, and a ride is imported once.
 
 ## Consequences

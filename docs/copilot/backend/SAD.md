@@ -63,7 +63,7 @@ src/backend/
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
-│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, Wahoo client and its fake (ADR-022)
+│   │   └── Wahoo/                  # credentials, OAuth connection, encryption, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 └── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
 ```
@@ -175,8 +175,8 @@ src/backend/
 - Users connect Wahoo with their own app credentials
   ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooConnections` is the
   only module that decrypts secrets and tokens; it refreshes tokens under a
-  per-user lock and calls Wahoo through `IWahooApi` (`HttpWahooApi`, or
-  `FakeWahooApi` in development). The user can check the connection on request
+  per-user lock and calls Wahoo through `IWahooApi` (`HttpWahooApi`; tests
+  replace it with a scripted client). The user can check the connection on request
   (`CheckAsync`): a revoked grant, unreadable tokens or a grant of another
   Wahoo account removes the connection, while Wahoo outages and rate limits
   change nothing. The HTTP client logs nothing, so no token

@@ -15,7 +15,7 @@ repository. Never commit credentials or tokens.
 | Sample data | `Athlify.Api.Tests/DatabaseSeeds/` | Not written at startup. Run the explicit seed tests (`Category=DatabaseSeed`) against a database: copy `appsettings.example.json` to `appsettings.json` there (gitignored) and set `ConnectionStrings:postgres-db` and `Database:OwnerUserId`; the rows are inserted for that user |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
-| Wahoo | `Wahoo:TokenKey`, `Wahoo:UseFake` | See [Wahoo](#wahoo) |
+| Wahoo | `Wahoo:TokenKey` | See [Wahoo](#wahoo) |
 
 Standard ASP.NET Core configuration precedence applies. Environment
 variables override `appsettings.{Environment}.json`, which overrides
@@ -35,7 +35,6 @@ needs only the key that encrypts secrets and tokens.
 | Setting | Environment variable | Behavior |
 | --- | --- | --- |
 | `Wahoo:TokenKey` | `Wahoo__TokenKey` (Compose: `WAHOO_TOKEN_KEY`) | Base64 of 32 random bytes. Missing or invalid: the application starts and Settings says Wahoo is not set up |
-| `Wahoo:UseFake` | `Wahoo__UseFake` | `true` in `appsettings.Development.json`: a local fake answers instead of Wahoo. Ignored outside `Development` |
 
 Create a key with PowerShell and put it in `.env` or a secret store, never in
 the repository:
@@ -51,7 +50,7 @@ only for development.
 A user registers an application at
 [developers.wahooligan.com](https://developers.wahooligan.com/cloud) and gives
 Wahoo the redirect address: the application's own
-address followed by `/settings`. With the fake, any client ID and secret work.
+address followed by `/settings`.
 
 The AppHost serves the dev frontend over HTTPS at `https://localhost:7096`. On the first start it
 trusts the ASP.NET dev certificate (`dotnet dev-certs https --trust`, which may show a confirmation

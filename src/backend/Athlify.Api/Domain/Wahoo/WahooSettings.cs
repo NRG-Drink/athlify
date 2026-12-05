@@ -3,14 +3,11 @@ using Microsoft.Extensions.Options;
 namespace Athlify.Api.Domain.Wahoo;
 
 /// <summary>The validated <see cref="WahooOptions"/>.</summary>
-public sealed class WahooSettings(IOptions<WahooOptions> options, IHostEnvironment environment)
+public sealed class WahooSettings(IOptions<WahooOptions> options)
 {
     private const int KeyBytes = 32;
 
     private readonly byte[]? _tokenKey = ReadKey(options.Value.TokenKey);
-
-    /// <summary>True when the local fake answers instead of Wahoo.</summary>
-    public bool UsesFake { get; } = options.Value.UseFake && environment.IsDevelopment();
 
     /// <summary>True when the server can store secrets, so users can set up Wahoo.</summary>
     public bool IsConfigured => _tokenKey is not null;
