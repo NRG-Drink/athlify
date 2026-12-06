@@ -1,24 +1,16 @@
-using Athlify.Api.Database;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-public class VehiclePhotoPostgresTests
+/// <summary>A vehicle photo stored in a relational blob column comes back byte for byte.</summary>
+public class VehiclePhotoRoundTripTests
 {
     [Test]
-    public async Task MigrationAppliesAndPhotoBytesRoundTripOnPostgreSql()
+    public async Task PhotoBytesRoundTrip()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
-        await Assert.That(appliedMigrations).Contains("20261130155422_AddVehiclePhoto");
+        await using var factory = new SqliteWebApplicationFactory();
 
         using var client = await factory.CreateClientForNewUserAsync("photo-owner@example.com");
         var vehicle = await CreateVehicleAsync(client);

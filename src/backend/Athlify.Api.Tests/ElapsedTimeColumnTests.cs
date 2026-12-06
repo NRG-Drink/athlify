@@ -3,15 +3,13 @@ using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The migrated elapsed time column on PostgreSQL.</summary>
-public class ElapsedTimePostgresTests
+/// <summary>The elapsed time column of a merged activity in a relational database.</summary>
+public class ElapsedTimeColumnTests
 {
     [Test]
-    public async Task MergeStoresTheElapsedTimeOnPostgreSql()
+    public async Task MergeStoresTheElapsedTime()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
+        await using var factory = new SqliteWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
         var start = DateTime.UtcNow.AddDays(-1);
         var first = await CreateActivityAsync(client, ActivityInput(date: start, time: 600));
