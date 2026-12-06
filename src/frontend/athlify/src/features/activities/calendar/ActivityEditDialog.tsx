@@ -1,4 +1,4 @@
-import { Button, Field, Grid, Stack, Textarea } from '@chakra-ui/react'
+import { Button, Field, Grid, Input, Stack, Textarea } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../../i18n/useFormat'
@@ -55,7 +55,7 @@ export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, on
     })
   }
 
-  const name = activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
+  const name = activity.name?.trim() || activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
 
   return (
     <>
@@ -193,6 +193,15 @@ export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, on
               />
             </Field.Root>
           )}
+          <Field.Root invalid={!!errors.name}>
+            <Field.Label>{t('activities.columns.name')}</Field.Label>
+            <Input
+              value={values.name}
+              maxLength={150}
+              onChange={(event) => set('name', event.target.value)}
+            />
+            <Field.ErrorText>{errors.name}</Field.ErrorText>
+          </Field.Root>
           <Field.Root invalid={!!errors.description}>
             <Field.Label>{t('activities.columns.description')}</Field.Label>
             <Textarea

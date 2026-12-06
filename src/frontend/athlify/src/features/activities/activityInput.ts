@@ -33,6 +33,7 @@ export interface ActivityInputValues {
   elevationGain: string
   /** Empty for "no bicycle". */
   bikeId: string
+  name: string
   description: string
   heartRateMin: string
   heartRateAverage: string
@@ -60,6 +61,7 @@ export interface ActivityInputSource {
   elapsedTime: number | null | undefined
   distance: number
   elevationGain?: number | null
+  name?: string | null
   description?: string | null
   heartRateMin?: number | null
   heartRateMax?: number | null
@@ -72,6 +74,7 @@ export interface ActivityInputSource {
   tags: readonly { id: string }[]
 }
 
+const MAX_NAME_LENGTH = 150
 const MAX_DESCRIPTION_LENGTH = 2000
 const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
@@ -119,6 +122,7 @@ export function newActivityValues(
     distance: '',
     elevationGain: '',
     bikeId: defaults.bikeId ?? '',
+    name: '',
     description: '',
     heartRateMin: '',
     heartRateAverage: '',
@@ -143,6 +147,7 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     distance: String(activity.distance),
     elevationGain: numberText(activity.elevationGain),
     bikeId: activity.bike?.id ?? '',
+    name: activity.name ?? '',
     description: activity.description ?? '',
     heartRateMin: numberText(activity.heartRateMin),
     heartRateAverage: numberText(activity.heartRateAverage),
@@ -239,6 +244,9 @@ export function validate(
       errors.effort = t('activities.form.errors.effortRange')
   }
 
+  if (values.name.length > MAX_NAME_LENGTH)
+    errors.name = t('activities.form.errors.nameLength', { max: MAX_NAME_LENGTH })
+
   if (values.description.length > MAX_DESCRIPTION_LENGTH)
     errors.description = t('activities.form.errors.descriptionLength', {
       max: MAX_DESCRIPTION_LENGTH,
@@ -275,6 +283,7 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     elapsedTime: elapsedSeconds(values),
     distance: parseDecimal(values.distance),
     elevationGain: optionalNumber(values.elevationGain),
+    name: values.name.trim() || null,
     description: values.description.trim() || null,
     heartRateMin: optionalNumber(values.heartRateMin),
     heartRateMax: optionalNumber(values.heartRateMax),

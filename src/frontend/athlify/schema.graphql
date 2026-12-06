@@ -203,6 +203,7 @@ type Activity implements Node {
   averageSpeed: Float
   elevationGain: Float
   tss: Float
+  name: String
   description: String
   heartRateMin: Int
   heartRateMax: Int
@@ -520,7 +521,7 @@ type WahooRideValues {
   time: Int!
   distance: Float!
   elevationGain: Float
-  description: String
+  name: String
 }
 
 type WahooStatus {
@@ -548,6 +549,7 @@ input ActivityFilterInput {
   averageSpeed: FloatOperationFilterInput
   elevationGain: FloatOperationFilterInput
   tss: FloatOperationFilterInput
+  name: StringOperationFilterInput
   description: StringOperationFilterInput
   heartRateMin: IntOperationFilterInput
   heartRateMax: IntOperationFilterInput
@@ -574,6 +576,7 @@ input ActivityInput {
   elapsedTime: Int
   distance: Float!
   elevationGain: Float
+  name: String
   description: String
   heartRateMin: Int
   heartRateMax: Int
@@ -595,6 +598,7 @@ input ActivitySortInput {
   averageSpeed: SortEnumType @cost(weight: "10")
   elevationGain: SortEnumType @cost(weight: "10")
   tss: SortEnumType @cost(weight: "10")
+  name: SortEnumType @cost(weight: "10")
   description: SortEnumType @cost(weight: "10")
   heartRateMin: SortEnumType @cost(weight: "10")
   heartRateMax: SortEnumType @cost(weight: "10")

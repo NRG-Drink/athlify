@@ -37,6 +37,7 @@ const base: Activity = {
   averageSpeed: 28.3,
   elevationGain: 300,
   tss: null,
+  name: null,
   description: 'Morgenrunde',
   heartRateMin: null,
   heartRateMax: null,

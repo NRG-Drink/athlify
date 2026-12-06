@@ -18,6 +18,7 @@ const originalsQuery = graphql`
           id
           date
           type
+          name
           description
           time
           elapsedTime
@@ -132,7 +133,7 @@ function MergePreview({
           aria-label={t('activities.merge.create.preview')}
         >
           <Text fontWeight="medium">
-            {merged.description || enumLabel(t, 'types', merged.type)}
+            {merged.name || merged.description || enumLabel(t, 'types', merged.type)}
           </Text>
           <Text textStyle="xs" color="fg.muted" mb="3">
             {t('activities.merge.create.takes', { count: originals.length })}
@@ -169,7 +170,7 @@ function MergePreview({
             <Table.Header>
               <Table.Row>
                 <Table.ColumnHeader>{t('activities.columns.date')}</Table.ColumnHeader>
-                <Table.ColumnHeader>{t('activities.columns.description')}</Table.ColumnHeader>
+                <Table.ColumnHeader>{t('activities.columns.name')}</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign="end">
                   {t('activities.columns.duration')}
                 </Table.ColumnHeader>
@@ -182,7 +183,9 @@ function MergePreview({
               {originals.map((row) => (
                 <Table.Row key={row.id}>
                   <Table.Cell>{format.dateTime(row.date)}</Table.Cell>
-                  <Table.Cell>{row.description || enumLabel(t, 'types', row.type)}</Table.Cell>
+                  <Table.Cell>
+                    {row.name || row.description || enumLabel(t, 'types', row.type)}
+                  </Table.Cell>
                   <Table.Cell textAlign="end">{formatDuration(row.time)}</Table.Cell>
                   <Table.Cell textAlign="end">
                     {formatOptionalNumber(format, row.distance, 1)}

@@ -13,6 +13,7 @@ const createMutation = graphql`
       id
       date
       type
+      name
       description
       time
       elapsedTime
@@ -53,6 +54,7 @@ const updateMutation = graphql`
       id
       date
       type
+      name
       description
       time
       elapsedTime

@@ -44,7 +44,7 @@ export function WahooSyncSummary({ result }: { result: WahooImportResult }) {
         <Text>
           {[
             format.date(ride.date),
-            ride.description,
+            ride.name,
             format.measure(ride.distance, 'km', 1),
             formatDuration(ride.time),
             format.measure(ride.elevationGain ?? undefined, 'm', 0),

@@ -694,7 +694,8 @@
         "actions": "Pin or delete the ride.",
         "date": "Start of the ride. The list is sorted by this date by default.",
         "type": "Kind of activity, for example road ride or indoor.",
-        "description": "Your note on the ride. Hover over long text to see all of it.",
+        "name": "The title of the ride, like the name Wahoo gives it. Optional.",
+        "description": "A longer note that complements the name. Hover over long text to see all of it.",
         "bike": "The bike you rode.",
         "distance": "Distance ridden in kilometres.",
         "tags": "Your own keywords for grouping and filtering rides.",
@@ -705,6 +706,7 @@
       "columns": {
         "merge": "Merge",
         "date": "Date",
+        "name": "Name",
         "type": "Type",
         "description": "Description",
         "duration": "Duration",
@@ -802,6 +804,7 @@
           "heartRateRange": "Please enter a value between 20 and 250.",
           "heartRateOrder": "Min ≤ avg ≤ max – please check the values.",
           "effortRange": "Please choose a value between 1 and 10.",
+          "nameLength": "At most {{max}} characters.",
           "descriptionLength": "At most {{max}} characters."
         }
       },

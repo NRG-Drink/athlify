@@ -182,6 +182,11 @@ describe('validate', () => {
     expect(validate(valid({ effort: '7' }), t, now).effort).toBeUndefined()
   })
 
+  it('limits the name', () => {
+    expect(validate(valid({ name: 'x'.repeat(151) }), t, now).name).toBe('Höchstens 150 Zeichen.')
+    expect(validate(valid({ name: 'x'.repeat(150) }), t, now).name).toBeUndefined()
+  })
+
   it('limits the description', () => {
     expect(validate(valid({ description: 'x'.repeat(2001) }), t, now).description).toBe(
       'Höchstens 2000 Zeichen.',
@@ -191,13 +196,14 @@ describe('validate', () => {
 
 describe('toInput', () => {
   it('maps text to the mutation input with null for empty optional fields', () => {
-    expect(toInput(valid({ description: '  ', bikeId: '' }))).toEqual({
+    expect(toInput(valid({ name: '  ', description: '  ', bikeId: '' }))).toEqual({
       date: now.toISOString(),
       type: 'ROAD',
       time: 5400,
       elapsedTime: null,
       distance: 42.5,
       elevationGain: null,
+      name: null,
       description: null,
       heartRateMin: null,
       heartRateMax: null,
@@ -215,6 +221,7 @@ describe('toInput', () => {
     const input = toInput(
       valid({
         elevationGain: '2340',
+        name: ' Gotthard ',
         description: ' Gotthard-Runde ',
         heartRateMin: '120',
         heartRateAverage: '142',
@@ -229,6 +236,7 @@ describe('toInput', () => {
     )
     expect(input).toMatchObject({
       elevationGain: 2340,
+      name: 'Gotthard',
       description: 'Gotthard-Runde',
       heartRateMin: 120,
       heartRateAverage: 142,

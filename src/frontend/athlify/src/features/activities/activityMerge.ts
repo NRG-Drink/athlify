@@ -9,6 +9,7 @@ export type MergeSource = Pick<
   | 'id'
   | 'date'
   | 'type'
+  | 'name'
   | 'description'
   | 'time'
   | 'elapsedTime'
@@ -46,7 +47,7 @@ const extreme = (values: readonly Optional[], pick: (...numbers: number[]) => nu
 }
 
 /**
- * The merged activity as the server will create it: the start, description, type and bicycle of the
+ * The merged activity as the server will create it: the start, name, description, type and bicycle of the
  * first original, the sums of time, distance, elevation gain and TSS, the heart rate extremes and the
  * average weighted by time. The elapsed time reaches from the first start to the last end and is at
  * least the summed time.
@@ -71,6 +72,7 @@ export function previewMerge(originals: readonly MergeSource[]) {
   return {
     date: first.date,
     type: first.type,
+    name: first.name,
     description: first.description,
     bike: first.bike,
     time,

@@ -66,7 +66,7 @@ describe('activity query', () => {
     expect(variables.where).toMatchObject({
       and: expect.arrayContaining([
         { type: { in: ['ROAD'] }, bike: { id: { in: ['bike-1'] } } },
-        { description: { contains: 'ride' } },
+        { or: [{ name: { contains: 'ride' } }, { description: { contains: 'ride' } }] },
         { description: { contains: 'morning' } },
         { distance: { gt: 20 } },
       ]),

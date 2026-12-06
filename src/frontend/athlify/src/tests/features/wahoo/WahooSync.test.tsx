@@ -28,7 +28,7 @@ const duplicate = (id: string, preselected: boolean) => ({
     type: 'ROAD',
     time: 3600,
     distance: 40.2,
-    description: `Runde ${id}`,
+    name: `Runde ${id}`,
   },
   match: {
     activityId: `activity-${id}`,
@@ -190,7 +190,7 @@ describe('WahooSyncAction', () => {
         importedCount: 1,
         singleRide: {
           date: '2026-12-04T07:30:00Z',
-          description: 'Morgenrunde',
+          name: 'Morgenrunde',
           distance: 42.3,
           time: 6060,
           elevationGain: 410,

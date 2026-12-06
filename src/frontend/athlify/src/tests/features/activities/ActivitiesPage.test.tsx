@@ -387,7 +387,7 @@ describe('ActivitiesPage', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
-        where: { description: { contains: 'See' } },
+        where: { or: [{ name: { contains: 'See' } }, { description: { contains: 'See' } }] },
       }),
     )
   })

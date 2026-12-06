@@ -28,6 +28,9 @@ export function activityInputFromCellChange(
       values.type = next
       break
     }
+    case 'name':
+      values.name = nextText
+      break
     case 'description':
       values.description = nextText
       break

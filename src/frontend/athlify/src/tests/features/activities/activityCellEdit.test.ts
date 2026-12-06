@@ -99,6 +99,7 @@ describe('activityInputFromCellChange', () => {
 
   it.each([
     ['type', 'GRAVEL', { type: 'GRAVEL' }],
+    ['name', 'Gotthard', { name: 'Gotthard' }],
     ['description', 'Intervalle', { description: 'Intervalle' }],
     ['distance', '50,5', { distance: 50.5 }],
     ['elevationGain', '', { elevationGain: null }],

@@ -694,7 +694,8 @@
         "actions": "Fahrt anheften oder löschen.",
         "date": "Beginn der Fahrt. Die Liste ist standardmässig nach diesem Datum sortiert.",
         "type": "Art der Aktivität, z. B. Strassenfahrt oder Indoor.",
-        "description": "Deine Notiz zur Fahrt. Lange Texte siehst du vollständig, wenn du darüberfährst.",
+        "name": "Der Titel der Fahrt, wie ihn auch Wahoo vergibt. Optional.",
+        "description": "Ein längerer Text, der den Namen ergänzt. Lange Texte siehst du vollständig, wenn du darüberfährst.",
         "bike": "Das Fahrrad, mit dem du die Fahrt gemacht hast.",
         "distance": "Gefahrene Strecke in Kilometern.",
         "tags": "Eigene Stichwörter, mit denen du Fahrten gruppierst und filterst.",
@@ -705,6 +706,7 @@
       "columns": {
         "merge": "Zusammenführen",
         "date": "Datum",
+        "name": "Name",
         "type": "Typ",
         "description": "Beschreibung",
         "duration": "Dauer",
@@ -802,6 +804,7 @@
           "heartRateRange": "Bitte einen Wert zwischen 20 und 250 eingeben.",
           "heartRateOrder": "Min ≤ Ø ≤ Max – bitte prüfe die Werte.",
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
+          "nameLength": "Höchstens {{max}} Zeichen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }
       },

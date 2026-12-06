@@ -7,6 +7,7 @@ export const ACTIVITIES_COLUMN_STORAGE_KEY = 'athlify.activities.columns.v1'
 
 export const activitiesColumnIds = [
   'date',
+  'name',
   'type',
   'description',
   'time',

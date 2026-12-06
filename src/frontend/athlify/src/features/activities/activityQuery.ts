@@ -31,6 +31,7 @@ export const ACTIVITY_GRID_FILTERS_PARAM = 'gridFilters'
 
 const gridFilterColumnIds = [
   'date',
+  'name',
   'description',
   'time',
   'distance',
@@ -141,7 +142,7 @@ function localDayBounds(value: string) {
   return { start: start.toISOString(), end: new Date(end.getTime() - 1).toISOString() }
 }
 
-function textFilter(field: 'description', model: Record<string, unknown>) {
+function textFilter(field: 'name' | 'description', model: Record<string, unknown>) {
   const type = typeof model.type === 'string' ? model.type : 'contains'
   const filter = typeof model.filter === 'string' ? model.filter : ''
   const operators: Record<string, string> = {
@@ -196,8 +197,8 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
   const clauses: Record<string, unknown>[] = []
   for (const [column, raw] of Object.entries(gridFilters)) {
     if (!isRecord(raw) || raw.type === 'none') continue
-    if (column === 'description') {
-      const filter = textFilter('description', raw)
+    if (column === 'name' || column === 'description') {
+      const filter = textFilter(column, raw)
       if (filter) clauses.push(filter)
     } else if (column === 'mood' && Array.isArray(raw.values)) {
       clauses.push({ mood: { in: raw.values.filter((value): value is Mood => typeof value === 'string') } })
@@ -267,7 +268,9 @@ export function activityQueryVariables(query: ActivityQuery) {
   if (categorical) clauses.push(categorical)
 
   const quickFilter = query.quickFilter.trim()
-  if (quickFilter) clauses.push({ description: { contains: quickFilter } })
+  if (quickFilter) {
+    clauses.push({ or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }] })
+  }
   const from = localDayBounds(query.fromFilter)
   const to = localDayBounds(query.toFilter)
   if (from) clauses.push({ date: { gte: from.start } })

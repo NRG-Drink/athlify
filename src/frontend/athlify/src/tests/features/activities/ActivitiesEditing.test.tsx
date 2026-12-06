@@ -34,6 +34,7 @@ const base: Activity = {
   averageSpeed: 28.3,
   elevationGain: null,
   tss: null,
+  name: null,
   description: 'Feierabendrunde',
   heartRateMin: null,
   heartRateMax: null,
@@ -259,11 +260,41 @@ describe('ActivitiesPage editing', () => {
         },
       })
       expect(calls(GRID)[1]).toMatchObject({
-        where: { description: { contains: 'Feierabendrunde' } },
+        where: {
+          or: [
+            { name: { contains: 'Feierabendrunde' } },
+            { description: { contains: 'Feierabendrunde' } },
+          ],
+        },
       })
       expect(router.state.location.search).toBe('?q=Feierabendrunde')
       expect(await screen.findByText('Keine passenden Aktivitäten')).toBeInTheDocument()
       expect(screen.queryByText('Feierabendrunde')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('name', () => {
+    const named: Activity = { ...base, name: 'Gotthard' }
+
+    it('saves an edited name and keeps the other values', async () => {
+      showColumns('date', 'name')
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...named, name: 'Furka' } } }
+          : serve([named]).handler(operation),
+      )
+
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: 'Gotthard' })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByDisplayValue('Gotthard')
+      await user.clear(editor)
+      await user.type(editor, 'Furka{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({
+        input: { name: 'Furka', description: 'Feierabendrunde' },
+      })
     })
   })
 

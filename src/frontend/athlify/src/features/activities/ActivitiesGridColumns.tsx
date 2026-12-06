@@ -296,6 +296,21 @@ export function useActivitiesGridColumns({
           data ? <time dateTime={data.date}>{format.dateTime(data.date)}</time> : null,
       },
       {
+        colId: 'name',
+        field: 'name',
+        headerName: t('activities.columns.name'),
+        initialWidth: 200,
+        minWidth: 150,
+        sortable: false,
+        filter: 'agTextColumnFilter',
+        filterParams: textFilterParams,
+        editable: !isUpdating,
+        cellEditor: 'agTextCellEditor',
+        cellEditorParams: { maxLength: 150 },
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
+          data ? truncated(data.name ?? '') : null,
+      },
+      {
         colId: 'type',
         field: 'type',
         headerName: t('activities.columns.type'),

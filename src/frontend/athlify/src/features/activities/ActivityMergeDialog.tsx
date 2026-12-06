@@ -20,6 +20,7 @@ const dialogQuery = graphql`
         id
         date
         type
+        name
         description
         time
         elapsedTime
@@ -54,6 +55,7 @@ const dialogQuery = graphql`
           id
           date
           type
+          name
           description
           time
           elapsedTime
@@ -103,7 +105,7 @@ type ActivityMergeDialogProps = {
   onChanged: () => void
 }
 
-const hiddenColumns = new Set(['merge', 'actions'])
+const hiddenColumns = new Set(['merge', 'actions', 'name'])
 const alwaysShownColumns = new Set(['description', 'bike'])
 
 /** A table of the original activities of a merged activity, with adding, removing, resetting and splitting. */

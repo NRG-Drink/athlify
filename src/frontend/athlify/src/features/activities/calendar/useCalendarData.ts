@@ -23,6 +23,7 @@ const activitiesQuery = graphql`
         id
         date
         type
+        name
         description
         time
         elapsedTime

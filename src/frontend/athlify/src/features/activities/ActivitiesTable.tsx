@@ -48,6 +48,7 @@ const pageQuery = graphql`
         id
         date
         type
+        name
         description
         time
         elapsedTime
@@ -303,7 +304,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     t('activities.delete.description', {
       context: row.source === 'MERGED' ? 'merged' : undefined,
       date: format.date(row.date),
-      name: row.description || enumLabel(t, 'types', row.type),
+      name: row.name || row.description || enumLabel(t, 'types', row.type),
     })
 
   return (
