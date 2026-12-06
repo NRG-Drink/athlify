@@ -112,7 +112,7 @@ src/
   Body-Stats and Events, on PostgreSQL with EF Core migrations. Authenticated
   sessions and bicycle-photo HTTP endpoints are implemented. See
   [`backend/SAD.md`](backend/SAD.md).
-- **Frontend**: Chakra UI, Tailwind CSS, react-router-dom and i18next app
+- **Frontend**: Chakra UI, react-router-dom and i18next app
   shell with the App Layout, a Body-Stats domain page, and an
   Activities grid with URL-backed filters and sorting, saved
   views stored per user, cursor scrolling and add, edit, duplicate and delete, a Settings page

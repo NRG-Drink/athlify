@@ -48,7 +48,6 @@
         "ms-dotnettools.csharp",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
-        "bradlc.vscode-tailwindcss",
         "GraphQL.vscode-graphql",
         "meta.relay",
         "lokalise.i18n-ally",

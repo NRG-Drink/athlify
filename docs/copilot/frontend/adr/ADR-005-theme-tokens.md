@@ -64,8 +64,7 @@ and lets tests enforce the contrast rules in both modes.
 - The token names below are a contract; renaming them touches every view.
 - Chakra-internal components that use `gray.*` keep Chakra's neutral
   grays. A navy-tinted `gray` override is a possible follow-up.
-- Tailwind classes don't know these tokens; Tailwind must not be used for
-  colors.
+- Tailwind is not part of the project ([ADR-024](ADR-024-chakra-only-styling.md)); all colors come from these tokens.
 
 ## Implementation Notes
 

@@ -54,7 +54,7 @@ If a requirement is not supported by these sources, do not invent a function. Do
 ## Current implementation status
 
 The frontend is under `../../../src/frontend/athlify/`. It uses React 19,
-TypeScript, Vite, Chakra UI v3, Tailwind CSS v4, react-router-dom and
+TypeScript, Vite, Chakra UI v3, react-router-dom and
 i18next. It provides the App Layout (header with Primary Navigation, User
 Menu with sign-out and color mode, mobile drawer), the `Page` frame,
 the "Night Ride" theme in `src/theme/`
