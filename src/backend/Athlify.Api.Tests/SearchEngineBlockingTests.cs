@@ -8,8 +8,8 @@ namespace Athlify.Api.Tests;
 /// <summary>Production host that serves a temporary web root, as the Docker image serves the built SPA.</summary>
 public class WebRootWebApplicationFactory : ProductionWebApplicationFactory
 {
-    public const string RobotsTxt = "User-agent: *\nDisallow: /\n";
-    public const string IndexHtml = "<!doctype html><html><body><div id=\"root\"></div></body></html>";
+    private const string RobotsTxt = "User-agent: *\nDisallow: /\n";
+    private const string IndexHtml = "<!doctype html><html><body><div id=\"root\"></div></body></html>";
 
     private static readonly string WebRoot = CreateWebRoot();
 

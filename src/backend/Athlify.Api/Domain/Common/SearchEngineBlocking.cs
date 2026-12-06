@@ -10,10 +10,6 @@ public static class SearchEngineBlocking
     /// </summary>
     public const string SpaFallbackPattern = "{*path:regex(^(?!(api|graphql)(/|$))(.*/)?[^/.]*$)}";
 
-    /// <summary>
-    /// Marks every response, including errors, 401s and static files, as not to be indexed or archived.
-    /// Register it before any middleware that can short-circuit.
-    /// </summary>
     public static WebApplication UseSearchEngineBlocking(this WebApplication app)
     {
         app.Use((context, next) =>
@@ -29,7 +25,6 @@ public static class SearchEngineBlocking
         return app;
     }
 
-    /// <summary>Serves <c>index.html</c> for extension-less paths; missing files and unknown API paths stay 404.</summary>
     public static WebApplication MapSpaFallback(this WebApplication app)
     {
         app.MapFallbackToFile(SpaFallbackPattern, "index.html");
