@@ -7,6 +7,7 @@ using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
 using HotChocolate;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.GraphQl;
@@ -42,7 +43,7 @@ public class UserAdminTests : WebApiTestBase
         }
         """;
 
-    private static readonly HashService Hasher = new();
+    private static readonly TestHashService Hasher = new();
 
     private static object NewUser(string username = "mia", string password = "secret-pass") => new
     {
@@ -124,7 +125,7 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(created.GetProperty("role").GetString()).IsEqualTo("ADMIN");
         var stored = await GetUserAsync("mia");
         await Assert.That(stored.PasswordHash).IsNotEqualTo("secret-pass");
-        await Assert.That(Hasher.VerifyPassword("secret-pass", stored.PasswordHash)).IsTrue();
+        await Assert.That(Hasher.VerifyPassword("secret-pass", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
 
     [Test]
@@ -350,8 +351,8 @@ public class UserAdminTests : WebApiTestBase
         });
 
         var stored = await GetUserAsync(Luca);
-        await Assert.That(Hasher.VerifyPassword("brand-new-pass", stored.PasswordHash)).IsTrue();
-        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsFalse();
+        await Assert.That(Hasher.VerifyPassword("brand-new-pass", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
+        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Failed);
         var tokens = await GetRefreshTokensAsync(lucaId);
         await Assert.That(tokens.All(t => t.Revoked is not null)).IsTrue();
         await Assert.That(tokens.All(t => t.ReasonRevoked == RefreshToken.RevokeReason.PasswordChanged)).IsTrue();
@@ -374,7 +375,7 @@ public class UserAdminTests : WebApiTestBase
 
         await AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync(Luca);
-        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsTrue();
+        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
 
 

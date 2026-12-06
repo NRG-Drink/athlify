@@ -2,6 +2,7 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
@@ -17,7 +18,7 @@ public class UserMutationTests : WebApiTestBase
         }
         """;
 
-    private static readonly HashService Hasher = new();
+    private static readonly TestHashService Hasher = new();
 
     [Test]
     public async Task UpdateMeChangesNameAndLanguage()
@@ -189,8 +190,8 @@ public class UserMutationTests : WebApiTestBase
         });
 
         var stored = await GetUserAsync("luca@example.com");
-        await Assert.That(Hasher.VerifyPassword("new-secret", stored.PasswordHash)).IsTrue();
-        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsFalse();
+        await Assert.That(Hasher.VerifyPassword("new-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
+        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Failed);
         var tokens = await GetRefreshTokensAsync(userId);
         await Assert.That(tokens.All(t => t.Revoked is not null)).IsTrue();
         await Assert.That(tokens.All(t => t.ReasonRevoked == RefreshToken.RevokeReason.PasswordChanged)).IsTrue();
@@ -263,7 +264,7 @@ public class UserMutationTests : WebApiTestBase
 
         await AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync("luca@example.com");
-        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsTrue();
+        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
 
     [Test]
@@ -279,7 +280,7 @@ public class UserMutationTests : WebApiTestBase
 
         await AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync("luca@example.com");
-        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsTrue();
+        await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
 
     [Test]

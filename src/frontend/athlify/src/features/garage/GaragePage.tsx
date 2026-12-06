@@ -19,6 +19,7 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { FoldIndicator } from '../../components/FoldIndicator'
 import { isDeactivated, vehicleLabel } from '../../lib/equipment'
+import { maintenanceEvents } from '../../lib/maintenanceEvents'
 import { localDateKey } from '../../lib/period'
 import { BicycleGrid } from './BicycleGrid'
 import {
@@ -101,6 +102,7 @@ const pageQuery = graphql`
         description
         price
         source
+        totalDistance
         tags {
           id
           name
@@ -365,6 +367,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             ) : (
               <BicycleGrid
                 items={activeVehicles}
+                gadgets={activeGadgets}
                 photoVersion={photoVersion}
                 onEdit={editBicycle}
                 onDelete={deleteBicycle}
@@ -416,6 +419,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 {retiredVehicles.length > 0 && (
                   <BicycleGrid
                     items={retiredVehicles}
+                    gadgets={activeGadgets}
                     photoVersion={photoVersion}
                     onEdit={editBicycle}
                     onDelete={deleteBicycle}
@@ -473,6 +477,11 @@ export function GaragePage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
 
+  const refreshAfterChange = () => {
+    retry()
+    maintenanceEvents.dispatchEvent(new Event('changed'))
+  }
+
   return (
     <Page title={t('nav.garage')}>
       <QueryBoundary
@@ -480,7 +489,7 @@ export function GaragePage() {
         fallback={<GarageSkeleton />}
         errorMessage={t('garage.loadFailed')}
       >
-        <GarageContent fetchKey={fetchKey} refresh={retry} />
+        <GarageContent fetchKey={fetchKey} refresh={refreshAfterChange} />
       </QueryBoundary>
     </Page>
   )

@@ -111,10 +111,11 @@ section empty states. Old `?tab=bicycles` and `?tab=gadgets` links still render
 the complete overview and no longer select tabs.
 
 - Bicycles use a responsive 1/2/3-column photo-card grid with the server's
-  total distance, tags, source and purchase/deactivation information. Gadgets
-  use compact text-led tiles. Maintenance statuses are sorted due-first and
-  shown with translated text, an icon and semantic color; selecting a cycle
-  opens its current interval and service details beside/below the list.
+  total distance, tags, source, purchase/deactivation information and mounted
+  gadgets (the gadgets in use whose `vehicles` include the bicycle). Gadgets are
+  rows of one list with their distance and most urgent maintenance state.
+  Maintenance statuses are sorted due-first and shown with translated text, an
+  icon and semantic color. The page has no detail view, URL state or filters.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -130,7 +131,7 @@ the complete overview and no longer select tabs.
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, adds a new tag to that list without a refetch.
-- Cards and tiles show price and description (gadgets also the purchase date)
+- Cards and rows show price and description (gadgets also the purchase date)
   behind a "Details" fold that only exists when there is something to show.
 - The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
   uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
@@ -217,6 +218,13 @@ Navigation moves into a drawer opened by a menu button. The User Menu holds
 Settings and the color-mode toggle. Render errors of a
 view are shown inside the layout through the route `errorElement`
 ([ADR-004](adr/ADR-004-react-router-data-mode.md)).
+
+`AppHeader` calls `layouts/useDueMaintenanceCount` once and passes the number
+to `PrimaryNav` and `MobileNav`, which show it with `DueCountBadge`. The hook
+fetches `dueMaintenanceCycleCount` `network-only` on every change of the path
+(not of the search) and after a `changed` event of `lib/maintenanceEvents`,
+which the Garage dispatches after every save, delete and logged service. It
+does not suspend or throw: `null` (loading or failed) shows no badge.
 
 | Path          | View                                                                                      | Navigation         |
 | ------------- | ----------------------------------------------------------------------------------------- | ------------------ |

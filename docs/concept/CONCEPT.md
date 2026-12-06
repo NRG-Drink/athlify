@@ -233,8 +233,9 @@ Activities can be assigned to a bicycle so that its usage and mileage can be
 analyzed on the Dashboard. Synchronization never creates or changes
 bicycles.
 
-When a bicycle is selected, the user can either open its detailed information
-or filter the Garage to show the gadgets assigned to that bicycle.
+The Garage shows everything inline; there is no detail view and no filter. A
+bicycle shows its distance, most urgent maintenance state and the names of its
+mounted gadgets that are not deactivated.
 
 **Gadgets** are additional equipment such as bike computers, heart-rate
 monitors or sensors. A gadget contains the same equipment information:
@@ -252,8 +253,9 @@ monitors or sensors. A gadget contains the same equipment information:
 Gadgets can be assigned to activities and can be managed independently of
 bicycles.
 
-When a gadget is selected, the user can view its details, all linked bicycles
-and its maintenance intervals. The "Up next" section lists the current cycles
+A gadget shows its distance, most urgent maintenance state and all linked
+bicycles. A mounted gadget without a purchase date says that all rides of its
+bicycles count. The "Up next" section lists the current cycles
 with their calculated status, progress and last service date; cycles that are
 fine or inactive are folded away. "Log service" sets a cycle's last service
 date (today unless changed, never in the future). It does not create
@@ -269,8 +271,11 @@ values; they are not stored, and the Garage only displays them
 - The total distance of a gadget counts the activities that list the gadget
   and the activities of the bicycles it is currently mounted on, each activity
   once. A ride names only its bicycle, so mounted parts such as a chain
-  still collect distance. The link has no mounting date: a gadget moved
-  to another bicycle takes on that bicycle's whole history.
+  still collect distance. A bicycle's activities count only from the gadget's
+  purchase date to its deactivation date, both days included (UTC); a missing
+  date leaves that side open. An activity that lists the gadget always counts.
+  The link has no mounting date: a gadget moved to another bicycle takes on
+  that bicycle's activities of the same period.
 - A maintenance cycle shows the **distance since service** (activities after
   the day of the last service, or all activities without one), the **days
   since service** (from the last service date, else from the purchase date,
@@ -284,6 +289,15 @@ values; they are not stored, and the Garage only displays them
   When both intervals are set, the worse one decides.
 - A last service date may be at most one day in the future, like activity
   dates.
+
+**Due badge in the navigation.** The Garage entry of the Primary Navigation
+shows how many of the user's maintenance cycles are `DUE`; `DUE_SOON` is not
+counted, and the number matches the "due" figure of the Garage. On small
+screens the menu button shows it too, so it is visible without opening the
+menu. Above 99 it reads "99+". Nothing is shown at zero or while the number is
+unknown (loading or failed). It is updated after a change in the Garage and
+otherwise at the next page change, also for changes caused by rides or by days
+passing; there is no polling.
 
 ### 3.6 Body-Stats
 
@@ -503,8 +517,9 @@ The wireframes show the domain views of the application. They do not prescribe a
 
 ```text
 ┌────────────────────────────────────────────────────┐
-│ Athlify  Dashboard | Activities | Garage | Stats    │
+│ Athlify  Dashboard | Activities | Garage ▲3 | Stats │
 │                         | Events                    │
+│ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
 │ Compare: [Off] [Last year] [Previous]              │
@@ -563,18 +578,21 @@ The calendar view is a separate page next to the Activities table, reachable thr
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ Garage                                      [+ Bicycle]     │
+│ Garage                                          [+ Add]     │
+│ 0 due · 1 due soon · 2 bicycles · 1 gadget                  │
 ├─────────────────────────────────────────────────────────────┤
+│ Up next                                                     │
+│ Brake pads · Speedy    Due soon    [Log service]  […]       │
 │ Bicycles                                                    │
 │ ┌──────────────────────┐  ┌──────────────────────┐         │
 │ │   Bicycle photo       │  │   Bicycle photo       │         │
-│ │ Road bike "Speedy"    │  │ Gravel bike "Trail"   │         │
-│ │ 1,240 km       [Edit] │  │ 580 km         [Edit] │         │
+│ │ Speedy          […]   │  │ Trail           […]   │         │
+│ │ 1,240 km   Due soon   │  │ 580 km                │         │
+│ │ Gadgets: Computer     │  │ Gadgets: none         │         │
 │ └──────────────────────┘  └──────────────────────┘         │
 │ Gadgets                                                     │
-│ Bike computer                                     [Edit]   │
-│ Maintenance                                                 │
-│ Brake pads      Due soon       [View details]               │
+│ Computer   320 km     All good                    […]       │
+│ Mounted on: Speedy                                          │
 └─────────────────────────────────────────────────────────────┘
 ```
 

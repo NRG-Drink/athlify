@@ -27,6 +27,24 @@ classes with dependencies receive them through dependency injection.
 HotChocolate split object type classes (`[ObjectType<T>]` with a partial
 `Configure` method) must be static; HotChocolate reports HC0081 otherwise.
 
+## Running tests
+
+The full frontend suite takes about three minutes (it took six with
+the old four-worker setting), the backend suite under one minute including the
+build. Do not run the full suites while developing:
+
+- Run only the tests for the area you changed: `npx vitest run <path or name>`
+  in `src/frontend/athlify/`, or `npm run test:changed` for the tests affected
+  by uncommitted changes (`npx vitest run --changed origin/develop` for the
+  whole branch).
+- `pwsh scripts/test-changed.ps1` runs the changed-only frontend tests and the
+  backend tests in parallel, depending on which side changed.
+- Run `npm run typecheck` and `npm run lint` first: they are faster and catch
+  most breakage.
+- Run each full suite once, at the end of a task. CI runs it on every push.
+- A change to `vite.config.ts`, `vitest.config.ts`, `setup.ts` or a shared
+  test utility affects every test, so a full run is justified there.
+
 ## Documentation / README
 
 When asked to update README.md, follow the section structure/style of the

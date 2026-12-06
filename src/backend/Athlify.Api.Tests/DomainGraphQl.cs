@@ -121,6 +121,13 @@ public static class DomainGraphQl
     public static async Task<JsonElement> CreateActivityAsync(HttpClient client, object? input = null) =>
         (await DataAsync(client, CreateActivityMutation, new { input = input ?? ActivityInput() })).GetProperty("createActivity");
 
+    /// <summary>A UTC time in June 2025, the month of the test rides.</summary>
+    public static DateTime Day(int day, int hour = 8) => new(2025, 6, day, hour, 0, 0, DateTimeKind.Utc);
+
+    public static async Task<string> RideAsync(
+        HttpClient client, DateTime date, double distance, string? vehicleId = null, params string[] gadgetIds) =>
+        Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, vehicleId: vehicleId, gadgetIds: gadgetIds)));
+
     public const string GadgetFields = """
         id brand model nickname purchaseDate description deactivationDate price source
         tags { id name } vehicles { id model } maintenanceCycles { id name }

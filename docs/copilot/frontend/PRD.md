@@ -52,9 +52,13 @@ The frontend provides domain functions through an understandable, responsive use
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
+- see inline, without a detail view or filter, each gadget's distance and
+  maintenance state and each bicycle's mounted gadgets;
 - manage gadgets and maintenance cycles in the Garage, with current
   server-calculated maintenance status, due maintenance first, one-step service
   logging and no service-history records;
+- see on every page how many maintenance cycles are due, as a badge on the
+  Garage entry and, on small screens, on the menu button;
 - assign personal data unambiguously to the logged-in user.
 - provide an Administrator user-management view while preserving the
   Administrator's access to their own Dashboard and personal domain views;

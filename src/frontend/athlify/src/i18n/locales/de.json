@@ -8,7 +8,9 @@
       "bodyStats": "Body-Stats",
       "events": "Events",
       "settings": "Einstellungen",
-      "adminUsers": "Benutzerverwaltung"
+      "adminUsers": "Benutzerverwaltung",
+      "dueMaintenance_one": ", {{count}} Wartungsintervall fällig",
+      "dueMaintenance_other": ", {{count}} Wartungsintervalle fällig"
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
@@ -181,6 +183,8 @@
     "layout": {
       "skipToContent": "Zum Inhalt springen",
       "openMenu": "Menü öffnen",
+      "openMenuWithDue_one": "Menü öffnen, {{count}} Wartungsintervall fällig",
+      "openMenuWithDue_other": "Menü öffnen, {{count}} Wartungsintervalle fällig",
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
       "colorMode": "Farbmodus wechseln"
@@ -361,6 +365,8 @@
     },
     "garage": {
       "bicycles": {
+        "mountedGadgets": "Gadgets: {{gadgets}}",
+        "noMountedGadgets": "Gadgets: keine",
         "title": "Velos",
         "add": "Velo hinzufügen",
         "editTitle": "Velo bearbeiten",
@@ -371,6 +377,7 @@
         "deleted": "Velo gelöscht."
       },
       "gadgets": {
+        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Velos",
         "title": "Gadgets",
         "add": "Gadget hinzufügen",
         "editTitle": "Gadget bearbeiten",
@@ -383,6 +390,7 @@
         "deleted": "Gadget gelöscht."
       },
       "maintenance": {
+        "unknownReason": "Letzter Service: — (kein Service- oder Kaufdatum erfasst)",
         "title": "Als Nächstes",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
@@ -418,8 +426,6 @@
       "actions": {
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "editNamed": "«{{name}}» bearbeiten",
-        "deleteNamed": "«{{name}}» löschen",
         "menuNamed": "Aktionen für «{{name}}»"
       },
       "delete": {
@@ -490,6 +496,8 @@
         "toggle": "Details"
       },
       "form": {
+        "purchaseDateRideHint": "Fahrten montierter Velos zählen ab diesem Tag.",
+        "deactivationDateRideHint": "Fahrten montierter Velos zählen bis und mit diesem Tag.",
         "moreDetails": "Weitere Details",
         "noBicycles": "Noch keine Velos zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"

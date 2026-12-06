@@ -104,6 +104,10 @@ src/backend/
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
   - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
+  - `MaintenanceProgressQuery` calculates the progress of a selection of
+    cycles, reading only the rides since their earliest last service (all
+    rides when one was never serviced). The DataLoader and
+    `dueMaintenanceCycleCount` both use it, so the due rule exists once.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
     cycle id and registered in `Program.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
@@ -111,7 +115,8 @@ src/backend/
     filter still applies through `ICurrentUser`.
   - `EquipmentUsageQuery` loads projected activity rows.
   - The rules live in the pure classes `EquipmentUsage` (a gadget counts its
-    own and its mounted bicycles' activities, each once) and
+    own activities and those of its mounted bicycles between its purchase and
+    deactivation dates, each once) and
     `MaintenanceDueCalculator`.
   - "Today" comes from `TimeProvider`.
 - `VehiclePhoto` is an owner-scoped one-to-one persistence record keyed by
@@ -283,6 +288,13 @@ additionally manage user accounts. Administrator privileges must not expose
 other users' personal data outside explicitly authorized user-management
 operations.
 
+`HashService` hashes and verifies passwords, including the earlier unsalted
+format, and `PasswordUpgrade` rewrites an outdated hash after a successful
+login ([ADR-023](adr/ADR-023-password-hashing.md)). A login stores its session
+only while the verified password is still current, and `PasswordChangeCommit`
+saves a changed or reset password and revokes sessions in one transaction. A
+user's own change is dropped if the password was changed since it was verified.
+Login is not rate limited yet.
 
 ## Scalability
 
