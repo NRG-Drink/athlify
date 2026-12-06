@@ -130,7 +130,8 @@ Invalid input is a `VALIDATION_ERROR`.
 Activity validation: `time` greater than 0, `distance` and `elevationGain` not
 negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,
 `effort` from 1 to 10, `name` up to 150 characters, `description` up to 2000 characters, and a `date` no
-more than one day in the future. `mood`, `wind` and `type` are enums
+more than one day in the future. `mood` and `wind` are integers from 1 to 5
+([ADR-026](../copilot/adr/ADR-026-mood-and-wind-as-integers.md)); `type` is an enum
 ([ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)).
 Internal IDs and external Wahoo IDs are separate references, and the future
 synchronization must be idempotent. Calendar data and weekly summaries are

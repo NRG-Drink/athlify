@@ -133,9 +133,9 @@ stateDiagram-v2
 | `heartRateMin` | minimum heart rate | Yes/imported |
 | `heartRateMax` | maximum heart rate | Yes/imported |
 | `heartRateAverage` | average heart rate | Yes/imported |
-| `mood` | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood` | Yes |
+| `mood` | integer from 1 (very bad) to 5 (very good) | Yes |
 | `effort` | subjective effort from 1 to 10 | Yes |
-| `wind` | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy` | Yes/imported |
+| `wind` | integer from 1 (calm) to 5 (stormy) | Yes/imported |
 | `source`* | Wahoo, manual or merged | No |
 | `wahooWorkoutId`* | external Wahoo reference | No |
 | `createdAt`* | creation timestamp | No |

@@ -276,9 +276,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md#merging-activities) and
   [ADR-020](copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
-**Mood** — How the user felt during an activity: very bad, bad, neutral, good
-  or very good. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Mood** — How the user felt during an activity, stored as an integer from 1
+  (very bad) to 5 (very good); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).
 
 **Moving time** — The duration of an activity as entered or recorded without
   stops (`time`, shown as *Dauer* / *Duration*), always as `h:mm:ss`. See
@@ -481,6 +481,6 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   linked activity or on a skipped ride, never used as an Athlify ID. See
   [`data-model.md`](concept/data-model.md).
 
-**Wind** — The wind conditions of an activity: calm, light, moderate, strong
-  or stormy. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Wind** — The wind conditions of an activity, stored as an integer from 1
+  (calm) to 5 (stormy); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).

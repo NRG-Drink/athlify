@@ -130,9 +130,9 @@ domains).
 | `heartRateMin`     | Yes/imported | Minimum heart rate                                   |
 | `heartRateMax`     | Yes/imported | Maximum heart rate                                   |
 | `heartRateAverage` | Yes/imported | Average heart rate                                   |
-| `mood`             |     Yes      | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood`    |
+| `mood`             |     Yes      | Integer 1 (very bad) to 5 (very good)                |
 | `effort`           |     Yes      | Subjective effort from 1 to 10                       |
-| `wind`             | Yes/imported | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy`    |
+| `wind`             | Yes/imported | Integer 1 (calm) to 5 (stormy)                       |
 | `source`           |      No      | Activity source: Wahoo, manual or merged             |
 | `wahooWorkoutId`   |      No      | External reference for Wahoo rides                   |
 | `createdAt`*       |      No      | Creation timestamp                                   |
@@ -268,9 +268,9 @@ erDiagram
         int heartRateMin "nullable"
         int heartRateMax "nullable"
         int heartRateAverage "nullable"
-        enum mood "VeryBad | Bad | Neutral | Good | VeryGood, nullable"
+        int mood "1 to 5, nullable"
         int effort "1-10, nullable"
-        enum wind "Calm | Light | Moderate | Strong | Stormy, nullable"
+        int wind "1 to 5, nullable"
         enum source "Manual | Wahoo | Merged"
         bigint wahooWorkoutId "nullable, unique per user"
         datetime createdAt

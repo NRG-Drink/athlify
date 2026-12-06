@@ -116,7 +116,8 @@ When requirements compete, first preserve data ownership and safe activity manag
 Tags (managed per user), merge membership (exclusive) and the value domains of
 mood, effort, wind and Event type are decided; see
 [`data-model.md`](../../concept/data-model.md) and
-[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md).
+[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md) and
+[ADR-026](../adr/ADR-026-mood-and-wind-as-integers.md) (mood and wind are integers from 1 to 5).
 
 ## Constraints
 
