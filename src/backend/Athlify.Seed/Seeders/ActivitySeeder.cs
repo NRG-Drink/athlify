@@ -1,5 +1,3 @@
-using Athlify.Api.Database;
-using Athlify.Api.Domain.Activities;
 using Athlify.Seed.Core;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,11 +23,8 @@ public sealed class ActivitySeeder(SampleTags sampleTags, ActivityFaker activity
     }
 
     public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        All(context).ExecuteDeleteAsync(cancellationToken);
+        context.AllActivities.ExecuteDeleteAsync(cancellationToken);
 
     public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        All(context).CountAsync(cancellationToken);
-
-    private static IQueryable<Activity> All(SeedContext context) =>
-        context.Db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter]);
+        context.AllActivities.CountAsync(cancellationToken);
 }

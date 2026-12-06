@@ -9,6 +9,8 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
     public const int DefaultSeed = 20261126;
     public const string DefaultUser = "user";
 
+    private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
+
     public RootCommand Build()
     {
         var root = new RootCommand("Inserts, removes and counts sample data of one Athlify user.");
@@ -30,7 +32,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
         var referenceDate = new Option<DateOnly>("--reference-date")
         {
             Description = "Day that dates count back from (yyyy-MM-dd). Default: today (UTC).",
-            DefaultValueFactory = _ => DateOnly.FromDateTime(DateTime.UtcNow),
+            DefaultValueFactory = _ => Today(),
         };
         var reset = new Option<bool>("--reset") { Description = "Clear the named areas first." };
         var yes = new Option<bool>("--yes") { Description = "Do not ask before clearing." };
@@ -80,7 +82,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
                 parseResult.GetValue(areas) ?? [],
                 SeedSize.Default,
                 DefaultSeed,
-                DateOnly.FromDateTime(DateTime.UtcNow),
+                Today(),
                 common.User(parseResult),
                 common.Connection(parseResult),
                 Reset: false,
@@ -101,7 +103,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
                 [],
                 SeedSize.Default,
                 DefaultSeed,
-                DateOnly.FromDateTime(DateTime.UtcNow),
+                Today(),
                 common.User(parseResult),
                 common.Connection(parseResult),
                 Reset: false,

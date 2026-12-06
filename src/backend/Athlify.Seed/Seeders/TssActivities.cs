@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Seed.Core;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +24,6 @@ public sealed class TssActivities
     }
 
     public IQueryable<Activity> WithDescription(SeedContext context, string description) =>
-        context.Db.Activities
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter])
+        context.AllActivities
             .Where(activity => activity.Description == description);
 }

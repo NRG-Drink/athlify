@@ -91,8 +91,7 @@ public sealed class SeedCommandHandler(
 
         await output.WriteAsync($"This removes every row of these areas of '{request.User}'. Continue? [y/N] ");
         var answer = await input.ReadLineAsync();
-        return string.Equals(answer?.Trim(), "y", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(answer?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
+        return answer?.Trim().ToLowerInvariant() is "y" or "yes";
     }
 
     private static string Describe(AreaResult result) => result.Action switch

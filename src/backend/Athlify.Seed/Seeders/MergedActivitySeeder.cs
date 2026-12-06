@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Seed.Core;
@@ -40,8 +39,7 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, ActivityFaker ac
         Members(context).CountAsync(activity => activity.Source == Source.Merged, cancellationToken);
 
     private static IQueryable<Activity> Members(SeedContext context) =>
-        context.Db.Activities
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter])
+        context.AllActivities
             .Where(activity => activity.Source == Source.Merged || activity.MergedIntoId != null);
 
     private static void AlignAsOneRide(List<Activity> originals)
