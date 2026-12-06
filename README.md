@@ -27,7 +27,7 @@
 ## Overview & Features
 
 Athlify is a self-hosted web application for cyclists. It imports rides from
-Wahoo (not yet verified against Wahoo itself), supports manual activity
+Wahoo (verified against the Wahoo API on 2026-12-06), supports manual activity
 management and provides personal analysis of training, bicycles, body data and
 relevant events. The functional scope is defined in the
 [software concept](docs/concept/CONCEPT.md).

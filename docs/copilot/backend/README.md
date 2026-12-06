@@ -59,7 +59,7 @@ owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
 are inserted only by the explicit seed tests. Authenticated sessions and
 bicycle-photo HTTP endpoints are implemented; Wahoo synchronization is
-implemented but not yet verified against Wahoo; Dashboard analyses are not.
+implemented and verified against the Wahoo API (2026-12-06); Dashboard analyses are not.
 Copilot must not present those missing parts as implemented.
 See [`SAD.md`](SAD.md) for the layout and known gaps compared with the concept.
 

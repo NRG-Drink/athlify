@@ -26,7 +26,7 @@ When statements conflict, use this order:
 The concept describes the intended product. Source code describes the current
 implementation. The current repository contains an owner-scoped GraphQL backend under
 `src/backend/` with authenticated sessions, bicycle-photo HTTP endpoints and
-Wahoo synchronization (not yet verified against Wahoo), but no Dashboard
+Wahoo synchronization (verified against the Wahoo API on 2026-12-06), but no Dashboard
 analyses. It also contains a React/TypeScript frontend under
 `src/frontend/athlify/`. Body-Stats and the Activities list with AG Grid
 filters, server sorting, saved views, column layout, cursor scrolling and

@@ -49,7 +49,7 @@ be changed while the application runs, from the Settings page, without a server 
 - Setting up a connection is much harder for a rider than a single button.
 - Losing or changing the encryption key makes stored secrets and tokens unreadable; users enter their credentials and
   connect again.
-- Not verified against Wahoo: that the callback returns `state`, that `localhost` is accepted as redirect address, and
+- Verified end to end against Wahoo on 2026-12-06 ([Wahoo verification](../backend/WAHOO-VERIFICATION.md)); these points were assumed before and are not recorded individually: that the callback returns `state`, that `localhost` is accepted as redirect address, and
   that refreshing works with the requested scopes. For the synchronization also: that the ride list contains each
   ride's summary, the page size of 100, the TSS field and the rate limits.
 

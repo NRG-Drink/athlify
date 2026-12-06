@@ -51,7 +51,7 @@ flowchart LR
 | Test persistence | EF Core InMemory | Endpoint tests only |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
 | Authentication | Backend-owned authentication and authorization | Planned |
-| External integration | Wahoo Cloud API through backend synchronization | Connection and synchronization implemented, not yet verified against Wahoo |
+| External integration | Wahoo Cloud API through backend synchronization | Connection and synchronization implemented and verified against the Wahoo API (2026-12-06) |
 
 See the [technology stack](../concept/technology-stack.md) and the
 [backend SAD](backend/SAD.md) for detail.

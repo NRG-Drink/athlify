@@ -99,7 +99,7 @@ mood, effort, wind and Event type are decided; see
 - The backend implements owner-scoped GraphQL CRUD for Activities, merges,
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events, plus
   authenticated sessions, bicycle-photo HTTP endpoints and the Wahoo
-  synchronization (not yet verified against Wahoo). Dashboard analyses are not
+  synchronization (verified against the Wahoo API on 2026-12-06). Dashboard analyses are not
   implemented.
 - The project remains limited to a realistic scope for a two-person student
   project.

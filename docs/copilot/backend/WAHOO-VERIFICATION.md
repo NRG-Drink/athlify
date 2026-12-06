@@ -1,8 +1,7 @@
 # Wahoo real-service verification
 
 The Wahoo integration ([ADR-022](../adr/ADR-022-wahoo-integration.md)) is built against
-Wahoo's documentation and scripted tests. It has not been run against the real service yet. This page tracks
-that verification. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
+Wahoo's documentation and scripted tests. Marco verified on 2026-12-06 that it works against the real Wahoo API. This page records that verification; the detail of individual steps was not written down. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
 
 ## Request status
 
@@ -11,8 +10,9 @@ that verification. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
 | Where | [developers.wahooligan.com/applications](https://developers.wahooligan.com/applications) |
 | Scopes | `user_read`, `workouts_read` |
 | Redirect address | `<application address>/settings` |
-| Sandbox approval requested on | _open: Marco enters the submission date_ |
-| Approved on | _open_ |
+| Sandbox approval requested on | _not recorded_ |
+| Approved on | _not recorded_ |
+| Verified against the real API | 2026-12-06, by Marco: the integration works |
 
 ## Findings from Wahoo's documentation
 
@@ -22,7 +22,9 @@ that verification. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
 | Token limit | 10 tokens per user in the sandbox; connecting again repeatedly can exhaust it |
 | Scopes | Only the two requested scopes are used; no write access |
 
-## Not verified yet
+## Individual points
+
+The end-to-end check on 2026-12-06 passed. These points were not recorded one by one; add the result when a step is checked again.
 
 - Whether `localhost` is accepted as a redirect address (the development frontend runs on `https://localhost:7096`).
 - Whether Wahoo returns `state` unchanged on the callback (the connection relies on it).
@@ -31,7 +33,7 @@ that verification. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
 
 ## Live checklist
 
-Run once the sandbox application is approved. Stay below the rate limit and
+Use it to repeat the check or to verify a point in detail. Stay below the rate limit and
 reuse one connection instead of reconnecting.
 
 1. Enter the client ID and secret in Settings and start the connection.

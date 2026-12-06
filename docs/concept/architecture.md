@@ -10,7 +10,7 @@ This is the target architecture. The current repository contains a
 React/TypeScript frontend app shell and a GraphQL backend with the
 owner-scoped domain model (Activities with merged activities, Garage, tags, Body-Stats and
 Events), authenticated sessions, the responsive Garage overview and the Wahoo
-account connection and synchronization (not yet verified against Wahoo).
+account connection and synchronization (verified against the Wahoo API on 2026-12-06).
 Dashboard analysis is still planned. The frontend calls the
 backend for Body-Stats, Activities, Events, Settings, user management, the
 Dashboard and Garage equipment.
