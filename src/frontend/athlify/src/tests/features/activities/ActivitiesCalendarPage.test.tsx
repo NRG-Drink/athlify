@@ -78,7 +78,7 @@ describe('ActivitiesCalendarPage', () => {
     const summary = await screen.findByRole('group', {
       name: /Zusammenfassung der Woche ab 02\.11\.2026/,
     })
-    expect(within(summary).getByText('2:00 Std.')).toBeInTheDocument()
+    expect(within(summary).getByText('2:00:00')).toBeInTheDocument()
     expect(within(summary).getByText('60.0 km')).toBeInTheDocument()
   })
 
@@ -189,7 +189,7 @@ describe('ActivitiesCalendarPage', () => {
     const { user, calls } = render()
     const dialog = await openEdit(user)
     const elapsed = within(dialog).getByRole('textbox', { name: 'Gesamtzeit' })
-    expect(elapsed).toHaveValue('1:15')
+    expect(elapsed).toHaveValue('1:15:00')
 
     await user.clear(elapsed)
     await user.type(elapsed, '0:30')

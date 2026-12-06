@@ -89,7 +89,7 @@ describe('activityInputFromCellChange', () => {
     })
     for (const duration of ['600000:00', `${'9'.repeat(400)}:00`])
       expect(activityInputFromCellChange(row, 'time', duration, t)).toEqual({
-        error: 'Höchstens 596523:14 Std.',
+        error: 'Höchstens 596523:14:07.',
       })
   })
 

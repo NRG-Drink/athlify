@@ -276,6 +276,7 @@
       "openDurationPicker": "Dauer wählen",
       "hours": "Stunden",
       "minutes": "Minuten",
+      "seconds": "Sekunden",
       "errors": {
         "required": "Pflichtfeld.",
         "passwordTooShort": "Das Passwort braucht mindestens {{min}} Zeichen.",
@@ -591,7 +592,7 @@
     },
     "activities": {
       "units": {
-        "duration": "Std.",
+        "duration": "Std:Min:Sek",
         "distance": "km",
         "elevation": "m",
         "speed": "km/h",
@@ -681,7 +682,7 @@
       },
       "columnHints": {
         "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
-        "duration": "Fahrzeit als Std:Min oder in Stunden, z. B. 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
+        "duration": "Fahrzeit als Std:Min:Sek, Std:Min oder in Stunden, z. B. 1:05:09, 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elapsedTime": "Vom Start bis zum Ende, inklusive Pausen.",
         "elevationGain": "Summe aller Anstiege der Fahrt in Metern.",
         "speed": "Durchschnittsgeschwindigkeit: Distanz geteilt durch Fahrzeit. Athlify berechnet sie automatisch.",
@@ -797,8 +798,8 @@
         "date": "Datum und Startzeit",
         "elapsedTimeHint": "Inklusive Pausen. Leer = wie Dauer.",
         "errors": {
-          "duration": "Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.",
-          "durationRange": "Höchstens {{max}} Std.",
+          "duration": "Bitte im Format Std:Min:Sek, Std:Min oder in Stunden (z. B. 1,5) eingeben.",
+          "durationRange": "Höchstens {{max}}.",
           "elapsedShorter": "Die Gesamtzeit darf nicht kürzer als die Dauer sein.",
           "futureDate": "Das Datum darf nicht in der Zukunft liegen.",
           "heartRateRange": "Bitte einen Wert zwischen 20 und 250 eingeben.",

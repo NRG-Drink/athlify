@@ -209,9 +209,9 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    await within(grid).findByText('1:30')
+    await within(grid).findByText('1:30:00')
     const header = await columnHeader(grid, 'Dauer')
-    expect(header).toHaveTextContent('Std.')
+    expect(header).toHaveTextContent('Std:Min:Sek')
   })
 
   it('renders description and heart rate details in their visible columns', async () => {
@@ -326,6 +326,29 @@ describe('ActivitiesPage', () => {
     await user.click(header)
     expect(router.state.location.search).toBe('')
     expect(header).not.toHaveAttribute('aria-sort')
+  })
+
+  it('filters the duration as typed h:mm:ss and sends seconds', async () => {
+    showColumns('time')
+    const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Dauer')
+    await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
+    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    await user.click(await screen.findByRole('option', { name: 'Grösser als' }))
+    const filter = document.querySelector<HTMLElement>('.ag-filter')!
+    await user.type(within(filter).getAllByRole('textbox')[0], '1:30:30{Enter}')
+
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { time: { gt: 5430 } },
+      }),
+    )
+    expect(router.state.location.search).toContain('5430')
   })
 
   it('lists the activity types in the type filter and filters by the selection', async () => {

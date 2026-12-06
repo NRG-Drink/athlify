@@ -90,8 +90,7 @@ function MergePreview({
   const mismatches = mergeMismatches(originals)
   const hasMismatch = mismatches.day || mismatches.type || mismatches.bike
 
-  const duration = (seconds: number) =>
-    `${formatDuration(seconds)} ${t('activities.units.duration')}`
+  const duration = formatDuration
 
   const summary = [
     [t('activities.columns.date'), format.dateTime(merged.date)],

@@ -276,6 +276,7 @@
       "openDurationPicker": "Pick a duration",
       "hours": "Hours",
       "minutes": "Minutes",
+      "seconds": "Seconds",
       "errors": {
         "required": "Required.",
         "passwordTooShort": "The password needs at least {{min}} characters.",
@@ -591,7 +592,7 @@
     },
     "activities": {
       "units": {
-        "duration": "h",
+        "duration": "h:mm:ss",
         "distance": "km",
         "elevation": "m",
         "speed": "km/h",
@@ -681,7 +682,7 @@
       },
       "columnHints": {
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
-        "duration": "Riding time as h:mm or in hours, for example 1:30 or 1.5 for an hour and a half, 3 for three hours.",
+        "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elapsedTime": "From start to end, stops included.",
         "elevationGain": "Total climbing of the ride in metres.",
         "speed": "Average speed: distance divided by riding time. Athlify calculates it automatically.",
@@ -797,8 +798,8 @@
         "date": "Date and start time",
         "elapsedTimeHint": "Stops included. Empty = same as duration.",
         "errors": {
-          "duration": "Please use h:mm or hours (for example 1.5).",
-          "durationRange": "At most {{max}} h.",
+          "duration": "Please use h:mm:ss, h:mm or hours (for example 1.5).",
+          "durationRange": "At most {{max}}.",
           "elapsedShorter": "Elapsed time must not be shorter than the duration.",
           "futureDate": "The date must not be in the future.",
           "heartRateRange": "Please enter a value between 20 and 250.",

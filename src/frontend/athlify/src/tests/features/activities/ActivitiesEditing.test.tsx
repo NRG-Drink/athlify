@@ -344,7 +344,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '2:00')
+      await edit(view, '1:45:00', 'Gesamtzeit', '2:00')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 5400, elapsedTime: 7200 } })
@@ -354,7 +354,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '')
+      await edit(view, '1:45:00', 'Gesamtzeit', '')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { elapsedTime: null } })
@@ -364,7 +364,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '1:40')
+      await edit(view, '1:30:00', 'Dauer', '1:40')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 6000, elapsedTime: 6300 } })
@@ -374,7 +374,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '2:00')
+      await edit(view, '1:30:00', 'Dauer', '2:00')
 
       expect(
         await screen.findByText('Die Gesamtzeit darf nicht kürzer als die Dauer sein.'),
@@ -395,7 +395,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -404,15 +404,15 @@ describe('ActivitiesPage editing', () => {
       await user.clear(editor)
       await user.type(editor, `${'9'.repeat(400)}:00{Enter}`)
 
-      expect(await screen.findByText('Höchstens 596523:14 Std.')).toBeInTheDocument()
+      expect(await screen.findByText('Höchstens 596523:14:07.')).toBeInTheDocument()
       await waitFor(() =>
-        expect(within(table()).getAllByRole('gridcell', { name: '1:30' }).length).toBeGreaterThan(
+        expect(within(table()).getAllByRole('gridcell', { name: '1:30:00' }).length).toBeGreaterThan(
           0,
         ),
       )
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.
-      expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
+      expect(screen.getAllByText('Höchstens 596523:14:07.')).toHaveLength(1)
     }, 30_000)
 
     it('saves a duration picked from the hours and minutes', async () => {
@@ -422,7 +422,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -436,7 +436,7 @@ describe('ActivitiesPage editing', () => {
         within(screen.getByRole('group', { name: 'Minuten' })).getByRole('button', { name: '15' }),
       )
       const editor = screen.getByRole('textbox', { name: 'Dauer' })
-      expect(editor).toHaveValue('2:15')
+      expect(editor).toHaveValue('2:15:00')
       editor.focus()
       await user.keyboard('{Enter}')
 

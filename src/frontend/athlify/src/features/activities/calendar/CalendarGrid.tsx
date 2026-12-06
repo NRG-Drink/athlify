@@ -246,7 +246,7 @@ function WeekSummaryCell({ week, summary }: { week: CalendarWeek; summary: WeekS
       <Flex as="dl" direction="column" gap="1" m="0">
         <SummaryItem
           label={t('activities.calendar.time')}
-          value={`${formatDuration(summary.time)} ${t('activities.units.duration')}`}
+          value={formatDuration(summary.time)}
         />
         <SummaryItem
           label={t('activities.columns.distance')}

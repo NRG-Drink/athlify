@@ -20,15 +20,8 @@ export interface ActivityInputValues {
   type: ActivityType
   /** `h:mm`, or whole or decimal hours with `.` or `,` (`3` is 3:00, `1.5` is 1:30). */
   duration: string
-  /**
-   * The stored duration in seconds of the activity the form started from, `null` for a new one.
-   * Imported rides have seconds the form does not show; they are kept while the minutes are unchanged.
-   */
-  time: number | null
   /** Like `duration`; empty for "same as the duration". */
   elapsedDuration: string
-  /** The stored elapsed time in seconds, kept like `time`; `null` when not recorded. */
-  elapsedTime: number | null
   distance: string
   elevationGain: string
   /** Empty for "no bicycle". */
@@ -85,12 +78,12 @@ export const MAX_DURATION_SECONDS = 2_147_483_647
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-const CLOCK_DURATION = /^(\d+):(\d{2})$/
+const CLOCK_DURATION = /^(\d+):(\d{2})(?::(\d{2}))?$/
 const DECIMAL_DURATION = /^(\d+)(?:[.,](\d+))?$/
 
 /**
- * Seconds from `h:mm` or from whole or decimal hours (`3` is 3:00; `1.5` and `1,5` are 1:30, rounded
- * to whole minutes);
+ * Seconds from `h:mm:ss`, `h:mm` (no seconds) or whole or decimal hours (`3` is 3:00:00; `1.5` and
+ * `1,5` are 1:30:00, rounded to the second);
  * `null` when the text is not a duration. Any number of hour digits is read, so the result can
  * exceed `MAX_DURATION_SECONDS` or be `Infinity`.
  */
@@ -98,13 +91,13 @@ export function parseDuration(raw: string): number | null {
   const text = raw.trim()
   const clock = CLOCK_DURATION.exec(text)
   if (clock) {
-    const [hours, minutes] = clock.slice(1).map(Number)
-    return minutes < 60 ? hours * 3600 + minutes * 60 : null
+    const [hours, minutes, seconds] = [clock[1], clock[2], clock[3] ?? '0'].map(Number)
+    return minutes < 60 && seconds < 60 ? hours * 3600 + minutes * 60 + seconds : null
   }
   const decimal = DECIMAL_DURATION.exec(text)
   if (!decimal) return null
   const hours = Number(`${decimal[1]}.${decimal[2] ?? 0}`)
-  return Math.round(hours * 60) * 60
+  return Math.round(hours * 3600)
 }
 
 /** Minimal values for a new activity; callers set its type and valid duration and distance. */
@@ -116,9 +109,7 @@ export function newActivityValues(
     date: formatDateTime(now),
     type: asEnum(activityTypes, defaults.type) ?? 'ROAD',
     duration: '',
-    time: null,
     elapsedDuration: '',
-    elapsedTime: null,
     distance: '',
     elevationGain: '',
     bikeId: defaults.bikeId ?? '',
@@ -141,9 +132,7 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     date: formatDateTime(new Date(activity.date)),
     type: asEnum(activityTypes, activity.type) ?? 'ROAD',
     duration: formatDuration(activity.time),
-    time: activity.time,
     elapsedDuration: activity.elapsedTime == null ? '' : formatDuration(activity.elapsedTime),
-    elapsedTime: activity.elapsedTime ?? null,
     distance: String(activity.distance),
     elevationGain: numberText(activity.elevationGain),
     bikeId: activity.bike?.id ?? '',
@@ -255,21 +244,13 @@ export function validate(
   return errors
 }
 
-function keepingStoredSeconds(raw: string, stored: number | null): number {
-  const entered = parseDuration(raw) ?? 0
-  return stored !== null && entered === stored - (stored % 60) ? stored : entered
-}
-
 function seconds(values: ActivityInputValues): number {
-  return keepingStoredSeconds(values.duration, values.time)
+  return parseDuration(values.duration) ?? 0
 }
 
 function elapsedSeconds(values: ActivityInputValues): number | null {
   if (values.elapsedDuration.trim() === '') return null
-  const elapsed = keepingStoredSeconds(values.elapsedDuration, values.elapsedTime)
-  const time = seconds(values)
-  const sameMinuteAsTime = elapsed < time && elapsed >= time - (time % 60)
-  return sameMinuteAsTime ? time : elapsed
+  return parseDuration(values.elapsedDuration) ?? 0
 }
 
 const optionalNumber = (raw: string) => (raw.trim() === '' ? null : parseDecimal(raw))

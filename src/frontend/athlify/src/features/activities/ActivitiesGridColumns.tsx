@@ -29,6 +29,7 @@ import {
   moodEmojiOf,
   windEmojiOf,
 } from './activityFormatting'
+import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
 import { ActivityEmojiValue } from './ActivityGridCellRenderers'
 import type { ActivityRow } from './ActivitiesGridTypes'
@@ -143,6 +144,14 @@ export function useActivitiesGridColumns({
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
+  const durationFilterParams = useMemo(
+    () => ({
+      ...numberFilterParams,
+      numberParser: (text: string | null) => (text === null ? null : parseDuration(text)),
+      numberFormatter: (value: number | null) => (value === null ? null : formatDuration(value)),
+    }),
+    [numberFilterParams],
+  )
   const checklistFilterParams = useMemo<ActivitiesChecklistFilterParams>(
     () => ({
       type: {
@@ -352,7 +361,7 @@ export function useActivitiesGridColumns({
         minWidth: 120,
         sortable: true,
         filter: 'agNumberColumnFilter',
-        filterParams: numberFilterParams,
+        filterParams: durationFilterParams,
         editable: !isUpdating,
         cellEditor: ActivityDurationCellEditor,
         cellEditorParams: { label: t('activities.columns.duration') },
@@ -680,6 +689,7 @@ export function useActivitiesGridColumns({
   }, [
     checklistFilterParams,
     dateFilterParams,
+    durationFilterParams,
     format,
     gadgetRecords,
     isUpdating,
