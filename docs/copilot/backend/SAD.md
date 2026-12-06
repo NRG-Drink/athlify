@@ -25,8 +25,8 @@ owner-scoped data access are implemented; analytics remain a future module.
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The Body-Stats page calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
-| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory in tests | Schema through EF Core migrations, applied at startup ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
-| Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql` |
+| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory, SQLite and PostgreSQL in tests | Schema through EF Core migrations, applied at startup ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
+| Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
 
@@ -64,7 +64,7 @@ src/backend/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
-└── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
+└── Athlify.Api.Tests/              # TUnit endpoint tests, one database per test (InMemory, SQLite or PostgreSQL)
 ```
 
 - Target framework: `net10.0`, with nullable reference types and implicit
@@ -240,6 +240,20 @@ Each area should separate domain logic, data access and presentation so that per
 - **Interfaces**: `AthlifyDbContext` (EF Core 10, PostgreSQL); no repository
   layer on top.
 - **Data ownership**: Durable personal records and external identifiers.
+
+### Test hosts
+
+`Athlify.Api.Tests` runs the API on three database providers. A test uses the
+cheapest one that can show the behavior it checks:
+
+| Host | Use for |
+| --- | --- |
+| `MyWebApplicationFactory` (EF Core InMemory) | Resolver and endpoint logic; ignores transactions, constraints and foreign-key actions |
+| `SqliteWebApplicationFactory` (relational, in memory) | Unique indexes, foreign keys, SQL translation and transactions through the execution strategy; the schema comes from the model because the migrations are specific to PostgreSQL |
+| `PostgresWebApplicationFactory` | Row locks, serializable isolation and `PostgresException` codes; needs `ATHLIFY_TEST_POSTGRES`, which the build workflows set after starting a PostgreSQL service |
+
+`MigrationsMatchModelTests` compares the model with the migrations without a
+server, so a model change without a migration fails the test suite.
 
 ## Data rules
 

@@ -7,9 +7,10 @@ using TUnit.AspNetCore;
 namespace Athlify.Api.Tests;
 
 /// <summary>
-/// Runs the API against a real PostgreSQL server, for the behavior that EF Core InMemory cannot show (serializable
-/// transactions). Opt-in: set <see cref="ConnectionVariable"/> to a server connection string whose user may create
-/// databases. Without it the tests of this file return early.
+/// Runs the API against a real PostgreSQL server, for the behavior that only PostgreSQL shows: row locks, serializable
+/// isolation and <c>PostgresException</c> codes. The build workflows start a server and set
+/// <see cref="ConnectionVariable"/>; locally, set it to a server connection string whose user may create
+/// databases. Without it these tests are skipped.
 /// </summary>
 public class PostgresWebApplicationFactory : MyWebApplicationFactory
 {
