@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Text } from '@chakra-ui/react'
+import { Box, Button, Checkbox } from '@chakra-ui/react'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
@@ -31,7 +31,8 @@ import {
 } from './activityFormatting'
 import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
-import { ActivityEmojiValue } from './ActivityGridCellRenderers'
+import { ScaleCellEditor } from '../../components/ag-grid/ScaleCellEditor'
+import { ScaleChip } from '../../components/ag-grid/ScaleChip'
 import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivitiesChecklistFilterParams = {
@@ -82,14 +83,40 @@ function selectionOptions<T extends { id: string }>(
   return [...options.values()].map((record) => ({ id: record.id, label: labelFor(record) }))
 }
 
-/** The effort with the emoji of its group before the number; the group's name is the tooltip. */
+const effortPalettes = ['green', 'yellow', 'orange', 'red'] as const
+const moodPalettes = ['red', 'orange', 'gray', 'teal', 'green'] as const
+const windPalettes = ['gray', 'cyan', 'blue', 'purple', 'red'] as const
+
+/** The effort as a chip with the emoji and the name of its group; the group is also the tooltip. */
 function effortCell(t: TFunction, effort: number | null | undefined) {
   const level = effortLevel(t, effort)
-  if (!level) return '—'
+  if (!level || effort == null) return '—'
   return (
-    <Text as="span" title={level.label} whiteSpace="nowrap">
-      <span aria-hidden>{level.emoji}</span> {effort}
-    </Text>
+    <ScaleChip
+      value={effort}
+      label={level.label}
+      emoji={level.emoji}
+      colorPalette={effortPalettes[level.index]}
+    />
+  )
+}
+
+/** A mood or wind as a chip with its emoji and number; the word is the tooltip. */
+function scaleCell(
+  t: TFunction,
+  group: 'moods' | 'winds',
+  value: number | null | undefined,
+  emojiOf: (value: number | null | undefined) => string | undefined,
+  palettes: readonly string[],
+) {
+  if (value == null) return '—'
+  return (
+    <ScaleChip
+      value={value}
+      label={enumLabel(t, group, value)}
+      emoji={emojiOf(value)}
+      colorPalette={palettes[value - 1]}
+    />
   )
 }
 
@@ -556,8 +583,16 @@ export function useActivitiesGridColumns({
         filter: 'agNumberColumnFilter',
         filterParams: numberFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ScaleCellEditor,
+        cellEditorParams: {
+          label: t('activities.columns.effort'),
+          min: 1,
+          max: 10,
+          describe: (value: number) => effortLevel(t, value)?.label ?? '',
+          emojiOf: (value: number) => effortLevel(t, value)?.emoji,
+          emptyText: t('activities.notSet'),
+        },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? effortCell(t, data.effort) : null,
         cellStyle: numericCellStyle,
@@ -574,16 +609,18 @@ export function useActivitiesGridColumns({
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.mood,
         valueGetter: ({ data }) => scaleText(data?.mood),
-        valueFormatter: ({ value }) => (value ? enumLabel(t, 'moods', value) : '—'),
-        cellEditor: 'agSelectCellEditor',
-        cellEditorParams: { values: ['', ...moods] },
+        cellEditor: ScaleCellEditor,
+        cellEditorParams: {
+          label: t('activities.columns.mood'),
+          min: 1,
+          max: 5,
+          describe: (value: number) => enumLabel(t, 'moods', value),
+          emojiOf: (value: number) => moodEmojiOf(value),
+          emptyText: t('activities.notSet'),
+        },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? (
-            <ActivityEmojiValue
-              emoji={moodEmojiOf(data.mood)}
-              label={enumLabel(t, 'moods', data.mood)}
-            />
-          ) : null,
+          data ? scaleCell(t, 'moods', data.mood, moodEmojiOf, moodPalettes) : null,
       },
       {
         colId: 'wind',
@@ -597,16 +634,18 @@ export function useActivitiesGridColumns({
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.wind,
         valueGetter: ({ data }) => scaleText(data?.wind),
-        valueFormatter: ({ value }) => (value ? enumLabel(t, 'winds', value) : '—'),
-        cellEditor: 'agSelectCellEditor',
-        cellEditorParams: { values: ['', ...winds] },
+        cellEditor: ScaleCellEditor,
+        cellEditorParams: {
+          label: t('activities.columns.wind'),
+          min: 1,
+          max: 5,
+          describe: (value: number) => enumLabel(t, 'winds', value),
+          emojiOf: (value: number) => windEmojiOf(value),
+          emptyText: t('activities.notSet'),
+        },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? (
-            <ActivityEmojiValue
-              emoji={windEmojiOf(data.wind)}
-              label={enumLabel(t, 'winds', data.wind)}
-            />
-          ) : null,
+          data ? scaleCell(t, 'winds', data.wind, windEmojiOf, windPalettes) : null,
       },
       {
         colId: 'gadgets',

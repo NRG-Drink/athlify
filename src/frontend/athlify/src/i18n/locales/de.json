@@ -899,7 +899,8 @@
           "success": "Die zusammengeführte Aktivität wurde auf ihre Originale zurückgesetzt."
         }
       },
-      "notRecorded": "Nicht erfasst"
+      "notRecorded": "Nicht erfasst",
+      "notSet": "Nicht gesetzt"
     },
     "bodyStats": {
       "metrics": {

@@ -260,9 +260,9 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('🥵 7')
-    expect(within(grid).getByTitle('Gut')).toHaveTextContent('🙂')
-    expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut')
+    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('🥵7')
+    expect(within(grid).getByTitle('Gut')).toHaveTextContent('🙂4')
+    expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut (4)')
   })
 
   it('renders wind with its accessible label', async () => {
@@ -274,7 +274,7 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃')
+    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃2')
   })
 
   it('renders gadgets and tag chips, limiting the visible tags to two', async () => {

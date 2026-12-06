@@ -74,10 +74,10 @@ const effortLevels = [
 /** Group of an effort from 1 to 10 with its emoji and translated label; undefined when not set. */
 export function effortLevel(t: TFunction, effort: number | null | undefined) {
   if (effort == null || effort < 1) return undefined
-  const level =
-    effortLevels.find((candidate) => effort <= candidate.max) ??
-    effortLevels[effortLevels.length - 1]
-  return { emoji: level.emoji, label: t(`activities.effortLevels.${level.key}`) }
+  const found = effortLevels.findIndex((candidate) => effort <= candidate.max)
+  const index = found < 0 ? effortLevels.length - 1 : found
+  const level = effortLevels[index]
+  return { emoji: level.emoji, label: t(`activities.effortLevels.${level.key}`), index }
 }
 
 /** The emoji of a mood from the API; undefined for none or a value newer than this client. */

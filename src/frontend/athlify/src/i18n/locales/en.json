@@ -899,7 +899,8 @@
           "success": "The merged activity was reset to its originals."
         }
       },
-      "notRecorded": "Not recorded"
+      "notRecorded": "Not recorded",
+      "notSet": "Not set"
     },
     "bodyStats": {
       "metrics": {
