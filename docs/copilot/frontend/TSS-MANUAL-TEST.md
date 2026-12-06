@@ -5,9 +5,9 @@ Checklist to confirm that TSS behaves as expected in the UI. Record the result o
 
 ## Prepare
 
-1. Run `ClearsActivities` to start from an empty activity list (optional).
-2. Run `InsertsTssTestScenario` from `Athlify.Api.Tests/DatabaseSeeds/` (see [`CONFIGURATION.md`](../../CONFIGURATION.md)).
-3. For a realistic data set, also run `InsertsRandomActivities`: about 80 % of the rows get a TSS.
+1. Run `clear activities` to start from an empty activity list (optional; see [`SEEDING.md`](../../SEEDING.md)).
+2. For a realistic data set, run `seed activities` first: about 80 % of the rows get a TSS. An area that already has rows is skipped, so this has to come before the TSS data.
+3. Run `seed tss`: it inserts the scenario (`tss-scenario`) and the training story (`tss-story`) relative to today.
 
 ## Scenario data
 

@@ -347,6 +347,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 ## S — Z
 
+**Sample data** — Synthetic Activities, Body-Stats, Events and Garage equipment that the
+  seed tool inserts for one user on demand, never at startup. It is not part of the
+  **Initial presets** and not a **Development user**. Re-running skips areas that
+  already have rows; clearing an area removes every row of that user in it. See
+  [Sample data](SEEDING.md) and [ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
+
+**Seed tool** — The command line project `Athlify.Seed` (`seed`, `clear`, `status`)
+  that manages **Sample data**. See [Sample data](SEEDING.md).
+
 **Soft delete** — Deletion by marking a record so it remains available for
   synchronization and traceability rules. See
   [`activity-management.md`](concept/activity-management.md).
