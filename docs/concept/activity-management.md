@@ -45,8 +45,12 @@ local stand-in for Wahoo only.
 - Table cells are directly editable for every functional input field,
   including date and start time, tags, gadgets and minimum/average/maximum
   heart rate. Date and start time and the duration are typed or picked in
-  popup cell editors; a duration is at most 596523:14 hours (the stored
-  32-bit seconds), and a rejected edit keeps the old value without saving.
+  popup cell editors; durations and elapsed times are shown and edited to the
+  second as `h:mm:ss` (typed as `h:mm:ss`, `h:mm` or whole or decimal hours,
+  or picked with hours, minutes and seconds that keep each other's values);
+  a duration is at most 596523:14:07 (the stored 32-bit seconds), and a
+  rejected edit keeps the old value without saving. The duration column filter
+  takes the same input and sends seconds to the API.
   The elapsed time (start to end, stops included) is optional, is edited the
   same way and must not be shorter than the duration; an empty value means the
   same as the duration.

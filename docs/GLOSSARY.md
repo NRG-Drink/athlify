@@ -186,7 +186,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Elapsed time** — The optional duration of an activity from its start to its
   end, stops included (`elapsedTime`, German *Gesamtzeit*). It is never shorter
-  than the moving time; without a value it equals the moving time. Totals and
+  than the moving time (to the second); without a value it equals the moving
+  time. It is shown as `h:mm:ss`. Totals and
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
@@ -280,7 +281,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 
 **Moving time** — The duration of an activity as entered or recorded without
-  stops (`time`, shown as *Dauer* / *Duration*). See
+  stops (`time`, shown as *Dauer* / *Duration*), always as `h:mm:ss`. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
 **Note** — The one optional free-text field of a Body-Stats entry. The API stores
