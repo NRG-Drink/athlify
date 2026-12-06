@@ -1,0 +1,153 @@
+# Sample Data (Seeding)
+
+Athlify never writes sample data when it starts. The command line tool
+`src/backend/Athlify.Seed` inserts, removes and counts sample data on demand,
+for one user at a time. It replaces the explicit `DatabaseSeed` tests that used
+to live in `Athlify.Api.Tests` and no longer needs a settings file.
+
+Sample data is not the same as:
+
+- the **Initial presets** that every new account receives
+  ([ADR-019](copilot/adr/ADR-019-initial-presets-seeded-per-user.md)), and
+- the **development users** that the API creates in the `Development`
+  environment ([Configuration](CONFIGURATION.md)).
+
+The design decision is recorded in
+[ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
+
+## Quick start
+
+1. Start the stack so that the database exists and is migrated (for example
+   `aspire run`). In the `Development` environment the user `user` already
+   exists.
+2. Give the tool the connection string of the database. Aspire generates the
+   PostgreSQL password, so copy the connection string from the Aspire dashboard
+   (resource `postgres-db`) or from your Compose `.env`:
+
+   ```bash
+   export ConnectionStrings__postgres-db="Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password>"
+   ```
+
+   PowerShell: `$env:'ConnectionStrings__postgres-db' = "..."`. The option
+   `--connection` overrides the variable.
+3. Check what the user already has, then seed everything:
+
+   ```bash
+   dotnet run --project src/backend/Athlify.Seed -- status
+   dotnet run --project src/backend/Athlify.Seed -- seed
+   ```
+
+Every run first prints the target (host, port, database, user, seed, reference
+date and areas) and never prints the password.
+
+## Commands
+
+```text
+seed  [areas...] [--size small|default|large] [--seed N] [--reference-date yyyy-MM-dd]
+                 [--reset] [--yes] [--user NAME] [--connection CS] [--force]
+clear <areas...|all>  [--yes] [--user NAME] [--connection CS] [--force]
+status                [--user NAME] [--connection CS]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `areas` | `all` | One or more areas, a profile (`tss`) or `all`. Prerequisites of a seeded area are added |
+| `--user` | `user` | Username whose rows are read and written. Every query is scoped to this user |
+| `--connection` | `ConnectionStrings__postgres-db` | PostgreSQL connection string |
+| `--size` | `default` | Amount of data, see below |
+| `--seed` | `20261126` | Base of the random numbers |
+| `--reference-date` | today (UTC) | The day that all dates count back from |
+| `--reset` | off | Clear the named areas before seeding them |
+| `--yes` | off | Skip the confirmation of `clear` and `--reset` |
+| `--force` | off | Allow a host that is not local or `ASPNETCORE_ENVIRONMENT=Production` |
+
+The same seed and reference date always produce the same rows, so a bug seen in
+sample data can be reproduced.
+
+## Areas
+
+| Area | Content (default size) | Prerequisites |
+| --- | --- | --- |
+| `tags` | 8 tags used by the other areas | none |
+| `activities` | 720 activities over 6 years | `tags` |
+| `merged-activities` | 5 merged activities of 3 originals each over 2 years; the originals stay hidden | `tags` |
+| `body-stats` | 400 measurements with gaps and evening values | none |
+| `events` | 20 events over 6 years | none |
+| `vehicles` | 3 bicycles, the last one deactivated | `tags` |
+| `gadgets` | 5 gadgets on one or two bicycles each | `tags`, `vehicles` |
+| `maintenance-cycles` | one cycle per bicycle and gadget | `vehicles`, `gadgets` |
+| `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `vehicles`, `gadgets` |
+| `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
+| `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |
+
+`--size small` inserts about a tenth of this, `--size large` about three
+times as many activities and five times as many body measurements (2000).
+
+The `tss` profile is not part of `all`. The data of the
+[TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) is
+`seed tss`; its activities carry the descriptions `TSS test scenario` and
+`TSS training story`.
+
+## Re-running, resetting and clearing
+
+- `seed` is idempotent per area: an area in which the user already has rows is
+  skipped and reported as `skipped, n existing`. Nothing is duplicated.
+- `seed <area> --reset` clears the named area (not its prerequisites) and seeds
+  it again.
+- `clear <areas>` removes **every** row of the named areas of that user, whether
+  it came from the tool or not. There is no marker on sample rows. The command
+  asks for confirmation unless `--yes` is given. `clear tags` removes all tags
+  of the user, `clear activities` all activities including merged and deleted
+  ones, and `clear tss` only the activities with the two TSS descriptions.
+- Areas are cleared dependents first and run in one transaction each.
+- `status` prints the row count of every area for the user.
+
+## Safety
+
+- Writes are refused unless the host is `localhost`, `127.0.0.1`, `::1` or a
+  `*.localhost` name, and `ASPNETCORE_ENVIRONMENT` is not `Production`. Pass
+  `--force` only when you are sure about the target.
+- The tool refuses a database with pending migrations (start the API once) and
+  a user that does not exist, with a message that says what to do.
+- Rows are only written for the user named by `--user`; other users are never
+  read or changed.
+
+## Docker Compose
+
+The Compose stack does not publish PostgreSQL and starts without sample data and
+without a user. To seed it:
+
+1. Complete the [first-run setup](CONFIGURATION.md#first-start) to create a user.
+   A new installation has no `user` account; pass the username you created with
+   `--user`.
+2. Publish PostgreSQL on the loopback interface with the override file:
+
+   ```bash
+   docker compose -f compose.yaml -f compose.seed.yaml up -d
+   ```
+
+   The port is `5432` unless `DB_PORT` is set in `.env`.
+3. Run the tool against it:
+
+   ```bash
+   dotnet run --project src/backend/Athlify.Seed -- seed \
+     --user <username> \
+     --connection "Host=localhost;Port=5432;Database=athlify;Username=athlify;Password=<POSTGRES_PASSWORD>"
+   ```
+
+4. Remove the published port again with `docker compose up -d`.
+
+The override binds `127.0.0.1` only. Never publish the database port on a
+reachable interface.
+
+## Adding an area
+
+1. Add a class that implements `ISeeder` in `src/backend/Athlify.Seed/Seeders/`:
+   `Name`, `DependsOn`, `Profile` (`null` for the default set) and
+   `SeedAsync`, `ClearAsync` and `CountAsync` for the target user. Read the
+   volumes from `SeedContext.Volumes`, the dates from `SeedContext.ReferenceDate`
+   (never the clock) and the random numbers from `SeedContext.SubSeed(Name)`.
+2. Register it in `SeedApplication.CreateServices` with
+   `services.AddSingleton<ISeeder, YourSeeder>()`.
+3. Cover it in `Athlify.Api.Tests/Seeding/`; the tests run on SQLite and never
+   need a real database.
