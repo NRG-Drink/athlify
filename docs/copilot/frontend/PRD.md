@@ -36,8 +36,8 @@ The frontend provides domain functions through an understandable, responsive use
 - connect Wahoo with their own app credentials, entered in Settings, and
   synchronize activities;
 - Dashboard with:
-  - Track Metrics: distance, time, elevation gain, TSS and speed;
-  - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;
+  - Track Metrics: distance, time, elevation gain and speed;
+  - Fitness Metrics: TSS, Fitness (Chronic Training Load, CTL), Fatigue (Acute Training Load, ATL; German "Müdigkeit") and Form (Training Stress Balance, TSB);
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - one or more charts (single chart view, charts can be added and removed) in
     which the user selects any of these metrics with one multi-select per

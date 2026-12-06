@@ -129,9 +129,9 @@ export function DashboardChartCard({
               <ChartMetricSelect
                 key={group}
                 label={t(`dashboard.${group}.title`)}
-                options={chartMetricsOfGroup(group).map(({ id, labelKey }) => ({
+                options={chartMetricsOfGroup(group).map(({ id, labelKey, unit }) => ({
                   id,
-                  label: t(labelKey),
+                  label: group === 'fitness' ? `${t(labelKey)} (${unit})` : t(labelKey),
                 }))}
                 value={selectedIds.filter((id) => chartMetricById(id)?.group === group)}
                 onChange={(ids) => changeGroupMetrics(group, ids)}

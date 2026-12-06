@@ -34,6 +34,19 @@ describe('sharedDomainsByUnit', () => {
     ).toEqual({ km: [0, 50], h: [0, 2], TSS: [0, 300] })
   })
 
+  it('shares one range per named axis across units and panels', () => {
+    const onAxis = (unit: TrendSeries['unit'], values: Record<string, number>): TrendSeries => ({
+      ...inUnit(unit, values),
+      axis: 'fitness',
+    })
+    expect(
+      sharedDomainsByUnit(
+        [onAxis('CTL', { a: 20 }), onAxis('TSB', { a: -30 })],
+        [onAxis('ATL', { b: 50 })],
+      ),
+    ).toEqual({ fitness: [-30, 50] })
+  })
+
   it('leaves out units without a value', () => {
     expect(sharedDomainsByUnit([inUnit('km', {})], [])).toEqual({})
   })

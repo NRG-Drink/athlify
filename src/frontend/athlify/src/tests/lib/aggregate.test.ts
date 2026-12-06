@@ -55,6 +55,21 @@ describe('aggregateActivities', () => {
     expect(buckets[1].key).toBe('2026-11-30')
   })
 
+  test('sums the TSS of activities that fall on the same day', () => {
+    const buckets = aggregateActivities(
+      [
+        activity('2026-11-24T08:00:00', { tss: 60 }),
+        activity('2026-11-24T17:00:00', { tss: 40 }),
+        activity('2026-11-25T08:00:00', { tss: 30 }),
+      ],
+      'day',
+    )
+    expect(buckets.map((bucket) => [bucket.key, bucket.count, bucket.tss])).toEqual([
+      ['2026-11-24', 2, 100],
+      ['2026-11-25', 1, 30],
+    ])
+  })
+
   test('leaves TSS undefined when no activity has one', () => {
     const [bucket] = aggregateActivities([activity('2026-11-24T10:00:00', { tss: null })], 'day')
     expect(bucket.tss).toBeUndefined()
@@ -77,7 +92,11 @@ describe('aggregateBodyStats', () => {
 
   test('averages every metric per bucket, oldest first', () => {
     const buckets = aggregateBodyStats(
-      [row('2026-11-12T08:00:00', 72), row('2026-10-05T08:00:00', 80), row('2026-11-02T08:00:00', 70)],
+      [
+        row('2026-11-12T08:00:00', 72),
+        row('2026-10-05T08:00:00', 80),
+        row('2026-11-02T08:00:00', 70),
+      ],
       'month',
     )
     expect(buckets.map((bucket) => bucket.key)).toEqual(['2026-10-01', '2026-11-01'])

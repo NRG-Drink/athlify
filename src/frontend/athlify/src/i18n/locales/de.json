@@ -92,7 +92,7 @@
         "distance": "Distanz",
         "hours": "Zeit",
         "elevationGain": "Höhenmeter",
-        "tss": "TSS",
+        "tss": "Training",
         "speed": "Geschwindigkeit"
       },
       "track": {
@@ -100,9 +100,9 @@
       },
       "fitness": {
         "title": "Fitness",
-        "ctl": "CTL",
-        "atl": "ATL",
-        "tsb": "TSB"
+        "ctl": "Fitness",
+        "atl": "Müdigkeit",
+        "tsb": "Form"
       },
       "body": {
         "title": "Körper"
@@ -153,7 +153,7 @@
         "water": "Wasser [%]",
         "bone": "Knochen [kg]",
         "ctl": "Fitness (CTL)",
-        "atl": "Ermüdung (ATL)",
+        "atl": "Müdigkeit (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
           "open": "Spalten",
@@ -174,8 +174,8 @@
           "water": "Durchschnittlicher Wasseranteil im Zeitraum in Prozent.",
           "bone": "Durchschnittliche Knochenmasse im Zeitraum in Kilogramm.",
           "ctl": "Chronic Training Load: deine Fitness, ein gleitender Durchschnitt der Belastung über etwa 42 Tage. Wert am Ende des Zeitraums.",
-          "atl": "Acute Training Load: deine Ermüdung, ein gleitender Durchschnitt der Belastung über etwa 7 Tage. Wert am Ende des Zeitraums.",
-          "tsb": "Training Stress Balance: deine Form, Fitness (CTL) minus Ermüdung (ATL). Positive Werte bedeuten frisch, negative müde.",
+          "atl": "Acute Training Load: deine Müdigkeit, ein gleitender Durchschnitt der Belastung über etwa 7 Tage. Wert am Ende des Zeitraums.",
+          "tsb": "Training Stress Balance: deine Form, Fitness (CTL) minus Müdigkeit (ATL). Positive Werte bedeuten frisch, negative müde.",
           "events": "Events, die im Zeitraum liegen. Lange Listen siehst du vollständig, wenn du darüberfährst."
         }
       }
@@ -796,7 +796,7 @@
         "summary": "Woche",
         "time": "Zeit",
         "fitness": "Fitness",
-        "fatigue": "Ermüdung",
+        "fatigue": "Müdigkeit",
         "form": "Form",
         "summaryLabel": "Zusammenfassung der Woche ab {{date}}",
         "dayLabel": "{{date}}, {{count}} Aktivitäten",
