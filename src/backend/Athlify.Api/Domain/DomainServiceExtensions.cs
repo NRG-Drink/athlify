@@ -27,6 +27,7 @@ public static class DomainServiceExtensions
             .AddSingleton<MaintenanceCycleValidation>()
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()
+            .AddSingleton<MaintenanceProgressQuery>()
             .AddScoped<ActivityNode>()
             .AddScoped<ActivityMutation>()
             .AddScoped<ActivityQuery>()

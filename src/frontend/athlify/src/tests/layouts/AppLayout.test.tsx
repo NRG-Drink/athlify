@@ -1,11 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { paths } from '../../navigation/paths'
+import { primaryNav } from '../utils/primaryNav'
 import { renderRoute } from '../utils/renderRoute'
-
-function primaryNav() {
-  return screen.getByRole('navigation', { name: 'Hauptnavigation' })
-}
 
 describe('AppLayout', () => {
   test('primary navigation lists the five areas in order', async () => {

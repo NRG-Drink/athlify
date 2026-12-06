@@ -219,6 +219,13 @@ Settings and the color-mode toggle. Render errors of a
 view are shown inside the layout through the route `errorElement`
 ([ADR-004](adr/ADR-004-react-router-data-mode.md)).
 
+`AppHeader` calls `layouts/useDueMaintenanceCount` once and passes the number
+to `PrimaryNav` and `MobileNav`, which show it with `DueCountBadge`. The hook
+fetches `dueMaintenanceCycleCount` `network-only` on every change of the path
+(not of the search) and after a `changed` event of `lib/maintenanceEvents`,
+which the Garage dispatches after every save, delete and logged service. It
+does not suspend or throw: `null` (loading or failed) shows no badge.
+
 | Path          | View                                                                                      | Navigation         |
 | ------------- | ----------------------------------------------------------------------------------------- | ------------------ |
 | `/`           | redirects unauthenticated users to `/login`; authenticated users continue to `/dashboard` | –                  |

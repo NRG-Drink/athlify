@@ -104,6 +104,10 @@ src/backend/
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
   - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
+  - `MaintenanceProgressQuery` calculates the progress of a selection of
+    cycles, reading only the rides since their earliest last service (all
+    rides when one was never serviced). The DataLoader and
+    `dueMaintenanceCycleCount` both use it, so the due rule exists once.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
     cycle id and registered in `Program.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
