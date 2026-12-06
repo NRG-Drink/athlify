@@ -77,8 +77,9 @@ public partial class Program
         if (app.Environment.IsDevelopment())
         {
             app.UseCors("FrontendDev");
-            RegisterhealthEndpoints(app);
         }
+
+        RegisterHealthEndpoints(app);
 
         app.UseDefaultFiles();
         app.UseStaticFiles();
@@ -96,7 +97,7 @@ public partial class Program
         app.RunWithGraphQLCommands(args);
     }
 
-    private static void RegisterhealthEndpoints(WebApplication app)
+    private static void RegisterHealthEndpoints(WebApplication app)
     {
         app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
         app.MapGet("/health/ready", async (
