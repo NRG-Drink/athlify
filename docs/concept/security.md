@@ -32,6 +32,19 @@ connect Wahoo and import their rides.
   and connection, and sessions) and cannot be undone.
   Nobody can delete their own account.
 
+## Search engines and crawlers
+
+- The application is private and must not be indexed or archived by search
+  engines or AI crawlers.
+- `robots.txt` disallows every path for every crawler.
+- Every response carries `X-Robots-Tag: noindex, nofollow, noarchive`,
+  including errors, 401 answers, API, GraphQL, health, static files and photos.
+- The application shell carries `<meta name="robots" content="noindex, nofollow, noarchive">`.
+- The shell is served only for extension-less paths outside `/api` and
+  `/graphql`; other unknown paths answer 404, so `/sitemap.xml` or
+  `/llms.txt` never return the shell.
+- Per-crawler rules, a sitemap and structured data are not provided.
+
 ## Protection of personal data
 
 - New and changed passwords are stored only as salted, deliberately slow hashes.

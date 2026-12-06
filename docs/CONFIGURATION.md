@@ -80,7 +80,8 @@ with "relation already exists". Delete the Aspire data volume once:
 | Setting | Location | Current value / behavior |
 | --- | --- | --- |
 | Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`) |
-| UI language | `src/i18n/index.js` | Default `de`, fallback `en`; not persisted |
+| UI language | `src/i18n/index.js` | Default `de`, fallback `en`; not persisted. Also sets `html lang` and the meta description (`meta.description`) |
+| Crawler blocking | `public/robots.txt`, `index.html` | `Disallow: /` for every crawler and `noindex, nofollow, noarchive`; not configurable |
 | Color mode | `src/components/ui/color-mode.tsx` | `next-themes`, class-based light/dark; follows the system until the user picks a mode, which is stored in `localStorage` (`theme`) |
 | Theme | `src/theme/` | Colors, gradients, radii, text styles and self-hosted fonts ([ADR-005](copilot/frontend/adr/ADR-005-theme-tokens.md)) |
 | TypeScript | `tsconfig.app.json`, `tsconfig.node.json` | Project references; unused locals/parameters are errors |
@@ -130,6 +131,11 @@ into the image.
 The Compose stack starts without sample data and without any user. The
 first Administrator is created by the first-run setup (issue #101); until it
 is available, no user can log in on a fresh Compose stack.
+
+Every response of the app service carries `X-Robots-Tag: noindex, nofollow,
+noarchive` and `/robots.txt` disallows all crawlers. There is no setting to
+allow indexing. A reverse proxy in front must not remove or override the
+header.
 
 Compose requires `JWT_SIGNING_KEY` in `.env`: at least 32 random bytes that
 sign access tokens. Generate one with `openssl rand -base64 48` (or

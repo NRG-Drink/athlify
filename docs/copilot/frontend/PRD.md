@@ -31,6 +31,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - Login and logout (accounts are created by an Administrator; there is no self-registration);
 - manually record, view, edit and delete personal activities;
+- stay out of search engines and AI crawlers: `robots.txt` disallows everything, the page asks not to be indexed and its description follows the UI language;
 - filter and server-sort activities, save views per user, and manage the
   visible table layout;
 - connect Wahoo with their own app credentials, entered in Settings, and
