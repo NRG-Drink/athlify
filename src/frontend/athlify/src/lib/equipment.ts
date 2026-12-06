@@ -8,7 +8,7 @@ export function isDeactivated(item: { deactivationDate?: string | null }, todayK
   return item.deactivationDate != null && item.deactivationDate <= todayKey
 }
 
-export function vehicleLabel(item: { brand: string; model: string; nickname?: string | null }) {
+export function equipmentLabel(item: { brand: string; model: string; nickname?: string | null }) {
   return item.nickname ?? brandAndModel(item)
 }
 
@@ -22,6 +22,6 @@ export function equipmentOptionLabel(
   todayKey: string,
   t: TFunction,
 ) {
-  const name = vehicleLabel(item)
+  const name = equipmentLabel(item)
   return isDeactivated(item, todayKey) ? t('garage.form.deactivatedOption', { name }) : name
 }

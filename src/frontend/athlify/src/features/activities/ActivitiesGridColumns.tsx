@@ -10,7 +10,7 @@ import {
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import { TagChips } from '../../components/TagChips'
-import { vehicleLabel } from '../../lib/equipment'
+import { equipmentLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
@@ -71,7 +71,7 @@ type ActivitiesGridColumnOptions = {
 
 const VISIBLE_TAGS = 2
 
-const gadgetNames = (row: ActivityRow) => row.gadgets.map(vehicleLabel).join(', ')
+const gadgetNames = (row: ActivityRow) => row.gadgets.map(equipmentLabel).join(', ')
 function selectionOptions<T extends { id: string }>(
   records: readonly T[],
   current: readonly T[],
@@ -410,11 +410,11 @@ export function useActivitiesGridColumns({
           values: ['', ...vehicleRecords.map(({ id }) => id)],
           valueFormatter: ({ value }: { value: string }) => {
             const vehicle = vehicleRecords.find((option) => option.id === value)
-            return vehicle ? vehicleLabel(vehicle) : '—'
+            return vehicle ? equipmentLabel(vehicle) : '—'
           },
         },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.vehicle ? <TruncatedText text={vehicleLabel(data.vehicle)} /> : '—',
+          data?.vehicle ? <TruncatedText text={equipmentLabel(data.vehicle)} /> : '—',
       },
       {
         colId: 'elevationGain',
@@ -616,7 +616,7 @@ export function useActivitiesGridColumns({
         cellEditor: ActivityMultiSelectCellEditor,
         cellEditorPopup: true,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], vehicleLabel),
+          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], equipmentLabel),
           label: t('activities.columns.gadgets'),
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>

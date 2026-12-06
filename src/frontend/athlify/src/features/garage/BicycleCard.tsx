@@ -2,7 +2,7 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
@@ -20,7 +20,7 @@ interface BicycleCardProps {
 export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const name = vehicleLabel(bicycle)
+  const name = equipmentLabel(bicycle)
   const maintenance = equipmentStatus(bicycle.maintenanceCycles)
 
   return (

@@ -2,7 +2,7 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import {
   DeactivatedBadge,
   EquipmentActions,
@@ -19,7 +19,7 @@ interface GadgetTileProps {
 
 export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
   const { t } = useTranslation()
-  const name = vehicleLabel(gadget)
+  const name = equipmentLabel(gadget)
 
   return (
     <Grid
@@ -46,7 +46,7 @@ export function GadgetTile({ gadget, onEdit, onDelete }: GadgetTileProps) {
       </Flex>
       <Text textStyle="sm" color="fg.muted">
         {t('garage.gadgets.mountedOn', {
-          equipment: gadget.vehicles.map(vehicleLabel).join(', ') || t('garage.noEquipment'),
+          equipment: gadget.vehicles.map(equipmentLabel).join(', ') || t('garage.noEquipment'),
         })}
       </Text>
       <Flex wrap="wrap" align="center" gap="2">

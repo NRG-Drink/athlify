@@ -2,7 +2,7 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
 import type { Gadget } from './garageTypes'
@@ -15,7 +15,7 @@ interface GadgetRowProps {
 
 export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
   const { t } = useTranslation()
-  const name = vehicleLabel(gadget)
+  const name = equipmentLabel(gadget)
 
   return (
     <Stack as="li" gap="2" p="4" borderBottomWidth="1px" borderColor="border">
@@ -35,7 +35,7 @@ export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
       </Grid>
       <Text textStyle="sm" color="fg.muted">
         {t('garage.gadgets.mountedOn', {
-          equipment: gadget.vehicles.map(vehicleLabel).join(', ') || t('garage.noEquipment'),
+          equipment: gadget.vehicles.map(equipmentLabel).join(', ') || t('garage.noEquipment'),
         })}
       </Text>
       <Flex wrap="wrap" align="center" gap="2">
