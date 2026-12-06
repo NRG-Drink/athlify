@@ -71,8 +71,9 @@ decides for a stale token and answers `FORBIDDEN`.
   inside the app's retrying execution strategy, and retries on serialization
   failure (SQLSTATE 40001). The InMemory tests
   ([ADR-011](ADR-011-ef-core-migrations.md)) ignore transactions and the
-  strategy, so `UserAdminPostgresTests` cover them against a real server
-  (opt-in through `ATHLIFY_TEST_POSTGRES`; see the backend learnings).
+  strategy, so `UserAdminRelationalTests` (SQLite) cover the strategy and
+  `UserAdminPostgresTests` cover the serialization against a real server
+  (`ATHLIFY_TEST_POSTGRES`, set by the build workflows; see the backend learnings).
 - Deleting a user removes their data explicitly through every `IOwned` entity
   instead of relying on the foreign-key cascade, because the InMemory tests
   have no foreign-key actions. A new owned entity is covered automatically;

@@ -25,9 +25,10 @@ ownership isolation, idempotent synchronization, soft-delete non-reactivation,
 explicit loading/empty/error states and bilingual central interfaces.
 Garage coverage includes bicycle-photo ownership, validated upload boundaries,
 replacement and removal, photo-only retry after a successful bicycle save,
-and deletion of photos with their bicycle or account. Run the additive photo
-migration against PostgreSQL; EF Core InMemory does not enforce its foreign
-keys.
+and deletion of photos with their bicycle or account. The photo migration
+runs on PostgreSQL in every test of the PostgreSQL host, and
+`MigrationsMatchModelTests` checks offline that the migrations cover the model.
+EF Core InMemory does not enforce foreign keys; SQLite tests do.
 
 ### Coverage reports
 
