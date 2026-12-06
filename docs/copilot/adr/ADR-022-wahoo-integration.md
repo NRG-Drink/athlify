@@ -57,6 +57,6 @@ be changed while the application runs, from the Settings page, without a server 
 
 - GraphQL: [API design](../../concept/api-design.md#wahoo-connection).
 - Settings: [configuration](../../CONFIGURATION.md#wahoo).
-- Real-service verification: [Wahoo verification](../../WAHOO-VERIFICATION.md).
+- Real-service verification: [Wahoo verification](../backend/WAHOO-VERIFICATION.md).
 - The migration `AddWahooConnection` replaces the unused Strava placeholders; `AddWahooSkippedWorkouts` adds the rides
   never to import.

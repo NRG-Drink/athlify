@@ -1,8 +1,8 @@
 # Wahoo real-service verification
 
-The Wahoo integration ([ADR-022](copilot/adr/ADR-022-wahoo-integration.md)) is built against
+The Wahoo integration ([ADR-022](../adr/ADR-022-wahoo-integration.md)) is built against
 Wahoo's documentation and scripted tests. It has not been run against the real service yet. This page tracks
-that verification. Settings: [`CONFIGURATION.md`](CONFIGURATION.md#wahoo).
+that verification. Settings: [`CONFIGURATION.md`](../../CONFIGURATION.md#wahoo).
 
 ## Request status
 
