@@ -13,6 +13,21 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
 {
     private static readonly string[] TagNames = ["endurance", "intervals", "commute", "hills"];
 
+    /// <summary>Description of the activities of the TSS test scenario, to find them again.</summary>
+    private const string TssScenarioDescription = "TSS test scenario";
+
+    /// <summary>Description of the activities of the TSS training story, to find them again.</summary>
+    private const string TssTrainingStoryDescription = "TSS training story";
+
+    /// <summary>Days of the TSS training story; the last one is yesterday.</summary>
+    private const int TrainingStoryDays = 182;
+
+    private static readonly int[] StoryBaseWeek = [60, 0, 80, 0, 70, 110, 0];
+    private static readonly int[] StoryBlock = [130, 120, 140, 0, 130, 150, 120, 140, 130, 110];
+    private static readonly int[] StoryRestartWeek = [50, 0, 60, 0, 50, 80, 0];
+    private static readonly int[] StoryBuildWeek = [70, 0, 90, 0, 80, 120, 0];
+    private static readonly int[] StoryTaperWeek = [40, 0, 50, 0, 30, 0, 0];
+
     [Test, Explicit]
     [Arguments(20261126, 720, 6)]
     public async Task InsertsRandomActivities(int seed, int numberOfEntries, int years)
@@ -83,6 +98,112 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
     }
 
     [Test, Explicit]
+    public async Task InsertsTssTestScenario()
+    {
+        var today = DateTime.UtcNow.Date.AddHours(8);
+        var activities = new List<Activity>();
+        for (var daysAgo = 10; daysAgo >= 6; daysAgo--)
+        {
+            activities.Add(CreateScenarioActivity(today.AddDays(-daysAgo), 100));
+        }
+
+        activities.Add(CreateScenarioActivity(today.AddDays(-3), 60));
+        activities.Add(CreateScenarioActivity(today.AddDays(-3).AddHours(5), 40));
+        activities.Add(CreateScenarioActivity(today.AddDays(-2), null));
+
+        var mergeStart = today.AddDays(-1);
+        var merged = new ActivityMerging().Create(
+        [
+            CreateScenarioActivity(mergeStart, 50),
+            CreateScenarioActivity(mergeStart.AddHours(3), 30),
+        ]);
+        activities.Add(merged);
+
+        database.Context.Activities.AddRange(activities);
+        await database.Context.SaveChangesAsync();
+
+        var mergedId = merged.Id;
+        var mergedTss = await database.Context.Activities
+            .AsNoTracking()
+            .Where(activity => activity.Id == mergedId)
+            .Select(activity => activity.Tss)
+            .SingleAsync();
+
+        await Assert.That(mergedTss).IsEqualTo(80);
+
+        var sameDay = today.AddDays(-3);
+        var sameDayTss = await database.Context.Activities
+            .AsNoTracking()
+            .Where(activity => activity.Description == TssScenarioDescription
+                && activity.Date >= sameDay
+                && activity.Date < sameDay.AddDays(1))
+            .Select(activity => activity.Tss)
+            .ToListAsync();
+
+        await Assert.That(sameDayTss.Count).IsEqualTo(2);
+        await Assert.That(sameDayTss.Sum()).IsEqualTo(100);
+    }
+
+    [Test, Explicit]
+    public async Task InsertsTssTrainingStory()
+    {
+        var start = DateTime.UtcNow.Date.AddDays(-TrainingStoryDays).AddHours(8);
+        var activities = new List<Activity>();
+        for (var day = 0; day < TrainingStoryDays; day++)
+        {
+            var tss = TrainingStoryTss(day);
+            if (tss > 0)
+            {
+                activities.Add(CreateScenarioActivity(start.AddDays(day), tss, TssTrainingStoryDescription));
+            }
+        }
+
+        activities.Add(CreateScenarioActivity(start.AddDays(10).AddHours(9), 25, TssTrainingStoryDescription));
+        activities.Add(CreateScenarioActivity(start.AddDays(12), null, TssTrainingStoryDescription));
+        activities.Add(new ActivityMerging().Create(
+        [
+            CreateScenarioActivity(start.AddDays(45), 40, TssTrainingStoryDescription),
+            CreateScenarioActivity(start.AddDays(45).AddHours(3), 30, TssTrainingStoryDescription),
+        ]));
+
+        database.Context.Activities.AddRange(activities);
+        await database.Context.SaveChangesAsync();
+
+        var storyTss = await database.Context.Activities
+            .AsNoTracking()
+            .Where(activity => activity.Description == TssTrainingStoryDescription && activity.Date >= start)
+            .Select(activity => activity.Tss)
+            .ToListAsync();
+        var expectedTotal = Enumerable.Range(0, TrainingStoryDays).Sum(TrainingStoryTss) + 25 + 70;
+
+        await Assert.That(storyTss.Sum()).IsEqualTo(expectedTotal);
+        await Assert.That(storyTss.Count(tss => tss is null)).IsEqualTo(1);
+    }
+
+    /// <summary>
+    /// The daily TSS of the training story by day index (0 is the oldest): twelve base weeks with every fourth week
+    /// easy, a ten day hard block, a ten day break, five restart weeks, six build weeks and a taper week.
+    /// </summary>
+    private static int TrainingStoryTss(int day)
+    {
+        if (day < 84)
+        {
+            var week = day / 7;
+            var percent = week % 4 == 3 ? 60 : 80 + 2 * week;
+            return (StoryBaseWeek[day % 7] * percent + 50) / 100;
+        }
+
+        return day switch
+        {
+            < 94 => StoryBlock[day - 84],
+            < 104 => 0,
+            < 140 => StoryRestartWeek[(day - 104) % 7],
+            < 175 => StoryBuildWeek[(day - 140) % 7],
+            _ => StoryTaperWeek[(day - 175) % 7],
+        };
+    }
+
+    [Test, Explicit]
     public async Task ClearsActivities()
     {
         var includeHidden = new[] { AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter };
@@ -106,6 +227,11 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             .RuleFor(
                 activity => activity.ElevationGain,
                 (faker, activity) => activity.Type == ActivityType.Indoor ? null : Math.Round(faker.Random.Double(50, 1500)))
+            .RuleFor(
+                activity => activity.Tss,
+                (faker, activity) => faker.Random.Bool(0.8f)
+                    ? Math.Round(activity.Time / 3600.0 * faker.Random.Double(40, 90))
+                    : null)
             .RuleFor(activity => activity.Description, faker => faker.Lorem.Sentence(4))
             .RuleFor(activity => activity.HeartRateMin, faker => faker.Random.Bool(0.8f) ? faker.Random.Int(95, 115) : null)
             .RuleFor(
@@ -123,6 +249,22 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
                     : faker.PickRandom(Enum.GetValues<Wind>()))
             .RuleFor(activity => activity.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
             .FinishWith((_, activity) => activity.Recalculate());
+    }
+
+    private Activity CreateScenarioActivity(DateTime date, double? tss, string description = TssScenarioDescription)
+    {
+        var activity = new Activity
+        {
+            UserId = database.OwnerUserId,
+            Date = DateTime.SpecifyKind(date, DateTimeKind.Utc),
+            Type = ActivityType.Road,
+            Time = 3600,
+            Distance = 30,
+            Tss = tss,
+            Description = description,
+        };
+        activity.Recalculate();
+        return activity;
     }
 
     /// <summary>Makes the generated activities follow each other on one day with the type of the first, like a ride with stops.</summary>

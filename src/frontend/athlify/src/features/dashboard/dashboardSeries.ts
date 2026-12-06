@@ -29,7 +29,7 @@ export interface ChartSelection {
 
 function valuesOf(metric: ChartMetric, view: SeriesSource): Map<string, number> {
   const values = new Map<string, number>()
-  if (metric.group === 'track') {
+  if (metric.group === 'track' || metric.key === 'tss') {
     const track = trackMetricByKey(metric.key as TrackMetricKey)
     for (const [key, bucket] of view.activities) {
       const value = track.value(bucket)
@@ -51,16 +51,24 @@ export function buildChartSeries(
   view: SeriesSource,
   translate: (key: string) => string,
 ): TrendSeries[] {
+  let paletteIndex = 0
   return chartMetrics
     .filter((metric) => selection.metrics.includes(metric.id))
-    .map((metric, index) => ({
-      key: metric.id,
-      label: translate(metric.labelKey),
-      unit: metric.unit,
-      decimals: metric.decimals,
-      color: seriesColors[index % seriesColors.length],
-      dash: index < seriesColors.length ? undefined : '6 3',
-      kind: selection.kinds[metric.id] ?? metric.defaultKind,
-      values: valuesOf(metric, view),
-    }))
+    .map((metric) => {
+      const index = metric.colorToken ? 0 : paletteIndex++
+      return {
+        key: metric.id,
+        label: translate(metric.labelKey),
+        unit: metric.unit,
+        axis: metric.axis,
+        axisLabel: metric.axisLabelKey ? translate(metric.axisLabelKey) : undefined,
+        decimals: metric.decimals,
+        color: metric.colorToken
+          ? `var(--chakra-colors-${metric.colorToken})`
+          : seriesColors[index % seriesColors.length],
+        dash: metric.colorToken || index < seriesColors.length ? undefined : '6 3',
+        kind: selection.kinds[metric.id] ?? metric.defaultKind,
+        values: valuesOf(metric, view),
+      }
+    })
 }

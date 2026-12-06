@@ -20,6 +20,20 @@ namespace Athlify.Build.Modules.Dotnet;
 [NotInParallel(NotInParallelKey.TestExecute)]
 public class DotnetTestReportGenerate(IOptions<RunTestsSettings> reportSettings) : Module<PathCommandResult<Folder>>
 {
+    private static readonly string[] ExcludedClasses =
+    [
+        "Athlify.Api.Database.Migrations*",
+        "Athlify.Api.Database.DesignTimeDbContextFactory*",
+        "HotChocolate*",
+        "Microsoft*",
+    ];
+
+    private static readonly string[] ExcludedFiles =
+    [
+        "*.g.cs",
+        "*.Designer.cs",
+    ];
+
     protected override ModuleConfiguration Configure()
         => ModuleConfiguration.Create()
             .WithSkipWhen(async (context) =>
@@ -43,7 +57,8 @@ public class DotnetTestReportGenerate(IOptions<RunTestsSettings> reportSettings)
             $"-targetdir:{repoPaths.ValueOrDefault!.TestResultsReport.Path}",
             "-reporttypes:Html,MarkdownSummaryGithub",
             "-assemblyfilters:-*Test*",
-            "-classfilters:-Athlify.Api.Database*;-HotChocolate*;-Microsoft*",
+            $"-classfilters:{string.Join(';', ExcludedClasses.Select(c => '-' + c))}",
+            $"-filefilters:{string.Join(';', ExcludedFiles.Select(f => '-' + f))}",
             $"-historydir:{repoPaths.ValueOrDefault!.TestHistory}"
         };
         reportSettings.Value!.ReportArgs(arguments);

@@ -1,10 +1,13 @@
-import { Box, Link, Stack } from '@chakra-ui/react'
+import { Box, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { primaryNavItems } from '../navigation/navItems'
 import { indicatorBar } from '../theme/indicator'
+import { DueCountBadge } from './DueCountBadge'
 
 interface NavLinksProps {
+  /** Due maintenance cycles shown on the Garage entry; null while unknown. */
+  dueCount: number | null
   direction?: 'row' | 'column'
   onNavigate?: () => void
 }
@@ -46,7 +49,7 @@ const columnLinkStyles = {
   },
 } as const
 
-export function NavLinks({ direction = 'row', onNavigate }: NavLinksProps) {
+export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksProps) {
   const { t } = useTranslation()
   const isRow = direction === 'row'
 
@@ -60,38 +63,57 @@ export function NavLinks({ direction = 'row', onNavigate }: NavLinksProps) {
       m="0"
       p="0"
     >
-      {primaryNavItems.map((item) => (
-        <li key={item.id}>
-          <Link
-            asChild
-            position="relative"
-            display="flex"
-            alignItems="center"
-            gap="2"
-            whiteSpace="nowrap"
-            fontWeight="medium"
-            textDecoration="none"
-            focusVisibleRing="outside"
-            {...(isRow ? rowLinkStyles : columnLinkStyles)}
-          >
-            <NavLink to={item.path} onClick={onNavigate}>
-              <Box as="span" display={isRow ? { base: 'none', lg: 'inline-flex' } : 'inline-flex'}>
-                <item.icon aria-hidden />
-              </Box>
-              {t(item.labelKey)}
-            </NavLink>
-          </Link>
-        </li>
-      ))}
+      {primaryNavItems.map((item) => {
+        const due = item.id === 'garage' && dueCount ? dueCount : null
+
+        return (
+          <li key={item.id}>
+            <Link
+              asChild
+              position="relative"
+              display="flex"
+              alignItems="center"
+              gap="2"
+              whiteSpace="nowrap"
+              fontWeight="medium"
+              textDecoration="none"
+              focusVisibleRing="outside"
+              {...(isRow ? rowLinkStyles : columnLinkStyles)}
+            >
+              <NavLink to={item.path} onClick={onNavigate}>
+                <Box
+                  as="span"
+                  display={isRow ? { base: 'none', lg: 'inline-flex' } : 'inline-flex'}
+                >
+                  <item.icon aria-hidden />
+                </Box>
+                <Box as="span" position="relative">
+                  {t(item.labelKey)}
+                  {due && isRow && (
+                    <DueCountBadge
+                      count={due}
+                      position="absolute"
+                      bottom="100%"
+                      insetEnd="-3"
+                    />
+                  )}
+                </Box>
+                {due && !isRow && <DueCountBadge count={due} ms="auto" />}
+                {due && <VisuallyHidden>{t('nav.dueMaintenance', { count: due })}</VisuallyHidden>}
+              </NavLink>
+            </Link>
+          </li>
+        )
+      })}
     </Stack>
   )
 }
 
-export function PrimaryNav() {
+export function PrimaryNav({ dueCount }: Pick<NavLinksProps, 'dueCount'>) {
   const { t } = useTranslation()
   return (
     <Box as="nav" aria-label={t('nav.primaryLabel')} hideBelow="md" h="full">
-      <NavLinks />
+      <NavLinks dueCount={dueCount} />
     </Box>
   )
 }

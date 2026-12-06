@@ -8,7 +8,9 @@
       "bodyStats": "Body-Stats",
       "events": "Events",
       "settings": "Einstellungen",
-      "adminUsers": "Benutzerverwaltung"
+      "adminUsers": "Benutzerverwaltung",
+      "dueMaintenance_one": ", {{count}} Wartungsintervall fällig",
+      "dueMaintenance_other": ", {{count}} Wartungsintervalle fällig"
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
@@ -90,7 +92,7 @@
         "distance": "Distanz",
         "hours": "Zeit",
         "elevationGain": "Höhenmeter",
-        "tss": "TSS",
+        "tss": "Training",
         "speed": "Geschwindigkeit"
       },
       "track": {
@@ -98,9 +100,9 @@
       },
       "fitness": {
         "title": "Fitness",
-        "ctl": "CTL",
-        "atl": "ATL",
-        "tsb": "TSB"
+        "ctl": "Fitness",
+        "atl": "Müdigkeit",
+        "tsb": "Form"
       },
       "body": {
         "title": "Körper"
@@ -151,7 +153,7 @@
         "water": "Wasser [%]",
         "bone": "Knochen [kg]",
         "ctl": "Fitness (CTL)",
-        "atl": "Ermüdung (ATL)",
+        "atl": "Müdigkeit (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
           "open": "Spalten",
@@ -172,8 +174,8 @@
           "water": "Durchschnittlicher Wasseranteil im Zeitraum in Prozent.",
           "bone": "Durchschnittliche Knochenmasse im Zeitraum in Kilogramm.",
           "ctl": "Chronic Training Load: deine Fitness, ein gleitender Durchschnitt der Belastung über etwa 42 Tage. Wert am Ende des Zeitraums.",
-          "atl": "Acute Training Load: deine Ermüdung, ein gleitender Durchschnitt der Belastung über etwa 7 Tage. Wert am Ende des Zeitraums.",
-          "tsb": "Training Stress Balance: deine Form, Fitness (CTL) minus Ermüdung (ATL). Positive Werte bedeuten frisch, negative müde.",
+          "atl": "Acute Training Load: deine Müdigkeit, ein gleitender Durchschnitt der Belastung über etwa 7 Tage. Wert am Ende des Zeitraums.",
+          "tsb": "Training Stress Balance: deine Form, Fitness (CTL) minus Müdigkeit (ATL). Positive Werte bedeuten frisch, negative müde.",
           "events": "Events, die im Zeitraum liegen. Lange Listen siehst du vollständig, wenn du darüberfährst."
         }
       }
@@ -181,6 +183,8 @@
     "layout": {
       "skipToContent": "Zum Inhalt springen",
       "openMenu": "Menü öffnen",
+      "openMenuWithDue_one": "Menü öffnen, {{count}} Wartungsintervall fällig",
+      "openMenuWithDue_other": "Menü öffnen, {{count}} Wartungsintervalle fällig",
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
       "colorMode": "Farbmodus wechseln"
@@ -361,6 +365,8 @@
     },
     "garage": {
       "bicycles": {
+        "mountedGadgets": "Gadgets: {{gadgets}}",
+        "noMountedGadgets": "Gadgets: keine",
         "title": "Velos",
         "add": "Velo hinzufügen",
         "editTitle": "Velo bearbeiten",
@@ -371,6 +377,7 @@
         "deleted": "Velo gelöscht."
       },
       "gadgets": {
+        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Velos",
         "title": "Gadgets",
         "add": "Gadget hinzufügen",
         "editTitle": "Gadget bearbeiten",
@@ -383,6 +390,7 @@
         "deleted": "Gadget gelöscht."
       },
       "maintenance": {
+        "unknownReason": "Letzter Service: — (kein Service- oder Kaufdatum erfasst)",
         "title": "Als Nächstes",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
@@ -418,8 +426,6 @@
       "actions": {
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "editNamed": "«{{name}}» bearbeiten",
-        "deleteNamed": "«{{name}}» löschen",
         "menuNamed": "Aktionen für «{{name}}»"
       },
       "delete": {
@@ -490,6 +496,8 @@
         "toggle": "Details"
       },
       "form": {
+        "purchaseDateRideHint": "Fahrten montierter Velos zählen ab diesem Tag.",
+        "deactivationDateRideHint": "Fahrten montierter Velos zählen bis und mit diesem Tag.",
         "moreDetails": "Weitere Details",
         "noBicycles": "Noch keine Velos zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
@@ -788,7 +796,7 @@
         "summary": "Woche",
         "time": "Zeit",
         "fitness": "Fitness",
-        "fatigue": "Ermüdung",
+        "fatigue": "Müdigkeit",
         "form": "Form",
         "summaryLabel": "Zusammenfassung der Woche ab {{date}}",
         "dayLabel": "{{date}}, {{count}} Aktivitäten",

@@ -138,6 +138,14 @@ export function EquipmentFormDialog({
           detailsOpen={details.open}
           detailsRevision={details.revision}
           onDetailsOpenChange={(open) => setDetails((current) => ({ ...current, open }))}
+          dateHints={
+            dialog.kind === 'gadget'
+              ? {
+                  purchaseDate: t('garage.form.purchaseDateRideHint'),
+                  deactivationDate: t('garage.form.deactivationDateRideHint'),
+                }
+              : undefined
+          }
         >
           {dialog.kind === 'gadget' &&
             (vehicles.length === 0 ? (

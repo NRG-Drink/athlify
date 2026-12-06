@@ -88,6 +88,7 @@ public sealed partial class UserAdminMutation(
                 var adminCount = await adminUsers.All(db).CountAsync(u => u.Role == UserRole.Admin, cancellationToken);
                 userAdminRules.CheckRoleChange(caller.Id, target, newRole, adminCount);
                 target.Role = newRole;
+                await LockUserRowAsync(db, target, cancellationToken);
                 await tokenService.RevokeAllForUserAsync(
                     target.Id, clientIp, RefreshToken.RevokeReason.RoleChanged, cancellationToken);
             }
@@ -111,7 +112,7 @@ public sealed partial class UserAdminMutation(
         ICurrentUser currentUser,
         AthlifyDbContext db,
         IHashService hashService,
-        ITokenService tokenService,
+        PasswordChangeCommit passwordChangeCommit,
         ICookieService cookieService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
@@ -122,11 +123,8 @@ public sealed partial class UserAdminMutation(
         var target = await FindAsync(db, id, cancellationToken);
         target.PasswordHash = hashService.HashPassword(input.NewPassword);
 
-        await tokenService.RevokeAllForUserAsync(
-            target.Id, cookieService.GetClientIp(httpContextAccessor), RefreshToken.RevokeReason.PasswordChanged,
-            cancellationToken);
-
-        await db.SaveChangesAsync(cancellationToken);
+        await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
+            db, target.Id, cookieService.GetClientIp(httpContextAccessor), cancellationToken: cancellationToken);
         return target;
     }
 
@@ -149,10 +147,17 @@ public sealed partial class UserAdminMutation(
             userAdminRules.CheckDelete(caller.Id, id);
             var target = await FindAsync(db, id, cancellationToken);
 
+            await LockUserRowAsync(db, target, cancellationToken);
             await userDataDeletion.RemoveAsync(db, target, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
             return id;
         }, cancellationToken);
+    }
+
+    private static Task LockUserRowAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)
+    {
+        db.Entry(user).Property(u => u.ModifiedAt).IsModified = true;
+        return db.SaveChangesAsync(cancellationToken);
     }
 
     private const int MaxSerializationAttempts = 3;

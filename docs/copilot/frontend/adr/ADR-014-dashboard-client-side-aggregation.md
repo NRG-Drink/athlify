@@ -41,7 +41,7 @@ before the range are loaded as well, in parallel. The rows are aggregated in `li
 - Buckets are local calendar days, ISO weeks (Monday), months and years.
 - Activities are summed per bucket; speed is distance divided by time. Body-Stats
   are averaged per bucket.
-- Fitness (CTL 42 days, ATL 7 days, TSB = CTL − ATL) is calculated from the daily
+- Fitness (Chronic Training Load, CTL, 42 days), Fatigue (Acute Training Load, ATL, 7 days; German "Müdigkeit") and Form (Training Stress Balance, TSB = Fitness − Fatigue) is calculated from the daily
   TSS and shown at the last day of each bucket. Without any TSS it is empty.
 - Events are drawn on the bucket that contains their start date; events with an end
   date span the buckets up to it.

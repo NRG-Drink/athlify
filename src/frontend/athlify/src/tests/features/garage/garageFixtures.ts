@@ -43,6 +43,7 @@ export const gadget = {
   description: null,
   price: null,
   source: 'MANUAL',
+  totalDistance: 320,
   tags: [],
   vehicles: [{ id: 'vehicle-1', nickname: 'Gravi', brand: 'Canyon', model: 'Grail' }],
   maintenanceCycles: [],

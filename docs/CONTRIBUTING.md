@@ -28,7 +28,8 @@ The project uses no git hooks, so run the checks yourself before committing:
 
 ```bash
 cd src/frontend/athlify
-npm test              # frontend tests (Vitest)
+npm test              # frontend tests (Vitest), full suite
+npm run test:changed  # only tests affected by uncommitted changes
 npm run typecheck
 npm run lint
 npm run build

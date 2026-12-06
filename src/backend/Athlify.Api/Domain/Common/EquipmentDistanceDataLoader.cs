@@ -35,7 +35,7 @@ public sealed class EquipmentDistanceDataLoader(
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         var vehicleIds = IdsOf(keys, EquipmentKind.Vehicle);
         var gadgetIds = IdsOf(keys, EquipmentKind.Gadget);
-        var usage = await usageQuery.LoadAsync(db, vehicleIds, gadgetIds, cancellationToken);
+        var usage = await usageQuery.LoadAsync(db, vehicleIds, gadgetIds, null, cancellationToken);
         return keys.Distinct().ToDictionary(
             key => key,
             key => key.Kind == EquipmentKind.Gadget ? usage.DistanceOfGadget(key.Id) : usage.DistanceOfVehicle(key.Id));

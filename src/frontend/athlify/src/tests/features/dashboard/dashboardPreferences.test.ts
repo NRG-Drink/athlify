@@ -46,19 +46,25 @@ describe('dashboard charts preference', () => {
   it('keeps the stored charts with their own metrics, in registry order', () => {
     const preferences = parse({
       charts: [
-        { id: 'a', open: false, metrics: ['body.weight', 'track.tss'], kinds: {} },
+        { id: 'a', open: false, metrics: ['body.weight', 'fitness.tss'], kinds: {} },
         { id: 'b', metrics: ['fitness.ctl'] },
       ],
     })
     expect(preferences.charts).toEqual([
-      { id: 'a', open: false, metrics: ['track.tss', 'body.weight'], kinds: {}, showEvents: true },
+      {
+        id: 'a',
+        open: false,
+        metrics: ['fitness.tss', 'body.weight'],
+        kinds: {},
+        showEvents: true,
+      },
       { id: 'b', open: true, metrics: ['fitness.ctl'], kinds: {}, showEvents: true },
     ])
   })
 
   it('drops unknown metrics, keeps every chart non-empty and never ends up without a chart', () => {
-    expect(metricsOf({ charts: [{ id: 'a', metrics: ['track.tss', 'nope'] }] })).toEqual([
-      ['track.tss'],
+    expect(metricsOf({ charts: [{ id: 'a', metrics: ['fitness.tss', 'nope'] }] })).toEqual([
+      ['fitness.tss'],
     ])
     expect(metricsOf({ charts: [{ id: 'a', metrics: [] }] })).toEqual([['track.distance']])
     expect(parse({ charts: [] }).charts).toHaveLength(1)
@@ -110,11 +116,23 @@ describe('dashboard charts preference', () => {
         {
           id: 'a',
           metrics: ['track.hours'],
-          kinds: { 'track.hours': 'bar', 'track.nope': 'line', 'track.tss': 'pie' },
+          kinds: { 'track.hours': 'bar', 'track.nope': 'line', 'fitness.tss': 'pie' },
         },
       ],
     }).charts
     expect(chart.kinds).toEqual({ 'track.hours': 'bar' })
+  })
+})
+
+describe('stored TSS metric of the former Track group', () => {
+  it('moves track.tss and its kind to the Fitness group', () => {
+    const [chart] = parseDashboardPreferences(
+      JSON.stringify({
+        charts: [{ id: 'a', metrics: ['track.tss'], kinds: { 'track.tss': 'line' } }],
+      }),
+    ).charts
+    expect(chart.metrics).toEqual(['fitness.tss'])
+    expect(chart.kinds).toEqual({ 'fitness.tss': 'line' })
   })
 })
 
@@ -132,7 +150,7 @@ describe('adding and removing charts', () => {
     expect(added).toHaveLength(2)
     expect(added[1]).toMatchObject({
       open: true,
-      metrics: ['fitness.ctl'],
+      metrics: ['fitness.tss'],
       kinds: {},
       showEvents: true,
     })

@@ -5,23 +5,29 @@ import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
+import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
-import type { Vehicle } from './garageTypes'
-import { equipmentStatus } from './maintenance'
-import { StatusBadge } from './StatusBadge'
+import type { Gadget, Vehicle } from './garageTypes'
 
 interface BicycleCardProps {
   bicycle: Vehicle
+  /** The active gadgets mounted on the bicycle. */
+  gadgets: readonly Gadget[]
   photoVersion: number
   onEdit: () => void
   onDelete: () => void
 }
 
-export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: BicycleCardProps) {
+export function BicycleCard({
+  bicycle,
+  gadgets,
+  photoVersion,
+  onEdit,
+  onDelete,
+}: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const name = equipmentLabel(bicycle)
-  const maintenance = equipmentStatus(bicycle.maintenanceCycles)
 
   return (
     <Grid
@@ -66,17 +72,18 @@ export function BicycleCard({ bicycle, photoVersion, onEdit, onDelete }: Bicycle
             </Text>
           </Flex>
         </Stack>
-        {maintenance && (
-          <StatusBadge status={maintenance.status}>
-            {t(`garage.equipmentStatus.${maintenance.status}`, { count: maintenance.count })}
-          </StatusBadge>
-        )}
+        <EquipmentStatusBadge cycles={bicycle.maintenanceCycles} />
       </Flex>
       <Flex wrap="wrap" align="center" gap="2">
         <DeactivatedBadge date={bicycle.deactivationDate} />
         <TagChips tags={bicycle.tags} />
         <SourceBadge source={bicycle.source} />
       </Flex>
+      <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
+        {gadgets.length > 0
+          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(equipmentLabel).join(', ') })
+          : t('garage.bicycles.noMountedGadgets')}
+      </Text>
       <Text textStyle="sm" color="fg.muted">
         {bicycle.purchaseDate
           ? t('garage.purchaseDate', { date: format.date(bicycle.purchaseDate) })

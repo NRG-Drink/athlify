@@ -1,4 +1,5 @@
-﻿using Athlify.Api.Database;
+﻿using System.Linq.Expressions;
+using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace Athlify.Api.Domain.Auth;
 public interface ITokenService
 {
     TokenResponse GenerateAccessToken(User dbUser);
-    Task<TokenResponse> GenerateRefreshTokenAsync(User user, string ip);
+    Task<TokenResponse?> TryGenerateRefreshTokenAsync(User user, string ip, string? passwordHash);
     Task RevokeTokenFamily(Guid familyId, string ip, RefreshToken.RevokeReason reason = RefreshToken.RevokeReason.ReuseDetected);
     Task RevokeAllForUserAsync(
         int userId,
@@ -54,14 +55,25 @@ public class TokenService(
         return new TokenResponse(accessToken, expiresAt);
     }
 
-    public async Task<TokenResponse> GenerateRefreshTokenAsync(User user, string ip)
+    public async Task<TokenResponse?> TryGenerateRefreshTokenAsync(User user, string ip, string? passwordHash)
     {
-        var (rawToken, refreshToken) = GetRefreshToken(user.Id, ip);
+        var strategy = db.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<TokenResponse?>(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            var lockedUsers = await LockUserRowsAsync(u => u.Id == user.Id && u.PasswordHash == passwordHash);
+            if (lockedUsers == 0)
+            {
+                return null;
+            }
 
-        var entity = await db.RefreshTokens.AddAsync(refreshToken);
-        await db.SaveChangesAsync();
-
-        return new(rawToken, entity.Entity.ExpiresAt);
+            var (rawToken, refreshToken) = GetRefreshToken(user.Id, ip);
+            await db.RefreshTokens.AddAsync(refreshToken);
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return new TokenResponse(rawToken, refreshToken.ExpiresAt);
+        });
     }
 
     private (string RawToken, RefreshToken RefreshToken) GetRefreshToken(
@@ -85,18 +97,22 @@ public class TokenService(
         return (newRawToken, newRefreshToken);
     }
 
-    public async Task RevokeTokenFamily(
+    public Task RevokeTokenFamily(
         Guid familyId,
         string ip,
-        RefreshToken.RevokeReason reason = RefreshToken.RevokeReason.ReuseDetected)
-    {
-        await db.RefreshTokens
-            .Where(t => t.FamilyId == familyId && t.Revoked == null)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(t => t.Revoked, DateTime.UtcNow)
-                .SetProperty(t => t.RevokedByIp, ip)
-                .SetProperty(t => t.ReasonRevoked, reason));
-    }
+        RefreshToken.RevokeReason reason = RefreshToken.RevokeReason.ReuseDetected) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            await LockUserRowsAsync(u => u.RefreshTokens.Any(t => t.FamilyId == familyId));
+            await db.RefreshTokens
+                .Where(t => t.FamilyId == familyId && t.Revoked == null)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(t => t.Revoked, DateTime.UtcNow)
+                    .SetProperty(t => t.RevokedByIp, ip)
+                    .SetProperty(t => t.ReasonRevoked, reason));
+            await transaction.CommitAsync();
+        });
 
     public async Task RevokeAllForUserAsync(
         int userId,
@@ -141,6 +157,12 @@ public class TokenService(
         return (new(newRawToken, newRefreshToken.ExpiresAt), user);
     }
 
+    private Task<int> LockUserRowsAsync(Expression<Func<User, bool>> match) =>
+        db.Users
+            .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
+            .Where(match)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.ModifiedAt, u => u.ModifiedAt));
+
     private async Task<bool> TryRotateToken(
         string ip,
         RefreshToken stored,
@@ -150,6 +172,7 @@ public class TokenService(
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync();
+            await LockUserRowsAsync(u => u.Id == stored.UserId);
             var affectedRows = await db.RefreshTokens
                 .Where(t => t.Id == stored.Id && t.Revoked == null && t.ExpiresAt > newRefreshToken.Created)
                 .ExecuteUpdateAsync(setters => setters

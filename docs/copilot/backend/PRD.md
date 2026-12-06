@@ -34,14 +34,14 @@ The backend provides the reliable data and domain-logic contract for the fronten
 - connect Wahoo with their own app credentials, entered in Settings, and
   synchronize activities;
 - Dashboard with:
-  - Track Metrics: distance, time, elevation gain, TSS and speed;
-  - Fitness Metrics: CTL/Fitness, ATL/Fatigue and TSB/Form;
+  - Track Metrics: distance, time, elevation gain and speed;
+  - Fitness Metrics: TSS, Fitness (Chronic Training Load, CTL), Fatigue (Acute Training Load, ATL; German "Müdigkeit") and Form (Training Stress Balance, TSB);
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - charts, activity distribution and timeline;
   - filters for period, tags, Indoor/Outdoor and bicycle;
 - manage bicycles and gadgets in the Garage, with calculated distance and
-  maintenance status; a bicycle may have one optional replaceable photo stored
-  through authenticated HTTP;
+  maintenance status and the number of due maintenance cycles; a bicycle may
+  have one optional replaceable photo stored through authenticated HTTP;
 - assign personal data unambiguously to the logged-in user.
 - provide Administrator-only user-account management while preserving the
   Administrator's access to their own personal data and Dashboard;
