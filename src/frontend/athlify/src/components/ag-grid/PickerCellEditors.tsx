@@ -1,27 +1,10 @@
-import { Box } from '@chakra-ui/react'
 import type { CustomCellEditorProps } from 'ag-grid-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { formatDate, formatDateTime, parseDate } from '../../lib/dates'
 import { dateFromKey, localDateKey } from '../../lib/period'
 import { DateField } from '../DateField'
 import { DateTimeField } from '../DateTimeField'
-
-interface PickerCellEditorBoxProps {
-  children: ReactNode
-  /** Width of the popup, sized to the longest value of the picker. */
-  width: string
-}
-
-/** The popup box of a picker editor; it focuses its first text field when it opens. */
-export function PickerCellEditorBox({ children, width }: PickerCellEditorBoxProps) {
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => box.current?.querySelector('input')?.focus(), [])
-  return (
-    <Box ref={box} p="2" bg="bg.panel" borderWidth="1px" rounded="l2" shadow="md" width={width}>
-      {children}
-    </Box>
-  )
-}
+import { CellEditorFrame } from './CellEditorFrame'
 
 /** Settings of a date picker editor, passed as the column's `cellEditorParams`. */
 export interface DatePickerEditorParams {
@@ -47,9 +30,10 @@ export function DateTimeCellEditor<TData>({
   })
 
   return (
-    <PickerCellEditorBox width="17rem">
+    <CellEditorFrame width="17rem">
       <DateTimeField
         compact
+        hideLabel
         label={label}
         value={text}
         onChange={(next) => {
@@ -57,7 +41,7 @@ export function DateTimeCellEditor<TData>({
           onValueChange(next)
         }}
       />
-    </PickerCellEditorBox>
+    </CellEditorFrame>
   )
 }
 
@@ -76,7 +60,7 @@ export function DateCellEditor<TData>({
   )
 
   return (
-    <PickerCellEditorBox width="11.5rem">
+    <CellEditorFrame width="11.5rem">
       <DateField
         label={label}
         value={text}
@@ -87,6 +71,6 @@ export function DateCellEditor<TData>({
           onValueChange(date ? localDateKey(date) : next)
         }}
       />
-    </PickerCellEditorBox>
+    </CellEditorFrame>
   )
 }

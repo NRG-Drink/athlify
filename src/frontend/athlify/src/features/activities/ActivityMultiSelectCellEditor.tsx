@@ -3,6 +3,7 @@ import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
+import { keepEditorKeysExceptNavigation } from '../../components/ag-grid/gridKeyboard'
 import { MAX_TAG_LENGTH } from '../../lib/tags'
 import type { FilterOption } from './activityFilters'
 import type { ActivityRow } from './ActivitiesGridTypes'
@@ -43,7 +44,7 @@ export function ActivityMultiSelectCellEditor({
           onChange={(event) => {
             onValueChange(Array.from(event.currentTarget.selectedOptions, ({ value: id }) => id))
           }}
-          onKeyDown={(event) => event.stopPropagation()}
+          onKeyDown={keepEditorKeysExceptNavigation}
         >
           {options.map(({ id, label: optionLabel }) => (
             <option key={id} value={id}>
@@ -69,7 +70,7 @@ export function ActivityMultiSelectCellEditor({
               variant="outline"
               borderStyle="dashed"
               color="fg.muted"
-              onKeyDown={(event) => event.stopPropagation()}
+              onKeyDown={keepEditorKeysExceptNavigation}
             >
               <LuPlus aria-hidden />
               {t('tags.new')}

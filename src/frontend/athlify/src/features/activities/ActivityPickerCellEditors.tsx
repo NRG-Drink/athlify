@@ -1,4 +1,4 @@
-import { PickerCellEditorBox } from '../../components/ag-grid/PickerCellEditors'
+import { CellEditorFrame } from '../../components/ag-grid/CellEditorFrame'
 import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useState } from 'react'
 import type { ActivityRow } from './ActivitiesGridTypes'
@@ -19,7 +19,7 @@ export function ActivityDurationCellEditor({
   )
 
   return (
-    <PickerCellEditorBox width="9.5rem">
+    <CellEditorFrame width="9.5rem">
       <DurationField
         label={label}
         value={text}
@@ -28,6 +28,6 @@ export function ActivityDurationCellEditor({
           onValueChange(next)
         }}
       />
-    </PickerCellEditorBox>
+    </CellEditorFrame>
   )
 }
