@@ -17,6 +17,13 @@
 **Activity** — A single cycling session, entered manually or imported from
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
+**Activity name** — The optional short title of an activity (`name`, German
+  *Name*, at most 150 characters), shown in its own table column next to the
+  date and used as the title of calendar cards. It is filterable but not
+  sortable; the longer *description* stays a separate note. Wahoo imports take
+  the workout name; a merge keeps the first original's name. See
+  [`activity-management.md`](concept/activity-management.md).
+
 **Administrator** — A User with all regular personal-area permissions plus
   permission to manage user accounts. See [`CONCEPT.md`](concept/CONCEPT.md).
 

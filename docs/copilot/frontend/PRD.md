@@ -70,7 +70,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
-- display Activities in a table with direct cell editing and, on a separate page with a Table | Calendar toggle, a calendar with day buckets and a weekly summary under the same filters (cards open an edit dialog); add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
+- display Activities in a table with direct cell editing and, on a separate page with a Table | Calendar toggle, a calendar with day buckets and a weekly summary under the same filters (cards open an edit dialog); add an activity immediately with valid minimum values and a localized default description (an activity also has an optional name of up to 150 characters, shown in its own column and imported from the Wahoo workout name), pinning the new row for inline completion;
 - record an optional elapsed time (stops included, not shorter than the duration) in a table column hidden by default and in the calendar edit dialog; the merge preview shows it;
 - merge activities without losing the original activities: tick at least two rows in the Activities table to create one editable merged activity; its originals are hidden by the server, and a dialog with an editable table of the originals extends, reduces, resets or splits the merge; the merge column is filterable and hideable; deleting it warns that the originals are deleted too;
 - German and English for central interfaces.

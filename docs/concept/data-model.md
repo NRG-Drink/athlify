@@ -124,6 +124,7 @@ domains).
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
 | `tss`*             |      No      | Training Stress Score, set by the system             |
+| `name`             |     Yes      | Optional short name, at most 150 characters          |
 | `description`      |     Yes      | Description or note                                  |
 | `tags`             |     Yes      | The user's tags (n:m to Tag)                         |
 | `heartRateMin`     | Yes/imported | Minimum heart rate                                   |
@@ -155,7 +156,7 @@ total, so only the merged activity is listed and counted
 ([ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md)).
 
 The merged activity starts at the earliest original's start with that
-original's type, description, bicycle, gadgets, tags, mood, effort and wind.
+original's type, name, description, bicycle, gadgets, tags, mood, effort and wind.
 Time, distance, elevation gain and TSS are the sums of the originals (a sum of
 missing values stays empty), the elapsed time runs from the first start to the
 last end (an original without one ends after its `time`) and is never below the
@@ -262,6 +263,7 @@ erDiagram
         double averageSpeed "calculated"
         double elevationGain "m, nullable"
         double tss "calculated, nullable"
+        string name "nullable, max 150"
         string description "nullable"
         int heartRateMin "nullable"
         int heartRateMax "nullable"
