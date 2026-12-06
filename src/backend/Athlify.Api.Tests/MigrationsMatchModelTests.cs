@@ -37,11 +37,10 @@ public class MigrationsMatchModelTests
     public async Task ThePriceColumnHasTheDeclaredPrecisionInTheModelAndInTheMigrations(Type equipment)
     {
         await using var db = CreateContext();
-        var snapshot = ((IInfrastructure<IServiceProvider>)db.Database).Instance
-            .GetService(typeof(IMigrationsAssembly)) as IMigrationsAssembly;
+        var migrations = db.GetService<IMigrationsAssembly>();
 
         var modelPrice = db.Model.FindEntityType(equipment)!.FindProperty(nameof(Vehicle.Price))!;
-        var migratedPrice = snapshot!.ModelSnapshot!.Model.FindEntityType(equipment)!.FindProperty(nameof(Vehicle.Price))!;
+        var migratedPrice = migrations.ModelSnapshot!.Model.FindEntityType(equipment)!.FindProperty(nameof(Vehicle.Price))!;
 
         await Assert.That(modelPrice.GetPrecision()).IsEqualTo(EquipmentValidation.PricePrecision);
         await Assert.That(modelPrice.GetScale()).IsEqualTo(EquipmentValidation.PriceScale);
