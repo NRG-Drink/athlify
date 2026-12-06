@@ -94,8 +94,7 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 The login page is the application's entry point. A user can log in with an
 email address and password. An initial Administrator account is provisioned
 with permission to manage users. The Administrator is also a full User and
-opens the personal Dashboard like any other user after login.
-Accounts are created only by an Administrator; users cannot register themselves.
+opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
 
 - Login and logout. There is no self-registration: accounts are created by an Administrator.
 - Assign all personal data to the logged-in user.
