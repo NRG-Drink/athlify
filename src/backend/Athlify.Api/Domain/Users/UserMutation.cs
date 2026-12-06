@@ -1,6 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
@@ -13,7 +14,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         ICurrentUser currentUser,
         AthlifyDbContext db,
         IHashService hashService,
-        ITokenService tokenService,
+        PasswordChangeCommit passwordChangeCommit,
         ICookieService cookieService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
@@ -24,7 +25,8 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken);
 
         var change = input.PasswordChange;
-        if (change is not null && !hashService.VerifyPassword(change.CurrentPassword, user.PasswordHash))
+        if (change is not null
+            && hashService.VerifyPassword(change.CurrentPassword, user.PasswordHash) == PasswordVerificationResult.Failed)
         {
             throw DomainErrors.CurrentPasswordIncorrect();
         }
@@ -41,15 +43,16 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
             user.BodyStatsChartMetrics = chartMetrics;
         }
 
-        if (change is not null)
+        if (change is null)
         {
-            user.PasswordHash = hashService.HashPassword(change.NewPassword);
-            await tokenService.RevokeAllForUserAsync(
-                userId, cookieService.GetClientIp(httpContextAccessor), RefreshToken.RevokeReason.PasswordChanged,
-                cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            return user;
         }
 
-        await db.SaveChangesAsync(cancellationToken);
-        return user;
+        var verifiedHash = user.PasswordHash;
+        user.PasswordHash = hashService.HashPassword(change.NewPassword);
+        var saved = await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
+            db, userId, cookieService.GetClientIp(httpContextAccessor), verifiedHash, cancellationToken);
+        return saved ? user : throw DomainErrors.CurrentPasswordIncorrect();
     }
 }

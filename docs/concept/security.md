@@ -34,7 +34,10 @@ connect Wahoo and import their rides.
 
 ## Protection of personal data
 
-- Passwords are not stored in plain text.
+- New and changed passwords are stored only as salted, deliberately slow hashes.
+  A password stored in the earlier unsalted format keeps that form until the
+  user's next successful login rewrites it
+  ([ADR-023](../copilot/backend/adr/ADR-023-password-hashing.md)).
 - Wahoo client secrets and tokens are encrypted with AES-GCM using a key that
   only the server configuration holds. They are never returned to the browser
   or written to logs.
