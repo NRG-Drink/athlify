@@ -10,11 +10,11 @@ describe('activity filters', () => {
   it('parses every repeated value and ignores invalid enum values', () => {
     expect(
       parseActivityFilters(
-        new URLSearchParams('type=INDOOR&type=ROAD&type=bad&vehicle=vehicle-1&tag=tag-1&wind=bad'),
+        new URLSearchParams('type=INDOOR&type=ROAD&type=bad&bike=bike-1&tag=tag-1&wind=bad'),
       ),
     ).toEqual({
       types: ['INDOOR', 'ROAD'],
-      vehicleIds: ['vehicle-1'],
+      bikeIds: ['bike-1'],
       tagIds: ['tag-1'],
     })
     expect(parseActivityFilters(new URLSearchParams('type=bad&wind=bad'))).toEqual({})
@@ -26,13 +26,13 @@ describe('activity filters', () => {
     expect(
       activityFiltersToWhere({
         types: ['ROAD', 'GRAVEL'],
-        vehicleIds: ['vehicle-1', 'vehicle-2'],
+        bikeIds: ['bike-1', 'bike-2'],
         tagIds: ['tag-1'],
         winds: ['STRONG'],
       }),
     ).toEqual({
       type: { in: ['ROAD', 'GRAVEL'] },
-      vehicle: { id: { in: ['vehicle-1', 'vehicle-2'] } },
+      bike: { id: { in: ['bike-1', 'bike-2'] } },
       tags: { some: { id: { in: ['tag-1'] } } },
       wind: { in: ['STRONG'] },
     })
@@ -65,5 +65,27 @@ describe('activity filters', () => {
       types: undefined,
       winds: ['CALM'],
     })
+  })
+})
+
+describe('links and views from before vehicles became bikes', () => {
+  const legacyId = btoa('Vehicle:7')
+  const bikeId = btoa('Bike:7')
+
+  it('reads the vehicle parameter as the bike filter and converts its global IDs', () => {
+    expect(
+      parseActivityFilters(new URLSearchParams(`vehicle=${legacyId}&bike=${bikeId}&vehicle=plain`))
+        .bikeIds,
+    ).toEqual([bikeId, 'plain'])
+  })
+
+  it('drops the vehicle parameter when the filters are written back', () => {
+    const next = applyActivityFilters(new URLSearchParams(`vehicle=${legacyId}&q=x`), {
+      bikeIds: [bikeId],
+    })
+
+    expect(next.getAll('vehicle')).toEqual([])
+    expect(next.getAll('bike')).toEqual([bikeId])
+    expect(next.get('q')).toBe('x')
   })
 })

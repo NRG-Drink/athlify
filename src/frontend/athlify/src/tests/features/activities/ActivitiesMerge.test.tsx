@@ -45,7 +45,7 @@ const base: Activity = {
   effort: null,
   wind: null,
   source: 'MANUAL',
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
@@ -73,7 +73,7 @@ const detail = {
 const lookups = {
   data: {
     latest: { nodes: [{ id: base.id, type: base.type }] },
-    vehicles: { nodes: [], pageInfo: { hasNextPage: false } },
+    bikes: { nodes: [], pageInfo: { hasNextPage: false } },
     gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
   },

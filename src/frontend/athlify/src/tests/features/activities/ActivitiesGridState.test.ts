@@ -83,4 +83,23 @@ describe('Activities grid state', () => {
       { colId: 'distance', width: 120 },
     ])
   })
+
+  it('keeps the meaning of a saved view that holds the vehicle filter and column', () => {
+    const parsed = activitiesSavedViewCodec.parse({
+      query: `vehicle=${btoa('Vehicle:3')}&type=ROAD`,
+      columns: [
+        { colId: 'vehicle', width: 150 },
+        { colId: 'date', width: 180 },
+      ],
+    })
+
+    expect(parsed?.query.filters).toEqual({ types: ['ROAD'], bikeIds: [btoa('Bike:3')] })
+    expect(parsed?.columns.map(({ colId }) => colId)).toEqual(['bike', 'date'])
+  })
+
+  it('reads a stored column layout that still names the vehicle column', () => {
+    const columns = parseActivitiesColumnState(JSON.stringify([{ colId: 'vehicle', width: 150 }]))
+
+    expect(columns).toEqual([{ colId: 'bike', width: 150 }])
+  })
 })

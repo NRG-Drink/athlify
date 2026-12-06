@@ -23,7 +23,7 @@ import type { CalendarNode } from './useCalendarData'
 
 interface Props {
   activity: CalendarNode
-  vehicles: readonly FilterOption[]
+  bikes: readonly FilterOption[]
   gadgets: readonly FilterOption[]
   tags: readonly FilterOption[]
   onClose: () => void
@@ -32,7 +32,7 @@ interface Props {
 }
 
 /** Edits every value of an activity that the table lets you change. */
-export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose, onChanged }: Props) {
+export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, onChanged }: Props) {
   const { t } = useTranslation()
   const format = useFormat()
   const mutations = useActivityMutations()
@@ -120,11 +120,11 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
               error={errors.elevationGain}
             />
             <SelectField
-              label={t('activities.columns.vehicle')}
-              value={values.vehicleId}
-              onChange={(value) => set('vehicleId', value)}
+              label={t('activities.columns.bike')}
+              value={values.bikeId}
+              onChange={(value) => set('bikeId', value)}
               emptyLabel="—"
-              options={vehicles}
+              options={bikes}
             />
             <NumberField
               label={t('activities.columns.heartRateMin')}

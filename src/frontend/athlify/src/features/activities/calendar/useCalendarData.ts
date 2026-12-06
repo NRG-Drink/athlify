@@ -37,7 +37,7 @@ const activitiesQuery = graphql`
         effort
         wind
         source
-        vehicle {
+        bike {
           id
           brand
           model

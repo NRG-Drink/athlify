@@ -9,7 +9,7 @@ import { enumOptions } from './activityFormatting'
 interface Props {
   quickFilter: string
   filters: ActivityFilters
-  vehicles: readonly FilterOption[]
+  bikes: readonly FilterOption[]
   tags: readonly FilterOption[]
   /** Whether any filter is set; shows the reset button. */
   active: boolean
@@ -41,7 +41,7 @@ function FilterButton({ label, count, ...rest }: TriggerProps) {
 export function ActivityCategoryFilters({
   quickFilter,
   filters,
-  vehicles,
+  bikes,
   tags,
   active,
   onQuickFilterChange,
@@ -58,10 +58,10 @@ export function ActivityCategoryFilters({
       searchable: false,
     },
     {
-      key: 'vehicle' as const,
-      label: t('activities.filters.vehicle'),
-      options: vehicles,
-      value: filters.vehicleIds ?? [],
+      key: 'bike' as const,
+      label: t('activities.filters.bike'),
+      options: bikes,
+      value: filters.bikeIds ?? [],
       searchable: true,
     },
     {

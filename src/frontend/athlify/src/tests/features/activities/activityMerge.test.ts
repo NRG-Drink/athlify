@@ -14,7 +14,7 @@ const activity = (overrides: Partial<MergeSource>): MergeSource => ({
   heartRateMin: null,
   heartRateMax: null,
   heartRateAverage: null,
-  vehicle: null,
+  bike: null,
   ...overrides,
 })
 

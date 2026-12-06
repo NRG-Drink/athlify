@@ -10,7 +10,7 @@ import {
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import { TagChips } from '../../components/TagChips'
-import { vehicleLabel } from '../../lib/equipment'
+import { bikeLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
@@ -35,7 +35,7 @@ import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivitiesChecklistFilterParams = {
   type: { options: FilterOption[]; label: string }
-  vehicle: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
+  bike: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   tags: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   gadgets: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   wind: { options: FilterOption[]; label: string }
@@ -50,15 +50,15 @@ type ActivitiesGridColumnOptions = {
   showLg: boolean
   show2xl: boolean
   isUpdating: boolean
-  vehicles: readonly FilterOption[]
-  vehicleRecords: readonly NonNullable<ActivityRow['vehicle']>[]
+  bikes: readonly FilterOption[]
+  bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
   tags: readonly FilterOption[]
   tagRecords: readonly ActivityRow['tags'][number][]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
   isCreatingTag: boolean
-  hasMoreVehicles: boolean
+  hasMoreBikes: boolean
   hasMoreGadgets: boolean
   hasMoreTags: boolean
   pinnedActivityIds: ReadonlySet<string>
@@ -71,7 +71,7 @@ type ActivitiesGridColumnOptions = {
 
 const VISIBLE_TAGS = 2
 
-const gadgetNames = (row: ActivityRow) => row.gadgets.map(vehicleLabel).join(', ')
+const gadgetNames = (row: ActivityRow) => row.gadgets.map(bikeLabel).join(', ')
 function selectionOptions<T extends { id: string }>(
   records: readonly T[],
   current: readonly T[],
@@ -107,15 +107,15 @@ export function useActivitiesGridColumns({
   showLg,
   show2xl,
   isUpdating,
-  vehicles,
-  vehicleRecords,
+  bikes,
+  bikeRecords,
   gadgets,
   gadgetRecords,
   tags,
   tagRecords,
   onCreateTag,
   isCreatingTag,
-  hasMoreVehicles,
+  hasMoreBikes,
   hasMoreGadgets,
   hasMoreTags,
   pinnedActivityIds,
@@ -128,7 +128,7 @@ export function useActivitiesGridColumns({
   const filterOptions = useMemo(
     () => ({
       type: enumOptions(t, 'types', activityTypes),
-      vehicle: [...vehicles],
+      bike: [...bikes],
       tags: [...tags],
       gadgets: [...gadgets],
       wind: enumOptions(t, 'winds', winds),
@@ -138,7 +138,7 @@ export function useActivitiesGridColumns({
         { id: 'PLAIN', label: t('activities.merge.filter.plain') },
       ],
     }),
-    [gadgets, t, tags, vehicles],
+    [gadgets, t, tags, bikes],
   )
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
@@ -149,10 +149,10 @@ export function useActivitiesGridColumns({
         options: filterOptions.type,
         label: t('activities.filters.type'),
       },
-      vehicle: {
-        options: filterOptions.vehicle,
-        label: t('activities.filters.vehicle'),
-        hasMore: hasMoreVehicles,
+      bike: {
+        options: filterOptions.bike,
+        label: t('activities.filters.bike'),
+        hasMore: hasMoreBikes,
         searchable: true,
       },
       tags: {
@@ -180,7 +180,7 @@ export function useActivitiesGridColumns({
         label: t('activities.columns.merge'),
       },
     }),
-    [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreVehicles, t],
+    [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreBikes, t],
   )
   const columnDefs = useMemo<ColDef<ActivityRow>[]>(() => {
     const columns: ColDef<ActivityRow>[] = [
@@ -385,36 +385,36 @@ export function useActivitiesGridColumns({
         cellStyle: numericCellStyle,
       },
       {
-        colId: 'vehicle',
-        headerName: t('activities.columns.vehicle'),
+        colId: 'bike',
+        headerName: t('activities.columns.bike'),
         initialWidth: 160,
         minWidth: 140,
         initialHide: !showMd,
         sortable: false,
         filter: ActivityGridChecklistFilter,
-        filterParams: checklistFilterParams.vehicle,
+        filterParams: checklistFilterParams.bike,
         editable: !isUpdating,
-        valueGetter: ({ data }) => data?.vehicle?.id ?? '',
+        valueGetter: ({ data }) => data?.bike?.id ?? '',
         valueSetter: ({ data, newValue }) => {
           if (!data) return false
-          const vehicle =
+          const bike =
             typeof newValue === 'string'
-              ? (vehicleRecords.find((option) => option.id === newValue) ?? null)
+              ? (bikeRecords.find((option) => option.id === newValue) ?? null)
               : null
-          if ((data.vehicle?.id ?? '') === (vehicle?.id ?? '')) return false
-          Object.assign(data, { vehicle })
+          if ((data.bike?.id ?? '') === (bike?.id ?? '')) return false
+          Object.assign(data, { bike })
           return true
         },
         cellEditor: 'agSelectCellEditor',
         cellEditorParams: {
-          values: ['', ...vehicleRecords.map(({ id }) => id)],
+          values: ['', ...bikeRecords.map(({ id }) => id)],
           valueFormatter: ({ value }: { value: string }) => {
-            const vehicle = vehicleRecords.find((option) => option.id === value)
-            return vehicle ? vehicleLabel(vehicle) : '—'
+            const bike = bikeRecords.find((option) => option.id === value)
+            return bike ? bikeLabel(bike) : '—'
           },
         },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.vehicle ? <TruncatedText text={vehicleLabel(data.vehicle)} /> : '—',
+          data?.bike ? <TruncatedText text={bikeLabel(data.bike)} /> : '—',
       },
       {
         colId: 'elevationGain',
@@ -616,7 +616,7 @@ export function useActivitiesGridColumns({
         cellEditor: ActivityMultiSelectCellEditor,
         cellEditorPopup: true,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], vehicleLabel),
+          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], bikeLabel),
           label: t('activities.columns.gadgets'),
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
@@ -683,7 +683,7 @@ export function useActivitiesGridColumns({
     tagRecords,
     onCreateTag,
     isCreatingTag,
-    vehicleRecords,
+    bikeRecords,
   ])
   return columnDefs
 }

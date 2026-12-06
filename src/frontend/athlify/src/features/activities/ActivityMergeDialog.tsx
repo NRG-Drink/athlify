@@ -34,7 +34,7 @@ const dialogQuery = graphql`
         effort
         wind
         source
-        vehicle {
+        bike {
           id
           brand
           model
@@ -68,7 +68,7 @@ const dialogQuery = graphql`
           effort
           wind
           source
-          vehicle {
+          bike {
             id
             brand
             model
@@ -104,7 +104,7 @@ type ActivityMergeDialogProps = {
 }
 
 const hiddenColumns = new Set(['merge', 'actions'])
-const alwaysShownColumns = new Set(['description', 'vehicle'])
+const alwaysShownColumns = new Set(['description', 'bike'])
 
 /** A table of the original activities of a merged activity, with adding, removing, resetting and splitting. */
 export function ActivityMergeDialog(props: ActivityMergeDialogProps) {

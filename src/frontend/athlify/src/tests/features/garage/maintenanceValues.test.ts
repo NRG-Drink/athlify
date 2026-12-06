@@ -15,7 +15,7 @@ const cycle = bicycle.maintenanceCycles[0] as MaintenanceCycle
 
 const valid: MaintenanceFormValues = {
   name: 'Service',
-  equipment: 'vehicle:vehicle-1',
+  equipment: 'bike:bike-1',
   intervalDistance: '500',
   intervalDays: '',
   lastServiceDate: '',
@@ -35,7 +35,7 @@ describe('validateMaintenance', () => {
   it('requires a name, equipment and an interval', () => {
     expect(errorsOf({ name: '  ', equipment: '', intervalDistance: '' })).toEqual({
       name: 'Gib einen Namen für das Intervall ein.',
-      equipment: 'Wähle ein Velo oder Gadget aus.',
+      equipment: 'Wähle ein Fahrrad oder Gadget aus.',
       intervalDistance: 'Gib ein Intervall in Kilometern oder Tagen ein.',
     })
   })
@@ -73,7 +73,7 @@ describe('conversion', () => {
         description: ' ',
       }),
     ).toEqual({
-      vehicleId: null,
+      bikeId: null,
       gadgetId: 'gadget-1',
       name: 'Service',
       intervalDistance: 1.5,
@@ -86,7 +86,7 @@ describe('conversion', () => {
   it('shows a stored cycle as it is typed and sends it back unchanged', () => {
     const values = toMaintenanceValues(cycle)
 
-    expect(values.equipment).toBe('vehicle:vehicle-1')
+    expect(values.equipment).toBe('bike:bike-1')
     expect(values.lastServiceDate).toBe('01.01.2026')
     expect(toMaintenanceInput(values)).toEqual(serviceInput(cycle, '2026-01-01'))
   })
@@ -102,7 +102,7 @@ describe('mapMaintenanceErrors', () => {
     ['name', undefined, 'name', 'form.errors.required'],
     ['name', 'TOO_LONG', 'name', 'garage.validation.tooLong'],
     ['description', 'TOO_LONG', 'description', 'garage.validation.tooLong'],
-    ['vehicleId', 'EXACTLY_ONE_PARENT', 'equipment', 'garage.validation.equipmentRequired'],
+    ['bikeId', 'EXACTLY_ONE_PARENT', 'equipment', 'garage.validation.equipmentRequired'],
     [
       'intervalDistance',
       'INTERVAL_REQUIRED',

@@ -12,7 +12,7 @@ export const activitiesColumnIds = [
   'time',
   'elapsedTime',
   'distance',
-  'vehicle',
+  'bike',
   'elevationGain',
   'averageSpeed',
   'tss',
@@ -49,6 +49,7 @@ const columnStateCodec = createColumnStateCodec<ActivitiesColumnState>(
     if (!actions) return columns
     return [{ ...actions, pinned: 'left' }, ...columns.filter(({ colId }) => colId !== 'actions')]
   },
+  { vehicle: 'bike' },
 )
 
 export const parseActivitiesColumnState = columnStateCodec.parse

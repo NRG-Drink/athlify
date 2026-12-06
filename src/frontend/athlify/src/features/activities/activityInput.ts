@@ -32,7 +32,7 @@ export interface ActivityInputValues {
   distance: string
   elevationGain: string
   /** Empty for "no bicycle". */
-  vehicleId: string
+  bikeId: string
   description: string
   heartRateMin: string
   heartRateAverage: string
@@ -67,7 +67,7 @@ export interface ActivityInputSource {
   mood?: string | null
   effort?: number | null
   wind?: string | null
-  vehicle?: { id: string } | null
+  bike?: { id: string } | null
   gadgets: readonly { id: string }[]
   tags: readonly { id: string }[]
 }
@@ -106,7 +106,7 @@ export function parseDuration(raw: string): number | null {
 
 /** Minimal values for a new activity; callers set its type and valid duration and distance. */
 export function newActivityValues(
-  defaults: { type?: string | null; vehicleId?: string | null },
+  defaults: { type?: string | null; bikeId?: string | null },
   now = new Date(),
 ): ActivityInputValues {
   return {
@@ -118,7 +118,7 @@ export function newActivityValues(
     elapsedTime: null,
     distance: '',
     elevationGain: '',
-    vehicleId: defaults.vehicleId ?? '',
+    bikeId: defaults.bikeId ?? '',
     description: '',
     heartRateMin: '',
     heartRateAverage: '',
@@ -142,7 +142,7 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     elapsedTime: activity.elapsedTime ?? null,
     distance: String(activity.distance),
     elevationGain: numberText(activity.elevationGain),
-    vehicleId: activity.vehicle?.id ?? '',
+    bikeId: activity.bike?.id ?? '',
     description: activity.description ?? '',
     heartRateMin: numberText(activity.heartRateMin),
     heartRateAverage: numberText(activity.heartRateAverage),
@@ -282,7 +282,7 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     mood: values.mood || null,
     effort: optionalNumber(values.effort),
     wind: values.wind || null,
-    vehicleId: values.vehicleId || null,
+    bikeId: values.bikeId || null,
     gadgetIds: values.gadgetIds,
     tagIds: values.tagIds,
   }

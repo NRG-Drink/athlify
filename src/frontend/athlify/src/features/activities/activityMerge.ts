@@ -18,7 +18,7 @@ export type MergeSource = Pick<
   | 'heartRateMin'
   | 'heartRateMax'
   | 'heartRateAverage'
-  | 'vehicle'
+  | 'bike'
 >
 
 /** The reasons the activities do not look like one ride: different day, type or bicycle. */
@@ -27,7 +27,7 @@ export function mergeMismatches(activities: readonly MergeSource[]) {
   return {
     day: differs((row) => row.date.slice(0, 10)),
     type: differs((row) => row.type),
-    vehicle: differs((row) => row.vehicle?.id ?? ''),
+    bike: differs((row) => row.bike?.id ?? ''),
   }
 }
 
@@ -72,7 +72,7 @@ export function previewMerge(originals: readonly MergeSource[]) {
     date: first.date,
     type: first.type,
     description: first.description,
-    vehicle: first.vehicle,
+    bike: first.bike,
     time,
     elapsedTime: Math.max(Math.round((end - Date.parse(first.date)) / 1000), time),
     distance: originals.reduce((sum, row) => sum + row.distance, 0),

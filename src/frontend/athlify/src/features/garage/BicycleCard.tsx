@@ -2,15 +2,15 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, bikeLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
-import type { Gadget, Vehicle } from './garageTypes'
+import type { Gadget, Bike } from './garageTypes'
 
 interface BicycleCardProps {
-  bicycle: Vehicle
+  bicycle: Bike
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
   photoVersion: number
@@ -27,7 +27,7 @@ export function BicycleCard({
 }: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const name = vehicleLabel(bicycle)
+  const name = bikeLabel(bicycle)
 
   return (
     <Grid
@@ -81,7 +81,7 @@ export function BicycleCard({
       </Flex>
       <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
         {gadgets.length > 0
-          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(vehicleLabel).join(', ') })
+          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(bikeLabel).join(', ') })
           : t('garage.bicycles.noMountedGadgets')}
       </Text>
       <Text textStyle="sm" color="fg.muted">

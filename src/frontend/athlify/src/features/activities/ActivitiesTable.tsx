@@ -62,7 +62,7 @@ const pageQuery = graphql`
         effort
         wind
         source
-        vehicle {
+        bike {
           id
           brand
           model
@@ -93,7 +93,7 @@ const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
 
 /** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
 const responsiveColumns = [
-  ['showMd', ['description', 'vehicle']],
+  ['showMd', ['description', 'bike']],
   ['showLg', ['elevationGain', 'averageSpeed', 'tss']],
   ['show2xl', ['heartRate', 'effort', 'mood', 'wind', 'gadgets', 'tags']],
 ] as const
@@ -106,15 +106,15 @@ interface ActivitiesTableProps {
   /** The URL-backed query; the grid's own filter and sort model are sent to the server on top of it. */
   query: ActivityQuery
   filterModel: ActivityGridFilterModel
-  vehicles: readonly FilterOption[]
-  vehicleRecords: readonly NonNullable<ActivityRow['vehicle']>[]
+  bikes: readonly FilterOption[]
+  bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
   tags: readonly FilterOption[]
   tagRecords: readonly ActivityRow['tags'][number][]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
   isCreatingTag: boolean
-  hasMoreVehicles: boolean
+  hasMoreBikes: boolean
   hasMoreGadgets: boolean
   hasMoreTags: boolean
   onGridStateChange: (model: ActivityGridFilterModel, sort: ActivitySort) => void
@@ -131,15 +131,15 @@ interface ActivitiesTableProps {
 export const ActivitiesTable = memo(function ActivitiesTable({
   query,
   filterModel,
-  vehicles,
-  vehicleRecords,
+  bikes,
+  bikeRecords,
   gadgets,
   gadgetRecords,
   tags,
   tagRecords,
   onCreateTag,
   isCreatingTag,
-  hasMoreVehicles,
+  hasMoreBikes,
   hasMoreGadgets,
   hasMoreTags,
   onGridStateChange,
@@ -220,15 +220,15 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     showLg,
     show2xl,
     isUpdating: actions.isUpdating,
-    vehicles,
-    vehicleRecords,
+    bikes,
+    bikeRecords,
     gadgets,
     gadgetRecords,
     tags,
     tagRecords,
     onCreateTag,
     isCreatingTag,
-    hasMoreVehicles,
+    hasMoreBikes,
     hasMoreGadgets,
     hasMoreTags,
     pinnedActivityIds,

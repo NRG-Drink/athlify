@@ -18,7 +18,7 @@ import { Page, PageEmptyState } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { FoldIndicator } from '../../components/FoldIndicator'
-import { isDeactivated, vehicleLabel } from '../../lib/equipment'
+import { isDeactivated, bikeLabel } from '../../lib/equipment'
 import { maintenanceEvents } from '../../lib/maintenanceEvents'
 import { localDateKey } from '../../lib/period'
 import { BicycleGrid } from './BicycleGrid'
@@ -30,12 +30,12 @@ import {
 import type { PhotoChange } from './PhotoField'
 import { GadgetList } from './GadgetList'
 import { GarageSkeleton } from './GarageSkeleton'
-import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
+import type { Gadget, MaintenanceCycle, Bike } from './garageTypes'
 import { maintenanceEntries, type MaintenanceEntry } from './maintenance'
 import { MaintenanceList } from './MaintenanceList'
 import { MaintenanceFormDialog } from './MaintenanceFormDialog'
 import { serviceInput } from './maintenanceValues'
-import { deleteVehiclePhoto, putVehiclePhoto } from './vehiclePhotoApi'
+import { deleteBikePhoto, putBikePhoto } from './bikePhotoApi'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
 
@@ -51,7 +51,7 @@ const pageQuery = graphql`
         hasNextPage
       }
     }
-    vehicles(first: 200) {
+    bikes(first: 200) {
       nodes {
         id
         uid
@@ -79,7 +79,7 @@ const pageQuery = graphql`
           distanceSinceService
           daysSinceService
           status
-          vehicle {
+          bike {
             id
           }
           gadget {
@@ -107,7 +107,7 @@ const pageQuery = graphql`
           id
           name
         }
-        vehicles {
+        bikes {
           id
           nickname
           brand
@@ -123,7 +123,7 @@ const pageQuery = graphql`
           distanceSinceService
           daysSinceService
           status
-          vehicle {
+          bike {
             id
           }
           gadget {
@@ -140,7 +140,7 @@ const pageQuery = graphql`
 
 const freshData = { fetchPolicy: 'network-only' } as const
 type DeleteTarget =
-  | { kind: 'vehicle'; id: string; name: string }
+  | { kind: 'bike'; id: string; name: string }
   | { kind: 'gadget'; id: string; name: string }
   | { kind: 'maintenance'; id: string; name: string }
 
@@ -168,26 +168,26 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     },
   )
 
-  if (!data.vehicles.nodes || !data.gadgets.nodes) {
+  if (!data.bikes.nodes || !data.gadgets.nodes) {
     throw new Error('The Garage response is missing equipment.')
   }
 
-  const vehicles = data.vehicles.nodes
+  const bikes = data.bikes.nodes
   const gadgets = data.gadgets.nodes
-  const cycles = maintenanceEntries(vehicles, gadgets)
+  const cycles = maintenanceEntries(bikes, gadgets)
   const today = localDateKey(new Date())
-  const retired = (item: Vehicle | Gadget) => isDeactivated(item, today)
-  const activeVehicles = vehicles.filter((item) => !retired(item))
+  const retired = (item: Bike | Gadget) => isDeactivated(item, today)
+  const activeBikes = bikes.filter((item) => !retired(item))
   const activeGadgets = gadgets.filter((item) => !retired(item))
-  const retiredVehicles = vehicles.filter(retired)
+  const retiredBikes = bikes.filter(retired)
   const retiredGadgets = gadgets.filter(retired)
-  const retiredCount = retiredVehicles.length + retiredGadgets.length
-  const hasEquipment = vehicles.length + gadgets.length > 0
+  const retiredCount = retiredBikes.length + retiredGadgets.length
+  const hasEquipment = bikes.length + gadgets.length > 0
   const countOf = (status: string) => cycles.filter(({ cycle }) => cycle.status === status).length
   const summary = [
     t('garage.summary.due', { count: countOf('DUE') }),
     t('garage.summary.dueSoon', { count: countOf('DUE_SOON') }),
-    t('garage.summary.bicycles', { count: activeVehicles.length }),
+    t('garage.summary.bicycles', { count: activeBikes.length }),
     t('garage.summary.gadgets', { count: activeGadgets.length }),
   ].join(' · ')
 
@@ -200,8 +200,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
     setPhotoBusy(true)
     try {
-      if (photoFile) await putVehiclePhoto(uid, photoFile)
-      else await deleteVehiclePhoto(uid)
+      if (photoFile) await putBikePhoto(uid, photoFile)
+      else await deleteBikePhoto(uid)
       setPendingPhoto(null)
       setPhotoVersion((version) => version + 1)
       refresh()
@@ -215,7 +215,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
   const finishEquipment = (saved: SavedEquipment) => {
     setDialog(null)
-    if (saved.kind === 'vehicle') void savePhoto(saved)
+    if (saved.kind === 'bike') void savePhoto(saved)
     else refresh()
   }
 
@@ -247,7 +247,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
       setDeleteOpen(false)
       refresh()
     }
-    if (kind === 'vehicle') mutations.deleteVehicle(id, close)
+    if (kind === 'bike') mutations.deleteBike(id, close)
     if (kind === 'gadget') mutations.deleteGadget(id, close)
     if (kind === 'maintenance') mutations.deleteCycle(id, close)
   }
@@ -257,7 +257,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     await savePhoto(pendingPhoto)
   }
 
-  const addBicycle = () => setDialog({ kind: 'vehicle', item: null })
+  const addBicycle = () => setDialog({ kind: 'bike', item: null })
   const addGadget = () => setDialog({ kind: 'gadget', item: null })
   const addCycle = () => setDialog({ kind: 'maintenance', item: null })
   const addButton = (label: string, onClick: () => void) => (
@@ -266,12 +266,12 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
       {label}
     </Button>
   )
-  const editBicycle = (item: Vehicle) => setDialog({ kind: 'vehicle', item })
+  const editBicycle = (item: Bike) => setDialog({ kind: 'bike', item })
   const editGadget = (item: Gadget) => setDialog({ kind: 'gadget', item })
-  const deleteBicycle = (item: Vehicle) =>
-    askDelete({ kind: 'vehicle', id: item.id, name: vehicleLabel(item) })
+  const deleteBicycle = (item: Bike) =>
+    askDelete({ kind: 'bike', id: item.id, name: bikeLabel(item) })
   const deleteGadget = (item: Gadget) =>
-    askDelete({ kind: 'gadget', id: item.id, name: vehicleLabel(item) })
+    askDelete({ kind: 'gadget', id: item.id, name: bikeLabel(item) })
 
   return (
     <>
@@ -288,7 +288,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             <Portal>
               <Menu.Positioner>
                 <Menu.Content colorPalette="brand">
-                  <Menu.Item value="vehicle" onClick={addBicycle}>
+                  <Menu.Item value="bike" onClick={addBicycle}>
                     {t('garage.bicycles.add')}
                   </Menu.Item>
                   <Menu.Item value="gadget" onClick={addGadget}>
@@ -357,7 +357,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             <Heading id="garage-bicycles-heading" as="h2" size="xl">
               {t('garage.bicycles.title')}
             </Heading>
-            {vehicles.length === 0 ? (
+            {bikes.length === 0 ? (
               <PageEmptyState
                 icon={LuBike}
                 title={t('garage.bicycles.emptyTitle')}
@@ -366,16 +366,16 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
               />
             ) : (
               <BicycleGrid
-                items={activeVehicles}
+                items={activeBikes}
                 gadgets={activeGadgets}
                 photoVersion={photoVersion}
                 onEdit={editBicycle}
                 onDelete={deleteBicycle}
               />
             )}
-            {data.vehicles.pageInfo.hasNextPage && (
+            {data.bikes.pageInfo.hasNextPage && (
               <Text textStyle="sm" color="fg.muted">
-                {t('garage.moreAvailable', { shown: vehicles.length })}
+                {t('garage.moreAvailable', { shown: bikes.length })}
               </Text>
             )}
           </Stack>
@@ -416,9 +416,9 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
             </Collapsible.Trigger>
             <Collapsible.Content>
               <Stack gap="4" pt="4">
-                {retiredVehicles.length > 0 && (
+                {retiredBikes.length > 0 && (
                   <BicycleGrid
-                    items={retiredVehicles}
+                    items={retiredBikes}
                     gadgets={activeGadgets}
                     photoVersion={photoVersion}
                     onEdit={editBicycle}
@@ -438,8 +438,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         <EquipmentFormDialog
           key={`${dialog.kind}:${dialog.item?.id ?? 'new'}`}
           dialog={dialog}
-          vehicles={vehicles}
-          hasMoreVehicles={data.vehicles.pageInfo.hasNextPage}
+          bikes={bikes}
+          hasMoreBikes={data.bikes.pageInfo.hasNextPage}
           tags={data.tags}
           onClose={() => setDialog(null)}
           onSaved={finishEquipment}
@@ -449,7 +449,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         <MaintenanceFormDialog
           key={dialog.item?.id ?? 'new'}
           cycle={dialog.item}
-          vehicles={vehicles}
+          bikes={bikes}
           gadgets={gadgets}
           onClose={() => setDialog(null)}
           onSaved={finishMaintenance}

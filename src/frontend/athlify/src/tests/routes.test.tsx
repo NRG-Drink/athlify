@@ -19,10 +19,10 @@ describe('routes', () => {
   test('renders the Garage page at /garage', async () => {
     renderRoute(paths.garage)
     expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Velos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Fahrräder' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeInTheDocument()
-    expect(await screen.findByText('Noch keine Velos')).toBeInTheDocument()
+    expect(await screen.findByText('Noch keine Fahrräder')).toBeInTheDocument()
   })
 
   test('renders the Dashboard at /dashboard', async () => {

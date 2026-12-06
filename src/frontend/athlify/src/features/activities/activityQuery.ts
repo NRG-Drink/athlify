@@ -295,7 +295,7 @@ export function activityQueryVariables(query: ActivityQuery) {
   }
 }
 
-const activityFilterColumns = ['type', 'vehicle', 'tags', 'wind'] as const
+const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
 
 /** Splits an AG Grid filter model into legacy URL-backed checklists and other column filters. */
 export function splitActivityFilterModel(model: ActivityGridFilterModel): {
@@ -329,7 +329,7 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'gridFilters'>) {
   const model: ActivityGridFilterModel = { ...query.gridFilters }
   if (query.filters.types?.length) model.type = { values: query.filters.types as ActivityType[] }
-  if (query.filters.vehicleIds?.length) model.vehicle = { values: query.filters.vehicleIds }
+  if (query.filters.bikeIds?.length) model.bike = { values: query.filters.bikeIds }
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
   if (query.filters.winds?.length) model.wind = { values: query.filters.winds as Wind[] }
   return model

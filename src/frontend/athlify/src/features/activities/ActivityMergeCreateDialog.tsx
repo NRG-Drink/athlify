@@ -27,7 +27,7 @@ const originalsQuery = graphql`
           heartRateMin
           heartRateMax
           heartRateAverage
-          vehicle {
+          bike {
             id
             brand
             model
@@ -87,7 +87,7 @@ function MergePreview({
   const format = useFormat()
   const merged = previewMerge(originals)
   const mismatches = mergeMismatches(originals)
-  const hasMismatch = mismatches.day || mismatches.type || mismatches.vehicle
+  const hasMismatch = mismatches.day || mismatches.type || mismatches.bike
 
   const duration = (seconds: number) =>
     `${formatDuration(seconds)} ${t('activities.units.duration')}`
@@ -152,7 +152,7 @@ function MergePreview({
         {hasMismatch && (
           <Text role="status" color="fg.warning">
             {t('activities.merge.create.mismatch', {
-              reasons: (['day', 'type', 'vehicle'] as const)
+              reasons: (['day', 'type', 'bike'] as const)
                 .filter((key) => mismatches[key])
                 .map((key) => t(`activities.merge.mismatch.${key}`))
                 .join(', '),

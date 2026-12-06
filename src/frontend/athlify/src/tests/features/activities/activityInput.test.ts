@@ -191,7 +191,7 @@ describe('validate', () => {
 
 describe('toInput', () => {
   it('maps text to the mutation input with null for empty optional fields', () => {
-    expect(toInput(valid({ description: '  ', vehicleId: '' }))).toEqual({
+    expect(toInput(valid({ description: '  ', bikeId: '' }))).toEqual({
       date: now.toISOString(),
       type: 'ROAD',
       time: 5400,
@@ -205,7 +205,7 @@ describe('toInput', () => {
       mood: null,
       effort: null,
       wind: null,
-      vehicleId: null,
+      bikeId: null,
       gadgetIds: [],
       tagIds: [],
     })
@@ -222,7 +222,7 @@ describe('toInput', () => {
         effort: '7',
         mood: 'GOOD',
         wind: 'LIGHT',
-        vehicleId: 'vehicle-1',
+        bikeId: 'bike-1',
         gadgetIds: ['gadget-1'],
         tagIds: ['tag-1', 'tag-2'],
       }),
@@ -236,7 +236,7 @@ describe('toInput', () => {
       effort: 7,
       mood: 'GOOD',
       wind: 'LIGHT',
-      vehicleId: 'vehicle-1',
+      bikeId: 'bike-1',
       gadgetIds: ['gadget-1'],
       tagIds: ['tag-1', 'tag-2'],
     })
@@ -266,7 +266,7 @@ describe('input values', () => {
     mood: null,
     effort: null,
     wind: 'CALM',
-    vehicle: { id: 'vehicle-1' },
+    bike: { id: 'bike-1' },
     gadgets: [{ id: 'gadget-1' }],
     tags: [],
   }
@@ -275,11 +275,11 @@ describe('input values', () => {
     expect(newActivityValues({}, now)).toMatchObject({
       date: '12.10.2026, 07:30',
       type: 'ROAD',
-      vehicleId: '',
+      bikeId: '',
     })
-    expect(newActivityValues({ type: 'INDOOR', vehicleId: 'vehicle-2' }, now)).toMatchObject({
+    expect(newActivityValues({ type: 'INDOOR', bikeId: 'bike-2' }, now)).toMatchObject({
       type: 'INDOOR',
-      vehicleId: 'vehicle-2',
+      bikeId: 'bike-2',
     })
   })
 
@@ -292,7 +292,7 @@ describe('input values', () => {
       time: 3725,
       distance: '98',
       elevationGain: '',
-      vehicleId: 'vehicle-1',
+      bikeId: 'bike-1',
       heartRateAverage: '142',
       wind: 'CALM',
       mood: '',

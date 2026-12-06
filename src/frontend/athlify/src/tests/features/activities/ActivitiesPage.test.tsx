@@ -29,7 +29,7 @@ const activity: Record<string, unknown> & { id: string } = {
   mood: null,
   effort: null,
   wind: null,
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
@@ -60,7 +60,7 @@ const response = (nodes = [activity]) => ({
       },
     },
     latest: { nodes: [] },
-    vehicles: { nodes: [], pageInfo: { hasNextPage: false } },
+    bikes: { nodes: [], pageInfo: { hasNextPage: false } },
     gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
   },

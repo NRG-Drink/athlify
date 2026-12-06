@@ -67,8 +67,8 @@ export function activityInputFromCellChange(
       values.wind = next
       break
     }
-    case 'vehicle':
-      values.vehicleId = nextText
+    case 'bike':
+      values.bikeId = nextText
       break
     case 'gadgets':
       if (!Array.isArray(value)) return null

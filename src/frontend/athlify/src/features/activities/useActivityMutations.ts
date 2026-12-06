@@ -27,7 +27,7 @@ const createMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model
@@ -67,7 +67,7 @@ const updateMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model

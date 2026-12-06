@@ -42,14 +42,14 @@ const base: Activity = {
   effort: null,
   wind: null,
   source: 'MANUAL',
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
 
 const canyon = {
-  __typename: 'Vehicle',
-  id: 'vehicle-1',
+  __typename: 'Bike',
+  id: 'bike-1',
   brand: 'Canyon',
   model: 'Grail',
   nickname: null,
@@ -62,7 +62,7 @@ const second: Activity = {
   type: 'GRAVEL',
   description: null,
   heartRateAverage: 142,
-  vehicle: canyon,
+  bike: canyon,
   source: 'MERGED',
 }
 
@@ -79,7 +79,7 @@ const rows = (nodes: Activity[]) => ({
 const lookups = (latest: Activity | undefined = base) => ({
   data: {
     latest: { nodes: latest ? [{ id: latest.id, type: latest.type }] : [] },
-    vehicles: { nodes: [canyon], pageInfo: { hasNextPage: false } },
+    bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
         { __typename: 'Gadget', id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
@@ -559,7 +559,7 @@ describe('ActivitiesPage editing', () => {
       time: 3600,
       distance: 30,
       description: null,
-      vehicle: canyon,
+      bike: canyon,
     }
 
     const creating = (before: Activity[], after: Activity[], latest?: Activity) => {
@@ -582,7 +582,7 @@ describe('ActivitiesPage editing', () => {
         type: 'GRAVEL',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
@@ -603,7 +603,7 @@ describe('ActivitiesPage editing', () => {
         time: 60,
         distance: 0,
         description: 'Neue Aktivität',
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
@@ -641,7 +641,7 @@ describe('ActivitiesPage editing', () => {
         type: 'ROAD',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
       })
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
