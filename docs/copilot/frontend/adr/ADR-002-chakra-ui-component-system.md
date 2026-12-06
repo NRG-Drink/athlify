@@ -52,9 +52,7 @@ scope.
 
 ### Negative / Trade-offs
 
-- Tailwind CSS v4 is still loaded through `src/index.css`. Whether Tailwind
-  stays next to Chakra is **open**. Keeping both means two styling systems
-  and two CSS resets.
+- Tailwind CSS was removed; see [ADR-024](ADR-024-chakra-only-styling.md).
 - Three prototype chart variants (plain Recharts, Chakra Charts, hybrid)
   still exist. The chart approach for product views is **open**.
 

@@ -51,7 +51,7 @@ The product is under active development. The repository currently contains:
 
 | Area     | Technology                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------- |
-| Frontend | React 19, TypeScript, Vite, Chakra UI v3 (custom theme), Tailwind CSS v4, react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
+| Frontend | React 19, TypeScript, Vite, Chakra UI v3 (custom theme), react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
 | Backend  | .NET 10, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
 | Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend)      |
 

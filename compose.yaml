@@ -24,8 +24,9 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__postgres-db: Host=db;Port=5432;Database=${POSTGRES_DB:-athlify};Username=${POSTGRES_USER:-athlify}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
-      Database__AutoMigrate: "true"
       Wahoo__EncryptionKey: ${WAHOO_ENCRYPTION_KEY:-}
+      Database__AutoMigrate: "true"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY must be set (see docs/CONFIGURATION.md)}
     depends_on:
       db:
         condition: service_healthy

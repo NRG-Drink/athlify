@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './theme/fonts'
-import './index.css'
 import './i18n'
 import { ChakraProviderAthlify } from './components/ui/ChakraProviderAthlify.tsx'
 import { routes } from './routes.tsx'
@@ -16,12 +15,12 @@ const router = createBrowserRouter(routes)
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AuthAndRelayProvider>
-      <ChakraProviderAthlify>
+    <ChakraProviderAthlify>
+      <AuthAndRelayProvider>
         <SetupStatusProvider>
           <RouterProvider router={router} />
         </SetupStatusProvider>
-      </ChakraProviderAthlify>
-    </AuthAndRelayProvider>
+      </AuthAndRelayProvider>
+    </ChakraProviderAthlify>
   </StrictMode>,
 )

@@ -109,7 +109,7 @@ with two services:
 | Service | Role | Published by default |
 | --- | --- | --- |
 | `db` | PostgreSQL with the `postgres-data` named volume | No |
-| `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations and development-user provisioning | `WEB_PORT` (default `8080`) |
+| `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations | `WEB_PORT` (default `8080`) |
 
 Start a clean stack with:
 
@@ -130,6 +130,13 @@ into the image.
 
 The Compose stack starts without any user and without sample data. Sample
 data comes only from the explicit seed tests (see the table above).
+
+Compose requires `JWT_SIGNING_KEY` in `.env`: at least 32 random bytes that
+sign access tokens. Generate one with `openssl rand -base64 48` (or
+`[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))` in
+PowerShell). The application refuses to start with a short or default key.
+The service sets `Database__AutoMigrate=true`, so pending migrations are
+applied at startup in every environment.
 
 ### First start
 

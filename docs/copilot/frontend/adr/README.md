@@ -24,12 +24,13 @@ considered before creating a frontend-specific ADR.
 | [ADR-014](ADR-014-dashboard-client-side-aggregation.md) | Dashboard aggregates on the client | Proposed |
 | [ADR-015](ADR-015-shared-table-tooltips.md) | Data tables share one Chakra tooltip implementation | Proposed |
 | [ADR-019](ADR-019-activities-calendar-and-shared-filter-state.md) | The activities calendar shares the table's filter state and loads its weeks outside the Relay store | Proposed |
+| [ADR-024](ADR-024-chakra-only-styling.md) | Chakra UI is the only styling system | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the
 identifier convention is [shared ADR-006](../../adr/ADR-006-relay-global-ids.md).
 The GraphQL client (Relay) is recorded in ADR-007. State management beyond the
-Relay store and the Tailwind/Chakra coexistence have not been decided. Record
+Relay store has not been decided. Record
 them here once they are decided.
 
 ## When to write an ADR
