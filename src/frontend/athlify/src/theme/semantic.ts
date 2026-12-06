@@ -43,6 +43,9 @@ export const semanticColors = {
     secondary: pair(brand[900], '#6E8BFF'),
     effort: pair(spark[600], spark[400]),
     form: pair(lavender[600], lavender[400]),
+    ctl: pair('#1A63BE', '#4DA3FF'),
+    atl: pair('#C41F6A', '#FF5BA7'),
+    tsb: pair('#B05000', '#FF9A3D'),
   },
   maintenance: {
     ok: {

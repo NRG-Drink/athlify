@@ -10,12 +10,6 @@ namespace Athlify.Api.Tests;
 /// <summary>The calculated Garage fields: ridden distance of bicycles and gadgets and the maintenance status.</summary>
 public class EquipmentDistanceTests
 {
-    private static DateTime Day(int day, int hour = 8) => new(2025, 6, day, hour, 0, 0, DateTimeKind.Utc);
-
-    private static async Task<string> RideAsync(
-        HttpClient client, DateTime date, double distance, string? vehicleId = null, params string[] gadgetIds) =>
-        Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, vehicleId: vehicleId, gadgetIds: gadgetIds)));
-
     private static Task<JsonElement> GarageAsync(HttpClient client) => DataAsync(client, GarageQuery);
 
     [Test]

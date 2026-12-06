@@ -74,8 +74,9 @@ follows the operating system. Every rule below holds in both modes.
 | `brand.emphasized` | Hover outline of an unselected KPI tile. |
 | `brand.focusRing` | Focus rings, drawn outside the element (`focusVisibleRing="outside"`). |
 | `spark.fg`, `spark.solid` | Effort and power data only (TSS, watts). |
-| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon. |
-| `chart.primary`, `chart.secondary`, `chart.effort`, `chart.form` | Chart series, in that order. |
+| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon; also the navigation's due badge (count and icon). |
+| `chart.primary`, `chart.secondary`, `chart.effort`, `chart.form` | Chart series, in that order; series with a fixed colour (below) do not use up a palette colour. |
+| `chart.ctl`, `chart.atl`, `chart.tsb` | Fitness (blue), Fatigue (pink) and Form (orange): fixed colours that always mark these three values, in every chart and in the activities calendar week summary. They are never used for other series. |
 
 - **Blue means the app and interaction.** The App Layout sets
   `colorPalette="brand"`. Portal content (dialogs, toasts) sits outside it,
@@ -89,6 +90,10 @@ follows the operating system. Every rule below holds in both modes.
 - **Charts.** `chart.secondary` and `chart.form` never appear in the same
   chart. Never tell series apart by colour alone: add labels, markers or
   line styles.
+- **Value axes.** Series of one unit share a y-axis. Fitness, Fatigue and Form
+  share one axis titled "Fitness" so that their proportions stay true; TSS
+  keeps its own axis because its sums are far larger. An axis with negative
+  values draws a visible zero line (`fg.muted`, 1.5px).
 - **Contrast floors.** Text needs 4.5:1 and graphics, focus rings and
   meaningful icons need 3:1 in both modes. `src/tests/theme/contrast.test.ts`
   enforces this for the theme. New colour pairs in views must meet it too.
@@ -123,6 +128,11 @@ follows the operating system. Every rule below holds in both modes.
   line height 1 (2rem below sm, 2.5rem from sm; 1.5rem/2rem inside a
   KPI tile). Always pair it with a unit in `fg.muted`, a `kicker` label and
   a comparison period ("in 30 Tagen").
+- **`textStyle="kpiSmall"`:** the same italic Barlow with tabular numerals
+  at 1.375rem and line height 1.2, for values inside compact surfaces: the
+  rows of the chart hover details and the Fitness, Fatigue and Form tiles of
+  the calendar week summary. In the hover details the unit follows in
+  `fg.muted`; the tiles carry the value name above it instead.
 - **`textStyle="kicker"`:** 0.75rem, semibold, uppercase, 0.08em tracking.
   It is `brand.fg` by default and `fg.muted` inside tiles.
 - **Wordmark:** "Athlify" beside the mark is bold, 1.125rem, −0.02em.
@@ -146,6 +156,12 @@ In short:
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
+- **Due badge:** the `DUE` `StatusBadge` with the number of due maintenance
+  cycles ("99+" above 99), hidden at zero or while unknown. It sits above
+  the end of the header's Garage label, never reaching into the next tab, and
+  at the top right of the menu button, taking no width; in the drawer it ends
+  the Garage row. No animation; it is hidden from
+  screen readers, and the link's and button's accessible names say the number.
 
 ## Shape, depth and motion
 
@@ -379,6 +395,8 @@ Before designing something new, check whether one of these already covers it
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
 | `DataTable` | Every list table, sorted by the server (controlled `sort`; a first click sorts descending). It also renders the count above the rows (`count`, 0.875rem `fg.muted`) and "load more" with its inline error (`pagination`), so tables never build these themselves; `DataTableSkeleton` is their loading state. The header spans the full width: every header cell, the row-actions column included, is sticky on `bg`, so rows never show through it while scrolling. A column with a `description` explains itself in a tooltip (see below). A column can declare a `filter`: its trigger shows the ticked count (`brand.subtle` badge with `brand.fg`) and opens a `FilterPopover`. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
+| Chart hover details (`TrendChart`) | The popover of the hovered bucket. A `fg.muted` title (the period) over one row per series in a four-column grid: colour swatch, name, right-aligned `kpiSmall` value (negative with a real minus sign) and the unit in `fg.muted`. A series without a value keeps its row with a muted "—", so the popover does not change height; events follow in their own colour. |
+| Calendar week summary (`CalendarGrid`) | Week title in `fg.muted`, one size larger than the hover title, then the Fitness, Fatigue and Form tiles (1px border in the value's fixed colour at 40 %, no fill, name above a `kpiSmall` value), then time, distance, TSS and elevation gain as label and value rows. |
 | `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. `DataTable` columns set `description`; self-explaining headers there get none. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
@@ -388,6 +406,7 @@ Before designing something new, check whether one of these already covers it
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
 | `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
+| `DueCountBadge` (`layouts/`) | The navigation's due maintenance count, placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |

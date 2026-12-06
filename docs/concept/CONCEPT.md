@@ -103,8 +103,8 @@ opens the personal Dashboard like any other user after login.
 
 The Dashboard is the central view after login. It shows an understandable summary of personal cycling data:
 
-- **Track Metrics**: distance in kilometers, time in hours, elevation gain, TSS (Training Stress Score) and speed in km/h.
-- **Fitness Metrics**: Fitness (CTL – Chronic Training Load), Fatigue (ATL – Acute Training Load) and Form (TSB – Training Stress Balance).
+- **Track Metrics**: distance in kilometers, time in hours, elevation gain and speed in km/h.
+- **Fitness Metrics**: TSS (Training Stress Score), Fitness (Chronic Training Load, CTL), Fatigue (Acute Training Load, ATL) and Form (Training Stress Balance, TSB). These values have no physical unit. The Dashboard shows the speaking name as description and the abbreviation as unit, for example "Fitness: 12 CTL", "Fatigue: 40 ATL" ("Müdigkeit" in German), "Form: -28 TSB" and "Training: 100 TSS". Metric pickers and table headers write the name with the abbreviation in brackets, such as "Fitness (CTL)".
 - **Body Metrics**: weight, body-fat percentage, muscle percentage, water percentage and bone mass.
 - Activity distribution by bicycle type.
 - Distance development over time.
@@ -289,6 +289,15 @@ values; they are not stored, and the Garage only displays them
   When both intervals are set, the worse one decides.
 - A last service date may be at most one day in the future, like activity
   dates.
+
+**Due badge in the navigation.** The Garage entry of the Primary Navigation
+shows how many of the user's maintenance cycles are `DUE`; `DUE_SOON` is not
+counted, and the number matches the "due" figure of the Garage. On small
+screens the menu button shows it too, so it is visible without opening the
+menu. Above 99 it reads "99+". Nothing is shown at zero or while the number is
+unknown (loading or failed). It is updated after a change in the Garage and
+otherwise at the next page change, also for changes caused by rides or by days
+passing; there is no polling.
 
 ### 3.6 Body-Stats
 
@@ -508,18 +517,19 @@ The wireframes show the domain views of the application. They do not prescribe a
 
 ```text
 ┌────────────────────────────────────────────────────┐
-│ Athlify  Dashboard | Activities | Garage | Stats    │
+│ Athlify  Dashboard | Activities | Garage ▲3 | Stats │
 │                         | Events                    │
+│ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
 │ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
 │ Compare: [Off] [Last year] [Previous]              │
 │ Layout: [Side by side] [Stacked]                   │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
-│ [Distance] [Time] [Elevation] [TSS] [Speed]        │
+│ [Distance] [Time] [Elevation] [Speed]              │
 ├────────────────────────────────────────────────────┤
 │ FITNESS METRICS                                    │
-│ [Fitness / CTL] [Fatigue / ATL] [Form / TSB]       │
+│ [TSS] [Fitness / CTL] [Fatigue / ATL] [Form / TSB] │
 ├────────────────────────────────────────────────────┤
 │ BODY METRICS                                       │
 │ [Weight] [Fat] [Muscle] [Water] [Bone]             │

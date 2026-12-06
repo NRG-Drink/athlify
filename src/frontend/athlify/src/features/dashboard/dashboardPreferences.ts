@@ -8,6 +8,7 @@ import {
 } from '../../components/saved-views/useSavedViews'
 import {
   chartMetricById,
+  currentChartMetricId,
   chartMetricGroups,
   chartMetrics,
   chartMetricsOfGroup,
@@ -69,7 +70,8 @@ export const defaultDashboardPreferences: DashboardPreferences = {
 export function parseChartKinds(raw: unknown): Record<string, ChartKind> {
   if (typeof raw !== 'object' || raw === null) return {}
   const kinds: Record<string, ChartKind> = {}
-  for (const [id, stored] of Object.entries(raw)) {
+  for (const [storedId, stored] of Object.entries(raw)) {
+    const id = currentChartMetricId(storedId)
     const kind = parseChartKind(stored)
     if (kind && chartMetricById(id)) kinds[id] = kind
   }

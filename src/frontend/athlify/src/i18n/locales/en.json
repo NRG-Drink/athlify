@@ -8,7 +8,9 @@
       "bodyStats": "Body-Stats",
       "events": "Events",
       "settings": "Settings",
-      "adminUsers": "User management"
+      "adminUsers": "User management",
+      "dueMaintenance_one": ", {{count}} maintenance interval due",
+      "dueMaintenance_other": ", {{count}} maintenance intervals due"
     },
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
@@ -90,7 +92,7 @@
         "distance": "Distance",
         "hours": "Time",
         "elevationGain": "Elevation gain",
-        "tss": "TSS",
+        "tss": "Training",
         "speed": "Speed"
       },
       "track": {
@@ -98,9 +100,9 @@
       },
       "fitness": {
         "title": "Fitness",
-        "ctl": "CTL",
-        "atl": "ATL",
-        "tsb": "TSB"
+        "ctl": "Fitness",
+        "atl": "Fatigue",
+        "tsb": "Form"
       },
       "body": {
         "title": "Body"
@@ -181,6 +183,8 @@
     "layout": {
       "skipToContent": "Skip to content",
       "openMenu": "Open menu",
+      "openMenuWithDue_one": "Open menu, {{count}} maintenance interval due",
+      "openMenuWithDue_other": "Open menu, {{count}} maintenance intervals due",
       "closeMenu": "Close menu",
       "userMenu": "User menu",
       "colorMode": "Toggle color mode"

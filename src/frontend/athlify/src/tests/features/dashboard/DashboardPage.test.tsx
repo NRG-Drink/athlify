@@ -349,7 +349,7 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 1' })).toBeVisible()
     expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
       ['track.distance'],
-      ['fitness.ctl'],
+      ['fitness.tss'],
     ])
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
     expect(within(second).getByRole('button', { name: 'Fitness (1)' })).toBeVisible()
@@ -376,7 +376,7 @@ describe('DashboardPage', () => {
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
 
     await user.click(within(second).getByRole('button', { name: 'Fitness (1)' }))
-    await user.click(await screen.findByRole('checkbox', { name: 'TSB' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Form (TSB)' }))
 
     expect(storedCharts().map((chart: { metrics: string[] }) => chart.metrics)).toEqual([
       ['track.distance'],
