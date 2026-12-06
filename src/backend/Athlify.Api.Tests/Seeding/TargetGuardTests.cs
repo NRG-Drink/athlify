@@ -43,6 +43,14 @@ public class TargetGuardTests
     }
 
     [Test]
+    public async Task AnInvalidConnectionStringIsRefusedWithAMessage()
+    {
+        var exception = Assert.Throws<SeedException>(() => DatabaseTarget.From("not a connection string"));
+
+        await Assert.That(exception.Message).Contains("not valid");
+    }
+
+    [Test]
     public async Task TheTargetNeverShowsThePassword()
     {
         var target = DatabaseTarget.From("Host=localhost;Port=5094;Database=athlify;Username=postgres;Password=secret");

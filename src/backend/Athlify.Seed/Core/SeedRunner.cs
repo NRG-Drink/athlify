@@ -73,10 +73,9 @@ public sealed class SeedRunner(SeedRegistry registry)
             await transaction.CommitAsync(cancellationToken);
             return rows;
         }
-        catch
+        finally
         {
             context.Db.ChangeTracker.Clear();
-            throw;
         }
     }
 }
