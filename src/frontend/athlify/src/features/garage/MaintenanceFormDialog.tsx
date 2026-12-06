@@ -9,7 +9,7 @@ import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { equipmentOptionLabel } from '../../lib/equipment'
 import { inputLimit } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { Gadget, MaintenanceCycle, Bike } from './garageTypes'
+import type { EquipmentItem, EquipmentKind, Gadget, MaintenanceCycle, Bike } from './garageTypes'
 import {
   equipmentValue,
   MAX_CYCLE_DESCRIPTION_LENGTH,
@@ -74,7 +74,7 @@ export function MaintenanceFormDialog({
   }
 
   const today = localDateKey(new Date())
-  const options = (kind: 'bike' | 'gadget', items: readonly (Bike | Gadget)[]) =>
+  const options = (kind: EquipmentKind, items: readonly EquipmentItem[]) =>
     items.map((item) => ({
       id: equipmentValue(kind, item.id),
       label: equipmentOptionLabel(item, today, t),

@@ -29,84 +29,70 @@ public sealed partial class BikeQuery
 }
 
 [MutationType]
-public sealed partial class BikeMutation(EquipmentValidation equipmentValidation, BikeNode bikeNode)
+public sealed partial class BikeMutation(BikeCrud crud)
 {
-    public async Task<Bike> CreateBike(
+    public Task<Bike> CreateBike(
         BikeInput bike,
         QueryContext<Bike> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(bike);
-        var created = new Bike();
-        await ApplyAsync(created, bike, db, cancellationToken);
-        db.Bikes.Add(created);
-        await db.SaveChangesAsync(cancellationToken);
-        return (await bikeNode.GetAsync(created.Id, query, db, cancellationToken))!;
-    }
+        CancellationToken cancellationToken) =>
+        crud.CreateAsync(bike, query, db, cancellationToken);
 
-    public async Task<Bike?> UpdateBike(
+    public Task<Bike?> UpdateBike(
         [ID<Bike>] int id,
         BikeInput bike,
         QueryContext<Bike> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(bike);
-        var existing = await db.Bikes.Include(v => v.Tags).FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
-
-        await ApplyAsync(existing, bike, db, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        return await bikeNode.GetAsync(id, query, db, cancellationToken);
-    }
+        CancellationToken cancellationToken) =>
+        crud.UpdateAsync(id, bike, query, db, cancellationToken);
 
     [ID<Bike>]
-    public async Task<int?> DeleteBike(
+    public Task<int?> DeleteBike(
         [ID<Bike>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var existing = await db.Bikes
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+        CancellationToken cancellationToken) =>
+        crud.DeleteAsync(id, db, cancellationToken);
+}
+
+/// <summary>What only bicycles do: they have no links to edit, and deleting one frees its activities and photo.</summary>
+public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bike, BikeInput>(validation)
+{
+    protected override DbSet<Bike> Set(AthlifyDbContext db) => db.Bikes;
+
+    protected override IQueryable<Bike> WithEditedLinks(IQueryable<Bike> source) =>
+        source.Include(v => v.Tags);
+
+    protected override IQueryable<Bike> WithDeletedRecords(IQueryable<Bike> source) =>
+        source
             .Include(v => v.Tags)
             .Include(v => v.Gadgets)
             .Include(v => v.Activities)
-            .Include(v => v.MaintenanceCycles)
-            .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
+            .Include(v => v.MaintenanceCycles);
 
+    protected override Task ApplyLinksAsync(
+        Bike target,
+        BikeInput input,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    protected override async Task RemoveDependentsAsync(
+        Bike existing,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
         foreach (var activity in existing.Activities)
         {
             activity.BikeId = null;
         }
 
-        existing.Tags.Clear();
         existing.Gadgets.Clear();
-        db.MaintenanceCycles.RemoveRange(existing.MaintenanceCycles);
         var photo = await db.BikePhotos
-            .SingleOrDefaultAsync(existingPhoto => existingPhoto.BikeId == id, cancellationToken);
+            .SingleOrDefaultAsync(existingPhoto => existingPhoto.BikeId == existing.Id, cancellationToken);
         if (photo is not null)
         {
             db.BikePhotos.Remove(photo);
         }
-        db.Bikes.Remove(existing);
-        await db.SaveChangesAsync(cancellationToken);
-        return id;
-    }
-
-    private async Task ApplyAsync(Bike target, BikeInput input, AthlifyDbContext db, CancellationToken cancellationToken)
-    {
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
-
-        equipmentValidation.Apply(target, input);
-        Links.ReplaceWith(target.Tags, tags);
     }
 }
 

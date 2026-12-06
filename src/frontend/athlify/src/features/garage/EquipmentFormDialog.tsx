@@ -5,7 +5,7 @@ import { Checklist } from '../../components/Checklist'
 import { FormDialog } from '../../components/FormDialog'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
-import { equipmentOptionLabel, bikeLabel } from '../../lib/equipment'
+import { equipmentOptionLabel, equipmentLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { EquipmentFields } from './EquipmentFields'
 import {
@@ -97,19 +97,16 @@ export function EquipmentFormDialog({
     showErrors(found)
     if (Object.keys(found).length > 0) return
     const input = toEquipmentInput(values)
-    if (dialog.kind === 'bike') {
-      const callbacks = {
-        onSuccess: (uid: string) => onSaved({ kind: 'bike', uid, ...photo }),
+    mutations.saveEquipment(
+      { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds },
+      {
+        onSuccess: (uid) =>
+          onSaved(
+            dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' },
+          ),
         onFieldErrors: showErrors,
-      }
-      if (dialog.item) mutations.updateBike(dialog.item.id, input, callbacks)
-      else mutations.createBike(input, callbacks)
-      return
-    }
-    const gadget = { ...input, bikeIds }
-    const callbacks = { onSuccess: () => onSaved({ kind: 'gadget' }), onFieldErrors: showErrors }
-    if (dialog.item) mutations.updateGadget(dialog.item.id, gadget, callbacks)
-    else mutations.createGadget(gadget, callbacks)
+      },
+    )
   }
 
   const today = localDateKey(new Date())
@@ -131,7 +128,7 @@ export function EquipmentFormDialog({
             value={photo}
             onChange={setPhoto}
             hasPhoto={dialog.item?.hasPhoto ?? false}
-            name={dialog.item ? bikeLabel(dialog.item) : title}
+            name={dialog.item ? equipmentLabel(dialog.item) : title}
           />
         )}
         <EquipmentFields

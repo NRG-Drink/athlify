@@ -8,7 +8,7 @@ import { useRememberedSearch } from '../../../components/useRememberedSearch'
 import { Page, PageErrorState } from '../../../components/Page'
 import { QueryBoundary } from '../../../components/QueryBoundary'
 import { localeFor } from '../../../i18n/useFormat'
-import { bikeLabel } from '../../../lib/equipment'
+import { equipmentLabel } from '../../../lib/equipment'
 import { dateFromKey, localDateKey } from '../../../lib/period'
 import { useFetchKey } from '../../../relay/useFetchKey'
 import { ActivitiesViewToggle } from '../ActivitiesViewToggle'
@@ -89,11 +89,11 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
   )
   const bikes = useMemo(
     () =>
-      options.bikes?.nodes?.map((item) => ({ id: item.id, label: bikeLabel(item) })) ?? [],
+      options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
     [options.bikes],
   )
   const gadgets = useMemo(
-    () => options.gadgets?.nodes?.map((item) => ({ id: item.id, label: bikeLabel(item) })) ?? [],
+    () => options.gadgets?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
     [options.gadgets],
   )
   const tags = useMemo(

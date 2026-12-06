@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isDeactivated, bikeLabel } from '../../lib/equipment'
+import { isDeactivated, equipmentLabel } from '../../lib/equipment'
 
-describe('bikeLabel', () => {
+describe('equipmentLabel', () => {
   it('prefers the nickname', () => {
-    expect(bikeLabel({ brand: 'Canyon', model: 'Grail', nickname: 'Gravi' })).toBe('Gravi')
+    expect(equipmentLabel({ brand: 'Canyon', model: 'Grail', nickname: 'Gravi' })).toBe('Gravi')
   })
 
   it('falls back to brand and model', () => {
-    expect(bikeLabel({ brand: 'Canyon', model: 'Grail', nickname: null })).toBe('Canyon Grail')
-    expect(bikeLabel({ brand: 'Canyon', model: 'Grail' })).toBe('Canyon Grail')
+    expect(equipmentLabel({ brand: 'Canyon', model: 'Grail', nickname: null })).toBe('Canyon Grail')
+    expect(equipmentLabel({ brand: 'Canyon', model: 'Grail' })).toBe('Canyon Grail')
   })
 })
 

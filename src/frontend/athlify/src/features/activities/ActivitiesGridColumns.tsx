@@ -10,7 +10,7 @@ import {
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import { TagChips } from '../../components/TagChips'
-import { bikeLabel } from '../../lib/equipment'
+import { equipmentLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
@@ -73,7 +73,7 @@ type ActivitiesGridColumnOptions = {
 
 const VISIBLE_TAGS = 2
 
-const gadgetNames = (row: ActivityRow) => row.gadgets.map(bikeLabel).join(', ')
+const gadgetNames = (row: ActivityRow) => row.gadgets.map(equipmentLabel).join(', ')
 function selectionOptions<T extends { id: string }>(
   records: readonly T[],
   current: readonly T[],
@@ -461,11 +461,11 @@ export function useActivitiesGridColumns({
           values: ['', ...bikeRecords.map(({ id }) => id)],
           valueFormatter: ({ value }: { value: string }) => {
             const bike = bikeRecords.find((option) => option.id === value)
-            return bike ? bikeLabel(bike) : '—'
+            return bike ? equipmentLabel(bike) : '—'
           },
         },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.bike ? <TruncatedText text={bikeLabel(data.bike)} /> : '—',
+          data?.bike ? <TruncatedText text={equipmentLabel(data.bike)} /> : '—',
       },
       {
         colId: 'elevationGain',
@@ -675,7 +675,7 @@ export function useActivitiesGridColumns({
         cellEditor: ActivityMultiSelectCellEditor,
         cellEditorPopup: true,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], bikeLabel),
+          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], equipmentLabel),
           label: t('activities.columns.gadgets'),
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>

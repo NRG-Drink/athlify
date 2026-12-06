@@ -29,79 +29,64 @@ public sealed partial class GadgetQuery
 }
 
 [MutationType]
-public sealed partial class GadgetMutation(EquipmentValidation equipmentValidation, GadgetNode gadgetNode)
+public sealed partial class GadgetMutation(GadgetCrud crud)
 {
-    public async Task<Gadget> CreateGadget(
+    public Task<Gadget> CreateGadget(
         GadgetInput gadget,
         QueryContext<Gadget> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(gadget);
-        var created = new Gadget();
-        await ApplyAsync(created, gadget, db, cancellationToken);
-        db.Gadgets.Add(created);
-        await db.SaveChangesAsync(cancellationToken);
-        return (await gadgetNode.GetAsync(created.Id, query, db, cancellationToken))!;
-    }
+        CancellationToken cancellationToken) =>
+        crud.CreateAsync(gadget, query, db, cancellationToken);
 
-    public async Task<Gadget?> UpdateGadget(
+    public Task<Gadget?> UpdateGadget(
         [ID<Gadget>] int id,
         GadgetInput gadget,
         QueryContext<Gadget> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(gadget);
-        var existing = await db.Gadgets
-            .Include(g => g.Tags)
-            .Include(g => g.Bikes)
-            .FirstOrDefaultAsync(g => g.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
-
-        await ApplyAsync(existing, gadget, db, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        return await gadgetNode.GetAsync(id, query, db, cancellationToken);
-    }
+        CancellationToken cancellationToken) =>
+        crud.UpdateAsync(id, gadget, query, db, cancellationToken);
 
     [ID<Gadget>]
-    public async Task<int?> DeleteGadget(
+    public Task<int?> DeleteGadget(
         [ID<Gadget>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var existing = await db.Gadgets
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+        CancellationToken cancellationToken) =>
+        crud.DeleteAsync(id, db, cancellationToken);
+}
+
+/// <summary>What only gadgets do: they edit the bicycles they are mounted on and are listed on activities.</summary>
+public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<Gadget, GadgetInput>(validation)
+{
+    protected override DbSet<Gadget> Set(AthlifyDbContext db) => db.Gadgets;
+
+    protected override IQueryable<Gadget> WithEditedLinks(IQueryable<Gadget> source) =>
+        source.Include(g => g.Tags).Include(g => g.Bikes);
+
+    protected override IQueryable<Gadget> WithDeletedRecords(IQueryable<Gadget> source) =>
+        source
             .Include(g => g.Tags)
             .Include(g => g.Bikes)
             .Include(g => g.Activities)
-            .Include(g => g.MaintenanceCycles)
-            .FirstOrDefaultAsync(g => g.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
+            .Include(g => g.MaintenanceCycles);
 
-        existing.Tags.Clear();
-        existing.Bikes.Clear();
-        existing.Activities.Clear();
-        db.MaintenanceCycles.RemoveRange(existing.MaintenanceCycles);
-        db.Gadgets.Remove(existing);
-        await db.SaveChangesAsync(cancellationToken);
-        return id;
+    protected override async Task ApplyLinksAsync(
+        Gadget target,
+        GadgetInput input,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var bikes = await Links.LoadAllAsync(db.Bikes, input.BikeIds, "Bicycle", cancellationToken);
+        Links.ReplaceWith(target.Bikes, bikes);
     }
 
-    private async Task ApplyAsync(Gadget target, GadgetInput input, AthlifyDbContext db, CancellationToken cancellationToken)
+    protected override Task RemoveDependentsAsync(
+        Gadget existing,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
     {
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
-        var bikes = await Links.LoadAllAsync(db.Bikes, input.BikeIds, "Bicycle", cancellationToken);
-
-        equipmentValidation.Apply(target, input);
-        Links.ReplaceWith(target.Tags, tags);
-        Links.ReplaceWith(target.Bikes, bikes);
+        existing.Bikes.Clear();
+        existing.Activities.Clear();
+        return Task.CompletedTask;
     }
 }
 

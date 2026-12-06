@@ -8,12 +8,8 @@ namespace Athlify.Api.Domain.Bikes;
 /// <summary>A bicycle in the Garage.</summary>
 public class Bike : Equipment
 {
-    public ICollection<Tag> Tags { get; set; } = [];
-
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>
     public ICollection<Gadget> Gadgets { get; set; } = [];
-
-    public ICollection<MaintenanceCycle> MaintenanceCycles { get; set; } = [];
 
     // Only used to clear the bicycle on its activities when it is deleted.
     public ICollection<Activity> Activities { get; set; } = [];

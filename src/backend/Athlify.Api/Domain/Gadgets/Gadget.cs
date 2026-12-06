@@ -8,12 +8,8 @@ namespace Athlify.Api.Domain.Gadgets;
 /// <summary>Additional equipment such as a bike computer or a heart-rate monitor.</summary>
 public class Gadget : Equipment
 {
-    public ICollection<Tag> Tags { get; set; } = [];
-
     /// <summary>The bicycles this gadget is mounted on.</summary>
     public ICollection<Bike> Bikes { get; set; } = [];
-
-    public ICollection<MaintenanceCycle> MaintenanceCycles { get; set; } = [];
 
     // Only used to remove the links when the gadget is deleted.
     public ICollection<Activity> Activities { get; set; } = [];

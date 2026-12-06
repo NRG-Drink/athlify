@@ -53,6 +53,10 @@ domains).
   GraphQL entity.
 - **Gadget**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
+- **Equipment**: the API treats bikes and gadgets alike through the GraphQL
+  interface `Equipment` (common fields, tags, total distance, maintenance
+  cycles); the tables stay separate
+  ([ADR-023](../copilot/adr/ADR-023-equipment-as-shared-abstraction.md)).
 - **MaintenanceCycle**: a maintenance schedule of exactly one bike or
   gadget with `name`, `intervalDistance` (km), `intervalDays`,
   `lastServiceDate` and `description`. At least one interval is set.

@@ -240,13 +240,11 @@ type ActivityEdge {
   cursor: String!
 }
 
-type Bike implements Node {
+type Bike implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
-  tags: [Tag!]!
   gadgets: [Gadget!]!
-  maintenanceCycles: [MaintenanceCycle!]!
   brand: String!
   model: String!
   nickname: String
@@ -255,6 +253,8 @@ type Bike implements Node {
   deactivationDate: LocalDate
   price: Decimal
   source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
@@ -344,12 +344,10 @@ type EventEdge {
   cursor: String!
 }
 
-type Gadget implements Node {
+type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   id: ID!
-  tags: [Tag!]!
   bikes: [Bike!]!
-  maintenanceCycles: [MaintenanceCycle!]!
   brand: String!
   model: String!
   nickname: String
@@ -358,6 +356,8 @@ type Gadget implements Node {
   deactivationDate: LocalDate
   price: Decimal
   source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
@@ -533,6 +533,24 @@ type WahooStatus {
   lastSyncError: String
 }
 
+interface Equipment {
+  totalDistance: Float!
+  brand: String!
+  model: String!
+  nickname: String
+  purchaseDate: LocalDate
+  description: String
+  deactivationDate: LocalDate
+  price: Decimal
+  source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
+  id: ID!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+}
+
 "The node interface is implemented by entities that have a global unique identifier."
 interface Node {
   id: ID!
@@ -625,9 +643,7 @@ input ActivityTypeOperationFilterInput {
 input BikeFilterInput {
   and: [BikeFilterInput!]
   or: [BikeFilterInput!]
-  tags: ListFilterInputTypeOfTagFilterInput
   gadgets: ListFilterInputTypeOfGadgetFilterInput
-  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   brand: StringOperationFilterInput
   model: StringOperationFilterInput
   nickname: StringOperationFilterInput
@@ -636,6 +652,8 @@ input BikeFilterInput {
   deactivationDate: LocalDateOperationFilterInput
   price: DecimalOperationFilterInput
   source: SourceOperationFilterInput
+  tags: ListFilterInputTypeOfTagFilterInput
+  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
   createdAt: DateTimeOperationFilterInput
@@ -808,9 +826,7 @@ input FloatOperationFilterInput {
 input GadgetFilterInput {
   and: [GadgetFilterInput!]
   or: [GadgetFilterInput!]
-  tags: ListFilterInputTypeOfTagFilterInput
   bikes: ListFilterInputTypeOfBikeFilterInput
-  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   brand: StringOperationFilterInput
   model: StringOperationFilterInput
   nickname: StringOperationFilterInput
@@ -819,6 +835,8 @@ input GadgetFilterInput {
   deactivationDate: LocalDateOperationFilterInput
   price: DecimalOperationFilterInput
   source: SourceOperationFilterInput
+  tags: ListFilterInputTypeOfTagFilterInput
+  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
   createdAt: DateTimeOperationFilterInput

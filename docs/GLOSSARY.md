@@ -216,6 +216,13 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Fitness Metrics** — The training load metrics TSS, Fitness/CTL, Fatigue/ATL and
   Form/TSB. See [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Equipment** — A bicycle or a gadget, treated alike in the API and the app: the
+  GraphQL interface `Equipment` carries brand, model, nickname, purchase and
+  deactivation date, description, price, source, tags, total distance and
+  maintenance cycles. Bicycles and gadgets keep separate tables. See
+  [`data-model.md`](concept/data-model.md) and
+  [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
+
 **Form** — A user interface for entering or editing data.
 
 ## G — L
