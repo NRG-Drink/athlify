@@ -108,7 +108,7 @@ with two services:
 | Service | Role | Published by default |
 | --- | --- | --- |
 | `db` | PostgreSQL with the `postgres-data` named volume | No |
-| `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations and development-user provisioning | `WEB_PORT` (default `8080`) |
+| `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations | `WEB_PORT` (default `8080`) |
 
 Start a clean stack with:
 
@@ -127,11 +127,16 @@ into the static build. The Compose app receives the database password through
 the runtime environment and adds it to the connection string without baking it
 into the image.
 
-The Compose stack starts without sample data. Set
-`ATHLIFY_SEED_ENABLED=true` in `.env` only for a demo instance: the
-application then writes sample Body-Stats and Activities for the
-development user once and logs a warning, because they cannot be told
-apart from real data later.
+The Compose stack starts without sample data and without any user. The
+first Administrator is created by the first-run setup (issue #101); until it
+is available, no user can log in on a fresh Compose stack.
+
+Compose requires `JWT_SIGNING_KEY` in `.env`: at least 32 random bytes that
+sign access tokens. Generate one with `openssl rand -base64 48` (or
+`[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))` in
+PowerShell). The application refuses to start with a short or default key.
+The service sets `Database__AutoMigrate=true`, so pending migrations are
+applied at startup in every environment.
 
 For upgrades, take a PostgreSQL backup before replacing images. A minimal
 manual backup and restore flow is:
