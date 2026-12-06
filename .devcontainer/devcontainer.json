@@ -5,21 +5,25 @@
     "ghcr.io/devcontainers/features/docker-in-docker:4": {},
     "ghcr.io/microsoft/aspire-devcontainer-feature/aspire:3": {},
     "ghcr.io/devcontainers/features/node:2.1.0": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
     "ghcr.io/devcontainers/features/copilot-cli:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "mounts": [
+    "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
     "source=copilot-config-${devcontainerId},target=/home/vscode/.copilot,type=volume",
     "source=gh-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
     "source=nuget-cache-${devcontainerId},target=/home/vscode/.nuget/packages,type=volume",
     "source=npm-cache-${devcontainerId},target=/home/vscode/.npm,type=volume",
     "source=node-modules-${devcontainerId},target=${containerWorkspaceFolder}/src/frontend/athlify/node_modules,type=volume"
   ],
-  "forwardPorts": [5095, 5096, 7096, 15163, 17244, 5050],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  "forwardPorts": [5095, 5096, 15163, 17244, 5050],
   "portsAttributes": {
     "5095": { "label": "API (GraphQL)" },
-    "5096": { "label": "Frontend (Vite HTTP fallback)" },
-    "7096": { "label": "Frontend (Vite HTTPS)" },
+    "5096": { "label": "Frontend (Vite)" },
     "15163": { "label": "Aspire dashboard (http)" },
     "17244": { "label": "Aspire dashboard (https)" },
     "5050": { "label": "pgweb (PostgreSQL UI)" }
@@ -34,6 +38,7 @@
         "ru.adelf.idea.dotenv",
         "mobi.hsz.idea.gitignore",
         "com.github.copilot",
+        "com.anthropic.code.plugin",
         "de.marhali.easyi18n"
       ]
     },
@@ -49,7 +54,8 @@
         "vitest.explorer",
         "ms-azuretools.vscode-containers",
         "bierner.markdown-mermaid",
-        "EditorConfig.EditorConfig"
+        "EditorConfig.EditorConfig",
+        "anthropic.claude-code"
       ],
       "settings": {
         "dotnet.defaultSolution": "disable"
