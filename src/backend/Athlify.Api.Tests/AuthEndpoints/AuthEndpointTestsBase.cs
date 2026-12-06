@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Auth;
+using Athlify.Api.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Headers;
@@ -9,6 +10,8 @@ namespace Athlify.Api.Tests.AuthEndpoints;
 
 public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T : AuthApiFactory, new()
 {
+    private const string MeQuery = "{ me { username } }";
+
     public static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     public static readonly IHashService HashService = new TestHashService();
     public static readonly ICookieService CookieService = new CookieService();
@@ -124,8 +127,6 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
         return (newRefreshToken, newRefreshCookie, deserialised.Token);
     }
 
-    private const string MeQuery = "{ me { username } }";
-
     protected async Task TestIsNotAuthorized(string? accessToken = null)
     {
         using var response = await PostGraphQl(fixture.Client, MeQuery, accessToken);
@@ -133,7 +134,7 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
         var errors = await GetGraphQlErrors(response);
         await Assert.That(errors).IsNotNull();
         await Assert.That(errors)
-            .Contains("NOT_AUTHENTICATED");
+            .Contains(DomainErrors.NotAuthenticatedCode);
     }
 
     protected async Task TestIsAuthorized(string? accessToken, string userName = "test")
