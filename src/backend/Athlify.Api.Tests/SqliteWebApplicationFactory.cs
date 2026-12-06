@@ -1,5 +1,4 @@
 using Athlify.Api.Database;
-using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -46,11 +45,6 @@ public class SqliteWebApplicationFactory : MyWebApplicationFactory
         {
             _keepAliveConnection?.Dispose();
         }
-    }
-
-    private sealed class NobodyIsSignedIn : ICurrentUser
-    {
-        public int? UserId => null;
     }
 
     /// <summary>

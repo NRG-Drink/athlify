@@ -44,7 +44,7 @@ public class SqliteWebApplicationFactoryTests
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
 
-        await Assert.That(exception.Message).Contains("does not support user-initiated transactions");
+        await Assert.That(exception!.Message).Contains("does not support user-initiated transactions");
     }
 
     [Test]

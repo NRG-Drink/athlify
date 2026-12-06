@@ -214,3 +214,9 @@ public class TestAuthHandler(
             new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
 }
+
+/// <summary>For a context that only reads the model or builds the schema, where no query runs.</summary>
+public sealed class NobodyIsSignedIn : ICurrentUser
+{
+    public int? UserId => null;
+}
