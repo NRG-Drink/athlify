@@ -13,6 +13,8 @@ public static class IEndpointRouteBuilderExtensions
         var logout = new EndpointLogout();
         builder.MapPost("/logout", logout.HandleLogout).AllowAnonymous();
 
+        builder.MapSetupEndpoints();
+
         return builder;
     }
 }

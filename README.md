@@ -51,7 +51,7 @@ The product is under active development. The repository currently contains:
 
 | Area     | Technology                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------- |
-| Frontend | React 19, TypeScript, Vite, Chakra UI v3 (custom theme), Tailwind CSS v4, react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
+| Frontend | React 19, TypeScript, Vite, Chakra UI v3 (custom theme), react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
 | Backend  | .NET 10, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
 | Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend)      |
 
@@ -97,17 +97,18 @@ npm run relay     # generates the git-ignored Relay artifacts
 ### Dev Container
 
 `.devcontainer/` provides a ready-to-use environment (.NET 10 SDK, Node.js 22,
-Docker-in-Docker, Aspire CLI, `dotnet-ef`, and the `gh`, `claude` and
-`copilot` CLIs). Open the repository in VS Code and choose
+Docker-in-Docker, Aspire CLI, `dotnet-ef`, and the `gh` and `copilot` CLIs).
+Open the repository in VS Code and choose
 **Reopen in Container**; dependencies are installed and the Relay artifacts
 generated automatically. Aspire starts PostgreSQL inside the container; the
 host only needs Docker to run the dev container itself. Ports 5095 (API),
-5096 (frontend), 15163/17244 (Aspire dashboard) and 5050 (pgweb database UI)
-are forwarded to the host. CLI logins (`gh`, `claude`, `copilot`) and the
+7096 (HTTPS frontend; 5096 is the HTTP fallback), 15163/17244 (Aspire
+dashboard) and 5050 (pgweb database UI) are forwarded to the host. CLI logins
+(`gh`, `copilot`) and the
 NuGet/npm caches and the frontend's `node_modules` live in Docker volumes, so
 they survive rebuilds and never mix with a `node_modules` on the host
-(`docker volume ls`, then `docker volume rm …` to reset). Both editors get the
-Copilot, Claude Code and i18n plugins. In WebStorm (JetBrains Gateway) the
+(`docker volume ls`, then `docker volume rm …` to reset). Both editors get
+Copilot and i18n plugins. In WebStorm (JetBrains Gateway) the
 container also installs the Markdown, Mermaid, GraphQL (with Relay support via
 `graphql.config.yml`), Docker, `.env` and `.ignore` plugins. Mermaid diagrams (for
 example the ERD in `docs/concept/data-model.md`) do not render in the

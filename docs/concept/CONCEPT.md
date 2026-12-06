@@ -92,11 +92,12 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 ### 3.1 Login and user account
 
 The login page is the application's entry point. A user can log in with an
-email address and password. An initial Administrator account is provisioned
-with permission to manage users. The Administrator is also a full User and
-opens the personal Dashboard like any other user after login.
+email address and password. The initial Administrator account is created once
+by the first-run setup (see UC-01a); the `Development` environment provisions
+its own accounts. The Administrator has permission to manage users. The Administrator is also a full User and
+opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
 
-- Login and logout.
+- Login and logout. There is no self-registration: accounts are created by an Administrator.
 - Assign all personal data to the logged-in user.
 
 ### 3.2 Dashboard
@@ -396,11 +397,12 @@ across the application and does not alter the user's other personal data.
 | Role          | Description                                                                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | User          | Manages their own Activities, bicycles, gadgets, Body-Stats, Events and Dashboard data.                                                        |
-| Administrator | Has all User permissions and can additionally manage user accounts and the local application. An initial Administrator account is provisioned. |
+| Administrator | Has all User permissions and can additionally manage user accounts and the local application. The initial Administrator account is created by the first-run setup. |
 
 | Function                        | User | Administrator |
 | ------------------------------- | :--: | :-----------: |
-| Register and log in             | Yes  |      Yes      |
+| Log in and out                  | Yes  |      Yes      |
+| Create user accounts            |  No  |      Yes      |
 | Manage own Activities           | Yes  |      Yes      |
 | Connect and synchronize Wahoo   | Yes  |      Yes      |
 | Manage own bicycles and gadgets | Yes  |      Yes      |
@@ -415,13 +417,21 @@ Users may access only their own personal data. A public demo without a user acco
 
 ## 5. Use cases
 
-### UC-01 Registration
+### UC-01 Account creation by an Administrator
 
-A guest creates a personal account with the required details. After successful registration, they can log in.
+An Administrator creates a personal account for a person with the required details. The person can then log in. Self-registration is not offered.
+
+### UC-01a First-run setup
+
+On a new installation without any Administrator, the login page leads to a setup
+page. The person who operates the installation enters the setup token from the
+server log, the Administrator's name, a username and a password. The setup
+creates the first Administrator exactly once; afterwards the page is gone and the
+person logs in.
 
 ### UC-02 Login
 
-A registered user logs in and is taken directly to their personal Dashboard.
+A user with an account logs in and is taken directly to their personal Dashboard.
 
 ### UC-03 Display Dashboard
 
@@ -457,7 +467,7 @@ The user enters the type, date, title and description of an Event. The Event app
 
 | # | User story | Priority |
 |---|---|:---:|
-| 1 | As a user, I want to register and log in so that my data is assigned to me. | Must Have |
+| 1 | As a user, I want to log in so that my data is assigned to me. | Must Have |
 | 2 | As a user, I want to synchronize my Wahoo rides so that my training data is imported automatically. | Must Have |
 | 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Wahoo. | Must Have |
 | 4 | As a user, I want to see a visually appealing Dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Must Have |
@@ -508,8 +518,6 @@ The wireframes show the domain views of the application. They do not prescribe a
 │  │ Password            │  │
 │  └─────────────────────┘  │
 │        [ Login ]           │
-│  No account yet?           │
-│  [ Register now ]          │
 └───────────────────────────┘
 ```
 

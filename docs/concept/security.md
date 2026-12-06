@@ -9,6 +9,12 @@ connect Wahoo and import their rides.
 
 ## Authentication and authorization
 
+- The first Administrator is created by a one-time first-run setup, which is
+  possible only while no Administrator exists. A setup token, generated in
+  memory at every start and written to the server log, protects it against a
+  stranger who reaches a fresh installation first. The comparison is
+  constant-time; the token stops working when setup completes.
+  See [ADR-024](../copilot/backend/adr/ADR-024-first-run-setup.md).
 - Login with email and password.
 - Short-lived access token and revocable refresh token.
 - Role-based permissions for user administration. Administrators retain all
@@ -31,6 +37,19 @@ connect Wahoo and import their rides.
   bicycle photos, maintenance cycles, Events, Body-Stats, Wahoo credentials
   and connection, and sessions) and cannot be undone.
   Nobody can delete their own account.
+
+## Search engines and crawlers
+
+- The application is private and must not be indexed or archived by search
+  engines or AI crawlers.
+- `robots.txt` disallows every path for every crawler.
+- Every response carries `X-Robots-Tag: noindex, nofollow, noarchive`,
+  including errors, 401 answers, API, GraphQL, health, static files and photos.
+- The application shell carries `<meta name="robots" content="noindex, nofollow, noarchive">`.
+- The shell is served only for extension-less paths outside `/api` and
+  `/graphql`; other unknown paths answer 404, so `/sitemap.xml` or
+  `/llms.txt` never return the shell.
+- Per-crawler rules, a sitemap and structured data are not provided.
 
 ## Protection of personal data
 

@@ -23,7 +23,7 @@ TypeScript and Vite.
 | Framework              | React 19, TypeScript 6 (`tsc -b` project references), Vite 8                                                                              | Implemented                                                                                                                           |
 | Components and theming | Chakra UI v3 with Emotion and `next-themes` color mode; custom "Night Ride" theme in `src/theme/`                                         | Proposed in [ADR-002](adr/ADR-002-chakra-ui-component-system.md) and [ADR-005](adr/ADR-005-theme-tokens.md)                           |
 | Fonts                  | Inter (variable) and Barlow Semi Condensed, self-hosted via `@fontsource`                                                                 | Implemented                                                                                                                           |
-| Styling utilities      | Tailwind CSS v4 through `@tailwindcss/vite`                                                                                               | Loaded; coexistence with Chakra is open                                                                                               |
+| Styling                | Chakra UI only; Tailwind CSS was removed                                                                                                  | Proposed in [ADR-024](adr/ADR-024-chakra-only-styling.md)                                                                            |
 | Charts                 | Recharts 3 behind `TrendChart`, colored through the theme's CSS variables                                                                | Implemented ([ADR-007](adr/ADR-007-domain-page-pattern.md))                                                                           |
 | Routing                | `react-router-dom` v7 data mode (`createBrowserRouter`, nested app-layout route)                                                          | Proposed in [ADR-004](adr/ADR-004-react-router-data-mode.md)                                                                          |
 | Localization           | i18next with react-i18next (`de` default, `en` fallback)                                                                                  | Proposed in [ADR-003](adr/ADR-003-i18next-localization.md)                                                                            |
@@ -34,7 +34,7 @@ TypeScript and Vite.
 | Backend contract       | Hot Chocolate GraphQL                                                                                                                     | Proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md); IDs follow [shared ADR-006](../adr/ADR-006-relay-global-ids.md) |
 | GraphQL client         | Relay (`react-relay`, `relay-compiler`, committed `schema.graphql`)                                                                       | Proposed in [ADR-007](adr/ADR-007-domain-page-pattern.md)                                                                             |
 | Auth                   | Backend-owned authentication and authorization; frontend keeps the access token in memory for Relay and checks the refresh-cookie session | Session routing, login submission and logout with Relay session reset implemented                                                   |
-| Hosting                | Docker Compose with static files served by ASP.NET Core                                                                                   | The combined app service serves the Vite build, provides SPA fallback and handles same-origin `/graphql/` in the same process         |
+| Hosting                | Docker Compose with static files served by ASP.NET Core                                                                                   | The combined app service serves the Vite build, provides SPA fallback and handles same-origin `/graphql/` in the same process; `public/robots.txt` and the `robots` meta tag in `index.html` block crawlers |
 
 ## System Components
 
@@ -98,7 +98,6 @@ src/frontend/athlify/src/
 ├── hooks/            # shared hooks (empty)
 ├── types/            # shared types (empty)
 ├── i18n/             # i18next setup, de/en locale resources, useFormat and language helpers
-└── index.css         # Tailwind import only
 ```
 
 The App Layout and routing are implemented.
@@ -188,9 +187,8 @@ the AG Grid filter menus. The table uses the AG Grid infinite row model with cur
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
 add creates a pinned row immediately for inline completion. The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
-beyond the Relay store
-and the Tailwind/Chakra boundary are still open decisions. Record them as ADRs
-when they are made.
+beyond the Relay store is a still open decision. Record it as an ADR
+when it is made.
 
 ## Responsibility boundary
 
@@ -233,7 +231,8 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | Path          | View                                                                                      | Navigation         |
 | ------------- | ----------------------------------------------------------------------------------------- | ------------------ |
 | `/`           | redirects unauthenticated users to `/login`; authenticated users continue to `/dashboard` | –                  |
-| `/login`      | Login page; authenticated users are redirected to `/dashboard`                            | –                  |
+| `/login`      | Login page; authenticated users are redirected to `/dashboard`; while the instance has no Administrator it redirects to `/setup` | –                  |
+| `/setup`      | First-run setup page; an initialized instance redirects to `/login`                      | –                  |
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
@@ -246,6 +245,11 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 
 The Administration entry in the User Menu is shown when `useAuth().hasRole('Admin')` is true;
 the route also guards itself (`AdminRoute`), and the server enforces the role on every request.
+
+`SetupStatusProvider` (`auth/setupStatus.tsx`) asks `GET /auth/setup/status` once per
+app start, only when the login or setup route needs it. A failed request counts as
+initialized, so the login form stays reachable. After a successful setup the
+login page shows a success message and the new username.
 
 The login route and all app routes check the backend session through
 `POST /auth/refresh`. A `401` means the session is absent or expired; other

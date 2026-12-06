@@ -64,6 +64,7 @@ public partial class Program
         builder.AddDomainServices();
         builder.AddWahoo();
         var app = builder.Build();
+        app.UseSearchEngineBlocking();
         app.UseAuth();
         app.MapVehiclePhotoEndpoints();
 
@@ -72,12 +73,15 @@ public partial class Program
             await MigrateAndProvisionDevelopmentUserAsync(app);
         }
 
+        await InitializeSetupStateAsync(app);
+
         // Only the local Vite dev server needs cross-origin access; other environments are same-origin.
         if (app.Environment.IsDevelopment())
         {
             app.UseCors("FrontendDev");
-            RegisterhealthEndpoints(app);
         }
+
+        RegisterHealthEndpoints(app);
 
         app.UseDefaultFiles();
         app.UseStaticFiles();
@@ -90,12 +94,12 @@ public partial class Program
             graphqlBuilder.RequireAuthorization();
         }
 
-        app.MapFallbackToFile("index.html");
+        app.MapSpaFallback();
 
         app.RunWithGraphQLCommands(args);
     }
 
-    private static void RegisterhealthEndpoints(WebApplication app)
+    private static void RegisterHealthEndpoints(WebApplication app)
     {
         app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
         app.MapGet("/health/ready", async (
@@ -133,6 +137,13 @@ public partial class Program
         }
 
         optionsBuilder.UseNpgsql(postgresConnectionString);
+    }
+
+    private static async Task InitializeSetupStateAsync(WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        await scope.ServiceProvider.GetRequiredService<SetupState>().InitializeAsync(db, CancellationToken.None);
     }
 
     private static async Task MigrateAndProvisionDevelopmentUserAsync(WebApplication app)

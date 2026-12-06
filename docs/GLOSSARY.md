@@ -144,6 +144,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   day of the last service, or all of them without a service date. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
+**First-run setup** — The one-time creation of the first Administrator on an
+  installation that has none. It is available while no Administrator exists, is
+  protected by the setup token and ends for good once the Administrator exists.
+  See [ADR-024](copilot/backend/adr/ADR-024-first-run-setup.md).
+
+**Setup token** — The random one-time secret that the API writes to its log at
+  every start while no Administrator exists and that the first-run setup
+  requires. It lives in memory only and stops working when the setup completes.
+
 **Development user** — The Administrator account that the backend creates at
   startup in the Development environment. It is a local account for
   development and does not bypass authentication or owner-scoped access. See

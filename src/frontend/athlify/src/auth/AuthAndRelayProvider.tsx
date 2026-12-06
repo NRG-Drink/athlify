@@ -1,3 +1,4 @@
+import { Center, Spinner, Text, VStack } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RelayEnvironmentProvider } from 'react-relay'
@@ -21,10 +22,12 @@ import { toaster } from '../components/ui/toaster'
 function FullPageSpinner() {
   const { t } = useTranslation()
   return (
-    <main className="app-loading" role="status" aria-live="polite">
-      <span className="loading-indicator" aria-hidden="true" />
-      <p>{t('auth.restoringSession')}</p>
-    </main>
+    <Center minH="100vh" role="status" aria-live="polite">
+      <VStack gap="3">
+        <Spinner size="lg" color="brand.solid" />
+        <Text color="fg.muted">{t('auth.restoringSession')}</Text>
+      </VStack>
+    </Center>
   )
 }
 

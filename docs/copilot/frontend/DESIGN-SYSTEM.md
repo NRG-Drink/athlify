@@ -271,6 +271,7 @@ The third Settings panel, "Wahoo", shows one state at a time:
 - **Credentials stored:** the client ID, the `brand` connect button, and ghost
   buttons to change or delete the credentials.
 - **Connecting:** spinner with text (`role="status"`).
+- **Restoring the session (full-page loading screen):** a centred `Spinner` (`brand.solid`) with muted `fg.muted` text, `role="status"` and `aria-live="polite"`, inside the Chakra provider; tokens only.
 - **Connected:** check icon with "Verbunden", the last synchronization time or
   error, an outline button to check the connection, a `brand` "Synchronisieren"
   button and a ghost disconnect button.
@@ -359,6 +360,22 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
+
+## Account entry (Login and first-run setup)
+
+- **Layout.** The pages before sign-in share `AuthLayout`: a centred `maxW="md"`
+  column on `bg` with the `headlight` glow, the brand mark above one `bg.panel`
+  `l3` card with padding `6`. While the first-run status is open, `AuthPending`
+  shows the same frame with a spinner (`role="status"`), so no page flashes before
+  the right one is known.
+- **First-run status.** A failed status request falls back to the login form
+  without an error banner.
+- **First-run setup page.** One task: the `h1` "Athlify einrichten", one sentence,
+  then the token (first, with the hint where to find it), first and last name,
+  username, password and confirmation, and one full-width `brand` button. Errors
+  sit under their field; focus starts on the token and moves to the first invalid
+  field. After success the login page shows a success alert and the username;
+  the user does not sign in directly.
 
 ## Admin screens
 

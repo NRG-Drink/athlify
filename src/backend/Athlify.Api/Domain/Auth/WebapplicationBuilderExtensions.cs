@@ -29,7 +29,8 @@ public static class WebapplicationBuilderExtensions
             .AddSingleton<IHashService, HashService>()
             .AddScoped<PasswordUpgrade>()
             .AddScoped<PasswordChangeCommit>()
-            .AddScoped<ICurrentUser, CurrentUserFromHttpContext>();
+            .AddScoped<ICurrentUser, CurrentUserFromHttpContext>()
+            .AddSetup();
 
         return builder;
     }
