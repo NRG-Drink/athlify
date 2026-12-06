@@ -6,6 +6,9 @@ import en from './locales/en.json'
 
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute('content', i18n.t('meta.description', { lng: language }))
 })
 
 i18n.use(initReactI18next).init({

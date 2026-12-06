@@ -1,6 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
+using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
@@ -65,6 +66,7 @@ public partial class Program
         builder.AddDomainServices();
         builder.AddWahoo();
         var app = builder.Build();
+        app.UseSearchEngineBlocking();
         app.UseAuth();
         app.MapVehiclePhotoEndpoints();
 
@@ -92,7 +94,7 @@ public partial class Program
             graphqlBuilder.RequireAuthorization();
         }
 
-        app.MapFallbackToFile("index.html");
+        app.MapSpaFallback();
 
         app.RunWithGraphQLCommands(args);
     }

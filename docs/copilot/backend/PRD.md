@@ -42,7 +42,8 @@ The backend provides the reliable data and domain-logic contract for the fronten
 - manage bicycles and gadgets in the Garage, with calculated distance and
   maintenance status and the number of due maintenance cycles; a bicycle may
   have one optional replaceable photo stored through authenticated HTTP;
-- assign personal data unambiguously to the logged-in user.
+- assign personal data unambiguously to the logged-in user;
+- keep search engines and AI crawlers out: every response carries `X-Robots-Tag: noindex, nofollow, noarchive`, and only extension-less paths outside `/api` and `/graphql` receive the SPA shell.
 - provide Administrator-only user-account management while preserving the
   Administrator's access to their own personal data and Dashboard;
 

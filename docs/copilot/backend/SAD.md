@@ -263,6 +263,16 @@ Each area should separate domain logic, data access and presentation so that per
 
 The contract must define clear queries/mutations, input validation, return data and error cases for Activities, Dashboard, Garage, Body-Stats and Events. Schema or input changes are reconciled with the frontend Copilot context and the technical documents under `../../concept/`.
 
+### Search engine blocking
+
+`SearchEngineBlocking` registers a middleware before authentication that sets
+`X-Robots-Tag: noindex, nofollow, noarchive` in `Response.OnStarting`, so
+errors, 401 answers and static files carry it too. The SPA fallback serves
+`index.html` only for extension-less paths outside `/api` and `/graphql`
+(`SearchEngineBlocking.SpaFallbackPattern`); a missing file such as
+`/sitemap.xml` or an unknown `/api/*` path answers 404. `robots.txt` is a
+static file of the frontend build served from `wwwroot`.
+
 ## Integration boundaries
 
 Wahoo is an external source ([ADR-021](../adr/ADR-021-wahoo-as-sync-provider.md)). Synchronization must explicitly handle duplicate, deletion and error cases. External IDs must not be confused with internal IDs. Credentials or tokens do not belong in source code, documentation, fixtures or logs.
