@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Named volumes (and missing parent dirs) are created root-owned on first use
-sudo chown -R "$(id -u):$(id -g)" "$HOME/.claude" "$HOME/.copilot" "$HOME/.config/gh"
+sudo chown -R "$(id -u):$(id -g)" "$HOME/.copilot" "$HOME/.config/gh"
 sudo chown "$(id -u):$(id -g)" "$HOME/.config" "$HOME/.nuget" "$HOME/.nuget/packages" "$HOME/.npm" \
   src/frontend/athlify/node_modules
 

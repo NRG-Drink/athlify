@@ -92,8 +92,9 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 ### 3.1 Login and user account
 
 The login page is the application's entry point. A user can log in with an
-email address and password. An initial Administrator account is provisioned
-with permission to manage users. The Administrator is also a full User and
+email address and password. The initial Administrator account is created once
+by the first-run setup (see UC-01a); the `Development` environment provisions
+its own accounts. The Administrator has permission to manage users. The Administrator is also a full User and
 opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
 
 - Login and logout. There is no self-registration: accounts are created by an Administrator.
@@ -396,7 +397,7 @@ across the application and does not alter the user's other personal data.
 | Role          | Description                                                                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | User          | Manages their own Activities, bicycles, gadgets, Body-Stats, Events and Dashboard data.                                                        |
-| Administrator | Has all User permissions and can additionally manage user accounts and the local application. An initial Administrator account is provisioned. |
+| Administrator | Has all User permissions and can additionally manage user accounts and the local application. The initial Administrator account is created by the first-run setup. |
 
 | Function                        | User | Administrator |
 | ------------------------------- | :--: | :-----------: |
@@ -419,6 +420,14 @@ Users may access only their own personal data. A public demo without a user acco
 ### UC-01 Account creation by an Administrator
 
 An Administrator creates a personal account for a person with the required details. The person can then log in. Self-registration is not offered.
+
+### UC-01a First-run setup
+
+On a new installation without any Administrator, the login page leads to a setup
+page. The person who operates the installation enters the setup token from the
+server log, the Administrator's name, a username and a password. The setup
+creates the first Administrator exactly once; afterwards the page is gone and the
+person logs in.
 
 ### UC-02 Login
 

@@ -1,6 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
+using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
@@ -65,6 +66,7 @@ public partial class Program
         builder.AddDomainServices();
         builder.AddWahoo();
         var app = builder.Build();
+        app.UseSearchEngineBlocking();
         app.UseAuth();
         app.MapVehiclePhotoEndpoints();
 
@@ -72,6 +74,8 @@ public partial class Program
         {
             await MigrateAndProvisionDevelopmentUserAsync(app);
         }
+
+        await InitializeSetupStateAsync(app);
 
         // Only the local Vite dev server needs cross-origin access; other environments are same-origin.
         if (app.Environment.IsDevelopment())
@@ -92,7 +96,7 @@ public partial class Program
             graphqlBuilder.RequireAuthorization();
         }
 
-        app.MapFallbackToFile("index.html");
+        app.MapSpaFallback();
 
         app.RunWithGraphQLCommands(args);
     }
@@ -135,6 +139,13 @@ public partial class Program
         }
 
         optionsBuilder.UseNpgsql(postgresConnectionString);
+    }
+
+    private static async Task InitializeSetupStateAsync(WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        await scope.ServiceProvider.GetRequiredService<SetupState>().InitializeAsync(db, CancellationToken.None);
     }
 
     private static async Task MigrateAndProvisionDevelopmentUserAsync(WebApplication app)

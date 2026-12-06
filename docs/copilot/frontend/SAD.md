@@ -34,7 +34,7 @@ TypeScript and Vite.
 | Backend contract       | Hot Chocolate GraphQL                                                                                                                     | Proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md); IDs follow [shared ADR-006](../adr/ADR-006-relay-global-ids.md) |
 | GraphQL client         | Relay (`react-relay`, `relay-compiler`, committed `schema.graphql`)                                                                       | Proposed in [ADR-007](adr/ADR-007-domain-page-pattern.md)                                                                             |
 | Auth                   | Backend-owned authentication and authorization; frontend keeps the access token in memory for Relay and checks the refresh-cookie session | Session routing, login submission and logout with Relay session reset implemented                                                   |
-| Hosting                | Docker Compose with static files served by ASP.NET Core                                                                                   | The combined app service serves the Vite build, provides SPA fallback and handles same-origin `/graphql/` in the same process         |
+| Hosting                | Docker Compose with static files served by ASP.NET Core                                                                                   | The combined app service serves the Vite build, provides SPA fallback and handles same-origin `/graphql/` in the same process; `public/robots.txt` and the `robots` meta tag in `index.html` block crawlers |
 
 ## System Components
 
@@ -227,7 +227,8 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | Path          | View                                                                                      | Navigation         |
 | ------------- | ----------------------------------------------------------------------------------------- | ------------------ |
 | `/`           | redirects unauthenticated users to `/login`; authenticated users continue to `/dashboard` | –                  |
-| `/login`      | Login page; authenticated users are redirected to `/dashboard`                            | –                  |
+| `/login`      | Login page; authenticated users are redirected to `/dashboard`; while the instance has no Administrator it redirects to `/setup` | –                  |
+| `/setup`      | First-run setup page; an initialized instance redirects to `/login`                      | –                  |
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
@@ -240,6 +241,11 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 
 The Administration entry in the User Menu is shown when `useAuth().hasRole('Admin')` is true;
 the route also guards itself (`AdminRoute`), and the server enforces the role on every request.
+
+`SetupStatusProvider` (`auth/setupStatus.tsx`) asks `GET /auth/setup/status` once per
+app start, only when the login or setup route needs it. A failed request counts as
+initialized, so the login form stays reachable. After a successful setup the
+login page shows a success message and the new username.
 
 The login route and all app routes check the backend session through
 `POST /auth/refresh`. A `401` means the session is absent or expired; other
