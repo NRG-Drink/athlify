@@ -181,7 +181,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
-**Effort** — How hard an activity felt to the user, from 1 to 10. See
+**Effort** — How hard an activity felt to the user, from 1 to 10. The table edits
+  effort, mood and wind with a slider and shows them as chips (emoji and number).
+  See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 
 **Elapsed time** — The optional duration of an activity from its start to its

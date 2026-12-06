@@ -134,7 +134,7 @@ stateDiagram-v2
 | `heartRateMax` | maximum heart rate | Yes/imported |
 | `heartRateAverage` | average heart rate | Yes/imported |
 | `mood` | integer from 1 (very bad) to 5 (very good) | Yes |
-| `effort` | subjective effort from 1 to 10 | Yes |
+| `effort` | subjective effort from 1 to 10; the table shows it as a chip with the emoji of its group (easy, moderate, hard, maximal) and edits it with a slider | Yes |
 | `wind` | integer from 1 (calm) to 5 (stormy) | Yes/imported |
 | `source`* | Wahoo, manual or merged | No |
 | `wahooWorkoutId`* | external Wahoo reference | No |
