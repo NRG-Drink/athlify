@@ -1,3 +1,4 @@
+using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Gadgets;
@@ -17,7 +18,7 @@ public static partial class GadgetObjectType
 
     public static Task<double> GetTotalDistanceAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
-        GadgetDistanceDataLoader distances,
+        EquipmentDistanceDataLoader distances,
         CancellationToken cancellationToken) =>
-        distances.LoadRequiredAsync(gadget.Id, cancellationToken);
+        distances.LoadRequiredAsync(EquipmentKey.Of(gadget), cancellationToken);
 }

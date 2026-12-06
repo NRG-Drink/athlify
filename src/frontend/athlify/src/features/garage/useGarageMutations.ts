@@ -8,6 +8,7 @@ import {
   type MappedFieldErrors,
 } from '../../lib/fieldErrors'
 import { mapEquipmentErrors, type EquipmentField } from './equipmentValues'
+import type { EquipmentKind } from './garageTypes'
 import {
   mapMaintenanceErrors,
   type MaintenanceCycleInput,
@@ -276,13 +277,34 @@ export function useGarageMutations() {
       onError: () => fail('garage.errors.deleteFailed'),
     })
 
+  const saveEquipment = (
+    {
+      kind,
+      id,
+      input,
+      vehicleIds,
+    }: {
+      kind: EquipmentKind
+      /** The id of the equipment to update; without it the equipment is created. */
+      id: string | null
+      input: useGarageMutationsCreateVehicleMutation['variables']['vehicle']
+      /** The bicycles a gadget is mounted on; bicycles have none. */
+      vehicleIds: string[]
+    },
+    callbacks: SaveCallbacks,
+  ) => {
+    if (kind === 'vehicle')
+      return id ? updateVehicle(id, input, callbacks) : createVehicle(input, callbacks)
+    const gadget = { ...input, vehicleIds }
+    return id ? updateGadget(id, gadget, callbacks) : createGadget(gadget, callbacks)
+  }
+
+  const deleteEquipment = (kind: EquipmentKind, id: string, onGone: () => void) =>
+    kind === 'vehicle' ? deleteVehicle(id, onGone) : deleteGadget(id, onGone)
+
   return {
-    createVehicle,
-    updateVehicle,
-    deleteVehicle,
-    createGadget,
-    updateGadget,
-    deleteGadget,
+    saveEquipment,
+    deleteEquipment,
     createCycle,
     updateCycle,
     deleteCycle,

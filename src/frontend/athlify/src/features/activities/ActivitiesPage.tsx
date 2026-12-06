@@ -10,7 +10,7 @@ import { Page, PageEmptyState } from '../../components/Page'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
-import { vehicleLabel } from '../../lib/equipment'
+import { equipmentLabel } from '../../lib/equipment'
 import type { FilterOption } from './activityFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
@@ -67,7 +67,7 @@ const pageQuery = graphql`
 type Equipment = { id: string; brand: string; model: string; nickname?: string | null }
 
 const equipmentOptions = (items: readonly Equipment[] | null | undefined): FilterOption[] =>
-  items?.map((item) => ({ id: item.id, label: vehicleLabel(item) })) ?? []
+  items?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? []
 
 const tagOptions = (
   items: readonly { id: string; name: string }[] | null | undefined,

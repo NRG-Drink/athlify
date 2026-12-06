@@ -1,4 +1,6 @@
 export const bicycle = {
+  __typename: 'Vehicle',
+  __isEquipment: 'Vehicle',
   id: 'vehicle-1',
   uid: 'e91b60c0-22ce-4a31-9df5-6dca3f18125d',
   hasPhoto: false,
@@ -30,6 +32,8 @@ export const bicycle = {
 }
 
 export const gadget = {
+  __typename: 'Gadget',
+  __isEquipment: 'Gadget',
   id: 'gadget-1',
   brand: 'Garmin',
   model: 'Edge',

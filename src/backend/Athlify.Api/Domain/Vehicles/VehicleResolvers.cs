@@ -29,84 +29,70 @@ public sealed partial class VehicleQuery
 }
 
 [MutationType]
-public sealed partial class VehicleMutation(EquipmentValidation equipmentValidation, VehicleNode vehicleNode)
+public sealed partial class VehicleMutation(VehicleCrud crud)
 {
-    public async Task<Vehicle> CreateVehicle(
+    public Task<Vehicle> CreateVehicle(
         VehicleInput vehicle,
         QueryContext<Vehicle> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(vehicle);
-        var created = new Vehicle();
-        await ApplyAsync(created, vehicle, db, cancellationToken);
-        db.Vehicles.Add(created);
-        await db.SaveChangesAsync(cancellationToken);
-        return (await vehicleNode.GetAsync(created.Id, query, db, cancellationToken))!;
-    }
+        CancellationToken cancellationToken) =>
+        crud.CreateAsync(vehicle, query, db, cancellationToken);
 
-    public async Task<Vehicle?> UpdateVehicle(
+    public Task<Vehicle?> UpdateVehicle(
         [ID<Vehicle>] int id,
         VehicleInput vehicle,
         QueryContext<Vehicle> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        equipmentValidation.ThrowIfInvalid(vehicle);
-        var existing = await db.Vehicles.Include(v => v.Tags).FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
-
-        await ApplyAsync(existing, vehicle, db, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        return await vehicleNode.GetAsync(id, query, db, cancellationToken);
-    }
+        CancellationToken cancellationToken) =>
+        crud.UpdateAsync(id, vehicle, query, db, cancellationToken);
 
     [ID<Vehicle>]
-    public async Task<int?> DeleteVehicle(
+    public Task<int?> DeleteVehicle(
         [ID<Vehicle>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var existing = await db.Vehicles
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+        CancellationToken cancellationToken) =>
+        crud.DeleteAsync(id, db, cancellationToken);
+}
+
+/// <summary>What only bicycles do: they have no links to edit, and deleting one frees its activities and photo.</summary>
+public sealed class VehicleCrud(EquipmentValidation validation) : EquipmentCrud<Vehicle, VehicleInput>(validation)
+{
+    protected override DbSet<Vehicle> Set(AthlifyDbContext db) => db.Vehicles;
+
+    protected override IQueryable<Vehicle> WithEditedLinks(IQueryable<Vehicle> source) =>
+        source.Include(v => v.Tags);
+
+    protected override IQueryable<Vehicle> WithDeletedRecords(IQueryable<Vehicle> source) =>
+        source
             .Include(v => v.Tags)
             .Include(v => v.Gadgets)
             .Include(v => v.Activities)
-            .Include(v => v.MaintenanceCycles)
-            .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
-        if (existing is null)
-        {
-            return null;
-        }
+            .Include(v => v.MaintenanceCycles);
 
+    protected override Task ApplyLinksAsync(
+        Vehicle target,
+        VehicleInput input,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    protected override async Task RemoveDependentsAsync(
+        Vehicle existing,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
         foreach (var activity in existing.Activities)
         {
             activity.VehicleId = null;
         }
 
-        existing.Tags.Clear();
         existing.Gadgets.Clear();
-        db.MaintenanceCycles.RemoveRange(existing.MaintenanceCycles);
         var photo = await db.VehiclePhotos
-            .SingleOrDefaultAsync(existingPhoto => existingPhoto.VehicleId == id, cancellationToken);
+            .SingleOrDefaultAsync(existingPhoto => existingPhoto.VehicleId == existing.Id, cancellationToken);
         if (photo is not null)
         {
             db.VehiclePhotos.Remove(photo);
         }
-        db.Vehicles.Remove(existing);
-        await db.SaveChangesAsync(cancellationToken);
-        return id;
-    }
-
-    private async Task ApplyAsync(Vehicle target, VehicleInput input, AthlifyDbContext db, CancellationToken cancellationToken)
-    {
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
-
-        equipmentValidation.Apply(target, input);
-        Links.ReplaceWith(target.Tags, tags);
     }
 }
 

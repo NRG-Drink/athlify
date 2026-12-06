@@ -1,3 +1,6 @@
+using Athlify.Api.Domain.Tags;
+using Athlify.Api.Domain.Vehicles;
+
 namespace Athlify.Api.Domain.Common;
 
 /// <summary>
@@ -16,4 +19,8 @@ public abstract class Equipment : Entity, IOwned
     public DateOnly? DeactivationDate { get; set; }
     public decimal? Price { get; set; }
     public Source Source { get; set; } = Source.Manual;
+
+    public ICollection<Tag> Tags { get; set; } = [];
+
+    public ICollection<MaintenanceCycle> MaintenanceCycles { get; set; } = [];
 }
