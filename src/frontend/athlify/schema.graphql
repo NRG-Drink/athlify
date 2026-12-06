@@ -208,9 +208,9 @@ type Activity implements Node {
   heartRateMin: Int
   heartRateMax: Int
   heartRateAverage: Int
-  mood: Mood
+  mood: Int
   effort: Int
-  wind: Wind
+  wind: Int
   source: Source!
   wahooWorkoutId: Long
   bike: Bike
@@ -554,9 +554,9 @@ input ActivityFilterInput {
   heartRateMin: IntOperationFilterInput
   heartRateMax: IntOperationFilterInput
   heartRateAverage: IntOperationFilterInput
-  mood: NullableOfMoodOperationFilterInput
+  mood: IntOperationFilterInput
   effort: IntOperationFilterInput
-  wind: NullableOfWindOperationFilterInput
+  wind: IntOperationFilterInput
   source: SourceOperationFilterInput
   wahooWorkoutId: LongOperationFilterInput
   bike: BikeFilterInput
@@ -581,9 +581,9 @@ input ActivityInput {
   heartRateMin: Int
   heartRateMax: Int
   heartRateAverage: Int
-  mood: Mood
+  mood: Int
   effort: Int
-  wind: Wind
+  wind: Int
   bikeId: ID
   gadgetIds: [ID!]!
   tagIds: [ID!]!
@@ -972,20 +972,6 @@ input MaintenanceCycleInput {
   description: String
 }
 
-input NullableOfMoodOperationFilterInput {
-  eq: Mood @cost(weight: "10")
-  neq: Mood @cost(weight: "10")
-  in: [Mood] @cost(weight: "10")
-  nin: [Mood] @cost(weight: "10")
-}
-
-input NullableOfWindOperationFilterInput {
-  eq: Wind @cost(weight: "10")
-  neq: Wind @cost(weight: "10")
-  in: [Wind] @cost(weight: "10")
-  nin: [Wind] @cost(weight: "10")
-}
-
 input PasswordChangeInput {
   currentPassword: String!
   newPassword: String!
@@ -1129,14 +1115,6 @@ enum MaintenanceStatus {
   INACTIVE
 }
 
-enum Mood {
-  VERY_BAD
-  BAD
-  NEUTRAL
-  GOOD
-  VERY_GOOD
-}
-
 enum SavedViewScope {
   ACTIVITIES
   EVENTS
@@ -1178,14 +1156,6 @@ enum WahooDecisionAction {
   LINK
   IMPORT
   SKIP
-}
-
-enum Wind {
-  CALM
-  LIGHT
-  MODERATE
-  STRONG
-  STORMY
 }
 
 "The `Any` scalar type represents any valid GraphQL value."

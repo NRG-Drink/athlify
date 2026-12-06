@@ -153,22 +153,38 @@ describe('activity query', () => {
       type: { values: ['ROAD', 'INDOOR'] },
       bike: { values: ['bike-1'] },
       tags: { values: ['tag-1'] },
-      wind: { values: ['CALM'] },
+      wind: { values: ['1'] },
       description: { type: 'contains', filter: 'ride' },
     })
     expect(split.filters).toEqual({
       types: ['ROAD', 'INDOOR'],
       bikeIds: ['bike-1'],
       tagIds: ['tag-1'],
-      winds: ['CALM'],
+      winds: ['1'],
     })
     expect(split.gridFilters).toEqual({ description: { type: 'contains', filter: 'ride' } })
     expect(activityFilterModel({ ...split })).toEqual({
       type: { values: ['ROAD', 'INDOOR'] },
       bike: { values: ['bike-1'] },
       tags: { values: ['tag-1'] },
-      wind: { values: ['CALM'] },
+      wind: { values: ['1'] },
       description: { type: 'contains', filter: 'ride' },
+    })
+  })
+
+  it('sends mood filters as numbers and reads old names', () => {
+    expect(activityQueryVariables({
+        filters: {},
+        gridFilters: { mood: { values: ['4', 'VERY_GOOD'] } },
+        quickFilter: '',
+        fromFilter: '',
+        toFilter: '',
+        sort: defaultActivitySort,
+      }).where).toEqual({
+      mood: { in: [4, 5] },
+    })
+    expect(activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } })).toEqual({
+      mood: { values: ['4'] },
     })
   })
 })

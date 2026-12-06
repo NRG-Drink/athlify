@@ -4,6 +4,7 @@ import {
   applyActivityFilters,
   parseActivityFilters,
   setActivityFilterValues,
+  upgradeLegacyScale,
 } from '../../../features/activities/activityFilters'
 
 describe('activity filters', () => {
@@ -28,13 +29,13 @@ describe('activity filters', () => {
         types: ['ROAD', 'GRAVEL'],
         bikeIds: ['bike-1', 'bike-2'],
         tagIds: ['tag-1'],
-        winds: ['STRONG'],
+        winds: ['4'],
       }),
     ).toEqual({
       type: { in: ['ROAD', 'GRAVEL'] },
       bike: { id: { in: ['bike-1', 'bike-2'] } },
       tags: { some: { id: { in: ['tag-1'] } } },
-      wind: { in: ['STRONG'] },
+      wind: { in: [4] },
     })
     expect(activityFiltersToWhere({})).toBeUndefined()
     vi.useRealTimers()
@@ -42,7 +43,7 @@ describe('activity filters', () => {
 
   it('writes one parameter per ticked value and preserves unrelated parameters', () => {
     expect(
-      applyActivityFilters(new URLSearchParams('view=table&type=ROAD&wind=CALM'), {
+      applyActivityFilters(new URLSearchParams('view=table&type=ROAD&wind=1'), {
         types: ['INDOOR', 'GRAVEL'],
       }).toString(),
     ).toBe('view=table&type=INDOOR&type=GRAVEL')
@@ -54,16 +55,24 @@ describe('activity filters', () => {
     })
     expect(setActivityFilterValues({}, 'type', ['ROAD', 'bad'])).toEqual({ types: ['ROAD'] })
     expect(setActivityFilterValues({ types: ['ROAD'] }, 'type', [])).toEqual({ types: undefined })
-    expect(setActivityFilterValues({ winds: ['CALM'] }, 'tag', ['tag-1'])).toEqual({
-      winds: ['CALM'],
+    expect(setActivityFilterValues({ winds: ['1'] }, 'tag', ['tag-1'])).toEqual({
+      winds: ['1'],
       tagIds: ['tag-1'],
     })
   })
 
+  it('reads the old wind names from URLs and saved filters as numbers', () => {
+    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual(['1', '5', '3'])
+    expect(setActivityFilterValues({}, 'wind', ['LIGHT', 'bad'])).toEqual({ winds: ['2'] })
+    expect(upgradeLegacyScale('VERY_GOOD')).toBe('5')
+    expect(upgradeLegacyScale('4')).toBe('4')
+    expect(upgradeLegacyScale('toString')).toBe('toString')
+  })
+
   it('clears every value of one filter and keeps the others', () => {
-    expect(setActivityFilterValues({ types: ['ROAD'], winds: ['CALM'] }, 'type', [])).toEqual({
+    expect(setActivityFilterValues({ types: ['ROAD'], winds: ['1'] }, 'type', [])).toEqual({
       types: undefined,
-      winds: ['CALM'],
+      winds: ['1'],
     })
   })
 })

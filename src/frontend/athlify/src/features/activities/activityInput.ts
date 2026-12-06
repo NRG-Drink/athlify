@@ -59,9 +59,9 @@ export interface ActivityInputSource {
   heartRateMin?: number | null
   heartRateMax?: number | null
   heartRateAverage?: number | null
-  mood?: string | null
+  mood?: number | null
   effort?: number | null
-  wind?: string | null
+  wind?: number | null
   bike?: { id: string } | null
   gadgets: readonly { id: string }[]
   tags: readonly { id: string }[]
@@ -142,8 +142,8 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     heartRateAverage: numberText(activity.heartRateAverage),
     heartRateMax: numberText(activity.heartRateMax),
     effort: numberText(activity.effort),
-    mood: asEnum(moods, activity.mood) ?? '',
-    wind: asEnum(winds, activity.wind) ?? '',
+    mood: asEnum(moods, String(activity.mood)) ?? '',
+    wind: asEnum(winds, String(activity.wind)) ?? '',
     gadgetIds: activity.gadgets.map((gadget) => gadget.id),
     tagIds: activity.tags.map((tag) => tag.id),
   }
@@ -269,9 +269,9 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     heartRateMin: optionalNumber(values.heartRateMin),
     heartRateMax: optionalNumber(values.heartRateMax),
     heartRateAverage: optionalNumber(values.heartRateAverage),
-    mood: values.mood || null,
+    mood: values.mood ? Number(values.mood) : null,
     effort: optionalNumber(values.effort),
-    wind: values.wind || null,
+    wind: values.wind ? Number(values.wind) : null,
     bikeId: values.bikeId || null,
     gadgetIds: values.gadgetIds,
     tagIds: values.tagIds,

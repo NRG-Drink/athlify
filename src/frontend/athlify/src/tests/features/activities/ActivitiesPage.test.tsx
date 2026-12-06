@@ -43,9 +43,9 @@ const richActivity: typeof activity = {
   heartRateMin: 120,
   heartRateMax: 170,
   heartRateAverage: 142,
-  mood: 'GOOD',
+  mood: 4,
   effort: 7,
-  wind: 'LIGHT',
+  wind: 2,
   gadgets: [{ id: 'gadget-1', brand: 'Garmin', model: 'Edge', nickname: null }],
   tags: [{ id: 'tag-1', name: 'Training' }],
 }

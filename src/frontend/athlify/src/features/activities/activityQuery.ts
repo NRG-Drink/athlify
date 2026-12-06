@@ -7,7 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
-import type { ActivityType, Mood, Wind } from './activityFilters'
+import { upgradeLegacyScale, type ActivityType, type Wind } from './activityFilters'
 
 export const activitySortColumns = [
   'date',
@@ -201,7 +201,14 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
       const filter = textFilter(column, raw)
       if (filter) clauses.push(filter)
     } else if (column === 'mood' && Array.isArray(raw.values)) {
-      clauses.push({ mood: { in: raw.values.filter((value): value is Mood => typeof value === 'string') } })
+      clauses.push({
+        mood: {
+          in: raw.values
+            .filter((value): value is string => typeof value === 'string')
+            .map((value) => Number(upgradeLegacyScale(value)))
+            .filter(Number.isInteger),
+        },
+      })
     } else if (column === 'merge' && Array.isArray(raw.values)) {
       const merged = raw.values.includes('MERGED')
       const plain = raw.values.includes('PLAIN')
@@ -331,6 +338,13 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 /** Builds the AG Grid model from the URL-backed checklist filters and native column filters. */
 export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'gridFilters'>) {
   const model: ActivityGridFilterModel = { ...query.gridFilters }
+  const mood = model.mood
+  if (isRecord(mood) && Array.isArray(mood.values)) {
+    model.mood = {
+      ...mood,
+      values: mood.values.map((value) => (typeof value === 'string' ? upgradeLegacyScale(value) : value)),
+    }
+  }
   if (query.filters.types?.length) model.type = { values: query.filters.types as ActivityType[] }
   if (query.filters.bikeIds?.length) model.bike = { values: query.filters.bikeIds }
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }

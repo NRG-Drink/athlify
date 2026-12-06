@@ -740,18 +740,18 @@
         "filteredMessage": "Passe die Filter an oder setze sie zurück."
       },
       "moods": {
-        "VERY_BAD": "Sehr schlecht",
-        "BAD": "Schlecht",
-        "NEUTRAL": "Neutral",
-        "GOOD": "Gut",
-        "VERY_GOOD": "Sehr gut"
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Neutral",
+        "4": "Gut",
+        "5": "Sehr gut"
       },
       "winds": {
-        "CALM": "Windstill",
-        "LIGHT": "Leicht",
-        "MODERATE": "Mässig",
-        "STRONG": "Stark",
-        "STORMY": "Stürmisch"
+        "1": "Windstill",
+        "2": "Leicht",
+        "3": "Mässig",
+        "4": "Stark",
+        "5": "Stürmisch"
       },
       "effortLevels": {
         "easy": "Leicht",

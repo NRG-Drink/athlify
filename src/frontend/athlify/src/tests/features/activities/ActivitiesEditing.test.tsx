@@ -299,6 +299,52 @@ describe('ActivitiesPage editing', () => {
     })
   })
 
+  describe('effort, mood and wind', () => {
+    it('saves an edited effort next to the mood and wind cells', async () => {
+      showColumns('date', 'effort', 'mood', 'wind')
+      const rated = { ...base, effort: 5, mood: 3, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...rated, effort: 7 } } } : serve([rated]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /5/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByDisplayValue('5')
+      await user.clear(editor)
+      await user.type(editor, '7{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { effort: 7 } })
+    })
+
+    it('opens the wind editor and saves the choice', async () => {
+      showColumns('date', 'wind')
+      const windy = { ...base, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...windy, wind: 4 } } } : serve([windy]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Leicht/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await user.click(await screen.findByText('Stark'))
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { wind: 4 } })
+    })
+
+    it('opens the mood editor and saves the choice', async () => {
+      showColumns('date', 'mood')
+      const happy = { ...base, mood: 3 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...happy, mood: 5 } } } : serve([happy]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Neutral/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await user.click(await screen.findByText('Sehr gut'))
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { mood: 5 } })
+    })
+  })
+
   describe('elapsed time', () => {
     const stopped: Activity = { ...base, elapsedTime: 6300 }
     const render = () =>

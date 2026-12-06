@@ -32,8 +32,8 @@ export function formatHeartRate(
 type EnumGroup = 'types' | 'moods' | 'winds'
 
 /** Translated label of an enum value; an unknown (newer) value is shown as it is. */
-export function enumLabel(t: TFunction, group: EnumGroup, value: string | null | undefined) {
-  return value == null ? '—' : t(`activities.${group}.${value}`, { defaultValue: value })
+export function enumLabel(t: TFunction, group: EnumGroup, value: string | number | null | undefined) {
+  return value == null || value === '' ? '—' : t(`activities.${group}.${value}`, { defaultValue: String(value) })
 }
 
 /** Every value of an enum with its translated label, in the enum's order, for selects and checklists. */
@@ -47,20 +47,20 @@ export function enumOptions<T extends string>(
 
 /** Emoji of each mood, in the form's choice and the table; they carry the value, not decoration. */
 export const moodEmoji: Record<Mood, string> = {
-  VERY_BAD: '😫',
-  BAD: '🙁',
-  NEUTRAL: '😐',
-  GOOD: '🙂',
-  VERY_GOOD: '😄',
+  '1': '😫',
+  '2': '🙁',
+  '3': '😐',
+  '4': '🙂',
+  '5': '😄',
 }
 
 /** Emoji of each wind, in the form's choice and the table, rising with the wind's strength. */
 export const windEmoji: Record<Wind, string> = {
-  CALM: '🌿',
-  LIGHT: '🍃',
-  MODERATE: '🌬️',
-  STRONG: '💨',
-  STORMY: '🌪️',
+  '1': '🌿',
+  '2': '🍃',
+  '3': '🌬️',
+  '4': '💨',
+  '5': '🌪️',
 }
 
 /** The effort scale in four groups, so a list shows a handful of emoji instead of ten values. */
@@ -81,13 +81,13 @@ export function effortLevel(t: TFunction, effort: number | null | undefined) {
 }
 
 /** The emoji of a mood from the API; undefined for none or a value newer than this client. */
-export const moodEmojiOf = (value: string | null | undefined) => {
-  const mood = asEnum(moods, value)
+export const moodEmojiOf = (value: number | null | undefined) => {
+  const mood = asEnum(moods, value == null ? null : String(value))
   return mood && moodEmoji[mood]
 }
 
 /** The emoji of a wind from the API; undefined for none or a value newer than this client. */
-export const windEmojiOf = (value: string | null | undefined) => {
-  const wind = asEnum(winds, value)
+export const windEmojiOf = (value: number | null | undefined) => {
+  const wind = asEnum(winds, value == null ? null : String(value))
   return wind && windEmoji[wind]
 }

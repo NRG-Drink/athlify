@@ -93,6 +93,9 @@ function effortCell(t: TFunction, effort: number | null | undefined) {
   )
 }
 
+/** A mood or wind as the text the select editors choose between; empty for none. */
+const scaleText = (value: number | string | null | undefined) => (value == null ? '' : String(value))
+
 /** Shows the full text in a tooltip once the cell clips it. */
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
 
@@ -329,12 +332,9 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.type,
+        valueFormatter: ({ value }) => (value ? t(`activities.types.${value}`) : '—'),
         cellEditor: 'agSelectCellEditor',
-        cellEditorParams: {
-          values: [...activityTypes],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? t(`activities.types.${value}`) : '—',
-        },
+        cellEditorParams: { values: [...activityTypes] },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? t(`activities.types.${data.type}`) : null,
       },
@@ -573,12 +573,10 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.mood,
+        valueGetter: ({ data }) => scaleText(data?.mood),
+        valueFormatter: ({ value }) => (value ? enumLabel(t, 'moods', value) : '—'),
         cellEditor: 'agSelectCellEditor',
-        cellEditorParams: {
-          values: ['', ...moods],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? enumLabel(t, 'moods', value) : '—',
-        },
+        cellEditorParams: { values: ['', ...moods] },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? (
             <ActivityEmojiValue
@@ -598,12 +596,10 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.wind,
+        valueGetter: ({ data }) => scaleText(data?.wind),
+        valueFormatter: ({ value }) => (value ? enumLabel(t, 'winds', value) : '—'),
         cellEditor: 'agSelectCellEditor',
-        cellEditorParams: {
-          values: ['', ...winds],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? enumLabel(t, 'winds', value) : '—',
-        },
+        cellEditorParams: { values: ['', ...winds] },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? (
             <ActivityEmojiValue
