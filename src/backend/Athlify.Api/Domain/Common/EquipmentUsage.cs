@@ -3,10 +3,10 @@ namespace Athlify.Api.Domain.Common;
 /// <summary>The fields of an active activity that count towards the distance of a bicycle or gadget.</summary>
 /// <param name="Date">Start in UTC.</param>
 /// <param name="Distance">Kilometers.</param>
-public sealed record ActivityUsage(DateTime Date, double Distance, int? VehicleId, IReadOnlyList<int> GadgetIds);
+public sealed record ActivityUsage(DateTime Date, double Distance, int? BikeId, IReadOnlyList<int> GadgetIds);
 
 /// <summary>The bicycles a gadget is mounted on and the days their rides count for it; a missing day is open.</summary>
-public sealed record GadgetMounting(IReadOnlyList<int> VehicleIds, DateOnly? PurchaseDate, DateOnly? DeactivationDate);
+public sealed record GadgetMounting(IReadOnlyList<int> BikeIds, DateOnly? PurchaseDate, DateOnly? DeactivationDate);
 
 /// <summary>
 /// The ridden distance of bicycles and gadgets. A gadget collects the activities that list it and the activities
@@ -17,9 +17,9 @@ public sealed class EquipmentUsage(
     IReadOnlyList<ActivityUsage> activities,
     IReadOnlyDictionary<int, GadgetMounting> mountingsByGadget)
 {
-    public double DistanceOfVehicle(int vehicleId, DateOnly? from = null) =>
+    public double DistanceOfBike(int bikeId, DateOnly? from = null) =>
         activities
-            .Where(a => a.VehicleId == vehicleId && IsWithin(a, from, null))
+            .Where(a => a.BikeId == bikeId && IsWithin(a, from, null))
             .Sum(a => a.Distance);
 
     public double DistanceOfGadget(int gadgetId, DateOnly? from = null)
@@ -32,8 +32,8 @@ public sealed class EquipmentUsage(
 
     private static bool RiddenWhileMounted(ActivityUsage activity, GadgetMounting? mounting) =>
         mounting is not null
-        && activity.VehicleId is { } vehicleId
-        && mounting.VehicleIds.Contains(vehicleId)
+        && activity.BikeId is { } bikeId
+        && mounting.BikeIds.Contains(bikeId)
         && IsWithin(activity, mounting.PurchaseDate, mounting.DeactivationDate);
 
     private static bool IsWithin(ActivityUsage activity, DateOnly? first, DateOnly? last)

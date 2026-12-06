@@ -55,7 +55,7 @@ public sealed partial class GadgetMutation(EquipmentValidation equipmentValidati
         equipmentValidation.ThrowIfInvalid(gadget);
         var existing = await db.Gadgets
             .Include(g => g.Tags)
-            .Include(g => g.Vehicles)
+            .Include(g => g.Bikes)
             .FirstOrDefaultAsync(g => g.Id == id, cancellationToken);
         if (existing is null)
         {
@@ -76,7 +76,7 @@ public sealed partial class GadgetMutation(EquipmentValidation equipmentValidati
         var existing = await db.Gadgets
             .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
             .Include(g => g.Tags)
-            .Include(g => g.Vehicles)
+            .Include(g => g.Bikes)
             .Include(g => g.Activities)
             .Include(g => g.MaintenanceCycles)
             .FirstOrDefaultAsync(g => g.Id == id, cancellationToken);
@@ -86,7 +86,7 @@ public sealed partial class GadgetMutation(EquipmentValidation equipmentValidati
         }
 
         existing.Tags.Clear();
-        existing.Vehicles.Clear();
+        existing.Bikes.Clear();
         existing.Activities.Clear();
         db.MaintenanceCycles.RemoveRange(existing.MaintenanceCycles);
         db.Gadgets.Remove(existing);
@@ -97,11 +97,11 @@ public sealed partial class GadgetMutation(EquipmentValidation equipmentValidati
     private async Task ApplyAsync(Gadget target, GadgetInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
         var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
-        var vehicles = await Links.LoadAllAsync(db.Vehicles, input.VehicleIds, "Bicycle", cancellationToken);
+        var bikes = await Links.LoadAllAsync(db.Bikes, input.BikeIds, "Bicycle", cancellationToken);
 
         equipmentValidation.Apply(target, input);
         Links.ReplaceWith(target.Tags, tags);
-        Links.ReplaceWith(target.Vehicles, vehicles);
+        Links.ReplaceWith(target.Bikes, bikes);
     }
 }
 

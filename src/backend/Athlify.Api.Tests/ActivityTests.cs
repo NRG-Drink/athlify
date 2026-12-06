@@ -13,13 +13,13 @@ public class ActivityTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var gravel = Id(await CreateTagAsync(client, "gravel"));
         var race = Id(await CreateTagAsync(client, "race"));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [race])));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(tagIds: [race])));
 
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [gravel]));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [gravel]));
 
         await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "gravel" });
-        await Assert.That(Id(created.GetProperty("vehicle"))).IsEqualTo(vehicle);
-        await Assert.That(TagNames(created.GetProperty("vehicle"))).IsEquivalentTo(new[] { "race" });
+        await Assert.That(Id(created.GetProperty("bike"))).IsEqualTo(bike);
+        await Assert.That(TagNames(created.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
         await Assert.That(created.GetProperty("source").GetString()).IsEqualTo("MANUAL");
         await Assert.That(IsNull(created.GetProperty("wahooWorkoutId"))).IsTrue();
     }
@@ -29,8 +29,8 @@ public class ActivityTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var race = Id(await CreateTagAsync(client, "race"));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [race])));
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [race]));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(tagIds: [race])));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [race]));
 
         var listed = Nodes(await DataAsync(client, ActivitiesQuery), "activities").Single();
         var node = (await DataAsync(client, ActivityNodeQuery, new { id = Id(created) })).GetProperty("node");
@@ -38,7 +38,7 @@ public class ActivityTests : WebApiTestBase
         foreach (var activity in new[] { listed, node })
         {
             await Assert.That(TagNames(activity)).IsEquivalentTo(new[] { "race" });
-            await Assert.That(TagNames(activity.GetProperty("vehicle"))).IsEquivalentTo(new[] { "race" });
+            await Assert.That(TagNames(activity.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
         }
     }
 
@@ -69,8 +69,8 @@ public class ActivityTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var road = Id(await CreateTagAsync(client, "road"));
         var rain = Id(await CreateTagAsync(client, "rain"));
-        var vehicle = Id(await CreateVehicleAsync(client));
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [road]));
+        var bike = Id(await CreateBikeAsync(client));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [road]));
 
         var updated = (await DataAsync(client, UpdateActivityMutation, new
         {
@@ -84,7 +84,7 @@ public class ActivityTests : WebApiTestBase
         await Assert.That(updated.GetProperty("mood").GetString()).IsEqualTo("GOOD");
         await Assert.That(updated.GetProperty("wind").GetString()).IsEqualTo("STRONG");
         await Assert.That(updated.GetProperty("elevationGain").GetDouble()).IsEqualTo(450.0);
-        await Assert.That(IsNull(updated.GetProperty("vehicle"))).IsTrue();
+        await Assert.That(IsNull(updated.GetProperty("bike"))).IsTrue();
         await Assert.That(TagNames(updated)).IsEquivalentTo(new[] { "rain" });
         await Assert.That(updated.GetProperty("modifiedAt").GetDateTime()).IsGreaterThan(created.GetProperty("modifiedAt").GetDateTime());
     }
@@ -188,19 +188,19 @@ public class ActivityTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var race = Id(await CreateTagAsync(client, "race"));
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var today = DateTime.UtcNow.Date;
-        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), vehicleId: bike, tagIds: [race])));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), type: "INDOOR", vehicleId: bike, tagIds: [race]));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-40), vehicleId: bike, tagIds: [race]));
+        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike, tagIds: [race])));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), type: "INDOOR", bikeId: bike, tagIds: [race]));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-40), bikeId: bike, tagIds: [race]));
         await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), tagIds: [race]));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), vehicleId: bike));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike));
 
         var where = new
         {
             date = new { gte = today.AddDays(-7) },
             type = new { neq = "INDOOR" },
-            vehicle = new { id = new { eq = bike } },
+            bike = new { id = new { eq = bike } },
             tags = new { some = new { id = new { eq = race } } },
         };
         var found = Nodes(await DataAsync(client, ActivitiesQuery, new { where }), "activities");
@@ -285,7 +285,7 @@ public class ActivityTests : WebApiTestBase
                   node {
                     id date type description time distance averageSpeed elevationGain tss
                     heartRateMin heartRateMax heartRateAverage mood effort wind
-                    vehicle { id brand model nickname }
+                    bike { id brand model nickname }
                     gadgets { id brand model nickname }
                     tags { id name }
                   }
@@ -293,7 +293,7 @@ public class ActivityTests : WebApiTestBase
                 }
                 pageInfo { hasNextPage endCursor }
               }
-              vehicles(first: 200) { nodes { id brand model nickname } pageInfo { hasNextPage } }
+              bikes(first: 200) { nodes { id brand model nickname } pageInfo { hasNextPage } }
               tags(first: 200) { nodes { id name } pageInfo { hasNextPage } }
             }
             """;

@@ -22,7 +22,7 @@ public class GadgetSeeds(DatabaseSeedsFixture database)
         }
 
         var tags = await new GarageTagSeeder(database).GetOrCreateTagsAsync();
-        var vehicles = await database.Context.Vehicles.ToListAsync();
+        var bikes = await database.Context.Bikes.ToListAsync();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var gadgetFaker = new Faker<Gadget>()
             .UseSeed(seed)
@@ -37,10 +37,10 @@ public class GadgetSeeds(DatabaseSeedsFixture database)
             .RuleFor(gadget => gadget.Price, faker => Math.Round(faker.Random.Decimal(20, 500), 2))
             .RuleFor(gadget => gadget.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 2)).ToList())
             .RuleFor(
-                gadget => gadget.Vehicles,
-                faker => vehicles.Count == 0
+                gadget => gadget.Bikes,
+                faker => bikes.Count == 0
                     ? []
-                    : faker.PickRandom(vehicles, Math.Min(faker.Random.Int(1, 2), vehicles.Count)).ToList());
+                    : faker.PickRandom(bikes, Math.Min(faker.Random.Int(1, 2), bikes.Count)).ToList());
         var gadgets = gadgetFaker.Generate(numberOfGadgets);
 
         database.Context.Gadgets.AddRange(gadgets);

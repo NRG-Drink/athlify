@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -53,9 +53,9 @@ public class Activity : Entity, IOwned
 
     public DateTime? DeletedAt { get; set; }
 
-    public int? VehicleId { get; set; }
+    public int? BikeId { get; set; }
 
-    public Vehicle? Vehicle { get; set; }
+    public Bike? Bike { get; set; }
 
     public int? MergedIntoId { get; set; }
 

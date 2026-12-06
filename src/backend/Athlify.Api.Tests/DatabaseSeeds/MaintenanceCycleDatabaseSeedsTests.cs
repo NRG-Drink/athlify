@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,14 +13,14 @@ public class MaintenanceCycleSeeds(DatabaseSeedsFixture database)
 
     [Test, Explicit]
     [Arguments(20261126)]
-    public async Task InsertsRandomMaintenanceCyclesForExistingVehiclesAndGadgets(int seed)
+    public async Task InsertsRandomMaintenanceCyclesForExistingBikesAndGadgets(int seed)
     {
-        var vehicles = await database.Context.Vehicles.ToListAsync();
+        var bikes = await database.Context.Bikes.ToListAsync();
         var gadgets = await database.Context.Gadgets.ToListAsync();
-        var numberOfCycles = vehicles.Count + gadgets.Count;
+        var numberOfCycles = bikes.Count + gadgets.Count;
         if (numberOfCycles == 0)
         {
-            throw new InvalidOperationException("Insert vehicles or gadgets before inserting maintenance cycles.");
+            throw new InvalidOperationException("Insert bikes or gadgets before inserting maintenance cycles.");
         }
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -36,12 +36,12 @@ public class MaintenanceCycleSeeds(DatabaseSeedsFixture database)
                 cycle => cycle.LastServiceDate,
                 faker => faker.Random.Bool(0.85f) ? faker.Date.BetweenDateOnly(today.AddYears(-1), today) : null);
         var cycles = cycleFaker.Generate(numberOfCycles);
-        foreach (var (cycle, vehicle) in cycles.Zip(vehicles))
+        foreach (var (cycle, bike) in cycles.Zip(bikes))
         {
-            cycle.Vehicle = vehicle;
+            cycle.Bike = bike;
         }
 
-        foreach (var (cycle, gadget) in cycles.Skip(vehicles.Count).Zip(gadgets))
+        foreach (var (cycle, gadget) in cycles.Skip(bikes.Count).Zip(gadgets))
         {
             cycle.Gadget = gadget;
         }

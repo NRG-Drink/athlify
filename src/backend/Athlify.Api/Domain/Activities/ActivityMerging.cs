@@ -73,7 +73,7 @@ public sealed class ActivityMerging
             Mood = first.Mood,
             Effort = first.Effort,
             Wind = first.Wind,
-            VehicleId = first.VehicleId,
+            BikeId = first.BikeId,
             Source = Source.Merged,
             Tags = [.. first.Tags],
             Gadgets = [.. first.Gadgets],

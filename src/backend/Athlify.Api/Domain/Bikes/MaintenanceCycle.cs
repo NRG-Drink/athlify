@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>A maintenance schedule of exactly one bicycle or one gadget.</summary>
 public class MaintenanceCycle : Entity, IOwned
@@ -9,9 +9,9 @@ public class MaintenanceCycle : Entity, IOwned
     /// <summary>The owner of the bicycle or gadget; stored so the owner filter works like everywhere else.</summary>
     public int UserId { get; set; }
 
-    public int? VehicleId { get; set; }
+    public int? BikeId { get; set; }
 
-    public Vehicle? Vehicle { get; set; }
+    public Bike? Bike { get; set; }
 
     public int? GadgetId { get; set; }
 

@@ -76,13 +76,13 @@ public class TagTests : WebApiTestBase
         var tag = Id(await CreateTagAsync(client, "race"));
         var kept = Id(await CreateActivityAsync(client, ActivityInput(tagIds: [tag])));
         var softDeleted = Id(await CreateActivityAsync(client, ActivityInput(tagIds: [tag])));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [tag])));
+        var bikeId = Id(await CreateBikeAsync(client, BikeInput(tagIds: [tag])));
         await DataAsync(client, DeleteActivityMutation, new { id = softDeleted });
 
         await DataAsync(client, DeleteTag, new { id = tag });
 
         var activity = (await DataAsync(client, ActivityNodeQuery, new { id = kept })).GetProperty("node");
-        var bike = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Vehicle { tags { id } } } }", new { id = vehicle }))
+        var bike = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { tags { id } } } }", new { id = bikeId }))
             .GetProperty("node");
         await Assert.That(TagNames(activity)).IsEmpty();
         await Assert.That(bike.GetProperty("tags").GetArrayLength()).IsEqualTo(0);

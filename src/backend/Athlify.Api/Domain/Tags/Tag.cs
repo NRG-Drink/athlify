@@ -2,7 +2,7 @@ using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 
 namespace Athlify.Api.Domain.Tags;
 
@@ -19,7 +19,7 @@ public class Tag : Entity, IOwned
     // Inverse sides of the n:m links; only used to remove the links when a tag is deleted.
     public ICollection<Activity> Activities { get; set; } = [];
 
-    public ICollection<Vehicle> Vehicles { get; set; } = [];
+    public ICollection<Bike> Bikes { get; set; } = [];
 
     public ICollection<Gadget> Gadgets { get; set; } = [];
 

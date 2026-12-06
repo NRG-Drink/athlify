@@ -1,13 +1,13 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>
-/// Batches <c>Vehicle.totalDistance</c>. Each batch uses its own scope and context, because the request's context
+/// Batches <c>Bike.totalDistance</c>. Each batch uses its own scope and context, because the request's context
 /// may be in use by other resolvers or batches at the same time.
 /// </summary>
-public sealed class VehicleDistanceDataLoader(
+public sealed class BikeDistanceDataLoader(
     IServiceScopeFactory scopes,
     EquipmentUsageQuery usageQuery,
     IBatchScheduler batchScheduler,
@@ -21,6 +21,6 @@ public sealed class VehicleDistanceDataLoader(
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         var usage = await usageQuery.LoadAsync(db, keys, [], null, cancellationToken);
-        return keys.Distinct().ToDictionary(id => id, id => usage.DistanceOfVehicle(id));
+        return keys.Distinct().ToDictionary(id => id, id => usage.DistanceOfBike(id));
     }
 }

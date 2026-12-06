@@ -5,7 +5,7 @@ using GreenDonut.Data;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 [QueryType]
 public sealed partial class MaintenanceCycleQuery
@@ -84,11 +84,11 @@ public sealed partial class MaintenanceCycleMutation(
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var vehicle = await Links.LoadOptionalAsync(db.Vehicles, input.VehicleId, "Bicycle", cancellationToken);
+        var bike = await Links.LoadOptionalAsync(db.Bikes, input.BikeId, "Bicycle", cancellationToken);
         var gadget = await Links.LoadOptionalAsync(db.Gadgets, input.GadgetId, "Gadget", cancellationToken);
 
-        target.Vehicle = vehicle;
-        target.VehicleId = vehicle?.Id;
+        target.Bike = bike;
+        target.BikeId = bike?.Id;
         target.Gadget = gadget;
         target.GadgetId = gadget?.Id;
         target.Name = input.Name.Trim();

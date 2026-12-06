@@ -1,6 +1,6 @@
 using HotChocolate.Types.Relay;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>The GraphQL shape of <see cref="MaintenanceCycle"/>: a Relay node without the internal fields.</summary>
 [ObjectType<MaintenanceCycle>]
@@ -12,7 +12,7 @@ public static partial class MaintenanceCycleObjectType
             .IdField(x => x.Id)
             .ResolveNodeWith(typeof(MaintenanceCycleNode).GetMethod(nameof(MaintenanceCycleNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
-        descriptor.Ignore(x => x.VehicleId);
+        descriptor.Ignore(x => x.BikeId);
         descriptor.Ignore(x => x.GadgetId);
     }
 

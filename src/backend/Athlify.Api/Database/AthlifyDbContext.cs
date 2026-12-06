@@ -7,7 +7,7 @@ using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,8 +37,8 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<BodyStats> BodyStats => Set<BodyStats>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<SavedView> SavedViews => Set<SavedView>();
-    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
-    public DbSet<VehiclePhoto> VehiclePhotos => Set<VehiclePhoto>();
+    public DbSet<Bike> Bikes => Set<Bike>();
+    public DbSet<BikePhoto> BikePhotos => Set<BikePhoto>();
     public DbSet<Gadget> Gadgets => Set<Gadget>();
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
     public DbSet<Activity> Activities => Set<Activity>();
@@ -74,8 +74,8 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<BodyStats>().HasQueryFilter(OwnerFilter, b => b.UserId == CurrentUserId);
         modelBuilder.Entity<Tag>().HasQueryFilter(OwnerFilter, t => t.UserId == CurrentUserId);
         modelBuilder.Entity<SavedView>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
-        modelBuilder.Entity<Vehicle>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
-        modelBuilder.Entity<VehiclePhoto>().HasQueryFilter(OwnerFilter, p => p.UserId == CurrentUserId);
+        modelBuilder.Entity<Bike>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
+        modelBuilder.Entity<BikePhoto>().HasQueryFilter(OwnerFilter, p => p.UserId == CurrentUserId);
         modelBuilder.Entity<Gadget>().HasQueryFilter(OwnerFilter, g => g.UserId == CurrentUserId);
         modelBuilder.Entity<MaintenanceCycle>().HasQueryFilter(OwnerFilter, m => m.UserId == CurrentUserId);
         modelBuilder.Entity<Activity>().HasQueryFilter(OwnerFilter, a => a.UserId == CurrentUserId);

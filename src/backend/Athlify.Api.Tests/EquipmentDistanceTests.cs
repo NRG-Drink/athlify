@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -17,7 +17,7 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         await RideAsync(client, Day(1), 30, bike);
         await RideAsync(client, Day(2), 20, bike);
         var deleted = await RideAsync(client, Day(3), 50, bike);
@@ -26,7 +26,7 @@ public class EquipmentDistanceTests
 
         var garage = await GarageAsync(client);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(50);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
     }
 
     [Test]
@@ -34,9 +34,9 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
-        var otherBike = Id(await CreateVehicleAsync(client, VehicleInput(model: "Grizl")));
-        var computer = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike])));
+        var bike = Id(await CreateBikeAsync(client));
+        var otherBike = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl")));
+        var computer = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
         var unmounted = Id(await CreateGadgetAsync(client, GadgetInput(model: "Varia")));
         await RideAsync(client, Day(1), 30, bike);
         await RideAsync(client, Day(2), 20, bike, computer);
@@ -47,8 +47,8 @@ public class EquipmentDistanceTests
 
         await Assert.That(TotalDistance(garage, "gadgets", computer)).IsEqualTo(30 + 20 + 5);
         await Assert.That(TotalDistance(garage, "gadgets", unmounted)).IsEqualTo(5);
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(50);
-        await Assert.That(TotalDistance(garage, "vehicles", otherBike)).IsEqualTo(40);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
+        await Assert.That(TotalDistance(garage, "bikes", otherBike)).IsEqualTo(40);
     }
 
     [Test]
@@ -56,7 +56,7 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var first = await RideAsync(client, Day(1, 8), 30, bike);
         var second = await RideAsync(client, Day(1, 14), 20, bike);
         await DataAsync(client, """
@@ -65,7 +65,7 @@ public class EquipmentDistanceTests
 
         var garage = await GarageAsync(client);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(50);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
     }
 
     [Test]
@@ -73,14 +73,14 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var gadget = Id(await CreateGadgetAsync(client));
-        var cycle = Id(await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 1000, lastServiceDate: null)));
+        var cycle = Id(await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 1000, lastServiceDate: null)));
 
         var garage = await GarageAsync(client);
-        var progress = GarageCycle(garage, "vehicles", bike, cycle);
+        var progress = GarageCycle(garage, "bikes", bike, cycle);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(0);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(0);
         await Assert.That(TotalDistance(garage, "gadgets", gadget)).IsEqualTo(0);
         await Assert.That(progress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(0);
         await Assert.That(IsNull(progress.GetProperty("daysSinceService"))).IsTrue();
@@ -93,20 +93,20 @@ public class EquipmentDistanceTests
         await using var factory = new GarageWebApplicationFactory();
         var luca = await factory.CreateClientForNewUserAsync("luca@example.com");
         var other = await factory.CreateClientForNewUserAsync("other@example.com");
-        var lucasBike = Id(await CreateVehicleAsync(luca));
-        var lucasGadget = Id(await CreateGadgetAsync(luca, GadgetInput(vehicleIds: [lucasBike])));
-        var othersBike = Id(await CreateVehicleAsync(other));
-        var othersGadget = Id(await CreateGadgetAsync(other, GadgetInput(vehicleIds: [othersBike])));
+        var lucasBike = Id(await CreateBikeAsync(luca));
+        var lucasGadget = Id(await CreateGadgetAsync(luca, GadgetInput(bikeIds: [lucasBike])));
+        var othersBike = Id(await CreateBikeAsync(other));
+        var othersGadget = Id(await CreateGadgetAsync(other, GadgetInput(bikeIds: [othersBike])));
         await RideAsync(luca, Day(1), 30, lucasBike);
         await RideAsync(other, Day(1), 100, othersBike, othersGadget);
 
         var lucasGarage = await GarageAsync(luca);
         var othersGarage = await GarageAsync(other);
 
-        await Assert.That(Ids(Nodes(lucasGarage, "vehicles"))).IsEquivalentTo(new[] { lucasBike });
-        await Assert.That(TotalDistance(lucasGarage, "vehicles", lucasBike)).IsEqualTo(30);
+        await Assert.That(Ids(Nodes(lucasGarage, "bikes"))).IsEquivalentTo(new[] { lucasBike });
+        await Assert.That(TotalDistance(lucasGarage, "bikes", lucasBike)).IsEqualTo(30);
         await Assert.That(TotalDistance(lucasGarage, "gadgets", lucasGadget)).IsEqualTo(30);
-        await Assert.That(TotalDistance(othersGarage, "vehicles", othersBike)).IsEqualTo(100);
+        await Assert.That(TotalDistance(othersGarage, "bikes", othersBike)).IsEqualTo(100);
         await Assert.That(TotalDistance(othersGarage, "gadgets", othersGadget)).IsEqualTo(100);
     }
 
@@ -115,18 +115,18 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var cycle = Id(await CreateCycleAsync(client,
-            CycleInput(vehicleId: bike, intervalDistance: 100, intervalDays: 100, lastServiceDate: "2025-06-10")));
+            CycleInput(bikeId: bike, intervalDistance: 100, intervalDays: 100, lastServiceDate: "2025-06-10")));
         await RideAsync(client, Day(5), 100, bike);
         await RideAsync(client, Day(10, 23), 30, bike);
         await RideAsync(client, Day(11, 0), 20, bike);
         await RideAsync(client, Day(20), 5, bike);
 
         var garage = await GarageAsync(client);
-        var progress = GarageCycle(garage, "vehicles", bike, cycle);
+        var progress = GarageCycle(garage, "bikes", bike, cycle);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(155);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(155);
         await Assert.That(progress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(25);
         await Assert.That(progress.GetProperty("daysSinceService").GetInt32()).IsEqualTo(20);
         await Assert.That(progress.GetProperty("status").GetString()).IsEqualTo("OK");
@@ -137,8 +137,8 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
-        var chain = Id(await CreateGadgetAsync(client, GadgetInput(brand: "Shimano", model: "CN-M8100", vehicleIds: [bike])));
+        var bike = Id(await CreateBikeAsync(client));
+        var chain = Id(await CreateGadgetAsync(client, GadgetInput(brand: "Shimano", model: "CN-M8100", bikeIds: [bike])));
         var cycle = Id(await CreateCycleAsync(client, CycleInput(gadgetId: chain, intervalDistance: 100, lastServiceDate: null)));
         await RideAsync(client, Day(1), 60, bike);
         await RideAsync(client, Day(2), 50, null, chain);
@@ -155,9 +155,9 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var computer = Id(await CreateGadgetAsync(client,
-            GadgetInput(vehicleIds: [bike], purchaseDate: "2025-06-02", deactivationDate: "2025-06-04")));
+            GadgetInput(bikeIds: [bike], purchaseDate: "2025-06-02", deactivationDate: "2025-06-04")));
         await RideAsync(client, Day(1, 23), 1, bike);
         await RideAsync(client, Day(2, 0), 2, bike);
         await RideAsync(client, Day(4, 23), 4, bike);
@@ -167,7 +167,7 @@ public class EquipmentDistanceTests
         var garage = await GarageAsync(client);
 
         await Assert.That(TotalDistance(garage, "gadgets", computer)).IsEqualTo(2 + 4 + 16);
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(1 + 2 + 4 + 8 + 16);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(1 + 2 + 4 + 8 + 16);
     }
 
     [Test]
@@ -175,8 +175,8 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
-        var chain = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike], purchaseDate: "2025-06-02")));
+        var bike = Id(await CreateBikeAsync(client));
+        var chain = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike], purchaseDate: "2025-06-02")));
         var cycle = Id(await CreateCycleAsync(client, CycleInput(gadgetId: chain, intervalDistance: 100, lastServiceDate: null)));
         await RideAsync(client, Day(1), 90, bike);
         await RideAsync(client, Day(2), 40, bike);
@@ -193,14 +193,14 @@ public class EquipmentDistanceTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client, VehicleInput(purchaseDate: "2025-01-01", deactivationDate: "2025-06-01")));
-        var cycle = Id(await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 10, lastServiceDate: null)));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(purchaseDate: "2025-01-01", deactivationDate: "2025-06-01")));
+        var cycle = Id(await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 10, lastServiceDate: null)));
         await RideAsync(client, Day(1), 50, bike);
 
         var garage = await GarageAsync(client);
-        var progress = GarageCycle(garage, "vehicles", bike, cycle);
+        var progress = GarageCycle(garage, "bikes", bike, cycle);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(50);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
         await Assert.That(progress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(50);
         await Assert.That(progress.GetProperty("daysSinceService").GetInt32())
             .IsEqualTo(GarageWebApplicationFactory.Today.DayNumber - new DateOnly(2025, 1, 1).DayNumber);
@@ -216,9 +216,9 @@ public class EquipmentDistanceTests
 
         var garage = await GarageAsync(client);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(30);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(30);
         await Assert.That(TotalDistance(garage, "gadgets", gadget)).IsEqualTo(30);
-        await Assert.That(GarageCycle(garage, "vehicles", bike, bikeCycle).GetProperty("status").GetString()).IsEqualTo("DUE_SOON");
+        await Assert.That(GarageCycle(garage, "bikes", bike, bikeCycle).GetProperty("status").GetString()).IsEqualTo("DUE_SOON");
         await Assert.That(GarageCycle(garage, "gadgets", gadget, gadgetCycle).GetProperty("daysSinceService").GetInt32()).IsEqualTo(29);
     }
 
@@ -230,15 +230,15 @@ public class EquipmentDistanceTests
         var bikes = new List<string>();
         for (var i = 0; i < 20; i++)
         {
-            var bike = Id(await CreateVehicleAsync(client, VehicleInput(model: $"Bike {i}")));
+            var bike = Id(await CreateBikeAsync(client, BikeInput(model: $"Bike {i}")));
             bikes.Add(bike);
             await RideAsync(client, Day(1 + i), 10, bike);
-            await CreateCycleAsync(client, CycleInput(vehicleId: bike, lastServiceDate: null));
+            await CreateCycleAsync(client, CycleInput(bikeId: bike, lastServiceDate: null));
         }
 
         for (var i = 0; i < 5; i++)
         {
-            var gadget = Id(await CreateGadgetAsync(client, GadgetInput(model: $"Gadget {i}", vehicleIds: [bikes[i]])));
+            var gadget = Id(await CreateGadgetAsync(client, GadgetInput(model: $"Gadget {i}", bikeIds: [bikes[i]])));
             await CreateCycleAsync(client, CycleInput(gadgetId: gadget, lastServiceDate: null));
         }
 
@@ -246,8 +246,8 @@ public class EquipmentDistanceTests
         var garage = await GarageAsync(client);
         int BatchesOf(string loader) => factory.Batches.Count(name => name == loader);
 
-        await Assert.That(Nodes(garage, "vehicles").Count).IsEqualTo(20);
-        await Assert.That(BatchesOf(nameof(VehicleDistanceDataLoader))).IsEqualTo(1);
+        await Assert.That(Nodes(garage, "bikes").Count).IsEqualTo(20);
+        await Assert.That(BatchesOf(nameof(BikeDistanceDataLoader))).IsEqualTo(1);
         await Assert.That(BatchesOf(nameof(GadgetDistanceDataLoader))).IsEqualTo(1);
         await Assert.That(BatchesOf(nameof(MaintenanceProgressDataLoader))).IsBetween(1, 2);
     }
@@ -258,16 +258,16 @@ public class EquipmentDistanceTests
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
         var created = (await DataAsync(client,
-            "mutation($input: VehicleInput!) { createVehicle(vehicle: $input) { id totalDistance } }",
-            new { input = VehicleInput() })).GetProperty("createVehicle");
+            "mutation($input: BikeInput!) { createBike(bike: $input) { id totalDistance } }",
+            new { input = BikeInput() })).GetProperty("createBike");
         var bike = Id(created);
         await RideAsync(client, Day(1), 30, bike);
         var cycle = (await DataAsync(client, $$"""
             mutation($input: MaintenanceCycleInput!) { createMaintenanceCycle(maintenanceCycle: $input) { {{CycleProgressFields}} } }
-            """, new { input = CycleInput(vehicleId: bike, intervalDistance: 30, lastServiceDate: null) }))
+            """, new { input = CycleInput(bikeId: bike, intervalDistance: 30, lastServiceDate: null) }))
             .GetProperty("createMaintenanceCycle");
 
-        var node = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Vehicle { totalDistance } } }",
+        var node = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { totalDistance } } }",
             new { id = bike })).GetProperty("node");
 
         await Assert.That(created.GetProperty("totalDistance").GetDouble()).IsEqualTo(0);
@@ -301,9 +301,9 @@ public class EquipmentDistanceTests
     private static async Task<(string Bike, string Gadget, string BikeCycle, string GadgetCycle)> CreateGarageAsync(
         HttpClient client)
     {
-        var bike = Id(await CreateVehicleAsync(client));
-        var gadget = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike])));
-        var bikeCycle = Id(await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 32, lastServiceDate: null)));
+        var bike = Id(await CreateBikeAsync(client));
+        var gadget = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
+        var bikeCycle = Id(await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 32, lastServiceDate: null)));
         var gadgetCycle = Id(await CreateCycleAsync(client,
             CycleInput(gadgetId: gadget, intervalDistance: null, intervalDays: 365, lastServiceDate: "2025-06-01")));
         await RideAsync(client, Day(1), 30, bike);

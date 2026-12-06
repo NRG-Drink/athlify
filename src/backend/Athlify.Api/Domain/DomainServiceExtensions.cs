@@ -6,7 +6,7 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Athlify.Api.Domain;
@@ -49,9 +49,9 @@ public static class DomainServiceExtensions
             .AddScoped<TagMutation>()
             .AddScoped<MaintenanceCycleNode>()
             .AddScoped<MaintenanceCycleMutation>()
-            .AddScoped<VehicleNode>()
-            .AddScoped<VehicleQuery>()
-            .AddScoped<VehicleMutation>();
+            .AddScoped<BikeNode>()
+            .AddScoped<BikeQuery>()
+            .AddScoped<BikeMutation>();
         builder.Services.TryAddSingleton(TimeProvider.System);
 
         return builder;
