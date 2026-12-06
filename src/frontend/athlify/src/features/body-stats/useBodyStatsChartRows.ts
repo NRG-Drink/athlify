@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
+import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import type { BodyRow } from '../../lib/aggregate'
 import type {
   BodyStatsChartPageQuery,
   BodyStatsFilterInput,
 } from './__generated__/BodyStatsChartPageQuery.graphql'
-
-const CHART_PAGE_SIZE = 200
 
 const chartPageQuery = graphql`
   query BodyStatsChartPageQuery($first: Int!, $after: String, $where: BodyStatsFilterInput) {

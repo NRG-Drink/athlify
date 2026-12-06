@@ -5,9 +5,8 @@ import type {
   EventSortInput,
   EventsManagementPageQuery,
 } from './__generated__/EventsManagementPageQuery.graphql'
+import { GRID_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import { CursorInfiniteDatasource } from './CursorInfiniteDatasource'
-
-const PAGE_SIZE = 20
 
 type EventRow = NonNullable<NonNullable<EventsManagementPageQuery['response']['events']>['nodes']>[number]
 type GridQuery = {
@@ -38,7 +37,7 @@ export class EventsDataSource extends CursorInfiniteDatasource<EventRow, GridQue
     onResultCountChange,
   }: DataSourceOptions) {
     super({
-      pageSize: PAGE_SIZE,
+      pageSize: GRID_PAGE_SIZE,
       initialQuery: { where: initialWhere, order: initialOrder },
       getQuery,
       fetchPage: async (first, after, { where, order }) => {

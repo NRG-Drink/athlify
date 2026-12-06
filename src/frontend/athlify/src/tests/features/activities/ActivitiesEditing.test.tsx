@@ -1,3 +1,4 @@
+import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
@@ -641,7 +642,7 @@ describe('ActivitiesPage editing', () => {
       expect(await screen.findByText('Aktivität gespeichert.')).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID)).toHaveLength(2))
       expect(calls(GRID).at(-1)).toMatchObject({
-        first: 20,
+        first: GRID_PAGE_SIZE,
         order: [{ distance: 'DESC' }, { id: 'DESC' }],
       })
       await waitFor(() => expect(screen.getByText('3 Aktivitäten')).toBeInTheDocument())

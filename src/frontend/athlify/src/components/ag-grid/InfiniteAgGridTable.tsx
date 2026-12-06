@@ -3,6 +3,7 @@ import type { AgGridReactProps } from 'ag-grid-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from './AgGridTable'
+import { GRID_PAGE_SIZE } from './gridPaging'
 
 const filterOptionKeys = [
   'equals',
@@ -53,7 +54,7 @@ export function InfiniteAgGridTable<TData>({
       key={i18n.resolvedLanguage}
       height={height}
       rowModelType="infinite"
-      cacheBlockSize={20}
+      cacheBlockSize={GRID_PAGE_SIZE}
       maxBlocksInCache={5}
       rowBuffer={10}
       suppressRowVirtualisation={false}

@@ -1,3 +1,4 @@
+import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { formatDateTime } from '../../../lib/dates'
 import userEvent from '@testing-library/user-event'
 import { act, screen, waitFor, within } from '@testing-library/react'
@@ -117,7 +118,7 @@ describe('ActivitiesPage', () => {
     await within(grid).findByText('Strasse')
     await waitFor(() => expect(calls('ActivitiesTablePageQuery')).toHaveLength(1))
     expect(calls('ActivitiesTablePageQuery')[0]).toMatchObject({
-      first: 20,
+      first: GRID_PAGE_SIZE,
       where: null,
       order: [{ date: 'DESC' }, { id: 'DESC' }],
     })

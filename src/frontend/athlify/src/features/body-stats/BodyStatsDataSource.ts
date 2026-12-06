@@ -1,5 +1,6 @@
 import { type SortModelItem } from 'ag-grid-community'
 import { fetchQuery, type Environment, type GraphQLTaggedNode } from 'react-relay'
+import { GRID_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import { CursorInfiniteDatasource } from '../events/CursorInfiniteDatasource'
 import type {
   BodyStatsFilterInput,
@@ -7,8 +8,6 @@ import type {
   BodyStatsSortInput,
 } from './__generated__/BodyStatsGridPageQuery.graphql'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
-
-const PAGE_SIZE = 20
 
 type GridQuery = {
   where: BodyStatsFilterInput | null
@@ -38,7 +37,7 @@ export class BodyStatsDataSource extends CursorInfiniteDatasource<BodyStatsRow, 
     onResultCountChange,
   }: DataSourceOptions) {
     super({
-      pageSize: PAGE_SIZE,
+      pageSize: GRID_PAGE_SIZE,
       initialQuery: { where: initialWhere, order: initialOrder },
       getQuery,
       fetchPage: async (first, after, { where, order }) => {
