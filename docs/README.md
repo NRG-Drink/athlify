@@ -16,7 +16,6 @@ maintaining project context.
 | [`GLOSSARY.md`](GLOSSARY.md)                         | Shared domain and user-facing terminology                     |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)                 | Branches, commits, git hooks and documentation rules          |
 | [`CONFIGURATION.md`](CONFIGURATION.md)               | Current backend, frontend and tooling configuration           |
-| [`user-tests/README.md`](user-tests/README.md)       | User test method, tasks and findings                          |
 
 ## Product and technical documentation
 

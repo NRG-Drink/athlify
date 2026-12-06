@@ -5,7 +5,7 @@ photos and recordings are governed by [`evidence/README.md`](evidence/README.md)
 
 ## Goal
 
-Find out whether the target persona [Luca](../copilot/personas.md) can reach
+Find out whether the target persona [Luca](../../personas.md) can reach
 the main goals of the application without help, and where the interface slows
 them down or misleads them.
 

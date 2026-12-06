@@ -30,6 +30,7 @@ If a requirement is not supported by these sources, do not invent a function. Do
 | [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md) | Brand book for the "Night Ride" theme: voice, colour meanings, type, spacing, states and components to reuse; loaded by `plan-design-review` and build agents |
 | [`LEARNINGS.md`](LEARNINGS.md) | Verified findings and recurring pitfalls, recorded as dated one-line entries; actively review it at the end of every task and maintain it when new durable learnings arise |
 | [`TSS-MANUAL-TEST.md`](TSS-MANUAL-TEST.md) | Manual test checklist for TSS and fitness with the matching seed data (issue #202) |
+| [`user-tests/README.md`](user-tests/README.md) | Method, tasks, questionnaire and findings of the usability tests (issue #254) |
 | [`../adr/README.md`](../adr/README.md) | Shared cross-cutting architecture decisions |
 
 ## Rules for Copilot
