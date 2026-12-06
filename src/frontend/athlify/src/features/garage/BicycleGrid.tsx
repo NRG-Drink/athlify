@@ -1,14 +1,14 @@
 import { SimpleGrid } from '@chakra-ui/react'
 import { BicycleCard } from './BicycleCard'
-import type { Gadget, Vehicle } from './garageTypes'
+import type { Gadget, Bike } from './garageTypes'
 
 interface BicycleGridProps {
-  items: readonly Vehicle[]
+  items: readonly Bike[]
   /** The gadgets in use, from which each card picks its mounted ones. */
   gadgets: readonly Gadget[]
   photoVersion: number
-  onEdit: (item: Vehicle) => void
-  onDelete: (item: Vehicle) => void
+  onEdit: (item: Bike) => void
+  onDelete: (item: Bike) => void
 }
 
 export function BicycleGrid({ items, gadgets, photoVersion, onEdit, onDelete }: BicycleGridProps) {
@@ -19,7 +19,7 @@ export function BicycleGrid({ items, gadgets, photoVersion, onEdit, onDelete }: 
           key={bicycle.id}
           bicycle={bicycle}
           gadgets={gadgets.filter((gadget) =>
-            gadget.vehicles.some((vehicle) => vehicle.id === bicycle.id),
+            gadget.bikes.some((bike) => bike.id === bicycle.id),
           )}
           photoVersion={photoVersion}
           onEdit={() => onEdit(bicycle)}

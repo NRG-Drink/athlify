@@ -23,8 +23,8 @@ those rules.
 | User | Own profile (`me`); Administrator-only user administration | `me` implemented |
 | Wahoo | Credentials, connect, disconnect and status; preview and import | Implemented |
 | Activities | List, view, create, edit, delete and merge; rides are imported through Wahoo | Implemented |
-| Vehicles | List, create, edit and delete | Implemented |
-| Vehicle photos | Authenticated upload, read and removal | Implemented |
+| Bikes | List, create, edit and delete | Implemented |
+| Bike photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
 | Tags | List, create, rename and delete | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
@@ -47,10 +47,10 @@ Every domain area follows the Body-Stats pattern described below.
 - **Lists.** Lists are Relay connections (`first`/`after`, at most 200 per
   page, default 100) with `where` filtering and `order` sorting. Filters on
   linked records take global IDs, for example
-  `activities(where: { vehicle: { id: { eq: $bike } }, tags: { some: { id: { eq: $tag } } } })`.
+  `activities(where: { bike: { id: { eq: $bike } }, tags: { some: { id: { eq: $tag } } } })`.
 - **Inputs.** Create and update take an `…Input`. Identity, owner,
   timestamps, `source`, external IDs and calculated values are never input.
-  Link lists such as `tagIds`, `gadgetIds` and `vehicleIds` are required and
+  Link lists such as `tagIds`, `gadgetIds` and `bikeIds` are required and
   replace the complete set; send `[]` for none.
 - **Results.** Create returns the new record; update returns the record, or
   `null` if it does not exist; delete returns the deleted `id`, or `null`.
@@ -119,7 +119,7 @@ Invalid input is a `VALIDATION_ERROR`.
 | Operation | Behavior |
 |---|---|
 | `activities(first, after, where, order)` | Active activities, newest first (ties by `id`). Soft-deleted activities and the originals of a merged activity are never returned. |
-| `createActivity(activity)` / `updateActivity(id, activity)` | Saves the editable fields with `vehicleId`, `gadgetIds` and `tagIds`; `updateActivity` also saves the hidden originals of a merged activity. The optional `elapsedTime` (seconds) is rejected when shorter than `time`; empty means the same as `time`. Every update replaces all fields, so a client sends the stored `elapsedTime` back. `averageSpeed` is calculated, `source` is `MANUAL` for created activities. A merged activity is edited with the same input; its totals are not recalculated. |
+| `createActivity(activity)` / `updateActivity(id, activity)` | Saves the editable fields (including the optional `name`, trimmed, at most 150 characters) with `bikeId`, `gadgetIds` and `tagIds`; `updateActivity` also saves the hidden originals of a merged activity. The optional `elapsedTime` (seconds) is rejected when shorter than `time`; empty means the same as `time`. Every update replaces all fields, so a client sends the stored `elapsedTime` back. `averageSpeed` is calculated, `source` is `MANUAL` for created activities. A merged activity is edited with the same input; its totals are not recalculated. |
 | `deleteActivity(id)` | Soft delete (`deletedAt`); deleting a merged activity soft-deletes its originals too. |
 | `mergeActivities(activityIds)` | Merges at least two of the user's active activities into a new activity with source `MERGED`; returns it. A merged activity among them is merged flat: it is removed and its originals join. An original cannot be picked directly. |
 | `resetMergedActivity(id)` | Calculates time, elapsed time, distance, elevation gain, TSS, heart rate and start of a merged activity from its originals again; `null` for an unknown, foreign or not merged activity. |
@@ -129,8 +129,9 @@ Invalid input is a `VALIDATION_ERROR`.
 
 Activity validation: `time` greater than 0, `distance` and `elevationGain` not
 negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,
-`effort` from 1 to 10, `description` up to 2000 characters, and a `date` no
-more than one day in the future. `mood`, `wind` and `type` are enums
+`effort` from 1 to 10, `name` up to 150 characters, `description` up to 2000 characters, and a `date` no
+more than one day in the future. `mood` and `wind` are integers from 1 to 5
+([ADR-026](../copilot/adr/ADR-026-mood-and-wind-as-integers.md)); `type` is an enum
 ([ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)).
 Internal IDs and external Wahoo IDs are separate references, and the future
 synchronization must be idempotent. Calendar data and weekly summaries are
@@ -140,9 +141,9 @@ still planned.
 
 | Operation | Behavior |
 |---|---|
-| `vehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `vehicleIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
-| `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `vehicleId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Vehicle.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
+| `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and deletes its photo and maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
+| `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
@@ -192,7 +193,7 @@ Maintenance cycle validation:
 
 | Field | Rule | When |
 |---|---|---|
-| `vehicleId` | `EXACTLY_ONE_PARENT` | Neither or both of `vehicleId` and `gadgetId` are set. |
+| `bikeId` | `EXACTLY_ONE_PARENT` | Neither or both of `bikeId` and `gadgetId` are set. |
 | `name` | none / `TOO_LONG` (`maxLength: 100`) | Missing / longer than 100 characters. |
 | `description` | `TOO_LONG` (`maxLength: 2000`) | Longer than 2000 characters. |
 | `intervalDistance` | `INTERVAL_REQUIRED` | Neither interval is set. |
@@ -211,9 +212,9 @@ global `id`:
 
 | Request | Behavior |
 |---|---|
-| `GET /api/vehicles/{uid}/photo` | Returns validated image bytes with their stored content type, `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. A missing photo or unknown/foreign bicycle returns `404`. |
-| `PUT /api/vehicles/{uid}/photo` | Replaces or creates the bicycle's one primary photo; success returns `204`. |
-| `DELETE /api/vehicles/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
+| `GET /api/bikes/{uid}/photo` | Returns validated image bytes with their stored content type, `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. A missing photo or unknown/foreign bicycle returns `404`. |
+| `PUT /api/bikes/{uid}/photo` | Replaces or creates the bicycle's one primary photo; success returns `204`. |
+| `DELETE /api/bikes/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
 
 Uploads accept JPEG, PNG or WebP up to 5 MiB. The server checks the declared
 type against the decoded image format, rejects malformed image data, and caps

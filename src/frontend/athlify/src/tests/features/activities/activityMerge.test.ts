@@ -5,6 +5,7 @@ const activity = (overrides: Partial<MergeSource>): MergeSource => ({
   id: 'a',
   date: '2026-10-16T08:00:00Z',
   type: 'ROAD',
+  name: null,
   description: null,
   time: 3600,
   elapsedTime: null,
@@ -14,7 +15,7 @@ const activity = (overrides: Partial<MergeSource>): MergeSource => ({
   heartRateMin: null,
   heartRateMax: null,
   heartRateAverage: null,
-  vehicle: null,
+  bike: null,
   ...overrides,
 })
 
@@ -42,6 +43,7 @@ describe('previewMerge', () => {
       activity({
         id: 'b',
         date: '2026-10-16T12:00:00Z',
+        name: 'Rückweg',
         description: 'Heimweg',
         time: 1800,
         distance: 12.5,
@@ -52,6 +54,7 @@ describe('previewMerge', () => {
       }),
       activity({
         id: 'a',
+        name: 'Hinweg-Tour',
         description: 'Hinweg',
         elevationGain: 300,
         heartRateMin: 90,
@@ -62,6 +65,7 @@ describe('previewMerge', () => {
 
     expect(merged).toMatchObject({
       date: '2026-10-16T08:00:00Z',
+      name: 'Hinweg-Tour',
       description: 'Hinweg',
       time: 5400,
       distance: 42.5,

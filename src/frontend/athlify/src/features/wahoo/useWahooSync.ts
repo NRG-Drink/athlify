@@ -24,7 +24,7 @@ const previewMutation = graphql`
           type
           time
           distance
-          description
+          name
         }
         match {
           activityId
@@ -48,7 +48,7 @@ const importMutation = graphql`
       staleCount
       singleRide {
         date
-        description
+        name
         distance
         time
         elevationGain

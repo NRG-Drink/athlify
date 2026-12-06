@@ -6,7 +6,7 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -153,26 +153,26 @@ public class UserAdminPostgresTests
         await db.SaveChangesAsync();
 
         var tag = new Tag { UserId = user.Id, Name = "Tour", NormalizedName = "TOUR" };
-        var vehicle = new Vehicle { UserId = user.Id, Brand = "Canyon", Model = "Endurace", Tags = { tag } };
-        var gadget = new Gadget { UserId = user.Id, Brand = "Garmin", Model = "Edge", Vehicles = { vehicle }, Tags = { tag } };
+        var bike = new Bike { UserId = user.Id, Brand = "Canyon", Model = "Endurace", Tags = { tag } };
+        var gadget = new Gadget { UserId = user.Id, Brand = "Garmin", Model = "Edge", Bikes = { bike }, Tags = { tag } };
         var merged = new Activity
         {
             UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
-            Source = Source.Merged, Vehicle = vehicle,
+            Source = Source.Merged, Bike = bike,
         };
         db.AddRange(
-            tag, vehicle, gadget, merged,
+            tag, bike, gadget, merged,
             new Activity
             {
                 UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
-                Vehicle = vehicle, MergedInto = merged, Tags = { tag }, Gadgets = { gadget },
+                Bike = bike, MergedInto = merged, Tags = { tag }, Gadgets = { gadget },
             },
             new Event
             {
                 UserId = user.Id, Name = "Crash", Type = EventType.Crash,
                 StartDate = DateOnly.FromDateTime(DateTime.UtcNow), Tags = { tag },
             },
-            new MaintenanceCycle { UserId = user.Id, Vehicle = vehicle },
+            new MaintenanceCycle { UserId = user.Id, Bike = bike },
             new BodyStats { UserId = user.Id, Date = DateTime.UtcNow, Weight = 70 },
             new RefreshToken
             {
@@ -189,7 +189,7 @@ public class UserAdminPostgresTests
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         return await db.Users.IgnoreQueryFilters().CountAsync(u => u.Id == userId)
             + await db.Activities.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
-            + await db.Vehicles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
+            + await db.Bikes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Gadgets.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.MaintenanceCycles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Tags.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
@@ -204,7 +204,7 @@ public class UserAdminPostgresTests
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         return await db.Database.SqlQuery<long>($"""
             SELECT (SELECT COUNT(*) FROM "ActivityTags") + (SELECT COUNT(*) FROM "ActivityGadgets")
-                 + (SELECT COUNT(*) FROM "VehicleTags") + (SELECT COUNT(*) FROM "VehicleGadgets")
+                 + (SELECT COUNT(*) FROM "BikeTags") + (SELECT COUNT(*) FROM "BikeGadgets")
                  + (SELECT COUNT(*) FROM "GadgetTags") + (SELECT COUNT(*) FROM "EventTags") AS "Value"
             """).SingleAsync();
     }

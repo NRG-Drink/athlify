@@ -60,12 +60,12 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
     protected override DbSet<Gadget> Set(AthlifyDbContext db) => db.Gadgets;
 
     protected override IQueryable<Gadget> WithEditedLinks(IQueryable<Gadget> source) =>
-        source.Include(g => g.Tags).Include(g => g.Vehicles);
+        source.Include(g => g.Tags).Include(g => g.Bikes);
 
     protected override IQueryable<Gadget> WithDeletedRecords(IQueryable<Gadget> source) =>
         source
             .Include(g => g.Tags)
-            .Include(g => g.Vehicles)
+            .Include(g => g.Bikes)
             .Include(g => g.Activities)
             .Include(g => g.MaintenanceCycles);
 
@@ -75,8 +75,8 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var vehicles = await Links.LoadAllAsync(db.Vehicles, input.VehicleIds, "Bicycle", cancellationToken);
-        Links.ReplaceWith(target.Vehicles, vehicles);
+        var bikes = await Links.LoadAllAsync(db.Bikes, input.BikeIds, "Bicycle", cancellationToken);
+        Links.ReplaceWith(target.Bikes, bikes);
     }
 
     protected override Task RemoveDependentsAsync(
@@ -84,7 +84,7 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        existing.Vehicles.Clear();
+        existing.Bikes.Clear();
         existing.Activities.Clear();
         return Task.CompletedTask;
     }

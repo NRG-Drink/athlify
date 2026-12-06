@@ -61,3 +61,5 @@ equipment is next and must refer to "equipment" once.
   `EquipmentDistanceDataLoader.cs`; `Domain/Vehicles/VehicleResolvers.cs`, `Domain/Gadgets/GadgetResolvers.cs`.
 - Frontend: `features/garage/garageEquipmentFields.ts`, `garageTypes.ts`, `useGarageMutations.ts`.
 - Concept: [`data-model.md`](../../concept/data-model.md), [`GLOSSARY.md`](../../GLOSSARY.md#d--f).
+
+> Naming note: `Vehicle` was renamed to `Bike` afterwards (`Bike`, `BikeCrud`, `Domain/Bikes/BikeResolvers.cs`); the decision above is unchanged.

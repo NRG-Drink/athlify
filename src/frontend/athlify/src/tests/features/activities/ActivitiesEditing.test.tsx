@@ -1,3 +1,4 @@
+import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
@@ -34,6 +35,7 @@ const base: Activity = {
   averageSpeed: 28.3,
   elevationGain: null,
   tss: null,
+  name: null,
   description: 'Feierabendrunde',
   heartRateMin: null,
   heartRateMax: null,
@@ -42,14 +44,14 @@ const base: Activity = {
   effort: null,
   wind: null,
   source: 'MANUAL',
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
 
 const canyon = {
-  __typename: 'Vehicle',
-  id: 'vehicle-1',
+  __typename: 'Bike',
+  id: 'bike-1',
   brand: 'Canyon',
   model: 'Grail',
   nickname: null,
@@ -62,7 +64,7 @@ const second: Activity = {
   type: 'GRAVEL',
   description: null,
   heartRateAverage: 142,
-  vehicle: canyon,
+  bike: canyon,
   source: 'MERGED',
 }
 
@@ -79,7 +81,7 @@ const rows = (nodes: Activity[]) => ({
 const lookups = (latest: Activity | undefined = base) => ({
   data: {
     latest: { nodes: latest ? [{ id: latest.id, type: latest.type }] : [] },
-    vehicles: { nodes: [canyon], pageInfo: { hasNextPage: false } },
+    bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
         { __typename: 'Gadget', id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
@@ -259,11 +261,89 @@ describe('ActivitiesPage editing', () => {
         },
       })
       expect(calls(GRID)[1]).toMatchObject({
-        where: { description: { contains: 'Feierabendrunde' } },
+        where: {
+          or: [
+            { name: { contains: 'Feierabendrunde' } },
+            { description: { contains: 'Feierabendrunde' } },
+          ],
+        },
       })
       expect(router.state.location.search).toBe('?q=Feierabendrunde')
       expect(await screen.findByText('Keine passenden Aktivitäten')).toBeInTheDocument()
       expect(screen.queryByText('Feierabendrunde')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('name', () => {
+    const named: Activity = { ...base, name: 'Gotthard' }
+
+    it('saves an edited name and keeps the other values', async () => {
+      showColumns('date', 'name')
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...named, name: 'Furka' } } }
+          : serve([named]).handler(operation),
+      )
+
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: 'Gotthard' })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByDisplayValue('Gotthard')
+      await user.clear(editor)
+      await user.type(editor, 'Furka{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({
+        input: { name: 'Furka', description: 'Feierabendrunde' },
+      })
+    })
+  })
+
+  describe('effort, mood and wind', () => {
+    it('saves an edited effort next to the mood and wind cells', async () => {
+      showColumns('date', 'effort', 'mood', 'wind')
+      const rated = { ...base, effort: 5, mood: 3, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...rated, effort: 7 } } } : serve([rated]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /5/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const slider = await screen.findByRole('slider', { name: 'Anstrengung' })
+      expect(slider).toHaveAttribute('aria-valuetext', 'Mittel')
+      await user.keyboard('7{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { effort: 7 } })
+    })
+
+    it('opens the wind editor and saves the choice', async () => {
+      showColumns('date', 'wind')
+      const windy = { ...base, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...windy, wind: 4 } } } : serve([windy]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Leicht/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await screen.findByRole('slider', { name: 'Wind' })
+      await user.keyboard('4{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { wind: 4 } })
+    })
+
+    it('opens the mood editor and saves the choice', async () => {
+      showColumns('date', 'mood')
+      const happy = { ...base, mood: 3 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: { ...happy, mood: 5 } } } : serve([happy]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Neutral/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await screen.findByRole('slider', { name: 'Stimmung' })
+      await user.keyboard('{End}{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { mood: 5 } })
     })
   })
 
@@ -312,7 +392,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '2:00')
+      await edit(view, '1:45:00', 'Gesamtzeit', '2:00')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 5400, elapsedTime: 7200 } })
@@ -322,7 +402,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '')
+      await edit(view, '1:45:00', 'Gesamtzeit', '')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { elapsedTime: null } })
@@ -332,7 +412,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '1:40')
+      await edit(view, '1:30:00', 'Dauer', '1:40')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 6000, elapsedTime: 6300 } })
@@ -342,7 +422,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '2:00')
+      await edit(view, '1:30:00', 'Dauer', '2:00')
 
       expect(
         await screen.findByText('Die Gesamtzeit darf nicht kürzer als die Dauer sein.'),
@@ -363,7 +443,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -372,15 +452,15 @@ describe('ActivitiesPage editing', () => {
       await user.clear(editor)
       await user.type(editor, `${'9'.repeat(400)}:00{Enter}`)
 
-      expect(await screen.findByText('Höchstens 596523:14 Std.')).toBeInTheDocument()
+      expect(await screen.findByText('Höchstens 596523:14:07.')).toBeInTheDocument()
       await waitFor(() =>
-        expect(within(table()).getAllByRole('gridcell', { name: '1:30' }).length).toBeGreaterThan(
+        expect(within(table()).getAllByRole('gridcell', { name: '1:30:00' }).length).toBeGreaterThan(
           0,
         ),
       )
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.
-      expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
+      expect(screen.getAllByText('Höchstens 596523:14:07.')).toHaveLength(1)
     }, 30_000)
 
     it('saves a duration picked from the hours and minutes', async () => {
@@ -390,7 +470,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -404,7 +484,7 @@ describe('ActivitiesPage editing', () => {
         within(screen.getByRole('group', { name: 'Minuten' })).getByRole('button', { name: '15' }),
       )
       const editor = screen.getByRole('textbox', { name: 'Dauer' })
-      expect(editor).toHaveValue('2:15')
+      expect(editor).toHaveValue('2:15:00')
       editor.focus()
       await user.keyboard('{Enter}')
 
@@ -559,7 +639,7 @@ describe('ActivitiesPage editing', () => {
       time: 3600,
       distance: 30,
       description: null,
-      vehicle: canyon,
+      bike: canyon,
     }
 
     const creating = (before: Activity[], after: Activity[], latest?: Activity) => {
@@ -582,7 +662,7 @@ describe('ActivitiesPage editing', () => {
         type: 'GRAVEL',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
@@ -603,14 +683,14 @@ describe('ActivitiesPage editing', () => {
         time: 60,
         distance: 0,
         description: 'Neue Aktivität',
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
       expect(await screen.findByText('Aktivität gespeichert.')).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID)).toHaveLength(2))
       expect(calls(GRID).at(-1)).toMatchObject({
-        first: 20,
+        first: GRID_PAGE_SIZE,
         order: [{ distance: 'DESC' }, { id: 'DESC' }],
       })
       await waitFor(() => expect(screen.getByText('3 Aktivitäten')).toBeInTheDocument())
@@ -641,7 +721,7 @@ describe('ActivitiesPage editing', () => {
         type: 'ROAD',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
       })
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

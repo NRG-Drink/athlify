@@ -17,6 +17,13 @@
 **Activity** — A single cycling session, entered manually or imported from
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
+**Activity name** — The optional short title of an activity (`name`, German
+  *Name*, at most 150 characters), shown in its own table column next to the
+  date and used as the title of calendar cards. It is filterable but not
+  sortable; the longer *description* stays a separate note. Wahoo imports take
+  the workout name; a merge keeps the first original's name. See
+  [`activity-management.md`](concept/activity-management.md).
+
 **Administrator** — A User with all regular personal-area permissions plus
   permission to manage user accounts. See [`CONCEPT.md`](concept/CONCEPT.md).
 
@@ -34,6 +41,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
   Garage. Each bicycle has at most one; gadgets do not have photos. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
+  API (`Bike`, `bikes`), the database (`Bikes`) and the code; the former name
+  "vehicle" is no longer used. Old links and saved views that still say `vehicle` keep working.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Body Metrics** — Personal measurements such as weight, body-fat, muscle and
   water percentage, and bone mass. See [`data-model.md`](concept/data-model.md).
@@ -169,12 +181,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
-**Effort** — How hard an activity felt to the user, from 1 to 10. See
+**Effort** — How hard an activity felt to the user, from 1 to 10. The table edits
+  effort, mood and wind with a slider and shows them as chips (emoji and number).
+  See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 
 **Elapsed time** — The optional duration of an activity from its start to its
   end, stops included (`elapsedTime`, German *Gesamtzeit*). It is never shorter
-  than the moving time; without a value it equals the moving time. Totals and
+  than the moving time (to the second); without a value it equals the moving
+  time. It is shown as `h:mm:ss`. Totals and
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
@@ -270,12 +285,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md#merging-activities) and
   [ADR-020](copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
-**Mood** — How the user felt during an activity: very bad, bad, neutral, good
-  or very good. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Mood** — How the user felt during an activity, stored as an integer from 1
+  (very bad) to 5 (very good); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).
 
 **Moving time** — The duration of an activity as entered or recorded without
-  stops (`time`, shown as *Dauer* / *Duration*). See
+  stops (`time`, shown as *Dauer* / *Duration*), always as `h:mm:ss`. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
 **Note** — The one optional free-text field of a Body-Stats entry. The API stores
@@ -475,6 +490,6 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   linked activity or on a skipped ride, never used as an Athlify ID. See
   [`data-model.md`](concept/data-model.md).
 
-**Wind** — The wind conditions of an activity: calm, light, moderate, strong
-  or stormy. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Wind** — The wind conditions of an activity, stored as an integer from 1
+  (calm) to 5 (stormy); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).

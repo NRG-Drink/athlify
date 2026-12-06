@@ -30,7 +30,7 @@ const garageEquipmentFields = graphql`
       distanceSinceService
       daysSinceService
       status
-      vehicle {
+      bike {
         id
       }
       gadget {

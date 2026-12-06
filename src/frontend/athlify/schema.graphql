@@ -28,6 +28,27 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  bikes(
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+    where: BikeFilterInput @cost(weight: "10")
+    order: [BikeSortInput!] @cost(weight: "10")
+  ): BikeConnection!
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 100
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  dueMaintenanceCycleCount: Int! @cost(weight: "10")
   bodyStatsById(id: ID!): BodyStats @cost(weight: "10")
   bodyStats(
     "Returns the first _n_ elements from the list."
@@ -112,27 +133,6 @@ type Query {
     @cost(weight: "10")
   users: [User!]! @cost(weight: "10")
   me: User! @cost(weight: "10")
-  dueMaintenanceCycleCount: Int! @cost(weight: "10")
-  vehicles(
-    "Returns the first _n_ elements from the list."
-    first: Int
-    "Returns the elements in the list that come after the specified cursor."
-    after: String
-    "Returns the last _n_ elements from the list."
-    last: Int
-    "Returns the elements in the list that come before the specified cursor."
-    before: String
-    where: VehicleFilterInput @cost(weight: "10")
-    order: [VehicleSortInput!] @cost(weight: "10")
-  ): VehicleConnection!
-    @listSize(
-      assumedSize: 200
-      slicingArguments: ["first", "last"]
-      slicingArgumentDefaultValue: 100
-      sizedFields: ["edges", "nodes"]
-      requireOneSlicingArgument: false
-    )
-    @cost(weight: "10")
   wahooStatus: WahooStatus! @cost(weight: "10")
 }
 
@@ -148,6 +148,14 @@ type Mutation {
   updateActivity(id: ID!, activity: ActivityInput!): Activity
     @cost(weight: "10")
   deleteActivity(id: ID!): ID @cost(weight: "10")
+  createBike(bike: BikeInput!): Bike! @cost(weight: "10")
+  updateBike(id: ID!, bike: BikeInput!): Bike @cost(weight: "10")
+  deleteBike(id: ID!): ID @cost(weight: "10")
+  createMaintenanceCycle(maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle!
+    @cost(weight: "10")
+  updateMaintenanceCycle(id: ID!, maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle
+    @cost(weight: "10")
+  deleteMaintenanceCycle(id: ID!): ID @cost(weight: "10")
   addBodyStats(bodyStats: BodyStatsInput!): BodyStats! @cost(weight: "10")
   updateBodyStats(id: ID!, bodyStats: BodyStatsInput!): BodyStats
     @cost(weight: "10")
@@ -171,14 +179,6 @@ type Mutation {
     @cost(weight: "10")
   deleteUser(id: ID!): ID! @cost(weight: "10")
   updateMe(input: UpdateMeInput!): User! @cost(weight: "10")
-  createMaintenanceCycle(maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle!
-    @cost(weight: "10")
-  updateMaintenanceCycle(id: ID!, maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle
-    @cost(weight: "10")
-  deleteMaintenanceCycle(id: ID!): ID @cost(weight: "10")
-  createVehicle(vehicle: VehicleInput!): Vehicle! @cost(weight: "10")
-  updateVehicle(id: ID!, vehicle: VehicleInput!): Vehicle @cost(weight: "10")
-  deleteVehicle(id: ID!): ID @cost(weight: "10")
   saveWahooCredentials(clientId: String!, clientSecret: String!): WahooStatus!
     @cost(weight: "10")
   removeWahooCredentials: WahooStatus! @cost(weight: "10")
@@ -203,16 +203,17 @@ type Activity implements Node {
   averageSpeed: Float
   elevationGain: Float
   tss: Float
+  name: String
   description: String
   heartRateMin: Int
   heartRateMax: Int
   heartRateAverage: Int
-  mood: Mood
+  mood: Int
   effort: Int
-  wind: Wind
+  wind: Int
   source: Source!
   wahooWorkoutId: Long
-  vehicle: Vehicle
+  bike: Bike
   tags: [Tag!]!
   gadgets: [Gadget!]!
   uid: UUID!
@@ -235,6 +236,45 @@ type ActivityConnection {
 type ActivityEdge {
   "The item at the end of the edge."
   node: Activity!
+  "A cursor for use in pagination."
+  cursor: String!
+}
+
+type Bike implements Node & Equipment {
+  totalDistance: Float! @cost(weight: "10")
+  hasPhoto: Boolean! @cost(weight: "10")
+  id: ID!
+  gadgets: [Gadget!]!
+  brand: String!
+  model: String!
+  nickname: String
+  purchaseDate: LocalDate
+  description: String
+  deactivationDate: LocalDate
+  price: Decimal
+  source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+}
+
+"A connection to a list of items."
+type BikeConnection {
+  "A list of edges."
+  edges: [BikeEdge!]
+  "A flattened list of the nodes"
+  nodes: [Bike!]
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+type BikeEdge {
+  "The item at the end of the edge."
+  node: Bike!
   "A cursor for use in pagination."
   cursor: String!
 }
@@ -307,7 +347,7 @@ type EventEdge {
 type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   id: ID!
-  vehicles: [Vehicle!]!
+  bikes: [Bike!]!
   brand: String!
   model: String!
   nickname: String
@@ -347,7 +387,7 @@ type MaintenanceCycle implements Node {
   daysSinceService: Int @cost(weight: "10")
   status: MaintenanceStatus! @cost(weight: "10")
   id: ID!
-  vehicle: Vehicle
+  bike: Bike
   gadget: Gadget
   name: String!
   intervalDistance: Float
@@ -434,45 +474,6 @@ type User implements Node {
   modifiedAt: DateTime!
 }
 
-type Vehicle implements Node & Equipment {
-  totalDistance: Float! @cost(weight: "10")
-  hasPhoto: Boolean! @cost(weight: "10")
-  id: ID!
-  gadgets: [Gadget!]!
-  brand: String!
-  model: String!
-  nickname: String
-  purchaseDate: LocalDate
-  description: String
-  deactivationDate: LocalDate
-  price: Decimal
-  source: Source!
-  tags: [Tag!]!
-  maintenanceCycles: [MaintenanceCycle!]!
-  uid: UUID!
-  createdAt: DateTime!
-  modifiedAt: DateTime!
-}
-
-"A connection to a list of items."
-type VehicleConnection {
-  "A list of edges."
-  edges: [VehicleEdge!]
-  "A flattened list of the nodes"
-  nodes: [Vehicle!]
-  "Information to aid in pagination."
-  pageInfo: PageInfo!
-  "Identifies the total count of items in the connection."
-  totalCount: Int! @cost(weight: "10")
-}
-
-type VehicleEdge {
-  "The item at the end of the edge."
-  node: Vehicle!
-  "A cursor for use in pagination."
-  cursor: String!
-}
-
 type WahooCheckResult {
   outcome: WahooCheckOutcome!
   status: WahooStatus!
@@ -520,7 +521,7 @@ type WahooRideValues {
   time: Int!
   distance: Float!
   elevationGain: Float
-  description: String
+  name: String
 }
 
 type WahooStatus {
@@ -566,16 +567,17 @@ input ActivityFilterInput {
   averageSpeed: FloatOperationFilterInput
   elevationGain: FloatOperationFilterInput
   tss: FloatOperationFilterInput
+  name: StringOperationFilterInput
   description: StringOperationFilterInput
   heartRateMin: IntOperationFilterInput
   heartRateMax: IntOperationFilterInput
   heartRateAverage: IntOperationFilterInput
-  mood: NullableOfMoodOperationFilterInput
+  mood: IntOperationFilterInput
   effort: IntOperationFilterInput
-  wind: NullableOfWindOperationFilterInput
+  wind: IntOperationFilterInput
   source: SourceOperationFilterInput
   wahooWorkoutId: LongOperationFilterInput
-  vehicle: VehicleFilterInput
+  bike: BikeFilterInput
   mergedActivities: ListFilterInputTypeOfActivityFilterInput
   tags: ListFilterInputTypeOfTagFilterInput
   gadgets: ListFilterInputTypeOfGadgetFilterInput
@@ -592,14 +594,15 @@ input ActivityInput {
   elapsedTime: Int
   distance: Float!
   elevationGain: Float
+  name: String
   description: String
   heartRateMin: Int
   heartRateMax: Int
   heartRateAverage: Int
-  mood: Mood
+  mood: Int
   effort: Int
-  wind: Wind
-  vehicleId: ID
+  wind: Int
+  bikeId: ID
   gadgetIds: [ID!]!
   tagIds: [ID!]!
 }
@@ -613,6 +616,7 @@ input ActivitySortInput {
   averageSpeed: SortEnumType @cost(weight: "10")
   elevationGain: SortEnumType @cost(weight: "10")
   tss: SortEnumType @cost(weight: "10")
+  name: SortEnumType @cost(weight: "10")
   description: SortEnumType @cost(weight: "10")
   heartRateMin: SortEnumType @cost(weight: "10")
   heartRateMax: SortEnumType @cost(weight: "10")
@@ -622,7 +626,7 @@ input ActivitySortInput {
   wind: SortEnumType @cost(weight: "10")
   source: SortEnumType @cost(weight: "10")
   wahooWorkoutId: SortEnumType @cost(weight: "10")
-  vehicle: VehicleSortInput @cost(weight: "10")
+  bike: BikeSortInput @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")
   createdAt: SortEnumType @cost(weight: "10")
@@ -634,6 +638,52 @@ input ActivityTypeOperationFilterInput {
   neq: ActivityType @cost(weight: "10")
   in: [ActivityType!] @cost(weight: "10")
   nin: [ActivityType!] @cost(weight: "10")
+}
+
+input BikeFilterInput {
+  and: [BikeFilterInput!]
+  or: [BikeFilterInput!]
+  gadgets: ListFilterInputTypeOfGadgetFilterInput
+  brand: StringOperationFilterInput
+  model: StringOperationFilterInput
+  nickname: StringOperationFilterInput
+  purchaseDate: LocalDateOperationFilterInput
+  description: StringOperationFilterInput
+  deactivationDate: LocalDateOperationFilterInput
+  price: DecimalOperationFilterInput
+  source: SourceOperationFilterInput
+  tags: ListFilterInputTypeOfTagFilterInput
+  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
+  id: IdOperationFilterInput
+  uid: UuidOperationFilterInput
+  createdAt: DateTimeOperationFilterInput
+  modifiedAt: DateTimeOperationFilterInput
+}
+
+input BikeInput {
+  brand: String!
+  model: String!
+  nickname: String
+  purchaseDate: LocalDate
+  description: String
+  deactivationDate: LocalDate
+  price: Decimal
+  tagIds: [ID!]!
+}
+
+input BikeSortInput {
+  brand: SortEnumType @cost(weight: "10")
+  model: SortEnumType @cost(weight: "10")
+  nickname: SortEnumType @cost(weight: "10")
+  purchaseDate: SortEnumType @cost(weight: "10")
+  description: SortEnumType @cost(weight: "10")
+  deactivationDate: SortEnumType @cost(weight: "10")
+  price: SortEnumType @cost(weight: "10")
+  source: SortEnumType @cost(weight: "10")
+  id: SortEnumType @cost(weight: "10")
+  uid: SortEnumType @cost(weight: "10")
+  createdAt: SortEnumType @cost(weight: "10")
+  modifiedAt: SortEnumType @cost(weight: "10")
 }
 
 input BodyStatsFilterInput {
@@ -776,7 +826,7 @@ input FloatOperationFilterInput {
 input GadgetFilterInput {
   and: [GadgetFilterInput!]
   or: [GadgetFilterInput!]
-  vehicles: ListFilterInputTypeOfVehicleFilterInput
+  bikes: ListFilterInputTypeOfBikeFilterInput
   brand: StringOperationFilterInput
   model: StringOperationFilterInput
   nickname: StringOperationFilterInput
@@ -794,7 +844,7 @@ input GadgetFilterInput {
 }
 
 input GadgetInput {
-  vehicleIds: [ID!]!
+  bikeIds: [ID!]!
   brand: String!
   model: String!
   nickname: String
@@ -849,6 +899,13 @@ input ListFilterInputTypeOfActivityFilterInput {
   any: Boolean @cost(weight: "10")
 }
 
+input ListFilterInputTypeOfBikeFilterInput {
+  all: BikeFilterInput @cost(weight: "10")
+  none: BikeFilterInput @cost(weight: "10")
+  some: BikeFilterInput @cost(weight: "10")
+  any: Boolean @cost(weight: "10")
+}
+
 input ListFilterInputTypeOfEventFilterInput {
   all: EventFilterInput @cost(weight: "10")
   none: EventFilterInput @cost(weight: "10")
@@ -874,13 +931,6 @@ input ListFilterInputTypeOfTagFilterInput {
   all: TagFilterInput @cost(weight: "10")
   none: TagFilterInput @cost(weight: "10")
   some: TagFilterInput @cost(weight: "10")
-  any: Boolean @cost(weight: "10")
-}
-
-input ListFilterInputTypeOfVehicleFilterInput {
-  all: VehicleFilterInput @cost(weight: "10")
-  none: VehicleFilterInput @cost(weight: "10")
-  some: VehicleFilterInput @cost(weight: "10")
   any: Boolean @cost(weight: "10")
 }
 
@@ -917,7 +967,7 @@ input LongOperationFilterInput {
 input MaintenanceCycleFilterInput {
   and: [MaintenanceCycleFilterInput!]
   or: [MaintenanceCycleFilterInput!]
-  vehicle: VehicleFilterInput
+  bike: BikeFilterInput
   gadget: GadgetFilterInput
   name: StringOperationFilterInput
   intervalDistance: FloatOperationFilterInput
@@ -931,27 +981,13 @@ input MaintenanceCycleFilterInput {
 }
 
 input MaintenanceCycleInput {
-  vehicleId: ID
+  bikeId: ID
   gadgetId: ID
   name: String!
   intervalDistance: Float
   intervalDays: Int
   lastServiceDate: LocalDate
   description: String
-}
-
-input NullableOfMoodOperationFilterInput {
-  eq: Mood @cost(weight: "10")
-  neq: Mood @cost(weight: "10")
-  in: [Mood] @cost(weight: "10")
-  nin: [Mood] @cost(weight: "10")
-}
-
-input NullableOfWindOperationFilterInput {
-  eq: Wind @cost(weight: "10")
-  neq: Wind @cost(weight: "10")
-  in: [Wind] @cost(weight: "10")
-  nin: [Wind] @cost(weight: "10")
 }
 
 input PasswordChangeInput {
@@ -1050,52 +1086,6 @@ input UuidOperationFilterInput {
   nlte: UUID @cost(weight: "10")
 }
 
-input VehicleFilterInput {
-  and: [VehicleFilterInput!]
-  or: [VehicleFilterInput!]
-  gadgets: ListFilterInputTypeOfGadgetFilterInput
-  brand: StringOperationFilterInput
-  model: StringOperationFilterInput
-  nickname: StringOperationFilterInput
-  purchaseDate: LocalDateOperationFilterInput
-  description: StringOperationFilterInput
-  deactivationDate: LocalDateOperationFilterInput
-  price: DecimalOperationFilterInput
-  source: SourceOperationFilterInput
-  tags: ListFilterInputTypeOfTagFilterInput
-  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
-  id: IdOperationFilterInput
-  uid: UuidOperationFilterInput
-  createdAt: DateTimeOperationFilterInput
-  modifiedAt: DateTimeOperationFilterInput
-}
-
-input VehicleInput {
-  brand: String!
-  model: String!
-  nickname: String
-  purchaseDate: LocalDate
-  description: String
-  deactivationDate: LocalDate
-  price: Decimal
-  tagIds: [ID!]!
-}
-
-input VehicleSortInput {
-  brand: SortEnumType @cost(weight: "10")
-  model: SortEnumType @cost(weight: "10")
-  nickname: SortEnumType @cost(weight: "10")
-  purchaseDate: SortEnumType @cost(weight: "10")
-  description: SortEnumType @cost(weight: "10")
-  deactivationDate: SortEnumType @cost(weight: "10")
-  price: SortEnumType @cost(weight: "10")
-  source: SortEnumType @cost(weight: "10")
-  id: SortEnumType @cost(weight: "10")
-  uid: SortEnumType @cost(weight: "10")
-  createdAt: SortEnumType @cost(weight: "10")
-  modifiedAt: SortEnumType @cost(weight: "10")
-}
-
 input WahooRideDecisionInput {
   wahooWorkoutId: String!
   action: WahooDecisionAction!
@@ -1143,14 +1133,6 @@ enum MaintenanceStatus {
   INACTIVE
 }
 
-enum Mood {
-  VERY_BAD
-  BAD
-  NEUTRAL
-  GOOD
-  VERY_GOOD
-}
-
 enum SavedViewScope {
   ACTIVITIES
   EVENTS
@@ -1192,14 +1174,6 @@ enum WahooDecisionAction {
   LINK
   IMPORT
   SKIP
-}
-
-enum Wind {
-  CALM
-  LIGHT
-  MODERATE
-  STRONG
-  STORMY
 }
 
 "The `Any` scalar type represents any valid GraphQL value."

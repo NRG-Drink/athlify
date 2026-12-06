@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
 import type { Environment, GraphQLTaggedNode, OperationType } from 'relay-runtime'
+import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import type { ActivityRow, BodyRow } from '../../lib/aggregate'
 import { CTL_DAYS } from '../../lib/fitness'
 import { localDateKey, type DateRange } from '../../lib/period'
@@ -20,8 +21,6 @@ import type {
   useDashboardDataEventsQuery$variables,
 } from './__generated__/useDashboardDataEventsQuery.graphql'
 import type { EventType } from './dashboardEvents'
-
-const PAGE_SIZE = 200
 
 /** Days of activities loaded before the range so the fitness values are already warmed up. */
 const WARM_UP_DAYS = CTL_DAYS * 3
@@ -131,7 +130,7 @@ export function fetchAllPages<Q extends OperationType, T>(
     const response = await fetchQuery<Q>(
       environment,
       query,
-      { first: PAGE_SIZE, after, where } as Q['variables'],
+      { first: CHART_PAGE_SIZE, after, where } as Q['variables'],
       network,
     ).toPromise()
     return response ? selectConnection(response) : undefined

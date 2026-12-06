@@ -6,13 +6,13 @@ namespace Athlify.Api.Domain.Common;
 public readonly record struct EquipmentKey(EquipmentKind Kind, int Id)
 {
     public static EquipmentKey Of(Equipment equipment) =>
-        new(equipment is Gadgets.Gadget ? EquipmentKind.Gadget : EquipmentKind.Vehicle, equipment.Id);
+        new(equipment is Gadgets.Gadget ? EquipmentKind.Gadget : EquipmentKind.Bike, equipment.Id);
 }
 
 /// <summary>The table a piece of equipment is stored in.</summary>
 public enum EquipmentKind
 {
-    Vehicle,
+    Bike,
     Gadget,
 }
 
@@ -33,12 +33,12 @@ public sealed class EquipmentDistanceDataLoader(
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        var vehicleIds = IdsOf(keys, EquipmentKind.Vehicle);
+        var bikeIds = IdsOf(keys, EquipmentKind.Bike);
         var gadgetIds = IdsOf(keys, EquipmentKind.Gadget);
-        var usage = await usageQuery.LoadAsync(db, vehicleIds, gadgetIds, null, cancellationToken);
+        var usage = await usageQuery.LoadAsync(db, bikeIds, gadgetIds, null, cancellationToken);
         return keys.Distinct().ToDictionary(
             key => key,
-            key => key.Kind == EquipmentKind.Gadget ? usage.DistanceOfGadget(key.Id) : usage.DistanceOfVehicle(key.Id));
+            key => key.Kind == EquipmentKind.Gadget ? usage.DistanceOfGadget(key.Id) : usage.DistanceOfBike(key.Id));
     }
 
     private static List<int> IdsOf(IReadOnlyList<EquipmentKey> keys, EquipmentKind kind) =>

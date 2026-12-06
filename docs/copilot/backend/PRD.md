@@ -53,7 +53,7 @@ The backend provides the reliable data and domain-logic contract for the fronten
 
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
-- display Activities in a table with direct cell editing and in a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
+- display Activities in a table with direct cell editing and in a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description (an activity also has an optional name of up to 150 characters, shown in its own column and imported from the Wahoo workout name), pinning the new row for inline completion;
 - store an optional elapsed time per activity, reject one shorter than the duration and calculate it for merges;
 - merge activities without losing the original activities;
 - German and English for central interfaces.
@@ -95,7 +95,8 @@ When requirements compete, first preserve data ownership and safe activity manag
 Tags (managed per user), merge membership (exclusive, hidden originals) and the value domains of
 mood, effort, wind and Event type are decided; see
 [`data-model.md`](../../concept/data-model.md) and
-[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md).
+[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md) and
+[ADR-026](../adr/ADR-026-mood-and-wind-as-integers.md) (mood and wind are integers from 1 to 5).
 
 ## Constraints
 

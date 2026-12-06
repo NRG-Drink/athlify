@@ -25,7 +25,7 @@ const node = (id: string, date: string, extra: Record<string, unknown> = {}) => 
   effort: null,
   wind: null,
   merge: null,
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
   ...extra,
@@ -35,7 +35,7 @@ const handler =
   (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
   (operation: string): unknown => {
     if (operation === 'ActivitiesCalendarPageQuery') {
-      return { data: { vehicles: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
+      return { data: { bikes: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
     }
     if (operation === CALENDAR) {
       if (nodes === 'error') return { data: null, errors: [{ message: 'x' }] }
@@ -78,7 +78,7 @@ describe('ActivitiesCalendarPage', () => {
     const summary = await screen.findByRole('group', {
       name: /Zusammenfassung der Woche ab 02\.11\.2026/,
     })
-    expect(within(summary).getByText('2:00 Std.')).toBeInTheDocument()
+    expect(within(summary).getByText('2:00:00')).toBeInTheDocument()
     expect(within(summary).getByText('60.0 km')).toBeInTheDocument()
   })
 
@@ -189,7 +189,7 @@ describe('ActivitiesCalendarPage', () => {
     const { user, calls } = render()
     const dialog = await openEdit(user)
     const elapsed = within(dialog).getByRole('textbox', { name: 'Gesamtzeit' })
-    expect(elapsed).toHaveValue('1:15')
+    expect(elapsed).toHaveValue('1:15:00')
 
     await user.clear(elapsed)
     await user.type(elapsed, '0:30')

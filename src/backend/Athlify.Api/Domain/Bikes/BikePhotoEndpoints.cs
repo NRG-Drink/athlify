@@ -3,20 +3,20 @@ using Athlify.Api.Database;
 using Microsoft.EntityFrameworkCore;
 using SkiaSharp;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
-public static class VehiclePhotoEndpoints
+public static class BikePhotoEndpoints
 {
     private const int MaxFileSizeBytes = 5 * 1024 * 1024;
     private const long MaxDecodedPixelCount = 16_000_000;
     private const int MaxDimension = 10_000;
 
-    public static IEndpointRouteBuilder MapVehiclePhotoEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapBikePhotoEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api").RequireAuthorization();
-        group.MapGet("/vehicles/{uid:guid}/photo", GetAsync);
-        group.MapPut("/vehicles/{uid:guid}/photo", PutAsync);
-        group.MapDelete("/vehicles/{uid:guid}/photo", DeleteAsync);
+        group.MapGet("/bikes/{uid:guid}/photo", GetAsync);
+        group.MapPut("/bikes/{uid:guid}/photo", PutAsync);
+        group.MapDelete("/bikes/{uid:guid}/photo", DeleteAsync);
         return endpoints;
     }
 
@@ -26,10 +26,10 @@ public static class VehiclePhotoEndpoints
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var photo = await db.VehiclePhotos
-            .Join(db.Vehicles.Where(vehicle => vehicle.Uid == uid),
-                photo => photo.VehicleId,
-                vehicle => vehicle.Id,
+        var photo = await db.BikePhotos
+            .Join(db.Bikes.Where(bike => bike.Uid == uid),
+                photo => photo.BikeId,
+                bike => bike.Id,
                 (photo, _) => new { photo.ContentType, photo.Data })
             .AsNoTracking()
             .SingleOrDefaultAsync(cancellationToken);
@@ -78,22 +78,22 @@ public static class VehiclePhotoEndpoints
                 validationError);
         }
 
-        var vehicleId = await db.Vehicles
-            .Where(vehicle => vehicle.Uid == uid)
-            .Select(vehicle => (int?)vehicle.Id)
+        var bikeId = await db.Bikes
+            .Where(bike => bike.Uid == uid)
+            .Select(bike => (int?)bike.Id)
             .SingleOrDefaultAsync(cancellationToken);
-        if (vehicleId is null)
+        if (bikeId is null)
         {
             return Results.NotFound();
         }
 
-        var photo = await db.VehiclePhotos
-            .SingleOrDefaultAsync(existing => existing.VehicleId == vehicleId.Value, cancellationToken);
+        var photo = await db.BikePhotos
+            .SingleOrDefaultAsync(existing => existing.BikeId == bikeId.Value, cancellationToken);
         if (photo is null)
         {
-            db.VehiclePhotos.Add(new VehiclePhoto
+            db.BikePhotos.Add(new BikePhoto
             {
-                VehicleId = vehicleId.Value,
+                BikeId = bikeId.Value,
                 ContentType = contentType,
                 Data = data,
             });
@@ -113,20 +113,20 @@ public static class VehiclePhotoEndpoints
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var vehicleId = await db.Vehicles
-            .Where(vehicle => vehicle.Uid == uid)
-            .Select(vehicle => (int?)vehicle.Id)
+        var bikeId = await db.Bikes
+            .Where(bike => bike.Uid == uid)
+            .Select(bike => (int?)bike.Id)
             .SingleOrDefaultAsync(cancellationToken);
-        if (vehicleId is null)
+        if (bikeId is null)
         {
             return Results.NotFound();
         }
 
-        var photo = await db.VehiclePhotos
-            .SingleOrDefaultAsync(existing => existing.VehicleId == vehicleId.Value, cancellationToken);
+        var photo = await db.BikePhotos
+            .SingleOrDefaultAsync(existing => existing.BikeId == bikeId.Value, cancellationToken);
         if (photo is not null)
         {
-            db.VehiclePhotos.Remove(photo);
+            db.BikePhotos.Remove(photo);
             await db.SaveChangesAsync(cancellationToken);
         }
 

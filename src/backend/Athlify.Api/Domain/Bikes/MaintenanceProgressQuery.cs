@@ -2,7 +2,7 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>
 /// Calculates the progress of the selected maintenance cycles by cycle id. It reads only the rides since the earliest
@@ -23,14 +23,14 @@ public sealed class MaintenanceProgressQuery(
             .Select(c => new
             {
                 c.Id,
-                c.VehicleId,
+                c.BikeId,
                 c.GadgetId,
                 Facts = new MaintenanceFacts(
                     c.IntervalDistance,
                     c.IntervalDays,
                     c.LastServiceDate,
-                    c.Vehicle != null ? c.Vehicle.PurchaseDate : c.Gadget!.PurchaseDate,
-                    c.Vehicle != null ? c.Vehicle.DeactivationDate : c.Gadget!.DeactivationDate),
+                    c.Bike != null ? c.Bike.PurchaseDate : c.Gadget!.PurchaseDate,
+                    c.Bike != null ? c.Bike.DeactivationDate : c.Gadget!.DeactivationDate),
             })
             .ToListAsync(cancellationToken);
 
@@ -39,7 +39,7 @@ public sealed class MaintenanceProgressQuery(
             : cycles.Min(c => calculator.FirstDayAfterService(c.Facts.LastServiceDate));
         var usage = await usageQuery.LoadAsync(
             db,
-            cycles.Select(c => c.VehicleId).OfType<int>().ToList(),
+            cycles.Select(c => c.BikeId).OfType<int>().ToList(),
             cycles.Select(c => c.GadgetId).OfType<int>().ToList(),
             earliestServiceStart,
             cancellationToken);
@@ -48,8 +48,8 @@ public sealed class MaintenanceProgressQuery(
         return cycles.ToDictionary(c => c.Id, c =>
         {
             var serviceStart = calculator.FirstDayAfterService(c.Facts.LastServiceDate);
-            var distance = c.VehicleId is { } vehicleId
-                ? usage.DistanceOfVehicle(vehicleId, serviceStart)
+            var distance = c.BikeId is { } bikeId
+                ? usage.DistanceOfBike(bikeId, serviceStart)
                 : usage.DistanceOfGadget(c.GadgetId!.Value, serviceStart);
             return calculator.Evaluate(c.Facts, distance, today);
         });

@@ -7,7 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
-import type { ActivityType, Mood, Wind } from './activityFilters'
+import { upgradeLegacyScale, type ActivityType, type Wind } from './activityFilters'
 
 export const activitySortColumns = [
   'date',
@@ -31,6 +31,7 @@ export const ACTIVITY_GRID_FILTERS_PARAM = 'gridFilters'
 
 const gridFilterColumnIds = [
   'date',
+  'name',
   'description',
   'time',
   'distance',
@@ -141,7 +142,7 @@ function localDayBounds(value: string) {
   return { start: start.toISOString(), end: new Date(end.getTime() - 1).toISOString() }
 }
 
-function textFilter(field: 'description', model: Record<string, unknown>) {
+function textFilter(field: 'name' | 'description', model: Record<string, unknown>) {
   const type = typeof model.type === 'string' ? model.type : 'contains'
   const filter = typeof model.filter === 'string' ? model.filter : ''
   const operators: Record<string, string> = {
@@ -196,11 +197,18 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
   const clauses: Record<string, unknown>[] = []
   for (const [column, raw] of Object.entries(gridFilters)) {
     if (!isRecord(raw) || raw.type === 'none') continue
-    if (column === 'description') {
-      const filter = textFilter('description', raw)
+    if (column === 'name' || column === 'description') {
+      const filter = textFilter(column, raw)
       if (filter) clauses.push(filter)
     } else if (column === 'mood' && Array.isArray(raw.values)) {
-      clauses.push({ mood: { in: raw.values.filter((value): value is Mood => typeof value === 'string') } })
+      clauses.push({
+        mood: {
+          in: raw.values
+            .filter((value): value is string => typeof value === 'string')
+            .map((value) => Number(upgradeLegacyScale(value)))
+            .filter(Number.isInteger),
+        },
+      })
     } else if (column === 'merge' && Array.isArray(raw.values)) {
       const merged = raw.values.includes('MERGED')
       const plain = raw.values.includes('PLAIN')
@@ -267,7 +275,9 @@ export function activityQueryVariables(query: ActivityQuery) {
   if (categorical) clauses.push(categorical)
 
   const quickFilter = query.quickFilter.trim()
-  if (quickFilter) clauses.push({ description: { contains: quickFilter } })
+  if (quickFilter) {
+    clauses.push({ or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }] })
+  }
   const from = localDayBounds(query.fromFilter)
   const to = localDayBounds(query.toFilter)
   if (from) clauses.push({ date: { gte: from.start } })
@@ -295,7 +305,7 @@ export function activityQueryVariables(query: ActivityQuery) {
   }
 }
 
-const activityFilterColumns = ['type', 'vehicle', 'tags', 'wind'] as const
+const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
 
 /** Splits an AG Grid filter model into legacy URL-backed checklists and other column filters. */
 export function splitActivityFilterModel(model: ActivityGridFilterModel): {
@@ -328,8 +338,15 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 /** Builds the AG Grid model from the URL-backed checklist filters and native column filters. */
 export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'gridFilters'>) {
   const model: ActivityGridFilterModel = { ...query.gridFilters }
+  const mood = model.mood
+  if (isRecord(mood) && Array.isArray(mood.values)) {
+    model.mood = {
+      ...mood,
+      values: mood.values.map((value) => (typeof value === 'string' ? upgradeLegacyScale(value) : value)),
+    }
+  }
   if (query.filters.types?.length) model.type = { values: query.filters.types as ActivityType[] }
-  if (query.filters.vehicleIds?.length) model.vehicle = { values: query.filters.vehicleIds }
+  if (query.filters.bikeIds?.length) model.bike = { values: query.filters.bikeIds }
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
   if (query.filters.winds?.length) model.wind = { values: query.filters.winds as Wind[] }
   return model

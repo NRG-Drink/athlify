@@ -1,6 +1,6 @@
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Activities;
@@ -17,16 +17,17 @@ public record ActivityInput
     public int? ElapsedTime { get; set; }
     public double Distance { get; set; }
     public double? ElevationGain { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public int? HeartRateMin { get; set; }
     public int? HeartRateMax { get; set; }
     public int? HeartRateAverage { get; set; }
-    public Mood? Mood { get; set; }
+    public int? Mood { get; set; }
     public int? Effort { get; set; }
-    public Wind? Wind { get; set; }
+    public int? Wind { get; set; }
 
-    [ID<Vehicle>]
-    public int? VehicleId { get; set; }
+    [ID<Bike>]
+    public int? BikeId { get; set; }
 
     [ID<Gadget>]
     public IReadOnlyList<int> GadgetIds { get; set; } = [];

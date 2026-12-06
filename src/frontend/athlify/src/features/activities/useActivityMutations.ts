@@ -13,6 +13,7 @@ const createMutation = graphql`
       id
       date
       type
+      name
       description
       time
       elapsedTime
@@ -27,7 +28,7 @@ const createMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model
@@ -53,6 +54,7 @@ const updateMutation = graphql`
       id
       date
       type
+      name
       description
       time
       elapsedTime
@@ -67,7 +69,7 @@ const updateMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model

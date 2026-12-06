@@ -1,4 +1,4 @@
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>What the calculator needs of a maintenance cycle and of its bicycle or gadget.</summary>
 public sealed record MaintenanceFacts(

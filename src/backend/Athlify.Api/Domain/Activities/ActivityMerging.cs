@@ -69,11 +69,12 @@ public sealed class ActivityMerging
         {
             Date = first.Date,
             Type = first.Type,
+            Name = first.Name,
             Description = first.Description,
             Mood = first.Mood,
             Effort = first.Effort,
             Wind = first.Wind,
-            VehicleId = first.VehicleId,
+            BikeId = first.BikeId,
             Source = Source.Merged,
             Tags = [.. first.Tags],
             Gadgets = [.. first.Gadgets],

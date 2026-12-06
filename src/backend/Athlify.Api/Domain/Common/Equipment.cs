@@ -1,5 +1,5 @@
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 
 namespace Athlify.Api.Domain.Common;
 

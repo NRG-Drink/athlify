@@ -111,7 +111,7 @@ the complete overview and no longer select tabs.
 
 - Bicycles use a responsive 1/2/3-column photo-card grid with the server's
   total distance, tags, source, purchase/deactivation information and mounted
-  gadgets (the gadgets in use whose `vehicles` include the bicycle). Gadgets are
+  gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
   rows of one list with their distance and most urgent maintenance state.
   Maintenance statuses are sorted due-first and shown with translated text, an
   icon and semantic color. The page has no detail view, URL state or filters.
@@ -136,9 +136,9 @@ the complete overview and no longer select tabs.
   Activities, adds a new tag to that list without a refetch.
 - Cards and rows show price and description (gadgets also the purchase date)
   behind a "Details" fold that only exists when there is something to show.
-- The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
-  uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
-  vehicle UID. The client loads binary responses through revocable Blob URLs,
+- The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
+  uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
+  bike UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
 - A bicycle mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
@@ -183,9 +183,9 @@ backend revokes all refresh tokens), and the account language is applied at the
 start of every session by `AuthAndRelayProvider`. The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
-the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of 20 rows
+the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
-add creates a pinned row immediately for inline completion. The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
+add creates a pinned row immediately for inline completion. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Effort, mood and wind are edited with the generic `ScaleCellEditor` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value) and shown as `ScaleChip`s (emoji and number, the word as tooltip and `aria-label`). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
 beyond the Relay store is a still open decision. Record it as an ADR
 when it is made.

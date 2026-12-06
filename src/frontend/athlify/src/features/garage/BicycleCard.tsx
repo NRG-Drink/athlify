@@ -7,10 +7,10 @@ import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
-import type { Gadget, Vehicle } from './garageTypes'
+import type { Gadget, Bike } from './garageTypes'
 
 interface BicycleCardProps {
-  bicycle: Vehicle
+  bicycle: Bike
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
   photoVersion: number

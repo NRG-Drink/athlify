@@ -1,7 +1,7 @@
 # ADR-010: Fixed value domains for mood, effort, wind and Event type
 
 **Date**: 2026-10-07
-**Status**: Proposed
+**Status**: Proposed; the `mood` and `wind` part is superseded by [ADR-026](ADR-026-mood-and-wind-as-integers.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context

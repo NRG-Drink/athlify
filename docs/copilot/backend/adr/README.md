@@ -24,6 +24,7 @@ The API style is a shared decision; see
 enforcement, the value domains and the validation error contract are shared
 decisions too ([ADR-009](../../adr/ADR-009-ownership-query-filters.md),
 [ADR-010](../../adr/ADR-010-activity-and-event-value-domains.md),
+[ADR-026](../../adr/ADR-026-mood-and-wind-as-integers.md),
 [ADR-015](../../adr/ADR-015-validation-error-contract.md)). The backend
 is under `src/backend/Athlify.Api/`. An implementation detail there is not an
 accepted architectural decision until it is recorded here.

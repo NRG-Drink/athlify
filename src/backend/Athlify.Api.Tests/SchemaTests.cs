@@ -9,12 +9,12 @@ public class SchemaTests : WebApiTestBase
     //{
     //    var sdl = await Factory.CreateClient().GetStringAsync("/graphql?sdl");
 
-    //    foreach (var type in new[] { "User", "BodyStats", "Tag", "Vehicle", "Gadget", "MaintenanceCycle", "Activity", "Event" })
+    //    foreach (var type in new[] { "User", "BodyStats", "Tag", "Bike", "Gadget", "MaintenanceCycle", "Activity", "Event" })
     //    {
     //        await Assert.That(sdl).Contains($"type {type} implements Node");
     //    }
 
-    //    foreach (var enumType in new[] { "ActivityType", "Mood", "Wind", "EventType", "Source", "Language" })
+    //    foreach (var enumType in new[] { "ActivityType", "EventType", "Source", "Language" })
     //    {
     //        await Assert.That(sdl).Contains($"enum {enumType} ");
     //    }
@@ -38,7 +38,7 @@ public class SchemaTests : WebApiTestBase
         foreach (var input in new[]
                  {
                      "ActivityInput", "BodyStatsInput", "EventInput", "GadgetInput",
-                     "MaintenanceCycleInput", "SavedViewInput", "SavedViewUpdateInput", "TagInput", "VehicleInput",
+                     "MaintenanceCycleInput", "SavedViewInput", "SavedViewUpdateInput", "TagInput", "BikeInput",
                  })
         {
             await Assert.That(sdl).Contains($"input {input} {{");
@@ -68,7 +68,7 @@ public class SchemaTests : WebApiTestBase
         var sdl = await FetchSdl();
 
         await Assert.That(sdl).Contains("enum MaintenanceStatus {\n  OK\n  DUE_SOON\n  DUE\n  UNKNOWN\n  INACTIVE\n}");
-        await Assert.That(Block(sdl, "type Vehicle implements Node & Equipment {")).Contains("\n  totalDistance: Float!");
+        await Assert.That(Block(sdl, "type Bike implements Node & Equipment {")).Contains("\n  totalDistance: Float!");
         await Assert.That(Block(sdl, "type Gadget implements Node & Equipment {")).Contains("\n  totalDistance: Float!");
         await Assert.That(Block(sdl, "interface Equipment {")).Contains("\n  totalDistance: Float!");
         var cycle = Block(sdl, "type MaintenanceCycle implements Node {");

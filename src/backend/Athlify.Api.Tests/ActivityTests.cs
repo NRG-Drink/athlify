@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
@@ -13,13 +14,13 @@ public class ActivityTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var gravel = Id(await CreateTagAsync(client, "gravel"));
         var race = Id(await CreateTagAsync(client, "race"));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [race])));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(tagIds: [race])));
 
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [gravel]));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [gravel]));
 
         await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "gravel" });
-        await Assert.That(Id(created.GetProperty("vehicle"))).IsEqualTo(vehicle);
-        await Assert.That(TagNames(created.GetProperty("vehicle"))).IsEquivalentTo(new[] { "race" });
+        await Assert.That(Id(created.GetProperty("bike"))).IsEqualTo(bike);
+        await Assert.That(TagNames(created.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
         await Assert.That(created.GetProperty("source").GetString()).IsEqualTo("MANUAL");
         await Assert.That(IsNull(created.GetProperty("wahooWorkoutId"))).IsTrue();
     }
@@ -29,8 +30,8 @@ public class ActivityTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var race = Id(await CreateTagAsync(client, "race"));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [race])));
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [race]));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(tagIds: [race])));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [race]));
 
         var listed = Nodes(await DataAsync(client, ActivitiesQuery), "activities").Single();
         var node = (await DataAsync(client, ActivityNodeQuery, new { id = Id(created) })).GetProperty("node");
@@ -38,7 +39,7 @@ public class ActivityTests : WebApiTestBase
         foreach (var activity in new[] { listed, node })
         {
             await Assert.That(TagNames(activity)).IsEquivalentTo(new[] { "race" });
-            await Assert.That(TagNames(activity.GetProperty("vehicle"))).IsEquivalentTo(new[] { "race" });
+            await Assert.That(TagNames(activity.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
         }
     }
 
@@ -69,22 +70,22 @@ public class ActivityTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var road = Id(await CreateTagAsync(client, "road"));
         var rain = Id(await CreateTagAsync(client, "rain"));
-        var vehicle = Id(await CreateVehicleAsync(client));
-        var created = await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle, tagIds: [road]));
+        var bike = Id(await CreateBikeAsync(client));
+        var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [road]));
 
         var updated = (await DataAsync(client, UpdateActivityMutation, new
         {
             id = Id(created),
-            input = ActivityInput(type: "GRAVEL", effort: 7, mood: "GOOD", wind: "STRONG",
+            input = ActivityInput(type: "GRAVEL", effort: 7, mood: 4, wind: 4,
                 heartRateMin: 90, heartRateAverage: 140, heartRateMax: 180, elevationGain: 450, tagIds: [rain]),
         })).GetProperty("updateActivity");
 
         await Assert.That(updated.GetProperty("type").GetString()).IsEqualTo("GRAVEL");
         await Assert.That(updated.GetProperty("effort").GetInt32()).IsEqualTo(7);
-        await Assert.That(updated.GetProperty("mood").GetString()).IsEqualTo("GOOD");
-        await Assert.That(updated.GetProperty("wind").GetString()).IsEqualTo("STRONG");
+        await Assert.That(updated.GetProperty("mood").GetInt32()).IsEqualTo(4);
+        await Assert.That(updated.GetProperty("wind").GetInt32()).IsEqualTo(4);
         await Assert.That(updated.GetProperty("elevationGain").GetDouble()).IsEqualTo(450.0);
-        await Assert.That(IsNull(updated.GetProperty("vehicle"))).IsTrue();
+        await Assert.That(IsNull(updated.GetProperty("bike"))).IsTrue();
         await Assert.That(TagNames(updated)).IsEquivalentTo(new[] { "rain" });
         await Assert.That(updated.GetProperty("modifiedAt").GetDateTime()).IsGreaterThan(created.GetProperty("modifiedAt").GetDateTime());
     }
@@ -110,6 +111,85 @@ public class ActivityTests : WebApiTestBase
 
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(0, null)]
+    [Arguments(6, null)]
+    [Arguments(null, 0)]
+    [Arguments(null, 6)]
+    public async Task MoodAndWindOutsideOneToFiveAreRejected(int? mood, int? wind)
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateActivityMutation, new { input = ActivityInput(mood: mood, wind: wind) });
+
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task MoodAndWindCanBeFilteredAndSortedAsIntegers()
+    {
+        var client = await CreateUserClientAsync();
+        await CreateActivityAsync(client, ActivityInput(mood: 2, wind: 5));
+        await CreateActivityAsync(client, ActivityInput(mood: 4, wind: 1));
+        await CreateActivityAsync(client, ActivityInput());
+
+        var filtered = await DataAsync(client, """
+            query { activities(where: { wind: { in: [4, 5] } }) { nodes { mood wind } } }
+            """);
+        var sorted = await DataAsync(client, """
+            query { activities(where: { mood: { neq: null } }, order: [{ mood: DESC }]) { nodes { mood } } }
+            """);
+
+        await Assert.That(Nodes(filtered, "activities").Count).IsEqualTo(1);
+        await Assert.That(Nodes(filtered, "activities")[0].GetProperty("mood").GetInt32()).IsEqualTo(2);
+        await Assert.That(Nodes(sorted, "activities").Select(n => n.GetProperty("mood").GetInt32())).IsEquivalentTo(new[] { 4, 2 });
+    }
+
+    [Test]
+    public async Task NameIsTrimmedStoredUpdatedAndCleared()
+    {
+        var client = await CreateUserClientAsync();
+
+        var created = await CreateActivityAsync(client, ActivityInput(name: "  Morning Ride  "));
+        var id = Id(created);
+        var updated = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(name: "Evening Ride") })).GetProperty("updateActivity");
+        var cleared = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(name: "   ") })).GetProperty("updateActivity");
+
+        await Assert.That(created.GetProperty("name").GetString()).IsEqualTo("Morning Ride");
+        await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Evening Ride");
+        await Assert.That(IsNull(cleared.GetProperty("name"))).IsTrue();
+    }
+
+    [Test]
+    public async Task ANameOfMaxLengthIsAcceptedAndALongerOneRejected()
+    {
+        var client = await CreateUserClientAsync();
+
+        var accepted = await CreateActivityAsync(client, ActivityInput(name: new string('n', ActivityValidation.MaxNameLength)));
+        var root = await PostAsync(client, CreateActivityMutation, new
+        {
+            input = ActivityInput(name: new string('n', ActivityValidation.MaxNameLength + 1)),
+        });
+
+        await Assert.That(accepted.GetProperty("name").GetString()!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ActivitiesCanBeFilteredAndSortedByName()
+    {
+        var client = await CreateUserClientAsync();
+        await CreateActivityAsync(client, ActivityInput(name: "Zurich loop"));
+        await CreateActivityAsync(client, ActivityInput(name: "Alpine tour"));
+
+        var filtered = Nodes(await DataAsync(client, ActivitiesQuery, new { where = new { name = new { contains = "loop" } } }), "activities");
+
+        await Assert.That(filtered.Count).IsEqualTo(1);
+        await Assert.That(filtered[0].GetProperty("name").GetString()).IsEqualTo("Zurich loop");
     }
 
     [Test]
@@ -188,19 +268,19 @@ public class ActivityTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var race = Id(await CreateTagAsync(client, "race"));
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var today = DateTime.UtcNow.Date;
-        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), vehicleId: bike, tagIds: [race])));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), type: "INDOOR", vehicleId: bike, tagIds: [race]));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-40), vehicleId: bike, tagIds: [race]));
+        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike, tagIds: [race])));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), type: "INDOOR", bikeId: bike, tagIds: [race]));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-40), bikeId: bike, tagIds: [race]));
         await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), tagIds: [race]));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), vehicleId: bike));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike));
 
         var where = new
         {
             date = new { gte = today.AddDays(-7) },
             type = new { neq = "INDOOR" },
-            vehicle = new { id = new { eq = bike } },
+            bike = new { id = new { eq = bike } },
             tags = new { some = new { id = new { eq = race } } },
         };
         var found = Nodes(await DataAsync(client, ActivitiesQuery, new { where }), "activities");
@@ -285,7 +365,7 @@ public class ActivityTests : WebApiTestBase
                   node {
                     id date type description time distance averageSpeed elevationGain tss
                     heartRateMin heartRateMax heartRateAverage mood effort wind
-                    vehicle { id brand model nickname }
+                    bike { id brand model nickname }
                     gadgets { id brand model nickname }
                     tags { id name }
                   }
@@ -293,7 +373,7 @@ public class ActivityTests : WebApiTestBase
                 }
                 pageInfo { hasNextPage endCursor }
               }
-              vehicles(first: 200) { nodes { id brand model nickname } pageInfo { hasNextPage } }
+              bikes(first: 200) { nodes { id brand model nickname } pageInfo { hasNextPage } }
               tags(first: 200) { nodes { id name } pageInfo { hasNextPage } }
             }
             """;

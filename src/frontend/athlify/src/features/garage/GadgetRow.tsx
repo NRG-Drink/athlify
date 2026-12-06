@@ -19,7 +19,7 @@ export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const name = equipmentLabel(gadget)
-  const countsAllRides = gadget.vehicles.length > 0 && !gadget.purchaseDate
+  const countsAllRides = gadget.bikes.length > 0 && !gadget.purchaseDate
 
   return (
     <Stack as="li" gap="2" p="4" borderBottomWidth="1px" borderColor="border">
@@ -76,7 +76,7 @@ export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
       </Grid>
       <Text textStyle="sm" color="fg.muted">
         {t('garage.gadgets.mountedOn', {
-          equipment: gadget.vehicles.map(equipmentLabel).join(', ') || t('garage.noEquipment'),
+          equipment: gadget.bikes.map(equipmentLabel).join(', ') || t('garage.noEquipment'),
         })}
       </Text>
       <Flex wrap="wrap" align="center" gap="2">

@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Common;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>One validated primary photo for a bicycle.</summary>
-public sealed class VehiclePhoto : IOwned
+public sealed class BikePhoto : IOwned
 {
-    public int VehicleId { get; set; }
+    public int BikeId { get; set; }
 
     public int UserId { get; set; }
 

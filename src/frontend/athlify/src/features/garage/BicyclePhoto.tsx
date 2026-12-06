@@ -2,7 +2,7 @@ import { Box, Image } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike } from 'react-icons/lu'
-import { getVehiclePhoto } from './vehiclePhotoApi'
+import { getBikePhoto } from './bikePhotoApi'
 
 interface BicyclePhotoProps {
   uid: string
@@ -20,7 +20,7 @@ export function BicyclePhoto({ uid, hasPhoto, name, photoVersion }: BicyclePhoto
     let objectUrl: string | null = null
 
     if (hasPhoto) {
-      void getVehiclePhoto(uid, controller.signal)
+      void getBikePhoto(uid, controller.signal)
         .then((blob) => {
           objectUrl = blob ? URL.createObjectURL(blob) : null
           setPhoto({ uid, url: objectUrl, failed: !blob })

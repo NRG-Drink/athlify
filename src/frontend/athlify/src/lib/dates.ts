@@ -63,6 +63,9 @@ export const HOUR_STEPS = Array.from({ length: 24 }, (_, hour) => hour)
 /** The minutes a time picker offers, in steps of five. */
 export const MINUTE_STEPS = Array.from({ length: 12 }, (_, step) => step * 5)
 
+/** The seconds a duration picker offers, in steps of five. */
+export const SECOND_STEPS = MINUTE_STEPS
+
 /** `HH:MM` */
 export function formatTime({ hours, minutes }: { hours: number; minutes: number }): string {
   return `${two(hours)}:${two(minutes)}`

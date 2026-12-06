@@ -27,7 +27,7 @@ async function send(
   signal?: AbortSignal,
 ): Promise<Response> {
   const request = async (token: string) =>
-    fetch(`/api/vehicles/${encodeURIComponent(uid)}/photo`, {
+    fetch(`/api/bikes/${encodeURIComponent(uid)}/photo`, {
       method,
       credentials: 'include',
       headers: {
@@ -59,19 +59,19 @@ async function send(
   return response
 }
 
-export async function getVehiclePhoto(uid: string, signal: AbortSignal): Promise<Blob | null> {
+export async function getBikePhoto(uid: string, signal: AbortSignal): Promise<Blob | null> {
   const response = await send(uid, 'GET', undefined, signal)
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`Photo request failed with status ${response.status}.`)
   return response.blob()
 }
 
-export async function putVehiclePhoto(uid: string, file: File): Promise<void> {
+export async function putBikePhoto(uid: string, file: File): Promise<void> {
   const response = await send(uid, 'PUT', file)
   if (!response.ok) throw new Error(`Photo upload failed with status ${response.status}.`)
 }
 
-export async function deleteVehiclePhoto(uid: string): Promise<void> {
+export async function deleteBikePhoto(uid: string): Promise<void> {
   const response = await send(uid, 'DELETE')
   if (!response.ok) throw new Error(`Photo removal failed with status ${response.status}.`)
 }

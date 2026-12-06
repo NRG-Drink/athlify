@@ -32,8 +32,8 @@ follows the operating system. Every rule below holds in both modes.
 
 - The UI is bilingual, German first and English (i18next, ADR-003). Swiss
   German spelling: "schliessen", "grösser", never "ß". Bicycles are
-  "Velos".
-- Address the rider with informal *du*: "Velos erfassen
+  "Fahrräder".
+- Address the rider with informal *du*: "Fahrräder erfassen
   kannst du bald."
 - Use sentence case for titles and buttons: "Seite nicht gefunden",
   "Erneut versuchen". Domain nouns keep their product spelling:
@@ -209,16 +209,16 @@ In short:
   `TimeField` (`HH:MM`, typed or picked from hours and five-minute steps);
   `DateTimeField` puts both under one label. Activities use grid cell
   editing instead; their date and duration cells open popup editors with
-  `DateTimeField` and `DurationField` (`h:mm`, hours 0–23 and five-minute
-  steps picked, longer durations typed as `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
+  `DateTimeField` and `DurationField` (`h:mm:ss`, hours 0–23 and five-second
+  and five-minute steps picked, longer durations typed as `h:mm:ss`, `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
   inputs: they follow the browser's locale (`11/01/2026, 11:31 PM`).
 - Every text field is normalised when it is left: numbers to their
-  canonical form (`42,50` → `42.5`), durations to `h:mm`
-  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00`, `1.5`
-  and `1,5` → `1:30`), times to `HH:MM`, dates to `DD.MM.YYYY`.
-- Activity durations are edited in the grid and keep their stored seconds
-  when the edited minutes remain unchanged. A duration above `596523:14`
-  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14 Std.";
+  canonical form (`42,50` → `42.5`), durations to `h:mm:ss`
+  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00:00`, `1.5`
+  and `1,5` → `1:30:00`), times to `HH:MM`, dates to `DD.MM.YYYY`.
+- Activity durations are shown and edited to the second; picking hours or
+  minutes keeps the seconds. A duration above `596523:14:07`
+  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14:07.";
   a rejected cell edit shows a toast and puts the old value back.
 - Number fields carry their unit as an addon beside the input. A group of
   fields with the same unit (heart rate min/Ø/max) names it once in the
@@ -310,7 +310,7 @@ from Wahoo, focus moves to the panel heading.
 ## Garage equipment
 
 The Garage answers "what needs doing?" first. Its permanent sections, in order,
-are "Als Nächstes" (maintenance), "Velos" and "Gadgets"; they are not tabs.
+are "Als Nächstes" (maintenance), "Fahrräder" and "Gadgets"; they are not tabs.
 Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
 primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 

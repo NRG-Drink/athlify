@@ -276,6 +276,7 @@
       "openDurationPicker": "Pick a duration",
       "hours": "Hours",
       "minutes": "Minutes",
+      "seconds": "Seconds",
       "errors": {
         "required": "Required.",
         "passwordTooShort": "The password needs at least {{min}} characters.",
@@ -364,7 +365,7 @@
       },
       "delete": {
         "title": "Delete user?",
-        "description": "{{name}} ({{username}}) is permanently deleted with all activities, bicycles, gadgets, tags, Events and Body-Stats. This cannot be undone.",
+        "description": "{{name}} ({{username}}) is permanently deleted with all activities, bikes, gadgets, tags, Events and Body-Stats. This cannot be undone.",
         "confirm": "Delete",
         "success": "User deleted."
       },
@@ -392,23 +393,23 @@
       "bicycles": {
         "mountedGadgets": "Gadgets: {{gadgets}}",
         "noMountedGadgets": "Gadgets: none",
-        "title": "Bicycles",
-        "add": "Add bicycle",
-        "editTitle": "Edit bicycle",
-        "addTitle": "Add bicycle",
-        "emptyTitle": "No bicycles yet",
-        "emptyMessage": "Add your first bicycle to keep its distance and maintenance in view.",
-        "saved": "Bicycle saved.",
-        "deleted": "Bicycle deleted."
+        "title": "Bikes",
+        "add": "Add bike",
+        "editTitle": "Edit bike",
+        "addTitle": "Add bike",
+        "emptyTitle": "No bikes yet",
+        "emptyMessage": "Add your first bike to keep its distance and maintenance in view.",
+        "saved": "Bike saved.",
+        "deleted": "Bike deleted."
       },
       "gadgets": {
-        "allRidesWithoutPurchaseDate": "No purchase date: all rides of its bicycles",
+        "allRidesWithoutPurchaseDate": "No purchase date: all rides of its bikes",
         "title": "Gadgets",
         "add": "Add gadget",
         "editTitle": "Edit gadget",
         "addTitle": "Add gadget",
         "emptyTitle": "No gadgets yet",
-        "emptyMessage": "Add gadgets to link them with your bicycles and activities.",
+        "emptyMessage": "Add gadgets to link them with your bikes and activities.",
         "mountedOn": "Mounted on: {{equipment}}",
         "moreAvailable": "Only {{shown}} gadgets are shown.",
         "saved": "Gadget saved.",
@@ -445,7 +446,7 @@
       "purchaseDate": "Purchase date: {{date}}",
       "purchaseDateMissing": "Purchase date: — (not recorded)",
       "deactivatedOn": "Deactivated on {{date}}",
-      "moreAvailable": "Only {{shown}} bicycles are shown.",
+      "moreAvailable": "Only {{shown}} bikes are shown.",
       "loadFailed": "The Garage could not be loaded.",
       "noEquipment": "Not assigned",
       "actions": {
@@ -454,13 +455,13 @@
         "menuNamed": "Actions for “{{name}}”"
       },
       "delete": {
-        "vehicle": {
-          "title": "Delete bicycle?",
+        "bike": {
+          "title": "Delete bike?",
           "description": "“{{name}}” is deleted with its photo and maintenance intervals. Activities and gadgets remain but lose the link."
         },
         "gadget": {
           "title": "Delete gadget?",
-          "description": "“{{name}}” is deleted with its maintenance intervals. Activities and bicycles remain but lose the link."
+          "description": "“{{name}}” is deleted with its maintenance intervals. Activities and bikes remain but lose the link."
         },
         "maintenance": {
           "title": "Delete maintenance interval?",
@@ -477,7 +478,7 @@
         "description": "Description",
         "mountedOn": "Mounted on",
         "name": "Interval name",
-        "equipment": "Bicycle or gadget",
+        "equipment": "Bike or gadget",
         "intervalDistance": "Distance interval",
         "intervalDays": "Time interval",
         "lastServiceDate": "Last service",
@@ -490,8 +491,8 @@
         "removeSelected": "The photo will be removed after saving.",
         "fileTooLarge": "The photo must be no larger than 5 MiB.",
         "unsupportedType": "Choose a JPEG, PNG or WebP image.",
-        "uploadFailed": "The bicycle was saved, but its photo could not be saved.",
-        "removeFailed": "The bicycle was saved, but its photo could not be removed.",
+        "uploadFailed": "The bike was saved, but its photo could not be saved.",
+        "removeFailed": "The bike was saved, but its photo could not be removed.",
         "retry": "Retry"
       },
       "status": {
@@ -503,7 +504,7 @@
       },
       "validation": {
         "nameRequired": "Enter a name for the interval.",
-        "equipmentRequired": "Choose a bicycle or gadget.",
+        "equipmentRequired": "Choose a bike or gadget.",
         "tooLong": "At most {{max}} characters.",
         "invalidDate": "Enter a date as DD.MM.YYYY.",
         "priceNegative": "The price must not be negative.",
@@ -521,10 +522,10 @@
         "toggle": "Details"
       },
       "form": {
-        "purchaseDateRideHint": "Rides of mounted bicycles count from this day.",
-        "deactivationDateRideHint": "Rides of mounted bicycles count up to and including this day.",
+        "purchaseDateRideHint": "Rides of mounted bikes count from this day.",
+        "deactivationDateRideHint": "Rides of mounted bikes count up to and including this day.",
         "moreDetails": "More details",
-        "noBicycles": "No bicycles to link yet.",
+        "noBicycles": "No bikes to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
       },
       "add": "Add",
@@ -534,8 +535,8 @@
         "due_other": "{{count}} due",
         "dueSoon_one": "{{count}} due soon",
         "dueSoon_other": "{{count}} due soon",
-        "bicycles_one": "{{count}} bicycle",
-        "bicycles_other": "{{count}} bicycles",
+        "bicycles_one": "{{count}} bike",
+        "bicycles_other": "{{count}} bikes",
         "gadgets_one": "{{count}} gadget",
         "gadgets_other": "{{count}} gadgets"
       },
@@ -591,7 +592,7 @@
     },
     "activities": {
       "units": {
-        "duration": "h",
+        "duration": "h:mm:ss",
         "distance": "km",
         "elevation": "m",
         "speed": "km/h",
@@ -600,7 +601,7 @@
       },
       "filters": {
         "type": "Activity type",
-        "vehicle": "Bicycle",
+        "bike": "Bike",
         "tag": "Tag",
         "wind": "Wind",
         "done": "Done",
@@ -681,7 +682,7 @@
       },
       "columnHints": {
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
-        "duration": "Riding time as h:mm or in hours, for example 1:30 or 1.5 for an hour and a half, 3 for three hours.",
+        "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elapsedTime": "From start to end, stops included.",
         "elevationGain": "Total climbing of the ride in metres.",
         "speed": "Average speed: distance divided by riding time. Athlify calculates it automatically.",
@@ -694,8 +695,9 @@
         "actions": "Pin or delete the ride.",
         "date": "Start of the ride. The list is sorted by this date by default.",
         "type": "Kind of activity, for example road ride or indoor.",
-        "description": "Your note on the ride. Hover over long text to see all of it.",
-        "vehicle": "The bicycle you rode.",
+        "name": "The title of the ride, like the name Wahoo gives it. Optional.",
+        "description": "A longer note that complements the name. Hover over long text to see all of it.",
+        "bike": "The bike you rode.",
         "distance": "Distance ridden in kilometres.",
         "tags": "Your own keywords for grouping and filtering rides.",
         "heartRateMin": "Lowest heart rate of the ride in beats per minute.",
@@ -705,12 +707,13 @@
       "columns": {
         "merge": "Merge",
         "date": "Date",
+        "name": "Name",
         "type": "Type",
         "description": "Description",
         "duration": "Duration",
         "elapsedTime": "Elapsed time",
         "distance": "Distance",
-        "vehicle": "Bicycle",
+        "bike": "Bike",
         "elevationGain": "Elevation gain",
         "speed": "Avg. speed",
         "tss": "TSS",
@@ -737,18 +740,18 @@
         "filteredMessage": "Adjust or reset the filters."
       },
       "moods": {
-        "VERY_BAD": "Very bad",
-        "BAD": "Bad",
-        "NEUTRAL": "Neutral",
-        "GOOD": "Good",
-        "VERY_GOOD": "Very good"
+        "1": "Very bad",
+        "2": "Bad",
+        "3": "Neutral",
+        "4": "Good",
+        "5": "Very good"
       },
       "winds": {
-        "CALM": "Calm",
-        "LIGHT": "Light",
-        "MODERATE": "Moderate",
-        "STRONG": "Strong",
-        "STORMY": "Stormy"
+        "1": "Calm",
+        "2": "Light",
+        "3": "Moderate",
+        "4": "Strong",
+        "5": "Stormy"
       },
       "effortLevels": {
         "easy": "Easy",
@@ -795,13 +798,14 @@
         "date": "Date and start time",
         "elapsedTimeHint": "Stops included. Empty = same as duration.",
         "errors": {
-          "duration": "Please use h:mm or hours (for example 1.5).",
-          "durationRange": "At most {{max}} h.",
+          "duration": "Please use h:mm:ss, h:mm or hours (for example 1.5).",
+          "durationRange": "At most {{max}}.",
           "elapsedShorter": "Elapsed time must not be shorter than the duration.",
           "futureDate": "The date must not be in the future.",
           "heartRateRange": "Please enter a value between 20 and 250.",
           "heartRateOrder": "Min ≤ avg ≤ max – please check the values.",
           "effortRange": "Please choose a value between 1 and 10.",
+          "nameLength": "At most {{max}} characters.",
           "descriptionLength": "At most {{max}} characters."
         }
       },
@@ -845,7 +849,7 @@
         "mismatch": {
           "day": "different days",
           "type": "different types",
-          "vehicle": "different bicycles"
+          "bike": "different bikes"
         },
         "create": {
           "title": "Preview of the merge",
@@ -854,7 +858,7 @@
           "success": "Activities merged.",
           "flat": "A merged activity among the selected ones is merged flat: its original activities join the new merge, and the old merged activity is removed.",
           "preview": "The merged activity as it will be saved",
-          "takes": "Start, description, type and bicycle come from the first of {{count}} activities. Nothing is saved until you save the merge."
+          "takes": "Start, description, type and bike come from the first of {{count}} activities. Nothing is saved until you save the merge."
         },
         "detail": {
           "title": "Original activities",
@@ -895,7 +899,8 @@
           "success": "The merged activity was reset to its originals."
         }
       },
-      "notRecorded": "Not recorded"
+      "notRecorded": "Not recorded",
+      "notSet": "Not set"
     },
     "bodyStats": {
       "metrics": {
@@ -1263,7 +1268,7 @@
         "upToDate": "All up to date. No new rides.",
         "total_one": "{{count}} new ride · {{distance}}",
         "total_other": "{{count}} new rides · {{distance}}",
-        "noBicycle": "New rides have no bicycle yet.",
+        "noBicycle": "New rides have no bike yet.",
         "duplicates_one": "Possible duplicate ({{count}})",
         "duplicates_other": "Possible duplicates ({{count}})",
         "linkNote": "Linking keeps your values. It cannot be undone.",
@@ -1293,7 +1298,7 @@
         "skipped_other": "{{count}} rides skipped (without duration or dated in the future)",
         "stale_one": "{{count}} decision no longer applied and was ignored.",
         "stale_other": "{{count}} decisions no longer applied and were ignored.",
-        "assignBicycle": "Assign a bicycle to the new rides in the table, so that distance and maintenance are right.",
+        "assignBicycle": "Assign a bike to the new rides in the table, so that distance and maintenance are right.",
         "toActivities": "Go to activities",
         "discard": {
           "title": "Discard your choices?",

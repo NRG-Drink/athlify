@@ -3,10 +3,10 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Tags;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>A bicycle in the Garage.</summary>
-public class Vehicle : Equipment
+public class Bike : Equipment
 {
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>
     public ICollection<Gadget> Gadgets { get; set; } = [];
@@ -15,5 +15,5 @@ public class Vehicle : Equipment
     public ICollection<Activity> Activities { get; set; } = [];
 }
 
-/// <summary>Client input for a <see cref="Vehicle"/>; the fields are those every piece of equipment has.</summary>
-public record VehicleInput : EquipmentInput;
+/// <summary>Client input for a <see cref="Bike"/>; the fields are those every piece of equipment has.</summary>
+public record BikeInput : EquipmentInput;

@@ -34,11 +34,11 @@ describe('Page', () => {
 
   test('empty shows the empty message and hides children', () => {
     renderPage(
-      <Page title="Garage" status="empty" emptyMessage="Noch keine Velos.">
+      <Page title="Garage" status="empty" emptyMessage="Noch keine Fahrräder.">
         <p>content</p>
       </Page>,
     )
-    expect(screen.getByText('Noch keine Velos.')).toBeInTheDocument()
+    expect(screen.getByText('Noch keine Fahrräder.')).toBeInTheDocument()
     expect(screen.queryByText('content')).not.toBeInTheDocument()
   })
 

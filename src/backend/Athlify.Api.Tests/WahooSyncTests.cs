@@ -38,7 +38,7 @@ public class WahooSyncTests
     private const string Activities = """
         query {
             activities(first: 200) {
-                nodes { id source distance time elapsedTime tss heartRateAverage type description vehicle { id } }
+                nodes { id source distance time elapsedTime tss heartRateAverage type description bike { id } }
             }
         }
         """;
@@ -67,7 +67,7 @@ public class WahooSyncTests
         await Assert.That(first.GetProperty("importedCount").GetInt32()).IsEqualTo(2);
         await Assert.That(imported[0].GetProperty("source").GetString()).IsEqualTo("WAHOO");
         await Assert.That(imported[0].GetProperty("tss").GetDouble()).IsEqualTo(55);
-        await Assert.That(IsNull(imported[0].GetProperty("vehicle"))).IsTrue();
+        await Assert.That(IsNull(imported[0].GetProperty("bike"))).IsTrue();
         await Assert.That(second.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(after.Count).IsEqualTo(2);
         var kept = after.Single(a => a.GetProperty("id").GetString() == edited);

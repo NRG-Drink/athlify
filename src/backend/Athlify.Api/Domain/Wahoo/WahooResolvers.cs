@@ -27,7 +27,7 @@ public sealed record WahooRideValues(
     int Time,
     double Distance,
     double? ElevationGain,
-    string? Description);
+    string? Name);
 
 /// <summary>The manual activity a ride may be the same as.</summary>
 public sealed record WahooMatch(
@@ -221,7 +221,7 @@ public sealed partial class WahooMutation
         ride.Time,
         ride.Distance,
         ride.ElevationGain,
-        ride.Description);
+        ride.Name);
 
     private static int RequireUser(ICurrentUser currentUser) =>
         currentUser.UserId ?? throw DomainErrors.NotAuthenticated();

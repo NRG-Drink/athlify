@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Text } from '@chakra-ui/react'
+import { Box, Button, Checkbox } from '@chakra-ui/react'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
@@ -29,13 +29,15 @@ import {
   moodEmojiOf,
   windEmojiOf,
 } from './activityFormatting'
+import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
-import { ActivityEmojiValue } from './ActivityGridCellRenderers'
+import { ScaleCellEditor } from '../../components/ag-grid/ScaleCellEditor'
+import { ScaleChip } from '../../components/ag-grid/ScaleChip'
 import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivitiesChecklistFilterParams = {
   type: { options: FilterOption[]; label: string }
-  vehicle: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
+  bike: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   tags: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   gadgets: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   wind: { options: FilterOption[]; label: string }
@@ -50,15 +52,15 @@ type ActivitiesGridColumnOptions = {
   showLg: boolean
   show2xl: boolean
   isUpdating: boolean
-  vehicles: readonly FilterOption[]
-  vehicleRecords: readonly NonNullable<ActivityRow['vehicle']>[]
+  bikes: readonly FilterOption[]
+  bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
   tags: readonly FilterOption[]
   tagRecords: readonly ActivityRow['tags'][number][]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
   isCreatingTag: boolean
-  hasMoreVehicles: boolean
+  hasMoreBikes: boolean
   hasMoreGadgets: boolean
   hasMoreTags: boolean
   pinnedActivityIds: ReadonlySet<string>
@@ -81,16 +83,45 @@ function selectionOptions<T extends { id: string }>(
   return [...options.values()].map((record) => ({ id: record.id, label: labelFor(record) }))
 }
 
-/** The effort with the emoji of its group before the number; the group's name is the tooltip. */
+const effortPalettes = ['green', 'yellow', 'orange', 'red'] as const
+const moodPalettes = ['red', 'orange', 'gray', 'teal', 'green'] as const
+const windPalettes = ['gray', 'cyan', 'blue', 'purple', 'red'] as const
+
+/** The effort as a chip with the emoji and the name of its group; the group is also the tooltip. */
 function effortCell(t: TFunction, effort: number | null | undefined) {
   const level = effortLevel(t, effort)
-  if (!level) return '—'
+  if (!level || effort == null) return '—'
   return (
-    <Text as="span" title={level.label} whiteSpace="nowrap">
-      <span aria-hidden>{level.emoji}</span> {effort}
-    </Text>
+    <ScaleChip
+      value={effort}
+      label={level.label}
+      emoji={level.emoji}
+      colorPalette={effortPalettes[level.index]}
+    />
   )
 }
+
+/** A mood or wind as a chip with its emoji and number; the word is the tooltip. */
+function scaleCell(
+  t: TFunction,
+  group: 'moods' | 'winds',
+  value: number | null | undefined,
+  emojiOf: (value: number | null | undefined) => string | undefined,
+  palettes: readonly string[],
+) {
+  if (value == null) return '—'
+  return (
+    <ScaleChip
+      value={value}
+      label={enumLabel(t, group, value)}
+      emoji={emojiOf(value)}
+      colorPalette={palettes[value - 1]}
+    />
+  )
+}
+
+/** A mood or wind as the text the select editors choose between; empty for none. */
+const scaleText = (value: number | string | null | undefined) => (value == null ? '' : String(value))
 
 /** Shows the full text in a tooltip once the cell clips it. */
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
@@ -107,15 +138,15 @@ export function useActivitiesGridColumns({
   showLg,
   show2xl,
   isUpdating,
-  vehicles,
-  vehicleRecords,
+  bikes,
+  bikeRecords,
   gadgets,
   gadgetRecords,
   tags,
   tagRecords,
   onCreateTag,
   isCreatingTag,
-  hasMoreVehicles,
+  hasMoreBikes,
   hasMoreGadgets,
   hasMoreTags,
   pinnedActivityIds,
@@ -128,7 +159,7 @@ export function useActivitiesGridColumns({
   const filterOptions = useMemo(
     () => ({
       type: enumOptions(t, 'types', activityTypes),
-      vehicle: [...vehicles],
+      bike: [...bikes],
       tags: [...tags],
       gadgets: [...gadgets],
       wind: enumOptions(t, 'winds', winds),
@@ -138,21 +169,29 @@ export function useActivitiesGridColumns({
         { id: 'PLAIN', label: t('activities.merge.filter.plain') },
       ],
     }),
-    [gadgets, t, tags, vehicles],
+    [gadgets, t, tags, bikes],
   )
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
+  const durationFilterParams = useMemo(
+    () => ({
+      ...numberFilterParams,
+      numberParser: (text: string | null) => (text === null ? null : parseDuration(text)),
+      numberFormatter: (value: number | null) => (value === null ? null : formatDuration(value)),
+    }),
+    [numberFilterParams],
+  )
   const checklistFilterParams = useMemo<ActivitiesChecklistFilterParams>(
     () => ({
       type: {
         options: filterOptions.type,
         label: t('activities.filters.type'),
       },
-      vehicle: {
-        options: filterOptions.vehicle,
-        label: t('activities.filters.vehicle'),
-        hasMore: hasMoreVehicles,
+      bike: {
+        options: filterOptions.bike,
+        label: t('activities.filters.bike'),
+        hasMore: hasMoreBikes,
         searchable: true,
       },
       tags: {
@@ -180,7 +219,7 @@ export function useActivitiesGridColumns({
         label: t('activities.columns.merge'),
       },
     }),
-    [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreVehicles, t],
+    [filterOptions, hasMoreGadgets, hasMoreTags, hasMoreBikes, t],
   )
   const columnDefs = useMemo<ColDef<ActivityRow>[]>(() => {
     const columns: ColDef<ActivityRow>[] = [
@@ -296,6 +335,21 @@ export function useActivitiesGridColumns({
           data ? <time dateTime={data.date}>{format.dateTime(data.date)}</time> : null,
       },
       {
+        colId: 'name',
+        field: 'name',
+        headerName: t('activities.columns.name'),
+        initialWidth: 200,
+        minWidth: 150,
+        sortable: false,
+        filter: 'agTextColumnFilter',
+        filterParams: textFilterParams,
+        editable: !isUpdating,
+        cellEditor: 'agTextCellEditor',
+        cellEditorParams: { maxLength: 150 },
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
+          data ? truncated(data.name ?? '') : null,
+      },
+      {
         colId: 'type',
         field: 'type',
         headerName: t('activities.columns.type'),
@@ -305,12 +359,9 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.type,
+        valueFormatter: ({ value }) => (value ? t(`activities.types.${value}`) : '—'),
         cellEditor: 'agSelectCellEditor',
-        cellEditorParams: {
-          values: [...activityTypes],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? t(`activities.types.${value}`) : '—',
-        },
+        cellEditorParams: { values: [...activityTypes] },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? t(`activities.types.${data.type}`) : null,
       },
@@ -337,7 +388,7 @@ export function useActivitiesGridColumns({
         minWidth: 120,
         sortable: true,
         filter: 'agNumberColumnFilter',
-        filterParams: numberFilterParams,
+        filterParams: durationFilterParams,
         editable: !isUpdating,
         cellEditor: ActivityDurationCellEditor,
         cellEditorParams: { label: t('activities.columns.duration') },
@@ -385,36 +436,36 @@ export function useActivitiesGridColumns({
         cellStyle: numericCellStyle,
       },
       {
-        colId: 'vehicle',
-        headerName: t('activities.columns.vehicle'),
+        colId: 'bike',
+        headerName: t('activities.columns.bike'),
         initialWidth: 160,
         minWidth: 140,
         initialHide: !showMd,
         sortable: false,
         filter: ActivityGridChecklistFilter,
-        filterParams: checklistFilterParams.vehicle,
+        filterParams: checklistFilterParams.bike,
         editable: !isUpdating,
-        valueGetter: ({ data }) => data?.vehicle?.id ?? '',
+        valueGetter: ({ data }) => data?.bike?.id ?? '',
         valueSetter: ({ data, newValue }) => {
           if (!data) return false
-          const vehicle =
+          const bike =
             typeof newValue === 'string'
-              ? (vehicleRecords.find((option) => option.id === newValue) ?? null)
+              ? (bikeRecords.find((option) => option.id === newValue) ?? null)
               : null
-          if ((data.vehicle?.id ?? '') === (vehicle?.id ?? '')) return false
-          Object.assign(data, { vehicle })
+          if ((data.bike?.id ?? '') === (bike?.id ?? '')) return false
+          Object.assign(data, { bike })
           return true
         },
         cellEditor: 'agSelectCellEditor',
         cellEditorParams: {
-          values: ['', ...vehicleRecords.map(({ id }) => id)],
+          values: ['', ...bikeRecords.map(({ id }) => id)],
           valueFormatter: ({ value }: { value: string }) => {
-            const vehicle = vehicleRecords.find((option) => option.id === value)
-            return vehicle ? equipmentLabel(vehicle) : '—'
+            const bike = bikeRecords.find((option) => option.id === value)
+            return bike ? equipmentLabel(bike) : '—'
           },
         },
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.vehicle ? <TruncatedText text={equipmentLabel(data.vehicle)} /> : '—',
+          data?.bike ? <TruncatedText text={equipmentLabel(data.bike)} /> : '—',
       },
       {
         colId: 'elevationGain',
@@ -532,8 +583,16 @@ export function useActivitiesGridColumns({
         filter: 'agNumberColumnFilter',
         filterParams: numberFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agTextCellEditor',
-        cellEditorParams: { useFormatter: true },
+        cellEditor: ScaleCellEditor,
+        cellEditorParams: {
+          label: t('activities.columns.effort'),
+          min: 1,
+          max: 10,
+          describe: (value: number) => effortLevel(t, value)?.label ?? '',
+          emojiOf: (value: number) => effortLevel(t, value)?.emoji,
+          emptyText: t('activities.notSet'),
+        },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? effortCell(t, data.effort) : null,
         cellStyle: numericCellStyle,
@@ -549,19 +608,19 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.mood,
-        cellEditor: 'agSelectCellEditor',
+        valueGetter: ({ data }) => scaleText(data?.mood),
+        cellEditor: ScaleCellEditor,
         cellEditorParams: {
-          values: ['', ...moods],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? enumLabel(t, 'moods', value) : '—',
+          label: t('activities.columns.mood'),
+          min: 1,
+          max: 5,
+          describe: (value: number) => enumLabel(t, 'moods', value),
+          emojiOf: (value: number) => moodEmojiOf(value),
+          emptyText: t('activities.notSet'),
         },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? (
-            <ActivityEmojiValue
-              emoji={moodEmojiOf(data.mood)}
-              label={enumLabel(t, 'moods', data.mood)}
-            />
-          ) : null,
+          data ? scaleCell(t, 'moods', data.mood, moodEmojiOf, moodPalettes) : null,
       },
       {
         colId: 'wind',
@@ -574,19 +633,19 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.wind,
-        cellEditor: 'agSelectCellEditor',
+        valueGetter: ({ data }) => scaleText(data?.wind),
+        cellEditor: ScaleCellEditor,
         cellEditorParams: {
-          values: ['', ...winds],
-          valueFormatter: ({ value }: { value: string }) =>
-            value ? enumLabel(t, 'winds', value) : '—',
+          label: t('activities.columns.wind'),
+          min: 1,
+          max: 5,
+          describe: (value: number) => enumLabel(t, 'winds', value),
+          emojiOf: (value: number) => windEmojiOf(value),
+          emptyText: t('activities.notSet'),
         },
+        cellEditorPopup: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? (
-            <ActivityEmojiValue
-              emoji={windEmojiOf(data.wind)}
-              label={enumLabel(t, 'winds', data.wind)}
-            />
-          ) : null,
+          data ? scaleCell(t, 'winds', data.wind, windEmojiOf, windPalettes) : null,
       },
       {
         colId: 'gadgets',
@@ -665,6 +724,7 @@ export function useActivitiesGridColumns({
   }, [
     checklistFilterParams,
     dateFilterParams,
+    durationFilterParams,
     format,
     gadgetRecords,
     isUpdating,
@@ -683,7 +743,7 @@ export function useActivitiesGridColumns({
     tagRecords,
     onCreateTag,
     isCreatingTag,
-    vehicleRecords,
+    bikeRecords,
   ])
   return columnDefs
 }

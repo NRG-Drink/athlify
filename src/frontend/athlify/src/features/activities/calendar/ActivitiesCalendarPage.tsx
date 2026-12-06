@@ -36,7 +36,7 @@ import type { ActivitiesCalendarPageQuery } from './__generated__/ActivitiesCale
 
 const pageQuery = graphql`
   query ActivitiesCalendarPageQuery {
-    vehicles(first: 200) {
+    bikes(first: 200) {
       nodes {
         id
         brand
@@ -87,10 +87,10 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
-  const vehicles = useMemo(
+  const bikes = useMemo(
     () =>
-      options.vehicles?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
-    [options.vehicles],
+      options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
+    [options.bikes],
   )
   const gadgets = useMemo(
     () => options.gadgets?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
@@ -213,7 +213,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityCategoryFilters
           quickFilter={filterState.quickFilter}
           filters={filterState.currentQuery.filters}
-          vehicles={vehicles}
+          bikes={bikes}
           tags={tags}
           active={filtered}
           onQuickFilterChange={filterState.onQuickFilterChange}
@@ -274,7 +274,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityEditDialog
           key={editing.id}
           activity={editing}
-          vehicles={vehicles}
+          bikes={bikes}
           gadgets={gadgets}
           tags={tags}
           onClose={() => setEditing(null)}

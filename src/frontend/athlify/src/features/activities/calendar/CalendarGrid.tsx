@@ -51,7 +51,7 @@ function ActivityCard({ activity, onOpen }: { activity: CalendarNode; onOpen: ()
   const format = useFormat()
   const date = new Date(activity.date)
   const type = enumLabel(t, 'types', activity.type)
-  const title = activity.description?.trim() || type
+  const title = activity.name?.trim() || activity.description?.trim() || type
   return (
     <chakra.button
       type="button"
@@ -59,7 +59,7 @@ function ActivityCard({ activity, onOpen }: { activity: CalendarNode; onOpen: ()
       aria-label={t('activities.calendar.cardLabel', {
         date: format.date(date),
         type,
-        description: activity.description ?? '',
+        description: activity.name?.trim() || activity.description || '',
       })}
       textAlign="start"
       bg="bg.muted"
@@ -246,7 +246,7 @@ function WeekSummaryCell({ week, summary }: { week: CalendarWeek; summary: WeekS
       <Flex as="dl" direction="column" gap="1" m="0">
         <SummaryItem
           label={t('activities.calendar.time')}
-          value={`${formatDuration(summary.time)} ${t('activities.units.duration')}`}
+          value={formatDuration(summary.time)}
         />
         <SummaryItem
           label={t('activities.columns.distance')}

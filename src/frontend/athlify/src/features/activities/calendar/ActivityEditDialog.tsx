@@ -1,4 +1,4 @@
-import { Button, Field, Grid, Stack, Textarea } from '@chakra-ui/react'
+import { Button, Field, Grid, Input, Stack, Textarea } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../../i18n/useFormat'
@@ -23,7 +23,7 @@ import type { CalendarNode } from './useCalendarData'
 
 interface Props {
   activity: CalendarNode
-  vehicles: readonly FilterOption[]
+  bikes: readonly FilterOption[]
   gadgets: readonly FilterOption[]
   tags: readonly FilterOption[]
   onClose: () => void
@@ -32,7 +32,7 @@ interface Props {
 }
 
 /** Edits every value of an activity that the table lets you change. */
-export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose, onChanged }: Props) {
+export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, onChanged }: Props) {
   const { t } = useTranslation()
   const format = useFormat()
   const mutations = useActivityMutations()
@@ -55,7 +55,7 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
     })
   }
 
-  const name = activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
+  const name = activity.name?.trim() || activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
 
   return (
     <>
@@ -120,11 +120,11 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
               error={errors.elevationGain}
             />
             <SelectField
-              label={t('activities.columns.vehicle')}
-              value={values.vehicleId}
-              onChange={(value) => set('vehicleId', value)}
+              label={t('activities.columns.bike')}
+              value={values.bikeId}
+              onChange={(value) => set('bikeId', value)}
               emptyLabel="—"
-              options={vehicles}
+              options={bikes}
             />
             <NumberField
               label={t('activities.columns.heartRateMin')}
@@ -193,6 +193,15 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
               />
             </Field.Root>
           )}
+          <Field.Root invalid={!!errors.name}>
+            <Field.Label>{t('activities.columns.name')}</Field.Label>
+            <Input
+              value={values.name}
+              maxLength={150}
+              onChange={(event) => set('name', event.target.value)}
+            />
+            <Field.ErrorText>{errors.name}</Field.ErrorText>
+          </Field.Root>
           <Field.Root invalid={!!errors.description}>
             <Field.Label>{t('activities.columns.description')}</Field.Label>
             <Textarea

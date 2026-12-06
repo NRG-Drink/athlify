@@ -16,10 +16,10 @@ const row: ActivityInputSource = {
   heartRateMin: 110,
   heartRateAverage: 140,
   heartRateMax: 170,
-  mood: 'GOOD',
+  mood: 4,
   effort: 5,
-  wind: 'LIGHT',
-  vehicle: { id: 'vehicle-1' },
+  wind: 2,
+  bike: { id: 'bike-1' },
   gadgets: [{ id: 'gadget-1' }],
   tags: [{ id: 'tag-1' }],
 }
@@ -54,7 +54,7 @@ describe('activityInputFromCellChange', () => {
         date: row.date,
         time: 7500,
         distance: 42.5,
-        vehicleId: 'vehicle-1',
+        bikeId: 'bike-1',
         gadgetIds: ['gadget-1'],
         tagIds: ['tag-1'],
       },
@@ -89,7 +89,7 @@ describe('activityInputFromCellChange', () => {
     })
     for (const duration of ['600000:00', `${'9'.repeat(400)}:00`])
       expect(activityInputFromCellChange(row, 'time', duration, t)).toEqual({
-        error: 'Höchstens 596523:14 Std.',
+        error: 'Höchstens 596523:14:07.',
       })
   })
 
@@ -99,6 +99,7 @@ describe('activityInputFromCellChange', () => {
 
   it.each([
     ['type', 'GRAVEL', { type: 'GRAVEL' }],
+    ['name', 'Gotthard', { name: 'Gotthard' }],
     ['description', 'Intervalle', { description: 'Intervalle' }],
     ['distance', '50,5', { distance: 50.5 }],
     ['elevationGain', '', { elevationGain: null }],
@@ -107,7 +108,7 @@ describe('activityInputFromCellChange', () => {
     ['effort', '8', { effort: 8 }],
     ['mood', '', { mood: null }],
     ['wind', '', { wind: null }],
-    ['vehicle', '', { vehicleId: null }],
+    ['bike', '', { bikeId: null }],
     ['tags', [], { tagIds: [] }],
   ])('writes an edit of the %s column', (column, value, changed) => {
     expect(activityInputFromCellChange(row, column, value, t)).toMatchObject({ input: changed })

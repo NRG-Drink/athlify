@@ -1,4 +1,4 @@
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>How due a maintenance cycle is; the worst interval that can be evaluated decides.</summary>
 public enum MaintenanceStatus

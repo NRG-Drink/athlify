@@ -7,7 +7,7 @@ using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-public class VehiclePhotoPostgresTests
+public class BikePhotoPostgresTests
 {
     [Test]
     public async Task MigrationAppliesAndPhotoBytesRoundTripOnPostgreSql()
@@ -21,14 +21,14 @@ public class VehiclePhotoPostgresTests
         await Assert.That(appliedMigrations).Contains("20261130155422_AddVehiclePhoto");
 
         using var client = await factory.CreateClientForNewUserAsync("photo-owner@example.com");
-        var vehicle = await CreateVehicleAsync(client);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(client);
+        var uid = bike.GetProperty("uid").GetGuid();
         var photo = CreatePng();
         using var content = new ByteArrayContent(photo);
         content.Headers.ContentType = new("image/png");
 
-        using var upload = await client.PutAsync($"/api/vehicles/{uid:D}/photo", content);
-        using var response = await client.GetAsync($"/api/vehicles/{uid:D}/photo");
+        using var upload = await client.PutAsync($"/api/bikes/{uid:D}/photo", content);
+        using var response = await client.GetAsync($"/api/bikes/{uid:D}/photo");
 
         await Assert.That(upload.IsSuccessStatusCode).IsTrue();
         await Assert.That(response.IsSuccessStatusCode).IsTrue();

@@ -70,7 +70,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 - manage Body-Stats across multiple measurement points;
 - manage Events such as accidents, injuries, repairs, breaks and goals;
-- display Activities in a table with direct cell editing and, on a separate page with a Table | Calendar toggle, a calendar with day buckets and a weekly summary under the same filters (cards open an edit dialog); add an activity immediately with valid minimum values and a localized default description, pinning the new row for inline completion;
+- display Activities in a table with direct cell editing and, on a separate page with a Table | Calendar toggle, a calendar with day buckets and a weekly summary under the same filters (cards open an edit dialog); add an activity immediately with valid minimum values and a localized default description (an activity also has an optional name of up to 150 characters, shown in its own column and imported from the Wahoo workout name), pinning the new row for inline completion;
 - record an optional elapsed time (stops included, not shorter than the duration) in a table column hidden by default and in the calendar edit dialog; the merge preview shows it;
 - merge activities without losing the original activities: tick at least two rows in the Activities table to create one editable merged activity; its originals are hidden by the server, and a dialog with an editable table of the originals extends, reduces, resets or splits the merge; the merge column is filterable and hideable; deleting it warns that the originals are deleted too;
 - German and English for central interfaces.
@@ -98,6 +98,7 @@ The frontend provides domain functions through an understandable, responsive use
 - After an Activity is deleted, a later Wahoo sync must not unexpectedly make it active again.
 - Changes and errors are reported clearly to the user.
 - Navigation, forms and dialogs are usable with keyboard and screen reader.
+- Editable table cells can be filled in with the keyboard alone: Enter or Tab confirms and moves to the next editable cell, Shift+Tab goes back, Escape cancels and returns the focus to the cell, and the focus is never trapped in an editor.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
 - After a mutation, affected views visibly update without presenting unconfirmed data as saved.
 - A bicycle remains saved if only its photo upload fails; the photo can be
@@ -115,7 +116,8 @@ When requirements compete, first preserve data ownership and safe activity manag
 Tags (managed per user), merge membership (exclusive) and the value domains of
 mood, effort, wind and Event type are decided; see
 [`data-model.md`](../../concept/data-model.md) and
-[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md).
+[ADR-010](../adr/ADR-010-activity-and-event-value-domains.md) and
+[ADR-026](../adr/ADR-026-mood-and-wind-as-integers.md) (mood and wind are integers from 1 to 5).
 
 ## Constraints
 

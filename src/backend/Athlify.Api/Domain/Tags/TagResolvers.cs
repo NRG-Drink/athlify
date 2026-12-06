@@ -73,7 +73,7 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         var existing = await db.Tags
             .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
             .Include(t => t.Activities)
-            .Include(t => t.Vehicles)
+            .Include(t => t.Bikes)
             .Include(t => t.Gadgets)
             .Include(t => t.Events)
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
@@ -83,7 +83,7 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         }
 
         existing.Activities.Clear();
-        existing.Vehicles.Clear();
+        existing.Bikes.Clear();
         existing.Gadgets.Clear();
         existing.Events.Clear();
         db.Tags.Remove(existing);

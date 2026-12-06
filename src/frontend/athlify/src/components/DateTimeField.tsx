@@ -13,6 +13,8 @@ interface DateTimeFieldProps {
   required?: boolean
   /** Sizes the date and the time to their text instead of sharing the full width. */
   compact?: boolean
+  /** Keeps the label as the accessible name of the group without showing it. */
+  hideLabel?: boolean
 }
 
 /** A date with a calendar and a time with a picker side by side, under one label and error. */
@@ -23,13 +25,19 @@ export function DateTimeField({
   error,
   required,
   compact,
+  hideLabel,
 }: DateTimeFieldProps) {
   const { t } = useTranslation()
   const [date, time] = splitDateTime(value)
 
   return (
-    <Field.Root required={required} invalid={!!error}>
-      <Field.Label>{label}</Field.Label>
+    <Field.Root
+      required={required}
+      invalid={!!error}
+      role={hideLabel ? 'group' : undefined}
+      aria-label={hideLabel ? label : undefined}
+    >
+      {!hideLabel && <Field.Label>{label}</Field.Label>}
       <Grid
         templateColumns={compact ? '9.5rem 6rem' : 'minmax(0, 3fr) minmax(0, 2fr)'}
         gap="2"

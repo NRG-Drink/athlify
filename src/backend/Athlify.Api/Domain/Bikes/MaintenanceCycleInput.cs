@@ -1,13 +1,13 @@
 using Athlify.Api.Domain.Gadgets;
 using HotChocolate.Types.Relay;
 
-namespace Athlify.Api.Domain.Vehicles;
+namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>Client input for a <see cref="MaintenanceCycle"/>; exactly one of the two parents is set.</summary>
 public record MaintenanceCycleInput
 {
-    [ID<Vehicle>]
-    public int? VehicleId { get; set; }
+    [ID<Bike>]
+    public int? BikeId { get; set; }
 
     [ID<Gadget>]
     public int? GadgetId { get; set; }

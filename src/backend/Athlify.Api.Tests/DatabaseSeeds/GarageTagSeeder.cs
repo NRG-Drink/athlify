@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Tests.DatabaseSeeds;
 
-/// <summary>Finds or creates the tags shared by the vehicle and gadget seeds.</summary>
+/// <summary>Finds or creates the tags shared by the bike and gadget seeds.</summary>
 public class GarageTagSeeder(DatabaseSeedsFixture database)
 {
     private static readonly string[] TagNames = ["road", "gravel", "commuter", "race"];

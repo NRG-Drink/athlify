@@ -240,13 +240,13 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             .RuleFor(
                 activity => activity.HeartRateMax,
                 (faker, activity) => activity.HeartRateMin is null ? null : faker.Random.Int(155, 185))
-            .RuleFor(activity => activity.Mood, faker => faker.Random.Bool(0.85f) ? faker.PickRandom(Enum.GetValues<Mood>()) : null)
+            .RuleFor(activity => activity.Mood, faker => faker.Random.Bool(0.85f) ? faker.Random.Int(1, 5) : null)
             .RuleFor(activity => activity.Effort, faker => faker.Random.Bool(0.85f) ? faker.Random.Int(1, 10) : null)
             .RuleFor(
                 activity => activity.Wind,
                 (faker, activity) => activity.Type == ActivityType.Indoor || faker.Random.Bool(0.15f)
                     ? null
-                    : faker.PickRandom(Enum.GetValues<Wind>()))
+                    : faker.Random.Int(1, 5))
             .RuleFor(activity => activity.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
             .FinishWith((_, activity) => activity.Recalculate());
     }

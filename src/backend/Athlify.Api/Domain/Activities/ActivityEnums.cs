@@ -7,21 +7,3 @@ public enum ActivityType
     Gravel,
     Indoor,
 }
-
-public enum Mood
-{
-    VeryBad,
-    Bad,
-    Neutral,
-    Good,
-    VeryGood,
-}
-
-public enum Wind
-{
-    Calm,
-    Light,
-    Moderate,
-    Strong,
-    Stormy,
-}

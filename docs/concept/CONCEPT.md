@@ -131,7 +131,7 @@ The Dashboard offers two layouts, chosen in the filters: side by side (the defau
 
 ### 3.3 Activity management
 
-The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Wahoo, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
+The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Wahoo, created manually, viewed, filtered by name, description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
 
 The Activities page contains a visible **Wahoo sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
 

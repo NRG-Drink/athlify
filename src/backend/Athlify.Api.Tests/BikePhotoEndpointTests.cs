@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
@@ -12,7 +12,7 @@ using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-public class VehiclePhotoEndpointTests : WebApiTestBase
+public class BikePhotoEndpointTests : WebApiTestBase
 {
     private const int MaxFileSizeBytes = 5 * 1024 * 1024;
     private const string ValidPhotoContentType = "image/png";
@@ -21,8 +21,8 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task PhotoCanBeStoredReadReplacedAndRemoved()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(client);
+        var uid = bike.GetProperty("uid").GetGuid();
         var firstPhoto = CreatePng();
         var replacement = CreatePng(SKColors.Coral);
 
@@ -63,12 +63,12 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     }
 
     [Test]
-    public async Task ForeignAndUnknownVehicleIdsReturnTheSameNotFoundResponse()
+    public async Task ForeignAndUnknownBikeIdsReturnTheSameNotFoundResponse()
     {
         using var owner = await CreateUserClientAsync("owner@example.com");
         using var otherUser = await CreateUserClientAsync("other@example.com");
-        var vehicle = await CreateVehicleAsync(owner);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(owner);
+        var uid = bike.GetProperty("uid").GetGuid();
 
         using var foreignResponse = await otherUser.GetAsync(PhotoUrl(uid));
         using var unknownResponse = await otherUser.GetAsync(PhotoUrl(Guid.NewGuid()));
@@ -81,8 +81,8 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task UnsupportedMismatchedAndInvalidImagesAreRejected()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(client);
+        var uid = bike.GetProperty("uid").GetGuid();
 
         using var unsupported = await PutPhotoAsync(client, uid, "<svg/>"u8.ToArray(), "image/svg+xml");
         using var mismatch = await PutPhotoAsync(client, uid, CreatePng(), "image/jpeg");
@@ -97,8 +97,8 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task BodySizeLimitIsEnforcedBeforeImageDecoding()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(client);
+        var uid = bike.GetProperty("uid").GetGuid();
         var payload = new byte[MaxFileSizeBytes + 1];
 
         using var response = await PutPhotoAsync(client, uid, payload, ValidPhotoContentType);
@@ -110,14 +110,14 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task MaximumFileSizeIsAccepted()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
+        var bike = await CreateBikeAsync(client);
         var payload = new byte[MaxFileSizeBytes];
         var png = CreatePng();
         Buffer.BlockCopy(png, 0, payload, 0, png.Length);
 
         using var response = await PutPhotoAsync(
             client,
-            vehicle.GetProperty("uid").GetGuid(),
+            bike.GetProperty("uid").GetGuid(),
             payload,
             ValidPhotoContentType);
 
@@ -128,11 +128,11 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task ExcessiveImageDimensionsAreRejected()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
+        var bike = await CreateBikeAsync(client);
 
         using var response = await PutPhotoAsync(
             client,
-            vehicle.GetProperty("uid").GetGuid(),
+            bike.GetProperty("uid").GetGuid(),
             CreatePng(width: 10_001),
             ValidPhotoContentType);
 
@@ -143,11 +143,11 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     public async Task ExcessiveDecodedPixelCountIsRejected()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
+        var bike = await CreateBikeAsync(client);
 
         using var response = await PutPhotoAsync(
             client,
-            vehicle.GetProperty("uid").GetGuid(),
+            bike.GetProperty("uid").GetGuid(),
             CreatePng(width: 4_001, height: 4_000),
             ValidPhotoContentType);
 
@@ -155,30 +155,30 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     }
 
     [Test]
-    public async Task DeletingVehicleRemovesItsPhotoFromInMemoryPersistence()
+    public async Task DeletingBikeRemovesItsPhotoFromInMemoryPersistence()
     {
         using var client = await CreateUserClientAsync();
-        var vehicle = await CreateVehicleAsync(client);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(client);
+        var uid = bike.GetProperty("uid").GetGuid();
         using var upload = await PutPhotoAsync(client, uid, CreatePng(), ValidPhotoContentType);
-        var vehicleId = await FindVehicleIdAsync(uid);
+        var bikeId = await FindBikeIdAsync(uid);
 
         var delete = await DataAsync(
             client,
-            DeleteVehicleMutation,
-            new { id = vehicle.GetProperty("id").GetString() });
+            DeleteBikeMutation,
+            new { id = bike.GetProperty("id").GetString() });
         bool photoExists;
         await using (var scope = Factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-            photoExists = await db.VehiclePhotos
+            photoExists = await db.BikePhotos
                 .IgnoreQueryFilters()
-                .AnyAsync(photo => photo.VehicleId == vehicleId);
+                .AnyAsync(photo => photo.BikeId == bikeId);
         }
 
         await Assert.That(upload.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
-        await Assert.That(delete.GetProperty("deleteVehicle").GetString())
-            .IsEqualTo(vehicle.GetProperty("id").GetString());
+        await Assert.That(delete.GetProperty("deleteBike").GetString())
+            .IsEqualTo(bike.GetProperty("id").GetString());
         await Assert.That(photoExists).IsFalse();
     }
 
@@ -187,11 +187,11 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     {
         using var admin = await CreateUserClientAsync("admin@example.com", UserRole.Admin);
         using var owner = await CreateUserClientAsync("owner@example.com");
-        var vehicle = await CreateVehicleAsync(owner);
-        var uid = vehicle.GetProperty("uid").GetGuid();
+        var bike = await CreateBikeAsync(owner);
+        var uid = bike.GetProperty("uid").GetGuid();
         using var upload = await PutPhotoAsync(owner, uid, CreatePng(), ValidPhotoContentType);
         var ownerId = (await GetUserAsync("owner@example.com")).Id;
-        var vehicleId = await FindVehicleIdAsync(uid);
+        var bikeId = await FindBikeIdAsync(uid);
         var ownerGlobalId = await GlobalIdAsync(admin, "owner@example.com");
 
         var deletion = await DataAsync(
@@ -202,9 +202,9 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
         await using (var scope = Factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-            photoExists = await db.VehiclePhotos
+            photoExists = await db.BikePhotos
                 .IgnoreQueryFilters()
-                .AnyAsync(photo => photo.VehicleId == vehicleId && photo.UserId == ownerId);
+                .AnyAsync(photo => photo.BikeId == bikeId && photo.UserId == ownerId);
         }
 
         await Assert.That(upload.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
@@ -212,14 +212,14 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
         await Assert.That(photoExists).IsFalse();
     }
 
-    private async Task<int> FindVehicleIdAsync(Guid uid)
+    private async Task<int> FindBikeIdAsync(Guid uid)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        return await db.Vehicles
+        return await db.Bikes
             .IgnoreQueryFilters()
-            .Where(vehicle => vehicle.Uid == uid)
-            .Select(vehicle => vehicle.Id)
+            .Where(bike => bike.Uid == uid)
+            .Select(bike => bike.Id)
             .SingleAsync();
     }
 
@@ -227,8 +227,8 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
     {
         var result = await DataAsync(
             client,
-            "query { vehicles(first: 200) { nodes { hasPhoto } } }");
-        return result.GetProperty("vehicles").GetProperty("nodes")[0].GetProperty("hasPhoto").GetBoolean();
+            "query { bikes(first: 200) { nodes { hasPhoto } } }");
+        return result.GetProperty("bikes").GetProperty("nodes")[0].GetProperty("hasPhoto").GetBoolean();
     }
 
     private static async Task<HttpResponseMessage> PutPhotoAsync(
@@ -242,7 +242,7 @@ public class VehiclePhotoEndpointTests : WebApiTestBase
         return await client.PutAsync(PhotoUrl(uid), content);
     }
 
-    private static string PhotoUrl(Guid uid) => $"/api/vehicles/{uid:D}/photo";
+    private static string PhotoUrl(Guid uid) => $"/api/bikes/{uid:D}/photo";
 
     private static byte[] CreatePng(SKColor color = default, int width = 1, int height = 1)
     {

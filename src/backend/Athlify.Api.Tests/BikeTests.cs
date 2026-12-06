@@ -5,10 +5,10 @@ using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-public class VehicleTests : WebApiTestBase
+public class BikeTests : WebApiTestBase
 {
-    private const string VehiclesQuery = "query { vehicles { nodes { id brand model } } }";
-    private const string VehiclePriceQuery = "query($id: ID!) { node(id: $id) { ... on Vehicle { price } } }";
+    private const string BikesQuery = "query { bikes { nodes { id brand model } } }";
+    private const string BikePriceQuery = "query($id: ID!) { node(id: $id) { ... on Bike { price } } }";
 
     [Test]
     public async Task CreateUpdateAndDeleteRoundTrip()
@@ -16,14 +16,14 @@ public class VehicleTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var race = Id(await CreateTagAsync(client, "race"));
 
-        var created = await CreateVehicleAsync(client, VehicleInput(
+        var created = await CreateBikeAsync(client, BikeInput(
             brand: "Canyon", model: "Grail", purchaseDate: "2024-03-01", price: 2499.90m, tagIds: [race]));
-        var updated = (await DataAsync(client, UpdateVehicleMutation, new
+        var updated = (await DataAsync(client, UpdateBikeMutation, new
         {
             id = Id(created),
-            input = VehicleInput(brand: "Canyon", model: "Grail CF", purchaseDate: "2024-03-01", deactivationDate: "2026-01-31"),
-        })).GetProperty("updateVehicle");
-        var deleted = (await DataAsync(client, DeleteVehicleMutation, new { id = Id(created) })).GetProperty("deleteVehicle");
+            input = BikeInput(brand: "Canyon", model: "Grail CF", purchaseDate: "2024-03-01", deactivationDate: "2026-01-31"),
+        })).GetProperty("updateBike");
+        var deleted = (await DataAsync(client, DeleteBikeMutation, new { id = Id(created) })).GetProperty("deleteBike");
 
         await Assert.That(created.GetProperty("purchaseDate").GetString()).IsEqualTo("2024-03-01");
         await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(2499.90m);
@@ -33,7 +33,7 @@ public class VehicleTests : WebApiTestBase
         await Assert.That(updated.GetProperty("deactivationDate").GetString()).IsEqualTo("2026-01-31");
         await Assert.That(TagNames(updated)).IsEmpty();
         await Assert.That(deleted.GetString()).IsEqualTo(Id(created));
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -43,10 +43,10 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new { input = With(VehicleInput(), field, value) });
+        var root = await PostAsync(client, CreateBikeMutation, new { input = With(BikeInput(), field, value) });
 
         await AssertValidationRuleAsync(root, field, rule: null);
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -58,13 +58,13 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new
+        var root = await PostAsync(client, CreateBikeMutation, new
         {
-            input = With(VehicleInput(), field, new string('a', maxLength + 1)),
+            input = With(BikeInput(), field, new string('a', maxLength + 1)),
         });
 
         await AssertValidationRuleAsync(root, field, ValidationErrors.TooLongRule, maxLength);
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -76,13 +76,13 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new
+        var root = await PostAsync(client, CreateBikeMutation, new
         {
-            input = VehicleInput(price: decimal.Parse(price, CultureInfo.InvariantCulture)),
+            input = BikeInput(price: decimal.Parse(price, CultureInfo.InvariantCulture)),
         });
 
         await AssertValidationRuleAsync(root, "price", rule);
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -90,13 +90,13 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new
+        var root = await PostAsync(client, CreateBikeMutation, new
         {
-            input = VehicleInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
+            input = BikeInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
         });
 
         await AssertValidationRuleAsync(root, "deactivationDate", EquipmentValidation.DeactivationBeforePurchaseRule);
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -104,14 +104,14 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new
+        var root = await PostAsync(client, CreateBikeMutation, new
         {
-            input = VehicleInput(brand: "", purchaseDate: "2025-05-01", deactivationDate: "2025-04-30", price: -1m),
+            input = BikeInput(brand: "", purchaseDate: "2025-05-01", deactivationDate: "2025-04-30", price: -1m),
         });
 
         await Assert.That(ErrorCodes(root)).IsEquivalentTo(Enumerable.Repeat(DomainErrors.ValidationCode, 3));
         await Assert.That(ErrorFields(root)).IsEquivalentTo(new[] { "brand", "price", "deactivationDate" });
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
@@ -119,7 +119,7 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var created = await CreateVehicleAsync(client, VehicleInput(price: EquipmentValidation.MaxPrice));
+        var created = await CreateBikeAsync(client, BikeInput(price: EquipmentValidation.MaxPrice));
 
         await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(EquipmentValidation.MaxPrice);
     }
@@ -128,15 +128,15 @@ public class VehicleTests : WebApiTestBase
     public async Task InvalidUpdateNamesTheFieldAndKeepsTheRecord()
     {
         var client = await CreateUserClientAsync();
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(price: 100m)));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(price: 100m)));
 
-        var root = await PostAsync(client, UpdateVehicleMutation, new
+        var root = await PostAsync(client, UpdateBikeMutation, new
         {
-            id = vehicle,
-            input = VehicleInput(price: EquipmentValidation.MaxPrice + 1),
+            id = bike,
+            input = BikeInput(price: EquipmentValidation.MaxPrice + 1),
         });
 
-        var stored = (await DataAsync(client, VehiclePriceQuery, new { id = vehicle })).GetProperty("node");
+        var stored = (await DataAsync(client, BikePriceQuery, new { id = bike })).GetProperty("node");
         await AssertValidationRuleAsync(root, "price", EquipmentValidation.PriceTooLargeRule);
         await Assert.That(stored.GetProperty("price").GetDecimal()).IsEqualTo(100m);
     }
@@ -146,26 +146,26 @@ public class VehicleTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, CreateVehicleMutation, new { input = With(VehicleInput(), "price", 1e30) });
+        var root = await PostAsync(client, CreateBikeMutation, new { input = With(BikeInput(), "price", 1e30) });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
-        await AssertNoVehiclesAsync(client);
+        await AssertNoBikesAsync(client);
     }
 
     [Test]
     public async Task DeleteClearsTheBicycleOnActivitiesIncludingSoftDeletedOnes()
     {
         var client = await CreateUserClientAsync();
-        var vehicle = Id(await CreateVehicleAsync(client));
-        var active = Id(await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle)));
-        var softDeleted = Id(await CreateActivityAsync(client, ActivityInput(vehicleId: vehicle)));
+        var bike = Id(await CreateBikeAsync(client));
+        var active = Id(await CreateActivityAsync(client, ActivityInput(bikeId: bike)));
+        var softDeleted = Id(await CreateActivityAsync(client, ActivityInput(bikeId: bike)));
         await DataAsync(client, DeleteActivityMutation, new { id = softDeleted });
 
-        var deleted = (await DataAsync(client, DeleteVehicleMutation, new { id = vehicle })).GetProperty("deleteVehicle");
+        var deleted = (await DataAsync(client, DeleteBikeMutation, new { id = bike })).GetProperty("deleteBike");
 
         var activity = (await DataAsync(client, ActivityNodeQuery, new { id = active })).GetProperty("node");
-        await Assert.That(deleted.GetString()).IsEqualTo(vehicle);
-        await Assert.That(IsNull(activity.GetProperty("vehicle"))).IsTrue();
+        await Assert.That(deleted.GetString()).IsEqualTo(bike);
+        await Assert.That(IsNull(activity.GetProperty("bike"))).IsTrue();
         await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(1);
     }
 
@@ -173,15 +173,15 @@ public class VehicleTests : WebApiTestBase
     public async Task ListIsOrderedByBrandAndModel()
     {
         var client = await CreateUserClientAsync();
-        await CreateVehicleAsync(client, VehicleInput("Specialized", "Tarmac"));
-        await CreateVehicleAsync(client, VehicleInput("Canyon", "Ultimate"));
-        await CreateVehicleAsync(client, VehicleInput("Canyon", "Grail"));
+        await CreateBikeAsync(client, BikeInput("Specialized", "Tarmac"));
+        await CreateBikeAsync(client, BikeInput("Canyon", "Ultimate"));
+        await CreateBikeAsync(client, BikeInput("Canyon", "Grail"));
 
-        var models = Nodes(await DataAsync(client, VehiclesQuery), "vehicles").Select(v => v.GetProperty("model").GetString()!).ToList();
+        var models = Nodes(await DataAsync(client, BikesQuery), "bikes").Select(v => v.GetProperty("model").GetString()!).ToList();
 
         await Assert.That(models).IsEquivalentTo(new[] { "Grail", "Ultimate", "Tarmac" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
-    private static async Task AssertNoVehiclesAsync(HttpClient client) =>
-        await Assert.That(Nodes(await DataAsync(client, VehiclesQuery), "vehicles").Count).IsEqualTo(0);
+    private static async Task AssertNoBikesAsync(HttpClient client) =>
+        await Assert.That(Nodes(await DataAsync(client, BikesQuery), "bikes").Count).IsEqualTo(0);
 }

@@ -25,7 +25,7 @@ export function WahooDuplicateField({ duplicate, choice, onChange }: WahooDuplic
   const { t } = useTranslation()
   const format = useFormat()
   const { ride, match } = duplicate
-  const name = ride.description || enumLabel(t, 'types', ride.type)
+  const name = ride.name || enumLabel(t, 'types', ride.type)
   const rows = [
     {
       label: t('wahoo.sync.start'),

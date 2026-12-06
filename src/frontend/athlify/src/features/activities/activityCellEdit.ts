@@ -28,6 +28,9 @@ export function activityInputFromCellChange(
       values.type = next
       break
     }
+    case 'name':
+      values.name = nextText
+      break
     case 'description':
       values.description = nextText
       break
@@ -67,8 +70,8 @@ export function activityInputFromCellChange(
       values.wind = next
       break
     }
-    case 'vehicle':
-      values.vehicleId = nextText
+    case 'bike':
+      values.bikeId = nextText
       break
     case 'gadgets':
       if (!Array.isArray(value)) return null

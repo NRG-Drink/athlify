@@ -23,18 +23,18 @@ public class EquipmentPostgresTests
             await db.Database.EnsureCreatedAsync();
             column = await db.Database.SqlQuery<PriceColumn>($"""
                 SELECT numeric_precision AS "Precision", numeric_scale AS "Scale" FROM information_schema.columns
-                WHERE table_name = 'Vehicles' AND column_name = 'Price'
+                WHERE table_name = 'Bikes' AND column_name = 'Price'
                 """).SingleAsync();
         }
 
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var largest = await CreateVehicleAsync(client, VehicleInput(price: EquipmentValidation.MaxPrice));
-        var tooLarge = await PostAsync(client, CreateVehicleMutation, new
+        var largest = await CreateBikeAsync(client, BikeInput(price: EquipmentValidation.MaxPrice));
+        var tooLarge = await PostAsync(client, CreateBikeMutation, new
         {
-            input = VehicleInput(price: EquipmentValidation.MaxPrice + 0.01m),
+            input = BikeInput(price: EquipmentValidation.MaxPrice + 0.01m),
         });
-        var stored = Nodes(await DataAsync(client, "query { vehicles { nodes { price } } }"), "vehicles");
+        var stored = Nodes(await DataAsync(client, "query { bikes { nodes { price } } }"), "bikes");
 
         await Assert.That(column.Precision).IsEqualTo(EquipmentValidation.PricePrecision);
         await Assert.That(column.Scale).IsEqualTo(EquipmentValidation.PriceScale);
@@ -44,7 +44,7 @@ public class EquipmentPostgresTests
             new[] { EquipmentValidation.MaxPrice });
     }
 
-    /// <summary>The declared type of the <c>Vehicles.Price</c> column.</summary>
+    /// <summary>The declared type of the <c>Bikes.Price</c> column.</summary>
     private sealed class PriceColumn
     {
         public int Precision { get; set; }

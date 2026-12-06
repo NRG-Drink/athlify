@@ -7,12 +7,13 @@ export const ACTIVITIES_COLUMN_STORAGE_KEY = 'athlify.activities.columns.v1'
 
 export const activitiesColumnIds = [
   'date',
+  'name',
   'type',
   'description',
   'time',
   'elapsedTime',
   'distance',
-  'vehicle',
+  'bike',
   'elevationGain',
   'averageSpeed',
   'tss',
@@ -49,6 +50,7 @@ const columnStateCodec = createColumnStateCodec<ActivitiesColumnState>(
     if (!actions) return columns
     return [{ ...actions, pinned: 'left' }, ...columns.filter(({ colId }) => colId !== 'actions')]
   },
+  { vehicle: 'bike' },
 )
 
 export const parseActivitiesColumnState = columnStateCodec.parse
