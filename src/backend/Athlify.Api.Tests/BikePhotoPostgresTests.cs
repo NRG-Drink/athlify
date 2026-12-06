@@ -18,7 +18,7 @@ public class BikePhotoPostgresTests
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         var appliedMigrations = await db.Database.GetAppliedMigrationsAsync();
-        await Assert.That(appliedMigrations).Contains("20261130155422_AddBikePhoto");
+        await Assert.That(appliedMigrations).Contains("20261130155422_AddVehiclePhoto");
 
         using var client = await factory.CreateClientForNewUserAsync("photo-owner@example.com");
         var bike = await CreateBikeAsync(client);

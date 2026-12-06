@@ -14,7 +14,7 @@ public class SchemaTests : WebApiTestBase
     //        await Assert.That(sdl).Contains($"type {type} implements Node");
     //    }
 
-    //    foreach (var enumType in new[] { "ActivityType", "Mood", "Wind", "EventType", "Source", "Language" })
+    //    foreach (var enumType in new[] { "ActivityType", "EventType", "Source", "Language" })
     //    {
     //        await Assert.That(sdl).Contains($"enum {enumType} ");
     //    }

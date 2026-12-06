@@ -43,12 +43,14 @@ public class Activity : Entity, IOwned
     public int? HeartRateMin { get; set; }
     public int? HeartRateMax { get; set; }
     public int? HeartRateAverage { get; set; }
-    public Mood? Mood { get; set; }
+    /// <summary>Mood from 1 (very bad) to 5 (very good).</summary>
+    public int? Mood { get; set; }
 
     /// <summary>Subjective effort from 1 to 10.</summary>
     public int? Effort { get; set; }
 
-    public Wind? Wind { get; set; }
+    /// <summary>Wind from 1 (calm) to 5 (stormy).</summary>
+    public int? Wind { get; set; }
     public Source Source { get; set; } = Source.Manual;
 
     /// <summary>External Wahoo workout id; set only by the Wahoo synchronization.</summary>

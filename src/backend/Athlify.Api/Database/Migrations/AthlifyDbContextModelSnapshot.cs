@@ -107,8 +107,8 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<DateTime>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Mood")
-                        .HasColumnType("text");
+                    b.Property<int?>("Mood")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .HasMaxLength(150)
@@ -137,8 +137,8 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<long?>("WahooWorkoutId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Wind")
-                        .HasColumnType("text");
+                    b.Property<int?>("Wind")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

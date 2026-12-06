@@ -76,14 +76,14 @@ public class ActivityTests : WebApiTestBase
         var updated = (await DataAsync(client, UpdateActivityMutation, new
         {
             id = Id(created),
-            input = ActivityInput(type: "GRAVEL", effort: 7, mood: "GOOD", wind: "STRONG",
+            input = ActivityInput(type: "GRAVEL", effort: 7, mood: 4, wind: 4,
                 heartRateMin: 90, heartRateAverage: 140, heartRateMax: 180, elevationGain: 450, tagIds: [rain]),
         })).GetProperty("updateActivity");
 
         await Assert.That(updated.GetProperty("type").GetString()).IsEqualTo("GRAVEL");
         await Assert.That(updated.GetProperty("effort").GetInt32()).IsEqualTo(7);
-        await Assert.That(updated.GetProperty("mood").GetString()).IsEqualTo("GOOD");
-        await Assert.That(updated.GetProperty("wind").GetString()).IsEqualTo("STRONG");
+        await Assert.That(updated.GetProperty("mood").GetInt32()).IsEqualTo(4);
+        await Assert.That(updated.GetProperty("wind").GetInt32()).IsEqualTo(4);
         await Assert.That(updated.GetProperty("elevationGain").GetDouble()).IsEqualTo(450.0);
         await Assert.That(IsNull(updated.GetProperty("bike"))).IsTrue();
         await Assert.That(TagNames(updated)).IsEquivalentTo(new[] { "rain" });
@@ -111,6 +111,41 @@ public class ActivityTests : WebApiTestBase
 
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(0, null)]
+    [Arguments(6, null)]
+    [Arguments(null, 0)]
+    [Arguments(null, 6)]
+    public async Task MoodAndWindOutsideOneToFiveAreRejected(int? mood, int? wind)
+    {
+        var client = await CreateUserClientAsync();
+
+        var root = await PostAsync(client, CreateActivityMutation, new { input = ActivityInput(mood: mood, wind: wind) });
+
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task MoodAndWindCanBeFilteredAndSortedAsIntegers()
+    {
+        var client = await CreateUserClientAsync();
+        await CreateActivityAsync(client, ActivityInput(mood: 2, wind: 5));
+        await CreateActivityAsync(client, ActivityInput(mood: 4, wind: 1));
+        await CreateActivityAsync(client, ActivityInput());
+
+        var filtered = await DataAsync(client, """
+            query { activities(where: { wind: { in: [4, 5] } }) { nodes { mood wind } } }
+            """);
+        var sorted = await DataAsync(client, """
+            query { activities(where: { mood: { neq: null } }, order: [{ mood: DESC }]) { nodes { mood } } }
+            """);
+
+        await Assert.That(Nodes(filtered, "activities").Count).IsEqualTo(1);
+        await Assert.That(Nodes(filtered, "activities")[0].GetProperty("mood").GetInt32()).IsEqualTo(2);
+        await Assert.That(Nodes(sorted, "activities").Select(n => n.GetProperty("mood").GetInt32())).IsEquivalentTo(new[] { 4, 2 });
     }
 
     [Test]

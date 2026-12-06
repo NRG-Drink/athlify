@@ -22,9 +22,9 @@ public record ActivityInput
     public int? HeartRateMin { get; set; }
     public int? HeartRateMax { get; set; }
     public int? HeartRateAverage { get; set; }
-    public Mood? Mood { get; set; }
+    public int? Mood { get; set; }
     public int? Effort { get; set; }
-    public Wind? Wind { get; set; }
+    public int? Wind { get; set; }
 
     [ID<Bike>]
     public int? BikeId { get; set; }
