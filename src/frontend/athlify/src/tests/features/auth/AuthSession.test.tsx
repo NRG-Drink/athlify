@@ -107,14 +107,33 @@ describe('AuthAndRelayProvider session', () => {
     tokenStore.clear()
   })
 
+  test('announces the restoring session as a status', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 401 }))
+
+    render(
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
+    )
+
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent(i18n.t('auth.restoringSession'))
+    expect(status).toHaveAttribute('aria-live', 'polite')
+    expect(await screen.findByTestId('session')).toHaveTextContent('signed out')
+  })
+
   test('restores a session through the refresh endpoint', async () => {
     tokenStore.clear()
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(tokenResponse())
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     expect(await screen.findByTestId('session')).toHaveTextContent('signed in: rider')
@@ -135,9 +154,11 @@ describe('AuthAndRelayProvider session', () => {
     const user = userEvent.setup()
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     expect(await screen.findByTestId('session')).toHaveTextContent('signed out')
@@ -160,9 +181,11 @@ describe('AuthAndRelayProvider session', () => {
       .mockResolvedValueOnce(accountLanguageResponse('EN'))
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     await waitFor(() => expect(i18n.resolvedLanguage).toBe('en'))
@@ -175,9 +198,11 @@ describe('AuthAndRelayProvider session', () => {
       .mockRejectedValueOnce(new Error('offline'))
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     expect(await screen.findByTestId('session')).toHaveTextContent('signed in: rider')
@@ -199,9 +224,11 @@ describe('AuthAndRelayProvider session', () => {
     const user = userEvent.setup()
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe onRelayEnvironment={onRelayEnvironment} />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe onRelayEnvironment={onRelayEnvironment} />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     expect(await screen.findByTestId('session')).toHaveTextContent('signed in: rider')
@@ -288,9 +315,11 @@ describe('AuthAndRelayProvider session', () => {
     const user = userEvent.setup()
 
     render(
-      <AuthAndRelayProvider>
-        <AuthProbe />
-      </AuthAndRelayProvider>,
+      <ChakraProvider value={system}>
+        <AuthAndRelayProvider>
+          <AuthProbe />
+        </AuthAndRelayProvider>
+      </ChakraProvider>,
     )
 
     expect(await screen.findByTestId('session')).toHaveTextContent('signed in: rider')

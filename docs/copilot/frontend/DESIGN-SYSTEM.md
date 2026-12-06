@@ -271,6 +271,7 @@ The third Settings panel, "Wahoo", shows one state at a time:
 - **Credentials stored:** the client ID, the `brand` connect button, and ghost
   buttons to change or delete the credentials.
 - **Connecting:** spinner with text (`role="status"`).
+- **Restoring the session (full-page loading screen):** a centred `Spinner` (`brand.solid`) with muted `fg.muted` text, `role="status"` and `aria-live="polite"`, inside the Chakra provider; tokens only.
 - **Connected:** check icon with "Verbunden", the last synchronization time or
   error, an outline button to check the connection, a `brand` "Synchronisieren"
   button and a ghost disconnect button.
