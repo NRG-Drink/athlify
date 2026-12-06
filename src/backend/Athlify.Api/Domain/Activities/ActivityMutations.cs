@@ -98,6 +98,7 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         target.ElapsedTime = input.ElapsedTime;
         target.Distance = input.Distance;
         target.ElevationGain = input.ElevationGain;
+        target.Name = Text.OrNull(input.Name);
         target.Description = Text.OrNull(input.Description);
         target.HeartRateMin = input.HeartRateMin;
         target.HeartRateMax = input.HeartRateMax;

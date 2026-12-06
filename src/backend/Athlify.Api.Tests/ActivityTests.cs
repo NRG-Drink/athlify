@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
@@ -110,6 +111,50 @@ public class ActivityTests : WebApiTestBase
 
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task NameIsTrimmedStoredUpdatedAndCleared()
+    {
+        var client = await CreateUserClientAsync();
+
+        var created = await CreateActivityAsync(client, ActivityInput(name: "  Morning Ride  "));
+        var id = Id(created);
+        var updated = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(name: "Evening Ride") })).GetProperty("updateActivity");
+        var cleared = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(name: "   ") })).GetProperty("updateActivity");
+
+        await Assert.That(created.GetProperty("name").GetString()).IsEqualTo("Morning Ride");
+        await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Evening Ride");
+        await Assert.That(IsNull(cleared.GetProperty("name"))).IsTrue();
+    }
+
+    [Test]
+    public async Task ANameOfMaxLengthIsAcceptedAndALongerOneRejected()
+    {
+        var client = await CreateUserClientAsync();
+
+        var accepted = await CreateActivityAsync(client, ActivityInput(name: new string('n', ActivityValidation.MaxNameLength)));
+        var root = await PostAsync(client, CreateActivityMutation, new
+        {
+            input = ActivityInput(name: new string('n', ActivityValidation.MaxNameLength + 1)),
+        });
+
+        await Assert.That(accepted.GetProperty("name").GetString()!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ActivitiesCanBeFilteredAndSortedByName()
+    {
+        var client = await CreateUserClientAsync();
+        await CreateActivityAsync(client, ActivityInput(name: "Zurich loop"));
+        await CreateActivityAsync(client, ActivityInput(name: "Alpine tour"));
+
+        var filtered = Nodes(await DataAsync(client, ActivitiesQuery, new { where = new { name = new { contains = "loop" } } }), "activities");
+
+        await Assert.That(filtered.Count).IsEqualTo(1);
+        await Assert.That(filtered[0].GetProperty("name").GetString()).IsEqualTo("Zurich loop");
     }
 
     [Test]

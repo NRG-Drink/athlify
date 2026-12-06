@@ -74,6 +74,7 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
     public void Configure(EntityTypeBuilder<Activity> builder)
     {
         builder.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(a => a.Name).HasMaxLength(ActivityValidation.MaxNameLength);
         builder.Property(a => a.Description).HasMaxLength(ActivityValidation.MaxDescriptionLength);
         builder.HasIndex(a => new { a.UserId, a.Date });
         builder.HasIndex(a => new { a.UserId, a.WahooWorkoutId })

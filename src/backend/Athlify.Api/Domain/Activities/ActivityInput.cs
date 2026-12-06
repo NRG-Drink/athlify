@@ -17,6 +17,7 @@ public record ActivityInput
     public int? ElapsedTime { get; set; }
     public double Distance { get; set; }
     public double? ElevationGain { get; set; }
+    public string? Name { get; set; }
     public string? Description { get; set; }
     public int? HeartRateMin { get; set; }
     public int? HeartRateMax { get; set; }

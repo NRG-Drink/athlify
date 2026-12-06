@@ -36,6 +36,9 @@ public class Activity : Entity, IOwned
     /// <summary>Training Stress Score; calculated by the analytics feature, empty until then.</summary>
     public double? Tss { get; set; }
 
+    /// <summary>The optional title of the activity, up to <see cref="ActivityValidation.MaxNameLength"/> characters; <see cref="Description"/> holds the longer text.</summary>
+    public string? Name { get; set; }
+
     public string? Description { get; set; }
     public int? HeartRateMin { get; set; }
     public int? HeartRateMax { get; set; }

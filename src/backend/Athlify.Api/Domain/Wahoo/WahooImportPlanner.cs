@@ -14,7 +14,7 @@ public sealed record WahooRide(
     double? ElevationGain,
     int? HeartRateAverage,
     double? Tss,
-    string? Description,
+    string? Name,
     string? TimeZone);
 
 /// <summary>A manual activity a Wahoo ride may be the same as.</summary>
@@ -111,7 +111,7 @@ public sealed class WahooImportPlanner
 
         var elapsed = RoundedPositive(summary.ElapsedSeconds);
         var heartRate = RoundedPositive(summary.HeartRateAverage);
-        var description = Text.OrNull(workout.Name);
+        var name = Text.OrNull(workout.Name);
         return new WahooRide(
             workout.Id,
             date,
@@ -122,9 +122,9 @@ public sealed class WahooImportPlanner
             summary.AscentMeters is >= 0 ? summary.AscentMeters : null,
             heartRate is >= ActivityValidation.MinHeartRate and <= ActivityValidation.MaxHeartRate ? heartRate : null,
             summary.Tss is > 0 ? summary.Tss : null,
-            description?.Length > ActivityValidation.MaxDescriptionLength
-                ? description[..ActivityValidation.MaxDescriptionLength]
-                : description,
+            name?.Length > ActivityValidation.MaxNameLength
+                ? name[..ActivityValidation.MaxNameLength]
+                : name,
             summary.TimeZone);
     }
 

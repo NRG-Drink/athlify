@@ -68,7 +68,7 @@ public class BikeRenameMigrationPostgresTests
             await Assert.That(await ScalarAsync(connectionString,
                     "SELECT count(*) FROM pg_constraint WHERE conname ILIKE '%vehicle%' AND conname NOT LIKE '%not_null'"))
                 .IsEqualTo(0L);
-            await Assert.That(db.Database.GetPendingMigrations()).IsEmpty();
+            await Assert.That((await db.Database.GetAppliedMigrationsAsync()).Last()).IsEqualTo(MigrationRename);
 
             await migrator.MigrateAsync(MigrationBefore);
 

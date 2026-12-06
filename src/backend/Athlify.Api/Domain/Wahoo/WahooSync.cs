@@ -191,7 +191,7 @@ public sealed class WahooSync(
             ElevationGain = ride.ElevationGain,
             HeartRateAverage = ride.HeartRateAverage,
             Tss = ride.Tss,
-            Description = ride.Description,
+            Name = ride.Name,
             Source = Source.Wahoo,
             WahooWorkoutId = ride.WorkoutId,
         };

@@ -110,6 +110,10 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<string>("Mood")
                         .HasColumnType("text");
 
+                    b.Property<string>("Name")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("text");

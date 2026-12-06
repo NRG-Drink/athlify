@@ -14,7 +14,7 @@ public static class DomainGraphQl
         """;
 
     public const string ActivityFields = """
-        id date type time elapsedTime distance averageSpeed elevationGain tss description
+        id date type name time elapsedTime distance averageSpeed elevationGain tss description
         heartRateMin heartRateMax heartRateAverage mood effort wind source wahooWorkoutId
         createdAt modifiedAt
         bike { id brand tags { id name } }
@@ -80,6 +80,7 @@ public static class DomainGraphQl
         string? bikeId = null,
         string[]? gadgetIds = null,
         int? elapsedTime = null,
+        string? name = null,
         params string[] tagIds) => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
@@ -88,6 +89,7 @@ public static class DomainGraphQl
             elapsedTime,
             distance,
             elevationGain,
+            name,
             description = (string?)null,
             heartRateMin,
             heartRateMax,

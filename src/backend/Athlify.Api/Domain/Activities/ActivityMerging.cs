@@ -69,6 +69,7 @@ public sealed class ActivityMerging
         {
             Date = first.Date,
             Type = first.Type,
+            Name = first.Name,
             Description = first.Description,
             Mood = first.Mood,
             Effort = first.Effort,

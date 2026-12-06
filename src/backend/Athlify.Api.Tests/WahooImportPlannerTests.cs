@@ -44,7 +44,7 @@ public class WahooImportPlannerTests
         await Assert.That(ride.ElevationGain).IsNull();
         await Assert.That(ride.HeartRateAverage).IsNull();
         await Assert.That(ride.Tss).IsNull();
-        await Assert.That(ride.Description!.Length).IsEqualTo(ActivityValidation.MaxDescriptionLength);
+        await Assert.That(ride.Name!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
     }
 
     [Test]
