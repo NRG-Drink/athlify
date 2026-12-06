@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Vehicles;
 using static Athlify.Api.Tests.DomainGraphQl;
@@ -253,8 +254,7 @@ public class EquipmentDistanceTests
         int BatchesOf(string loader) => factory.Batches.Count(name => name == loader);
 
         await Assert.That(Nodes(garage, "vehicles").Count).IsEqualTo(20);
-        await Assert.That(BatchesOf(nameof(VehicleDistanceDataLoader))).IsEqualTo(1);
-        await Assert.That(BatchesOf(nameof(GadgetDistanceDataLoader))).IsEqualTo(1);
+        await Assert.That(BatchesOf(nameof(EquipmentDistanceDataLoader))).IsEqualTo(1);
         await Assert.That(BatchesOf(nameof(MaintenanceProgressDataLoader))).IsBetween(1, 2);
     }
 

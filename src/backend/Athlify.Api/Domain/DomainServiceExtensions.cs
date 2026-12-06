@@ -39,6 +39,7 @@ public static class DomainServiceExtensions
             .AddScoped<EventMutation>()
             .AddScoped<GadgetNode>()
             .AddScoped<GadgetQuery>()
+            .AddScoped<GadgetCrud>()
             .AddScoped<GadgetMutation>()
             .AddScoped<SavedViewNode>()
             .AddScoped<SavedViewQuery>()
@@ -50,6 +51,7 @@ public static class DomainServiceExtensions
             .AddScoped<MaintenanceCycleMutation>()
             .AddScoped<VehicleNode>()
             .AddScoped<VehicleQuery>()
+            .AddScoped<VehicleCrud>()
             .AddScoped<VehicleMutation>();
         builder.Services.TryAddSingleton(TimeProvider.System);
 

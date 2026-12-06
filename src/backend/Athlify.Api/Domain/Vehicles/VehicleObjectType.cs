@@ -1,3 +1,4 @@
+using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Vehicles;
@@ -17,9 +18,9 @@ public static partial class VehicleObjectType
 
     public static Task<double> GetTotalDistanceAsync(
         [Parent(requires: nameof(Vehicle.Id))] Vehicle vehicle,
-        VehicleDistanceDataLoader distances,
+        EquipmentDistanceDataLoader distances,
         CancellationToken cancellationToken) =>
-        distances.LoadRequiredAsync(vehicle.Id, cancellationToken);
+        distances.LoadRequiredAsync(EquipmentKey.Of(vehicle), cancellationToken);
 
     public static Task<bool> GetHasPhotoAsync(
         [Parent(requires: nameof(Vehicle.Id))] Vehicle vehicle,
