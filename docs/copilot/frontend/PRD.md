@@ -30,6 +30,8 @@ The frontend provides domain functions through an understandable, responsive use
 ### Must Have
 
 - Registration, login and logout;
+- a first-run setup page that creates the first Administrator on a new
+  installation;
 - manually record, view, edit and delete personal activities;
 - filter and server-sort activities, save views per user, and manage the
   visible table layout;

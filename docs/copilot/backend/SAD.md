@@ -167,6 +167,13 @@ src/backend/
   [API errors](../../concept/api-design.md)); a missing user
   gives `NOT_AUTHENTICATED`. Every rule is checked in application code; the
   database constraints are a backstop that the InMemory tests do not cover.
+- The first-run setup (`GET /auth/setup/status`, `POST /auth/setup`, anonymous)
+  creates the first Administrator while none exists
+  ([ADR-024](adr/ADR-024-first-run-setup.md)). `SetupState` (singleton) keeps the
+  initialized flag, which only changes from false to true, and the in-memory
+  setup token; `FirstAdminCreator` saves the user and the initial presets in one
+  transaction after a PostgreSQL advisory lock and a recheck. It is
+  initialized at every start, also with `Database:AutoMigrate` off.
 - At startup the API applies pending migrations and, only in the
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
@@ -294,7 +301,8 @@ login ([ADR-023](adr/ADR-023-password-hashing.md)). A login stores its session
 only while the verified password is still current, and `PasswordChangeCommit`
 saves a changed or reset password and revokes sessions in one transaction. A
 user's own change is dropped if the password was changed since it was verified.
-Login is not rate limited yet.
+Login is not rate limited yet. The setup token needs no limit: it has 256 bits and
+is compared in constant time.
 
 ## Scalability
 

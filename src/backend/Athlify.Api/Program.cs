@@ -73,6 +73,8 @@ public partial class Program
             await MigrateAndProvisionDevelopmentUserAsync(app);
         }
 
+        await InitializeSetupStateAsync(app);
+
         // Only the local Vite dev server needs cross-origin access; other environments are same-origin.
         if (app.Environment.IsDevelopment())
         {
@@ -134,6 +136,13 @@ public partial class Program
         }
 
         optionsBuilder.UseNpgsql(postgresConnectionString);
+    }
+
+    private static async Task InitializeSetupStateAsync(WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        await scope.ServiceProvider.GetRequiredService<SetupState>().InitializeAsync(db, CancellationToken.None);
     }
 
     private static async Task MigrateAndProvisionDevelopmentUserAsync(WebApplication app)

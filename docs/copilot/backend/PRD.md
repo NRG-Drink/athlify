@@ -30,6 +30,8 @@ The backend provides the reliable data and domain-logic contract for the fronten
 ### Must Have
 
 - Registration, login and logout;
+- create the first Administrator once through a first-run setup that the setup
+  token from the server log protects;
 - manually record, view, edit and delete personal activities;
 - connect Wahoo with their own app credentials, entered in Settings, and
   synchronize activities;

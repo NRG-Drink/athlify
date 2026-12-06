@@ -18,7 +18,9 @@ those rules.
 
 | Area | Queries and mutations | State |
 |---|---|---|
-| Auth | Registration, login, logout and token renewal | Planned |
+| Auth | Login, logout and token renewal | Implemented |
+| Auth | First-run setup: `GET /auth/setup/status` (anonymous, `{ "initialized": bool }`) and `POST /auth/setup` (token, names, username, password, language). Errors: `400` validation, `403 SETUP_TOKEN_INVALID`, `409 SETUP_ALREADY_COMPLETE` or `USERNAME_TAKEN` | Implemented |
+| Auth | Registration | Planned |
 | User | Own profile (`me`); Administrator-only user administration | `me` implemented |
 | Wahoo | Credentials, connect, disconnect and status; preview and import | Implemented |
 | Activities | List, view, create, edit, delete and merge; rides are imported through Wahoo | Implemented |

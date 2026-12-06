@@ -210,7 +210,29 @@
         "password": "Passwort",
         "submit": "Anmelden",
         "failed": "Anmeldung fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort und versuche es erneut.",
-        "sessionRestoreFailed": "Deine Sitzung konnte nicht wiederhergestellt werden. Melde dich bitte erneut an."
+        "sessionRestoreFailed": "Deine Sitzung konnte nicht wiederhergestellt werden. Melde dich bitte erneut an.",
+        "notice": {
+          "setupComplete": "Administrator erstellt. Melde dich jetzt an.",
+          "alreadyComplete": "Die Einrichtung ist bereits abgeschlossen."
+        }
+      },
+      "setup": {
+        "title": "Athlify einrichten",
+        "description": "Lege das erste Administratorkonto an. Das geht nur einmal.",
+        "token": {
+          "label": "Einrichtungs-Token",
+          "help": "Du findest es im Log des Servers, zum Beispiel mit docker compose logs.",
+          "invalid": "Das Token stimmt nicht."
+        },
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "username": "Benutzername",
+        "password": "Passwort",
+        "confirmation": "Passwort bestätigen",
+        "mismatch": "Die Passwörter stimmen nicht überein.",
+        "tooLong": "Höchstens {{max}} Zeichen.",
+        "submit": "Administrator erstellen",
+        "failed": "Die Einrichtung konnte nicht abgeschlossen werden. Versuch es erneut."
       }
     },
     "relativeDate": {

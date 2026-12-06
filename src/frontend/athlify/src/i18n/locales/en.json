@@ -210,7 +210,29 @@
         "password": "Password",
         "submit": "Sign in",
         "failed": "Sign-in failed. Check your username and password and try again.",
-        "sessionRestoreFailed": "Your session could not be restored. Please sign in again."
+        "sessionRestoreFailed": "Your session could not be restored. Please sign in again.",
+        "notice": {
+          "setupComplete": "Administrator created. Sign in now.",
+          "alreadyComplete": "Setup is already complete."
+        }
+      },
+      "setup": {
+        "title": "Set up Athlify",
+        "description": "Create the first administrator account. This only works once.",
+        "token": {
+          "label": "Setup token",
+          "help": "You can find it in the server log, for example with docker compose logs.",
+          "invalid": "The token is not correct."
+        },
+        "firstName": "First name",
+        "lastName": "Last name",
+        "username": "Username",
+        "password": "Password",
+        "confirmation": "Confirm password",
+        "mismatch": "The passwords do not match.",
+        "tooLong": "At most {{max}} characters.",
+        "submit": "Create administrator",
+        "failed": "Setup could not be completed. Try again."
       }
     },
     "relativeDate": {

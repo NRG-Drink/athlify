@@ -1,6 +1,7 @@
 export const paths = {
   root: '/',
   login: '/login',
+  setup: '/setup',
   dashboard: '/dashboard',
   activities: '/activities',
   activitiesCalendar: '/activities/calendar',

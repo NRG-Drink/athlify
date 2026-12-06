@@ -12,6 +12,7 @@ repository. Never commit credentials or tokens.
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
 | Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup. Endpoint tests swap in EF Core InMemory |
 | Development users | `Athlify:DevelopmentUser` (`Email`, `FirstName`, `LastName`) and `Athlify:DevelopmentUser:RegularUser` | In the `Development` environment, startup creates the Administrator if missing and provisions a regular user (default username and password `user`). Requests still require authentication and use the signed-in user's owner context. Administrator defaults: `admin@athlify.local`, `Athlify`, `Admin` |
+| First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sample data | `Athlify.Api.Tests/DatabaseSeeds/` | Not written at startup. Run the explicit seed tests (`Category=DatabaseSeed`) against a database: copy `appsettings.example.json` to `appsettings.json` there (gitignored) and set `ConnectionStrings:postgres-db` and `Database:OwnerUserId`; the rows are inserted for that user. `InsertsTssTestScenario` (11 days) and `InsertsTssTrainingStory` (182 days) add activities with known TSS for the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
@@ -127,11 +128,34 @@ into the static build. The Compose app receives the database password through
 the runtime environment and adds it to the connection string without baking it
 into the image.
 
-The Compose stack starts without sample data. Set
-`ATHLIFY_SEED_ENABLED=true` in `.env` only for a demo instance: the
-application then writes sample Body-Stats and Activities for the
-development user once and logs a warning, because they cannot be told
-apart from real data later.
+The Compose stack starts without any user and without sample data. Sample
+data comes only from the explicit seed tests (see the table above).
+
+### First start
+
+A fresh database has no Administrator, so nobody can sign in yet. While that
+is true, every start of the application writes a one-time setup token to the
+log, at `Warning` level:
+
+```bash
+docker compose logs app | grep -i "setup token"
+```
+
+Open the application. The login page sends you to the setup page; enter the
+token and the first Administrator's name, username and password, then sign in.
+The password follows the password policy in the Backend table above.
+
+- The token exists in memory only and changes with every start until setup is
+  complete; use the one from the latest start.
+- Setup works once. Afterwards the token stops working, the setup page is
+  gone and `POST /auth/setup` answers `409`.
+- The first start assumes one application process: the token belongs to the
+  process that logged it.
+- The Administrator state is cached in memory once it is true. If you remove
+  every Administrator directly in the database, restart the application to
+  open the setup again.
+- The `Development` environment provisions its own users and never shows the
+  setup.
 
 For upgrades, take a PostgreSQL backup before replacing images. A minimal
 manual backup and restore flow is:
