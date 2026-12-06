@@ -5,15 +5,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The migrated Wahoo connection table on PostgreSQL.</summary>
-public class WahooPostgresTests
+/// <summary>The unique indexes of the Wahoo tables, which InMemory does not enforce.</summary>
+public class WahooUniqueIndexTests
 {
     [Test]
-    public async Task AWahooAccountBelongsToOneUserOnPostgreSql()
+    public async Task AWahooAccountBelongsToOneUser()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
+        await using var factory = new SqliteWebApplicationFactory();
         await factory.CreateClientForNewUserAsync("luca@example.com");
         await factory.CreateClientForNewUserAsync("mia@example.com");
         await using var scope = factory.Services.CreateAsyncScope();
@@ -27,11 +25,9 @@ public class WahooPostgresTests
     }
 
     [Test]
-    public async Task ARideIsSkippedOncePerUserOnPostgreSql()
+    public async Task ARideIsSkippedOncePerUser()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
+        await using var factory = new SqliteWebApplicationFactory();
         await factory.CreateClientForNewUserAsync("luca@example.com");
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
