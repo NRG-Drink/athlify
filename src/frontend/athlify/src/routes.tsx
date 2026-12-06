@@ -1,7 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { NotFoundPage } from './app/NotFoundPage'
 import { RouteErrorPage } from './app/RouteErrorPage'
-import { AuthenticatedAppLayout, LoginRoute } from './features/auth/AuthRoutes'
+import { AuthenticatedAppLayout, LoginRoute, SetupRoute } from './features/auth/AuthRoutes'
 import { ActivitiesPage } from './features/activities/ActivitiesPage'
 import { ActivitiesCalendarPage } from './features/activities/calendar/ActivitiesCalendarPage'
 import { AdminRoute } from './features/admin-users/AdminRoute'
@@ -16,6 +16,7 @@ import { paths } from './navigation/paths'
 // https://reactrouter.com/start/data/route-object
 export const routes: RouteObject[] = [
   { path: paths.login, element: <LoginRoute /> },
+  { path: paths.setup, element: <SetupRoute /> },
   {
     path: paths.root,
     element: <AuthenticatedAppLayout />,

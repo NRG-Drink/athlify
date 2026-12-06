@@ -2,7 +2,7 @@ const configuredApiUrl = import.meta.env.VITE_API_URL ?? ''
 const apiUrl = configuredApiUrl.replace(/\/$/, '')
 const configuredGraphqlUrl = import.meta.env.VITE_GRAPHQL_ENDPOINT
 
-export function authUrl(path: 'login' | 'logout' | 'refresh'): string {
+export function authUrl(path: 'login' | 'logout' | 'refresh' | 'setup' | 'setup/status'): string {
   return `${apiUrl}/auth/${path}`
 }
 

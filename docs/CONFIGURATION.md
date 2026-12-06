@@ -12,6 +12,7 @@ repository. Never commit credentials or tokens.
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
 | Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup. Endpoint tests swap in EF Core InMemory |
 | Development users | `Athlify:DevelopmentUser` (`Email`, `FirstName`, `LastName`) and `Athlify:DevelopmentUser:RegularUser` | In the `Development` environment, startup creates the Administrator if missing and provisions a regular user (default username and password `user`). Requests still require authentication and use the signed-in user's owner context. Administrator defaults: `admin@athlify.local`, `Athlify`, `Admin` |
+| First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sample data | `Athlify.Api.Tests/DatabaseSeeds/` | Not written at startup. Run the explicit seed tests (`Category=DatabaseSeed`) against a database: copy `appsettings.example.json` to `appsettings.json` there (gitignored) and set `ConnectionStrings:postgres-db` and `Database:OwnerUserId`; the rows are inserted for that user. `InsertsTssTestScenario` (11 days) and `InsertsTssTrainingStory` (182 days) add activities with known TSS for the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
@@ -97,7 +98,7 @@ is baked into the static build.
 | --- | --- | --- |
 | npm package | `src/frontend/athlify/package.json` | Frontend dependencies, scripts and Node.js 20 or later (no root `package.json`) |
 | .NET tools | `src/backend/dotnet-tools.json` | Pins `dotnet-ef` for creating migrations; restored automatically in the dev container |
-| Dev container | `.devcontainer/devcontainer.json`, `post-create.sh` | Tools, editor plugins, forwarded ports and persistent volumes for CLI logins, package caches and the frontend's `node_modules` |
+| Dev container | `.devcontainer/devcontainer.json`, `post-create.sh` | Tools and editor plugins; forwarded API, HTTPS frontend (`7096`), HTTP fallback (`5096`), Aspire and pgweb ports; persistent volumes for GitHub/Copilot CLI logins, package caches and the frontend's `node_modules` |
 | Database UI | `src/backend/Athlify.AppHost/AppHost.cs` | Aspire starts pgweb next to PostgreSQL on `http://localhost:5050` |
 | Documentation root | `.agents/docs-root` | Points AI documentation skills to `docs/copilot` |
 
@@ -128,9 +129,8 @@ into the static build. The Compose app receives the database password through
 the runtime environment and adds it to the connection string without baking it
 into the image.
 
-The Compose stack starts without sample data and without any user. The
-first Administrator is created by the first-run setup (issue #101); until it
-is available, no user can log in on a fresh Compose stack.
+The Compose stack starts without any user and without sample data. Sample
+data comes only from the explicit seed tests (see the table above).
 
 Every response of the app service carries `X-Robots-Tag: noindex, nofollow,
 noarchive` and `/robots.txt` disallows all crawlers. There is no setting to
@@ -143,6 +143,32 @@ sign access tokens. Generate one with `openssl rand -base64 48` (or
 PowerShell). The application refuses to start with a short or default key.
 The service sets `Database__AutoMigrate=true`, so pending migrations are
 applied at startup in every environment.
+
+### First start
+
+A fresh database has no Administrator, so nobody can sign in yet. While that
+is true, every start of the application writes a one-time setup token to the
+log, at `Warning` level:
+
+```bash
+docker compose logs app | grep -i "setup token"
+```
+
+Open the application. The login page sends you to the setup page; enter the
+token and the first Administrator's name, username and password, then sign in.
+The password follows the password policy in the Backend table above.
+
+- The token exists in memory only and changes with every start until setup is
+  complete; use the one from the latest start.
+- Setup works once. Afterwards the token stops working, the setup page is
+  gone and `POST /auth/setup` answers `409`.
+- The first start assumes one application process: the token belongs to the
+  process that logged it.
+- The Administrator state is cached in memory once it is true. If you remove
+  every Administrator directly in the database, restart the application to
+  open the setup again.
+- The `Development` environment provisions its own users and never shows the
+  setup.
 
 For upgrades, take a PostgreSQL backup before replacing images. A minimal
 manual backup and restore flow is:

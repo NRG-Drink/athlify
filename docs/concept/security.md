@@ -9,6 +9,12 @@ connect Wahoo and import their rides.
 
 ## Authentication and authorization
 
+- The first Administrator is created by a one-time first-run setup, which is
+  possible only while no Administrator exists. A setup token, generated in
+  memory at every start and written to the server log, protects it against a
+  stranger who reaches a fresh installation first. The comparison is
+  constant-time; the token stops working when setup completes.
+  See [ADR-024](../copilot/backend/adr/ADR-024-first-run-setup.md).
 - Login with email and password.
 - Short-lived access token and revocable refresh token.
 - Role-based permissions for user administration. Administrators retain all
