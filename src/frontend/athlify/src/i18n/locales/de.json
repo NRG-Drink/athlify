@@ -1,5 +1,8 @@
 {
   "translation": {
+    "meta": {
+      "description": "Selbst gehostete Trainings-App. Anmeldung erforderlich."
+    },
     "nav": {
       "primaryLabel": "Hauptnavigation",
       "dashboard": "Dashboard",
