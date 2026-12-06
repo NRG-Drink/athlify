@@ -3,4 +3,5 @@
   <Project Path="Athlify.Api/Athlify.Api.csproj" />
   <Project Path="Athlify.AppHost/Athlify.AppHost.csproj" />
   <Project Path="Athlify.Build/Athlify.Build.csproj" />
+  <Project Path="Athlify.Seed/Athlify.Seed.csproj" />
 </Solution>

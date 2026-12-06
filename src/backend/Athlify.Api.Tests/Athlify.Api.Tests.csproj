@@ -8,7 +8,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Bogus" Version="35.6.5" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
 		<PackageReference Include="TUnit" Version="1.90.1" />
@@ -17,6 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Athlify.Api\Athlify.Api.csproj" />
+		<ProjectReference Include="..\Athlify.Seed\Athlify.Seed.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -39,15 +39,6 @@
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	  <None Update="AuthEndpoints\PasswordChange\appsettings.json">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
-	  <None Update="DatabaseSeeds\appsettings.json">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
-	  <None Update="DatabaseSeeds\appsettings.example.json">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </None>
-	  <None Update="DatabaseSeeds\appsettings.json" Condition="Exists('DatabaseSeeds\appsettings.json')">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

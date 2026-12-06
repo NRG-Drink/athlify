@@ -1,0 +1,95 @@
+using Athlify.Seed.Cli;
+using Athlify.Seed.Core;
+
+namespace Athlify.Api.Tests.Seeding;
+
+public class SeedCommandLineTests
+{
+    private static async Task<(int ExitCode, SeedRequest? Request)> RunAsync(params string[] args)
+    {
+        var handler = new CapturingHandler();
+        var root = new SeedCommandLine(handler).Build();
+        var exitCode = await root.Parse(args).InvokeAsync();
+        return (exitCode, handler.Request);
+    }
+
+    [Test]
+    public async Task SeedWithoutOptionsUsesTheDefaults()
+    {
+        var (exitCode, request) = await RunAsync("seed");
+
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(request!.Verb).IsEqualTo(SeedVerb.Seed);
+        await Assert.That(request.Areas.Count).IsEqualTo(0);
+        await Assert.That(request.Size).IsEqualTo(SeedSize.Default);
+        await Assert.That(request.Seed).IsEqualTo(SeedCommandLine.DefaultSeed);
+        await Assert.That(request.User).IsEqualTo("user");
+        await Assert.That(request.Connection).IsNull();
+        await Assert.That(request.Reset).IsFalse();
+        await Assert.That(request.Force).IsFalse();
+        await Assert.That(request.Yes).IsFalse();
+    }
+
+    [Test]
+    public async Task SeedReadsAreasAndOptions()
+    {
+        var (_, request) = await RunAsync(
+            "seed", "events", "body-stats", "--size", "large", "--seed", "7", "--reference-date", "2026-01-31",
+            "--user", "mia", "--connection", "Host=db", "--reset", "--force", "--yes");
+
+        await Assert.That(request!.Areas).IsEquivalentTo(new[] { "events", "body-stats" });
+        await Assert.That(request.Size).IsEqualTo(SeedSize.Large);
+        await Assert.That(request.Seed).IsEqualTo(7);
+        await Assert.That(request.ReferenceDate).IsEqualTo(new DateOnly(2026, 1, 31));
+        await Assert.That(request.User).IsEqualTo("mia");
+        await Assert.That(request.Connection).IsEqualTo("Host=db");
+        await Assert.That(request.Reset).IsTrue();
+        await Assert.That(request.Force).IsTrue();
+        await Assert.That(request.Yes).IsTrue();
+    }
+
+    [Test]
+    public async Task ClearReadsTheAreas()
+    {
+        var (exitCode, request) = await RunAsync("clear", "all", "--yes");
+
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(request!.Verb).IsEqualTo(SeedVerb.Clear);
+        await Assert.That(request.Areas).IsEquivalentTo(new[] { "all" });
+        await Assert.That(request.Yes).IsTrue();
+    }
+
+    [Test]
+    public async Task StatusReadsTheTarget()
+    {
+        var (_, request) = await RunAsync("status", "--user", "mia");
+
+        await Assert.That(request!.Verb).IsEqualTo(SeedVerb.Status);
+        await Assert.That(request.User).IsEqualTo("mia");
+    }
+
+    [Test]
+    [Arguments("clear")]
+    [Arguments("seed", "--size", "huge")]
+    [Arguments("seed", "--reference-date", "yesterday")]
+    [Arguments("seed", "--seed", "x")]
+    [Arguments("unknown")]
+    public async Task InvalidInputFailsWithoutRunningTheHandler(params string[] args)
+    {
+        var (exitCode, request) = await RunAsync(args);
+
+        await Assert.That(exitCode).IsNotEqualTo(0);
+        await Assert.That(request).IsNull();
+    }
+
+    private sealed class CapturingHandler : ISeedCommandHandler
+    {
+        public SeedRequest? Request { get; private set; }
+
+        public Task<int> RunAsync(SeedRequest request, CancellationToken cancellationToken)
+        {
+            Request = request;
+            return Task.FromResult(0);
+        }
+    }
+}

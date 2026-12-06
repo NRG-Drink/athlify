@@ -1,27 +1,21 @@
 using Athlify.Api.Domain.Body;
+using Athlify.Seed.Core;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Tests.DatabaseSeeds;
+namespace Athlify.Seed.Seeders;
 
-[NotInParallel]
-[Category("DatabaseSeed")]
-[ClassDataSource<DatabaseSeedsFixture>(Shared = SharedType.None)]
-public class BodyStatsSeeds(DatabaseSeedsFixture database)
+/// <summary>A realistic series of body measurements that walks back from yesterday, with gaps and evening measurements.</summary>
+public sealed class BodyStatsSeeder : ISeeder
 {
-    [Test, Explicit]
-    [Arguments(20261126, 400)]
-    [Arguments(20261126, 2000)]
-    public async Task InsertsRealisticBodyStats(int seed, int numberOfEntries)
-    {
-        if (numberOfEntries < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(numberOfEntries), "At least one Body-Stats entry must be inserted.");
-        }
+    public string Name => "body-stats";
+    public IReadOnlyCollection<string> DependsOn => [];
+    public string? Profile => null;
 
-        var random = new Randomizer(seed);
-        var today = DateTime.UtcNow.Date;
-        var measurementTimes = CreateMeasurementTimes(random, today, numberOfEntries);
+    public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
+    {
+        var random = new Randomizer(context.SubSeed(Name));
+        var measurementTimes = CreateMeasurementTimes(random, context.ReferenceDateTime, context.Volumes.BodyStats);
 
         var weight = 72.0;
         var bodyFat = 16.0;
@@ -39,7 +33,7 @@ public class BodyStatsSeeds(DatabaseSeedsFixture database)
 
             entries.Add(new BodyStats
             {
-                UserId = database.OwnerUserId,
+                UserId = context.UserId,
                 Date = measurementTime,
                 Weight = Math.Round(weight, 1),
                 BodyFatPercentage = Math.Round(bodyFat, 1),
@@ -49,31 +43,17 @@ public class BodyStatsSeeds(DatabaseSeedsFixture database)
             });
         }
 
-        database.Context.BodyStats.AddRange(entries);
-        await database.Context.SaveChangesAsync();
-
-        var ids = entries.Select(bodyStats => bodyStats.Id).ToArray();
-        var persistedEntries = await database.Context.BodyStats
-            .AsNoTracking()
-            .Where(bodyStats => ids.Contains(bodyStats.Id))
-            .ToListAsync();
-
-        await Assert.That(persistedEntries.Count).IsEqualTo(numberOfEntries);
-        await Assert.That(persistedEntries.All(bodyStats => bodyStats.Date < today)).IsTrue();
+        context.Db.BodyStats.AddRange(entries);
+        await context.Db.SaveChangesAsync(cancellationToken);
+        return entries.Count;
     }
 
-    [Test, Explicit]
-    public async Task ClearsBodyStats()
-    {
-        await database.Context.BodyStats.ExecuteDeleteAsync();
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
+        context.Db.BodyStats.ExecuteDeleteAsync(cancellationToken);
 
-        await Assert.That(await database.Context.BodyStats.CountAsync()).IsEqualTo(0);
-    }
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
+        context.Db.BodyStats.CountAsync(cancellationToken);
 
-    /// <summary>
-    /// Walks back from yesterday until the requested number of measurements exists: some days are skipped, some
-    /// start a gap of several days, and some have a second measurement in the evening. Returned oldest first.
-    /// </summary>
     private static List<DateTime> CreateMeasurementTimes(Randomizer random, DateTime today, int numberOfEntries)
     {
         var times = new List<DateTime>();

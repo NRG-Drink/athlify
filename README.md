@@ -75,6 +75,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
+- [Sample data](docs/SEEDING.md): insert, clear and count sample data with the
+  seed tool.
 - [Contributing guide](docs/CONTRIBUTING.md): branches, commits, hooks and
   documentation rules.
 
