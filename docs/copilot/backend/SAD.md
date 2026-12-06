@@ -60,7 +60,7 @@ src/backend/
 │   │   ├── Common/                 # Entity, Equipment, IOwned, Source, DomainErrors, ValidationErrors, Links, Projection
 │   │   ├── Users/                  # User, ICurrentUser, DevelopmentCurrentUser, provisioner, `me`
 │   │   ├── Body/                   # Body-Stats and their note
-│   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
+│   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
@@ -102,7 +102,7 @@ src/backend/
   calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
-  - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
+  - The fields: `Bike.totalDistance`, `Gadget.totalDistance`, and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
     cycles, reading only the rides since their earliest last service (all
@@ -119,12 +119,12 @@ src/backend/
     deactivation dates, each once) and
     `MaintenanceDueCalculator`.
   - "Today" comes from `TimeProvider`.
-- `VehiclePhoto` is an owner-scoped one-to-one persistence record keyed by
-  `VehicleId`, not a GraphQL node. The vehicle exposes only batched
+- `BikePhoto` is an owner-scoped one-to-one persistence record keyed by
+  `BikeId`, not a GraphQL node. The bike exposes only batched
   `hasPhoto`; photo bytes use authenticated `GET`, `PUT` and `DELETE`
-  `/api/vehicles/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
+  `/api/bikes/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
   or WebP up to 5 MiB and enforce decoded image size limits. Reads return
-  `private, no-store` and `nosniff`. Vehicle and account deletion explicitly
+  `private, no-store` and `nosniff`. Bike and account deletion explicitly
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for

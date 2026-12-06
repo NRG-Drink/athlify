@@ -112,7 +112,7 @@ stateDiagram-v2
 | `userId` | owner | No |
 | `date` | date and start time | Yes |
 | `type` | enum or activity type | Yes |
-| `vehicleId` | optional bicycle | Yes |
+| `bikeId` | optional bicycle | Yes |
 | `gadgetIds` | n:m to gadgets | Yes |
 | `mergeId`* | optional merge, set by merging | No |
 | `time` | duration (moving time) | Yes |

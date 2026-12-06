@@ -35,6 +35,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   Garage. Each bicycle has at most one; gadgets do not have photos. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
+**Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
+  API (`Bike`, `bikes`), the database (`Bikes`) and the code; the former name
+  "vehicle" is no longer used. Old links and saved views that still say `vehicle` keep working.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Body Metrics** — Personal measurements such as weight, body-fat, muscle and
   water percentage, and bone mass. See [`data-model.md`](concept/data-model.md).
 

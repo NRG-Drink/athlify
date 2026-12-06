@@ -58,7 +58,7 @@ and the merge totals. The Activities table uses the server-paged AG Grid row mod
 ### Negative / Trade-offs
 
 - A new read that must see hidden originals has to opt out of `NotMergeMember` explicitly.
-- Deleting vehicles, gadgets and tags relies on foreign keys (and join-table cascades) for hidden originals.
+- Deleting bikes, gadgets and tags relies on foreign keys (and join-table cascades) for hidden originals.
 - Strava updates to an original do not change the merged activity; how to show such a change is open.
 
 ## Implementation Notes

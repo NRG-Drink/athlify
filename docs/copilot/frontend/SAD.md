@@ -111,7 +111,7 @@ the complete overview and no longer select tabs.
 
 - Bicycles use a responsive 1/2/3-column photo-card grid with the server's
   total distance, tags, source, purchase/deactivation information and mounted
-  gadgets (the gadgets in use whose `vehicles` include the bicycle). Gadgets are
+  gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
   rows of one list with their distance and most urgent maintenance state.
   Maintenance statuses are sorted due-first and shown with translated text, an
   icon and semantic color. The page has no detail view, URL state or filters.
@@ -132,9 +132,9 @@ the complete overview and no longer select tabs.
   Activities, adds a new tag to that list without a refetch.
 - Cards and rows show price and description (gadgets also the purchase date)
   behind a "Details" fold that only exists when there is something to show.
-- The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
-  uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
-  vehicle UID. The client loads binary responses through revocable Blob URLs,
+- The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
+  uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
+  bike UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
 - A bicycle mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only

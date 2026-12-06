@@ -32,8 +32,8 @@ follows the operating system. Every rule below holds in both modes.
 
 - The UI is bilingual, German first and English (i18next, ADR-003). Swiss
   German spelling: "schliessen", "grösser", never "ß". Bicycles are
-  "Velos".
-- Address the rider with informal *du*: "Velos erfassen
+  "Fahrräder".
+- Address the rider with informal *du*: "Fahrräder erfassen
   kannst du bald."
 - Use sentence case for titles and buttons: "Seite nicht gefunden",
   "Erneut versuchen". Domain nouns keep their product spelling:
@@ -310,7 +310,7 @@ from Wahoo, focus moves to the panel heading.
 ## Garage equipment
 
 The Garage answers "what needs doing?" first. Its permanent sections, in order,
-are "Als Nächstes" (maintenance), "Velos" and "Gadgets"; they are not tabs.
+are "Als Nächstes" (maintenance), "Fahrräder" and "Gadgets"; they are not tabs.
 Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
 primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 
