@@ -29,7 +29,7 @@ The frontend provides domain functions through an understandable, responsive use
 
 ### Must Have
 
-- Registration, login and logout;
+- Login and logout (accounts are created by an Administrator; there is no self-registration);
 - manually record, view, edit and delete personal activities;
 - filter and server-sort activities, save views per user, and manage the
   visible table layout;
