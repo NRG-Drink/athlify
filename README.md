@@ -75,6 +75,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
+- [User tests](docs/user-tests/README.md): method, tasks and findings of the
+  usability tests.
 - [Contributing guide](docs/CONTRIBUTING.md): branches, commits, hooks and
   documentation rules.
 
