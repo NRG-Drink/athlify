@@ -118,14 +118,16 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
     public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User) =>
         Services.CreateClientForNewUserAsync(CreateClient, username, role);
 
-    /// <summary>Replaces the production database provider. The default is EF Core InMemory, which needs no server.</summary>
+    /// <summary>
+    /// Replaces the production database provider. The default is EF Core InMemory, which needs no server but ignores
+    /// transactions and constraints: use <see cref="SqliteWebApplicationFactory"/> for those and
+    /// <see cref="PostgresWebApplicationFactory"/> for row locks and serializable isolation.
+    /// </summary>
     protected virtual void ConfigureDatabase(IServiceCollection services)
     {
         RemoveDbContextRegistrations(services);
 
         var databaseName = $"athlify-tests-{Guid.NewGuid()}";
-        // InMemory ignores transactions; the serializable isolation of the role change is verified on PostgreSQL only
-        // (see PostgresWebApplicationFactory).
         services.AddDbContext<AthlifyDbContext>(options => options
             .UseInMemoryDatabase(databaseName)
             .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
@@ -144,7 +146,7 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
     }
 }
 
-/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, PostgreSQL, per-test).</summary>
+/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, SQLite, PostgreSQL, per-test).</summary>
 public static class TestUserClients
 {
     public static async Task<HttpClient> CreateClientForNewUserAsync(
