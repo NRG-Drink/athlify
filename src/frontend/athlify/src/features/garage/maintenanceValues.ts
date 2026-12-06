@@ -7,7 +7,7 @@ import {
 } from '../../lib/fieldErrors'
 import { dateKeyOf, dateText, numberText, parseDecimal } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { MaintenanceCycle } from './garageTypes'
+import type { EquipmentKind, MaintenanceCycle } from './garageTypes'
 import type { useGarageMutationsCreateCycleMutation } from './__generated__/useGarageMutationsCreateCycleMutation.graphql'
 
 /** Longest cycle name the server accepts. */
@@ -55,7 +55,7 @@ const RULE_KEYS = {
   EXACTLY_ONE_PARENT: 'garage.validation.equipmentRequired',
 }
 
-export const equipmentValue = (kind: 'vehicle' | 'gadget', id: string) => `${kind}:${id}`
+export const equipmentValue = (kind: EquipmentKind, id: string) => `${kind}:${id}`
 
 export function toMaintenanceValues(cycle: MaintenanceCycle | null): MaintenanceFormValues {
   const parent = cycle?.vehicle

@@ -309,12 +309,10 @@ type EventEdge {
   cursor: String!
 }
 
-type Gadget implements Node {
+type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   id: ID!
-  tags: [Tag!]!
   vehicles: [Vehicle!]!
-  maintenanceCycles: [MaintenanceCycle!]!
   brand: String!
   model: String!
   nickname: String
@@ -323,6 +321,8 @@ type Gadget implements Node {
   deactivationDate: LocalDate
   price: Decimal
   source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
@@ -444,13 +444,11 @@ type User implements Node {
   modifiedAt: DateTime!
 }
 
-type Vehicle implements Node {
+type Vehicle implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
-  tags: [Tag!]!
   gadgets: [Gadget!]!
-  maintenanceCycles: [MaintenanceCycle!]!
   brand: String!
   model: String!
   nickname: String
@@ -459,6 +457,8 @@ type Vehicle implements Node {
   deactivationDate: LocalDate
   price: Decimal
   source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
@@ -540,6 +540,24 @@ type WahooStatus {
   lastSyncAt: DateTime
   lastSyncStatus: SyncStatus!
   lastSyncError: String
+}
+
+interface Equipment {
+  totalDistance: Float!
+  brand: String!
+  model: String!
+  nickname: String
+  purchaseDate: LocalDate
+  description: String
+  deactivationDate: LocalDate
+  price: Decimal
+  source: Source!
+  tags: [Tag!]!
+  maintenanceCycles: [MaintenanceCycle!]!
+  id: ID!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
 }
 
 "The node interface is implemented by entities that have a global unique identifier."
@@ -768,9 +786,7 @@ input FloatOperationFilterInput {
 input GadgetFilterInput {
   and: [GadgetFilterInput!]
   or: [GadgetFilterInput!]
-  tags: ListFilterInputTypeOfTagFilterInput
   vehicles: ListFilterInputTypeOfVehicleFilterInput
-  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   brand: StringOperationFilterInput
   model: StringOperationFilterInput
   nickname: StringOperationFilterInput
@@ -779,6 +795,8 @@ input GadgetFilterInput {
   deactivationDate: LocalDateOperationFilterInput
   price: DecimalOperationFilterInput
   source: SourceOperationFilterInput
+  tags: ListFilterInputTypeOfTagFilterInput
+  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
   createdAt: DateTimeOperationFilterInput
@@ -1045,9 +1063,7 @@ input UuidOperationFilterInput {
 input VehicleFilterInput {
   and: [VehicleFilterInput!]
   or: [VehicleFilterInput!]
-  tags: ListFilterInputTypeOfTagFilterInput
   gadgets: ListFilterInputTypeOfGadgetFilterInput
-  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   brand: StringOperationFilterInput
   model: StringOperationFilterInput
   nickname: StringOperationFilterInput
@@ -1056,6 +1072,8 @@ input VehicleFilterInput {
   deactivationDate: LocalDateOperationFilterInput
   price: DecimalOperationFilterInput
   source: SourceOperationFilterInput
+  tags: ListFilterInputTypeOfTagFilterInput
+  maintenanceCycles: ListFilterInputTypeOfMaintenanceCycleFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
   createdAt: DateTimeOperationFilterInput

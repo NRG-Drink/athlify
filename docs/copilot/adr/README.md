@@ -22,6 +22,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-020](ADR-020-merged-activity-as-activity-row.md) | A merge is an activity row; its originals are hidden by a query filter (amends ADR-008, ADR-009) | Proposed |
 | [ADR-021](ADR-021-wahoo-as-sync-provider.md) | Wahoo Cloud API replaces Strava as the synchronization provider | Proposed |
 | [ADR-022](ADR-022-wahoo-integration.md) | Each user connects Wahoo with their own app credentials; frontend callback route, server encryption key | Proposed |
+| [ADR-023](ADR-023-equipment-as-shared-abstraction.md) | Bicycles and gadgets are equipment in the API and the app; the tables stay separate (amends ADR-008) | Proposed |
 
 ## When to create an ADR
 

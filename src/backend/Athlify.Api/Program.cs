@@ -1,7 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Vehicles;
 using Athlify.Api.Domain.Wahoo;
@@ -26,9 +26,8 @@ public partial class Program
             .AddGraphQLServer()
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
-            .AddDataLoader<VehicleDistanceDataLoader>()
+            .AddDataLoader<EquipmentDistanceDataLoader>()
             .AddDataLoader<VehiclePhotoPresenceDataLoader>()
-            .AddDataLoader<GadgetDistanceDataLoader>()
             .AddDataLoader<MaintenanceProgressDataLoader>()
             .AddGlobalObjectIdentification()
             .AddProjections()

@@ -88,7 +88,9 @@ src/backend/
   `X.cs` (entity), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
   resolvers (`XQueries.cs`, `XMutations.cs`, `XNode.cs`, or one `XResolvers.cs`
   while it stays short). Bicycles and gadgets share the unmapped `Equipment`
-  base.
+  base, the GraphQL interface `Equipment`, `EquipmentCrud` and
+  `EquipmentDistanceDataLoader`
+  ([ADR-023](../adr/ADR-023-equipment-as-shared-abstraction.md)).
 - Ownership: `AthlifyDbContext` hides other users' records with the named
   query filter `Owner` and assigns new records to the signed-in user. The user
   comes only from `ICurrentUser`; runtime authentication registers

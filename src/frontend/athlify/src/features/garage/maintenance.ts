@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
 import { LuCircleCheck, LuCircleHelp, LuClock3, LuGauge, LuTriangleAlert } from 'react-icons/lu'
-import { vehicleLabel } from '../../lib/equipment'
-import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
+import { equipmentLabel } from '../../lib/equipment'
+import type { EquipmentItem, MaintenanceCycle } from './garageTypes'
 
 interface StatusStyle {
   /** Semantic color token with `fg` and `subtle` steps. */
@@ -28,13 +28,10 @@ export interface MaintenanceEntry {
   equipment: string
 }
 
-export function maintenanceEntries(
-  vehicles: readonly Vehicle[],
-  gadgets: readonly Gadget[],
-): MaintenanceEntry[] {
-  return [...vehicles, ...gadgets]
+export function maintenanceEntries(equipment: readonly EquipmentItem[]): MaintenanceEntry[] {
+  return equipment
     .flatMap((item) =>
-      item.maintenanceCycles.map((cycle) => ({ cycle, equipment: vehicleLabel(item) })),
+      item.maintenanceCycles.map((cycle) => ({ cycle, equipment: equipmentLabel(item) })),
     )
     .sort((a, b) => statusStyle(a.cycle.status).rank - statusStyle(b.cycle.status).rank)
 }

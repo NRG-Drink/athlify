@@ -119,7 +119,11 @@ the complete overview and no longer select tabs.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
-- `EquipmentFormDialog` serves bicycles and gadgets. `equipmentValues.ts`
+- `EquipmentFormDialog` serves bicycles and gadgets; the page treats both as
+  `EquipmentItem` (shared fields through the inline fragment
+  `garageEquipmentFields_item`, one `saveEquipment` / `deleteEquipment`
+  entry point in `useGarageMutations.ts`). Other features that reference equipment use the
+  `equipmentPreview_item` fragment from `lib/equipmentPreview.ts`. `equipmentValues.ts`
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
   ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
