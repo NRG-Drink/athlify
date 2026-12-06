@@ -98,6 +98,7 @@ The frontend provides domain functions through an understandable, responsive use
 - After an Activity is deleted, a later Wahoo sync must not unexpectedly make it active again.
 - Changes and errors are reported clearly to the user.
 - Navigation, forms and dialogs are usable with keyboard and screen reader.
+- Editable table cells can be filled in with the keyboard alone: Enter or Tab confirms and moves to the next editable cell, Shift+Tab goes back, Escape cancels and returns the focus to the cell, and the focus is never trapped in an editor.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
 - After a mutation, affected views visibly update without presenting unconfirmed data as saved.
 - A bicycle remains saved if only its photo upload fails; the photo can be

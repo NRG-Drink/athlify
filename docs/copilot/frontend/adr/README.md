@@ -25,6 +25,7 @@ considered before creating a frontend-specific ADR.
 | [ADR-015](ADR-015-shared-table-tooltips.md) | Data tables share one Chakra tooltip implementation | Proposed |
 | [ADR-019](ADR-019-activities-calendar-and-shared-filter-state.md) | The activities calendar shares the table's filter state and loads its weeks outside the Relay store | Proposed |
 | [ADR-024](ADR-024-chakra-only-styling.md) | Chakra UI is the only styling system | Proposed |
+| [ADR-025](ADR-025-grid-keyboard-model.md) | Editable grid cells share one keyboard model and one editor frame | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the
