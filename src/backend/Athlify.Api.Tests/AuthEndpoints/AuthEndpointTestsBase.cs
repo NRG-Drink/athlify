@@ -11,7 +11,7 @@ namespace Athlify.Api.Tests.AuthEndpoints;
 public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T : AuthApiFactory, new()
 {
     public static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    public static readonly IHashService HashService = new HashService();
+    public static readonly IHashService HashService = new TestHashService();
     public static readonly ICookieService CookieService = new CookieService();
 
     protected async Task<HttpResponseMessage> LogoutAsync(string? refreshCookie)

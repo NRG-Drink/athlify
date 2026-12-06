@@ -1,16 +1,22 @@
 ﻿using Athlify.Api.Database;
+using Athlify.Api.Domain.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
 public class EndpointLogin
 {
+    /// <summary>A second attempt covers a hash that another login upgraded while this one was verifying it.</summary>
+    private const int MaxAttempts = 2;
+
     public async Task<IResult> HandleLogin(
         LoginInput input,
         HttpContext httpContext,
         [Service] ITokenService tokenService,
         [Service] ICookieService cookieService,
         [Service] IHashService hashService,
+        [Service] PasswordUpgrade passwordUpgrade,
         [Service] AthlifyDbContext db)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
@@ -20,22 +26,36 @@ public class EndpointLogin
 
         try
         {
-            var dbUser = await db.Users
-                .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
-                .FirstOrDefaultAsync(u => u.Username == input.Username);
-
-            var isPasswordValid = hashService.VerifyPassword(input.Password, dbUser?.PasswordHash);
-            if (!isPasswordValid)
+            var ipAddress = cookieService.GetIpAddress(httpContext);
+            for (var attempt = 1; attempt <= MaxAttempts; attempt++)
             {
-                return Results.Unauthorized();
+                var dbUser = await db.Users
+                    .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Username == input.Username);
+
+                var verification = hashService.VerifyPassword(input.Password, dbUser?.PasswordHash);
+                if (verification == PasswordVerificationResult.Failed)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var storedHash = dbUser!.PasswordHash;
+                if (verification == PasswordVerificationResult.SuccessRehashNeeded)
+                {
+                    storedHash = await passwordUpgrade.TryUpgradeAsync(db, dbUser, input.Password, httpContext.RequestAborted)
+                        ?? storedHash;
+                }
+
+                var refreshToken = await tokenService.TryGenerateRefreshTokenAsync(dbUser, ipAddress, storedHash);
+                if (refreshToken is not null)
+                {
+                    cookieService.SetRefreshTokenCookie(httpContext, refreshToken);
+                    return Results.Ok(tokenService.GenerateAccessToken(dbUser));
+                }
             }
 
-            var ipAddress = cookieService.GetIpAddress(httpContext);
-            var accessToken = tokenService.GenerateAccessToken(dbUser!);
-            var refreshToken = await tokenService.GenerateRefreshTokenAsync(dbUser!, ipAddress);
-            cookieService.SetRefreshTokenCookie(httpContext, refreshToken);
-
-            return Results.Ok(accessToken);
+            return Results.Unauthorized();
         }
         catch (Exception)
         {
