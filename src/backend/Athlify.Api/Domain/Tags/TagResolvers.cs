@@ -71,7 +71,7 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         CancellationToken cancellationToken)
     {
         var existing = await db.Tags
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter])
             .Include(t => t.Activities)
             .Include(t => t.Bikes)
             .Include(t => t.Gadgets)
