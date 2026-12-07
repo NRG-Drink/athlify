@@ -11,6 +11,7 @@ import { BodyStatsPage } from './features/body-stats/BodyStatsPage'
 import { EventsPage } from './features/events/EventsPage'
 import { GaragePage } from './features/garage/GaragePage'
 import { SettingsPage } from './features/settings/SettingsPage'
+import { TagsAndTypesPage } from './features/settings/tags-and-types/TagsAndTypesPage'
 import { paths } from './navigation/paths'
 
 // https://reactrouter.com/start/data/route-object
@@ -30,6 +31,7 @@ export const routes: RouteObject[] = [
       { path: paths.bodyStats, element: <BodyStatsPage /> },
       { path: paths.events, element: <EventsPage /> },
       { path: paths.settings, element: <SettingsPage /> },
+      { path: paths.tagsAndTypes, element: <TagsAndTypesPage /> },
       {
         path: paths.adminUsers,
         element: (
