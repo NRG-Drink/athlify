@@ -40,7 +40,7 @@ The backend provides the reliable data and domain-logic contract for the fronten
   - Fitness Metrics: TSS, Fitness (Chronic Training Load, CTL), Fatigue (Acute Training Load, ATL; German "Müdigkeit") and Form (Training Stress Balance, TSB);
   - Body Metrics: weight, body fat, muscle, water and bone percentage;
   - charts, activity distribution and timeline;
-  - filters for period, tags, Indoor/Outdoor and bicycle;
+  - filters for period, tags, activity types and bicycle;
 - manage bicycles and gadgets in the Garage, with calculated distance and
   maintenance status and the number of due maintenance cycles; a bicycle may
   have one optional replaceable photo stored through authenticated HTTP;
@@ -56,6 +56,9 @@ The backend provides the reliable data and domain-logic contract for the fronten
 - display Activities in a table with direct cell editing and in a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description (an activity also has an optional name of up to 150 characters, shown in its own column and imported from the Wahoo workout name), pinning the new row for inline completion;
 - store an optional elapsed time per activity, reject one shorter than the duration and calculate it for merges;
 - merge activities without losing the original activities;
+- keep activity types and tags per user: seed an initial set, create, change,
+  delete them, store a tag colour, count where they are used and remove only the links
+  on delete;
 - German and English for central interfaces.
 
 ### Could Have
@@ -90,7 +93,7 @@ When requirements compete, first preserve data ownership and safe activity manag
 ## Open domain decisions
 
 - Which TSS values are permitted without power or heart-rate data?
-- How is Indoor/Outdoor determined unambiguously from Wahoo?
+- How are Wahoo rides unambiguously recognized as indoor?
 
 Tags (managed per user), merge membership (exclusive, hidden originals) and the value domains of
 mood, effort, wind and Event type are decided; see

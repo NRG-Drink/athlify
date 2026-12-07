@@ -26,7 +26,7 @@ those rules.
 | Bikes | List, create, edit and delete | Implemented |
 | Bike photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
-| Tags | List, create, rename and delete | Implemented |
+| Tags and activity types | List, create, change, delete and restore the initial set | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
 | Saved views | List per page, save (create or replace by name), update (with optional rename) and delete | Implemented |
@@ -97,7 +97,7 @@ never returned.
 | `checkWahooConnection` | Asks Wahoo whether the stored grant still works and returns `outcome` and `status`. `OK`: it works. `DISCONNECTED`: the grant was revoked, its tokens are unreadable, it belongs to another Wahoo account or no connection exists; an existing connection is deleted. `MISSING_PERMISSION`: reading workouts is no longer allowed. `RATE_LIMITED` and `UNAVAILABLE`: Wahoo could not answer; nothing changes. The last two and `MISSING_PERMISSION` keep the connection. |
 | `disconnectWahoo` | Deauthorizes at Wahoo and deletes the connection; `deauthorized` is `false` when Wahoo could not confirm it. Imported activities and credentials stay. |
 | `previewWahooSync` | Reads the whole ride list and returns the number and distance of new rides, the number of unusable ones and each possible duplicate with the matching manual activity and whether linking is preselected. Nothing about the preview is stored. |
-| `importWahooSync(decisions)` | Reads the list again and imports every new ride. A decision (`wahooWorkoutId`, `LINK`, `IMPORT` or `SKIP`, with `activityId` or `type`) settles a duplicate; an undecided duplicate waits. A decision that no longer fits is counted and not applied. All changes are saved together. |
+| `importWahooSync(decisions)` | Reads the list again and imports every new ride. A decision (`wahooWorkoutId`, `LINK`, `IMPORT` or `SKIP`, with `activityId` or an optional `typeId`) settles a duplicate; an undecided duplicate waits. A decision that no longer fits is counted and not applied. All changes are saved together. |
 
 A ride is a possible duplicate of a manual activity that starts within 24 hours
 and differs by at most 10 % in distance or in duration; one activity matches
@@ -131,8 +131,8 @@ Activity validation: `time` greater than 0, `distance` and `elevationGain` not
 negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,
 `effort` from 1 to 10, `name` up to 150 characters, `description` up to 2000 characters, and a `date` no
 more than one day in the future. `mood` and `wind` are integers from 1 to 5
-([ADR-026](../copilot/adr/ADR-026-mood-and-wind-as-integers.md)); `type` is an enum
-([ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)).
+([ADR-026](../copilot/adr/ADR-026-mood-and-wind-as-integers.md)); `typeId` is optional
+([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 Internal IDs and external Wahoo IDs are separate references, and the future
 synchronization must be idempotent. Calendar data and weekly summaries are
 still planned.
@@ -145,7 +145,9 @@ still planned.
 | `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
-| `tags`, `createTag`, `updateTag`, `deleteTag` | Tags ordered by name. Names are trimmed, 1–50 characters and unique per user ignoring case. Deleting a tag removes it from every record. |
+| `tags`, `createTag`, `updateTag`, `deleteTag` | Tags in alphabetical order, with an optional `color` (one of `TagColor`; empty means automatic). Names are trimmed, 1–50 characters and unique per user ignoring case (rule `NAME_TAKEN`). `usage` counts the visible activities, bicycles, gadgets and Events that carry the tag. Deleting a tag removes it from every record. |
+| `activityTypes`, `createActivityType`, `updateActivityType`, `deleteActivityType` | Activity types with `name` and `activityCount`, ordered and named like tags. Deleting a type clears it on its activities (hidden ones included). `ActivityInput.typeId` is optional and must be a type of the caller. |
+| `restoreInitialTagsAndTypes` | Adds the entries of the initial set that are missing; existing ones are not changed. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
 | `me`, `updateMe` | The signed-in user (email, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
 

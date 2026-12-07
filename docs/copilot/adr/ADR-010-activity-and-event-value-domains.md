@@ -1,7 +1,7 @@
 # ADR-010: Fixed value domains for mood, effort, wind and Event type
 
 **Date**: 2026-10-07
-**Status**: Proposed; the `mood` and `wind` part is superseded by [ADR-026](ADR-026-mood-and-wind-as-integers.md)
+**Status**: Proposed; the `mood` and `wind` part is superseded by [ADR-026](ADR-026-mood-and-wind-as-integers.md) and the `ActivityType` enum by [ADR-027](ADR-027-activity-types-as-user-records.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context
@@ -66,7 +66,8 @@ as enums in upper snake case (for example `VERY_GOOD`).
 ## Implementation Notes
 
 - The enums are `Mood`, `Wind` and `ActivityType` in
-  `src/backend/Athlify.Api/Domain/Activities/ActivityEnums.cs`, and `EventType`
+  `src/backend/Athlify.Api/Domain/Activities/ActivityEnums.cs` (removed by
+  ADR-027), and `EventType`
   in `Domain/Events/Event.cs`.
 - `AthlifyDbContext.ConfigureConventions` stores every enum as a string.
 - UI labels belong in the i18next locale files; the API values are never

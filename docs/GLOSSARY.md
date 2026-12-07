@@ -17,6 +17,10 @@
 **Activity** — A single cycling session, entered manually or imported from
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
+**Activity type** (German "Typ") — A kind of ride that the user defines, such
+  as road, gravel or indoor. An activity has at most one. See
+  [`data-model.md`](concept/data-model.md).
+
 **Activity name** — The optional short title of an activity (`name`, German
   *Name*, at most 150 characters), shown in its own table column next to the
   date and used as the title of calendar cards. It is filterable but not
@@ -123,7 +127,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
-  Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
+  activity types, tags,
+  Grouping, the Compare mode with its Comparison range and the
   Dashboard layout),
   saved like a Saved view and managed the same way (New, Copy, Save with an
   optional new name, Delete, "no preset"). A new account starts with the **Initial presets**.
@@ -249,9 +254,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   maintenance cycle. No service history is kept. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
-**Indoor/Outdoor** **(open)** — The activity type indicating whether a cycling
-  session took place indoors or outdoors; the authoritative determination rule
-  is still open. See [`activity-management.md`](concept/activity-management.md).
+**Indoor** **(open)** — A ride that did not take place outdoors; "Indoor" is one
+  of the activity types of the initial set, not a property of a type. How Wahoo
+  rides are recognized as indoor is still open. See
+  [`activity-management.md`](concept/activity-management.md).
+
+**Initial set** — The activity types and tags a new account starts with, in
+  its language. They are ordinary entries afterwards; "restore" adds the missing
+  ones again. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Input** — The record a client sends to create or update one entity, named
   `<Entity>Input` in the GraphQL schema (for example `ActivityInput`). It holds
@@ -383,9 +393,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
 **Tag** — A label that a user defines once and can assign to activities,
-  bicycles, gadgets and Events. Tag names are unique per user. New tags can be
-  created in the Activities grid and in the bicycle and gadget forms. See
-  [`data-model.md`](concept/data-model.md).
+  bicycles, gadgets and Events. Tag names are unique per user, ignoring case.
+  New tags can be created in the Activities grid, in the bicycle and gadget
+  forms and on the page "Tags and types", where they are also renamed, coloured
+  and deleted. Lists are alphabetical. A tag has one of the predefined colours
+  or, without a choice, an automatic one. See [`data-model.md`](concept/data-model.md).
 
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.

@@ -56,11 +56,13 @@ local stand-in for Wahoo only.
   same as the duration.
   Calculated and system-managed values remain read-only. "Add
   activity" immediately creates a row with the most recent activity type (or
-  ROAD), the current date and time, a one-minute duration, zero distance and a
+  none), the current date and time, a one-minute duration, zero distance and a
   localized "New Activity" description.
   The row is pinned while the user completes it through inline cell editing.
-  There is no copy function. Tags can be
-  created from a small popover in the tags cell editor. Delete requires
+  There is no copy function. Tags and
+  activity types can be created from a small popover in their cell editors,
+  which also link to the page "Tags and types" (opened in a new tab). A filter,
+  link or saved view that names a deleted type or tag drops that value. Delete requires
   confirmation and warns when the activity belongs to a merge.
 - Calendar view with weekly summary inspired by TrainingPeaks.
 - Full CRUD for manual and synchronized activities.
@@ -117,7 +119,7 @@ stateDiagram-v2
 | `id`* | internal ID | No |
 | `userId` | owner | No |
 | `date` | date and start time | Yes |
-| `type` | enum or activity type | Yes |
+| `typeId` | optional activity type, one of the user's own | Yes |
 | `bikeId` | optional bicycle | Yes |
 | `gadgetIds` | n:m to gadgets | Yes |
 | `mergeId`* | optional merge, set by merging | No |
@@ -212,5 +214,5 @@ A card opens an edit dialog with every property the table lets you change (date,
 
 ## Open technical learning points
 
-- Check how Indoor and Outdoor rides from Wahoo can be distinguished reliably.
+- Check how Wahoo rides can be reliably recognized as indoor.
 - Define how TSS is calculated when no power or heart-rate data is available.

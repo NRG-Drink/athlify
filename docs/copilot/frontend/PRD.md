@@ -47,11 +47,14 @@ The frontend provides domain functions through an understandable, responsive use
     topic, a chart type (bar, line or area) per metric, a legend and one value
     axis per unit, and a per-chart switch for marking Events in the plot;
   - activity distribution and timeline;
-  - filters for period, tags, Indoor/Outdoor and bicycle;
+  - filters for period, tags, activity types and bicycle;
   - Compare mode that shows a second range (same period last year, previous
     period) side by side with the same filters;
 - manage bicycles in the Garage, including one optional replaceable photo per
   bicycle;
+- manage their own activity types and tags (initial set, create, rename,
+  delete with a confirmation that says where a used one is used) and give
+  tags a predefined colour;
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
@@ -111,7 +114,7 @@ When requirements compete, first preserve data ownership and safe activity manag
 ## Open domain decisions
 
 - Which TSS values are permitted without power or heart-rate data?
-- How is Indoor/Outdoor determined unambiguously from Wahoo?
+- How are Wahoo rides unambiguously recognized as indoor?
 
 Tags (managed per user), merge membership (exclusive) and the value domains of
 mood, effort, wind and Event type are decided; see
