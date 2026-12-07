@@ -18,4 +18,11 @@ public static partial class TagObjectType
         descriptor.Ignore(x => x.Gadgets);
         descriptor.Ignore(x => x.Events);
     }
+
+    /// <summary>Where the tag is used.</summary>
+    public static async Task<TagUsage> GetUsageAsync(
+        [Parent(requires: nameof(Tag.Id))] Tag tag,
+        TagUsageDataLoader usage,
+        CancellationToken cancellationToken) =>
+        await usage.LoadRequiredAsync(tag.Id, cancellationToken);
 }

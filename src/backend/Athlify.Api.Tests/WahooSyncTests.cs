@@ -38,7 +38,7 @@ public class WahooSyncTests
     private const string Activities = """
         query {
             activities(first: 200) {
-                nodes { id source distance time elapsedTime tss heartRateAverage type description bike { id } }
+                nodes { id source distance time elapsedTime tss heartRateAverage type { name } description bike { id } }
             }
         }
         """;
@@ -148,7 +148,8 @@ public class WahooSyncTests
 
         var undecided = await ImportAsync(client);
         var wrongTarget = await ImportAsync(client, Decision(1, "LINK", null), Decision(999, "IMPORT"));
-        var imported = await ImportAsync(client, Decision(1, "IMPORT", type: "GRAVEL"));
+        var gravel = await CreateActivityTypeAsync(client, "Gravel");
+        var imported = await ImportAsync(client, Decision(1, "IMPORT", typeId: gravel));
         var activities = await ActivitiesAsync(client);
 
         await Assert.That(undecided.GetProperty("waitingCount").GetInt32()).IsEqualTo(1);
@@ -157,7 +158,7 @@ public class WahooSyncTests
         await Assert.That(wrongTarget.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(imported.GetProperty("importedCount").GetInt32()).IsEqualTo(1);
         await Assert.That(activities.Count).IsEqualTo(3);
-        await Assert.That(activities.Select(a => a.GetProperty("type").GetString())).Contains("GRAVEL");
+        await Assert.That(activities.Select(TypeName)).Contains("Gravel");
         await Assert.That(activities.Select(a => a.GetProperty("id").GetString()))
             .Contains(manual.GetProperty("id").GetString());
     }
@@ -245,8 +246,8 @@ public class WahooSyncTests
     private static WahooWorkout Workout(long id, DateTime start, double meters = 40000) =>
         new(id, start, 0, $"Ride {id}", new(3600, 4000, meters, 300, 140, 55, "Europe/Zurich"));
 
-    private static object Decision(long workoutId, string action, string? activityId = null, string? type = null) =>
-        new { wahooWorkoutId = workoutId.ToString(), action, activityId, type };
+    private static object Decision(long workoutId, string action, string? activityId = null, string? typeId = null) =>
+        new { wahooWorkoutId = workoutId.ToString(), action, activityId, typeId };
 
     private static async Task<HttpClient> ConnectedClientAsync(WahooWebApplicationFactory factory)
     {

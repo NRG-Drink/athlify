@@ -62,6 +62,21 @@ public class InitialSavedViewTests : WebApiTestBase
     }
 
     [Test]
+    [Arguments("DE", "Gravel,Indoor,Mountainbike,Strasse", "Erholung,Gruppenausfahrt,Pendeln,Rennen,Training,Urlaub")]
+    [Arguments("EN", "Gravel,Indoor,Mountain,Road", "Commute,Group ride,Race,Recovery,Training,Vacation")]
+    public async Task ANewUserStartsWithTagsAndActivityTypesInTheirLanguage(string language, string types, string tags)
+    {
+        var client = await CreateUserThroughAdminAsync("mia@example.com", language);
+
+        var data = await DataAsync(client, "query { activityTypes { nodes { name } } tags { nodes { name } } }");
+
+        var typeNodes = Nodes(data, "activityTypes");
+        await Assert.That(string.Join(',', typeNodes.Select(t => t.GetProperty("name").GetString()))).IsEqualTo(types);
+        await Assert.That(string.Join(',', Nodes(data, "tags").Select(t => t.GetProperty("name").GetString())))
+            .IsEqualTo(tags);
+    }
+
+    [Test]
     public async Task OnlyTheDashboardScopeIsSeeded()
     {
         var client = await CreateUserThroughAdminAsync("mia@example.com", "DE");

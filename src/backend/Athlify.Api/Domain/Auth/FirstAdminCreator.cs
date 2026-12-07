@@ -1,5 +1,4 @@
 using Athlify.Api.Database;
-using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,7 +15,7 @@ public enum FirstAdminResult
 /// Creates the first Administrator only while none exists. Requests in this process wait for each other; across
 /// processes a PostgreSQL advisory lock inside the saving transaction does the same.
 /// </summary>
-public sealed class FirstAdminCreator(SetupState setupState, IHashService hashService, InitialSavedViews initialSavedViews)
+public sealed class FirstAdminCreator(SetupState setupState, IHashService hashService, NewUserSetup newUserSetup)
 {
     /// <summary>Key of the PostgreSQL advisory lock that serializes the first-run setup.</summary>
     private const long AdvisoryLockKey = 1010101;
@@ -43,7 +42,7 @@ public sealed class FirstAdminCreator(SetupState setupState, IHashService hashSe
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            var saved = await initialSavedViews.TrySaveNewUserAsync(db, user, async (context, token) =>
+            var saved = await newUserSetup.TrySaveNewUserAsync(db, user, async (context, token) =>
             {
                 if (context.Database.IsNpgsql())
                 {

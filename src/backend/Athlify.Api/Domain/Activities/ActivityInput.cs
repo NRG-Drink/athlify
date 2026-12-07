@@ -12,7 +12,10 @@ namespace Athlify.Api.Domain.Activities;
 public record ActivityInput
 {
     public DateTime Date { get; set; }
-    public ActivityType Type { get; set; }
+
+    [ID<ActivityType>]
+    public int? TypeId { get; set; }
+
     public int Time { get; set; }
     public int? ElapsedTime { get; set; }
     public double Distance { get; set; }

@@ -3,6 +3,7 @@ using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using HotChocolate.Types.Relay;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
 namespace Athlify.Api.Domain.Wahoo;
@@ -23,7 +24,7 @@ public sealed record WahooStatus(
 public sealed record WahooRideValues(
     string WahooWorkoutId,
     DateTime Date,
-    ActivityType Type,
+    ActivityType? Type,
     int Time,
     double Distance,
     double? ElevationGain,
@@ -65,7 +66,8 @@ public record WahooRideDecisionInput
     [ID<Activity>]
     public int? ActivityId { get; set; }
 
-    public ActivityType? Type { get; set; }
+    [ID<ActivityType>]
+    public int? TypeId { get; set; }
 }
 
 /// <summary>Result of disconnecting; <c>Deauthorized</c> is false when Wahoo may still hold the grant.</summary>
@@ -163,12 +165,13 @@ public sealed partial class WahooMutation
         CancellationToken cancellationToken)
     {
         var plan = await sync.PreviewAsync(db, RequireUser(currentUser), cancellationToken);
+        var types = await TypesByKeyAsync(db, cancellationToken);
         return new WahooPreview(
             plan.NewRides.Count,
             plan.NewRides.Sum(r => r.Distance),
             plan.Duplicates
                 .Select(d => new WahooDuplicateRide(
-                    Values(d.Ride),
+                    Values(d.Ride, types),
                     new WahooMatch(
                         d.Activity.ActivityId,
                         d.Activity.Date,
@@ -191,9 +194,10 @@ public sealed partial class WahooMutation
                 long.TryParse(d.WahooWorkoutId, out var workoutId) ? workoutId : 0,
                 d.Action,
                 d.ActivityId,
-                d.Type))
+                d.TypeId))
             .ToList();
         var outcome = await sync.ImportAsync(db, RequireUser(currentUser), chosen, cancellationToken);
+        var types = await TypesByKeyAsync(db, cancellationToken);
         return new WahooImportResult(
             outcome.Imported.Count,
             outcome.Imported.Sum(r => r.Distance),
@@ -201,7 +205,7 @@ public sealed partial class WahooMutation
             outcome.WaitingCount,
             outcome.SkippedCount,
             outcome.StaleCount,
-            outcome.Imported.Count == 1 ? Values(outcome.Imported[0]) : null);
+            outcome.Imported.Count == 1 ? Values(outcome.Imported[0], types) : null);
     }
 
     public async Task<WahooDisconnectResult> DisconnectWahoo(
@@ -214,10 +218,18 @@ public sealed partial class WahooMutation
         return new WahooDisconnectResult(await connections.GetStatusAsync(db, cancellationToken), deauthorized);
     }
 
-    private static WahooRideValues Values(WahooRide ride) => new(
+    private static Task<Dictionary<string, ActivityType>> TypesByKeyAsync(
+        AthlifyDbContext db,
+        CancellationToken cancellationToken) =>
+        db.ActivityTypes
+            .AsNoTracking()
+            .Where(t => t.SystemKey != null)
+            .ToDictionaryAsync(t => t.SystemKey!, cancellationToken);
+
+    private static WahooRideValues Values(WahooRide ride, IReadOnlyDictionary<string, ActivityType> types) => new(
         ride.WorkoutId.ToString(CultureInfo.InvariantCulture),
         ride.Date,
-        ride.Type,
+        types.GetValueOrDefault(ride.TypeKey),
         ride.Time,
         ride.Distance,
         ride.ElevationGain,

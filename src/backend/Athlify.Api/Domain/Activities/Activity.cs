@@ -16,7 +16,9 @@ public class Activity : Entity, IOwned
     /// <summary>Date and start time.</summary>
     public DateTime Date { get; set; }
 
-    public ActivityType Type { get; set; }
+    public int? TypeId { get; set; }
+
+    public ActivityType? Type { get; set; }
 
     /// <summary>Duration in seconds.</summary>
     public int Time { get; set; }

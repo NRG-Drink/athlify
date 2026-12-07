@@ -56,7 +56,7 @@ public class ActivityTests : WebApiTestBase
         })).GetProperty("updateActivity");
         var withSpeed = await PostAsync(client, CreateActivityMutation, new
         {
-            input = new { date = DateTime.UtcNow, type = "ROAD", time = 60, distance = 1, averageSpeed = 99 },
+            input = new { date = DateTime.UtcNow, time = 60, distance = 1, averageSpeed = 99 },
         });
 
         await Assert.That(created.GetProperty("averageSpeed").GetDouble()).IsEqualTo(30.0);
@@ -76,11 +76,11 @@ public class ActivityTests : WebApiTestBase
         var updated = (await DataAsync(client, UpdateActivityMutation, new
         {
             id = Id(created),
-            input = ActivityInput(type: "GRAVEL", effort: 7, mood: 4, wind: 4,
+            input = ActivityInput(typeId: await CreateActivityTypeAsync(client, "Gravel"), effort: 7, mood: 4, wind: 4,
                 heartRateMin: 90, heartRateAverage: 140, heartRateMax: 180, elevationGain: 450, tagIds: [rain]),
         })).GetProperty("updateActivity");
 
-        await Assert.That(updated.GetProperty("type").GetString()).IsEqualTo("GRAVEL");
+        await Assert.That(TypeName(updated)).IsEqualTo("Gravel");
         await Assert.That(updated.GetProperty("effort").GetInt32()).IsEqualTo(7);
         await Assert.That(updated.GetProperty("mood").GetInt32()).IsEqualTo(4);
         await Assert.That(updated.GetProperty("wind").GetInt32()).IsEqualTo(4);
@@ -270,8 +270,9 @@ public class ActivityTests : WebApiTestBase
         var race = Id(await CreateTagAsync(client, "race"));
         var bike = Id(await CreateBikeAsync(client));
         var today = DateTime.UtcNow.Date;
-        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike, tagIds: [race])));
-        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), type: "INDOOR", bikeId: bike, tagIds: [race]));
+        var road = await CreateActivityTypeAsync(client, "Road");
+        var match = Id(await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), typeId: road, bikeId: bike, tagIds: [race])));
+        await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), typeId: await CreateActivityTypeAsync(client, "Trainer"), bikeId: bike, tagIds: [race]));
         await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-40), bikeId: bike, tagIds: [race]));
         await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), tagIds: [race]));
         await CreateActivityAsync(client, ActivityInput(date: today.AddDays(-1), bikeId: bike));
@@ -279,7 +280,7 @@ public class ActivityTests : WebApiTestBase
         var where = new
         {
             date = new { gte = today.AddDays(-7) },
-            type = new { neq = "INDOOR" },
+            type = new { id = new { eq = road } },
             bike = new { id = new { eq = bike } },
             tags = new { some = new { id = new { eq = race } } },
         };
@@ -363,7 +364,7 @@ public class ActivityTests : WebApiTestBase
                 totalCount
                 edges {
                   node {
-                    id date type description time distance averageSpeed elevationGain tss
+                    id date type { id } description time distance averageSpeed elevationGain tss
                     heartRateMin heartRateMax heartRateAverage mood effort wind
                     bike { id brand model nickname }
                     gadgets { id brand model nickname }

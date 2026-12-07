@@ -14,6 +14,7 @@ public static partial class ActivityObjectType
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.DeletedAt);
         descriptor.Ignore(x => x.BikeId);
+        descriptor.Ignore(x => x.TypeId);
         descriptor.Ignore(x => x.MergedIntoId);
         descriptor.Ignore(x => x.MergedInto);
         descriptor.Ignore(x => x.MergedActivities);

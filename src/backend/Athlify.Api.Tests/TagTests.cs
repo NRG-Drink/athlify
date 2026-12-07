@@ -28,7 +28,22 @@ public class TagTests : WebApiTestBase
     }
 
     [Test]
-    public async Task NamesAreTrimmedAndListedAlphabetically()
+    public async Task ATagKeepsTheChosenColourUntilItIsCleared()
+    {
+        var client = await CreateUserClientAsync();
+        var id = Id((await DataAsync(client, "mutation { createTag(tag: { name: \"race\", color: RED }) { id color } }"))
+            .GetProperty("createTag"));
+        const string update = "mutation($id: ID!, $color: TagColor) { updateTag(id: $id, tag: { name: \"race\", color: $color }) { color } }";
+
+        var changed = (await DataAsync(client, update, new { id, color = "TEAL" })).GetProperty("updateTag");
+        var cleared = (await DataAsync(client, update, new { id, color = (string?)null })).GetProperty("updateTag");
+
+        await Assert.That(changed.GetProperty("color").GetString()).IsEqualTo("TEAL");
+        await Assert.That(IsNull(cleared.GetProperty("color"))).IsTrue();
+    }
+
+    [Test]
+    public async Task NamesAreTrimmedAndTagsAreListedAlphabetically()
     {
         var client = await CreateUserClientAsync();
         foreach (var name in new[] { "winter", "  alps ", "race" })

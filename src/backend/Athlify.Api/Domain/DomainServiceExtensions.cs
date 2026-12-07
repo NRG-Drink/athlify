@@ -6,6 +6,7 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
+using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -24,6 +25,10 @@ public static class DomainServiceExtensions
             .AddSingleton<TagValidation>()
             .AddSingleton<SavedViewValidation>()
             .AddSingleton<InitialSavedViews>()
+            .AddSingleton<InitialTagsAndTypes>()
+            .AddSingleton<NewUserSetup>()
+            .AddSingleton<UserLists>()
+            .AddSingleton<ActivityTypeValidation>()
             .AddSingleton<MaintenanceCycleValidation>()
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()
@@ -31,6 +36,10 @@ public static class DomainServiceExtensions
             .AddScoped<ActivityNode>()
             .AddScoped<ActivityMutation>()
             .AddScoped<ActivityQuery>()
+            .AddScoped<ActivityTypeNode>()
+            .AddScoped<ActivityTypeQuery>()
+            .AddScoped<ActivityTypeMutation>()
+            .AddScoped<InitialTagsAndTypesMutation>()
             .AddScoped<ActivityMergeMutation>()
             .AddScoped<BodyStatsNode>()
             .AddScoped<BodyStatsMutation>()

@@ -15,10 +15,10 @@ public enum WahooDecisionAction
 }
 
 /// <summary>
-/// The user's choice for one ride. <c>ActivityId</c> names the activity to link, <c>Type</c> overrides the type of
+/// The user's choice for one ride. <c>ActivityId</c> names the activity to link, <c>TypeId</c> overrides the type of
 /// an imported ride.
 /// </summary>
-public sealed record WahooDecision(long WorkoutId, WahooDecisionAction Action, int? ActivityId, ActivityType? Type);
+public sealed record WahooDecision(long WorkoutId, WahooDecisionAction Action, int? ActivityId, int? TypeId);
 
 /// <summary>What an import did.</summary>
 public sealed record WahooImportOutcome(
@@ -130,6 +130,7 @@ public sealed class WahooSync(
         CancellationToken cancellationToken)
     {
         var chosen = decisions.DistinctBy(d => d.WorkoutId).ToDictionary(d => d.WorkoutId);
+        var types = await db.ActivityTypes.ToListAsync(cancellationToken);
         var imported = new List<WahooRide>();
         var links = new Dictionary<int, WahooRide>();
         var waiting = 0;
@@ -146,7 +147,7 @@ public sealed class WahooSync(
                     stale++;
                     break;
                 case var decision:
-                    Import(db, ride, decision?.Type, imported);
+                    Import(db, ride, TypeFor(types, ride, decision?.TypeId), imported);
                     break;
             }
         }
@@ -162,7 +163,7 @@ public sealed class WahooSync(
                     Skip(db, ride);
                     break;
                 case { Action: WahooDecisionAction.Import } decision:
-                    Import(db, ride, decision.Type, imported);
+                    Import(db, ride, TypeFor(types, ride, decision.TypeId), imported);
                     break;
                 case var decision when decision.ActivityId == candidate.ActivityId:
                     links.Add(candidate.ActivityId, ride);
@@ -179,12 +180,18 @@ public sealed class WahooSync(
         return new WahooImportOutcome(imported, links.Count, waiting, plan.SkippedCount, stale);
     }
 
+    private ActivityType? TypeFor(IReadOnlyList<ActivityType> types, WahooRide ride, int? chosenId) =>
+        chosenId is null
+            ? types.FirstOrDefault(t => t.SystemKey == ride.TypeKey)
+            : types.FirstOrDefault(t => t.Id == chosenId)
+                ?? throw DomainErrors.Validation("Activity type not found.");
+
     private void Import(AthlifyDbContext db, WahooRide ride, ActivityType? type, List<WahooRide> imported)
     {
         var activity = new Activity
         {
             Date = ride.Date,
-            Type = type ?? ride.Type,
+            Type = type,
             Time = ride.Time,
             ElapsedTime = ride.ElapsedTime,
             Distance = ride.Distance,
