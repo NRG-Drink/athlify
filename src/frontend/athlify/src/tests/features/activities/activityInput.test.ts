@@ -208,7 +208,7 @@ describe('toInput', () => {
   it('maps text to the mutation input with null for empty optional fields', () => {
     expect(toInput(valid({ name: '  ', description: '  ', bikeId: '' }))).toEqual({
       date: now.toISOString(),
-      type: 'ROAD',
+      typeId: null,
       time: 5400,
       elapsedTime: null,
       distance: 42.5,
@@ -271,7 +271,7 @@ describe('toInput', () => {
 describe('input values', () => {
   const activity = {
     date: new Date(2026, 9, 1, 18, 15).toISOString(),
-    type: 'GRAVEL',
+    type: { id: 'type-gravel' },
     time: 3725,
     elapsedTime: null,
     distance: 98,
@@ -291,11 +291,11 @@ describe('input values', () => {
   it('starts empty, with type and bicycle of the latest activity', () => {
     expect(newActivityValues({}, now)).toMatchObject({
       date: '12.10.2026, 07:30',
-      type: 'ROAD',
+      typeId: '',
       bikeId: '',
     })
-    expect(newActivityValues({ type: 'INDOOR', bikeId: 'bike-2' }, now)).toMatchObject({
-      type: 'INDOOR',
+    expect(newActivityValues({ typeId: 'type-indoor', bikeId: 'bike-2' }, now)).toMatchObject({
+      typeId: 'type-indoor',
       bikeId: 'bike-2',
     })
   })
@@ -304,7 +304,7 @@ describe('input values', () => {
     const values = activityToValues(activity)
     expect(values).toMatchObject({
       date: '01.10.2026, 18:15',
-      type: 'GRAVEL',
+      typeId: 'type-gravel',
       duration: '1:02:05',
       distance: '98',
       elevationGain: '',

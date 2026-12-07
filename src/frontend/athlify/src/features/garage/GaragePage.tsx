@@ -17,6 +17,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page, PageEmptyState } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
+import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { FoldIndicator } from '../../components/FoldIndicator'
 import { isDeactivated, equipmentLabel } from '../../lib/equipment'
 import { maintenanceEvents } from '../../lib/maintenanceEvents'
@@ -53,6 +54,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -117,6 +119,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
       fetchKey,
     },
   )
+  useRefetchOnFocus(pageQuery)
 
   if (!data.bikes.nodes || !data.gadgets.nodes) {
     throw new Error('The Garage response is missing equipment.')

@@ -21,7 +21,10 @@ const previewMutation = graphql`
         ride {
           wahooWorkoutId
           date
-          type
+          type {
+            id
+            name
+          }
           time
           distance
           name

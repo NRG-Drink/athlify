@@ -11,6 +11,8 @@ import { localeFor } from '../../../i18n/useFormat'
 import { equipmentLabel } from '../../../lib/equipment'
 import { dateFromKey, localDateKey } from '../../../lib/period'
 import { useFetchKey } from '../../../relay/useFetchKey'
+import { useRefetchOnFocus } from '../../../relay/useRefetchOnFocus'
+import { knownIds } from '../activityFilters'
 import { ActivitiesViewToggle } from '../ActivitiesViewToggle'
 import { ActivityCategoryFilters } from '../ActivityCategoryFilters'
 import { defaultActivitySort } from '../activityQuery'
@@ -36,6 +38,15 @@ import type { ActivitiesCalendarPageQuery } from './__generated__/ActivitiesCale
 
 const pageQuery = graphql`
   query ActivitiesCalendarPageQuery {
+    activityTypes(first: 200) {
+      nodes {
+        id
+        name
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
     bikes(first: 200) {
       nodes {
         id
@@ -57,6 +68,9 @@ const pageQuery = graphql`
         id
         name
       }
+      pageInfo {
+        hasNextPage
+      }
     }
   }
 `
@@ -76,16 +90,26 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
     (next: URLSearchParams) => setSearchParams(next, { replace: true }),
     [setSearchParams],
   )
-  const filterState = useActivityFilterState(
-    searchParams,
-    replaceParams,
-    ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
-  )
-  const { query } = filterState
   const options = useLazyLoadQuery<ActivitiesCalendarPageQuery>(
     pageQuery,
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
+  )
+  useRefetchOnFocus(pageQuery)
+  const known = useMemo(
+    () => ({ typeIds: knownIds(options.activityTypes), tagIds: knownIds(options.tags) }),
+    [options.activityTypes, options.tags],
+  )
+  const filterState = useActivityFilterState(
+    searchParams,
+    replaceParams,
+    ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
+    known,
+  )
+  const { query } = filterState
+  const types = useMemo(
+    () => options.activityTypes?.nodes?.map((type) => ({ id: type.id, label: type.name })) ?? [],
+    [options.activityTypes],
   )
   const bikes = useMemo(
     () =>
@@ -213,6 +237,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityCategoryFilters
           quickFilter={filterState.quickFilter}
           filters={filterState.currentQuery.filters}
+          types={types}
           bikes={bikes}
           tags={tags}
           active={filtered}
@@ -274,6 +299,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityEditDialog
           key={editing.id}
           activity={editing}
+          types={types}
           bikes={bikes}
           gadgets={gadgets}
           tags={tags}

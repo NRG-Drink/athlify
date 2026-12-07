@@ -7,11 +7,12 @@ import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashbo
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
+import { activityTypes } from '../../utils/activityTypes'
 
 const ACTIVITIES = 'useDashboardDataActivitiesQuery'
 const BODY_STATS = 'useDashboardDataBodyStatsQuery'
 const EVENTS = 'useDashboardDataEventsQuery'
-const TAGS = 'useDashboardTagsQuery'
+const OPTIONS = 'useDashboardFilterOptionsQuery'
 
 const noMore = { endCursor: null, hasNextPage: false }
 
@@ -83,7 +84,12 @@ const handler =
           },
         },
       },
-      [TAGS]: { data: { tags: { nodes: [{ id: 't1', name: 'Rennen' }], pageInfo: noMore } } },
+      [OPTIONS]: {
+        data: {
+          activityTypes,
+          tags: { nodes: [{ id: 't1', name: 'Rennen' }], pageInfo: noMore },
+        },
+      },
       ...overrides,
     }
     return (
@@ -223,13 +229,24 @@ describe('DashboardPage', () => {
     const { calls, user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(screen.getByRole('button', { name: 'Indoor' }))
+    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
 
     await waitFor(() => {
       const where = JSON.stringify(calls(ACTIVITIES).at(-1))
-      expect(where).toContain('"type":{"in":["INDOOR"]}')
+      expect(where).toContain('"type":{"id":{"in":["type-indoor"]}}')
     })
     expect(JSON.stringify(calls(EVENTS)[0])).toContain('"startDate":{"lte":"2026-11-30"}')
+  })
+
+  it('drops the filter on a deleted tag and keeps the others', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `${path}${path.includes('?') ? '&' : '?'}tag=t1&tag=deleted`,
+    })
+
+    await waitFor(() => {
+      const where = JSON.stringify(calls(ACTIVITIES).at(-1))
+      expect(where).toContain('"tags":{"some":{"id":{"in":["t1"]}}}')
+    })
   })
 
   it('reloads only the activities when the type filter changes', async () => {
@@ -239,7 +256,7 @@ describe('DashboardPage', () => {
     expect(calls(EVENTS)).toHaveLength(1)
     expect(calls(ACTIVITIES).filter(isWarmUp)).toHaveLength(1)
 
-    await user.click(screen.getByRole('button', { name: 'Indoor' }))
+    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
 
     await waitFor(() => expect(calls(ACTIVITIES)).toHaveLength(4))
     expect(calls(BODY_STATS)).toHaveLength(1)
@@ -517,11 +534,11 @@ describe('DashboardPage compare mode', () => {
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await user.click(screen.getByRole('button', { name: 'Indoor' }))
+    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
 
     await waitFor(() => {
       const indoor = calls(ACTIVITIES).filter((variables) =>
-        JSON.stringify(variables).includes('"type":{"in":["INDOOR"]}'),
+        JSON.stringify(variables).includes('"type":{"id":{"in":["type-indoor"]}}'),
       )
       expect(indoor.filter(inLastYear)).toHaveLength(2)
       expect(indoor.filter((variables) => !inLastYear(variables))).toHaveLength(2)

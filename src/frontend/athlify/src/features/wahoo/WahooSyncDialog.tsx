@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { FormDialog } from '../../components/FormDialog'
 import { PageErrorState } from '../../components/Page'
-import type { ActivityType } from '../activities/activityFilters'
+import { useActivityTypeOptions } from '../activities/useActivityTypeOptions'
 import { useWahooSync } from './useWahooSync'
 import { WahooAttribution } from './WahooAttribution'
 import { WahooDuplicateField, type WahooChoice } from './WahooDuplicateField'
@@ -22,6 +22,7 @@ export function WahooSyncDialog({ onClose }: WahooSyncDialogProps) {
   const [choices, setChoices] = useState<Record<string, WahooChoice>>({})
   const [discarding, setDiscarding] = useState(false)
   const requested = useRef(false)
+  const types = useActivityTypeOptions()
 
   useEffect(() => {
     if (requested.current) return
@@ -31,7 +32,7 @@ export function WahooSyncDialog({ onClose }: WahooSyncDialogProps) {
 
   const initial = (duplicate: NonNullable<typeof preview>['duplicates'][number]): WahooChoice => ({
     action: duplicate.preselected ? 'LINK' : 'LATER',
-    type: duplicate.ride.type as ActivityType,
+    typeId: duplicate.ride.type?.id ?? '',
   })
   const duplicates = preview?.duplicates ?? []
   const chosen = duplicates.map((duplicate) => ({
@@ -60,7 +61,7 @@ export function WahooSyncDialog({ onClose }: WahooSyncDialogProps) {
           wahooWorkoutId: duplicate.ride.wahooWorkoutId,
           action: choice.action as 'LINK' | 'IMPORT' | 'SKIP',
           activityId: choice.action === 'LINK' ? duplicate.match.activityId : null,
-          type: choice.action === 'IMPORT' ? choice.type : null,
+          typeId: choice.action === 'IMPORT' ? choice.typeId || null : null,
         })),
       )
   }
@@ -127,6 +128,7 @@ export function WahooSyncDialog({ onClose }: WahooSyncDialogProps) {
                       key={duplicate.ride.wahooWorkoutId}
                       duplicate={duplicate}
                       choice={choice}
+                      types={types}
                       onChange={(next) =>
                         setChoices((current) => ({
                           ...current,

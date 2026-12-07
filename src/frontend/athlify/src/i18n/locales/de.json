@@ -47,8 +47,6 @@
         "to": "Bis",
         "invalidDate": "Bitte ein gültiges Datum eingeben.",
         "type": "Typ",
-        "indoor": "Indoor",
-        "outdoor": "Outdoor",
         "tags": "Tags",
         "grouping": "Gruppierung",
         "compare": "Vergleich",
@@ -674,12 +672,6 @@
           "after": "Nach"
         }
       },
-      "types": {
-        "ROAD": "Strasse",
-        "MOUNTAIN": "Mountainbike",
-        "GRAVEL": "Gravel",
-        "INDOOR": "Indoor"
-      },
       "columnHints": {
         "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
         "duration": "Fahrzeit als Std:Min:Sek, Std:Min oder in Stunden, z. B. 1:05:09, 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
@@ -900,7 +892,8 @@
         }
       },
       "notRecorded": "Nicht erfasst",
-      "notSet": "Nicht gesetzt"
+      "notSet": "Nicht gesetzt",
+      "untyped": "Aktivität"
     },
     "bodyStats": {
       "metrics": {
@@ -1304,6 +1297,58 @@
           "title": "Auswahl verwerfen?",
           "description": "Es wird nichts importiert.",
           "confirm": "Verwerfen"
+        }
+      }
+    },
+    "activityTypes": {
+      "new": "Neuer Typ",
+      "name": "Name des Typs",
+      "created": "Typ «{{name}}» erstellt.",
+      "createFailed": "Der Typ konnte nicht erstellt werden. Gibt es ihn schon?"
+    },
+    "tagsAndTypes": {
+      "title": "Tags und Typen",
+      "intro": "Eigene Aktivitätstypen und Tags anlegen, umbenennen und löschen und Tags eine Farbe geben.",
+      "manage": "Tags und Typen verwalten",
+      "types": "Aktivitätstypen",
+      "tags": "Tags",
+      "add": "Hinzufügen",
+      "rename": "{{name}} umbenennen",
+      "delete": "{{name}} löschen",
+      "confirmDelete": "Löschen",
+      "deleteTagTitle": "Tag «{{name}}» löschen?",
+      "deleteTagDescription": "Verwendet in: {{usage}}. Nur der Tag wird entfernt, alles andere bleibt erhalten.",
+      "deleteTypeTitle": "Typ «{{name}}» löschen?",
+      "deleteTypeDescription": "Verwendet in: {{usage}}. Diese Aktivitäten bleiben erhalten und haben danach keinen Typ.",
+      "usage": {
+        "activities_one": "{{count}} Aktivität",
+        "activities_other": "{{count}} Aktivitäten",
+        "bicycles_one": "{{count}} Fahrrad",
+        "bicycles_other": "{{count}} Fahrräder",
+        "gadgets_one": "{{count}} Gadget",
+        "gadgets_other": "{{count}} Gadgets",
+        "events_one": "{{count}} Event",
+        "events_other": "{{count}} Events"
+      },
+      "restore": "Startauswahl wiederherstellen",
+      "restored": "Fehlende Einträge der Startauswahl wurden ergänzt.",
+      "nameTaken": "Diesen Namen gibt es schon.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden.",
+      "loadFailed": "Tags und Typen konnten nicht geladen werden.",
+      "color": {
+        "choose": "Farbe von {{name}} wählen",
+        "automatic": "Automatisch",
+        "names": {
+          "GRAY": "Grau",
+          "RED": "Rot",
+          "ORANGE": "Orange",
+          "YELLOW": "Gelb",
+          "GREEN": "Grün",
+          "TEAL": "Türkis",
+          "CYAN": "Cyan",
+          "BLUE": "Blau",
+          "PURPLE": "Violett",
+          "PINK": "Pink"
         }
       }
     }

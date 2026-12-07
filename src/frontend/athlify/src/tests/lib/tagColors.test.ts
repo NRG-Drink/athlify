@@ -11,3 +11,9 @@ describe('tagColorPalette', () => {
     expect(palettes.size).toBeGreaterThan(3)
   })
 })
+
+describe('a chosen tag colour', () => {
+  it('wins over the automatic one', () => {
+    expect(tagColorPalette('VGFnOjE=', 'TEAL')).toBe('teal')
+  })
+})

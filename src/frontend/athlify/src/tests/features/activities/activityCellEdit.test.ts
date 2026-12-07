@@ -7,7 +7,7 @@ const t = i18next.getFixedT('de')
 
 const row: ActivityInputSource = {
   date: '2025-05-15T07:30:00.000Z',
-  type: 'ROAD',
+  type: { id: 'type-road' },
   time: 5400,
   elapsedTime: 9000,
   distance: 42.5,
@@ -98,7 +98,7 @@ describe('activityInputFromCellChange', () => {
   })
 
   it.each([
-    ['type', 'GRAVEL', { type: 'GRAVEL' }],
+    ['type', 'type-gravel', { typeId: 'type-gravel' }],
     ['name', 'Gotthard', { name: 'Gotthard' }],
     ['description', 'Intervalle', { description: 'Intervalle' }],
     ['distance', '50,5', { distance: 50.5 }],
@@ -114,7 +114,7 @@ describe('activityInputFromCellChange', () => {
     expect(activityInputFromCellChange(row, column, value, t)).toMatchObject({ input: changed })
   })
 
-  it.each(['type', 'mood', 'wind'])('rejects an unknown %s', (column) => {
+  it.each(['mood', 'wind'])('rejects an unknown %s', (column) => {
     expect(activityInputFromCellChange(row, column, 'NOPE', t)).toEqual({
       error: expect.any(String),
     })

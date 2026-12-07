@@ -19,7 +19,10 @@ const dialogQuery = graphql`
       ... on Activity {
         id
         date
-        type
+        type {
+          id
+          name
+        }
         name
         description
         time
@@ -50,11 +53,15 @@ const dialogQuery = graphql`
         tags {
           id
           name
+          color
         }
         mergedActivities {
           id
           date
-          type
+          type {
+            id
+            name
+          }
           name
           description
           time
@@ -85,6 +92,7 @@ const dialogQuery = graphql`
           tags {
             id
             name
+            color
           }
         }
       }

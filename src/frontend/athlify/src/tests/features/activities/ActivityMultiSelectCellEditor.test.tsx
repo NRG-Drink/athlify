@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
 import { ActivityMultiSelectCellEditor } from '../../../features/activities/ActivityMultiSelectCellEditor'
@@ -20,9 +21,11 @@ function renderEditor(onCreateTag?: Props['onCreateTag']) {
     onCreateTag,
   } as unknown as Props
   render(
-    <ChakraProviderAthlify>
-      <ActivityMultiSelectCellEditor {...props} />
-    </ChakraProviderAthlify>,
+    <MemoryRouter>
+      <ChakraProviderAthlify>
+        <ActivityMultiSelectCellEditor {...props} />
+      </ChakraProviderAthlify>
+    </MemoryRouter>,
   )
   return { onValueChange, user: userEvent.setup() }
 }

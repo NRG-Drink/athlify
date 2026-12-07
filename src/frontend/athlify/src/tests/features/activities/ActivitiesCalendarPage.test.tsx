@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesCalendarPage } from '../../../features/activities/calendar/ActivitiesCalendarPage'
 import { ActivitiesViewToggle } from '../../../features/activities/ActivitiesViewToggle'
 import { renderWithRelay, type Handler } from '../../utils/relay'
+import { activityTypes, roadType } from '../../utils/activityTypes'
 
 const CALENDAR = 'useCalendarDataActivitiesQuery'
 const noMore = { endCursor: null, hasNextPage: false }
@@ -10,7 +11,7 @@ const noMore = { endCursor: null, hasNextPage: false }
 const node = (id: string, date: string, extra: Record<string, unknown> = {}) => ({
   id,
   date,
-  type: 'ROAD',
+  type: roadType,
   description: 'Feierabendrunde',
   time: 3600,
   elapsedTime: 4500,
@@ -35,7 +36,7 @@ const handler =
   (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
   (operation: string): unknown => {
     if (operation === 'ActivitiesCalendarPageQuery') {
-      return { data: { bikes: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
+      return { data: { activityTypes, bikes: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
     }
     if (operation === CALENDAR) {
       if (nodes === 'error') return { data: null, errors: [{ message: 'x' }] }
@@ -85,12 +86,12 @@ describe('ActivitiesCalendarPage', () => {
   it('requests the weeks around today together with the URL filters', async () => {
     const { calls } = render(
       handler(),
-      '/activities/calendar?month=2026-11&type=ROAD&q=Runde&from=2026-01-01',
+      '/activities/calendar?month=2026-11&type=type-road&q=Runde&from=2026-01-01',
     )
     await screen.findByRole('group', { name: /03\.11\.2026/ })
     const [variables] = calls(CALENDAR)
     const text = JSON.stringify(variables)
-    expect(text).toContain('"type":{"in":["ROAD"]}')
+    expect(text).toContain('"type":{"id":{"in":["type-road"]}}')
     expect(text).toContain('Runde')
     expect(text).not.toContain('2026-01-01')
     expect(text).toContain('"gte":"' + new Date(2026, 9, 12).toISOString())
@@ -228,10 +229,10 @@ describe('ActivitiesViewToggle', () => {
     const { user, router } = renderWithRelay(
       <ActivitiesViewToggle current="table" />,
       () => ({ data: {} }),
-      { path: '/activities?type=ROAD&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
+      { path: '/activities?type=type-road&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
     )
     await user.click(screen.getByRole('button', { name: 'Kalender' }))
     expect(router.state.location.pathname).toBe('/activities/calendar')
-    expect(router.state.location.search).toBe('?type=ROAD&q=a')
+    expect(router.state.location.search).toBe('?type=type-road&q=a')
   })
 })

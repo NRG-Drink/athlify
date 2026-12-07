@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { tagColorPalette } from '../lib/tagColors'
 
 interface TagChipsProps {
-  tags: readonly { id: string; name: string }[]
+  tags: readonly { id: string; name: string; color?: string | null }[]
   /** Chips shown on one line before "+N"; without it every chip flows in the parent's wrapping row. */
   limit?: number
 }
@@ -20,7 +20,7 @@ export function TagChips({ tags, limit }: TagChipsProps) {
       key={tag.id}
       size="sm"
       variant="subtle"
-      colorPalette={tagColorPalette(tag.id)}
+      colorPalette={tagColorPalette(tag.id, tag.color)}
       {...chipLayout}
     >
       <Tag.Label {...labelLayout}>{tag.name}</Tag.Label>

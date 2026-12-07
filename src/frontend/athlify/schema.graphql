@@ -28,6 +28,26 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  activityTypes(
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+    where: ActivityTypeFilterInput @cost(weight: "10")
+    order: [ActivityTypeSortInput!] @cost(weight: "10")
+  ): ActivityTypeConnection!
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 100
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
   bikes(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -148,6 +168,11 @@ type Mutation {
   updateActivity(id: ID!, activity: ActivityInput!): Activity
     @cost(weight: "10")
   deleteActivity(id: ID!): ID @cost(weight: "10")
+  createActivityType(activityType: ActivityTypeInput!): ActivityType!
+    @cost(weight: "10")
+  updateActivityType(id: ID!, activityType: ActivityTypeInput!): ActivityType
+    @cost(weight: "10")
+  deleteActivityType(id: ID!): ID @cost(weight: "10")
   createBike(bike: BikeInput!): Bike! @cost(weight: "10")
   updateBike(id: ID!, bike: BikeInput!): Bike @cost(weight: "10")
   deleteBike(id: ID!): ID @cost(weight: "10")
@@ -170,6 +195,7 @@ type Mutation {
   deleteSavedView(id: ID!): ID @cost(weight: "10")
   updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
     @cost(weight: "10")
+  restoreInitialTagsAndTypes: Boolean! @cost(weight: "10")
   createTag(tag: TagInput!): Tag! @cost(weight: "10")
   updateTag(id: ID!, tag: TagInput!): Tag @cost(weight: "10")
   deleteTag(id: ID!): ID @cost(weight: "10")
@@ -196,7 +222,7 @@ type Activity implements Node {
   mergedActivities: [Activity!]! @cost(weight: "10")
   id: ID!
   date: DateTime!
-  type: ActivityType!
+  type: ActivityType
   time: Int!
   elapsedTime: Int
   distance: Float!
@@ -236,6 +262,34 @@ type ActivityConnection {
 type ActivityEdge {
   "The item at the end of the edge."
   node: Activity!
+  "A cursor for use in pagination."
+  cursor: String!
+}
+
+type ActivityType implements Node {
+  activityCount: Int! @cost(weight: "10")
+  id: ID!
+  name: String!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+}
+
+"A connection to a list of items."
+type ActivityTypeConnection {
+  "A list of edges."
+  edges: [ActivityTypeEdge!]
+  "A flattened list of the nodes"
+  nodes: [ActivityType!]
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+type ActivityTypeEdge {
+  "The item at the end of the edge."
+  node: ActivityType!
   "A cursor for use in pagination."
   cursor: String!
 }
@@ -435,7 +489,9 @@ type SavedView implements Node {
 }
 
 type Tag implements Node {
+  usage: TagUsage! @cost(weight: "10")
   id: ID!
+  color: TagColor
   name: String!
   uid: UUID!
   createdAt: DateTime!
@@ -459,6 +515,13 @@ type TagEdge {
   node: Tag!
   "A cursor for use in pagination."
   cursor: String!
+}
+
+type TagUsage {
+  activityCount: Int!
+  bicycleCount: Int!
+  gadgetCount: Int!
+  eventCount: Int!
 }
 
 type User implements Node {
@@ -517,7 +580,7 @@ type WahooPreview {
 type WahooRideValues {
   wahooWorkoutId: String!
   date: DateTime!
-  type: ActivityType!
+  type: ActivityType
   time: Int!
   distance: Float!
   elevationGain: Float
@@ -560,7 +623,7 @@ input ActivityFilterInput {
   and: [ActivityFilterInput!]
   or: [ActivityFilterInput!]
   date: DateTimeOperationFilterInput
-  type: ActivityTypeOperationFilterInput
+  type: ActivityTypeFilterInput
   time: IntOperationFilterInput
   elapsedTime: IntOperationFilterInput
   distance: FloatOperationFilterInput
@@ -589,7 +652,7 @@ input ActivityFilterInput {
 
 input ActivityInput {
   date: DateTime!
-  type: ActivityType!
+  typeId: ID
   time: Int!
   elapsedTime: Int
   distance: Float!
@@ -609,7 +672,7 @@ input ActivityInput {
 
 input ActivitySortInput {
   date: SortEnumType @cost(weight: "10")
-  type: SortEnumType @cost(weight: "10")
+  type: ActivityTypeSortInput @cost(weight: "10")
   time: SortEnumType @cost(weight: "10")
   elapsedTime: SortEnumType @cost(weight: "10")
   distance: SortEnumType @cost(weight: "10")
@@ -633,11 +696,26 @@ input ActivitySortInput {
   modifiedAt: SortEnumType @cost(weight: "10")
 }
 
-input ActivityTypeOperationFilterInput {
-  eq: ActivityType @cost(weight: "10")
-  neq: ActivityType @cost(weight: "10")
-  in: [ActivityType!] @cost(weight: "10")
-  nin: [ActivityType!] @cost(weight: "10")
+input ActivityTypeFilterInput {
+  and: [ActivityTypeFilterInput!]
+  or: [ActivityTypeFilterInput!]
+  name: StringOperationFilterInput
+  id: IdOperationFilterInput
+  uid: UuidOperationFilterInput
+  createdAt: DateTimeOperationFilterInput
+  modifiedAt: DateTimeOperationFilterInput
+}
+
+input ActivityTypeInput {
+  name: String!
+}
+
+input ActivityTypeSortInput {
+  name: SortEnumType @cost(weight: "10")
+  id: SortEnumType @cost(weight: "10")
+  uid: SortEnumType @cost(weight: "10")
+  createdAt: SortEnumType @cost(weight: "10")
+  modifiedAt: SortEnumType @cost(weight: "10")
 }
 
 input BikeFilterInput {
@@ -990,6 +1068,13 @@ input MaintenanceCycleInput {
   description: String
 }
 
+input NullableOfTagColorOperationFilterInput {
+  eq: TagColor @cost(weight: "10")
+  neq: TagColor @cost(weight: "10")
+  in: [TagColor] @cost(weight: "10")
+  nin: [TagColor] @cost(weight: "10")
+}
+
 input PasswordChangeInput {
   currentPassword: String!
   newPassword: String!
@@ -1037,6 +1122,7 @@ input StringOperationFilterInput {
 input TagFilterInput {
   and: [TagFilterInput!]
   or: [TagFilterInput!]
+  color: NullableOfTagColorOperationFilterInput
   name: StringOperationFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
@@ -1046,9 +1132,11 @@ input TagFilterInput {
 
 input TagInput {
   name: String!
+  color: TagColor
 }
 
 input TagSortInput {
+  color: SortEnumType @cost(weight: "10")
   name: SortEnumType @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")
@@ -1090,14 +1178,7 @@ input WahooRideDecisionInput {
   wahooWorkoutId: String!
   action: WahooDecisionAction!
   activityId: ID
-  type: ActivityType
-}
-
-enum ActivityType {
-  ROAD
-  MOUNTAIN
-  GRAVEL
-  INDOOR
+  typeId: ID
 }
 
 "Defines when a policy shall be executed."
@@ -1155,6 +1236,19 @@ enum SyncStatus {
   NEVER
   SUCCESS
   FAILED
+}
+
+enum TagColor {
+  GRAY
+  RED
+  ORANGE
+  YELLOW
+  GREEN
+  TEAL
+  CYAN
+  BLUE
+  PURPLE
+  PINK
 }
 
 enum UserRole {

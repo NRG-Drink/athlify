@@ -1,2 +1,2 @@
-/** Longest tag name the server accepts. */
-export const MAX_TAG_LENGTH = 50
+/** Longest tag or activity type name the server accepts. */
+export const MAX_NAME_LENGTH = 50

@@ -29,7 +29,7 @@ export function formatHeartRate(
   return min != null && max != null ? { text, title: `${min}–${max}` } : { text }
 }
 
-type EnumGroup = 'types' | 'moods' | 'winds'
+type EnumGroup = 'moods' | 'winds'
 
 /** Translated label of an enum value; an unknown (newer) value is shown as it is. */
 export function enumLabel(t: TFunction, group: EnumGroup, value: string | number | null | undefined) {

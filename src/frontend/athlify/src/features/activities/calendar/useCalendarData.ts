@@ -22,7 +22,10 @@ const activitiesQuery = graphql`
       nodes {
         id
         date
-        type
+        type {
+          id
+          name
+        }
         name
         description
         time

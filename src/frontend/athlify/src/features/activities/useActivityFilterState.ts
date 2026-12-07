@@ -2,7 +2,12 @@ import { useCallback, useMemo } from 'react'
 import { updateRememberedSearch } from '../../components/useRememberedSearch'
 import { useQuickFilterDraft } from '../../components/ag-grid/useQuickFilterDraft'
 import { applyActivityQuery, parseActivityQuery, type ActivityQuery } from './activityQuery'
-import { setActivityFilterValues, type ActivityFilterKey } from './activityFilters'
+import {
+  pruneActivityFilters,
+  setActivityFilterValues,
+  type ActivityFilterKey,
+  type KnownActivityIds,
+} from './activityFilters'
 
 export const ACTIVITIES_SEARCH_STORAGE_KEY = 'athlify.activities.search.v1'
 export const ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY = 'athlify.activities.calendar.search.v1'
@@ -14,8 +19,13 @@ export function useActivityFilterState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,
   searchStorageKey: string,
+  known: KnownActivityIds,
 ) {
-  const query = useMemo(() => parseActivityQuery(searchParams), [searchParams])
+  const parsed = useMemo(() => parseActivityQuery(searchParams), [searchParams])
+  const query = useMemo(() => {
+    const filters = pruneActivityFilters(parsed.filters, known)
+    return filters === parsed.filters ? parsed : { ...parsed, filters }
+  }, [parsed, known])
   const changeQuery = useCallback(
     (next: ActivityQuery) => replaceParams(applyActivityQuery(searchParams, next)),
     [replaceParams, searchParams],

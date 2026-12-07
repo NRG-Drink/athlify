@@ -47,8 +47,6 @@
         "to": "To",
         "invalidDate": "Please enter a valid date.",
         "type": "Type",
-        "indoor": "Indoor",
-        "outdoor": "Outdoor",
         "tags": "Tags",
         "grouping": "Grouping",
         "compare": "Compare",
@@ -674,12 +672,6 @@
           "after": "After"
         }
       },
-      "types": {
-        "ROAD": "Road",
-        "MOUNTAIN": "Mountain",
-        "GRAVEL": "Gravel",
-        "INDOOR": "Indoor"
-      },
       "columnHints": {
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
         "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
@@ -900,7 +892,8 @@
         }
       },
       "notRecorded": "Not recorded",
-      "notSet": "Not set"
+      "notSet": "Not set",
+      "untyped": "Activity"
     },
     "bodyStats": {
       "metrics": {
@@ -1304,6 +1297,58 @@
           "title": "Discard your choices?",
           "description": "Nothing will be imported.",
           "confirm": "Discard"
+        }
+      }
+    },
+    "activityTypes": {
+      "new": "New type",
+      "name": "Type name",
+      "created": "Type “{{name}}” created.",
+      "createFailed": "The type could not be created. Does it already exist?"
+    },
+    "tagsAndTypes": {
+      "title": "Tags and types",
+      "intro": "Create, rename and delete your own activity types and tags, and give tags a colour.",
+      "manage": "Manage tags and types",
+      "types": "Activity types",
+      "tags": "Tags",
+      "add": "Add",
+      "rename": "Rename {{name}}",
+      "delete": "Delete {{name}}",
+      "confirmDelete": "Delete",
+      "deleteTagTitle": "Delete tag “{{name}}”?",
+      "deleteTagDescription": "Used by {{usage}}. Only the tag is removed, everything else stays.",
+      "deleteTypeTitle": "Delete type “{{name}}”?",
+      "deleteTypeDescription": "Used by {{usage}}. These activities stay and then have no type.",
+      "usage": {
+        "activities_one": "{{count}} activity",
+        "activities_other": "{{count}} activities",
+        "bicycles_one": "{{count}} bicycle",
+        "bicycles_other": "{{count}} bicycles",
+        "gadgets_one": "{{count}} gadget",
+        "gadgets_other": "{{count}} gadgets",
+        "events_one": "{{count}} event",
+        "events_other": "{{count}} events"
+      },
+      "restore": "Restore the initial set",
+      "restored": "Missing entries of the initial set were added.",
+      "nameTaken": "This name already exists.",
+      "saveFailed": "The change could not be saved.",
+      "loadFailed": "Tags and types could not be loaded.",
+      "color": {
+        "choose": "Choose the colour of {{name}}",
+        "automatic": "Automatic",
+        "names": {
+          "GRAY": "Gray",
+          "RED": "Red",
+          "ORANGE": "Orange",
+          "YELLOW": "Yellow",
+          "GREEN": "Green",
+          "TEAL": "Teal",
+          "CYAN": "Cyan",
+          "BLUE": "Blue",
+          "PURPLE": "Purple",
+          "PINK": "Pink"
         }
       }
     }

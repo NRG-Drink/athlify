@@ -16,7 +16,7 @@ import { buildChartSeries } from './dashboardSeries'
 import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
-import { useDashboardTags } from './useDashboardTags'
+import { useDashboardFilterOptions } from './useDashboardFilterOptions'
 import { useTableSync } from './useTableSync'
 
 /**
@@ -28,10 +28,10 @@ const COMPARE_WIDTH = 'min(calc(2 * var(--chakra-sizes-7xl)), calc(100vw - 4rem)
 function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const { t } = useTranslation()
   const labels = useBucketLabels()
-  const state = useDashboardPageState()
+  const options = useDashboardFilterOptions()
+  const state = useDashboardPageState(options.known)
   const { preferences, updatePreferences } = useDashboardPreferences()
-  const savedViews = useDashboardViews(state.search, state.applySearch)
-  const tags = useDashboardTags()
+  const savedViews = useDashboardViews(state.search, state.applySearch, options.known)
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
@@ -133,8 +133,8 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     <Stack gap="6">
       <DashboardFilters
         state={state}
-        tags={tags.options}
-        hasMoreTags={tags.hasMore}
+        types={options.types}
+        tags={options.tags}
         views={savedViews}
         open={preferences.controlsOpen}
         onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}

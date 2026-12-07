@@ -9,7 +9,7 @@ import { FormDialog } from '../../../components/FormDialog'
 import { NumberField } from '../../../components/NumberField'
 import { SelectField } from '../../../components/SelectField'
 import { DurationField } from '../DurationField'
-import { activityTypes, moods, winds, type FilterOption } from '../activityFilters'
+import { moods, winds, type FilterOption } from '../activityFilters'
 import { enumOptions } from '../activityFormatting'
 import {
   activityToValues,
@@ -23,6 +23,7 @@ import type { CalendarNode } from './useCalendarData'
 
 interface Props {
   activity: CalendarNode
+  types: readonly FilterOption[]
   bikes: readonly FilterOption[]
   gadgets: readonly FilterOption[]
   tags: readonly FilterOption[]
@@ -32,7 +33,15 @@ interface Props {
 }
 
 /** Edits every value of an activity that the table lets you change. */
-export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, onChanged }: Props) {
+export function ActivityEditDialog({
+  activity,
+  types,
+  bikes,
+  gadgets,
+  tags,
+  onClose,
+  onChanged,
+}: Props) {
   const { t } = useTranslation()
   const format = useFormat()
   const mutations = useActivityMutations()
@@ -55,7 +64,7 @@ export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, on
     })
   }
 
-  const name = activity.name?.trim() || activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
+  const name = activity.name?.trim() || activity.description?.trim() || activity.type?.name || t('activities.untyped')
 
   return (
     <>
@@ -78,9 +87,10 @@ export function ActivityEditDialog({ activity, bikes, gadgets, tags, onClose, on
           />
           <SelectField
             label={t('activities.columns.type')}
-            value={values.type}
-            onChange={(value) => value && set('type', value)}
-            options={enumOptions(t, 'types', activityTypes)}
+            value={values.typeId}
+            onChange={(value) => set('typeId', value)}
+            emptyLabel="—"
+            options={types}
           />
           <Grid templateColumns="repeat(2, minmax(0, 1fr))" gap="3">
             <Field.Root required invalid={!!errors.duration}>

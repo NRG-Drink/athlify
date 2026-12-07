@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { asEnum, activityTypes, moods, winds } from './activityFilters'
+import { asEnum, moods, winds } from './activityFilters'
 import { activityToValues, toInput, validate, type ActivityMutationInput } from './activityInput'
 import type { ActivityInputSource } from './activityInput'
 
@@ -22,12 +22,9 @@ export function activityInputFromCellChange(
     case 'date':
       values.date = nextText
       break
-    case 'type': {
-      const next = asEnum(activityTypes, nextText)
-      if (!next) return { error: t('form.errors.required') }
-      values.type = next
+    case 'type':
+      values.typeId = nextText
       break
-    }
     case 'name':
       values.name = nextText
       break

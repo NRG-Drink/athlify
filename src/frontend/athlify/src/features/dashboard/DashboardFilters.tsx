@@ -2,7 +2,6 @@ import { Box, Button, Collapsible, Field, Flex, Stack, Text } from '@chakra-ui/r
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
-import type { ChecklistOption } from '../../components/Checklist'
 import { BorderedGroup } from '../../components/BorderedGroup'
 import { RelativeDateField } from '../../components/RelativeDateField'
 import { groupings } from '../../lib/aggregate'
@@ -17,6 +16,7 @@ import {
   type SavedViewControls,
 } from '../../components/saved-views/useSavedViews'
 import type { DashboardView } from './dashboardPreferences'
+import type { DashboardFilterList } from './useDashboardFilterOptions'
 import {
   ALL_SINCE,
   dashboardLayouts,
@@ -26,8 +26,8 @@ import {
 
 interface DashboardFiltersProps {
   state: DashboardState & DashboardStateActions
-  tags: readonly ChecklistOption[]
-  hasMoreTags: boolean
+  types: DashboardFilterList
+  tags: DashboardFilterList
   views: SavedViewControls<DashboardView>
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -74,11 +74,48 @@ function ChipGroup({ label, children }: ChipGroupProps) {
   )
 }
 
+interface ToggleChipsProps {
+  label: string
+  list: DashboardFilterList
+  selectedIds: string[]
+  onChange: (ids: string[]) => void
+}
+
+/** A chip group in which any number of entries can be selected; nothing selected means all. */
+function ToggleChips({ label, list, selectedIds, onChange }: ToggleChipsProps) {
+  const { t } = useTranslation()
+  if (list.options.length === 0) return null
+
+  return (
+    <ChipGroup label={label}>
+      {list.options.map((option) => {
+        const selected = selectedIds.includes(option.id)
+        return (
+          <Button
+            key={option.id}
+            size="xs"
+            variant={selected ? 'solid' : 'outline'}
+            aria-pressed={selected}
+            onClick={() => onChange(toggleId(selectedIds, option.id))}
+          >
+            {option.label}
+          </Button>
+        )
+      })}
+      {list.hasMore && (
+        <Text fontSize="xs" color="fg.muted">
+          {t('checklist.moreOptions')}
+        </Text>
+      )}
+    </ChipGroup>
+  )
+}
+
 /** The dashboard's filters: preset, period, comparison range, activity type, tags and grouping. */
 export function DashboardFilters({
   state,
+  types,
   tags,
-  hasMoreTags,
   views,
   open,
   onOpenChange,
@@ -207,24 +244,12 @@ export function DashboardFilters({
                 )}
 
                 <Stack gap="2">
-                  <ChipGroup label={t('dashboard.filters.type')}>
-                    <Button
-                      size="xs"
-                      variant={state.indoor ? 'solid' : 'outline'}
-                      aria-pressed={state.indoor}
-                      onClick={() => state.setIndoor(!state.indoor)}
-                    >
-                      {t('dashboard.filters.indoor')}
-                    </Button>
-                    <Button
-                      size="xs"
-                      variant={state.outdoor ? 'solid' : 'outline'}
-                      aria-pressed={state.outdoor}
-                      onClick={() => state.setOutdoor(!state.outdoor)}
-                    >
-                      {t('dashboard.filters.outdoor')}
-                    </Button>
-                  </ChipGroup>
+                  <ToggleChips
+                    label={t('dashboard.filters.type')}
+                    list={types}
+                    selectedIds={state.filters.typeIds ?? []}
+                    onChange={state.setTypeIds}
+                  />
 
                   <ChipGroup label={t('dashboard.filters.grouping')}>
                     {groupings.map((grouping) => (
@@ -254,31 +279,12 @@ export function DashboardFilters({
                     ))}
                   </ChipGroup>
 
-                  {tags.length > 0 && (
-                    <ChipGroup label={t('dashboard.filters.tags')}>
-                      {tags.map(({ id, label }) => {
-                        const selected = state.filters.tagIds?.includes(id) ?? false
-                        return (
-                          <Button
-                            key={id}
-                            size="xs"
-                            variant={selected ? 'solid' : 'outline'}
-                            aria-pressed={selected}
-                            onClick={() =>
-                              state.setTagIds(toggleId(state.filters.tagIds ?? [], id))
-                            }
-                          >
-                            {label}
-                          </Button>
-                        )
-                      })}
-                      {hasMoreTags && (
-                        <Text fontSize="xs" color="fg.muted">
-                          {t('checklist.moreOptions')}
-                        </Text>
-                      )}
-                    </ChipGroup>
-                  )}
+                  <ToggleChips
+                    label={t('dashboard.filters.tags')}
+                    list={tags}
+                    selectedIds={state.filters.tagIds ?? []}
+                    onChange={state.setTagIds}
+                  />
                 </Stack>
               </Stack>
             </BorderedGroup>

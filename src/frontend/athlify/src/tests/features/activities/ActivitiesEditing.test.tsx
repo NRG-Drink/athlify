@@ -8,6 +8,7 @@ import {
 } from '../../../features/activities/ActivitiesGridState'
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -28,7 +29,7 @@ const base: Activity = {
   __typename: 'Activity',
   id: 'activity-1',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: roadType,
   time: 5400,
   elapsedTime: null,
   distance: 42.5,
@@ -61,7 +62,7 @@ const second: Activity = {
   ...base,
   id: 'activity-2',
   date: '2026-10-14T08:00:00Z',
-  type: 'GRAVEL',
+  type: gravelType,
   description: null,
   heartRateAverage: 142,
   bike: canyon,
@@ -81,6 +82,7 @@ const rows = (nodes: Activity[]) => ({
 const lookups = (latest: Activity | undefined = base) => ({
   data: {
     latest: { nodes: latest ? [{ id: latest.id, type: latest.type }] : [] },
+    activityTypes,
     bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
@@ -257,7 +259,7 @@ describe('ActivitiesPage editing', () => {
           description: 'No longer matching',
           time: 5400,
           distance: 42.5,
-          type: 'ROAD',
+          typeId: 'type-road',
         },
       })
       expect(calls(GRID)[1]).toMatchObject({
@@ -635,7 +637,7 @@ describe('ActivitiesPage editing', () => {
       ...base,
       id: 'activity-3',
       date: '2026-10-20T06:00:00Z',
-      type: 'GRAVEL',
+      type: gravelType,
       time: 3600,
       distance: 30,
       description: null,
@@ -659,7 +661,7 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'GRAVEL',
+        typeId: 'type-gravel',
         time: 60,
         distance: 0,
         bikeId: null,
@@ -679,7 +681,7 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'ROAD',
+        typeId: 'type-road',
         time: 60,
         distance: 0,
         description: 'Neue Aktivität',
@@ -700,7 +702,7 @@ describe('ActivitiesPage editing', () => {
     it('says so when the active filters hide the new activity', async () => {
       const { user, calls, router } = page(
         creating([base, second], [base, second]),
-        '/activities?type=GRAVEL',
+        '/activities?type=type-gravel',
       )
       await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
 
@@ -708,8 +710,8 @@ describe('ActivitiesPage editing', () => {
         await screen.findByText('Aktivität gespeichert. Die aktiven Filter blenden sie aus.'),
       ).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
-      expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { in: ['GRAVEL'] } } })
-      expect(router.state.location.search).toBe('?type=GRAVEL')
+      expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { id: { in: ['type-gravel'] } } } })
+      expect(router.state.location.search).toBe('?type=type-gravel')
     })
 
     it('can add the first activity from the empty state', async () => {
@@ -718,7 +720,7 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'ROAD',
+        typeId: 'type-road',
         time: 60,
         distance: 0,
         bikeId: null,

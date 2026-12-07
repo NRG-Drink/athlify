@@ -9,5 +9,6 @@ export const paths = {
   bodyStats: '/body-stats',
   events: '/events',
   settings: '/settings',
+  tagsAndTypes: '/settings/tags-and-types',
   adminUsers: '/admin/users',
 } as const

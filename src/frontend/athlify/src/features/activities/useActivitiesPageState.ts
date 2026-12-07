@@ -7,6 +7,7 @@ import {
   type ActivityGridFilterModel,
   type ActivitySort,
 } from './activityQuery'
+import { pruneActivityFilters, type KnownActivityIds } from './activityFilters'
 import {
   ACTIVITIES_SEARCH_STORAGE_KEY,
   useActivityFilterState,
@@ -38,6 +39,7 @@ function stableStringify(value: unknown): string {
 export function useActivitiesPageState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,
+  known: KnownActivityIds,
 ) {
   const {
     query,
@@ -47,7 +49,7 @@ export function useActivitiesPageState(
     onQuickFilterChange,
     showWrittenValue,
     onActivityFilterChange,
-  } = useActivityFilterState(searchParams, replaceParams, ACTIVITIES_SEARCH_STORAGE_KEY)
+  } = useActivityFilterState(searchParams, replaceParams, ACTIVITIES_SEARCH_STORAGE_KEY, known)
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
@@ -105,20 +107,27 @@ export function useActivitiesPageState(
     },
     [changeQuery, currentQuery],
   )
+  const existing = useCallback(
+    (view: ActivitiesSavedView) => ({
+      ...view.query,
+      filters: pruneActivityFilters(view.query.filters, known),
+    }),
+    [known],
+  )
   const applyView = useCallback(
     (view: ActivitiesSavedView) => {
       showWrittenValue(view.query.quickFilter)
       setColumnState(view.columns)
-      changeQuery(view.query)
+      changeQuery(existing(view))
     },
-    [changeQuery, showWrittenValue],
+    [changeQuery, existing, showWrittenValue],
   )
   const viewMatches = useCallback(
     (view: ActivitiesSavedView) =>
-      applyActivityQuery(new URLSearchParams(), view.query).toString() ===
+      applyActivityQuery(new URLSearchParams(), existing(view)).toString() ===
         applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
       stableStringify(view.columns) === stableStringify(columnState),
-    [columnState, currentQuery],
+    [columnState, currentQuery, existing],
   )
   const currentView = useMemo(
     () => (columnState.length > 0 ? { query: currentQuery, columns: columnState } : undefined),
