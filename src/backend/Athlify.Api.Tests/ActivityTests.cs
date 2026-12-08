@@ -65,6 +65,38 @@ public class ActivityTests : WebApiTestBase
     }
 
     [Test]
+    public async Task TssIsStoredUpdatedAndCleared()
+    {
+        var client = await CreateUserClientAsync();
+
+        var created = await CreateActivityAsync(client, ActivityInput(tss: 0));
+        var id = Id(created);
+        var updated = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(tss: ActivityValidation.MaxTss) })).GetProperty("updateActivity");
+        var cleared = (await DataAsync(client, UpdateActivityMutation, new { id, input = ActivityInput() })).GetProperty("updateActivity");
+
+        await Assert.That(created.GetProperty("tss").GetDouble()).IsEqualTo(0);
+        await Assert.That(updated.GetProperty("tss").GetDouble()).IsEqualTo(ActivityValidation.MaxTss);
+        await Assert.That(IsNull(cleared.GetProperty("tss"))).IsTrue();
+    }
+
+    [Test]
+    [Arguments(-0.1)]
+    [Arguments(ActivityValidation.MaxTss + 0.1)]
+    public async Task TssOutsideItsRangeIsRejectedOnCreateAndUpdate(double tss)
+    {
+        var client = await CreateUserClientAsync();
+        var id = Id(await CreateActivityAsync(client, ActivityInput(tss: 60)));
+
+        var create = await PostAsync(client, CreateActivityMutation, new { input = ActivityInput(tss: tss) });
+        var update = await PostAsync(client, UpdateActivityMutation, new { id, input = ActivityInput(tss: tss) });
+
+        await Assert.That(ErrorCodes(create)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(ErrorCodes(update)).Contains(DomainErrors.ValidationCode);
+        var stored = Nodes(await DataAsync(client, ActivitiesQuery), "activities").Single();
+        await Assert.That(stored.GetProperty("tss").GetDouble()).IsEqualTo(60);
+    }
+
+    [Test]
     public async Task UpdateReplacesEditableFieldsAndTags()
     {
         var client = await CreateUserClientAsync();

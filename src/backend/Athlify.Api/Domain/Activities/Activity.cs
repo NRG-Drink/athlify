@@ -35,7 +35,7 @@ public class Activity : Entity, IOwned
     /// <summary>Elevation gain in meters.</summary>
     public double? ElevationGain { get; set; }
 
-    /// <summary>Training Stress Score; calculated by the analytics feature, empty until then.</summary>
+    /// <summary>Training Stress Score; imported or entered by the user, Athlify does not calculate it yet.</summary>
     public double? Tss { get; set; }
 
     /// <summary>The optional title of the activity, up to <see cref="ActivityValidation.MaxNameLength"/> characters; <see cref="Description"/> holds the longer text.</summary>

@@ -135,7 +135,7 @@ domains).
 | `distance`         |     Yes      | Distance                                             |
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
-| `tss`*             |      No      | Training Stress Score, set by the system             |
+| `tss`              | Yes/imported | Optional Training Stress Score, 0 to 10000           |
 | `name`             |     Yes      | Optional short name, at most 150 characters          |
 | `description`      |     Yes      | Description or note                                  |
 | `tags`             |     Yes      | The user's tags (n:m to Tag)                         |
@@ -154,8 +154,9 @@ domains).
 An asterisk marks system or calculated data. These fields are displayed but
 cannot be edited directly through the form. `averageSpeed` is distance
 divided by time in km/h. Athlify's own TSS calculation remains open; until it
-is decided, `tss` is empty except for imported rides, which take over the value
-Wahoo supplies.
+is decided, `tss` holds what the user enters and what imported rides take over
+from Wahoo. A later calculation must not replace a value the user entered;
+whether to store the origin of a value is decided with that calculation.
 
 ## Activity merges
 
@@ -278,7 +279,7 @@ erDiagram
         double distance "km"
         double averageSpeed "calculated"
         double elevationGain "m, nullable"
-        double tss "calculated, nullable"
+        double tss "nullable"
         string name "nullable, max 150"
         string description "nullable"
         int heartRateMin "nullable"
@@ -445,8 +446,8 @@ Rules that the diagram cannot express:
 2. A maintenance cycle has exactly one of `bikeId` and `gadgetId`.
 3. Join tables and `mergedIntoId` only connect records of the same owner.
 4. A Body-Stats entry holds at most one note, the `comment` string (max 2000 characters, validated by the API).
-5. `averageSpeed` and `tss` are calculated by the backend and are never
-   client input. Equipment distances and maintenance status are calculated
+5. `averageSpeed` is calculated by the backend and is never client input;
+   `tss` is client input from 0 to 10000 or empty. Equipment distances and maintenance status are calculated
    by the backend on read and have no column.
 6. `(userId, wahooWorkoutId)` is unique for activities and `(userId,
    workoutId)` for skipped rides, which keeps Wahoo synchronization idempotent.

@@ -180,10 +180,43 @@ describe('ActivitiesCalendarPage', () => {
 
     expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
       id: 'a1',
-      input: { distance: 42.5, elapsedTime: 4500 },
+      input: { distance: 42.5, elapsedTime: 4500, tss: 50 },
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(calls(CALENDAR).length).toBeGreaterThan(1))
+  })
+
+  it.each([
+    ['72,5', 72.5],
+    ['', null],
+  ])('saves the TSS "%s" from the dialog', async (text, tss) => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+    const field = within(dialog).getByRole('textbox', { name: 'TSS' })
+
+    await user.clear(field)
+    if (text) await user.type(field, text)
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({ input: { tss } })
+  })
+
+  it('rejects a negative TSS in the dialog', async () => {
+    const { user, calls } = render()
+    const dialog = await openEdit(user)
+    const field = within(dialog).getByRole('textbox', { name: 'TSS' })
+
+    await user.clear(field)
+    await user.type(field, '-5')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(within(dialog).getByText('Bitte einen Wert ab 0 eingeben.')).toBeInTheDocument()
+    expect(calls('useActivityMutationsUpdateMutation')).toHaveLength(0)
   })
 
   it('rejects an elapsed time shorter than the duration in the dialog', async () => {

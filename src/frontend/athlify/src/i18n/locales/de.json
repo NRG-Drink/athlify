@@ -797,6 +797,7 @@
           "heartRateRange": "Bitte einen Wert zwischen 20 und 250 eingeben.",
           "heartRateOrder": "Min ≤ Ø ≤ Max – bitte prüfe die Werte.",
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
+          "tssRange": "Höchstens {{max}} TSS.",
           "nameLength": "Höchstens {{max}} Zeichen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }

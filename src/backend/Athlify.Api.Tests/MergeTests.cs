@@ -150,14 +150,16 @@ public class MergeTests : WebApiTestBase
     public async Task ResettingCalculatesTheValuesFromTheOriginalsAgain()
     {
         var client = await CreateUserClientAsync();
-        var a = Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5)));
-        var b = Id(await CreateActivityAsync(client, ActivityInput(time: 1200, distance: 15)));
+        var a = Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5, tss: 20)));
+        var b = Id(await CreateActivityAsync(client, ActivityInput(time: 1200, distance: 15, tss: 30)));
         var merged = Id(await MergeAsync(client, a, b));
-        await DataAsync(client, UpdateActivityMutation, new { id = merged, input = ActivityInput(time: 5, distance: 99) });
+        var edited = (await DataAsync(client, UpdateActivityMutation, new { id = merged, input = ActivityInput(time: 5, distance: 99, tss: 80) })).GetProperty("updateActivity");
 
         var reset = (await DataAsync(client, Reset, new { id = merged })).GetProperty("resetMergedActivity");
         var plainReset = (await DataAsync(client, Reset, new { id = a })).GetProperty("resetMergedActivity");
 
+        await Assert.That(edited.GetProperty("tss").GetDouble()).IsEqualTo(80.0);
+        await Assert.That(reset.GetProperty("tss").GetDouble()).IsEqualTo(50.0);
         await Assert.That(reset.GetProperty("time").GetInt32()).IsEqualTo(1800);
         await Assert.That(reset.GetProperty("distance").GetDouble()).IsEqualTo(20.0);
         await Assert.That(IsNull(plainReset)).IsTrue();

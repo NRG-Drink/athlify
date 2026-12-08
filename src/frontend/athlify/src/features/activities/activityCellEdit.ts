@@ -43,6 +43,9 @@ export function activityInputFromCellChange(
     case 'elevationGain':
       values.elevationGain = nextText
       break
+    case 'tss':
+      values.tss = nextText
+      break
     case 'heartRate':
       values.heartRateAverage = nextText
       break

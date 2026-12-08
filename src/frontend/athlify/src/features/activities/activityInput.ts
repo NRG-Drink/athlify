@@ -23,6 +23,7 @@ export interface ActivityInputValues {
   elapsedDuration: string
   distance: string
   elevationGain: string
+  tss: string
   /** Empty for "no bicycle". */
   bikeId: string
   name: string
@@ -53,6 +54,8 @@ export interface ActivityInputSource {
   elapsedTime: number | null | undefined
   distance: number
   elevationGain?: number | null
+  /** Required, because saving an activity without it would clear the stored value. */
+  tss: number | null | undefined
   name?: string | null
   description?: string | null
   heartRateMin?: number | null
@@ -72,6 +75,7 @@ const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
 const MIN_EFFORT = 1
 const MAX_EFFORT = 10
+const MAX_TSS = 10_000
 /** The largest duration in seconds; the API stores it as a 32-bit integer. */
 export const MAX_DURATION_SECONDS = 2_147_483_647
 
@@ -111,6 +115,7 @@ export function newActivityValues(
     elapsedDuration: '',
     distance: '',
     elevationGain: '',
+    tss: '',
     bikeId: defaults.bikeId ?? '',
     name: '',
     description: '',
@@ -134,6 +139,7 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     elapsedDuration: activity.elapsedTime == null ? '' : formatDuration(activity.elapsedTime),
     distance: String(activity.distance),
     elevationGain: numberText(activity.elevationGain),
+    tss: numberText(activity.tss),
     bikeId: activity.bike?.id ?? '',
     name: activity.name ?? '',
     description: activity.description ?? '',
@@ -202,6 +208,13 @@ export function validate(
     else if (elevation < 0) errors.elevationGain = t('form.errors.nonNegative')
   }
 
+  if (values.tss.trim() !== '') {
+    const tss = parseDecimal(values.tss)
+    if (!Number.isFinite(tss)) errors.tss = t('form.errors.number')
+    else if (tss < 0) errors.tss = t('form.errors.nonNegative')
+    else if (tss > MAX_TSS) errors.tss = t('activities.form.errors.tssRange', { max: MAX_TSS })
+  }
+
   const heartRates = {
     heartRateMin: parseInteger(values.heartRateMin),
     heartRateAverage: parseInteger(values.heartRateAverage),
@@ -263,6 +276,7 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     elapsedTime: elapsedSeconds(values),
     distance: parseDecimal(values.distance),
     elevationGain: optionalNumber(values.elevationGain),
+    tss: optionalNumber(values.tss),
     name: values.name.trim() || null,
     description: values.description.trim() || null,
     heartRateMin: optionalNumber(values.heartRateMin),

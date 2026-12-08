@@ -694,6 +694,10 @@ type, and the Dashboard filters by any number of types.
 Decided on 5 December 2026: an imported ride takes over the TSS value Wahoo
 supplies and stays empty without one, because a ride is imported only once.
 
+Decided on 8 December 2026: the user can enter, correct and clear the TSS of any
+activity. A synchronization never overwrites an entered value, and Reset to
+originals of a merged activity calculates it from the originals again.
+
 ---
 
 *End of document – Functional software concept Athlify, version 1.10*

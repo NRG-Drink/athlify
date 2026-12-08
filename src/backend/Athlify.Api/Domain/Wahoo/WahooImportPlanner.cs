@@ -121,7 +121,7 @@ public sealed class WahooImportPlanner
             summary.DistanceMeters is >= 0 and var meters ? meters / 1000 : 0,
             summary.AscentMeters is >= 0 ? summary.AscentMeters : null,
             heartRate is >= ActivityValidation.MinHeartRate and <= ActivityValidation.MaxHeartRate ? heartRate : null,
-            summary.Tss is > 0 ? summary.Tss : null,
+            summary.Tss is > 0 and <= ActivityValidation.MaxTss ? summary.Tss : null,
             name?.Length > ActivityValidation.MaxNameLength
                 ? name[..ActivityValidation.MaxNameLength]
                 : name,
