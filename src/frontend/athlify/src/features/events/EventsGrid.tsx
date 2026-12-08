@@ -9,6 +9,7 @@ import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChan
 import { getGridSortModel } from '../../components/ag-grid/gridSortModel'
 import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumnPreferences'
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
+import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
 import { toaster } from '../../components/ui/toaster'
 import { useFormat } from '../../i18n/useFormat'
@@ -18,7 +19,7 @@ import type { EventsGridDeleteMutation } from './__generated__/EventsGridDeleteM
 import type { EventsGridCreateMutation } from './__generated__/EventsGridCreateMutation.graphql'
 import type { EventsGridUpdateMutation } from './__generated__/EventsGridUpdateMutation.graphql'
 import { EventsDataSource } from './EventsDataSource'
-import { createEventsColumnDefs } from './EventsGridColumns'
+import { createEventsColumnDefs, type EventTypeRecord } from './EventsGridColumns'
 import { defaultOrder, getGridQuery } from './EventsGridQuery'
 import { copyEventRow, type EventsRow } from './EventsGridTypes'
 import {
@@ -38,6 +39,9 @@ type EventsGridProps = {
   sortModel: EventsSortModel
   columnState: EventsColumnState[]
   resetTableVersion: number
+  types: readonly EventTypeRecord[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
   onColumnStateChange: (columns: EventsColumnState[]) => void
   onGridStateChange: (filters: EventsFilterModel, sort: EventsSortModel) => void
 }
@@ -57,7 +61,11 @@ const pageQuery = graphql`
         startDate
         endDate
         description
-        type
+        type {
+          id
+          name
+          color
+        }
         tags {
           id
           name
@@ -85,7 +93,11 @@ const createMutation = graphql`
       startDate
       endDate
       description
-      type
+      type {
+        id
+        name
+        color
+      }
       tags {
         id
         name
@@ -104,6 +116,9 @@ export function EventsGrid({
   sortModel,
   columnState,
   resetTableVersion,
+  types,
+  onCreateType,
+  isCreatingType,
   onColumnStateChange,
   onGridStateChange,
 }: EventsGridProps) {
@@ -144,6 +159,7 @@ export function EventsGrid({
     datasource.reset()
     gridApi?.refreshInfiniteCache()
   }, [datasource, gridApi])
+  useReloadOnChangedOrRemoved(types, reloadRows)
 
   const onEventUpdated = useCallback(
     (event: UpdatedEvent) => {
@@ -201,7 +217,7 @@ export function EventsGrid({
         event: {
           name: t('events.add.defaultName'),
           startDate: localDateKey(new Date()),
-          type: 'OTHER',
+          typeId: null,
           description: null,
           endDate: null,
           tagIds: [],
@@ -233,8 +249,22 @@ export function EventsGrid({
         pinnedEventIds: pinnedIds,
         onDelete: deleteEvent,
         onTogglePin: togglePinned,
+        types,
+        onCreateType,
+        isCreatingType,
       }),
-    [deleteEvent, format.date, isDeleting, isUpdating, pinnedIds, t, togglePinned],
+    [
+      deleteEvent,
+      format.date,
+      isCreatingType,
+      isDeleting,
+      isUpdating,
+      onCreateType,
+      pinnedIds,
+      t,
+      togglePinned,
+      types,
+    ],
   )
 
   const saveGridState = useCallback(

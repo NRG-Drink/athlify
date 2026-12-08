@@ -7,9 +7,12 @@ import { EventsTypeFilter } from '../../../features/events/EventsTypeFilter'
 
 vi.mock('ag-grid-react', () => ({ useGridFilter: vi.fn() }))
 
-type TypeFilterModel = {
-  values: Array<'CRASH' | 'INJURY' | 'ILLNESS' | 'REPAIR' | 'BREAK' | 'GOAL' | 'OTHER'>
-}
+type TypeFilterModel = { values: string[] }
+
+const options = [
+  { id: 'type-repair', label: 'Reparatur' },
+  { id: 'type-goal', label: 'Ziel' },
+]
 
 describe('EventsTypeFilter', () => {
   it('lets users select values and return to all values', async () => {
@@ -19,7 +22,7 @@ describe('EventsTypeFilter', () => {
     function FilterHarness() {
       const [model, setModel] = useState<TypeFilterModel | null>(null)
       activeModel = model
-      return <EventsTypeFilter model={model} onModelChange={setModel} />
+      return <EventsTypeFilter model={model} onModelChange={setModel} options={options} />
     }
 
     render(
@@ -38,7 +41,7 @@ describe('EventsTypeFilter', () => {
 
     await user.click(repair)
     expect(repair).toBeChecked()
-    expect(activeModel).toEqual({ values: ['REPAIR'] })
+    expect(activeModel).toEqual({ values: ['type-repair'] })
 
     await user.click(selectAll)
     expect(selectAll).toBeChecked()

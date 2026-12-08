@@ -1136,15 +1136,6 @@
         "tags": "Tags",
         "description": "Description"
       },
-      "types": {
-        "CRASH": "Crash",
-        "INJURY": "Injury",
-        "ILLNESS": "Illness",
-        "REPAIR": "Repair",
-        "BREAK": "Break",
-        "GOAL": "Goal",
-        "OTHER": "Other"
-      },
       "typeFilter": {
         "ariaLabel": "Filter by event type",
         "selectAll": "Select all"
@@ -1173,7 +1164,7 @@
         "name": "Name of the event, for example a race or a training block.",
         "startDate": "First day of the event.",
         "endDate": "Last day of the event. Empty for a one-day event.",
-        "type": "Kind of event, for example race or camp.",
+        "type": "Your type of event, for example crash or goal.",
         "tags": "Keywords of the event, separated by commas.",
         "description": "Your note on the event. Hover over long text to see all of it."
       }
@@ -1351,6 +1342,9 @@
           "PINK": "Pink"
         }
       }
+    },
+    "eventTypes": {
+      "new": "New event type"
     }
   }
 }

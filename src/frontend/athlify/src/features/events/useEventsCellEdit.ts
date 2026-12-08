@@ -13,7 +13,7 @@ export type EventsGridRow = {
   startDate: unknown
   endDate: unknown
   description: string | null
-  type: 'BREAK' | 'CRASH' | 'GOAL' | 'ILLNESS' | 'INJURY' | 'OTHER' | 'REPAIR'
+  type: { id: string } | null
   tags: ReadonlyArray<{ id: string }>
 }
 
@@ -25,7 +25,11 @@ const updateEventMutation = graphql`
       startDate
       endDate
       description
-      type
+      type {
+        id
+        name
+        color
+      }
       tags {
         id
       }
@@ -91,7 +95,7 @@ export function useEventsCellEdit(onEventUpdated?: (event: UpdatedEvent) => void
         id: row.id,
         event: {
           name: row.name,
-          type: row.type,
+          typeId: row.type?.id ?? null,
           description: row.description || null,
           startDate,
           endDate,

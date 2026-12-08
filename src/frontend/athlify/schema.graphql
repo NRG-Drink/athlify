@@ -110,6 +110,26 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  eventTypes(
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+    where: EventTypeFilterInput @cost(weight: "10")
+    order: [EventTypeSortInput!] @cost(weight: "10")
+  ): EventTypeConnection!
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 100
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
   gadgets(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -188,6 +208,10 @@ type Mutation {
   createEvent(event: EventInput!): Event! @cost(weight: "10")
   updateEvent(id: ID!, event: EventInput!): Event @cost(weight: "10")
   deleteEvent(id: ID!): ID @cost(weight: "10")
+  createEventType(eventType: EventTypeInput!): EventType! @cost(weight: "10")
+  updateEventType(id: ID!, eventType: EventTypeInput!): EventType
+    @cost(weight: "10")
+  deleteEventType(id: ID!): ID @cost(weight: "10")
   createGadget(gadget: GadgetInput!): Gadget! @cost(weight: "10")
   updateGadget(id: ID!, gadget: GadgetInput!): Gadget @cost(weight: "10")
   deleteGadget(id: ID!): ID @cost(weight: "10")
@@ -369,7 +393,7 @@ type BodyStatsEdge {
 type Event implements Node {
   id: ID!
   name: String!
-  type: EventType!
+  type: EventType
   description: String
   startDate: LocalDate!
   endDate: LocalDate
@@ -394,6 +418,35 @@ type EventConnection {
 type EventEdge {
   "The item at the end of the edge."
   node: Event!
+  "A cursor for use in pagination."
+  cursor: String!
+}
+
+type EventType implements Node {
+  eventCount: Int! @cost(weight: "10")
+  id: ID!
+  color: TagColor!
+  name: String!
+  uid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+}
+
+"A connection to a list of items."
+type EventTypeConnection {
+  "A list of edges."
+  edges: [EventTypeEdge!]
+  "A flattened list of the nodes"
+  nodes: [EventType!]
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+type EventTypeEdge {
+  "The item at the end of the edge."
+  node: EventType!
   "A cursor for use in pagination."
   cursor: String!
 }
@@ -847,7 +900,7 @@ input EventFilterInput {
   and: [EventFilterInput!]
   or: [EventFilterInput!]
   name: StringOperationFilterInput
-  type: EventTypeOperationFilterInput
+  type: EventTypeFilterInput
   description: StringOperationFilterInput
   startDate: LocalDateOperationFilterInput
   endDate: LocalDateOperationFilterInput
@@ -860,7 +913,7 @@ input EventFilterInput {
 
 input EventInput {
   name: String!
-  type: EventType!
+  typeId: ID
   description: String
   startDate: LocalDate!
   endDate: LocalDate
@@ -869,7 +922,7 @@ input EventInput {
 
 input EventSortInput {
   name: SortEnumType @cost(weight: "10")
-  type: SortEnumType @cost(weight: "10")
+  type: EventTypeSortInput @cost(weight: "10")
   description: SortEnumType @cost(weight: "10")
   startDate: SortEnumType @cost(weight: "10")
   endDate: SortEnumType @cost(weight: "10")
@@ -879,11 +932,29 @@ input EventSortInput {
   modifiedAt: SortEnumType @cost(weight: "10")
 }
 
-input EventTypeOperationFilterInput {
-  eq: EventType @cost(weight: "10")
-  neq: EventType @cost(weight: "10")
-  in: [EventType!] @cost(weight: "10")
-  nin: [EventType!] @cost(weight: "10")
+input EventTypeFilterInput {
+  and: [EventTypeFilterInput!]
+  or: [EventTypeFilterInput!]
+  color: TagColorOperationFilterInput
+  name: StringOperationFilterInput
+  id: IdOperationFilterInput
+  uid: UuidOperationFilterInput
+  createdAt: DateTimeOperationFilterInput
+  modifiedAt: DateTimeOperationFilterInput
+}
+
+input EventTypeInput {
+  name: String!
+  color: TagColor
+}
+
+input EventTypeSortInput {
+  color: SortEnumType @cost(weight: "10")
+  name: SortEnumType @cost(weight: "10")
+  id: SortEnumType @cost(weight: "10")
+  uid: SortEnumType @cost(weight: "10")
+  createdAt: SortEnumType @cost(weight: "10")
+  modifiedAt: SortEnumType @cost(weight: "10")
 }
 
 input FloatOperationFilterInput {
@@ -1119,6 +1190,13 @@ input StringOperationFilterInput {
   nendsWith: String @cost(weight: "20")
 }
 
+input TagColorOperationFilterInput {
+  eq: TagColor @cost(weight: "10")
+  neq: TagColor @cost(weight: "10")
+  in: [TagColor!] @cost(weight: "10")
+  nin: [TagColor!] @cost(weight: "10")
+}
+
 input TagFilterInput {
   and: [TagFilterInput!]
   or: [TagFilterInput!]
@@ -1189,16 +1267,6 @@ enum ApplyPolicy {
   AFTER_RESOLVER
   "The policy is applied in the validation step before the execution."
   VALIDATION
-}
-
-enum EventType {
-  CRASH
-  INJURY
-  ILLNESS
-  REPAIR
-  BREAK
-  GOAL
-  OTHER
 }
 
 enum Language {
