@@ -1299,9 +1299,10 @@
     },
     "tagsAndTypes": {
       "title": "Tags and types",
-      "intro": "Create, rename and delete your own activity types and tags, and give tags a colour.",
+      "intro": "Create, rename and delete your own activity types, event types and tags, and give event types and tags a colour.",
       "manage": "Manage tags and types",
       "types": "Activity types",
+      "eventTypes": "Event types",
       "tags": "Tags",
       "add": "Add",
       "rename": "Rename {{name}}",
@@ -1311,6 +1312,7 @@
       "deleteTagDescription": "Used by {{usage}}. Only the tag is removed, everything else stays.",
       "deleteTypeTitle": "Delete type “{{name}}”?",
       "deleteTypeDescription": "Used by {{usage}}. These activities stay and then have no type.",
+      "deleteEventTypeDescription": "Used by {{usage}}. These events stay and then have no type.",
       "usage": {
         "activities_one": "{{count}} activity",
         "activities_other": "{{count}} activities",

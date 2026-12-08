@@ -7,6 +7,8 @@ import { TAG_COLORS, tagColorPalette, type TagColor } from '../../../lib/tagColo
 interface TagColorPickerProps {
   tag: { id: string; name: string; color?: TagColor | null }
   disabled: boolean
+  /** Whether "no chosen colour" is offered; only tags have it. */
+  allowAutomatic?: boolean
   onChange: (color: TagColor | null) => void
 }
 
@@ -14,8 +16,13 @@ function Swatch({ palette }: { palette: string }) {
   return <Box w="4" h="4" borderRadius="full" colorPalette={palette} bg="colorPalette.solid" />
 }
 
-/** Picks one of the predefined colours of a tag, or the automatic one. */
-export function TagColorPicker({ tag, disabled, onChange }: TagColorPickerProps) {
+/** Picks one of the predefined colours of a tag or an Event type. */
+export function TagColorPicker({
+  tag,
+  disabled,
+  allowAutomatic = true,
+  onChange,
+}: TagColorPickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -54,16 +61,18 @@ export function TagColorPicker({ tag, disabled, onChange }: TagColorPickerProps)
                 </IconButton>
               ))}
             </SimpleGrid>
-            <Button
-              mt="2"
-              size="xs"
-              variant="outline"
-              width="full"
-              aria-pressed={!tag.color}
-              onClick={() => pick(null)}
-            >
-              {t('tagsAndTypes.color.automatic')}
-            </Button>
+            {allowAutomatic && (
+              <Button
+                mt="2"
+                size="xs"
+                variant="outline"
+                width="full"
+                aria-pressed={!tag.color}
+                onClick={() => pick(null)}
+              >
+                {t('tagsAndTypes.color.automatic')}
+              </Button>
+            )}
           </Popover.Body>
         </Popover.Content>
       </Popover.Positioner>

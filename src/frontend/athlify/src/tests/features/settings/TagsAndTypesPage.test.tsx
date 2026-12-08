@@ -14,6 +14,12 @@ const lists = {
         { id: 'type-indoor', name: 'Rolle', activityCount: 0 },
       ],
     },
+    eventTypes: {
+      nodes: [
+        { id: 'event-type-crash', name: 'Sturz', color: 'ORANGE', eventCount: 2 },
+        { id: 'event-type-goal', name: 'Ziel', color: 'BLUE', eventCount: 0 },
+      ],
+    },
     tags: {
       nodes: [
         { id: 'tag-used', name: 'Pendeln', color: null, usage: { ...usage, activityCount: 2, bicycleCount: 1 } },
@@ -60,6 +66,37 @@ describe('TagsAndTypesPage', () => {
     expect(calls(DELETE)).toHaveLength(0)
     await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
     expect(calls(DELETE)).toEqual([{ id: 'type-road' }])
+  })
+
+  it('asks before deleting a used event type and says what happens to its events', async () => {
+    const DELETE = 'useTagsAndTypesMutationsDeleteEventTypeMutation'
+    const { user, calls } = page({ [DELETE]: { data: { deleteEventType: true } } })
+
+    await user.click(await screen.findByRole('button', { name: 'Sturz löschen' }))
+    const dialog = await screen.findByRole('alertdialog')
+
+    expect(dialog).toHaveTextContent('Verwendet in: 2 Events.')
+    expect(dialog).toHaveTextContent('haben danach keinen Typ')
+    await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
+    expect(calls(DELETE)).toEqual([{ id: 'event-type-crash' }])
+  })
+
+  it('saves the colour of an event type, which has no automatic one', async () => {
+    const UPDATE = 'useTagsAndTypesMutationsUpdateEventTypeMutation'
+    const { user, calls } = page({
+      [UPDATE]: {
+        data: { updateEventType: { id: 'event-type-goal', name: 'Ziel', color: 'GREEN' } },
+      },
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'Farbe von Ziel wählen' }))
+    const green = await screen.findByRole('button', { name: 'Grün' })
+
+    expect(screen.queryByRole('button', { name: 'Automatisch' })).not.toBeInTheDocument()
+    await user.click(green)
+    expect(calls(UPDATE)).toEqual([
+      { id: 'event-type-goal', input: { name: 'Ziel', color: 'GREEN' } },
+    ])
   })
 
   it('says everywhere a tag is used before deleting it', async () => {

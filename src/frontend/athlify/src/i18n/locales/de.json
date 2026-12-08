@@ -1299,9 +1299,10 @@
     },
     "tagsAndTypes": {
       "title": "Tags und Typen",
-      "intro": "Eigene Aktivitätstypen und Tags anlegen, umbenennen und löschen und Tags eine Farbe geben.",
+      "intro": "Eigene Aktivitätstypen, Eventtypen und Tags anlegen, umbenennen und löschen und Eventtypen und Tags eine Farbe geben.",
       "manage": "Tags und Typen verwalten",
       "types": "Aktivitätstypen",
+      "eventTypes": "Eventtypen",
       "tags": "Tags",
       "add": "Hinzufügen",
       "rename": "{{name}} umbenennen",
@@ -1311,6 +1312,7 @@
       "deleteTagDescription": "Verwendet in: {{usage}}. Nur der Tag wird entfernt, alles andere bleibt erhalten.",
       "deleteTypeTitle": "Typ «{{name}}» löschen?",
       "deleteTypeDescription": "Verwendet in: {{usage}}. Diese Aktivitäten bleiben erhalten und haben danach keinen Typ.",
+      "deleteEventTypeDescription": "Verwendet in: {{usage}}. Diese Events bleiben erhalten und haben danach keinen Typ.",
       "usage": {
         "activities_one": "{{count}} Aktivität",
         "activities_other": "{{count}} Aktivitäten",

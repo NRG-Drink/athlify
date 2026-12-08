@@ -27,6 +27,14 @@ const pageQuery = graphql`
         activityCount
       }
     }
+    eventTypes(first: 200) {
+      nodes {
+        id
+        name
+        color
+        eventCount
+      }
+    }
     tags(first: 200) {
       nodes {
         id
@@ -89,6 +97,13 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
         ? t('tagsAndTypes.usage.activities', { count: type.activityCount })
         : '',
   }))
+  const eventTypes = (data.eventTypes?.nodes ?? []).map((type) => ({
+    id: type.id,
+    name: type.name,
+    color: type.color as TagColor,
+    usage:
+      type.eventCount > 0 ? t('tagsAndTypes.usage.events', { count: type.eventCount }) : '',
+  }))
   const tags = (data.tags?.nodes ?? []).map((tag) => ({
     id: tag.id,
     name: tag.name,
@@ -98,7 +113,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
 
   return (
     <Stack gap="6">
-      <Grid templateColumns={{ base: '1fr', lg: 'repeat(2, 1fr)' }} gap="8">
+      <Grid templateColumns={{ base: '1fr', lg: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' }} gap="8">
         <SettingsPanel title={t('tagsAndTypes.types')}>
           <EntryList
             entries={types}
@@ -109,6 +124,30 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             onCreate={mutations.createType}
             onRename={({ id }, name, onSuccess) => mutations.renameType(id, name, onSuccess)}
             onDelete={mutations.deleteType}
+          />
+        </SettingsPanel>
+        <SettingsPanel title={t('tagsAndTypes.eventTypes')}>
+          <EntryList
+            entries={eventTypes}
+            busy={mutations.busy}
+            newLabel={t('eventTypes.new')}
+            renderActions={(type) => (
+              <TagColorPicker
+                tag={type}
+                disabled={mutations.busy}
+                allowAutomatic={false}
+                onChange={(color) => mutations.updateEventType(type.id, type.name, color)}
+              />
+            )}
+            deleteTitle={(name) => t('tagsAndTypes.deleteTypeTitle', { name })}
+            deleteDescription={({ usage }) =>
+              t('tagsAndTypes.deleteEventTypeDescription', { usage })
+            }
+            onCreate={mutations.createEventType}
+            onRename={({ id }, name, onSuccess) =>
+              mutations.updateEventType(id, name, null, onSuccess)
+            }
+            onDelete={mutations.deleteEventType}
           />
         </SettingsPanel>
         <SettingsPanel title={t('tagsAndTypes.tags')}>
