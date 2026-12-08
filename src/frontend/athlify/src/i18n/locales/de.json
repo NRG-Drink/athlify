@@ -212,6 +212,7 @@
         "submit": "Anmelden",
         "failed": "Anmeldung fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort und versuche es erneut.",
         "sessionRestoreFailed": "Deine Sitzung konnte nicht wiederhergestellt werden. Melde dich bitte erneut an.",
+        "serverNotReady": "Der Server ist nicht bereit. Die Anmeldung funktioniert zurzeit möglicherweise nicht.",
         "notice": {
           "setupComplete": "Administrator erstellt. Melde dich jetzt an.",
           "alreadyComplete": "Die Einrichtung ist bereits abgeschlossen."

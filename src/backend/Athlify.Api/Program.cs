@@ -20,6 +20,7 @@ public partial class Program
 
         builder.Services.AddDbContext<AthlifyDbContext>(e => ConfigurePostgresDb(e, builder.Configuration));
         builder.EnrichNpgsqlDbContext<AthlifyDbContext>();
+        builder.Services.AddSingleton<DatabaseSchema>();
 
         // GraphQL
         builder.Services
@@ -68,12 +69,18 @@ public partial class Program
         app.UseAuth();
         app.MapBikePhotoEndpoints();
 
-        if (app.Configuration.GetValue<bool>("Database:AutoMigrate", true))
+        var autoMigrate = app.Configuration.GetValue<bool>("Database:AutoMigrate", true);
+        if (autoMigrate)
         {
             await MigrateAndProvisionDevelopmentUserAsync(app);
         }
 
         await InitializeSetupStateAsync(app);
+
+        if (!autoMigrate)
+        {
+            await ReportPendingMigrationsAsync(app);
+        }
 
         // Only the local Vite dev server needs cross-origin access; other environments are same-origin.
         if (app.Environment.IsDevelopment())
@@ -104,18 +111,20 @@ public partial class Program
         app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
         app.MapGet("/health/ready", async (
             AthlifyDbContext db,
+            DatabaseSchema schema,
             ILogger<Program> logger,
             CancellationToken cancellationToken) =>
         {
             try
             {
                 return await db.Database.CanConnectAsync(cancellationToken)
+                    && await schema.IsUpToDateAsync(db, cancellationToken)
                     ? Results.Ok(new { status = "ready" })
                     : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
             {
-                logger.LogWarning(exception, "Readiness check could not connect to the database.");
+                logger.LogWarning(exception, "Readiness check could not read the database.");
                 return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
         });
@@ -144,6 +153,13 @@ public partial class Program
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         await scope.ServiceProvider.GetRequiredService<SetupState>().InitializeAsync(db, CancellationToken.None);
+    }
+
+    private static async Task ReportPendingMigrationsAsync(WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        await scope.ServiceProvider.GetRequiredService<DatabaseSchema>().ReportPendingMigrationsAsync(db, CancellationToken.None);
     }
 
     private static async Task MigrateAndProvisionDevelopmentUserAsync(WebApplication app)

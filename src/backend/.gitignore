@@ -412,6 +412,8 @@ FodyWeavers.xsd
 .test-results/
 *.csproj.lscache
 .obsidian
+Athlify.Api/**/appsettings.*.json
+!Athlify.Api/**/appsettings.Development.json
 Athlify.Api.Tests/**/appsettings.json
 
 # AI stuff

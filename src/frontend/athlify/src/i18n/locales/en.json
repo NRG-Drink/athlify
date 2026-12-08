@@ -212,6 +212,7 @@
         "submit": "Sign in",
         "failed": "Sign-in failed. Check your username and password and try again.",
         "sessionRestoreFailed": "Your session could not be restored. Please sign in again.",
+        "serverNotReady": "The server is not ready. Signing in might not work at the moment.",
         "notice": {
           "setupComplete": "Administrator created. Sign in now.",
           "alreadyComplete": "Setup is already complete."
