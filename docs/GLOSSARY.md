@@ -166,6 +166,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   protected by the setup token and ends for good once the Administrator exists.
   See [ADR-024](copilot/backend/adr/ADR-024-first-run-setup.md).
 
+**Server not ready** — State of the login page when the server cannot answer
+  whether the first-run setup is done. It shows a warning with a retry action
+  and keeps the login form usable.
+
 **Setup token** — The random one-time secret that the API writes to its log at
   every start while no Administrator exists and that the first-run setup
   requires. It lives in memory only and stops working when the setup completes.

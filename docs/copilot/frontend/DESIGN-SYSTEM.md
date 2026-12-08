@@ -372,8 +372,10 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
   `l3` card with padding `6`. While the first-run status is open, `AuthPending`
   shows the same frame with a spinner (`role="status"`), so no page flashes before
   the right one is known.
-- **First-run status.** A failed status request falls back to the login form
-  without an error banner.
+- **First-run status.** A failed status request shows the login form with a
+  warning that the server is not ready and a retry button. The warning replaces
+  the session-restore error, which has the same cause. A retry keeps the
+  entries and either removes the warning or opens the setup page.
 - **First-run setup page.** One task: the `h1` "Athlify einrichten", one sentence,
   then the token (first, with the hint where to find it), first and last name,
   username, password and confirmation, and one full-width `brand` button. Errors
