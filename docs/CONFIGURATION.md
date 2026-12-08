@@ -10,7 +10,7 @@ repository. Never commit credentials or tokens.
 | Local URL | `Properties/launchSettings.json` (`http` profile) | `http://localhost:5095`, GraphQL IDE at `/graphql` |
 | Environment | `ASPNETCORE_ENVIRONMENT` in `launchSettings.json` | `Development` |
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
-| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup. Endpoint tests swap in EF Core InMemory |
+| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). Endpoint tests swap in EF Core InMemory |
 | Development users | `Athlify:DevelopmentUser` (`Email`, `FirstName`, `LastName`) and `Athlify:DevelopmentUser:RegularUser` | In the `Development` environment, startup creates the Administrator if missing and provisions a regular user (default username and password `user`). Requests still require authentication and use the signed-in user's owner context. Administrator defaults: `admin@athlify.local`, `Athlify`, `Admin` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sample data | `Athlify.Api.Tests/DatabaseSeeds/` | Not written at startup. Run the explicit seed tests (`Category=DatabaseSeed`) against a database: copy `appsettings.example.json` to `appsettings.json` there (gitignored) and set `ConnectionStrings:postgres-db` and `Database:OwnerUserId`; the rows are inserted for that user. `InsertsTssTestScenario` (11 days) and `InsertsTssTrainingStory` (182 days) add activities with known TSS for the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) |
@@ -59,6 +59,45 @@ dialog) and exports it to `src/frontend/athlify/.certs/` as `dev.pem` and `dev.k
 folder is git-ignored and nothing needs to be set up by hand. If the export fails, the frontend
 falls back to `http://localhost:5096`. Delete `.certs/` to export again, for example after
 `dotnet dev-certs https --clean`.
+
+### Local Production run
+
+To try `Production` behavior locally, such as the [first start](#first-start),
+run the AppHost with the API's `http-production` launch profile:
+
+```powershell
+aspire run -- --api-lp http-production
+```
+
+This environment applies no migrations and has no usable signing key by
+default. Create `src/backend/Athlify.Api/appsettings.Production.json` first:
+
+```json
+{
+  "Database": {
+    "AutoMigrate": true
+  },
+  "Jwt": {
+    "SigningKey": "<at least 32 random bytes>"
+  }
+}
+```
+
+Generate the key with PowerShell 7:
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+```
+
+The file is git-ignored and excluded from Docker images. Never commit it:
+every `Production` host that has the file loads it. `dotnet publish` outside
+Docker includes it.
+
+The setup token is in the console log of the `cs-api` resource in the Aspire
+dashboard. The database volume is shared with `Development` runs, so after one
+of those an Administrator exists and the setup does not show. To start empty,
+stop the AppHost, remove its PostgreSQL container if one is left and run
+`docker volume rm athlify-postgres-data`. This deletes all local data.
 
 ### Database migrations
 
