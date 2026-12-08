@@ -1,6 +1,11 @@
 import { Box, Button, Dialog, Flex, Portal, Stack, Text } from '@chakra-ui/react'
-import type { CellValueChangedEvent, ColDef, ICellRendererParams } from 'ag-grid-community'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import type {
+  CellValueChangedEvent,
+  ColDef,
+  GridApi,
+  ICellRendererParams,
+} from 'ag-grid-community'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink, LuX } from 'react-icons/lu'
@@ -115,6 +120,8 @@ type ActivityMergeDialogProps = {
 
 const hiddenColumns = new Set(['merge', 'actions', 'name'])
 const alwaysShownColumns = new Set(['description', 'bike'])
+/** Column defaults of the originals table. */
+const originalColDef = { resizable: true, minWidth: 100 }
 
 /** A table of the original activities of a merged activity, with adding, removing, resetting and splitting. */
 export function ActivityMergeDialog(props: ActivityMergeDialogProps) {
@@ -148,6 +155,8 @@ function ActivityMergeDialogContent({
     `${merged?.mergedActivities.length ?? 0}:${fullscreen}`,
   )
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
+  const gridApi = useRef<GridApi<ActivityRow> | null>(null)
+  const [content, setContent] = useState<HTMLDivElement | null>(null)
   const mutations = useActivityMergeMutations()
   const parentRows = useMemo<ActivityRow[] | undefined>(
     () => (merged ? [{ ...merged }] : undefined),
@@ -228,6 +237,14 @@ function ActivityMergeDialogContent({
     <>
       <Dialog.Root
         open
+        onEscapeKeyDown={(event) => {
+          const api = gridApi.current
+          const cell = api?.getEditingCells()[0]
+          if (!api || !cell?.column) return
+          event.preventDefault()
+          api.stopEditing(true)
+          api.setFocusedCell(cell.rowIndex, cell.column, cell.rowPinned)
+        }}
         onOpenChange={(details) => {
           if (!mutations.isSaving && !details.open) onClose()
         }}
@@ -240,6 +257,7 @@ function ActivityMergeDialogContent({
           <Dialog.Backdrop />
           <Dialog.Positioner>
             <Dialog.Content
+              ref={setContent}
               colorPalette="brand"
               height="auto"
               maxH={fullscreen ? '100dvh' : 'calc(100dvh - 5rem)'}
@@ -327,8 +345,12 @@ function ActivityMergeDialogContent({
                       pinnedTopRowData={parentRows}
                       columnDefs={originalColumns}
                       getRowId={({ data: row }) => row.id}
-                      defaultColDef={{ resizable: true, minWidth: 100 }}
+                      defaultColDef={originalColDef}
                       onCellValueChanged={onCellValueChanged}
+                      popupParent={content}
+                      onGridReady={({ api }) => {
+                        gridApi.current = api
+                      }}
                     />
                   </Box>
                 </Stack>
