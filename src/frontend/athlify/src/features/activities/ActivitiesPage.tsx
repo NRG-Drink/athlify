@@ -37,6 +37,8 @@ const pageQuery = graphql`
     bikes(first: 200) {
       nodes {
         id
+        uid
+        hasPhoto
         brand
         model
         nickname

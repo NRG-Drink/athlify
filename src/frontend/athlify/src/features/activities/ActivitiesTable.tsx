@@ -18,7 +18,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
 import type { FilterOption } from './activityFilters'
 import type { ActivityGridFilterModel, ActivityQuery, ActivitySort } from './activityQuery'
-import { useActivitiesGridColumns } from './ActivitiesGridColumns'
+import { useActivitiesGridColumns, type BikeRecord } from './ActivitiesGridColumns'
 import type { ActivityRow } from './ActivitiesGridTypes'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
@@ -116,7 +116,7 @@ interface ActivitiesTableProps {
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
   bikes: readonly FilterOption[]
-  bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
+  bikeRecords: readonly BikeRecord[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
   tags: readonly FilterOption[]

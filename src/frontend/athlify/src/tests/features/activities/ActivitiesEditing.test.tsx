@@ -53,6 +53,8 @@ const base: Activity = {
 const canyon = {
   __typename: 'Bike',
   id: 'bike-1',
+  uid: 'bike-uid-1',
+  hasPhoto: false,
   brand: 'Canyon',
   model: 'Grail',
   nickname: null,
@@ -408,6 +410,71 @@ describe('ActivitiesPage editing', () => {
       await user.keyboard('{End}{Enter}')
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
       expect(calls(UPDATE)[0]).toMatchObject({ input: { mood: 5 } })
+    })
+  })
+
+  describe('entity pickers', () => {
+    const editing = (handler?: (operation: string) => unknown) => {
+      const server = serve([base])
+      return page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: base } }
+          : (handler?.(operation) ?? server.handler(operation)),
+      )
+    }
+    const openPicker = async (
+      user: ReturnType<typeof page>['user'],
+      colId: string,
+      name: string,
+    ) => {
+      await activityCell(base.date as string)
+      const cell = await waitFor(() => {
+        const found = table().querySelector<HTMLElement>(`[role="gridcell"][col-id="${colId}"]`)
+        expect(found).not.toBeNull()
+        return found!
+      })
+      await user.click(cell)
+      const search = await screen.findByRole('combobox', { name })
+      await waitFor(() => expect(search).toHaveFocus())
+      return search
+    }
+
+    it.each([
+      ['type', 'Typ', 'gravel', { typeId: 'type-gravel' }],
+      ['bike', 'Fahrrad', 'grail', { bikeId: 'bike-1' }],
+      ['gadgets', 'Gadgets', 'elemnt{ArrowDown} ', { gadgetIds: ['gadget-1'] }],
+      ['tags', 'Tags', 'intervall{ArrowDown} ', { tagIds: ['tag-1'] }],
+    ])('saves what the %s picker selects', async (colId, name, keys, input) => {
+      showColumns('date', colId as (typeof activitiesColumnIds)[number])
+      const { user, calls } = editing()
+      await openPicker(user, colId, name)
+      await user.keyboard(`${keys}{Enter}`)
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input })
+    })
+
+    it('creates a tag inside the picker and saves it', async () => {
+      showColumns('date', 'tags')
+      const { user, calls } = editing((operation) =>
+        operation === 'useCreateTagMutation'
+          ? { data: { createTag: { id: 'tag-2', name: 'Winter', color: null } } }
+          : undefined,
+      )
+      const search = await openPicker(user, 'tags', 'Tags')
+      await user.keyboard('Winter{Enter}')
+
+      await waitFor(() =>
+        expect(screen.getByRole('option', { name: 'Winter' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        ),
+      )
+      expect(search).toHaveFocus()
+      await user.keyboard('{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { tagIds: ['tag-2'] } })
     })
   })
 
