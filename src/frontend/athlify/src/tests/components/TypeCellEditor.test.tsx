@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
+import type { SuppressKeyboardEventParams } from 'ag-grid-community'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import { enterMovesToNextEditableCell } from '../../components/ag-grid/gridKeyboard'
 import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 
@@ -49,6 +51,22 @@ describe('TypeCellEditor', () => {
 
     expect(onCreateType).toHaveBeenCalledExactlyOnceWith('Bahn', expect.any(Function))
     expect(onValueChange).toHaveBeenLastCalledWith('type-new')
+  })
+
+  it('keeps Enter in the name field away from the grid', async () => {
+    const { user } = renderEditor()
+    await user.click(screen.getByRole('button', { name: 'Neuer Typ' }))
+    const field = await screen.findByRole('textbox', { name: 'Name des Typs' })
+    const tabToNextCell = vi.fn()
+
+    const suppressed = enterMovesToNextEditableCell({
+      event: { key: 'Enter', type: 'keydown', target: field },
+      editing: true,
+      api: { tabToNextCell },
+    } as unknown as SuppressKeyboardEventParams)
+
+    expect(suppressed).toBe(true)
+    expect(tabToNextCell).not.toHaveBeenCalled()
   })
 
   it('links to the management page in a new tab', () => {

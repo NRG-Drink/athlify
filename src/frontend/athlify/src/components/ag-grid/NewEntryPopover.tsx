@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
 import { MAX_NAME_LENGTH } from '../../lib/tags'
-import { keepEditorKeysExceptNavigation } from './gridKeyboard'
+import { ENTER_OWNER_ATTRIBUTE, keepEditorKeysExceptNavigation } from './gridKeyboard'
 
 interface NewEntryPopoverProps {
   buttonLabel: string
@@ -67,6 +67,7 @@ export function NewEntryPopover({
                 <Field.Label>{fieldLabel}</Field.Label>
                 <Input
                   ref={inputRef}
+                  {...{ [ENTER_OWNER_ATTRIBUTE]: true }}
                   size="sm"
                   maxLength={MAX_NAME_LENGTH}
                   value={name}
