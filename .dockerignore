@@ -12,3 +12,4 @@
 **/.vite
 **/coverage
 *.log
+**/appsettings.Production.json

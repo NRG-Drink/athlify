@@ -19,6 +19,7 @@ public class SetupPostgresTests
         {
             base.ConfigureWebHost(builder);
             builder.UseEnvironment("Production");
+            builder.UseSigningKey("setup-test-signing-key-of-at-least-32-bytes");
         }
     }
 
