@@ -393,6 +393,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   forms. A password change signs the user out. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
+**Entity picker** — The popup that edits a cell of the Activities table which
+  points to the user's own entries: type and bicycle (one value or none),
+  gadgets and tags (any number). It searches as the user types and, for types
+  and tags, creates a missing entry. The search covers the first 200 entries.
+
 **Tag** — A label that a user defines once and can assign to activities,
   bicycles, gadgets and Events. Tag names are unique per user, ignoring case.
   New tags can be created in the Activities grid, in the bicycle and gadget

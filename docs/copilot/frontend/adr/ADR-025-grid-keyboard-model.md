@@ -64,7 +64,13 @@ decided again how to open, confirm, cancel and give the focus back.
 ## Consequences
 
 - New pickers (entity picker, scale slider) use `CellEditorFrame` and follow
-  the key contract above; they need no key handling of their own.
+  the key contract above.
+- The entity picker handles Enter and Tab itself, because it has to set the
+  highlighted value before the grid moves on. Its search field is marked
+  `data-editor-owns-navigation`, so the grid leaves both keys to it; Escape
+  stays with the grid. It is built on a plain combobox and listbox instead of
+  the Chakra `Combobox`, whose own key and blur handling would compete with
+  the grid's.
 - An editor that needs Enter (a text area) marks the element with
   `data-editor-owns-enter`.
 - `enterNavigatesVerticallyAfterEdit` stays off; Enter moves sideways.
