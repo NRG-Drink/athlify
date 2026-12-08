@@ -101,7 +101,8 @@ follows the operating system. Every rule below holds in both modes.
   (`lib/tagColors.ts`) gives the built-in Chakra palette the user chose for the
   tag (`TAG_COLORS`, picked from swatches, never a free colour code) or, without
   a choice, one derived from the tag's id, orange included, so one tag looks the
-  same everywhere. Use it for tags only.
+  same everywhere. Event types use the same swatches (without the automatic
+  choice) for their chart markers.
 - **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients

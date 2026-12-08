@@ -212,9 +212,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   break or goal, with an Event type, a start date and an optional end date.
   See [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Event type** — The kind of an Event: crash, injury, illness, repair, break,
-  goal or other. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Event type** — A kind of Event that each user defines, with a name and a
+  predefined colour for the chart markers; an Event may have none. The initial
+  set has crash, injury, illness, repair, break, goal and other. See
+  [ADR-027](copilot/adr/ADR-027-activity-types-as-user-records.md).
 
 **Filter** — A selection that determines which data is displayed in a view.
 
@@ -259,7 +260,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   rides are recognized as indoor is still open. See
   [`activity-management.md`](concept/activity-management.md).
 
-**Initial set** — The activity types and tags a new account starts with, in
+**Initial set** — The activity types, Event types and tags a new account starts with, in
   its language. They are ordinary entries afterwards; "restore" adds the missing
   ones again. See [`CONCEPT.md`](concept/CONCEPT.md).
 

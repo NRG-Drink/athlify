@@ -52,9 +52,9 @@ The frontend provides domain functions through an understandable, responsive use
     period) side by side with the same filters;
 - manage bicycles in the Garage, including one optional replaceable photo per
   bicycle;
-- manage their own activity types and tags (initial set, create, rename,
-  delete with a confirmation that says where a used one is used) and give
-  tags a predefined colour;
+- manage their own activity types, Event types and tags (initial set, create,
+  rename, delete with a confirmation that says where a used one is used) and
+  give tags and Event types a predefined colour;
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
@@ -116,8 +116,8 @@ When requirements compete, first preserve data ownership and safe activity manag
 - Which TSS values are permitted without power or heart-rate data?
 - How are Wahoo rides unambiguously recognized as indoor?
 
-Tags (managed per user), merge membership (exclusive) and the value domains of
-mood, effort, wind and Event type are decided; see
+Tags and types (managed per user), merge membership (exclusive) and the value domains of
+mood, effort and wind are decided; see
 [`data-model.md`](../../concept/data-model.md) and
 [ADR-010](../adr/ADR-010-activity-and-event-value-domains.md) and
 [ADR-026](../adr/ADR-026-mood-and-wind-as-integers.md) (mood and wind are integers from 1 to 5).

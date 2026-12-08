@@ -1,7 +1,7 @@
 # ADR-010: Fixed value domains for mood, effort, wind and Event type
 
 **Date**: 2026-10-07
-**Status**: Proposed; the `mood` and `wind` part is superseded by [ADR-026](ADR-026-mood-and-wind-as-integers.md) and the `ActivityType` enum by [ADR-027](ADR-027-activity-types-as-user-records.md)
+**Status**: Proposed; the `mood` and `wind` part is superseded by [ADR-026](ADR-026-mood-and-wind-as-integers.md) and the `ActivityType` enum and the Event type by [ADR-027](ADR-027-activity-types-as-user-records.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context

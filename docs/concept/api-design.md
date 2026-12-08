@@ -26,7 +26,7 @@ those rules.
 | Bikes | List, create, edit and delete | Implemented |
 | Bike photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
-| Tags and activity types | List, create, change, delete and restore the initial set | Implemented |
+| Tags, activity types and Event types | List, create, change, delete and restore the initial set | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
 | Saved views | List per page, save (create or replace by name), update (with optional rename) and delete | Implemented |
@@ -147,8 +147,9 @@ still planned.
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags in alphabetical order, with an optional `color` (one of `TagColor`; empty means automatic). Names are trimmed, 1–50 characters and unique per user ignoring case (rule `NAME_TAKEN`). `usage` counts the visible activities, bicycles, gadgets and Events that carry the tag. Deleting a tag removes it from every record. |
 | `activityTypes`, `createActivityType`, `updateActivityType`, `deleteActivityType` | Activity types with `name` and `activityCount`, ordered and named like tags. Deleting a type clears it on its activities (hidden ones included). `ActivityInput.typeId` is optional and must be a type of the caller. |
+| `eventTypes`, `createEventType`, `updateEventType`, `deleteEventType` | Event types with `name`, `color` (one of `TagColor`; gray when omitted on create, unchanged when omitted on update) and `eventCount`, ordered and named like tags. Deleting a type clears it on its Events. |
 | `restoreInitialTagsAndTypes` | Adds the entries of the initial set that are missing; existing ones are not changed. |
-| `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with a required `type`, an optional `endDate` not before `startDate` and `tags`. |
+| `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with an optional `type` (`EventInput.typeId`, a type of the caller; filtered and sorted through the type), an optional `endDate` not before `startDate` and `tags`. |
 | `me`, `updateMe` | The signed-in user (email, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
 
 ## Saved views
