@@ -33,7 +33,7 @@ import { ActivityMergeDialog } from './ActivityMergeDialog'
 import { useActivitiesRows } from './useActivitiesRows'
 import { useActivityMergeMutations } from './useActivityMergeMutations'
 import { useActivityRowActions } from './useActivityRowActions'
-import { useReloadOnChangedOrRemoved } from './useReloadOnChangedOrRemoved'
+import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
 
 const pageQuery = graphql`
   query ActivitiesTablePageQuery(

@@ -18,7 +18,7 @@ import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
 import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { moods, winds, type FilterOption } from './activityFilters'
-import { ActivityTypeCellEditor } from './ActivityTypeCellEditor'
+import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
 import type { Formatter } from '../../i18n/useFormat'
 import {
   effortLevel,
@@ -378,7 +378,7 @@ export function useActivitiesGridColumns({
           Object.assign(data, { type })
           return true
         },
-        cellEditor: ActivityTypeCellEditor,
+        cellEditor: TypeCellEditor,
         cellEditorPopup: true,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
           options: selectionOptions(
@@ -387,6 +387,7 @@ export function useActivitiesGridColumns({
             ({ name }) => name,
           ),
           label: t('activities.columns.type'),
+          newLabel: t('activityTypes.new'),
           onCreateType,
           isCreatingType,
         }),

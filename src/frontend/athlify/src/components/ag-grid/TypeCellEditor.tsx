@@ -2,24 +2,25 @@ import { NativeSelect, Stack } from '@chakra-ui/react'
 import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keepEditorKeysExceptNavigation } from '../../components/ag-grid/gridKeyboard'
-import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
-import type { FilterOption } from './activityFilters'
-import type { ActivityRow } from './ActivitiesGridTypes'
+import { ManageTagsAndTypesLink } from '../ManageTagsAndTypesLink'
+import { keepEditorKeysExceptNavigation } from './gridKeyboard'
 import { NewEntryPopover } from './NewEntryPopover'
 
-type Props = CustomCellEditorProps<ActivityRow, string> & {
-  options: readonly FilterOption[]
+type Props = CustomCellEditorProps<unknown, string> & {
+  options: readonly { id: string; label: string }[]
   label: string
+  newLabel: string
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
 }
 
-export function ActivityTypeCellEditor({
+/** Picks the type of an activity or an Event, or none, and creates a missing one. */
+export function TypeCellEditor({
   value,
   onValueChange,
   options,
   label,
+  newLabel,
   onCreateType,
   isCreatingType,
 }: Props) {
@@ -48,7 +49,7 @@ export function ActivityTypeCellEditor({
         <NativeSelect.Indicator />
       </NativeSelect.Root>
       <NewEntryPopover
-        buttonLabel={t('activityTypes.new')}
+        buttonLabel={newLabel}
         fieldLabel={t('activityTypes.name')}
         isCreating={isCreatingType}
         onCreate={onCreateType}

@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
-import { ActivityTypeCellEditor } from '../../../features/activities/ActivityTypeCellEditor'
+import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
+import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 
-type Props = ComponentProps<typeof ActivityTypeCellEditor>
+type Props = ComponentProps<typeof TypeCellEditor>
 
 function renderEditor() {
   const onValueChange = vi.fn()
@@ -17,6 +17,7 @@ function renderEditor() {
     value: 'type-road',
     onValueChange,
     label: 'Typ',
+    newLabel: 'Neuer Typ',
     options: [{ id: 'type-road', label: 'Strasse' }],
     onCreateType,
     isCreatingType: false,
@@ -24,14 +25,14 @@ function renderEditor() {
   render(
     <MemoryRouter>
       <ChakraProviderAthlify>
-        <ActivityTypeCellEditor {...props} />
+        <TypeCellEditor {...props} />
       </ChakraProviderAthlify>
     </MemoryRouter>,
   )
   return { onValueChange, onCreateType, user: userEvent.setup() }
 }
 
-describe('ActivityTypeCellEditor', () => {
+describe('TypeCellEditor', () => {
   it('can take the type away', async () => {
     const { user, onValueChange } = renderEditor()
 

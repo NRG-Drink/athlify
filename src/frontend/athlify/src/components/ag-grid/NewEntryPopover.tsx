@@ -2,8 +2,8 @@ import { Button, Field, HStack, Input, Popover, Stack } from '@chakra-ui/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
-import { keepEditorKeysExceptNavigation } from '../../components/ag-grid/gridKeyboard'
 import { MAX_NAME_LENGTH } from '../../lib/tags'
+import { keepEditorKeysExceptNavigation } from './gridKeyboard'
 
 interface NewEntryPopoverProps {
   buttonLabel: string
