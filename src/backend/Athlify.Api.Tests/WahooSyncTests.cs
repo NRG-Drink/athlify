@@ -56,7 +56,7 @@ public class WahooSyncTests
         var imported = await ActivitiesAsync(client);
         var edited = imported[0].GetProperty("id").GetString();
         await DataAsync(client, UpdateActivityMutation,
-            new { id = edited, input = ActivityInput(date: Start, distance: 99) });
+            new { id = edited, input = ActivityInput(date: Start, distance: 99, tss: 70) });
         var second = await ImportAsync(client);
         var after = await ActivitiesAsync(client);
         var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
@@ -72,7 +72,7 @@ public class WahooSyncTests
         await Assert.That(after.Count).IsEqualTo(2);
         var kept = after.Single(a => a.GetProperty("id").GetString() == edited);
         await Assert.That(kept.GetProperty("distance").GetDouble()).IsEqualTo(99);
-        await Assert.That(kept.GetProperty("tss").GetDouble()).IsEqualTo(55);
+        await Assert.That(kept.GetProperty("tss").GetDouble()).IsEqualTo(70);
         await Assert.That(status.GetProperty("lastSyncStatus").GetString()).IsEqualTo("SUCCESS");
         await Assert.That(IsNull(status.GetProperty("lastSyncAt"))).IsFalse();
     }
@@ -136,6 +136,23 @@ public class WahooSyncTests
         await Assert.That(activity.GetProperty("tss").GetDouble()).IsEqualTo(55);
         await Assert.That(again.GetProperty("duplicates").GetArrayLength()).IsEqualTo(0);
         await Assert.That(again.GetProperty("newRideCount").GetInt32()).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task LinkingDoesNotOverwriteAManualTss()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await ConnectedClientAsync(factory);
+        await CreateActivityAsync(client, ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500, tss: 90));
+        factory.Wahoo.Workouts.Add(Workout(1, Start));
+
+        var duplicate = (await PreviewAsync(client)).GetProperty("duplicates")[0];
+        var activityId = duplicate.GetProperty("match").GetProperty("activityId").GetString();
+        var result = await ImportAsync(client, Decision(1, "LINK", activityId));
+        var activity = (await ActivitiesAsync(client)).Single();
+
+        await Assert.That(result.GetProperty("linkedCount").GetInt32()).IsEqualTo(1);
+        await Assert.That(activity.GetProperty("tss").GetDouble()).IsEqualTo(90);
     }
 
     [Test]

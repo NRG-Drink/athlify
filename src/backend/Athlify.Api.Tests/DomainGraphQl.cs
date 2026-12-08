@@ -94,6 +94,7 @@ public static class DomainGraphQl
         string[]? gadgetIds = null,
         int? elapsedTime = null,
         string? name = null,
+        double? tss = null,
         params string[] tagIds) => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
@@ -102,6 +103,7 @@ public static class DomainGraphQl
             elapsedTime,
             distance,
             elevationGain,
+            tss,
             name,
             description = (string?)null,
             heartRateMin,

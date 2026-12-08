@@ -710,6 +710,7 @@ input ActivityInput {
   elapsedTime: Int
   distance: Float!
   elevationGain: Float
+  tss: Float
   name: String
   description: String
   heartRateMin: Int

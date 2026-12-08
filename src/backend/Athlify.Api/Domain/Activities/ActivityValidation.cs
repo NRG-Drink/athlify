@@ -10,6 +10,8 @@ public sealed class ActivityValidation
     public const int MaxHeartRate = 250;
     public const int MinScale = 1;
     public const int MaxScale = 5;
+    /// <summary>High enough for the summed TSS of a merged multi-day tour.</summary>
+    public const int MaxTss = 10_000;
 
     public void ThrowIfInvalid(ActivityInput input, DateTime now)
     {
@@ -18,6 +20,7 @@ public sealed class ActivityValidation
         errors.AddIf(input.ElapsedTime < input.Time, "Elapsed time must not be shorter than the time.");
         errors.AddIf(!(input.Distance >= 0), "Distance must not be negative.");
         errors.AddIf(input.ElevationGain < 0, "Elevation gain must not be negative.");
+        errors.AddIf(input.Tss is < 0 or > MaxTss, $"TSS must be between 0 and {MaxTss}.");
         errors.AddIf(UtcDateTime.Normalize(input.Date) > now.AddDays(UtcDateTime.FutureToleranceDays), "The date must not be in the future.");
         errors.AddIf(input.Effort is < 1 or > 10, "Effort must be between 1 and 10.");
         errors.AddIf(input.Mood is < MinScale or > MaxScale, $"Mood must be between {MinScale} and {MaxScale}.");
