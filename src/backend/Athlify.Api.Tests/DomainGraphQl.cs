@@ -27,8 +27,13 @@ public static class DomainGraphQl
             "mutation($input: ActivityTypeInput!) { createActivityType(activityType: $input) { id } }",
             new { input = new { name } })).GetProperty("createActivityType"));
 
-    public static string? TypeName(JsonElement activity) =>
-        IsNull(activity.GetProperty("type")) ? null : activity.GetProperty("type").GetProperty("name").GetString();
+    public static async Task<string> CreateEventTypeAsync(HttpClient client, string name) =>
+        Id((await DataAsync(client,
+            "mutation($input: EventTypeInput!) { createEventType(eventType: $input) { id } }",
+            new { input = new { name } })).GetProperty("createEventType"));
+
+    public static string? TypeName(JsonElement record) =>
+        IsNull(record.GetProperty("type")) ? null : record.GetProperty("type").GetProperty("name").GetString();
 
     public static Dictionary<string, object?> With(object input, string field, object? value)
     {

@@ -1,4 +1,6 @@
 using Athlify.Api.Domain.Events;
+using Athlify.Api.Domain.Tags;
+using Athlify.Api.Domain.Users;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,10 +20,14 @@ public class EventSeeds(DatabaseSeedsFixture database)
             throw new ArgumentOutOfRangeException(nameof(numberOfEntries), "At least one Event must be inserted.");
         }
 
+        await new InitialTagsAndTypes().AddMissingAsync(database.Context, database.OwnerUserId, Language.En, default);
+        await database.Context.SaveChangesAsync();
+        var types = await database.Context.EventTypes.OrderBy(type => type.Id).ToListAsync();
+
         var eventFaker = new Faker<Event>()
             .UseSeed(seed)
             .RuleFor(databaseEvent => databaseEvent.Name, faker => faker.Lorem.Sentence(4))
-            .RuleFor(databaseEvent => databaseEvent.Type, faker => faker.PickRandom(Enum.GetValues<EventType>()))
+            .RuleFor(databaseEvent => databaseEvent.Type, faker => faker.PickRandom<EventType>(types))
             .RuleFor(databaseEvent => databaseEvent.Description, faker => faker.Lorem.Sentence())
             .RuleFor(
                 databaseEvent => databaseEvent.StartDate,

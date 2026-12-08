@@ -62,18 +62,23 @@ public class InitialSavedViewTests : WebApiTestBase
     }
 
     [Test]
-    [Arguments("DE", "Gravel,Indoor,Mountainbike,Strasse", "Erholung,Gruppenausfahrt,Pendeln,Rennen,Training,Urlaub")]
-    [Arguments("EN", "Gravel,Indoor,Mountain,Road", "Commute,Group ride,Race,Recovery,Training,Vacation")]
-    public async Task ANewUserStartsWithTagsAndActivityTypesInTheirLanguage(string language, string types, string tags)
+    [Arguments("DE", "Gravel,Indoor,Mountainbike,Strasse", "Erholung,Gruppenausfahrt,Pendeln,Rennen,Training,Urlaub",
+        "Krankheit,Pause,Reparatur,Sonstiges,Sturz,Verletzung,Ziel")]
+    [Arguments("EN", "Gravel,Indoor,Mountain,Road", "Commute,Group ride,Race,Recovery,Training,Vacation",
+        "Break,Crash,Goal,Illness,Injury,Other,Repair")]
+    public async Task ANewUserStartsWithTagsAndTypesInTheirLanguage(
+        string language, string types, string tags, string eventTypes)
     {
         var client = await CreateUserThroughAdminAsync("mia@example.com", language);
 
-        var data = await DataAsync(client, "query { activityTypes { nodes { name } } tags { nodes { name } } }");
+        var data = await DataAsync(client, "query { activityTypes { nodes { name } } eventTypes { nodes { name } } tags { nodes { name } } }");
 
         var typeNodes = Nodes(data, "activityTypes");
         await Assert.That(string.Join(',', typeNodes.Select(t => t.GetProperty("name").GetString()))).IsEqualTo(types);
         await Assert.That(string.Join(',', Nodes(data, "tags").Select(t => t.GetProperty("name").GetString())))
             .IsEqualTo(tags);
+        await Assert.That(string.Join(',', Nodes(data, "eventTypes").Select(t => t.GetProperty("name").GetString())))
+            .IsEqualTo(eventTypes);
     }
 
     [Test]

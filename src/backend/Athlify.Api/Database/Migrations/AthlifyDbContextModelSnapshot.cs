@@ -507,9 +507,58 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
-                    b.Property<string>("Type")
+                    b.Property<int?>("TypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TypeId");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "StartDate");
+
+                    b.ToTable("Events");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Events.EventType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("SystemKey")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("Uid")
                         .HasColumnType("uuid");
@@ -522,9 +571,13 @@ namespace Athlify.Api.Database.Migrations
                     b.HasIndex("Uid")
                         .IsUnique();
 
-                    b.HasIndex("UserId", "StartDate");
+                    b.HasIndex("UserId", "NormalizedName")
+                        .IsUnique();
 
-                    b.ToTable("Events");
+                    b.HasIndex("UserId", "SystemKey")
+                        .IsUnique();
+
+                    b.ToTable("EventTypes");
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Gadgets.Gadget", b =>
@@ -1075,6 +1128,22 @@ namespace Athlify.Api.Database.Migrations
 
             modelBuilder.Entity("Athlify.Api.Domain.Events.Event", b =>
                 {
+                    b.HasOne("Athlify.Api.Domain.Events.EventType", "Type")
+                        .WithMany("Events")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Events.EventType", b =>
+                {
                     b.HasOne("Athlify.Api.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -1211,6 +1280,11 @@ namespace Athlify.Api.Database.Migrations
                     b.Navigation("Activities");
 
                     b.Navigation("MaintenanceCycles");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Events.EventType", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Gadgets.Gadget", b =>

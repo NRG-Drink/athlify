@@ -53,7 +53,8 @@ public sealed partial class EventMutation(EventValidation eventValidation, Event
         CancellationToken cancellationToken)
     {
         eventValidation.ThrowIfInvalid(@event);
-        var existing = await db.Events.Include(e => e.Tags).FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        var existing = await db.Events.Include(e => e.Tags).Include(e => e.Type)
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
         if (existing is null)
         {
             return null;
@@ -84,10 +85,12 @@ public sealed partial class EventMutation(EventValidation eventValidation, Event
 
     private static async Task ApplyAsync(Event target, EventInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
+        var type = await Links.LoadOptionalAsync(db.EventTypes, input.TypeId, "Event type", cancellationToken);
         var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
 
         target.Name = input.Name.Trim();
-        target.Type = input.Type;
+        target.Type = type;
+        target.TypeId = type?.Id;
         target.Description = Text.OrNull(input.Description);
         target.StartDate = input.StartDate;
         target.EndDate = input.EndDate;
