@@ -179,7 +179,8 @@ header.
 Compose requires `JWT_SIGNING_KEY` in `.env`: at least 32 random bytes that
 sign access tokens. Generate one with `openssl rand -base64 48` (or
 `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))` in
-PowerShell). The application refuses to start with a short or default key.
+PowerShell). With a short or default key the application stops at startup and the log
+names the key problem.
 The service sets `Database__AutoMigrate=true`, so pending migrations are
 applied at startup in every environment.
 

@@ -1,6 +1,7 @@
 ﻿using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -16,10 +17,18 @@ public static class WebapplicationBuilderExtensions
             .AddHttpContextAccessor()
             .AddAuthorization(e => ConfigureAuthorizationOptions(e, builder.Configuration))
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(e => ConfigureJwtOptions(e, builder.Configuration));
+            .AddJwtBearer();
 
         builder.Services
-            .Configure<JwtOptions>(jwtConfigSection)
+            .AddOptions<JwtOptions>()
+            .Bind(jwtConfigSection)
+            .ValidateOnStart();
+        builder.Services
+            .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtOptions>>((options, jwtOptions) => ConfigureJwtOptions(options, jwtOptions.Value));
+
+        builder.Services
+            .AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>()
             .Configure<PasswordPolicyOptions>(builder.Configuration.GetSection(PasswordPolicyOptions.SectionName))
             .AddSingleton<PasswordPolicy>()
             .AddScoped<ITokenService, TokenService>()
@@ -43,21 +52,8 @@ public static class WebapplicationBuilderExtensions
         options.AddPolicy("User", policy => policy.RequireRole(nameof(UserRole.User)));
     }
 
-    private static void ConfigureJwtOptions(JwtBearerOptions options, ConfigurationManager config)
+    private static void ConfigureJwtOptions(JwtBearerOptions options, JwtOptions jwtOptions)
     {
-        var defaults = new JwtOptions();
-        var jwtOptions = config.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? defaults;
-
-        if (Encoding.UTF8.GetByteCount(jwtOptions.SigningKey) < 32)
-        {
-            throw new InvalidOperationException("JWT signing key must be at least 32 bytes.");
-        }
-
-        if (defaults.SigningKey == jwtOptions.SigningKey)
-        {
-            throw new InvalidOperationException("JWT signing key cannot be the default key, please change it.");
-        }
-
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey));
 
         options.MapInboundClaims = false;
