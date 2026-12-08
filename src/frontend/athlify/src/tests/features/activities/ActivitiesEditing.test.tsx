@@ -301,6 +301,68 @@ describe('ActivitiesPage editing', () => {
     })
   })
 
+  describe('TSS', () => {
+    const loaded: Activity = { ...base, tss: 1234.5 }
+    const render = () => {
+      showColumns('date', 'tss')
+      return page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: loaded } }
+          : serve([loaded]).handler(operation),
+      )
+    }
+    const openEditor = async ({ user }: ReturnType<typeof render>) => {
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: "1'235" })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      return screen.findByDisplayValue('1234.5')
+    }
+
+    it('saves an edited TSS', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '90,5{Enter}')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { tss: 90.5, distance: 42.5 } })
+    })
+
+    it('clears the TSS', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.keyboard('{Enter}')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { tss: null } })
+    })
+
+    it('rejects a negative TSS with a message', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '-5{Enter}')
+
+      expect(await screen.findByText('Bitte einen Wert ab 0 eingeben.')).toBeInTheDocument()
+      expect(view.calls(UPDATE)).toHaveLength(0)
+    })
+
+    it('cancels with Escape', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '5{Escape}')
+
+      await waitFor(() => expect(screen.queryByDisplayValue('5')).not.toBeInTheDocument())
+      expect(view.calls(UPDATE)).toHaveLength(0)
+    })
+  })
+
   describe('effort, mood and wind', () => {
     it('saves an edited effort next to the mood and wind cells', async () => {
       showColumns('date', 'effort', 'mood', 'wind')

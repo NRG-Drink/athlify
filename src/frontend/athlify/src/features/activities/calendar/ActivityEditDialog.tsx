@@ -129,6 +129,12 @@ export function ActivityEditDialog({
               onChange={(value) => set('elevationGain', value)}
               error={errors.elevationGain}
             />
+            <NumberField
+              label={t('activities.columns.tss')}
+              value={values.tss}
+              onChange={(value) => set('tss', value)}
+              error={errors.tss}
+            />
             <SelectField
               label={t('activities.columns.bike')}
               value={values.bikeId}

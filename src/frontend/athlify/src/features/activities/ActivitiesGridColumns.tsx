@@ -537,6 +537,8 @@ export function useActivitiesGridColumns({
         sortable: true,
         filter: 'agNumberColumnFilter',
         filterParams: numberFilterParams,
+        editable: !isUpdating,
+        cellEditor: 'agTextCellEditor',
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
       },

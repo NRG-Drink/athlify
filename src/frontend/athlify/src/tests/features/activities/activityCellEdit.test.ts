@@ -12,6 +12,7 @@ const row: ActivityInputSource = {
   elapsedTime: 9000,
   distance: 42.5,
   elevationGain: 300,
+  tss: 80,
   description: 'Morning ride',
   heartRateMin: 110,
   heartRateAverage: 140,
@@ -27,7 +28,7 @@ const row: ActivityInputSource = {
 describe('activityInputFromCellChange', () => {
   it('keeps the elapsed time when another cell changes, and clears or sets it from its own', () => {
     expect(activityInputFromCellChange(row, 'distance', '50', t)).toMatchObject({
-      input: { elapsedTime: 9000 },
+      input: { elapsedTime: 9000, tss: 80 },
     })
     expect(activityInputFromCellChange(row, 'elapsedTime', '2:45', t)).toMatchObject({
       input: { elapsedTime: 9900 },
@@ -93,6 +94,14 @@ describe('activityInputFromCellChange', () => {
       })
   })
 
+  it.each([
+    ['-1', 'Bitte einen Wert ab 0 eingeben.'],
+    ['viel', 'Bitte eine Zahl eingeben.'],
+    ['10001', 'Höchstens 10000 TSS.'],
+  ])('rejects a TSS of %s', (value, error) => {
+    expect(activityInputFromCellChange(row, 'tss', value, t)).toEqual({ error })
+  })
+
   it('ignores columns which are not editable activity inputs', () => {
     expect(activityInputFromCellChange(row, 'averageSpeed', 25, t)).toBeNull()
   })
@@ -103,6 +112,8 @@ describe('activityInputFromCellChange', () => {
     ['description', 'Intervalle', { description: 'Intervalle' }],
     ['distance', '50,5', { distance: 50.5 }],
     ['elevationGain', '', { elevationGain: null }],
+    ['tss', '120,5', { tss: 120.5 }],
+    ['tss', '', { tss: null }],
     ['heartRateMin', '100', { heartRateMin: 100 }],
     ['heartRateMax', '180', { heartRateMax: 180 }],
     ['effort', '8', { effort: 8 }],
