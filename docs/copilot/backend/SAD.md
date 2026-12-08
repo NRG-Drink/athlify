@@ -25,7 +25,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The Body-Stats page calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
-| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory in tests | Schema through EF Core migrations, applied at startup ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
+| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql` |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
@@ -176,7 +176,9 @@ src/backend/
   setup token; `FirstAdminCreator` saves the user and the initial presets in one
   transaction after a PostgreSQL advisory lock and a recheck. It is
   initialized at every start, also with `Database:AutoMigrate` off.
-- At startup the API applies pending migrations and, only in the
+- With `Database:AutoMigrate` off, `DatabaseSchema` logs the pending migrations
+  as an error at startup, and `/health/ready` answers `503` until none are left.
+- With it on, the API applies pending migrations at startup and, only in the
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
   `DatabaseSeed` tests in `Athlify.Api.Tests/DatabaseSeeds/` insert random
