@@ -19,6 +19,7 @@ const garageEquipmentFields = graphql`
     tags {
       id
       name
+      color
     }
     maintenanceCycles {
       id

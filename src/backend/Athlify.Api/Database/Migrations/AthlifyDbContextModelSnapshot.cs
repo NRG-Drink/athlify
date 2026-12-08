@@ -124,9 +124,8 @@ namespace Athlify.Api.Database.Migrations
                     b.Property<double?>("Tss")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int?>("TypeId")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("Uid")
                         .HasColumnType("uuid");
@@ -146,6 +145,8 @@ namespace Athlify.Api.Database.Migrations
 
                     b.HasIndex("MergedIntoId");
 
+                    b.HasIndex("TypeId");
+
                     b.HasIndex("Uid")
                         .IsUnique();
 
@@ -156,6 +157,54 @@ namespace Athlify.Api.Database.Migrations
                         .HasFilter("\"WahooWorkoutId\" IS NOT NULL");
 
                     b.ToTable("Activities");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Activities.ActivityType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("SystemKey")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Uid")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "NormalizedName")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "SystemKey")
+                        .IsUnique();
+
+                    b.ToTable("ActivityTypes");
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Auth.RefreshToken", b =>
@@ -596,6 +645,9 @@ namespace Athlify.Api.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Color")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -921,6 +973,11 @@ namespace Athlify.Api.Database.Migrations
                         .HasForeignKey("MergedIntoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Athlify.Api.Domain.Activities.ActivityType", "Type")
+                        .WithMany("Activities")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Athlify.Api.Domain.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -930,6 +987,17 @@ namespace Athlify.Api.Database.Migrations
                     b.Navigation("Bike");
 
                     b.Navigation("MergedInto");
+
+                    b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Activities.ActivityType", b =>
+                {
+                    b.HasOne("Athlify.Api.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Auth.RefreshToken", b =>
@@ -1131,6 +1199,11 @@ namespace Athlify.Api.Database.Migrations
             modelBuilder.Entity("Athlify.Api.Domain.Activities.Activity", b =>
                 {
                     b.Navigation("MergedActivities");
+                });
+
+            modelBuilder.Entity("Athlify.Api.Domain.Activities.ActivityType", b =>
+                {
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Bikes.Bike", b =>

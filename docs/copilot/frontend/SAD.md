@@ -133,7 +133,7 @@ the complete overview and no longer select tabs.
   moves the focus to the first one. "Log service" in a maintenance row reports
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
-  Activities, adds a new tag to that list without a refetch.
+  Activities, inserts a new tag into that list alphabetically without a refetch.
 - Cards and rows show price and description (gadgets also the purchase date)
   behind a "Details" fold that only exists when there is something to show.
 - The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
@@ -148,7 +148,7 @@ the complete overview and no longer select tabs.
 
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
-([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
+([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, activity types,
 tags, Grouping, Compare mode, Presets stored per user; a new user starts with the six Initial presets, which are plain Presets afterwards, [ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
 Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
@@ -180,7 +180,12 @@ managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
 backend revokes all refresh tokens), and the account language is applied at the
-start of every session by `AuthAndRelayProvider`. The `/activities` view is a
+start of every session by `AuthAndRelayProvider`. The `/settings/tags-and-types`
+view lists activity types and tags (`features/settings/tags-and-types/`) and
+reloads after every change. Pages that offer types or tags refetch them when the
+tab gets the focus again, and filters, Saved views and Presets drop the ids of
+deleted entries once the complete lists are loaded (`pruneActivityFilters`).
+The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
 the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
@@ -237,6 +242,7 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
+| `/settings/tags-and-types` | Tags and types: create, rename, delete, tag colour, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |

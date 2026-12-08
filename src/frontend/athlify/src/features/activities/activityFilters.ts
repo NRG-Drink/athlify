@@ -1,8 +1,5 @@
 import type { ChecklistOption } from '../../components/Checklist'
 
-export const activityTypes = ['ROAD', 'MOUNTAIN', 'GRAVEL', 'INDOOR'] as const
-export type ActivityType = (typeof activityTypes)[number]
-
 /** Wind from 1 (calm) to 5 (stormy), as text because the pickers and the URL carry text; the API takes the number. */
 export const winds = ['1', '2', '3', '4', '5'] as const
 export type Wind = (typeof winds)[number]
@@ -32,10 +29,46 @@ export function upgradeLegacyScale(value: string): string {
 
 /** Each filter holds the ticked values; an empty or missing list means the filter is off. */
 export interface ActivityFilters {
-  types?: ActivityType[]
+  typeIds?: string[]
   bikeIds?: string[]
   tagIds?: string[]
   winds?: Wind[]
+}
+
+/** The ids that still exist; a missing set means they are not all known, so nothing is dropped. */
+export interface KnownActivityIds {
+  typeIds?: ReadonlySet<string>
+  tagIds?: ReadonlySet<string>
+}
+
+/** The ids of a loaded list, or undefined when the list is missing or holds only its first page. */
+export function knownIds(
+  connection:
+    | {
+        readonly nodes?: ReadonlyArray<{ readonly id: string }> | null
+        readonly pageInfo?: { readonly hasNextPage: boolean }
+      }
+    | null
+    | undefined,
+): ReadonlySet<string> | undefined {
+  if (!connection?.nodes || connection.pageInfo?.hasNextPage) return undefined
+  return new Set(connection.nodes.map(({ id }) => id))
+}
+
+/** Drops filter values of deleted types and tags; returns the same object when there are none. */
+export function pruneActivityFilters(
+  filters: ActivityFilters,
+  known: KnownActivityIds,
+): ActivityFilters {
+  const prune = (ids: string[] | undefined, existing: ReadonlySet<string> | undefined) => {
+    if (!ids || !existing || ids.every((id) => existing.has(id))) return ids
+    return orUndefined(ids.filter((id) => existing.has(id)))
+  }
+  const typeIds = prune(filters.typeIds, known.typeIds)
+  const tagIds = prune(filters.tagIds, known.tagIds)
+  return typeIds === filters.typeIds && tagIds === filters.tagIds
+    ? filters
+    : { ...filters, typeIds, tagIds }
 }
 
 /** The URL parameter of the bike filter before vehicles were renamed to bikes. */
@@ -72,7 +105,7 @@ const orUndefined = <T>(list: T[]) => (list.length > 0 ? list : undefined)
 
 export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
   return {
-    types: orUndefined(enumValues(activityTypes, readValues(params, 'type'))),
+    typeIds: orUndefined(readValues(params, 'type')),
     bikeIds: orUndefined([
       ...new Set([
         ...readValues(params, 'bike'),
@@ -87,12 +120,12 @@ export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
 /** OR within a filter (`in`); the filters are combined with AND by the backend. */
 export function activityFiltersToWhere(filters: ActivityFilters) {
   const where: {
-    type?: { in: ActivityType[] }
+    type?: { id: { in: string[] } }
     bike?: { id: { in: string[] } }
     tags?: { some: { id: { in: string[] } } }
     wind?: { in: number[] }
   } = {}
-  if (filters.types) where.type = { in: filters.types }
+  if (filters.typeIds) where.type = { id: { in: filters.typeIds } }
   if (filters.bikeIds) where.bike = { id: { in: filters.bikeIds } }
   if (filters.tagIds) where.tags = { some: { id: { in: filters.tagIds } } }
   if (filters.winds) where.wind = { in: filters.winds.map(Number) }
@@ -101,7 +134,7 @@ export function activityFiltersToWhere(filters: ActivityFilters) {
 
 /** Each filter key, in column order, with the field of ActivityFilters that holds its values. The key is also the URL parameter. */
 export const activityFilterFields = {
-  type: 'types',
+  type: 'typeIds',
   bike: 'bikeIds',
   tag: 'tagIds',
   wind: 'winds',
@@ -129,7 +162,7 @@ export function setActivityFilterValues(
 ): ActivityFilters {
   switch (key) {
     case 'type':
-      return { ...filters, types: orUndefined(enumValues(activityTypes, ids)) }
+      return { ...filters, typeIds: orUndefined([...ids]) }
     case 'bike':
       return { ...filters, bikeIds: orUndefined([...ids]) }
     case 'tag':

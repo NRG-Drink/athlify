@@ -5,12 +5,10 @@ namespace Athlify.Api.Domain.Tags;
 /// <summary>Server-side validation of <see cref="TagInput"/>; uniqueness per user is checked against the database.</summary>
 public sealed class TagValidation
 {
-    public const int MaxNameLength = 50;
-
     public void ThrowIfInvalid(TagInput input)
     {
         var errors = new ValidationErrors();
-        errors.Text(input.Name, "Name", MaxNameLength, required: true);
+        errors.Text(input.Name, "name", UserListEntry.MaxNameLength, required: true);
         errors.ThrowIfAny();
     }
 }

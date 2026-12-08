@@ -14,13 +14,21 @@ public static class DomainGraphQl
         """;
 
     public const string ActivityFields = """
-        id date type name time elapsedTime distance averageSpeed elevationGain tss description
+        id date type { id name } name time elapsedTime distance averageSpeed elevationGain tss description
         heartRateMin heartRateMax heartRateAverage mood effort wind source wahooWorkoutId
         createdAt modifiedAt
         bike { id brand tags { id name } }
         gadgets { id model }
         tags { id name }
         """;
+
+    public static async Task<string> CreateActivityTypeAsync(HttpClient client, string name) =>
+        Id((await DataAsync(client,
+            "mutation($input: ActivityTypeInput!) { createActivityType(activityType: $input) { id } }",
+            new { input = new { name } })).GetProperty("createActivityType"));
+
+    public static string? TypeName(JsonElement activity) =>
+        IsNull(activity.GetProperty("type")) ? null : activity.GetProperty("type").GetProperty("name").GetString();
 
     public static Dictionary<string, object?> With(object input, string field, object? value)
     {
@@ -67,7 +75,7 @@ public static class DomainGraphQl
 
     public static object ActivityInput(
         DateTime? date = null,
-        string type = "ROAD",
+        string? typeId = null,
         int time = 3600,
         double distance = 30,
         double? elevationGain = null,
@@ -84,7 +92,7 @@ public static class DomainGraphQl
         params string[] tagIds) => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
-            type,
+            typeId,
             time,
             elapsedTime,
             distance,

@@ -6,7 +6,7 @@ import { FormDialog } from '../../components/FormDialog'
 import { useFormat } from '../../i18n/useFormat'
 import type { ActivityMergeCreateDialogQuery } from './__generated__/ActivityMergeCreateDialogQuery.graphql'
 import type { ActivityRow } from './ActivitiesGridTypes'
-import { enumLabel, formatDuration, formatOptionalNumber } from './activityFormatting'
+import { formatDuration, formatOptionalNumber } from './activityFormatting'
 import { mergeMismatches, previewMerge, type MergeSource } from './activityMerge'
 
 const originalsQuery = graphql`
@@ -17,7 +17,10 @@ const originalsQuery = graphql`
         mergedActivities {
           id
           date
-          type
+          type {
+            id
+            name
+          }
           name
           description
           time
@@ -132,7 +135,7 @@ function MergePreview({
           aria-label={t('activities.merge.create.preview')}
         >
           <Text fontWeight="medium">
-            {merged.name || merged.description || enumLabel(t, 'types', merged.type)}
+            {merged.name || merged.description || merged.type?.name || t('activities.untyped')}
           </Text>
           <Text textStyle="xs" color="fg.muted" mb="3">
             {t('activities.merge.create.takes', { count: originals.length })}
@@ -183,7 +186,7 @@ function MergePreview({
                 <Table.Row key={row.id}>
                   <Table.Cell>{format.dateTime(row.date)}</Table.Cell>
                   <Table.Cell>
-                    {row.name || row.description || enumLabel(t, 'types', row.type)}
+                    {row.name || row.description || row.type?.name || t('activities.untyped')}
                   </Table.Cell>
                   <Table.Cell textAlign="end">{formatDuration(row.time)}</Table.Cell>
                   <Table.Cell textAlign="end">

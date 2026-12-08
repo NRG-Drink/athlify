@@ -75,7 +75,11 @@ domains).
 - **Event**: name, type, description, tags, start date and optional end
   date. The type is one of `Crash`, `Injury`, `Illness`, `Repair`, `Break`,
   `Goal` and `Other`.
-- **Tag**: a label defined per user. One tag can be assigned to activities,
+- **ActivityType**: a kind of ride defined per user, with a name (unique like
+  tag names) and, for the initial set, an internal
+  `systemKey`
+  ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
+- **Tag**: a label defined per user, with an optional predefined `color`. One tag can be assigned to activities,
   bikes, gadgets and Events, so the Dashboard tag filter works across them.
   Names are unique per user, ignoring case and surrounding spaces.
 - **SavedView**: a named Saved view of a grid or a Dashboard Preset with
@@ -95,6 +99,7 @@ domains).
 - A bike has at most one optional primary photo. The photo and bike
   always have the same owner.
 - An activity can optionally be assigned to a bike.
+- An activity has at most one activity type.
 - An activity can be assigned to multiple gadgets, and a gadget to multiple
   activities.
 - A bike can be linked to multiple gadgets, and a gadget can be linked to
@@ -187,6 +192,8 @@ erDiagram
     USER ||--o{ BODY_STATS : records
     USER ||--o{ EVENT : records
     USER ||--o{ TAG : defines
+    USER ||--o{ ACTIVITY_TYPE : defines
+    ACTIVITY_TYPE |o--o{ ACTIVITY : classifies
     USER ||--o| WAHOO_CONNECTION : connects
     USER ||--o| WAHOO_CREDENTIALS : stores
     USER ||--o{ WAHOO_SKIPPED_WORKOUT : "never imports"
@@ -260,7 +267,7 @@ erDiagram
         int bikeId FK "nullable"
         int mergedIntoId FK "nullable, original of a merged activity"
         datetime date "date and start time"
-        enum type "Road | Mountain | Gravel | Indoor"
+        int typeId FK "nullable"
         int time "duration in seconds"
         int elapsedTime "seconds incl. stops, nullable"
         double distance "km"
@@ -371,6 +378,17 @@ erDiagram
         int userId FK "unique with normalizedName"
         string name
         string normalizedName "upper case, trimmed"
+        string color "nullable, predefined"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    ACTIVITY_TYPE {
+        int id PK
+        uuid uid UK
+        int userId FK "unique with normalizedName and with systemKey"
+        string name
+        string normalizedName "upper case, trimmed"
+        string systemKey "nullable, initial set only"
         datetime createdAt
         datetime modifiedAt
     }
@@ -416,8 +434,9 @@ Rules that the diagram cannot express:
    by the backend on read and have no column.
 6. `(userId, wahooWorkoutId)` is unique for activities and `(userId,
    workoutId)` for skipped rides, which keeps Wahoo synchronization idempotent.
-7. `(userId, normalizedName)` is unique for tags, so names are unique per
-   user ignoring case.
+7. `(userId, normalizedName)` is unique for tags and for activity types, so
+   names are unique per user ignoring case; `(userId, systemKey)` is unique for
+   activity types.
 8. Soft-deleted activities keep their links but are excluded from normal views,
    aggregates; originals of a merged activity are hidden from both.
 9. A maintenance cycle has the same owner as its bike or gadget.
@@ -437,6 +456,7 @@ Rules that the diagram cannot express:
 | Bike | `bikeId` of its activities (soft-deleted ones included) is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
 | Gadget | Links to activities (soft-deleted ones included), bikes and tags and its maintenance cycles are deleted |
 | Tag | Its links are deleted; tagged records remain |
+| Activity type | `typeId` of its activities (hidden ones included) is cleared |
 | Activity | Soft delete only (`deletedAt`); deleting a merged activity soft-deletes its originals too |
 | Merged activity | Split: the merged activity is removed and its originals are shown again |
 | Body-Stats entry | Its note is deleted |

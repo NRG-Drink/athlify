@@ -69,15 +69,15 @@ public class MergeTests : WebApiTestBase
         var bike = Id(await CreateBikeAsync(client));
         var tag = Id(await CreateTagAsync(client, "Tour"));
         var start = DateTime.UtcNow.AddDays(-1);
-        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, type: "GRAVEL", bikeId: bike, name: "Alpine tour", tagIds: tag)));
+        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, typeId: await CreateActivityTypeAsync(client, "Gravel"), bikeId: bike, name: "Alpine tour", tagIds: tag)));
         var second = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(2), name: "Second")));
 
         var merged = await MergeAsync(client, first, second);
 
         var node = (await DataAsync(client, $$"""
-            query($id: ID!) { node(id: $id) { ... on Activity { type name bike { id } tags { id } } } }
+            query($id: ID!) { node(id: $id) { ... on Activity { type { name } name bike { id } tags { id } } } }
             """, new { id = Id(merged) })).GetProperty("node");
-        await Assert.That(node.GetProperty("type").GetString()).IsEqualTo("GRAVEL");
+        await Assert.That(TypeName(node)).IsEqualTo("Gravel");
         await Assert.That(node.GetProperty("name").GetString()).IsEqualTo("Alpine tour");
         await Assert.That(Id(node.GetProperty("bike"))).IsEqualTo(bike);
         await Assert.That(Ids(node.GetProperty("tags").EnumerateArray())).IsEquivalentTo(new[] { tag });

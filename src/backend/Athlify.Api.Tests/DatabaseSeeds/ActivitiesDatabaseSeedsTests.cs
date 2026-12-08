@@ -1,6 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Tags;
+using Athlify.Api.Domain.Users;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,7 +39,7 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
         }
 
         var tags = await GetOrCreateTagsAsync();
-        var activities = CreateActivityFaker(seed, tags, years).Generate(numberOfEntries);
+        var activities = CreateActivityFaker(seed, tags, await GetOrCreateTypesAsync(), years).Generate(numberOfEntries);
 
         database.Context.Activities.AddRange(activities);
         await database.Context.SaveChangesAsync();
@@ -65,7 +66,7 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
         }
 
         var tags = await GetOrCreateTagsAsync();
-        var activityFaker = CreateActivityFaker(seed, tags, years);
+        var activityFaker = CreateActivityFaker(seed, tags, await GetOrCreateTypesAsync(), years);
         var merging = new ActivityMerging();
         var merges = new List<Activity>();
         for (var index = 0; index < numberOfMerges; index++)
@@ -100,22 +101,23 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
     [Test, Explicit]
     public async Task InsertsTssTestScenario()
     {
+        var road = (await GetOrCreateTypesAsync())[0];
         var today = DateTime.UtcNow.Date.AddHours(8);
         var activities = new List<Activity>();
         for (var daysAgo = 10; daysAgo >= 6; daysAgo--)
         {
-            activities.Add(CreateScenarioActivity(today.AddDays(-daysAgo), 100));
+            activities.Add(CreateScenarioActivity(road, today.AddDays(-daysAgo), 100));
         }
 
-        activities.Add(CreateScenarioActivity(today.AddDays(-3), 60));
-        activities.Add(CreateScenarioActivity(today.AddDays(-3).AddHours(5), 40));
-        activities.Add(CreateScenarioActivity(today.AddDays(-2), null));
+        activities.Add(CreateScenarioActivity(road, today.AddDays(-3), 60));
+        activities.Add(CreateScenarioActivity(road, today.AddDays(-3).AddHours(5), 40));
+        activities.Add(CreateScenarioActivity(road, today.AddDays(-2), null));
 
         var mergeStart = today.AddDays(-1);
         var merged = new ActivityMerging().Create(
         [
-            CreateScenarioActivity(mergeStart, 50),
-            CreateScenarioActivity(mergeStart.AddHours(3), 30),
+            CreateScenarioActivity(road, mergeStart, 50),
+            CreateScenarioActivity(road, mergeStart.AddHours(3), 30),
         ]);
         activities.Add(merged);
 
@@ -147,6 +149,7 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
     [Test, Explicit]
     public async Task InsertsTssTrainingStory()
     {
+        var road = (await GetOrCreateTypesAsync())[0];
         var start = DateTime.UtcNow.Date.AddDays(-TrainingStoryDays).AddHours(8);
         var activities = new List<Activity>();
         for (var day = 0; day < TrainingStoryDays; day++)
@@ -154,16 +157,16 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             var tss = TrainingStoryTss(day);
             if (tss > 0)
             {
-                activities.Add(CreateScenarioActivity(start.AddDays(day), tss, TssTrainingStoryDescription));
+                activities.Add(CreateScenarioActivity(road, start.AddDays(day), tss, TssTrainingStoryDescription));
             }
         }
 
-        activities.Add(CreateScenarioActivity(start.AddDays(10).AddHours(9), 25, TssTrainingStoryDescription));
-        activities.Add(CreateScenarioActivity(start.AddDays(12), null, TssTrainingStoryDescription));
+        activities.Add(CreateScenarioActivity(road, start.AddDays(10).AddHours(9), 25, TssTrainingStoryDescription));
+        activities.Add(CreateScenarioActivity(road, start.AddDays(12), null, TssTrainingStoryDescription));
         activities.Add(new ActivityMerging().Create(
         [
-            CreateScenarioActivity(start.AddDays(45), 40, TssTrainingStoryDescription),
-            CreateScenarioActivity(start.AddDays(45).AddHours(3), 30, TssTrainingStoryDescription),
+            CreateScenarioActivity(road, start.AddDays(45), 40, TssTrainingStoryDescription),
+            CreateScenarioActivity(road, start.AddDays(45).AddHours(3), 30, TssTrainingStoryDescription),
         ]));
 
         database.Context.Activities.AddRange(activities);
@@ -212,7 +215,7 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
         await Assert.That(await database.Context.Activities.IgnoreQueryFilters(includeHidden).CountAsync()).IsEqualTo(0);
     }
 
-    private Faker<Activity> CreateActivityFaker(int seed, List<Tag> tags, int years)
+    private Faker<Activity> CreateActivityFaker(int seed, List<Tag> tags, List<ActivityType> types, int years)
     {
         var now = DateTime.UtcNow;
         var to = now.AddDays(-1);
@@ -221,12 +224,12 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             .UseSeed(seed)
             .RuleFor(activity => activity.UserId, _ => database.OwnerUserId)
             .RuleFor(activity => activity.Date, faker => DateTime.SpecifyKind(faker.Date.Between(from, to), DateTimeKind.Utc))
-            .RuleFor(activity => activity.Type, faker => faker.PickRandom(Enum.GetValues<ActivityType>()))
+            .RuleFor(activity => activity.Type, faker => faker.PickRandom(types))
             .RuleFor(activity => activity.Time, faker => faker.Random.Int(1800, 14400))
             .RuleFor(activity => activity.Distance, faker => Math.Round(faker.Random.Double(10, 120), 1))
             .RuleFor(
                 activity => activity.ElevationGain,
-                (faker, activity) => activity.Type == ActivityType.Indoor ? null : Math.Round(faker.Random.Double(50, 1500)))
+                (faker, activity) => activity.Type!.SystemKey == ActivityType.IndoorKey ? null : Math.Round(faker.Random.Double(50, 1500)))
             .RuleFor(
                 activity => activity.Tss,
                 (faker, activity) => faker.Random.Bool(0.8f)
@@ -244,20 +247,20 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
             .RuleFor(activity => activity.Effort, faker => faker.Random.Bool(0.85f) ? faker.Random.Int(1, 10) : null)
             .RuleFor(
                 activity => activity.Wind,
-                (faker, activity) => activity.Type == ActivityType.Indoor || faker.Random.Bool(0.15f)
+                (faker, activity) => activity.Type!.SystemKey == ActivityType.IndoorKey || faker.Random.Bool(0.15f)
                     ? null
                     : faker.Random.Int(1, 5))
             .RuleFor(activity => activity.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
             .FinishWith((_, activity) => activity.Recalculate());
     }
 
-    private Activity CreateScenarioActivity(DateTime date, double? tss, string description = TssScenarioDescription)
+    private Activity CreateScenarioActivity(ActivityType road, DateTime date, double? tss, string description = TssScenarioDescription)
     {
         var activity = new Activity
         {
             UserId = database.OwnerUserId,
             Date = DateTime.SpecifyKind(date, DateTimeKind.Utc),
-            Type = ActivityType.Road,
+            Type = road,
             Time = 3600,
             Distance = 30,
             Tss = tss,
@@ -276,7 +279,7 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
         {
             original.Date = start;
             original.Type = first.Type;
-            if (first.Type == ActivityType.Indoor)
+            if (first.Type!.SystemKey == ActivityType.IndoorKey)
             {
                 original.ElevationGain = null;
                 original.Wind = null;
@@ -284,6 +287,13 @@ public class ActivitySeeds(DatabaseSeedsFixture database)
 
             start = start.AddSeconds(original.Time).AddMinutes(45);
         }
+    }
+
+    private async Task<List<ActivityType>> GetOrCreateTypesAsync()
+    {
+        await new InitialTagsAndTypes().AddMissingAsync(database.Context, database.OwnerUserId, Language.En, default);
+        await database.Context.SaveChangesAsync();
+        return await database.Context.ActivityTypes.OrderBy(type => type.Id).ToListAsync();
     }
 
     private async Task<List<Tag>> GetOrCreateTagsAsync()

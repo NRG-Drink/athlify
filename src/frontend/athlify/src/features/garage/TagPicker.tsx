@@ -2,7 +2,7 @@ import { Button, Field, Grid, Input, Stack } from '@chakra-ui/react'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checklist, type ChecklistOption } from '../../components/Checklist'
-import { MAX_TAG_LENGTH } from '../../lib/tags'
+import { MAX_NAME_LENGTH } from '../../lib/tags'
 
 interface TagPickerProps {
   options: readonly ChecklistOption[]
@@ -54,7 +54,7 @@ export function TagPicker({
         <Field.Root>
           <Field.Label>{t('tags.new')}</Field.Label>
           <Input
-            maxLength={MAX_TAG_LENGTH}
+            maxLength={MAX_NAME_LENGTH}
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {

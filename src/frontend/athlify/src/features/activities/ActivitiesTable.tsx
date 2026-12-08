@@ -17,7 +17,6 @@ import { useSelectedRows } from '../../components/ag-grid/useSelectedRows'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
 import type { FilterOption } from './activityFilters'
-import { enumLabel } from './activityFormatting'
 import type { ActivityGridFilterModel, ActivityQuery, ActivitySort } from './activityQuery'
 import { useActivitiesGridColumns } from './ActivitiesGridColumns'
 import type { ActivityRow } from './ActivitiesGridTypes'
@@ -34,6 +33,7 @@ import { ActivityMergeDialog } from './ActivityMergeDialog'
 import { useActivitiesRows } from './useActivitiesRows'
 import { useActivityMergeMutations } from './useActivityMergeMutations'
 import { useActivityRowActions } from './useActivityRowActions'
+import { useReloadOnChangedOrRemoved } from './useReloadOnChangedOrRemoved'
 
 const pageQuery = graphql`
   query ActivitiesTablePageQuery(
@@ -47,7 +47,10 @@ const pageQuery = graphql`
       nodes {
         id
         date
-        type
+        type {
+          id
+          name
+        }
         name
         description
         time
@@ -78,6 +81,7 @@ const pageQuery = graphql`
         tags {
           id
           name
+          color
         }
       }
       pageInfo {
@@ -107,6 +111,10 @@ interface ActivitiesTableProps {
   /** The URL-backed query; the grid's own filter and sort model are sent to the server on top of it. */
   query: ActivityQuery
   filterModel: ActivityGridFilterModel
+  types: readonly FilterOption[]
+  typeRecords: readonly NonNullable<ActivityRow['type']>[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
   bikes: readonly FilterOption[]
   bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
   gadgets: readonly FilterOption[]
@@ -123,7 +131,7 @@ interface ActivitiesTableProps {
   resetTableVersion: number
   onColumnStateChange: (columns: ActivitiesColumnState[]) => void
   /** The type of the most recent activity: a new one starts with it. */
-  latestType?: string | null
+  latestTypeId?: string | null
   /** Shown in the table body when nothing matches; the header and its filters stay. */
   emptyMessage?: ReactNode
 }
@@ -132,6 +140,10 @@ interface ActivitiesTableProps {
 export const ActivitiesTable = memo(function ActivitiesTable({
   query,
   filterModel,
+  types,
+  typeRecords,
+  onCreateType,
+  isCreatingType,
   bikes,
   bikeRecords,
   gadgets,
@@ -147,7 +159,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   columnState,
   resetTableVersion,
   onColumnStateChange,
-  latestType,
+  latestTypeId,
   emptyMessage,
 }: ActivitiesTableProps) {
   const { t } = useTranslation()
@@ -175,8 +187,11 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     gridApi,
   })
 
+  useReloadOnChangedOrRemoved(typeRecords, reloadRows)
+  useReloadOnChangedOrRemoved(tagRecords, reloadRows)
+
   const actions = useActivityRowActions({
-    latestType,
+    latestTypeId,
     result,
     reloadRows,
     pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: removePinnedActivity },
@@ -221,6 +236,10 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     showLg,
     show2xl,
     isUpdating: actions.isUpdating,
+    types,
+    typeRecords,
+    onCreateType,
+    isCreatingType,
     bikes,
     bikeRecords,
     gadgets,
@@ -304,7 +323,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     t('activities.delete.description', {
       context: row.source === 'MERGED' ? 'merged' : undefined,
       date: format.date(row.date),
-      name: row.name || row.description || enumLabel(t, 'types', row.type),
+      name: row.name || row.description || row.type?.name || t('activities.untyped'),
     })
 
   return (

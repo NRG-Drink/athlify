@@ -155,16 +155,17 @@ public class UserAdminPostgresTests
         var tag = new Tag { UserId = user.Id, Name = "Tour", NormalizedName = "TOUR" };
         var bike = new Bike { UserId = user.Id, Brand = "Canyon", Model = "Endurace", Tags = { tag } };
         var gadget = new Gadget { UserId = user.Id, Brand = "Garmin", Model = "Edge", Bikes = { bike }, Tags = { tag } };
+        var road = new ActivityType { UserId = user.Id, Name = "Road", NormalizedName = "ROAD" };
         var merged = new Activity
         {
-            UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
+            UserId = user.Id, Date = DateTime.UtcNow, Type = road, Time = 3600, Distance = 30,
             Source = Source.Merged, Bike = bike,
         };
         db.AddRange(
             tag, bike, gadget, merged,
             new Activity
             {
-                UserId = user.Id, Date = DateTime.UtcNow, Type = ActivityType.Road, Time = 3600, Distance = 30,
+                UserId = user.Id, Date = DateTime.UtcNow, Type = road, Time = 3600, Distance = 30,
                 Bike = bike, MergedInto = merged, Tags = { tag }, Gadgets = { gadget },
             },
             new Event
@@ -190,6 +191,7 @@ public class UserAdminPostgresTests
         return await db.Users.IgnoreQueryFilters().CountAsync(u => u.Id == userId)
             + await db.Activities.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Bikes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
+            + await db.ActivityTypes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Gadgets.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.MaintenanceCycles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Tags.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)

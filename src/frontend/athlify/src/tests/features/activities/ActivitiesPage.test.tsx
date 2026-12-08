@@ -10,12 +10,13 @@ import {
 } from '../../../features/activities/ActivitiesGridState'
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
+import { activityTypes, roadType } from '../../utils/activityTypes'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
   id: 'activity-1',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: roadType,
   time: 5400,
   distance: 42.5,
   averageSpeed: 28.3,
@@ -61,6 +62,7 @@ const response = (nodes = [activity]) => ({
       },
     },
     latest: { nodes: [] },
+    activityTypes,
     bikes: { nodes: [], pageInfo: { hasNextPage: false } },
     gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
@@ -168,14 +170,14 @@ describe('ActivitiesPage', () => {
 
   it('shows the filtered empty state and resets filters without changing the sort', async () => {
     const { calls, router, user } = renderWithRelay(<ActivitiesPage />, () => response([]), {
-      path: '/activities?type=INDOOR&sort=-distance',
+      path: '/activities?type=type-indoor&sort=-distance',
       routePath: '/activities',
     })
 
     await screen.findByText('Keine passenden Aktivitäten')
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery')[0]).toMatchObject({
-        where: { type: { in: ['INDOOR'] } },
+        where: { type: { id: { in: ['type-indoor'] } } },
       }),
     )
     const resetButtons = await screen.findAllByRole('button', { name: 'Filter zurücksetzen' })
@@ -373,10 +375,10 @@ describe('ActivitiesPage', () => {
     await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
-        where: { type: { in: ['ROAD', 'MOUNTAIN', 'GRAVEL'] } },
+        where: { type: { id: { in: ['type-road', 'type-mountain', 'type-gravel'] } } },
       }),
     )
-    expect(router.state.location.search).toBe('?type=ROAD&type=MOUNTAIN&type=GRAVEL')
+    expect(router.state.location.search).toBe('?type=type-road&type=type-mountain&type=type-gravel')
     await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
 
     await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))

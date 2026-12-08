@@ -43,6 +43,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<Event> Events => Set<Event>();
+    public DbSet<ActivityType> ActivityTypes => Set<ActivityType>();
     public DbSet<WahooConnection> WahooConnections => Set<WahooConnection>();
     public DbSet<WahooCredentials> WahooCredentials => Set<WahooCredentials>();
     public DbSet<WahooSkippedWorkout> WahooSkippedWorkouts => Set<WahooSkippedWorkout>();
@@ -81,6 +82,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<Activity>().HasQueryFilter(OwnerFilter, a => a.UserId == CurrentUserId);
         modelBuilder.Entity<Activity>().HasQueryFilter(NotDeletedFilter, a => a.DeletedAt == null);
         modelBuilder.Entity<Activity>().HasQueryFilter(NotMergeMemberFilter, a => a.MergedIntoId == null);
+        modelBuilder.Entity<ActivityType>().HasQueryFilter(OwnerFilter, t => t.UserId == CurrentUserId);
         modelBuilder.Entity<Event>().HasQueryFilter(OwnerFilter, e => e.UserId == CurrentUserId);
         modelBuilder.Entity<WahooConnection>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);
         modelBuilder.Entity<WahooCredentials>().HasQueryFilter(OwnerFilter, c => c.UserId == CurrentUserId);

@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuRotateCcw, LuSearch } from 'react-icons/lu'
 import { Checklist } from '../../components/Checklist'
 import { FilterPopover } from '../../components/ColumnFilter'
-import { activityTypes, type ActivityFilterKey, type ActivityFilters, type FilterOption } from './activityFilters'
-import { enumOptions } from './activityFormatting'
+import type { ActivityFilterKey, ActivityFilters, FilterOption } from './activityFilters'
 
 interface Props {
   quickFilter: string
   filters: ActivityFilters
+  types: readonly FilterOption[]
   bikes: readonly FilterOption[]
   tags: readonly FilterOption[]
   /** Whether any filter is set; shows the reset button. */
@@ -41,6 +41,7 @@ function FilterButton({ label, count, ...rest }: TriggerProps) {
 export function ActivityCategoryFilters({
   quickFilter,
   filters,
+  types,
   bikes,
   tags,
   active,
@@ -53,8 +54,8 @@ export function ActivityCategoryFilters({
     {
       key: 'type' as const,
       label: t('activities.filters.type'),
-      options: enumOptions(t, 'types', activityTypes),
-      value: filters.types ?? [],
+      options: types,
+      value: filters.typeIds ?? [],
       searchable: false,
     },
     {

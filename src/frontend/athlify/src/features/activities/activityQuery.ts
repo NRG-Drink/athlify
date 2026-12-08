@@ -7,7 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
-import { upgradeLegacyScale, type ActivityType, type Wind } from './activityFilters'
+import { upgradeLegacyScale, type Wind } from './activityFilters'
 
 export const activitySortColumns = [
   'date',
@@ -345,7 +345,7 @@ export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'grid
       values: mood.values.map((value) => (typeof value === 'string' ? upgradeLegacyScale(value) : value)),
     }
   }
-  if (query.filters.types?.length) model.type = { values: query.filters.types as ActivityType[] }
+  if (query.filters.typeIds?.length) model.type = { values: query.filters.typeIds }
   if (query.filters.bikeIds?.length) model.bike = { values: query.filters.bikeIds }
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
   if (query.filters.winds?.length) model.wind = { values: query.filters.winds as Wind[] }

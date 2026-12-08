@@ -4,7 +4,7 @@ import { previewMerge, type MergeSource } from '../../../features/activities/act
 const activity = (overrides: Partial<MergeSource>): MergeSource => ({
   id: 'a',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: { id: 'type-road', name: 'Strasse' },
   name: null,
   description: null,
   time: 3600,

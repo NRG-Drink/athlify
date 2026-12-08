@@ -253,6 +253,11 @@ Each area should separate domain logic, data access and presentation so that per
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - A merged activity retains its original Activities traceably (hidden, not deleted); an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
+- Activity types are per-user records and optional on an activity
+  ([ADR-027](../adr/ADR-027-activity-types-as-user-records.md)). Tags and types share name, alphabetical order and the unique rule (`UserListEntry`, `UserLists`). `NewUserSetup`
+  seeds the initial set and the Initial presets in one transaction for every way
+  an account is created. Deletes unlink explicitly, because the in-memory test
+  provider has no foreign key actions.
 - Saved views and Presets are stored per user with an opaque `jsonb` payload;
   the backend validates only its shape and size, never its fields
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).

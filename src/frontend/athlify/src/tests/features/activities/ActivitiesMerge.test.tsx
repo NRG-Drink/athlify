@@ -7,6 +7,7 @@ import {
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -30,7 +31,7 @@ const base: Activity = {
   __typename: 'Activity',
   id: 'activity-1',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: roadType,
   time: 5400,
   elapsedTime: null,
   distance: 42.5,
@@ -74,6 +75,7 @@ const detail = {
 const lookups = {
   data: {
     latest: { nodes: [{ id: base.id, type: base.type }] },
+    activityTypes,
     bikes: { nodes: [], pageInfo: { hasNextPage: false } },
     gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
@@ -160,7 +162,7 @@ describe('merging activities in the table', () => {
   it('warns when the activities differ but still lets the user merge them', async () => {
     showColumns('merge', 'date')
     const { user } = page(
-      handlerFor([base, { ...other, date: '2026-10-17T12:00:00Z', type: 'GRAVEL' }]),
+      handlerFor([base, { ...other, date: '2026-10-17T12:00:00Z', type: gravelType }]),
     )
 
     for (const index of [0, 1]) {

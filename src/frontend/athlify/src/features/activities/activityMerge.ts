@@ -27,7 +27,7 @@ export function mergeMismatches(activities: readonly MergeSource[]) {
   const differs = (key: (row: MergeSource) => string) => new Set(activities.map(key)).size > 1
   return {
     day: differs((row) => row.date.slice(0, 10)),
-    type: differs((row) => row.type),
+    type: differs((row) => row.type?.id ?? ''),
     bike: differs((row) => row.bike?.id ?? ''),
   }
 }

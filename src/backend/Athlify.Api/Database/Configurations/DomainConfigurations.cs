@@ -17,9 +17,22 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
     public void Configure(EntityTypeBuilder<Tag> builder)
     {
         builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(t => t.Name).HasMaxLength(TagValidation.MaxNameLength);
-        builder.Property(t => t.NormalizedName).HasMaxLength(TagValidation.MaxNameLength);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
         builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+    }
+}
+
+public class ActivityTypeConfiguration : IEntityTypeConfiguration<ActivityType>
+{
+    public void Configure(EntityTypeBuilder<ActivityType> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.SystemKey).HasMaxLength(ActivityType.MaxSystemKeyLength);
+        builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+        builder.HasIndex(t => new { t.UserId, t.SystemKey }).IsUnique();
     }
 }
 
@@ -80,6 +93,10 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
         builder.HasIndex(a => new { a.UserId, a.WahooWorkoutId })
             .IsUnique()
             .HasFilter("\"WahooWorkoutId\" IS NOT NULL");
+        builder.HasOne(a => a.Type)
+            .WithMany(t => t.Activities)
+            .HasForeignKey(a => a.TypeId)
+            .OnDelete(DeleteBehavior.SetNull);
         builder.HasOne(a => a.Bike)
             .WithMany(v => v.Activities)
             .HasForeignKey(a => a.BikeId)

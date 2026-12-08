@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { LuBike } from 'react-icons/lu'
 import { useFormat } from '../../../i18n/useFormat'
 import { isoWeek } from '../../../lib/aggregate'
-import { formatDuration, enumLabel } from '../activityFormatting'
+import { formatDuration } from '../activityFormatting'
 import type { CalendarDay, CalendarWeek } from './calendarRange'
 import type { CalendarView, WeekSummary } from './calendarView'
 import type { CalendarNode } from './useCalendarData'
@@ -50,7 +50,7 @@ function ActivityCard({ activity, onOpen }: { activity: CalendarNode; onOpen: ()
   const { t } = useTranslation()
   const format = useFormat()
   const date = new Date(activity.date)
-  const type = enumLabel(t, 'types', activity.type)
+  const type = activity.type?.name || t('activities.untyped')
   const title = activity.name?.trim() || activity.description?.trim() || type
   return (
     <chakra.button

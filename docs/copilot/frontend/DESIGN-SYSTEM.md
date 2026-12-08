@@ -98,8 +98,10 @@ follows the operating system. Every rule below holds in both modes.
   meaningful icons need 3:1 in both modes. `src/tests/theme/contrast.test.ts`
   enforces this for the theme. New colour pairs in views must meet it too.
 - **Tag chips** are the one exception to the token rule: `tagColorPalette`
-  (`lib/tagColors.ts`) picks a built-in Chakra palette, orange included, from
-  the tag's id, so one tag looks the same everywhere. Use it for tags only.
+  (`lib/tagColors.ts`) gives the built-in Chakra palette the user chose for the
+  tag (`TAG_COLORS`, picked from swatches, never a free colour code) or, without
+  a choice, one derived from the tag's id, orange included, so one tag looks the
+  same everywhere. Use it for tags only.
 - **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients
@@ -227,7 +229,8 @@ In short:
 - Activities choose mood, wind, gadgets and tags through their grid editors.
   A small "+ Neuer Tag" button in the tags cell editor opens a popover with
   the name, "Abbrechen" and "Erstellen" (Enter creates); an existing name is
-  ticked instead of created twice.
+  refused with a toast. The type cell editor works the same way ("+ Neuer Typ")
+  and both link to "Tags und Typen verwalten" in a new tab.
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the

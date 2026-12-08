@@ -2,11 +2,9 @@ import type { TFunction } from 'i18next'
 import { formatDateTime, parseDateTime } from '../../lib/dates'
 import { parseDecimal, numberText } from '../../lib/formValues'
 import {
-  activityTypes,
   asEnum,
   moods,
   winds,
-  type ActivityType,
   type Mood,
   type Wind,
 } from './activityFilters'
@@ -17,7 +15,8 @@ import type { useActivityMutationsCreateMutation } from './__generated__/useActi
 export interface ActivityInputValues {
   /** `DD.MM.YYYY, HH:MM`, local time. */
   date: string
-  type: ActivityType
+  /** Empty for "no type". */
+  typeId: string
   /** `h:mm`, or whole or decimal hours with `.` or `,` (`3` is 3:00, `1.5` is 1:30). */
   duration: string
   /** Like `duration`; empty for "same as the duration". */
@@ -49,7 +48,7 @@ export type ActivityMutationInput = useActivityMutationsCreateMutation['variable
 /** What the form reads from an existing activity. */
 export interface ActivityInputSource {
   date: string
-  type: string
+  type?: { id: string } | null
   time: number
   elapsedTime: number | null | undefined
   distance: number
@@ -102,12 +101,12 @@ export function parseDuration(raw: string): number | null {
 
 /** Minimal values for a new activity; callers set its type and valid duration and distance. */
 export function newActivityValues(
-  defaults: { type?: string | null; bikeId?: string | null },
+  defaults: { typeId?: string | null; bikeId?: string | null },
   now = new Date(),
 ): ActivityInputValues {
   return {
     date: formatDateTime(now),
-    type: asEnum(activityTypes, defaults.type) ?? 'ROAD',
+    typeId: defaults.typeId ?? '',
     duration: '',
     elapsedDuration: '',
     distance: '',
@@ -130,7 +129,7 @@ export function newActivityValues(
 export function activityToValues(activity: ActivityInputSource): ActivityInputValues {
   return {
     date: formatDateTime(new Date(activity.date)),
-    type: asEnum(activityTypes, activity.type) ?? 'ROAD',
+    typeId: activity.type?.id ?? '',
     duration: formatDuration(activity.time),
     elapsedDuration: activity.elapsedTime == null ? '' : formatDuration(activity.elapsedTime),
     distance: String(activity.distance),
@@ -259,7 +258,7 @@ const optionalNumber = (raw: string) => (raw.trim() === '' ? null : parseDecimal
 export function toInput(values: ActivityInputValues): ActivityMutationInput {
   return {
     date: (parseDateTime(values.date) ?? new Date(NaN)).toISOString(),
-    type: values.type,
+    typeId: values.typeId || null,
     time: seconds(values),
     elapsedTime: elapsedSeconds(values),
     distance: parseDecimal(values.distance),

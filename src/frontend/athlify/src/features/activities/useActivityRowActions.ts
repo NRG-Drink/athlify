@@ -18,7 +18,7 @@ interface PinnedActivities {
 
 interface UseActivityRowActionsOptions {
   /** The type of the most recent activity: a new one starts with it. */
-  latestType?: string | null
+  latestTypeId?: string | null
   /** A new object per load, so a count that stays the same is still noticed. */
   result: { count: number } | null
   reloadRows: () => void
@@ -27,7 +27,7 @@ interface UseActivityRowActionsOptions {
 
 /** Create, edit and delete of activities in the grid, with the toasts and the pinned rows they change. */
 export function useActivityRowActions({
-  latestType,
+  latestTypeId,
   result,
   reloadRows,
   pinned,
@@ -51,7 +51,7 @@ export function useActivityRowActions({
 
   const createActivity = () => {
     const values: ActivityInputValues = {
-      ...newActivityValues({ type: latestType }),
+      ...newActivityValues({ typeId: latestTypeId }),
       duration: '0:01',
       distance: '0',
       description: t('activities.add.defaultDescription'),

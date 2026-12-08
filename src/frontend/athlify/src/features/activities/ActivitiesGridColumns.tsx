@@ -17,7 +17,8 @@ import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
 import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
-import { activityTypes, moods, winds, type FilterOption } from './activityFilters'
+import { moods, winds, type FilterOption } from './activityFilters'
+import { ActivityTypeCellEditor } from './ActivityTypeCellEditor'
 import type { Formatter } from '../../i18n/useFormat'
 import {
   effortLevel,
@@ -52,6 +53,10 @@ type ActivitiesGridColumnOptions = {
   showLg: boolean
   show2xl: boolean
   isUpdating: boolean
+  types: readonly FilterOption[]
+  typeRecords: readonly NonNullable<ActivityRow['type']>[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
   bikes: readonly FilterOption[]
   bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
   gadgets: readonly FilterOption[]
@@ -138,6 +143,10 @@ export function useActivitiesGridColumns({
   showLg,
   show2xl,
   isUpdating,
+  types,
+  typeRecords,
+  onCreateType,
+  isCreatingType,
   bikes,
   bikeRecords,
   gadgets,
@@ -158,7 +167,7 @@ export function useActivitiesGridColumns({
 }: ActivitiesGridColumnOptions): ColDef<ActivityRow>[] {
   const filterOptions = useMemo(
     () => ({
-      type: enumOptions(t, 'types', activityTypes),
+      type: [...types],
       bike: [...bikes],
       tags: [...tags],
       gadgets: [...gadgets],
@@ -169,7 +178,7 @@ export function useActivitiesGridColumns({
         { id: 'PLAIN', label: t('activities.merge.filter.plain') },
       ],
     }),
-    [gadgets, t, tags, bikes],
+    [gadgets, t, tags, bikes, types],
   )
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
@@ -351,7 +360,6 @@ export function useActivitiesGridColumns({
       },
       {
         colId: 'type',
-        field: 'type',
         headerName: t('activities.columns.type'),
         initialWidth: 130,
         minWidth: 120,
@@ -359,11 +367,31 @@ export function useActivitiesGridColumns({
         editable: !isUpdating,
         filter: ActivityGridChecklistFilter,
         filterParams: checklistFilterParams.type,
-        valueFormatter: ({ value }) => (value ? t(`activities.types.${value}`) : '—'),
-        cellEditor: 'agSelectCellEditor',
-        cellEditorParams: { values: [...activityTypes] },
+        valueGetter: ({ data }) => data?.type?.id ?? '',
+        valueSetter: ({ data, newValue }) => {
+          if (!data) return false
+          const type =
+            typeof newValue === 'string'
+              ? (typeRecords.find((option) => option.id === newValue) ?? null)
+              : null
+          if ((data.type?.id ?? '') === (type?.id ?? '')) return false
+          Object.assign(data, { type })
+          return true
+        },
+        cellEditor: ActivityTypeCellEditor,
+        cellEditorPopup: true,
+        cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
+          options: selectionOptions(
+            typeRecords,
+            data?.type ? [data.type] : [],
+            ({ name }) => name,
+          ),
+          label: t('activities.columns.type'),
+          onCreateType,
+          isCreatingType,
+        }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? t(`activities.types.${data.type}`) : null,
+          data?.type ? <TruncatedText text={data.type.name} /> : '—',
       },
       {
         colId: 'description',
@@ -744,6 +772,9 @@ export function useActivitiesGridColumns({
     onCreateTag,
     isCreatingTag,
     bikeRecords,
+    typeRecords,
+    onCreateType,
+    isCreatingType,
   ])
   return columnDefs
 }

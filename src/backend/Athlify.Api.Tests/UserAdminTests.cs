@@ -563,7 +563,7 @@ public class UserAdminTests : WebApiTestBase
         {
             UserId = userId,
             Date = DateTime.UtcNow,
-            Type = ActivityType.Road,
+            Type = new ActivityType { UserId = userId, Name = "Road", NormalizedName = "ROAD" },
             Time = 3600,
             Distance = 30,
             DeletedAt = softDeleted ? DateTime.UtcNow : null,
@@ -577,6 +577,7 @@ public class UserAdminTests : WebApiTestBase
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         return await db.BodyStats.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Tags.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
+            + await db.ActivityTypes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Bikes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Activities.IgnoreQueryFilters().CountAsync(e => e.UserId == userId);
     }

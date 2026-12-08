@@ -12,7 +12,10 @@ const createMutation = graphql`
     createActivity(activity: $input) {
       id
       date
-      type
+      type {
+        id
+        name
+      }
       name
       description
       time
@@ -43,6 +46,7 @@ const createMutation = graphql`
       tags {
         id
         name
+        color
       }
     }
   }
@@ -53,7 +57,10 @@ const updateMutation = graphql`
     updateActivity(id: $id, activity: $input) {
       id
       date
-      type
+      type {
+        id
+        name
+      }
       name
       description
       time
@@ -84,6 +91,7 @@ const updateMutation = graphql`
       tags {
         id
         name
+        color
       }
     }
   }
