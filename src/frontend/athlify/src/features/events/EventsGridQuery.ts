@@ -3,7 +3,6 @@ import { resolveDateKey } from '../../lib/period'
 import type {
   EventFilterInput,
   EventSortInput,
-  EventType,
 } from './__generated__/EventsManagementPageQuery.graphql'
 
 export const defaultOrder: EventSortInput[] = [{ id: 'ASC' }]
@@ -43,6 +42,10 @@ function getTextFilter(field: 'name' | 'description' | 'tags', type: string, val
   return null
 }
 
+function toOrder(colId: string, direction: 'ASC' | 'DESC') {
+  return colId === 'type' ? { type: { name: direction } } : { [colId]: direction }
+}
+
 export function getGridQuery(
   sortModel: SortModelItem[],
   filterModel: Record<string, unknown>,
@@ -50,7 +53,7 @@ export function getGridQuery(
 ): { where: EventFilterInput | null; order: EventSortInput[] } {
   const order = sortModel.flatMap(({ colId, sort }) =>
     ['name', 'startDate', 'endDate', 'id', 'type', 'description'].includes(colId) && sort
-      ? [{ [colId]: sort.toUpperCase() as 'ASC' | 'DESC' }]
+      ? [toOrder(colId, sort.toUpperCase() as 'ASC' | 'DESC')]
       : [],
   ) as EventSortInput[]
   if (order.length === 0) order.push(...defaultOrder)
@@ -63,7 +66,7 @@ export function getGridQuery(
       type?: string
       dateFrom?: string
       dateTo?: string
-      values?: EventType[]
+      values?: string[]
     }
     if (filter.type === 'none') continue
 
@@ -71,7 +74,7 @@ export function getGridQuery(
       const textFilter = getTextFilter(field, filter.type ?? 'contains', filter.filter)
       if (textFilter) clauses.push(textFilter as EventFilterInput)
     } else if (field === 'type' && Array.isArray(filter.values)) {
-      clauses.push({ type: { in: filter.values } })
+      clauses.push({ type: { id: { in: filter.values } } })
     } else if (
       (field === 'startDate' || field === 'endDate') &&
       (filter.type === 'blank' || filter.type === 'notBlank')

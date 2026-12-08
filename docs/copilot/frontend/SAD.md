@@ -181,10 +181,11 @@ Password) backed by `me` and the self-service `updateMe` mutation: a profile sav
 switches the UI language at once, a password change signs the user out (the
 backend revokes all refresh tokens), and the account language is applied at the
 start of every session by `AuthAndRelayProvider`. The `/settings/tags-and-types`
-view lists activity types and tags (`features/settings/tags-and-types/`) and
+view lists activity types, Event types and tags (`features/settings/tags-and-types/`) and
 reloads after every change. Pages that offer types or tags refetch them when the
 tab gets the focus again, and filters, Saved views and Presets drop the ids of
-deleted entries once the complete lists are loaded (`pruneActivityFilters`).
+deleted entries once the complete lists are loaded (`pruneActivityFilters`,
+`pruneEventTypeFilter`). The grid type cells share `TypeCellEditor`.
 The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
@@ -242,7 +243,7 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
-| `/settings/tags-and-types` | Tags and types: create, rename, delete, tag colour, restore the initial set | Via Settings and the cell editors |
+| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |

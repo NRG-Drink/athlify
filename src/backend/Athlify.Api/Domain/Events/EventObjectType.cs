@@ -12,5 +12,6 @@ public static partial class EventObjectType
             .IdField(x => x.Id)
             .ResolveNodeWith(typeof(EventNode).GetMethod(nameof(EventNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
+        descriptor.Ignore(x => x.TypeId);
     }
 }

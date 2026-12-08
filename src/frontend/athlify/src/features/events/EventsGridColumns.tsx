@@ -8,13 +8,15 @@ import { parseDate } from '../../lib/dates'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
+import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
 import {
   createGridDateFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import type { EventsRow } from './EventsGridTypes'
 import { EventsTypeFilter } from './EventsTypeFilter'
-import { eventTypes } from './EventTypes'
+
+export type EventTypeRecord = NonNullable<EventsRow['type']>
 
 type EventsColumnOptions = {
   t: TFunction
@@ -25,6 +27,9 @@ type EventsColumnOptions = {
   pinnedEventIds: ReadonlySet<string>
   onDelete: (id: string) => void
   onTogglePin: (row: EventsRow) => void
+  types: readonly EventTypeRecord[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
 }
 
 function formatEventDate(
@@ -64,9 +69,13 @@ export function createEventsColumnDefs({
   pinnedEventIds,
   onDelete,
   onTogglePin,
+  types,
+  onCreateType,
+  isCreatingType,
 }: EventsColumnOptions): ColDef<EventsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'events')
   const dateFilterParams = createGridDateFilterParams('events')
+  const typeOptions = types.map(({ id, name }) => ({ id, label: name }))
 
   const columns: ColDef<EventsRow>[] = [
     {
@@ -161,18 +170,30 @@ export function createEventsColumnDefs({
       cellEditorPopup: true,
     },
     {
-      field: 'type',
+      colId: 'type',
       headerName: t('events.columns.type'),
       filter: EventsTypeFilter,
+      filterParams: { options: typeOptions },
       minWidth: 120,
-      valueFormatter: ({ value }) => (value ? t(`events.types.${value}`) : emptyValue),
       editable: !isUpdating,
-      cellEditor: 'agSelectCellEditor',
-      cellEditorParams: {
-        values: [...eventTypes],
-        valueFormatter: ({ value }: { value: (typeof eventTypes)[number] }) =>
-          t(`events.types.${value}`),
+      valueGetter: ({ data }) => data?.type?.id ?? '',
+      valueSetter: ({ data, newValue }) => {
+        if (!data) return false
+        const type = types.find((option) => option.id === newValue) ?? null
+        if ((data.type?.id ?? '') === (type?.id ?? '')) return false
+        Object.assign(data, { type })
+        return true
       },
+      cellEditor: TypeCellEditor,
+      cellEditorPopup: true,
+      cellEditorParams: {
+        options: typeOptions,
+        label: t('events.columns.type'),
+        newLabel: t('eventTypes.new'),
+        onCreateType,
+        isCreatingType,
+      },
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => data?.type?.name ?? emptyValue,
     },
     {
       field: 'tags',

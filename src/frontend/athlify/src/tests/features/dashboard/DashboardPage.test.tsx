@@ -75,7 +75,7 @@ const handler =
               {
                 id: 'e1',
                 name: 'Sturz am Pass',
-                type: 'CRASH',
+                type: { color: 'ORANGE' },
                 startDate: '2026-11-04',
                 endDate: null,
               },

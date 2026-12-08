@@ -6,7 +6,10 @@ namespace Athlify.Api.Domain.Events;
 public record EventInput
 {
     public string Name { get; set; } = string.Empty;
-    public EventType Type { get; set; }
+
+    [ID<EventType>]
+    public int? TypeId { get; set; }
+
     public string? Description { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }

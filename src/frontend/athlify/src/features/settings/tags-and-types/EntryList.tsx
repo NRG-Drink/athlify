@@ -11,7 +11,7 @@ export interface ManagedEntry {
   name: string
   /** Where the entry is used, as a sentence part; empty when it is unused. */
   usage: string
-  /** Only tags have it; empty for the automatic colour. */
+  /** Tags and Event types have it; empty for the automatic colour of a tag. */
   color?: TagColor | null
 }
 
@@ -30,7 +30,7 @@ interface EntryListProps {
   onDelete: (id: string, onSuccess?: () => void) => void
 }
 
-/** The user's tags or activity types with create, rename and delete. */
+/** The user's tags or types with create, rename and delete. */
 export function EntryList({
   entries,
   busy,

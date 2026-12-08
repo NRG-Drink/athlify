@@ -3,7 +3,7 @@ import type { ColDef, SuppressKeyboardEventParams } from 'ag-grid-community'
 /** Keys that every cell editor must leave to the grid: confirm and move, cancel, move. */
 export const gridNavigationKeys: ReadonlySet<string> = new Set(['Enter', 'Escape', 'Tab'])
 
-/** Marks an element inside an editor that uses Enter itself, such as a text area or an open list. */
+/** Marks a field inside an editor that handles Enter itself, so the grid ignores the key. */
 export const ENTER_OWNER_ATTRIBUTE = 'data-editor-owns-enter'
 
 const enterOwnerSelector = [
@@ -12,7 +12,6 @@ const enterOwnerSelector = [
   'a[href]',
   '.ag-rich-select',
   '[aria-expanded="true"]',
-  `[${ENTER_OWNER_ATTRIBUTE}]`,
 ].join(',')
 
 function enterIsOwnedByEditor(target: EventTarget | null) {
@@ -24,6 +23,10 @@ export const EDITOR_FRAME_ATTRIBUTE = 'data-cell-editor-frame'
 
 const focusableSelector =
   'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function enterStaysInField({ key, target }: KeyboardEvent) {
+  return key === 'Enter' && target instanceof Element && target.closest(`[${ENTER_OWNER_ATTRIBUTE}]`) !== null
+}
 
 function tabStaysInEditor(event: KeyboardEvent) {
   if (event.key !== 'Tab' || !(event.target instanceof Element)) return false
@@ -76,7 +79,7 @@ function handlesCellControls({ event, editing, column, node }: SuppressKeyboardE
 
 export function enterMovesToNextEditableCell(params: SuppressKeyboardEventParams): boolean {
   const { event, editing, api } = params
-  if (editing && tabStaysInEditor(event)) return true
+  if (editing && (tabStaysInEditor(event) || enterStaysInField(event))) return true
   if (handlesCellControls(params)) return true
   const isPlainEnter = event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey
   if (!editing || !isPlainEnter || enterIsOwnedByEditor(event.target)) return false

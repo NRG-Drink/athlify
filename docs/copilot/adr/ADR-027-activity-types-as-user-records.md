@@ -1,7 +1,7 @@
-# ADR-027: Activity types are per-user records and optional on an activity
+# ADR-027: Activity and Event types are per-user records and optional
 
 **Date**: 2026-12-07
-**Status**: Proposed; supersedes the activity type enum named in [ADR-010](ADR-010-activity-and-event-value-domains.md)
+**Status**: Proposed; supersedes the activity type enum and the Event type part of [ADR-010](ADR-010-activity-and-event-value-domains.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context
@@ -9,6 +9,8 @@
 Activity types were a fixed enum (road, mountain, gravel, indoor). Users want
 to create, rename and delete their own types, like their tags. The Dashboard
 filtered Indoor/Outdoor on the enum, and the Wahoo import chooses a type.
+Event types (crash, injury, illness, repair, break, goal, other) were a fixed
+enum too, which also decided the colour of an Event's chart marker.
 
 ## Options Considered
 
@@ -50,11 +52,22 @@ filtered Indoor/Outdoor on the enum, and the Wahoo import chooses a type.
   ([ADR-019](ADR-019-initial-presets-seeded-per-user.md)). The user can restore
   missing entries; existing ones are never changed.
 
+Event types follow the same model:
+
+- `EventType` is an owner-scoped record with a name, an optional `systemKey`
+  and a colour from the palette of the tags (`TagColor`). A type without a
+  chosen colour is gray; free colour codes are not accepted, because the
+  palettes stay readable in light and dark mode.
+- `Event.typeId` is optional. Deleting a type clears it on its Events, and an
+  Event without a type has a neutral marker.
+- The initial set holds the seven former values with their former marker
+  colours. A new Event starts without a type.
+
 ## Consequences
 
 ### Positive
 
-- Types are managed like tags, on one page.
+- Both kinds of types are managed like tags, on one page.
 - Renaming a type keeps filters and the Wahoo mapping, which use ids and keys.
 
 ### Negative / Trade-offs
@@ -63,11 +76,11 @@ filtered Indoor/Outdoor on the enum, and the Wahoo import chooses a type.
 - The type filter holds record ids, so a filter, URL or Saved view can name a
   deleted type; the client drops such values.
 - A renamed or translated type is not renamed back by a language change.
-- No data is converted: nothing ran in production when the enum was removed.
+- No data is converted: nothing ran in production when the enums were removed.
 
 ## Implementation Notes
 
 - `Domain/Activities/ActivityType.cs`, `Domain/Tags/InitialTagsAndTypes.cs`.
 - Names and the unique rule are shared with tags in
   `Domain/Common/UserListEntry.cs` and `Domain/Common/UserLists.cs`.
-- Event types stay a fixed enum (ADR-010) until they get the same model.
+- `Domain/Events/EventType.cs`; the Events type filter holds record ids too.

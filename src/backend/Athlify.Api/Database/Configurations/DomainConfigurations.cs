@@ -36,6 +36,19 @@ public class ActivityTypeConfiguration : IEntityTypeConfiguration<ActivityType>
     }
 }
 
+public class EventTypeConfiguration : IEntityTypeConfiguration<EventType>
+{
+    public void Configure(EntityTypeBuilder<EventType> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.SystemKey).HasMaxLength(EventType.MaxSystemKeyLength);
+        builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+        builder.HasIndex(t => new { t.UserId, t.SystemKey }).IsUnique();
+    }
+}
+
 public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
 {
     /// <summary>Longest stored <see cref="SavedView.Scope"/> name.</summary>
@@ -154,6 +167,10 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.Name).HasMaxLength(EventValidation.MaxNameLength);
         builder.Property(e => e.Description).HasMaxLength(EventValidation.MaxDescriptionLength);
         builder.HasIndex(e => new { e.UserId, e.StartDate });
+        builder.HasOne(e => e.Type)
+            .WithMany(t => t.Events)
+            .HasForeignKey(e => e.TypeId)
+            .OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(e => e.Tags).WithMany(t => t.Events).UsingEntity("EventTags");
     }
 }

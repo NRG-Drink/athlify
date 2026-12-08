@@ -73,8 +73,11 @@ domains).
   string column `comment` of the Body-Stats entry. There is no separate table,
   link or list; a model that gets a note later gets the same column.
 - **Event**: name, type, description, tags, start date and optional end
-  date. The type is one of `Crash`, `Injury`, `Illness`, `Repair`, `Break`,
-  `Goal` and `Other`.
+  date. The type is optional.
+- **EventType**: a kind of Event defined per user, with a name (unique like tag
+  names), a predefined `color` and, for the initial set, an internal
+  `systemKey`
+  ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 - **ActivityType**: a kind of ride defined per user, with a name (unique like
   tag names) and, for the initial set, an internal
   `systemKey`
@@ -193,7 +196,9 @@ erDiagram
     USER ||--o{ EVENT : records
     USER ||--o{ TAG : defines
     USER ||--o{ ACTIVITY_TYPE : defines
+    USER ||--o{ EVENT_TYPE : defines
     ACTIVITY_TYPE |o--o{ ACTIVITY : classifies
+    EVENT_TYPE |o--o{ EVENT : classifies
     USER ||--o| WAHOO_CONNECTION : connects
     USER ||--o| WAHOO_CREDENTIALS : stores
     USER ||--o{ WAHOO_SKIPPED_WORKOUT : "never imports"
@@ -365,7 +370,7 @@ erDiagram
         uuid uid UK
         int userId FK
         string name
-        enum type "Crash | Injury | Illness | Repair | Break | Goal | Other"
+        int typeId FK "nullable"
         string description "nullable"
         date startDate
         date endDate "nullable"
@@ -379,6 +384,17 @@ erDiagram
         string name
         string normalizedName "upper case, trimmed"
         string color "nullable, predefined"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    EVENT_TYPE {
+        int id PK
+        uuid uid UK
+        int userId FK "unique with normalizedName and with systemKey"
+        string name
+        string normalizedName "upper case, trimmed"
+        string color "predefined"
+        string systemKey "nullable, initial set only"
         datetime createdAt
         datetime modifiedAt
     }

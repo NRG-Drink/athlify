@@ -1136,15 +1136,6 @@
         "tags": "Tags",
         "description": "Beschreibung"
       },
-      "types": {
-        "CRASH": "Sturz",
-        "INJURY": "Verletzung",
-        "ILLNESS": "Krankheit",
-        "REPAIR": "Reparatur",
-        "BREAK": "Pause",
-        "GOAL": "Ziel",
-        "OTHER": "Sonstiges"
-      },
       "typeFilter": {
         "ariaLabel": "Nach Eventtyp filtern",
         "selectAll": "Alle auswählen"
@@ -1173,7 +1164,7 @@
         "name": "Name des Events, z. B. ein Rennen oder eine Trainingsphase.",
         "startDate": "Erster Tag des Events.",
         "endDate": "Letzter Tag des Events. Leer bei einem eintägigen Event.",
-        "type": "Art des Events, z. B. Rennen oder Camp.",
+        "type": "Dein Eventtyp, z. B. Sturz oder Ziel.",
         "tags": "Stichwörter des Events, durch Kommas getrennt.",
         "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
       }
@@ -1308,9 +1299,10 @@
     },
     "tagsAndTypes": {
       "title": "Tags und Typen",
-      "intro": "Eigene Aktivitätstypen und Tags anlegen, umbenennen und löschen und Tags eine Farbe geben.",
+      "intro": "Eigene Aktivitätstypen, Eventtypen und Tags anlegen, umbenennen und löschen und Eventtypen und Tags eine Farbe geben.",
       "manage": "Tags und Typen verwalten",
       "types": "Aktivitätstypen",
+      "eventTypes": "Eventtypen",
       "tags": "Tags",
       "add": "Hinzufügen",
       "rename": "{{name}} umbenennen",
@@ -1320,6 +1312,7 @@
       "deleteTagDescription": "Verwendet in: {{usage}}. Nur der Tag wird entfernt, alles andere bleibt erhalten.",
       "deleteTypeTitle": "Typ «{{name}}» löschen?",
       "deleteTypeDescription": "Verwendet in: {{usage}}. Diese Aktivitäten bleiben erhalten und haben danach keinen Typ.",
+      "deleteEventTypeDescription": "Verwendet in: {{usage}}. Diese Events bleiben erhalten und haben danach keinen Typ.",
       "usage": {
         "activities_one": "{{count}} Aktivität",
         "activities_other": "{{count}} Aktivitäten",
@@ -1351,6 +1344,9 @@
           "PINK": "Pink"
         }
       }
+    },
+    "eventTypes": {
+      "new": "Neuer Eventtyp"
     }
   }
 }

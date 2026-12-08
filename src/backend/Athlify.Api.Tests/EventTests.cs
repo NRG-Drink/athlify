@@ -8,7 +8,7 @@ namespace Athlify.Api.Tests;
 
 public class EventTests : WebApiTestBase
 {
-    private const string EventFields = "id name type description startDate endDate tags { id name }";
+    private const string EventFields = "id name type { id name } description startDate endDate tags { id name }";
 
     private static readonly string Create = $$"""
         mutation($input: EventInput!) { createEvent(event: $input) { {{EventFields}} } }
@@ -23,13 +23,13 @@ public class EventTests : WebApiTestBase
 
     private static object Input(
         string name = "Crash in the descent",
-        string type = "CRASH",
+        string? typeId = null,
         string startDate = "2026-09-12",
         string? endDate = null,
         params string[] tagIds) => new
         {
             name,
-            type,
+            typeId,
             description = "Wet road",
             startDate,
             endDate,
@@ -45,19 +45,22 @@ public class EventTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var injury = Id(await CreateTagAsync(client, "injury"));
 
-        var created = await CreateAsync(client, Input(tagIds: [injury]));
+        var crash = await CreateEventTypeAsync(client, "Crash");
+        var hurt = await CreateEventTypeAsync(client, "Injury");
+
+        var created = await CreateAsync(client, Input(typeId: crash, tagIds: [injury]));
         var updated = (await DataAsync(client, Update, new
         {
             id = Id(created),
-            input = Input(name: "Collarbone", type: "INJURY", startDate: "2026-09-12", endDate: "2026-10-20"),
+            input = Input(name: "Collarbone", typeId: hurt, startDate: "2026-09-12", endDate: "2026-10-20"),
         })).GetProperty("updateEvent");
         var deleted = (await DataAsync(client, Delete, new { id = Id(created) })).GetProperty("deleteEvent");
 
-        await Assert.That(created.GetProperty("type").GetString()).IsEqualTo("CRASH");
+        await Assert.That(TypeName(created)).IsEqualTo("Crash");
         await Assert.That(created.GetProperty("startDate").GetString()).IsEqualTo("2026-09-12");
         await Assert.That(IsNull(created.GetProperty("endDate"))).IsTrue();
         await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "injury" });
-        await Assert.That(updated.GetProperty("type").GetString()).IsEqualTo("INJURY");
+        await Assert.That(TypeName(updated)).IsEqualTo("Injury");
         await Assert.That(updated.GetProperty("endDate").GetString()).IsEqualTo("2026-10-20");
         await Assert.That(TagNames(updated)).IsEmpty();
         await Assert.That(deleted.GetString()).IsEqualTo(Id(created));
@@ -69,9 +72,9 @@ public class EventTests : WebApiTestBase
     public async Task ListIsLatestStartFirst()
     {
         var client = await CreateUserClientAsync();
-        await CreateAsync(client, Input(name: "Spring break", type: "BREAK", startDate: "2026-04-01"));
-        await CreateAsync(client, Input(name: "Race goal", type: "GOAL", startDate: "2026-11-15"));
-        await CreateAsync(client, Input(name: "New chain", type: "REPAIR", startDate: "2026-07-03"));
+        await CreateAsync(client, Input(name: "Spring break", startDate: "2026-04-01"));
+        await CreateAsync(client, Input(name: "Race goal", startDate: "2026-11-15"));
+        await CreateAsync(client, Input(name: "New chain", startDate: "2026-07-03"));
 
         var names = Nodes(await DataAsync(client, EventsQuery), "events").Select(e => e.GetProperty("name").GetString()!).ToList();
 
@@ -89,16 +92,6 @@ public class EventTests : WebApiTestBase
 
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, EventsQuery), "events").Count).IsEqualTo(0);
-    }
-
-    [Test]
-    public async Task UnknownTypeIsRejected()
-    {
-        var client = await CreateUserClientAsync();
-
-        var root = await PostAsync(client, Create, new { input = Input(type: "VACATION") });
-
-        await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
     }
 
     [Test]
@@ -126,7 +119,7 @@ public class EventTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var tag = Id(await CreateTagAsync(client, "goal"));
-        var created = Id(await CreateAsync(client, Input(type: "GOAL", tagIds: [tag])));
+        var created = Id(await CreateAsync(client, Input(tagIds: [tag])));
 
         await DataAsync(client, "mutation($id: ID!) { deleteTag(id: $id) }", new { id = tag });
 

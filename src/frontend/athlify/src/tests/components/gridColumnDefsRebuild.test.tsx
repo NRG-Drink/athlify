@@ -47,6 +47,9 @@ function EventsGridProbe({ version, onApi }: Version & ProbeProps) {
     pinnedEventIds: pinnedIds(version),
     onDelete: () => {},
     onTogglePin: () => {},
+    types: [],
+    onCreateType: () => {},
+    isCreatingType: false,
   })
   return <ProbeGrid columnDefs={columnDefs} onApi={onApi} />
 }

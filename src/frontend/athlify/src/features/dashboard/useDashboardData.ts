@@ -20,7 +20,6 @@ import type {
   useDashboardDataEventsQuery,
   useDashboardDataEventsQuery$variables,
 } from './__generated__/useDashboardDataEventsQuery.graphql'
-import type { EventType } from './dashboardEvents'
 
 /** Days of activities loaded before the range so the fitness values are already warmed up. */
 const WARM_UP_DAYS = CTL_DAYS * 3
@@ -68,7 +67,9 @@ const eventsQuery = graphql`
       nodes {
         id
         name
-        type
+        type {
+          color
+        }
         startDate
         endDate
       }
@@ -83,7 +84,7 @@ const eventsQuery = graphql`
 export interface DashboardEvent {
   id: string
   name: string
-  type: EventType
+  color: string | null
   startDate: string
   endDate: string | null
 }
@@ -267,7 +268,7 @@ async function loadEvents(environment: Environment, range: DateRange): Promise<D
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
-    type: row.type as EventType,
+    color: row.type?.color ?? null,
     startDate: String(row.startDate),
     endDate: row.endDate ? String(row.endDate) : null,
   }))

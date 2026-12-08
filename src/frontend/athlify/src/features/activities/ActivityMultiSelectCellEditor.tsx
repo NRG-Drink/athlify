@@ -6,7 +6,7 @@ import { keepEditorKeysExceptNavigation } from '../../components/ag-grid/gridKey
 import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
 import type { FilterOption } from './activityFilters'
 import type { ActivityRow } from './ActivitiesGridTypes'
-import { NewEntryPopover } from './NewEntryPopover'
+import { NewEntryPopover } from '../../components/ag-grid/NewEntryPopover'
 
 type Props = CustomCellEditorProps<ActivityRow, string[]> & {
   options: readonly FilterOption[]

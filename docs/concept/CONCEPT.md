@@ -156,7 +156,7 @@ An activity contains, from a domain perspective:
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
-Activity types and tags belong to the user. A new account starts with an initial set (types road, mountain, gravel and indoor; tags such as commute, training and race) in its language. On the page "Tags and types", reached from Settings, the user creates, renames and deletes both and gives a tag one of the predefined colours; both lists are alphabetical and names are unique per user, ignoring case. Deleting an entry that is not used needs no confirmation. Deleting a used one asks first and says where it is used; only the links are removed, so activities of a deleted type have no type. Missing entries of the initial set can be restored. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
+Activity types, Event types and tags belong to the user. A new account starts with an initial set (activity types road, mountain, gravel and indoor; Event types such as crash, repair and goal; tags such as commute, training and race) in its language. On the page "Tags and types", reached from Settings, the user creates, renames and deletes them and gives a tag or an Event type one of the predefined colours; the lists are alphabetical and names are unique per user, ignoring case. Deleting an entry that is not used needs no confirmation. Deleting a used one asks first and says where it is used; only the links are removed, so activities and Events of a deleted type have no type. Missing entries of the initial set can be restored. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
 
 Multiple activities can be merged into one activity, for example when a device was paused during a stop. The merged activity is listed and counted instead of the originals, can be edited like any activity and can be split again; the original activities stay stored and hidden. An activity belongs to at most one merge.
 
@@ -360,7 +360,8 @@ goals or other relevant events.
 Each Event contains:
 
 - name;
-- type: crash, injury, illness, repair, break, goal or other;
+- type: one of the user's Event types, or none; its colour marks the Event
+  in the Dashboard charts;
 - description;
 - tag;
 - start date; and
@@ -677,10 +678,11 @@ belongs to at most one merge (a merged activity is an activity of its own, [ADR-
 and are related to them by date in the Dashboard timeline.
 
 Decided on 7 October 2026 (see
-[ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)): Event
-types are the fixed set crash, injury, illness, repair, break, goal and other;
+[ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)):
 mood has five levels from very bad to very good, effort ranges from 1 to 10
-and wind from calm to stormy. Personal data is stored in PostgreSQL with
+and wind from calm to stormy. Event types, first
+fixed, belong to each user since 8 December 2026
+([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)). Personal data is stored in PostgreSQL with
 versioned schema migrations
 ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)).
 
