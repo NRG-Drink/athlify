@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../../components/AuthLayout'
 import { useAuth } from '../../auth/context'
-import type { SetupHandOff } from '../../auth/setupStatusContext'
+import { useSetupStatus, type SetupHandOff } from '../../auth/setupStatusContext'
 import { paths } from '../../navigation/paths'
 
 function readLocationState(state: unknown): Partial<SetupHandOff> {
@@ -19,6 +19,8 @@ function readLocationState(state: unknown): Partial<SetupHandOff> {
 export function LoginPage() {
   const { t } = useTranslation()
   const { login, isLoading, bootstrapError } = useAuth()
+  const { status, retry, isRetrying } = useSetupStatus(false)
+  const isServerUnavailable = status === 'unavailable'
   const navigate = useNavigate()
   const location = useLocation()
   const [{ notice, username: initialUsername }] = useState(() => readLocationState(location.state))
@@ -63,7 +65,19 @@ export function LoginPage() {
         </Alert.Root>
       )}
 
-      {bootstrapError && (
+      {isServerUnavailable && (
+        <Alert.Root status="warning" role="alert">
+          <Alert.Indicator />
+          <Alert.Content gap="2" alignItems="flex-start">
+            <Alert.Description>{t('auth.login.serverNotReady')}</Alert.Description>
+            <Button size="sm" variant="outline" loading={isRetrying} onClick={retry}>
+              {t('page.retry')}
+            </Button>
+          </Alert.Content>
+        </Alert.Root>
+      )}
+
+      {bootstrapError && !isServerUnavailable && (
         <Alert.Root status="error" role="alert">
           <Alert.Indicator />
           <Alert.Content>

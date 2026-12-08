@@ -21,7 +21,7 @@ export function SetupRoute() {
   const { status, handOff } = useSetupStatus(!isLoggedIn)
   if (isLoggedIn) return <Navigate to={paths.dashboard} replace />
   if (status === 'pending') return <AuthPending />
-  if (status === 'initialized') return <Navigate to={paths.login} replace state={handOff} />
+  if (status !== 'uninitialized') return <Navigate to={paths.login} replace state={handOff} />
   return <SetupPage />
 }
 

@@ -14,22 +14,34 @@ async function fetchInitialized(): Promise<boolean> {
 
 /**
  * Asks the server once per app start whether setup is still open. The request starts when a consumer
- * asks for it, so signed-in users never pay for it. A failed request counts as initialized: the login
- * form must stay reachable.
+ * asks for it, so signed-in users never pay for it. A failed request leaves the status `unavailable`
+ * until a retry succeeds.
  */
 export function SetupStatusProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SetupStatus>('pending')
   const [handOff, setHandOff] = useState<SetupHandOff | null>(null)
+  const [isRetrying, setIsRetrying] = useState(false)
   const requested = useRef(false)
+
+  const request = useCallback(
+    () =>
+      fetchInitialized().then(
+        (initialized) => setStatus(initialized ? 'initialized' : 'uninitialized'),
+        () => setStatus('unavailable'),
+      ),
+    [],
+  )
 
   const load = useCallback(() => {
     if (requested.current) return
     requested.current = true
-    fetchInitialized().then(
-      (initialized) => setStatus(initialized ? 'initialized' : 'uninitialized'),
-      () => setStatus('initialized'),
-    )
-  }, [])
+    void request()
+  }, [request])
+
+  const retry = useCallback(() => {
+    setIsRetrying(true)
+    void request().finally(() => setIsRetrying(false))
+  }, [request])
 
   const markInitialized = useCallback((next?: SetupHandOff) => {
     requested.current = true
@@ -38,8 +50,8 @@ export function SetupStatusProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ status, handOff, load, markInitialized }),
-    [status, handOff, load, markInitialized],
+    () => ({ status, handOff, load, retry, isRetrying, markInitialized }),
+    [status, handOff, load, retry, isRetrying, markInitialized],
   )
   return <SetupStatusContext.Provider value={value}>{children}</SetupStatusContext.Provider>
 }
