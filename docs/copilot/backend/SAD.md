@@ -248,7 +248,7 @@ Each area should separate domain logic, data access and presentation so that per
 - Every personal entity has a unique owner.
 - Queries, mutations and synchronizations must respect the owner context.
 - Activities distinguish between manual and synchronized data.
-- Calculated values such as average speed and TSS are not treated as freely editable inputs.
+- Calculated values such as average speed are never inputs. TSS is an optional input (0 to 10000) until Athlify calculates it.
 - Deleted synchronized Activities must not be unexpectedly reactivated by a later sync.
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - A merged activity retains its original Activities traceably (hidden, not deleted); an Activity belongs to at most one merge.

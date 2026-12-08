@@ -446,7 +446,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **TSS** — Training Stress Score, a load value for an activity. Shown as
   "Training (TSS)" in the metric picker and with the unit TSS, for example "Training: 100 TSS". Imported rides
-  take over Wahoo's value; Athlify's own calculation is still open. See
+  take over Wahoo's value, and the user can enter, change or clear it (0 to
+  10000) in the Activities table and the activity edit dialog; Athlify's own
+  calculation is still open. See
   [`activity-management.md`](concept/activity-management.md).
 
 **UI state** — The loading, empty, error or populated state of a view.

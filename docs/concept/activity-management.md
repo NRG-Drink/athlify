@@ -84,7 +84,6 @@ Non-editable fields:
 
 - `id`
 - `averageSpeed`
-- `tss`
 - `source`
 - `wahooWorkoutId`
 - `createdAt`
@@ -128,7 +127,7 @@ stateDiagram-v2
 | `distance` | distance | Yes |
 | `averageSpeed`* | calculated value | No |
 | `elevationGain` | elevation gain | Yes/imported |
-| `tss`* | calculated Training Stress Score | No |
+| `tss` | optional Training Stress Score, 0 to 10000; a Wahoo synchronization never overwrites an entered value | Yes/imported |
 | `name` | optional short name, at most 150 characters, trimmed | Yes |
 | `description` | description | Yes |
 | `tags` | n:m to the user's tags | Yes |
@@ -169,8 +168,8 @@ When merging, the merged activity takes the following values:
 
 The sums are calculated only when originals are merged, added or removed.
 Afterwards the merged activity is edited like any other activity, and its
-values may differ from the sums; nothing recalculates them silently. TSS stays
-calculated and read-only. **Reset to originals** calculates time, elapsed time,
+values may differ from the sums; nothing recalculates them silently.
+**Reset to originals** calculates time, elapsed time,
 distance, elevation gain, TSS, heart rate and start from the originals again and so
 discards manual edits of these values; name, description, bicycle, tags and the
 other fields stay as they are.
@@ -210,7 +209,7 @@ The calendar view is its own page, `/activities/calendar`, next to the Activitie
 
 The week summary shows time, distance, TSS and elevation gain of the week's activities, and fitness, fatigue and form. All values respect the active filters: the calendar uses the same type, bicycle, tag, quick and numeric column filters as the table (the calendar has no wind control; a wind filter from the URL still applies); the table's date range does not apply, because the calendar has its own scroll position. Fitness, fatigue and form are computed from the filtered activities only, including the 126 days (three times the fitness time constant) before the loaded weeks for warm-up, and are the values at the end of the week (at today for the current week; none for future weeks). Under a filter they therefore describe the load of the matching activities, not the athlete's overall form.
 
-A card opens an edit dialog with every property the table lets you change (date, name, type, duration, elapsed time, distance, elevation gain, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
+A card opens an edit dialog with every property the table lets you change (date, name, type, duration, elapsed time, distance, elevation gain, TSS, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
 
 ## Open technical learning points
 
