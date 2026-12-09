@@ -7,8 +7,19 @@ import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
-import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
-import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
+import { TruncatedCell, TruncatedText } from '../../components/ag-grid/TruncatedCell'
+import {
+  MultiEntityPickerCellEditor,
+  SingleEntityPickerCellEditor,
+} from '../../components/ag-grid/entity-picker/EntityPickerCellEditors'
+import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
+import {
+  createdTagVisual,
+  createdTypeVisual,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from '../activities/activityPickerOptions'
 import {
   createGridDateFilterParams,
   createGridTextFilterParams,
@@ -17,6 +28,14 @@ import type { EventsRow } from './EventsGridTypes'
 import { EventsTypeFilter } from './EventsTypeFilter'
 
 export type EventTypeRecord = NonNullable<EventsRow['type']>
+
+export type EventTagRecord = EventsRow['tags'][number] & { color?: string | null }
+
+const entityPickerColumn = {
+  cellEditorPopup: true,
+  cellEditorPopupPosition: 'under',
+  singleClickEdit: true,
+} as const
 
 type EventsColumnOptions = {
   t: TFunction
@@ -30,6 +49,9 @@ type EventsColumnOptions = {
   types: readonly EventTypeRecord[]
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
+  tags: readonly EventTagRecord[]
+  onCreateTag: (name: string, onCreated: (id: string) => void) => void
+  isCreatingTag: boolean
 }
 
 function formatEventDate(
@@ -72,6 +94,9 @@ export function createEventsColumnDefs({
   types,
   onCreateType,
   isCreatingType,
+  tags,
+  onCreateTag,
+  isCreatingTag,
 }: EventsColumnOptions): ColDef<EventsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'events')
   const dateFilterParams = createGridDateFilterParams('events')
@@ -184,26 +209,55 @@ export function createEventsColumnDefs({
         Object.assign(data, { type })
         return true
       },
-      cellEditor: TypeCellEditor,
-      cellEditorPopup: true,
-      cellEditorParams: {
-        options: typeOptions,
+      ...entityPickerColumn,
+      cellEditor: SingleEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions(types, data?.type ? [data.type] : [], typeOption),
         label: t('events.columns.type'),
-        newLabel: t('eventTypes.new'),
-        onCreateType,
-        isCreatingType,
-      },
+        onCreate: onCreateType,
+        isCreating: isCreatingType,
+        createdVisual: createdTypeVisual,
+        footer: <ManageTagsAndTypesLink />,
+      }),
       cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => data?.type?.name ?? emptyValue,
     },
     {
-      field: 'tags',
+      colId: 'tags',
       headerName: t('events.columns.tags'),
       filter: 'agTextColumnFilter',
       filterParams: textFilterParams,
       sortable: false,
       minWidth: 160,
-      valueFormatter: ({ value }) => formatEventTags(value, emptyValue),
-      cellRenderer: TruncatedCell,
+      editable: !isUpdating,
+      valueGetter: ({ data }) => data?.tags.map(({ id }) => id) ?? [],
+      valueSetter: ({ data, newValue }) => {
+        if (!data || !Array.isArray(newValue)) return false
+        const records = new Map<string, EventTagRecord>(
+          [...data.tags, ...tags].map((tag) => [tag.id, tag]),
+        )
+        const ids = newValue.filter((id): id is string => typeof id === 'string')
+        if (JSON.stringify(data.tags.map(({ id }) => id)) === JSON.stringify(ids)) return false
+        Object.assign(data, {
+          tags: ids.flatMap((id) => {
+            const tag = records.get(id)
+            return tag ? [tag] : []
+          }),
+        })
+        return true
+      },
+      ...entityPickerColumn,
+      cellEditor: MultiEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions<EventTagRecord>(tags, data?.tags ?? [], tagOption),
+        label: t('events.columns.tags'),
+        onCreate: onCreateTag,
+        isCreating: isCreatingTag,
+        createdVisual: createdTagVisual,
+        footer: <ManageTagsAndTypesLink />,
+      }),
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => (
+        <TruncatedText text={formatEventTags(data?.tags, emptyValue)} />
+      ),
     },
     {
       field: 'description',

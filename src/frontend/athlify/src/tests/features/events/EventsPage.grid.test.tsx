@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import type { ReactElement } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
@@ -29,10 +29,17 @@ function renderEventsPage(
   return renderWithRelay(
     ui,
     (operation, variables) =>
-      operation === 'EventsPageQuery' ? { data: { eventTypes } } : handler(operation, variables),
+      operation === 'EventsPageQuery'
+        ? { data: { eventTypes, tags: { __id: 'tags', nodes: eventTags } } }
+        : handler(operation, variables),
     options,
   )
 }
+
+const eventTags = [
+  { id: 'tag-1', name: 'Rennen', color: 'RED' },
+  { id: 'tag-2', name: 'Urlaub', color: 'BLUE' },
+]
 
 const emptyEvents = () => ({
   data: {
@@ -596,4 +603,80 @@ it('shows the rows when the language changes while the first page is loading', a
   releaseFirstPage()
 
   await screen.findByText('Loaded after language change', {}, { timeout: 5000 })
+})
+
+describe('entity pickers in the events grid', () => {
+  const eventRow = {
+    id: 'RXZlbnQ6MQ==',
+    name: 'Trail',
+    startDate: '2026-01-01',
+    endDate: null,
+    description: null,
+    type: otherType,
+    tags: [],
+  }
+
+  function renderWithOneEvent() {
+    mockGridViewport()
+    localStorage.setItem(
+      EVENTS_COLUMN_STORAGE_KEY,
+      JSON.stringify(
+        ['id', 'startDate', 'endDate', 'description', 'delete'].map((colId) => ({
+          colId,
+          hide: true,
+        })),
+      ),
+    )
+    return renderEventsPage(<EventsPage />, (operation) => {
+      if (operation === 'EventsGridUpdateMutation') {
+        return { data: { updateEvent: eventRow } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: 1,
+            nodes: [eventRow],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    })
+  }
+
+  async function eventCell(colId: string) {
+    await screen.findByText('Trail')
+    return waitFor(() => {
+      const cell = document.querySelector<HTMLElement>(`[role="row"] [role="gridcell"][col-id="${colId}"]`)
+      if (!cell) throw new Error(`no ${colId} cell`)
+      return cell
+    })
+  }
+
+  it('picks the type by searching and confirming with Enter', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await screen.findByText('Trail')
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair' },
+      }),
+    )
+  })
+
+  it('picks several tags and saves them together', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await user.click(await eventCell('tags'))
+    await user.keyboard(' {ArrowDown} {Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { tagIds: ['tag-1', 'tag-2'] },
+      }),
+    )
+  })
 })

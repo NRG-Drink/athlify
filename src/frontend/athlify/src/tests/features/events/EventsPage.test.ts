@@ -248,6 +248,9 @@ describe('EventsPage grid type filter', () => {
       types: [],
       onCreateType: () => {},
       isCreatingType: false,
+      tags: [],
+      onCreateTag: () => {},
+      isCreatingTag: false,
     })
     const textColumn = columns.find(({ field }) => field === 'name')
     const dateColumn = columns.find(({ field }) => field === 'startDate')

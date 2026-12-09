@@ -3,7 +3,7 @@ import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
-import { LuLink, LuPackage, LuPin, LuPinOff, LuShapes, LuTrash2 } from 'react-icons/lu'
+import { LuLink, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import {
   createGridDateFilterParams,
   createGridNumberFilterParams,
@@ -18,10 +18,16 @@ import {
   MultiEntityPickerCellEditor,
   SingleEntityPickerCellEditor,
 } from '../../components/ag-grid/entity-picker/EntityPickerCellEditors'
-import type { PickerOption } from '../../components/ag-grid/entity-picker/pickerRows'
 import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
-import { TagDot } from '../../components/TagDot'
-import { BikeThumbnail } from '../garage/BikeThumbnail'
+import {
+  bikeOption,
+  createdTagVisual,
+  createdTypeVisual,
+  gadgetOption,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from './activityPickerOptions'
 import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { moods, winds, type FilterOption } from './activityFilters'
@@ -87,41 +93,12 @@ type ActivitiesGridColumnOptions = {
 const VISIBLE_TAGS = 2
 
 const gadgetNames = (row: ActivityRow) => row.gadgets.map(equipmentLabel).join(', ')
-function selectionOptions<T extends { id: string }>(
-  records: readonly T[],
-  current: readonly T[],
-  optionFor: (record: T) => Omit<PickerOption, 'id'>,
-): PickerOption[] {
-  const loaded = new Set(records.map(({ id }) => id))
-  const options = [...records, ...current.filter(({ id }) => !loaded.has(id))]
-  return options.map((record) => ({ id: record.id, ...optionFor(record) }))
-}
 
 const entityPickerColumn = {
   cellEditorPopup: true,
   cellEditorPopupPosition: 'under',
   singleClickEdit: true,
 } as const
-
-const typeOption = ({ name }: { name: string }) => ({
-  label: name,
-  visual: <LuShapes aria-hidden />,
-})
-
-const bikeOption = (bike: NonNullable<ActivityRow['bike']> & Partial<BikeRecord>) => ({
-  label: equipmentLabel(bike),
-  visual: <BikeThumbnail uid={bike.uid} hasPhoto={bike.hasPhoto ?? false} />,
-})
-
-const gadgetOption = (gadget: ActivityRow['gadgets'][number]) => ({
-  label: equipmentLabel(gadget),
-  visual: <LuPackage aria-hidden />,
-})
-
-const tagOption = ({ id, name, color }: ActivityRow['tags'][number]) => ({
-  label: name,
-  visual: <TagDot id={id} color={color} />,
-})
 
 const effortPalettes = ['green', 'yellow', 'orange', 'red'] as const
 const moodPalettes = ['red', 'orange', 'gray', 'teal', 'green'] as const
@@ -420,7 +397,7 @@ export function useActivitiesGridColumns({
           label: t('activities.columns.type'),
           onCreate: onCreateType,
           isCreating: isCreatingType,
-          createdVisual: () => <LuShapes aria-hidden />,
+          createdVisual: createdTypeVisual,
           footer: <ManageTagsAndTypesLink />,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
@@ -776,7 +753,7 @@ export function useActivitiesGridColumns({
           hasMore: hasMoreTags,
           onCreate: onCreateTag,
           isCreating: isCreatingTag,
-          createdVisual: (id: string) => <TagDot id={id} />,
+          createdVisual: createdTagVisual,
           footer: <ManageTagsAndTypesLink />,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {

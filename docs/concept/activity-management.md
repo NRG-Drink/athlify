@@ -61,8 +61,9 @@ local stand-in for Wahoo only.
   The row is pinned while the user completes it through inline cell editing.
   There is no copy function. Type, bicycle,
   gadgets and tags are chosen with a searchable entity picker that one click or
-  Enter opens: type and bicycle take one value or none, gadgets and tags any
-  number. A missing tag or activity type is created inside the picker, which
+  Enter opens, in the table and in the edit dialog of the calendar: type and
+  bicycle take one value or none, gadgets and tags any number. The Events
+  table chooses type and tags the same way. A missing tag or activity type is created inside the picker, which
   also links to the page "Tags and types" (opened in a new tab). A filter,
   link or saved view that names a deleted type or tag drops that value. Delete requires
   confirmation and warns when the activity belongs to a merge.

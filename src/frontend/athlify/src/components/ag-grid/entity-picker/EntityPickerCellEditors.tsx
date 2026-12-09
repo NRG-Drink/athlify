@@ -1,7 +1,14 @@
+import type { GridApi } from 'ag-grid-community'
 import type { CustomCellEditorProps } from 'ag-grid-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EntityPicker, type EntityPickerSettings } from './EntityPicker'
+import { EntityPicker, type ConfirmKey, type EntityPickerSettings } from '../../entity-picker/EntityPicker'
+import { CellEditorFrame } from '../CellEditorFrame'
+
+function confirmAndMove(api: GridApi, { shiftKey, nativeEvent }: ConfirmKey) {
+  const moved = shiftKey ? api.tabToPreviousCell(nativeEvent) : api.tabToNextCell(nativeEvent)
+  if (!moved) api.stopEditing()
+}
 
 type SingleProps = CustomCellEditorProps<unknown, string> & EntityPickerSettings
 
@@ -10,18 +17,24 @@ export function SingleEntityPickerCellEditor({
   value,
   onValueChange,
   stopEditing,
+  api,
+  eventKey,
   ...props
 }: SingleProps) {
   const { t } = useTranslation()
   return (
-    <EntityPicker
-      {...props}
-      selectedIds={value ? [value] : []}
-      noneLabel={t('entityPicker.none')}
-      onPick={onValueChange}
-      onCreated={onValueChange}
-      onClose={stopEditing}
-    />
+    <CellEditorFrame width="64" selectText={false}>
+      <EntityPicker
+        {...props}
+        eventKey={eventKey}
+        selectedIds={value ? [value] : []}
+        noneLabel={t('entityPicker.none')}
+        onPick={onValueChange}
+        onCreated={onValueChange}
+        onClose={stopEditing}
+        onConfirm={(key) => confirmAndMove(api, key)}
+      />
+    </CellEditorFrame>
   )
 }
 
@@ -36,25 +49,31 @@ export function MultiEntityPickerCellEditor({
   initialValue,
   onValueChange,
   stopEditing,
+  api,
+  eventKey,
   ...props
 }: MultiProps) {
   const [original] = useState(() => initialValue ?? value ?? [])
   const selectedIds = value ?? []
   const change = (ids: string[]) => onValueChange(sameIds(ids, original) ? original : ids)
   return (
-    <EntityPicker
-      {...props}
-      multiple
-      selectedIds={selectedIds}
-      onPick={(id) =>
-        change(
-          selectedIds.includes(id)
-            ? selectedIds.filter((selected) => selected !== id)
-            : [...selectedIds, id],
-        )
-      }
-      onCreated={(id) => change([...new Set([...selectedIds, id])])}
-      onClose={stopEditing}
-    />
+    <CellEditorFrame width="64" selectText={false}>
+      <EntityPicker
+        {...props}
+        eventKey={eventKey}
+        multiple
+        selectedIds={selectedIds}
+        onPick={(id) =>
+          change(
+            selectedIds.includes(id)
+              ? selectedIds.filter((selected) => selected !== id)
+              : [...selectedIds, id],
+          )
+        }
+        onCreated={(id) => change([...new Set([...selectedIds, id])])}
+        onClose={stopEditing}
+        onConfirm={(key) => confirmAndMove(api, key)}
+      />
+    </CellEditorFrame>
   )
 }
