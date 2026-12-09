@@ -279,7 +279,7 @@ describe('ActivitiesPage', () => {
     expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃2')
   })
 
-  it('renders gadgets and tag chips, limiting the visible tags to two', async () => {
+  it('renders gadgets and tag chips, folding the tags that do not fit into +N', async () => {
     mockWideViewport()
     showColumns('gadgets', 'tags')
     const manyTags = {
@@ -293,10 +293,33 @@ describe('ActivitiesPage', () => {
 
     const grid = await findActivitiesGrid()
     expect(await within(grid).findByText('Garmin Edge')).toBeInTheDocument()
-    expect(within(grid).getByText('Eins')).toBeInTheDocument()
-    expect(within(grid).getByText('Zwei')).toBeInTheDocument()
-    expect(within(grid).queryByText('Drei')).not.toBeInTheDocument()
-    expect(within(grid).getByText('+3')).toBeInTheDocument()
+    expect(within(grid).getByText('Eins')).toBeVisible()
+    expect(within(grid).getByText('Zwei')).not.toBeVisible()
+    expect(within(grid).getByText('+4')).toBeVisible()
+  })
+
+  it('shows gadgets as linked chips with an overflow for the rest', async () => {
+    mockWideViewport()
+    showColumns('gadgets')
+    const two = {
+      ...richActivity,
+      gadgets: [
+        { id: 'gadget-1', brand: 'Garmin', model: 'Edge', nickname: null },
+        { id: 'gadget-2', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+      ],
+    }
+    renderWithRelay(<ActivitiesPage />, () => response([two]), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    expect(await within(grid).findByRole('link', { name: 'Garmin Edge' })).toHaveAttribute(
+      'href',
+      '/garage?equipment=gadget-1',
+    )
+    expect(within(grid).getByText('Wahoo Elemnt')).not.toBeVisible()
+    expect(within(grid).getByLabelText('1 weitere: Wahoo Elemnt')).toHaveTextContent('+1')
   })
 
   it('uses the server order for rows when a sort is read from the URL', async () => {

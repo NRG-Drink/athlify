@@ -454,6 +454,56 @@ describe('ActivitiesPage editing', () => {
       expect(calls(UPDATE)[0]).toMatchObject({ input })
     })
 
+    describe('equipment links', () => {
+      const bikeCell = async () => {
+        showColumns('date', 'bike')
+        const user = page((operation) => serve([second]).handler(operation)).user
+        await activityCell(second.date as string)
+        const cell = await waitFor(() => {
+          const found = table().querySelector<HTMLElement>('[role="gridcell"][col-id="bike"]')
+          expect(found).not.toBeNull()
+          return found!
+        })
+        return { user, cell }
+      }
+
+      it('links the bike name to its Garage item', async () => {
+        const { cell } = await bikeCell()
+
+        expect(await within(cell).findByRole('link', { name: 'Canyon Grail' })).toHaveAttribute(
+          'href',
+          '/garage?equipment=bike-1',
+        )
+      })
+
+      it('does not open the editor when the name is clicked', async () => {
+        const { user, cell } = await bikeCell()
+
+        await user.click(await within(cell).findByRole('link', { name: 'Canyon Grail' }))
+
+        expect(screen.queryByRole('combobox', { name: 'Fahrrad' })).not.toBeInTheDocument()
+      })
+
+      it('opens the editor when the cell is clicked beside the name', async () => {
+        const { user, cell } = await bikeCell()
+        await within(cell).findByRole('link', { name: 'Canyon Grail' })
+
+        await user.click(cell)
+
+        expect(await screen.findByRole('combobox', { name: 'Fahrrad' })).toBeInTheDocument()
+      })
+
+      it('opens the editor with Enter on the cell', async () => {
+        const { user, cell } = await bikeCell()
+        await within(cell).findByRole('link', { name: 'Canyon Grail' })
+
+        cell.focus()
+        await user.keyboard('{Enter}')
+
+        expect(await screen.findByRole('combobox', { name: 'Fahrrad' })).toBeInTheDocument()
+      })
+    })
+
     it('creates a tag inside the picker and saves it', async () => {
       showColumns('date', 'tags')
       const { user, calls } = editing((operation) =>

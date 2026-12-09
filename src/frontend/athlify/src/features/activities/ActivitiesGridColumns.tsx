@@ -9,7 +9,8 @@ import {
   createGridNumberFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
-import { TagChips } from '../../components/TagChips'
+import { EquipmentLink } from '../../components/EquipmentLink'
+import { ChipList, TagChips } from '../../components/TagChips'
 import { equipmentLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
@@ -90,9 +91,12 @@ type ActivitiesGridColumnOptions = {
   onToggleSelected: (row: ActivityRow) => void
 }
 
-const VISIBLE_TAGS = 2
+const FALLBACK_VISIBLE_TAGS = 2
 
-const gadgetNames = (row: ActivityRow) => row.gadgets.map(equipmentLabel).join(', ')
+const FALLBACK_VISIBLE_GADGETS = 1
+
+/** Centers a chip row vertically, since a block inside a cell would sit at its top. */
+const chipCellStyle = { display: 'flex', alignItems: 'center' } as const
 
 const entityPickerColumn = {
   cellEditorPopup: true,
@@ -138,7 +142,8 @@ function scaleCell(
 }
 
 /** A mood or wind as the text the select editors choose between; empty for none. */
-const scaleText = (value: number | string | null | undefined) => (value == null ? '' : String(value))
+const scaleText = (value: number | string | null | undefined) =>
+  value == null ? '' : String(value)
 
 /** Shows the full text in a tooltip once the cell clips it. */
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
@@ -503,7 +508,13 @@ export function useActivitiesGridColumns({
           hasMore: hasMoreBikes,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.bike ? <TruncatedText text={equipmentLabel(data.bike)} /> : '—',
+          data?.bike ? (
+            <TruncatedText text={equipmentLabel(data.bike)}>
+              <EquipmentLink equipmentId={data.bike.id} label={equipmentLabel(data.bike)} />
+            </TruncatedText>
+          ) : (
+            '—'
+          ),
       },
       {
         colId: 'elevationGain',
@@ -713,14 +724,24 @@ export function useActivitiesGridColumns({
           return true
         },
         ...entityPickerColumn,
+        cellStyle: chipCellStyle,
         cellEditor: MultiEntityPickerCellEditor,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
           options: selectionOptions(gadgetRecords, data?.gadgets ?? [], gadgetOption),
           label: t('activities.columns.gadgets'),
           hasMore: hasMoreGadgets,
         }),
-        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? truncated(gadgetNames(data)) : null,
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
+          if (!data) return null
+          if (data.gadgets.length === 0) return '—'
+          const items = data.gadgets.map((gadget) => ({
+            id: gadget.id,
+            label: equipmentLabel(gadget),
+            colorPalette: 'gray',
+            content: <EquipmentLink equipmentId={gadget.id} label={equipmentLabel(gadget)} />,
+          }))
+          return <ChipList items={items} limit={FALLBACK_VISIBLE_GADGETS} />
+        },
       },
       {
         colId: 'tags',
@@ -746,6 +767,7 @@ export function useActivitiesGridColumns({
           return true
         },
         ...entityPickerColumn,
+        cellStyle: chipCellStyle,
         cellEditor: MultiEntityPickerCellEditor,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
           options: selectionOptions(tagRecords, data?.tags ?? [], tagOption),
@@ -758,7 +780,11 @@ export function useActivitiesGridColumns({
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
           if (!data) return null
-          return data.tags.length > 0 ? <TagChips tags={data.tags} limit={VISIBLE_TAGS} /> : '—'
+          return data.tags.length > 0 ? (
+            <TagChips tags={data.tags} limit={FALLBACK_VISIBLE_TAGS} />
+          ) : (
+            '—'
+          )
         },
       },
     ]
