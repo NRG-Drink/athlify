@@ -488,43 +488,97 @@ describe('ActivitiesPage editing', () => {
       await user.click(await within(cell).findByRole('button', { name: '1 weitere: Garmin Edge' }))
 
       const popover = await screen.findByRole('dialog', { name: '1 weitere' })
-      expect(within(popover).getByRole('link', { name: 'Garmin Edge' })).toBeVisible()
+      expect(
+        within(popover).getByRole('button', { name: 'Garmin Edge, Details anzeigen' }),
+      ).toBeVisible()
       expect(screen.queryByRole('combobox', { name: 'Gadgets' })).not.toBeInTheDocument()
     })
 
-    describe('equipment links', () => {
+    describe('equipment preview card', () => {
+      const PREVIEW = 'useEquipmentPreviewQuery'
+      const trigger = 'Canyon Grail, Details anzeigen'
       const bikeCell = async () => {
         showColumns('date', 'bike')
-        const user = page((operation) => serve([second]).handler(operation)).user
+        const { user, calls } = page((operation) =>
+          operation === PREVIEW
+            ? {
+                data: {
+                  node: {
+                    __typename: 'Bike',
+                    __isEquipment: 'Bike',
+                    id: 'bike-1',
+                    uid: 'bike-uid-1',
+                    brand: 'Canyon',
+                    model: 'Grail',
+                    nickname: null,
+                    hasPhoto: false,
+                    maintenanceCycles: [
+                      {
+                        id: 'cycle-1',
+                        status: 'OK',
+                        intervalDistance: 2000,
+                        intervalDays: null,
+                        distanceSinceService: 1500,
+                        daysSinceService: null,
+                      },
+                    ],
+                  },
+                },
+              }
+            : serve([second]).handler(operation),
+        )
         await activityCell(second.date as string)
         const cell = await waitFor(() => {
           const found = table().querySelector<HTMLElement>('[role="gridcell"][col-id="bike"]')
           expect(found).not.toBeNull()
           return found!
         })
-        return { user, cell }
+        return { user, cell, calls }
       }
 
-      it('links the bike name to its Garage item', async () => {
-        const { cell } = await bikeCell()
+      it('requests nothing until the name is clicked and then shows the links', async () => {
+        const { user, cell, calls } = await bikeCell()
+        const name = await within(cell).findByRole('button', { name: trigger })
+        expect(calls(PREVIEW)).toHaveLength(0)
 
-        expect(await within(cell).findByRole('link', { name: 'Canyon Grail' })).toHaveAttribute(
-          'href',
-          '/garage?equipment=bike-1',
-        )
+        await user.click(name)
+
+        const card = await screen.findByRole('dialog', { name: 'Canyon Grail' })
+        expect(
+          await within(card).findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
+        ).toHaveAttribute('href', '/garage?equipment=bike-1')
+        expect(
+          within(card).getByRole('link', { name: 'Nächste Wartung in 500 km, Wartung öffnen' }),
+        ).toHaveAttribute('href', '/garage?equipment=bike-1&section=maintenance')
+        expect(calls(PREVIEW)).toHaveLength(1)
+      })
+
+      it('closes with Escape and uses the cache when it opens again', async () => {
+        const { user, cell, calls } = await bikeCell()
+        const name = await within(cell).findByRole('button', { name: trigger })
+
+        await user.click(name)
+        await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })
+        await user.keyboard('{Escape}')
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+        await user.click(name)
+
+        expect(await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })).toBeVisible()
+        expect(calls(PREVIEW)).toHaveLength(1)
       })
 
       it('does not open the editor when the name is clicked', async () => {
         const { user, cell } = await bikeCell()
 
-        await user.click(await within(cell).findByRole('link', { name: 'Canyon Grail' }))
+        await user.click(await within(cell).findByRole('button', { name: trigger }))
 
+        await screen.findByRole('dialog', { name: 'Canyon Grail' })
         expect(screen.queryByRole('combobox', { name: 'Fahrrad' })).not.toBeInTheDocument()
       })
 
       it('opens the editor when the cell is clicked beside the name', async () => {
         const { user, cell } = await bikeCell()
-        await within(cell).findByRole('link', { name: 'Canyon Grail' })
+        await within(cell).findByRole('button', { name: trigger })
 
         await user.click(cell)
 
@@ -533,7 +587,7 @@ describe('ActivitiesPage editing', () => {
 
       it('opens the editor with Enter on the cell', async () => {
         const { user, cell } = await bikeCell()
-        await within(cell).findByRole('link', { name: 'Canyon Grail' })
+        await within(cell).findByRole('button', { name: trigger })
 
         cell.focus()
         await user.keyboard('{Enter}')

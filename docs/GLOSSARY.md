@@ -247,13 +247,21 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   in one responsive overview: the "Up next" maintenance list, then Bicycles and
   Gadgets. See [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Garage link** — The name of a bicycle or gadget in the Activities table, which
-  links to `/garage?equipment=<id>`. The Garage scrolls the item into view and
-  highlights it; an unknown id is ignored. Clicking elsewhere in the cell, Enter
-  and F2 still open the cell editor.
+**Garage link** — The link to a bicycle or gadget in the Garage,
+  `/garage?equipment=<id>`; with `&section=maintenance` it scrolls to the
+  maintenance list instead. The Garage scrolls the item into view and highlights
+  it; an unknown id is ignored. In tables it sits in the
+  [equipment preview card](#equipment-preview-card).
+
+**Equipment preview card** — The small card that opens when the name of a
+  bicycle or gadget is clicked in the Activities or Events table: photo or
+  placeholder, nickname (or brand and model) as a Garage link, brand and model,
+  the type icon, and the next maintenance as a badge that links to the
+  maintenance list. It loads its data only on the first open. Clicking
+  elsewhere in the cell, Enter and F2 still open the cell editor.
 
 **Gadget chip** — A gadget in the Activities table, shown like a tag as a chip
-  that links to the Garage. Chips that do not fit the cell collapse into a "+N"
+  whose name opens the equipment preview card. Chips that do not fit the cell collapse into a "+N"
   chip, a button that opens a popover listing the rest as chips.
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`

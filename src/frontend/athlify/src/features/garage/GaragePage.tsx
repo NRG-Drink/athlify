@@ -123,14 +123,19 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
   useRefetchOnFocus(pageQuery)
   const [searchParams] = useSearchParams()
   const linkedId = searchParams.get('equipment')
+  const linkedSection = searchParams.get('section')
 
   useEffect(() => {
     if (!linkedId) return
+    if (linkedSection === 'maintenance') {
+      document.getElementById('garage-maintenance-heading')?.scrollIntoView({ block: 'start' })
+      return
+    }
     const element = Array.from(document.querySelectorAll('[data-equipment-id]')).find(
       (candidate) => candidate.getAttribute('data-equipment-id') === linkedId,
     )
     element?.scrollIntoView({ block: 'center' })
-  }, [linkedId])
+  }, [linkedId, linkedSection])
 
   if (!data.bikes.nodes || !data.gadgets.nodes) {
     throw new Error('The Garage response is missing equipment.')
