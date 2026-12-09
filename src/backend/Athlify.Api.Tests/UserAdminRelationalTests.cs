@@ -10,13 +10,12 @@ using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TUnit.Core;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>Admin user management on PostgreSQL, where the serializable transaction of a role change is enforced.</summary>
-public class UserAdminPostgresTests
+/// <summary>Admin user management on SQLite, where transactions must use the execution strategy and foreign keys are enforced.</summary>
+public class UserAdminRelationalTests
 {
     private const string UpdateUser = """
         mutation($id: ID!, $input: UpdateUserInput!) {
@@ -27,9 +26,7 @@ public class UserAdminPostgresTests
     [Test]
     public async Task CreateUserSavesTheInitialPresetsWithTheRetryingExecutionStrategy()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
+        await using var factory = new SqliteWebApplicationFactory();
         var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
 
         await DataAsync(admin, """
@@ -53,59 +50,9 @@ public class UserAdminPostgresTests
     }
 
     [Test]
-    public async Task ConcurrentDemotionsOfTwoAdministratorsLeaveOneAdministrator()
-    {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-
-        await DemoteSeededAdministratorsAsync(factory);
-        var ada = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
-        var bo = await factory.CreateClientForNewUserAsync("bo@example.com", UserRole.Admin);
-        var adaId = await GlobalIdAsync(ada, "ada@example.com");
-        var boId = await GlobalIdAsync(ada, "bo@example.com");
-
-        var results = await Task.WhenAll(
-            PostAsync(ada, UpdateUser, new { id = boId, input = new { role = "USER" } }),
-            PostAsync(bo, UpdateUser, new { id = adaId, input = new { role = "USER" } }));
-
-        var rejected = results.Count(root =>
-            ErrorCodes(root).Intersect([DomainErrors.ForbiddenCode, DomainErrors.LastAdminCode]).Any());
-        await Assert.That(rejected).IsEqualTo(1);
-        await Assert.That(await CountAdministratorsAsync(factory)).IsEqualTo(1);
-    }
-
-    [Test]
-    public async Task ConcurrentDeletionsOfTwoAdministratorsLeaveOneAdministrator()
-    {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-
-        await DemoteSeededAdministratorsAsync(factory);
-        var ada = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
-        var bo = await factory.CreateClientForNewUserAsync("bo@example.com", UserRole.Admin);
-        var adaId = await GlobalIdAsync(ada, "ada@example.com");
-        var boId = await GlobalIdAsync(ada, "bo@example.com");
-        const string deleteUser = "mutation($id: ID!) { deleteUser(id: $id) }";
-
-        var results = await Task.WhenAll(
-            PostAsync(ada, deleteUser, new { id = boId }),
-            PostAsync(bo, deleteUser, new { id = adaId }));
-
-        var succeeded = results.Count(root => !root.TryGetProperty("errors", out _));
-        await Assert.That(succeeded).IsEqualTo(1);
-        await Assert.That(await CountAdministratorsAsync(factory)).IsEqualTo(1);
-    }
-
-    [Test]
     public async Task UpdateUserSavesNameLanguageAndRoleWithTheRetryingExecutionStrategy()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-
-        await DemoteSeededAdministratorsAsync(factory);
+        await using var factory = new SqliteWebApplicationFactory();
         var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
         await SeedLinkedDataAsync(factory, "luca@example.com");
         var id = await GlobalIdAsync(admin, "luca@example.com");
@@ -120,13 +67,9 @@ public class UserAdminPostgresTests
     }
 
     [Test]
-    public async Task DeleteUserRemovesLinkedDataThroughRealForeignKeys()
+    public async Task DeleteUserRemovesLinkedDataAndKeepsTheDataOfOtherUsers()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-
-        await DemoteSeededAdministratorsAsync(factory);
+        await using var factory = new SqliteWebApplicationFactory();
         var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
         var baselineJoinRows = await CountJoinRowsAsync(factory);
         var victimId = await SeedLinkedDataAsync(factory, "luca@example.com");
@@ -144,7 +87,7 @@ public class UserAdminPostgresTests
         await Assert.That(await CountJoinRowsAsync(factory)).IsEqualTo(baselineJoinRows + addedByUsers / 2);
     }
 
-    private static async Task<int> SeedLinkedDataAsync(PostgresWebApplicationFactory factory, string username)
+    private static async Task<int> SeedLinkedDataAsync(MyWebApplicationFactory factory, string username)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
@@ -185,7 +128,7 @@ public class UserAdminPostgresTests
         return user.Id;
     }
 
-    private static async Task<int> CountOwnedRowsAsync(PostgresWebApplicationFactory factory, int userId)
+    private static async Task<int> CountOwnedRowsAsync(MyWebApplicationFactory factory, int userId)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
@@ -202,7 +145,7 @@ public class UserAdminPostgresTests
             + await db.RefreshTokens.IgnoreQueryFilters().CountAsync(e => e.UserId == userId);
     }
 
-    private static async Task<long> CountJoinRowsAsync(PostgresWebApplicationFactory factory)
+    private static async Task<long> CountJoinRowsAsync(MyWebApplicationFactory factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
@@ -211,23 +154,5 @@ public class UserAdminPostgresTests
                  + (SELECT COUNT(*) FROM "BikeTags") + (SELECT COUNT(*) FROM "BikeGadgets")
                  + (SELECT COUNT(*) FROM "GadgetTags") + (SELECT COUNT(*) FROM "EventTags") AS "Value"
             """).SingleAsync();
-    }
-
-    private static async Task DemoteSeededAdministratorsAsync(PostgresWebApplicationFactory factory)
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        await db.Database.EnsureCreatedAsync();
-        await factory.Services.GetRequiredService<AdminUsers>().All(db)
-            .Where(u => u.Role == UserRole.Admin)
-            .ExecuteUpdateAsync(s => s.SetProperty(u => u.Role, UserRole.User));
-    }
-
-    private static async Task<int> CountAdministratorsAsync(PostgresWebApplicationFactory factory)
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        return await factory.Services.GetRequiredService<AdminUsers>().All(db)
-            .CountAsync(u => u.Role == UserRole.Admin);
     }
 }

@@ -5,9 +5,11 @@ Checklist to confirm that TSS behaves as expected in the UI. Record the result o
 
 ## Prepare
 
-1. Run `ClearsActivities` to start from an empty activity list (optional).
-2. Run `InsertsTssTestScenario` from `Athlify.Api.Tests/DatabaseSeeds/` (see [`CONFIGURATION.md`](../../CONFIGURATION.md)).
-3. For a realistic data set, also run `InsertsRandomActivities`: about 80 % of the rows get a TSS.
+The sample-data tests that previously populated a configured PostgreSQL
+instance were removed with the PostgreSQL-dependent test workflow. No sample
+activity seeder is currently provided. The scenarios below remain expected-
+value references; reproduce them by creating equivalent activities manually
+if performing this QA checklist.
 
 ## Scenario data
 
@@ -42,7 +44,7 @@ Computed with a Fitness (Chronic Training Load, CTL) time constant of 42 days, a
 
 ## Training story
 
-Run `ClearsActivities` first, then `InsertsTssTrainingStory`, so that the short scenario above does not overlap. It writes 182 days that end yesterday: 12 base weeks (every fourth week easy), a 10-day hard block, a 10-day break, 5 restart weeks, 6 build weeks and a taper week. It also has a double day, a ride without TSS and a merged ride. Use the day grouping, then weeks and months, with a range of at least 180 days.
+For long-range manual verification, prepare an equivalent 182-day dataset ending yesterday; no seed command is currently provided. The historical scenario consists of 12 base weeks (every fourth week easy), a 10-day hard block, a 10-day break, 5 restart weeks, 6 build weeks and a taper week. It also has a double day, a ride without TSS and a merged ride. Use the day grouping, then weeks and months, with a range of at least 180 days.
 
 Expected values at the end of selected days ("days ago" counts back from today; yesterday is 1):
 

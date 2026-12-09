@@ -34,7 +34,7 @@ npm run typecheck
 npm run lint
 npm run build
 cd ../../..
-dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit)
+dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no PostgreSQL server required)
 ```
 
 ## Documentation

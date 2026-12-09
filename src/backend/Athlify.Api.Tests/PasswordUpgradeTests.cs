@@ -7,15 +7,13 @@ using System.Net.Http.Json;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The upgrade of a legacy password hash on PostgreSQL, with the retrying execution strategy of the app.</summary>
-public class PasswordUpgradePostgresTests
+/// <summary>The upgrade of a legacy password hash with an execution strategy that retries, like the one of the app.</summary>
+public class PasswordUpgradeTests
 {
     [Test]
     public async Task LoginRewritesALegacyHash()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
+        await using var factory = new SqliteWebApplicationFactory();
         await factory.CreateClientForNewUserAsync("mia@example.com");
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();

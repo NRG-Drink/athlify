@@ -25,8 +25,8 @@ owner-scoped data access are implemented; analytics remain a future module.
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The Body-Stats page calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
-| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
-| Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql` |
+| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
+| Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
 
@@ -64,7 +64,7 @@ src/backend/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
-└── Athlify.Api.Tests/              # TUnit endpoint tests, one InMemory database per test
+└── Athlify.Api.Tests/              # TUnit endpoint tests using InMemory and SQLite; no PostgreSQL test server
 ```
 
 - Target framework: `net10.0`, with nullable reference types and implicit
@@ -167,8 +167,9 @@ src/backend/
   builds these errors and validators keep their rule ids as public constants
   ([ADR-015](../adr/ADR-015-validation-error-contract.md),
   [API errors](../../concept/api-design.md)); a missing user
-  gives `NOT_AUTHENTICATED`. Every rule is checked in application code; the
-  database constraints are a backstop that the InMemory tests do not cover.
+  gives `NOT_AUTHENTICATED`. Every rule is checked in application code; SQLite
+  tests cover relational constraints, while PostgreSQL-specific migration and
+  isolation behavior are not tested by the suite.
 - The first-run setup (`GET /auth/setup/status`, `POST /auth/setup`, anonymous)
   creates the first Administrator while none exists
   ([ADR-024](adr/ADR-024-first-run-setup.md)). `SetupState` (singleton) keeps the
@@ -180,11 +181,10 @@ src/backend/
   as an error at startup, and `/health/ready` answers `503` until none are left.
 - With it on, the API applies pending migrations at startup and, only in the
   `Development` environment, provisions the development Administrator and a
-  regular development user (`user`/`user`) on every start. Sample data is never written at startup: the explicit
-  `DatabaseSeed` tests in `Athlify.Api.Tests/DatabaseSeeds/` insert random
-  Events, Activities (with tags; merged activities with hidden originals), Garage equipment (bicycles, one
-  of them deactivated, gadgets and maintenance cycles; assigned to activities
-  without a bicycle) and Body-Stats for the user in `Database:OwnerUserId`.
+  regular development user (`user`/`user`) on every start. Sample data is not
+  written at startup; the former explicit PostgreSQL-backed sample-data tests
+  have been removed, so the repository currently provides no sample-data
+  seeder.
 - Authenticated sessions and owner-scoped access are implemented. Dashboard
   analysis is not.
 - `WahooSync` previews and imports rides. It reads all pages through
@@ -244,6 +244,25 @@ Each area should separate domain logic, data access and presentation so that per
 - **Interfaces**: `AthlifyDbContext` (EF Core 10, PostgreSQL); no repository
   layer on top.
 - **Data ownership**: Durable personal records and external identifiers.
+
+### Test hosts
+
+`Athlify.Api.Tests` uses EF Core InMemory for provider-independent resolver
+and endpoint behavior and SQLite in memory for relational behavior. No test
+requires a PostgreSQL server:
+
+| Host | Use for |
+| --- | --- |
+| `MyWebApplicationFactory` (EF Core InMemory) | Resolver and endpoint logic; ignores transactions, constraints and foreign-key actions |
+| `SqliteWebApplicationFactory` (relational, in memory) | Relational endpoint tests: unique indexes, foreign keys, SQL translation and transactions through the execution strategy; the schema comes from the model because the migrations are specific to PostgreSQL |
+| `AuthApiFactory` (SQLite, in memory) | Authentication endpoint tests with their own seeded fixture and SQLite connection lifecycle |
+
+The suite does not directly test PostgreSQL row locks, advisory locks,
+serializable conflict retries or provider-specific error codes. PostgreSQL
+remains the production provider; SQLite is not evidence of provider
+portability. `MigrationsMatchModelTests` compares the model with the migrations
+without opening a database connection, so a model change without a migration
+fails the suite, but it does not prove a migration applies to PostgreSQL.
 
 ## Data rules
 

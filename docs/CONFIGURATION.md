@@ -10,10 +10,10 @@ repository. Never commit credentials or tokens.
 | Local URL | `Properties/launchSettings.json` (`http` profile) | `http://localhost:5095`, GraphQL IDE at `/graphql` |
 | Environment | `ASPNETCORE_ENVIRONMENT` in `launchSettings.json` | `Development` |
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
-| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Endpoint tests swap in EF Core InMemory |
+| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
 | Development users | `Athlify:DevelopmentUser` (`Email`, `FirstName`, `LastName`) and `Athlify:DevelopmentUser:RegularUser` | In the `Development` environment, startup creates the Administrator if missing and provisions a regular user (default username and password `user`). Requests still require authentication and use the signed-in user's owner context. Administrator defaults: `admin@athlify.local`, `Athlify`, `Admin` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
-| Sample data | `Athlify.Api.Tests/DatabaseSeeds/` | Not written at startup. Run the explicit seed tests (`Category=DatabaseSeed`) against a database: copy `appsettings.example.json` to `appsettings.json` there (gitignored) and set `ConnectionStrings:postgres-db` and `Database:OwnerUserId`; the rows are inserted for that user. `InsertsTssTestScenario` (11 days) and `InsertsTssTrainingStory` (182 days) add activities with known TSS for the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) |
+| Sample data | Not provided | No sample-data seeder is included. Development startup creates development users but does not insert sample Activities, Garage equipment, Body-Stats or Events. |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
 | Wahoo | `Wahoo:EncryptionKey` | See [Wahoo](#wahoo) |
@@ -22,10 +22,11 @@ Standard ASP.NET Core configuration precedence applies. Environment
 variables override `appsettings.{Environment}.json`, which overrides
 `appsettings.json`.
 
-Tests replace the current user with
-`TestCurrentUser`, which reads the user id from the `X-Test-User-Id` header
-(`Athlify.Api.Tests/MyWebApplicationFactory.cs`), so each test host starts
-with an empty database apart from the development Administrator.
+Most endpoint tests replace the current user with `TestCurrentUser`, which
+reads the user id from `X-Test-User-Id` (`Athlify.Api.Tests/MyWebApplicationFactory.cs`).
+The default InMemory host also provisions the Development Administrator;
+`SqliteWebApplicationFactory` disables that startup provisioning and creates
+its own schema. Authentication tests use their own SQLite fixtures.
 
 ### Wahoo
 

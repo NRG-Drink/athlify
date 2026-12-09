@@ -1,26 +1,18 @@
-using Athlify.Api.Database;
-using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>
-/// The calculated Garage fields on PostgreSQL, where the projections must translate to SQL and the batches run
+/// The calculated Garage fields in a relational database, where the projections must translate to SQL and the batches run
 /// next to the root fields on real connections.
 /// </summary>
-public class EquipmentDistancePostgresTests
+public class EquipmentDistanceRelationalTests
 {
     [Test]
-    public async Task GarageQueryLoadsAllCalculatedFieldsOnPostgreSql()
+    public async Task GarageQueryLoadsAllCalculatedFields()
     {
-        Skip.Unless(PostgresWebApplicationFactory.IsConfigured,
-            $"Set {PostgresWebApplicationFactory.ConnectionVariable} to run the PostgreSQL tests.");
-        await using var factory = new PostgresWebApplicationFactory();
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<AthlifyDbContext>().Database.EnsureCreatedAsync();
-        }
+        await using var factory = new SqliteWebApplicationFactory();
 
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
         var bike = Id(await CreateBikeAsync(client, BikeInput(purchaseDate: "2025-01-01")));
