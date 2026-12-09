@@ -107,6 +107,8 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
   )
   const hidden = items.slice(fit.count).map((item) => item.label)
   const hasHidden = hidden.length > 0
+  const moreLabel = t('tags.moreAria', { count: hidden.length, names: hidden.join(', ') })
+  const moreText = t('tags.more', { count: Math.max(hidden.length, 1) })
 
   return (
     <Flex
@@ -121,18 +123,24 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
     >
       {items.map((item, index) => {
         if (!fit.measured && index >= fit.count) return null
+        const placement = {
+          flexShrink: 0,
+          maxW: fit.room === null ? undefined : `${fit.room}px`,
+          style: fit.measured && index >= fit.count ? offscreen : undefined,
+          ref: (element: HTMLElement | null) => {
+            chips.current[index] = element
+          },
+        }
         return (
           <Tag.Root
             key={item.id}
-            ref={(element) => {
-              chips.current[index] = element
-            }}
             size="sm"
             variant="subtle"
+            fontSize="inherit"
+            minH="6"
+            borderRadius="l2"
             colorPalette={item.colorPalette}
-            flexShrink={0}
-            maxW={fit.room === null ? undefined : `${fit.room}px`}
-            style={fit.measured && index >= fit.count ? offscreen : undefined}
+            {...placement}
           >
             <Tag.Label>{item.content ?? item.label}</Tag.Label>
           </Tag.Root>
@@ -149,10 +157,13 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
             <Tag.Root
               size="sm"
               variant="outline"
+              fontSize="inherit"
+              minH="6"
+              borderRadius="l2"
               tabIndex={hasHidden ? 0 : -1}
-              aria-label={t('tags.moreAria', { count: hidden.length, names: hidden.join(', ') })}
+              aria-label={moreLabel}
             >
-              <Tag.Label>{t('tags.more', { count: Math.max(hidden.length, 1) })}</Tag.Label>
+              <Tag.Label>{moreText}</Tag.Label>
             </Tag.Root>
           </TableTooltip>
         </chakra.span>

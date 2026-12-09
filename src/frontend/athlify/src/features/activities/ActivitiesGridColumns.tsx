@@ -9,6 +9,7 @@ import {
   createGridNumberFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
+import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
 import { EquipmentLink } from '../../components/EquipmentLink'
 import { ChipList, TagChips } from '../../components/TagChips'
 import { equipmentLabel } from '../../lib/equipment'
@@ -94,9 +95,6 @@ type ActivitiesGridColumnOptions = {
 const FALLBACK_VISIBLE_TAGS = 2
 
 const FALLBACK_VISIBLE_GADGETS = 1
-
-/** Centers a chip row vertically, since a block inside a cell would sit at its top. */
-const chipCellStyle = { display: 'flex', alignItems: 'center' } as const
 
 const entityPickerColumn = {
   cellEditorPopup: true,
