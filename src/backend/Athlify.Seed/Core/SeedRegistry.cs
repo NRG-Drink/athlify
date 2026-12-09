@@ -59,6 +59,26 @@ public sealed class SeedRegistry
         return ordered.Where(seeder => selected.Contains(seeder.Name)).ToList();
     }
 
+    public string Describe(string name, SeedVolumes volumes)
+    {
+        var selected = Resolve([name], includePrerequisites: false);
+        if (name == AllAlias)
+        {
+            return $"Every area outside a profile: {Names(selected)}.";
+        }
+
+        if (selected is not [var seeder] || seeder.Name != name)
+        {
+            return $"Profile with the areas {Names(selected)}.";
+        }
+
+        var prerequisites = Resolve([name], includePrerequisites: true).Where(other => other != seeder).ToList();
+        var description = $"{name}: {seeder.Describe(volumes)}";
+        return prerequisites.Count == 0 ? description : $"{description}\nNeeds: {Names(prerequisites)}.";
+    }
+
+    private static string Names(IEnumerable<ISeeder> seeders) => string.Join(", ", seeders.Select(seeder => seeder.Name));
+
     private List<ISeeder> Expand(string name) =>
         name == AllAlias
             ? ordered.Where(seeder => seeder.Profile is null).ToList()

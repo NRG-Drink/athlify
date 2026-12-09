@@ -14,6 +14,8 @@ public sealed class MaintenanceCycleSeeder : ISeeder
     public IReadOnlyCollection<string> DependsOn => ["bikes", "gadgets"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => "One maintenance cycle per bicycle and per gadget.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var bikes = await context.Db.Bikes.ToListAsync(cancellationToken);

@@ -15,6 +15,8 @@ public interface ISeeder
     /// <summary>The profile the area belongs to; <c>null</c> for the default set that <c>all</c> selects.</summary>
     string? Profile { get; }
 
+    string Describe(SeedVolumes volumes);
+
     /// <summary>Inserts the area and returns the number of inserted rows.</summary>
     Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken);
 

@@ -427,3 +427,6 @@ src/frontend/athlify/coverage/**
 
 # Relay
 __generated__/
+
+# Local connection strings of the seed tool
+seedsettings.json

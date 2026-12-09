@@ -11,9 +11,12 @@ namespace Athlify.Seed.Tui;
 /// <summary>The Terminal.Gui screen for viewing status and running seed and clear operations.</summary>
 public sealed class SeedTuiWindow : Runnable
 {
+    private readonly SeedRegistry registry;
     private readonly ISeedOperations operations;
+    private readonly ConnectionChoices connections;
     private readonly CancellationToken cancellationToken;
     private readonly TextField userField;
+    private readonly OptionSelector? connectionSelector;
     private readonly ListView areasList;
     private readonly OptionSelector sizeSelector;
     private readonly TextField seedField;
@@ -21,6 +24,7 @@ public sealed class SeedTuiWindow : Runnable
     private readonly CheckBox resetCheckBox;
     private readonly Label targetLabel;
     private readonly Label messageLabel;
+    private readonly Label descriptionLabel;
     private readonly ListView resultsList;
     private readonly Button seedButton;
     private readonly Button clearButton;
@@ -38,9 +42,12 @@ public sealed class SeedTuiWindow : Runnable
         SeedTuiOptions options,
         SeedRegistry registry,
         ISeedOperations operations,
+        ConnectionChoices connections,
         CancellationToken cancellationToken)
     {
+        this.registry = registry;
         this.operations = operations;
+        this.connections = connections;
         this.cancellationToken = cancellationToken;
         Title = "Athlify Sample Data";
 
@@ -54,6 +61,23 @@ public sealed class SeedTuiWindow : Runnable
             Y = 1,
             Width = 28,
         };
+        if (connections.CanPick)
+        {
+            connectionSelector = new OptionSelector
+            {
+                Id = "seed-connection",
+                X = 13,
+                Y = 2,
+                Width = Dim.Fill(1),
+                Height = 1,
+                Orientation = Orientation.Horizontal,
+                Values = Enumerable.Range(0, connections.All.Count).ToArray(),
+                Labels = connections.All.Select(choice => choice.Label).ToArray(),
+            };
+            connectionSelector.Value = connections.InitialIndex;
+            connectionSelector.ValueChanged += async (_, _) => await GuardHandlerAsync(RefreshStatusAsync);
+        }
+
         areasList = new ListView
         {
             Id = "seed-areas",
@@ -66,12 +90,13 @@ public sealed class SeedTuiWindow : Runnable
             Source = new ListWrapper<string>(new ObservableCollection<string>(areaNames)),
         };
         areasList.Source!.SetMark(0, true);
-        areasList.ValueChanged += (_, _) => UpdateButtons();
+        areasList.SelectedItem = 0;
+        areasList.ValueChanged += (_, _) => ShowDescription();
 
         sizeSelector = new OptionSelector
         {
             Id = "seed-size",
-            X = 14,
+            X = 7,
             Y = 1,
             Width = Dim.Fill(1),
             Height = 1,
@@ -80,11 +105,12 @@ public sealed class SeedTuiWindow : Runnable
             Labels = Enum.GetNames<SeedSize>().Select(name => name.ToLowerInvariant()).ToArray(),
         };
         sizeSelector.Value = (int)SeedSize.Default;
+        sizeSelector.ValueChanged += (_, _) => ShowDescription();
         seedField = new TextField
         {
             Id = "seed-random-seed",
             Text = SeedCommandLine.DefaultSeed.ToString(CultureInfo.InvariantCulture),
-            X = 14,
+            X = 17,
             Y = 4,
             Width = 16,
         };
@@ -92,7 +118,7 @@ public sealed class SeedTuiWindow : Runnable
         {
             Id = "seed-reference-date",
             Text = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            X = 14,
+            X = 17,
             Y = 5,
             Width = 16,
         };
@@ -109,6 +135,7 @@ public sealed class SeedTuiWindow : Runnable
             X = 1,
             Y = 0,
             Width = Dim.Fill(1),
+            Height = 2,
             Text = "Database: loading…",
         };
         resultsList = new ListView
@@ -120,12 +147,21 @@ public sealed class SeedTuiWindow : Runnable
             Height = Dim.Fill(),
             Source = new ListWrapper<string>(rows),
         };
+        descriptionLabel = new Label
+        {
+            Id = "seed-description",
+            X = 1,
+            Y = Pos.AnchorEnd(6),
+            Width = Dim.Fill(1),
+            Height = 3,
+        };
         messageLabel = new Label
         {
             Id = "seed-message",
             X = 1,
-            Y = Pos.AnchorEnd(2),
+            Y = Pos.AnchorEnd(3),
             Width = Dim.Fill(1),
+            Height = 2,
             Text = "Space selects areas, Esc quits. Status counts are a snapshot.",
         };
         seedButton = new Button { Id = "seed-run", Text = "Seed", X = 1, Y = Pos.AnchorEnd(1), Width = 12 };
@@ -141,16 +177,18 @@ public sealed class SeedTuiWindow : Runnable
         FrameView areasFrame = new()
         {
             Title = "Areas (Space toggles)",
+            TabStop = TabBehavior.TabStop,
             X = 1,
             Y = 3,
             Width = Dim.Percent(45),
-            Height = Dim.Fill(5),
+            Height = Dim.Fill(6),
         };
         areasFrame.Add(areasList);
 
         FrameView optionsFrame = new()
         {
             Title = "Seed options",
+            TabStop = TabBehavior.TabStop,
             X = Pos.Right(areasFrame) + 1,
             Y = 3,
             Width = Dim.Fill(1),
@@ -168,26 +206,32 @@ public sealed class SeedTuiWindow : Runnable
         FrameView statusFrame = new()
         {
             Title = "Target and operation results",
+            TabStop = TabBehavior.TabStop,
             X = Pos.Right(areasFrame) + 1,
             Y = Pos.Bottom(optionsFrame),
             Width = Dim.Fill(1),
-            Height = Dim.Fill(5),
+            Height = Dim.Fill(6),
         };
         statusFrame.Add(targetLabel, resultsList);
 
+        Add(new Label { Text = "User:", X = 1, Y = 1 }, userField);
+        if (connectionSelector is not null)
+        {
+            Add(new Label { Text = "Connection:", X = 1, Y = 2 }, connectionSelector);
+        }
+
         Add(
-            new Label { Text = "User:", X = 1, Y = 1 },
-            userField,
             areasFrame,
             optionsFrame,
             statusFrame,
+            descriptionLabel,
             messageLabel,
             seedButton,
             clearButton,
             refreshButton,
             quitButton);
         rows.Add("Loading status…");
-        UpdateButtons();
+        ShowDescription();
     }
 
     protected override void OnIsRunningChanged(bool newIsRunning)
@@ -239,11 +283,12 @@ public sealed class SeedTuiWindow : Runnable
         }
 
         SetBusy(true, "Loading status…");
+        targetLabel.Text = "Database: loading…";
         await GuardAsync(
             async () =>
             {
                 var plan = operations.Prepare(CreateRequest(SeedVerb.Status, [], reset: false, user));
-                targetLabel.Text = $"Database: {plan.Target}   User: {user}";
+                targetLabel.Text = $"DB: {plan.Target}\nUser: {user}";
                 var result = await operations.RunAsync(plan, destructiveApproved: false, progress: null, cancellationToken);
                 Ui(() =>
                 {
@@ -306,7 +351,14 @@ public sealed class SeedTuiWindow : Runnable
             return;
         }
 
-        await ExecuteAsync(CreateRequest(SeedVerb.Clear, SelectedAreas(), reset: false, CurrentUser()));
+        var areas = SelectedAreas();
+        if (areas.Count == 0)
+        {
+            messageLabel.Text = "Select at least one area before clearing.";
+            return;
+        }
+
+        await ExecuteAsync(CreateRequest(SeedVerb.Clear, areas, reset: false, CurrentUser()));
     }
 
     private async Task ExecuteAsync(SeedRequest request)
@@ -328,7 +380,7 @@ public sealed class SeedTuiWindow : Runnable
             return;
         }
 
-        targetLabel.Text = $"Database: {plan.Target}   User: {request.User}";
+        targetLabel.Text = $"DB: {plan.Target}\nUser: {request.User}";
         SetRows([$"Operation: {request.Verb}", $"Areas: {string.Join(", ", plan.ResolvedAreas)}"]);
         if (plan.IsDestructive && !ConfirmDestructive(plan))
         {
@@ -407,7 +459,7 @@ public sealed class SeedTuiWindow : Runnable
 
         return CreateRequest(SeedVerb.Seed, areas, resetCheckBox.Value == CheckState.Checked, CurrentUser()) with
         {
-            Size = (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default),
+            Size = SelectedSize(),
             Seed = seed,
             ReferenceDate = referenceDate,
         };
@@ -423,9 +475,19 @@ public sealed class SeedTuiWindow : Runnable
         Connection: null,
         Reset: reset,
         Force: false,
-        Yes: false);
+        Yes: false,
+        ConnectionName: CurrentConnectionName());
 
     private string CurrentUser() => userField.Text?.ToString() ?? string.Empty;
+
+    private string? CurrentConnectionName() =>
+        connections.All.ElementAtOrDefault(connectionSelector?.Value ?? connections.InitialIndex)?.Name;
+
+    private SeedSize SelectedSize() => (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default);
+
+    private void ShowDescription() => descriptionLabel.Text = registry.Describe(
+        areaNames[Math.Clamp(areasList.SelectedItem ?? 0, 0, areaNames.Length - 1)],
+        SeedVolumes.For(SelectedSize()));
 
     private IReadOnlyList<string> SelectedAreas() => areasList.GetAllMarkedItems()
         .Where(index => index >= 0 && index < areaNames.Length)
@@ -475,27 +537,19 @@ public sealed class SeedTuiWindow : Runnable
     private void SetBusy(bool busy, string? message = null)
     {
         isBusy = busy;
-        foreach (View control in new View[]
+        foreach (var control in new View?[]
                  {
-                     userField, areasList, sizeSelector, seedField, referenceDateField, resetCheckBox, refreshButton, quitButton,
+                     userField, connectionSelector, areasList, sizeSelector, seedField, referenceDateField, resetCheckBox,
+                     seedButton, clearButton, refreshButton, quitButton,
                  })
         {
-            control.Enabled = !busy;
+            control?.Enabled = !busy;
         }
 
         if (message is not null)
         {
             messageLabel.Text = message;
         }
-
-        UpdateButtons();
-    }
-
-    private void UpdateButtons()
-    {
-        var hasAreas = SelectedAreas().Count > 0;
-        seedButton.Enabled = !isBusy && hasAreas;
-        clearButton.Enabled = !isBusy && hasAreas;
     }
 
     private static string Describe(AreaResult result) => $"{result.Area}: {result.Summary}";

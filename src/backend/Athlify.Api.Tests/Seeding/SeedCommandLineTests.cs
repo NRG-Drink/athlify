@@ -27,6 +27,7 @@ public class SeedCommandLineTests
         await Assert.That(request.Seed).IsEqualTo(SeedCommandLine.DefaultSeed);
         await Assert.That(request.User).IsEqualTo("user");
         await Assert.That(request.Connection).IsNull();
+        await Assert.That(request.ConnectionName).IsNull();
         await Assert.That(request.Reset).IsFalse();
         await Assert.That(request.Force).IsFalse();
         await Assert.That(request.Yes).IsFalse();
@@ -85,18 +86,41 @@ public class SeedCommandLineTests
     }
 
     [Test]
-    public async Task TuiStartsOnlyForTheExplicitCommandAndReceivesItsUsername()
+    [Arguments("--user", "mia", "--connection-name", "compose")]
+    [Arguments("tui", "--user", "mia", "--connection-name", "compose")]
+    public async Task TuiStartsWithoutACommandAndForTheTuiCommand(params string[] args)
     {
         var tuiHost = new CapturingTuiHost();
-        var root = new SeedCommandLine(new CapturingHandler(), tuiHost).Build();
+        var handler = new CapturingHandler();
+        var root = new SeedCommandLine(handler, tuiHost).Build();
 
-        await root.Parse([]).InvokeAsync();
-        await Assert.That(tuiHost.Options).IsNull();
-
-        var exitCode = await root.Parse(["tui", "--user", "mia"]).InvokeAsync();
+        var exitCode = await root.Parse(args).InvokeAsync();
 
         await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(tuiHost.Options!.User).IsEqualTo("mia");
+        await Assert.That(tuiHost.Options).IsEqualTo(new SeedTuiOptions("mia", "compose"));
+        await Assert.That(handler.Request).IsNull();
+    }
+
+    [Test]
+    public async Task TuiUsesTheDefaultUserWhenNothingIsPassed()
+    {
+        var tuiHost = new CapturingTuiHost();
+
+        await new SeedCommandLine(new CapturingHandler(), tuiHost).Build().Parse([]).InvokeAsync();
+
+        await Assert.That(tuiHost.Options).IsEqualTo(new SeedTuiOptions(SeedCommandLine.DefaultUser));
+    }
+
+    [Test]
+    [Arguments("--user", "mia", "clear", "all", "--connection-name", "compose")]
+    [Arguments("clear", "all", "--user", "mia", "--connection-name", "compose")]
+    public async Task UserAndConnectionNameWorkBeforeAndAfterTheCommand(params string[] args)
+    {
+        var (exitCode, request) = await RunAsync(args);
+
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(request!.User).IsEqualTo("mia");
+        await Assert.That(request.ConnectionName).IsEqualTo("compose");
     }
 
     private sealed class CapturingTuiHost : ISeedTuiHost

@@ -14,6 +14,8 @@ public sealed class TssScenarioSeeder(TssActivities tssActivities, SampleTypes s
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => "tss";
 
+    public string Describe(SeedVolumes volumes) => "Eleven days of activities with known TSS for the TSS manual test. Same for every size.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var road = (await sampleTypes.GetActivityTypesAsync(context, cancellationToken))[ActivityType.RoadKey];

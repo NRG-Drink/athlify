@@ -3,7 +3,7 @@
 Athlify never writes sample data when it starts. The command line tool
 `src/backend/Athlify.Seed` inserts, removes and counts sample data on demand,
 for one user at a time. It replaces the explicit `DatabaseSeed` tests that used
-to live in `Athlify.Api.Tests` and no longer needs a settings file.
+to live in `Athlify.Api.Tests`.
 
 Sample data is not the same as:
 
@@ -20,57 +20,94 @@ The design decision is recorded in
 1. Start the stack so that the database exists and is migrated (for example
    `aspire run`). In the `Development` environment the user `user` already
    exists.
-2. Give the tool the connection string of the database. Aspire generates the
-   PostgreSQL password, so copy the connection string from the Aspire dashboard
-   (resource `postgres-db`) or from your Compose `.env`:
+2. Save the connection once. Copy the example file and put in your connection
+   string; Aspire generates the PostgreSQL password, so copy it from the Aspire
+   dashboard (resource `postgres-db`):
 
    ```bash
-   CS="Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password>"
+   cp src/backend/Athlify.Seed/seedsettings.example.json src/backend/Athlify.Seed/seedsettings.json
    ```
 
-3. Check what the user already has, then seed everything:
+3. Open the interactive tool:
 
    ```bash
-   dotnet run --project src/backend/Athlify.Seed -- status --connection "$CS"
-   dotnet run --project src/backend/Athlify.Seed -- seed --connection "$CS"
+   dotnet run --project src/backend/Athlify.Seed
    ```
 
-Instead of `--connection`, the tool also reads the environment variable
-`ConnectionStrings__postgres-db`; the option overrides it. Because the name
-contains a hyphen, Bash cannot `export` it, so set it with `env` for one run:
+   Or run single commands:
+
+   ```bash
+   dotnet run --project src/backend/Athlify.Seed -- status
+   dotnet run --project src/backend/Athlify.Seed -- seed
+   ```
+
+Every run shows the target (host, port, database and user) and never the
+password.
+
+## Connections
+
+`seedsettings.json` in `src/backend/Athlify.Seed/` keeps named connections, so
+you can switch between databases. Git and Docker ignore it, because it contains
+passwords. The build copies it next to the tool.
+
+```json
+{
+  "Seed": {
+    "DefaultConnection": "aspire",
+    "Connections": {
+      "aspire": "Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password>",
+      "compose": "Host=localhost;Port=5432;Database=athlify;Username=athlify;Password=<password>"
+    }
+  }
+}
+```
+
+The file is optional. The tool takes the first connection it finds:
+
+1. `--connection "<connection string>"`
+2. `--connection-name <name>`, an entry of `seedsettings.json`
+3. the environment variable `ConnectionStrings__postgres-db`
+4. `DefaultConnection` of `seedsettings.json`
+
+A saved connection gets the same [safety checks](#safety) as any other.
+
+Because the variable name contains a hyphen, Bash cannot `export` it, so set it
+with `env` for one run:
 
 ```bash
-env "ConnectionStrings__postgres-db=$CS" dotnet run --project src/backend/Athlify.Seed -- tui
+env "ConnectionStrings__postgres-db=Host=localhost;..." dotnet run --project src/backend/Athlify.Seed -- status
 ```
 
 PowerShell: `${env:ConnectionStrings__postgres-db} = "..."`.
 
-Every run first prints the target (host, port, database, user, seed, reference
-date and areas) and never prints the password.
-
 ## Interactive tool
 
-`tui` opens a terminal screen instead of a one-shot command:
+Running the tool without a command, or with `tui`, opens a terminal screen:
 
 ```bash
-env "ConnectionStrings__postgres-db=$CS" dotnet run --project src/backend/Athlify.Seed -- tui [--user NAME]
+dotnet run --project src/backend/Athlify.Seed -- [--user NAME] [--connection-name NAME]
 ```
 
-The screen shows the target (host, port, database; never the password), the row
-count of every area for the user (a snapshot, refreshed on demand and after each
-operation), the area list (`all`, `tss` and every area), the seed options (size,
-seed, reference date, reset) and the buttons **Seed**, **Clear**, **Refresh
-status** and **Quit**. Navigate with Tab and Shift+Tab, toggle areas with Space
-and quit with Esc or **Quit**. Seed and Clear stay disabled while no area is
-selected or an operation runs, and quitting is refused while an operation runs.
+The screen shows:
 
-- It is opt-in. `seed`, `clear` and `status` behave as before and stay the way
-  to script the tool; running the tool without a command still prints the help.
+- a **Connection** picker with the saved connections, and `environment` when the
+  variable is set (hidden when nothing is saved);
+- the area list (`all`, `tss` and every area) with a description of the
+  highlighted entry: what it inserts at the chosen size and which areas it needs;
+- the seed options (size, seed, reference date, reset);
+- the target (never the password) and the row count of every area for the user,
+  a snapshot that is refreshed on demand and after each operation;
+- the buttons **Seed**, **Clear**, **Refresh status** and **Quit**.
+
+Navigate with Tab and Shift+Tab, move in the area list with the arrow keys,
+toggle areas or pick a connection with Space and quit with Esc or **Quit**.
+Controls are disabled while an operation runs, and quitting is refused.
+
 - It needs an interactive terminal. With redirected input or output it prints
-  an error and exits with code 2 before starting.
-- The connection comes only from `ConnectionStrings__postgres-db`. The TUI has
-  no `--connection`, `--force` or `--yes`; use the commands below for a remote
-  or `Production` target.
+  an error and exits with code 2 before starting. Use the commands below to
+  script the tool.
+- The screen has no `--connection`, `--force` or `--yes`; use the commands for a
+  remote or `Production` target.
 - **Clear** and **Seed** with *Reset* show a review of the target, the user and
   the areas first. The operator must type `CLEAR` or `RESET`; Cancel and Esc
   change nothing. The review states that real rows are removed as well.
@@ -83,16 +120,18 @@ selected or an operation runs, and quitting is refused while an operation runs.
 
 ```text
 seed  [areas...] [--size small|default|large] [--seed N] [--reference-date yyyy-MM-dd]
-                 [--reset] [--yes] [--user NAME] [--connection CS] [--force]
-clear <areas...|all>  [--yes] [--user NAME] [--connection CS] [--force]
-status                [--user NAME] [--connection CS]
+                 [--reset] [--yes] [--user NAME] [--connection-name NAME] [--connection CS] [--force]
+clear <areas...|all>  [--yes] [--user NAME] [--connection-name NAME] [--connection CS] [--force]
+status                [--user NAME] [--connection-name NAME] [--connection CS]
+tui                   [--user NAME] [--connection-name NAME]    (also without a command)
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `areas` | `all` | One or more areas, a profile (`tss`) or `all`. Prerequisites of a seeded area are added |
 | `--user` | `user` | Username whose rows are read and written. Every query is scoped to this user |
-| `--connection` | `ConnectionStrings__postgres-db` | PostgreSQL connection string |
+| `--connection` | see [Connections](#connections) | PostgreSQL connection string |
+| `--connection-name` | `DefaultConnection` | Name of a connection in `seedsettings.json` |
 | `--size` | `default` | Amount of data, see below |
 | `--seed` | `20261126` | Base of the random numbers |
 | `--reference-date` | today (UTC) | The day that all dates count back from |
@@ -172,7 +211,8 @@ without a user. To seed it:
    ```
 
    The port is `5432` unless `DB_PORT` is set in `.env`.
-3. Run the tool against it:
+3. Run the tool against it, either with a saved connection
+   (`--connection-name compose`, see [Connections](#connections)) or directly:
 
    ```bash
    dotnet run --project src/backend/Athlify.Seed -- seed \
@@ -188,8 +228,9 @@ reachable interface.
 ## Adding an area
 
 1. Add a class that implements `ISeeder` in `src/backend/Athlify.Seed/Seeders/`:
-   `Name`, `DependsOn`, `Profile` (`null` for the default set) and
-   `SeedAsync`, `ClearAsync` and `CountAsync` for the target user. Read the
+   `Name`, `DependsOn`, `Profile` (`null` for the default set), `Describe` (the
+   text the interactive tool shows) and `SeedAsync`, `ClearAsync` and
+   `CountAsync` for the target user. Read the
    volumes from `SeedContext.Volumes`, the dates from `SeedContext.ReferenceDate`
    (never the clock) and the random numbers from `SeedContext.SubSeed(Name)`.
 2. Register it in `SeedApplication.CreateServices` with

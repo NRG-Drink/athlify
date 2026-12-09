@@ -1,0 +1,9 @@
+{
+  "Seed": {
+    "DefaultConnection": "aspire",
+    "Connections": {
+      "aspire": "Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password from the Aspire dashboard>",
+      "compose": "Host=localhost;Port=5432;Database=athlify;Username=athlify;Password=<POSTGRES_PASSWORD from .env>"
+    }
+  }
+}

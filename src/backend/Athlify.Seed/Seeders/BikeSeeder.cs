@@ -15,6 +15,8 @@ public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
     public IReadOnlyCollection<string> DependsOn => ["tags"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.Bikes} bicycles with tags; the last one is deactivated.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.GarageTagNames, cancellationToken);

@@ -26,6 +26,8 @@ public sealed class TssStorySeeder(TssActivities tssActivities, SampleTypes samp
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => "tss";
 
+    public string Describe(SeedVolumes volumes) => $"{Days} days of training with known TSS for the fitness charts. Same for every size.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var road = (await sampleTypes.GetActivityTypesAsync(context, cancellationToken))[ActivityType.RoadKey];

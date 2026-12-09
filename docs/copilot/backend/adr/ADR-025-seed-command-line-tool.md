@@ -60,16 +60,26 @@ decides where the tool lives, how it targets a database and what "clear" means.
 - Presentation is separate from the operations. `ISeedOperations` prepares a
   plan (sanitized target, resolved areas, areas to clear) and runs it; destructive
   plans only run with explicit approval. The command handler and the interactive
-  `tui` command (Terminal.Gui, an opt-in adapter) both call it, so target guard,
-  owner scoping and per-area transactions are shared. The TUI reads the connection
-  only from the environment, offers no `--force` or `--yes`, and requires the typed
-  phrase `CLEAR` or `RESET` before destructive operations.
+  screen (Terminal.Gui) both call it, so target guard, owner scoping and per-area
+  transactions are shared. The screen opens when the tool runs without a command
+  (or with `tui`), because users should not have to know the commands to find out
+  what the tool offers; every seeder carries a description that the screen shows.
+  It offers no `--connection`, `--force` or `--yes`, and requires the typed phrase
+  `CLEAR` or `RESET` before destructive operations.
+- Connections can be saved under a name in an optional, untracked
+  `seedsettings.json`. The order is `--connection`, `--connection-name`, the
+  environment variable, then the file's default. The file is not called
+  `appsettings.json` because the referenced `Athlify.Api` already copies its own
+  `appsettings*.json` into the tool's output.
 - Compose publishes no database port; the optional `compose.seed.yaml` publishes it
   on the loopback interface for the tool.
 
 ## Consequences
 
-- No settings file, no `[Explicit]` tests, and `Bogus` moves out of the test project.
+- No required settings file, no `[Explicit]` tests, and `Bogus` moves out of the
+  test project.
+- `seedsettings.json` holds passwords in plain text on the developer's machine;
+  Git and Docker ignore it.
 - `clear` can remove real data of the target user. The target is printed and a
   confirmation is required; `status` shows the counts beforehand.
 - A new entity area needs one seeder class and one registration.

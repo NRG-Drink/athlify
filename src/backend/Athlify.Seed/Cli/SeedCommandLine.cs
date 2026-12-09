@@ -4,17 +4,36 @@ using Athlify.Seed.Tui;
 
 namespace Athlify.Seed.Cli;
 
-/// <summary>Defines the verbs <c>seed</c>, <c>clear</c>, <c>status</c> and <c>tui</c> and hands each parsed command to the handler.</summary>
+/// <summary>
+/// Defines the verbs <c>seed</c>, <c>clear</c>, <c>status</c> and <c>tui</c> and hands each parsed command to the handler.
+/// Without a verb it opens the interactive tool.
+/// </summary>
 public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tuiHost)
 {
     public const int DefaultSeed = 20261126;
     public const string DefaultUser = "user";
 
+    private readonly Option<string> user = new("--user")
+    {
+        Description = "Username that owns the rows.",
+        DefaultValueFactory = _ => DefaultUser,
+        Recursive = true,
+    };
+
+    private readonly Option<string?> connectionName = new("--connection-name")
+    {
+        Description = $"Name of a connection in {SeedRuntimeConfiguration.SettingsFile}.",
+        Recursive = true,
+    };
+
     private static DateOnly Today() => DateOnly.FromDateTime(DateTime.UtcNow);
 
     public RootCommand Build()
     {
-        var root = new RootCommand("Inserts, removes and counts sample data of one Athlify user.");
+        var root = new RootCommand("Inserts, removes and counts sample data of one Athlify user. Without a command it opens the interactive tool.");
+        root.Add(user);
+        root.Add(connectionName);
+        root.SetAction(OpenTuiAsync);
         root.Add(BuildSeed());
         root.Add(BuildClear());
         root.Add(BuildStatus());
@@ -24,18 +43,14 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
 
     private Command BuildTui()
     {
-        var user = new Option<string>("--user")
-        {
-            Description = "Username whose rows the interactive tool manages.",
-            DefaultValueFactory = _ => DefaultUser,
-        };
-        var command = new Command("tui", "Open the interactive sample-data tool in a terminal.");
-        command.Add(user);
-        command.SetAction((parseResult, cancellationToken) => tuiHost.RunAsync(
-            new SeedTuiOptions(parseResult.GetValue(user)!),
-            cancellationToken));
+        var command = new Command("tui", "Open the interactive sample-data tool in a terminal (the default).");
+        command.SetAction(OpenTuiAsync);
         return command;
     }
+
+    private Task<int> OpenTuiAsync(ParseResult parseResult, CancellationToken cancellationToken) => tuiHost.RunAsync(
+        new SeedTuiOptions(parseResult.GetValue(user)!, parseResult.GetValue(connectionName)),
+        cancellationToken);
 
     private Command BuildSeed()
     {
@@ -70,11 +85,12 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
                 parseResult.GetValue(size),
                 parseResult.GetValue(seed),
                 parseResult.GetValue(referenceDate),
-                common.User(parseResult),
+                parseResult.GetValue(user)!,
                 common.Connection(parseResult),
                 parseResult.GetValue(reset),
                 common.Force(parseResult),
-                parseResult.GetValue(yes)),
+                parseResult.GetValue(yes),
+                parseResult.GetValue(connectionName)),
             cancellationToken));
         return command;
     }
@@ -100,11 +116,12 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
                 SeedSize.Default,
                 DefaultSeed,
                 Today(),
-                common.User(parseResult),
+                parseResult.GetValue(user)!,
                 common.Connection(parseResult),
                 Reset: false,
                 common.Force(parseResult),
-                parseResult.GetValue(yes)),
+                parseResult.GetValue(yes),
+                parseResult.GetValue(connectionName)),
             cancellationToken));
         return command;
     }
@@ -121,26 +138,21 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
                 SeedSize.Default,
                 DefaultSeed,
                 Today(),
-                common.User(parseResult),
+                parseResult.GetValue(user)!,
                 common.Connection(parseResult),
                 Reset: false,
                 common.Force(parseResult),
-                Yes: false),
+                Yes: false,
+                parseResult.GetValue(connectionName)),
             cancellationToken));
         return command;
     }
 
     private sealed class CommonOptions
     {
-        private readonly Option<string> user = new("--user")
-        {
-            Description = "Username that owns the rows.",
-            DefaultValueFactory = _ => DefaultUser,
-        };
-
         private readonly Option<string?> connection = new("--connection")
         {
-            Description = $"PostgreSQL connection string. Default: environment variable {SeedRuntimeConfiguration.ConnectionVariable}.",
+            Description = $"PostgreSQL connection string. Overrides --connection-name, the environment variable {SeedRuntimeConfiguration.ConnectionVariable} and {SeedRuntimeConfiguration.SettingsFile}.",
         };
 
         private readonly Option<bool> force = new("--force")
@@ -150,12 +162,9 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
 
         public void AddTo(Command command)
         {
-            command.Add(user);
             command.Add(connection);
             command.Add(force);
         }
-
-        public string User(ParseResult result) => result.GetValue(user)!;
 
         public string? Connection(ParseResult result) => result.GetValue(connection);
 

@@ -64,7 +64,7 @@ src/backend/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
-├── Athlify.Seed/                   # command line tool for sample data (seed, clear, status, tui), ISeeder per area
+├── Athlify.Seed/                   # command line tool for sample data (seed, clear, status, interactive screen), ISeeder per area
 └── Athlify.Api.Tests/              # TUnit endpoint tests using InMemory and SQLite; no PostgreSQL test server
 ```
 
@@ -190,9 +190,11 @@ src/backend/
   bicycle) and Body-Stats for the user named by `--user`. It runs against any
   PostgreSQL connection, uses `AthlifyDbContext` with the target user as current
   user, skips areas that already have rows and refuses non-local hosts without
-  `--force`. Its `seed`, `clear` and `status` commands and the opt-in `tui`
-  command (Terminal.Gui) are two adapters over `ISeedOperations`, which resolves
-  the target and areas, applies `TargetGuard` and requires explicit approval for
+  `--force`. Its `seed`, `clear` and `status` commands and the interactive screen
+  (Terminal.Gui, opened by `tui` or without a command) are two adapters over
+  `ISeedOperations`, which resolves the connection (argument, name in the
+  untracked `seedsettings.json`, environment variable, saved default), the target
+  and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
 - Authenticated sessions and owner-scoped access are implemented. Dashboard
   analysis is not.

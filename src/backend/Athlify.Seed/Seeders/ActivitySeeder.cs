@@ -10,6 +10,8 @@ public sealed class ActivitySeeder(SampleTags sampleTags, SampleTypes sampleType
     public IReadOnlyCollection<string> DependsOn => ["tags"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.Activities} random activities over {volumes.ActivityYears} year(s).";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.ActivityTagNames, cancellationToken);

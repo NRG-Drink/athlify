@@ -12,6 +12,8 @@ public sealed class EventSeeder(SampleTypes sampleTypes) : ISeeder
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.Events} events over the six years before the reference date.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var types = await sampleTypes.GetEventTypesAsync(context, cancellationToken);

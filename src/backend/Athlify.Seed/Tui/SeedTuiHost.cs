@@ -7,6 +7,7 @@ namespace Athlify.Seed.Tui;
 public sealed class SeedTuiHost(
     SeedRegistry registry,
     ISeedOperations operations,
+    ISeedRuntimeConfiguration runtimeConfiguration,
     IInteractiveTerminal terminal,
     TextWriter output) : ISeedTuiHost
 {
@@ -14,7 +15,7 @@ public sealed class SeedTuiHost(
     {
         if (!terminal.IsAvailable)
         {
-            output.WriteLine("Error: The tui command requires an interactive terminal.");
+            output.WriteLine("Error: The interactive tool requires an interactive terminal. Run with --help to see the commands.");
             return Task.FromResult(2);
         }
 
@@ -25,10 +26,16 @@ public sealed class SeedTuiHost(
 
         try
         {
+            var connections = new ConnectionChoices(runtimeConfiguration, options.ConnectionName);
             using IApplication app = Application.Create().Init();
-            using SeedTuiWindow window = new(options, registry, operations, cancellationToken);
+            using SeedTuiWindow window = new(options, registry, operations, connections, cancellationToken);
             app.Run(window);
             return Task.FromResult(window.ExitCode);
+        }
+        catch (SeedException exception)
+        {
+            output.WriteLine($"Error: {exception.Message}");
+            return Task.FromResult(1);
         }
         catch (Exception)
         {

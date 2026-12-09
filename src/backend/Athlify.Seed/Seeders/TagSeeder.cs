@@ -10,6 +10,8 @@ public sealed class TagSeeder(SampleTags sampleTags) : ISeeder
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => "Tags that the sample activities, bicycles and gadgets carry.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(

@@ -12,6 +12,8 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, SampleTypes samp
     public IReadOnlyCollection<string> DependsOn => ["tags"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.Merges} merged activities of {volumes.OriginalsPerMerge} originals each over {volumes.MergeYears} year(s); the originals stay hidden.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.ActivityTagNames, cancellationToken);

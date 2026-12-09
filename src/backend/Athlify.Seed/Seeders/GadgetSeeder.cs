@@ -15,6 +15,8 @@ public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
     public IReadOnlyCollection<string> DependsOn => ["tags", "bikes"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.Gadgets} gadgets, each used on one or two bicycles.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.GarageTagNames, cancellationToken);

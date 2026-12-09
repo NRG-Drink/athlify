@@ -169,6 +169,62 @@ public class SeedOperationsTests
         await Assert.That(plan.IsDestructive).IsEqualTo(expected);
     }
 
+    [Test]
+    [Arguments("Host=explicit", "saved", "Host=environment", "explicit")]
+    [Arguments(null, "saved", "Host=environment", "saved")]
+    [Arguments(null, null, "Host=environment", "environment")]
+    [Arguments(null, null, null, "fallback")]
+    public async Task TheConnectionComesFromTheMostSpecificSource(
+        string? connection,
+        string? connectionName,
+        string? environmentConnection,
+        string expectedHost)
+    {
+        await using var database = new SeedTestDatabase();
+        await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
+        var configuration = new TestRuntimeConfiguration(environmentConnection, "Development", defaultConnectionName: "fallback")
+        {
+            Connections = { ["saved"] = "Host=saved", ["fallback"] = "Host=fallback" },
+        };
+        var operations = CreateOperations(services, database, configuration);
+        var request = Request(SeedVerb.Status, "target") with { Connection = connection, ConnectionName = connectionName };
+
+        var plan = operations.Prepare(request);
+
+        await Assert.That(plan.Target.Host).IsEqualTo(expectedHost);
+    }
+
+    [Test]
+    public async Task WithoutAnyConnectionTheErrorNamesTheWaysToSetOne()
+    {
+        await using var database = new SeedTestDatabase();
+        await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
+        var operations = CreateOperations(services, database, new TestRuntimeConfiguration(null, "Development"));
+
+        var exception = Assert.Throws<SeedException>(
+            () => operations.Prepare(Request(SeedVerb.Status, "target") with { Connection = null }));
+
+        await Assert.That(exception.Message).Contains("--connection-name");
+        await Assert.That(exception.Message).Contains(SeedRuntimeConfiguration.SettingsFile);
+    }
+
+    [Test]
+    public async Task ASavedConnectionToARemoteHostIsStillRefusedForWrites()
+    {
+        await using var database = new SeedTestDatabase();
+        await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
+        var configuration = new TestRuntimeConfiguration(null, "Development")
+        {
+            Connections = { ["remote"] = "Host=db.example.com;Password=secret" },
+        };
+        var operations = CreateOperations(services, database, configuration);
+
+        var exception = Assert.Throws<SeedException>(() => operations.Prepare(
+            Request(SeedVerb.Clear, "target", ["tags"]) with { Connection = null, ConnectionName = "remote" }));
+
+        await Assert.That(exception.Message).DoesNotContain("secret");
+    }
+
     private static SeedOperations CreateOperations(
         ServiceProvider services,
         SeedTestDatabase database,
@@ -196,12 +252,6 @@ public class SeedOperationsTests
         reset,
         force,
         Yes: false);
-
-    private sealed class TestRuntimeConfiguration(string? connectionString, string? environmentName) : ISeedRuntimeConfiguration
-    {
-        public string? ConnectionString { get; } = connectionString;
-        public string? EnvironmentName { get; } = environmentName;
-    }
 
     private sealed class CapturingProgress : IProgress<AreaResult>
     {

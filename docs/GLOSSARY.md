@@ -411,8 +411,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [Sample data](SEEDING.md) and [ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
 
 **Seed tool** — The command line project `Athlify.Seed` (`seed`, `clear`, `status`)
-  that manages **Sample data**. The explicit `tui` command opens its interactive terminal
-  screen (Terminal.Gui), which uses the same operations and safety checks. See
+  that manages **Sample data**. Run without a command (or with `tui`) it opens an
+  interactive terminal screen (Terminal.Gui) that describes every area and uses the
+  same operations and safety checks. A *named connection* is a database connection
+  saved under a name in the untracked file `seedsettings.json`. See
   [Sample data](SEEDING.md).
 
 **Soft delete** — Deletion by marking a record so it remains available for

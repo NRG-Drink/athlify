@@ -12,6 +12,8 @@ public sealed class AssignmentSeeder : ISeeder
     public IReadOnlyCollection<string> DependsOn => ["activities", "bikes", "gadgets"];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"Puts a bicycle and a gadget on up to {volumes.Assignments} of the newest activities that have no bicycle.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var activeBikes = await context.Db.Bikes

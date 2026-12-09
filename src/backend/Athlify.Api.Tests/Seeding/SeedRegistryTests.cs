@@ -88,11 +88,47 @@ public class SeedRegistryTests
         await Assert.That(exception.Message).Contains("missing");
     }
 
+    [Test]
+    public async Task EveryKnownNameHasADescription()
+    {
+        var registry = CreateRegistry();
+
+        foreach (var name in registry.KnownNames)
+        {
+            await Assert.That(registry.Describe(name, SeedVolumes.For(SeedSize.Default))).IsNotEmpty();
+        }
+    }
+
+    [Test]
+    public async Task TheDescriptionOfAnAreaShowsItsRowsForTheSizeAndEveryPrerequisite()
+    {
+        var registry = CreateRegistry();
+
+        var small = registry.Describe("assignments", SeedVolumes.For(SeedSize.Small));
+        var large = registry.Describe("assignments", SeedVolumes.For(SeedSize.Large));
+
+        await Assert.That(small).Contains("10 of the newest activities");
+        await Assert.That(large).Contains("150 of the newest activities");
+        await Assert.That(small).Contains("Needs: tags, ");
+        await Assert.That(small).Contains("bikes");
+    }
+
+    [Test]
+    public async Task TheDescriptionOfAProfileListsItsAreas()
+    {
+        var description = CreateRegistry().Describe("tss", SeedVolumes.For(SeedSize.Default));
+
+        await Assert.That(description).Contains("tss-scenario");
+        await Assert.That(description).Contains("tss-story");
+    }
+
     private sealed class FakeSeeder(string name, params string[] dependsOn) : ISeeder
     {
         public string Name => name;
         public IReadOnlyCollection<string> DependsOn => dependsOn;
         public string? Profile => null;
+
+        public string Describe(SeedVolumes volumes) => name;
 
         public Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken) => Task.FromResult(0);
 

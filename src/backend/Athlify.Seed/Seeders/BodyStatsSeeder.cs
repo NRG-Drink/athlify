@@ -12,6 +12,8 @@ public sealed class BodyStatsSeeder : ISeeder
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => null;
 
+    public string Describe(SeedVolumes volumes) => $"{volumes.BodyStats} body measurements back from yesterday, with gaps and evening values.";
+
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var random = new Randomizer(context.SubSeed(Name));

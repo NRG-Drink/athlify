@@ -14,13 +14,7 @@ public sealed class SeedOperations(
 {
     public SeedOperationPlan Prepare(SeedRequest request)
     {
-        var connectionString = request.Connection ?? runtimeConfiguration.ConnectionString;
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new SeedException(
-                $"No connection. Pass --connection or set the environment variable {SeedRuntimeConfiguration.ConnectionVariable}.");
-        }
-
+        var connectionString = ResolveConnectionString(request);
         var target = DatabaseTarget.From(connectionString);
         var areas = request.Verb switch
         {
@@ -43,6 +37,24 @@ public sealed class SeedOperations(
             target,
             areas.Select(area => area.Name).ToArray(),
             areasToClear);
+    }
+
+    private string ResolveConnectionString(SeedRequest request)
+    {
+        var connectionString = request switch
+        {
+            { Connection: { } explicitConnection } => explicitConnection,
+            { ConnectionName: { } name } => runtimeConfiguration.GetNamedConnection(name),
+            _ when !string.IsNullOrWhiteSpace(runtimeConfiguration.ConnectionString) => runtimeConfiguration.ConnectionString,
+            _ when runtimeConfiguration.DefaultConnectionName is { } name => runtimeConfiguration.GetNamedConnection(name),
+            _ => null,
+        };
+
+        return !string.IsNullOrWhiteSpace(connectionString)
+            ? connectionString
+            : throw new SeedException(
+                $"No connection. Pass --connection or --connection-name, set the environment variable {SeedRuntimeConfiguration.ConnectionVariable}, "
+                + $"or set a default connection in {SeedRuntimeConfiguration.SettingsFile}.");
     }
 
     public async Task<SeedOperationResult> RunAsync(

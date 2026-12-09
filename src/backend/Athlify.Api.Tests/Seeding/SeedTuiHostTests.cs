@@ -16,6 +16,7 @@ public class SeedTuiHostTests
         var host = new SeedTuiHost(
             services.GetRequiredService<SeedRegistry>(),
             operations,
+            new TestRuntimeConfiguration(null, "Development"),
             new FixedTerminal(false),
             output);
 
@@ -34,6 +35,7 @@ public class SeedTuiHostTests
         var host = new SeedTuiHost(
             services.GetRequiredService<SeedRegistry>(),
             operations,
+            new TestRuntimeConfiguration(null, "Development"),
             new FixedTerminal(true),
             new StringWriter());
         using var cancelled = new CancellationTokenSource();
@@ -42,6 +44,26 @@ public class SeedTuiHostTests
         var exitCode = await host.RunAsync(new SeedTuiOptions("user"), cancelled.Token);
 
         await Assert.That(exitCode).IsEqualTo(130);
+        await Assert.That(operations.PrepareCalls).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task AnUnknownConnectionNameIsReportedWithoutStartingTheScreen()
+    {
+        await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
+        var operations = new RecordingOperations();
+        var output = new StringWriter();
+        var host = new SeedTuiHost(
+            services.GetRequiredService<SeedRegistry>(),
+            operations,
+            new TestRuntimeConfiguration(null, "Development"),
+            new FixedTerminal(true),
+            output);
+
+        var exitCode = await host.RunAsync(new SeedTuiOptions("user", "missing"), CancellationToken.None);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(output.ToString()).Contains("missing");
         await Assert.That(operations.PrepareCalls).IsEqualTo(0);
     }
 
