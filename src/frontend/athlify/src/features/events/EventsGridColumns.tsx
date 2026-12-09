@@ -7,11 +7,13 @@ import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
-import { TruncatedCell, TruncatedText } from '../../components/ag-grid/TruncatedCell'
+import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
 import {
   MultiEntityPickerCellEditor,
   SingleEntityPickerCellEditor,
 } from '../../components/ag-grid/entity-picker/EntityPickerCellEditors'
+import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
+import { TagChips } from '../../components/TagChips'
 import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
 import {
   createdTagVisual,
@@ -30,6 +32,8 @@ import { EventsTypeFilter } from './EventsTypeFilter'
 export type EventTypeRecord = NonNullable<EventsRow['type']>
 
 export type EventTagRecord = EventsRow['tags'][number] & { color?: string | null }
+
+const FALLBACK_VISIBLE_TAGS = 2
 
 const entityPickerColumn = {
   cellEditorPopup: true,
@@ -73,13 +77,6 @@ function getEventRowNumber(id: string | undefined): number | null {
   } catch {
     return null
   }
-}
-
-export function formatEventTags(
-  tags: ReadonlyArray<{ name: string }> | null | undefined,
-  emptyValue: string,
-): string {
-  return tags?.map(({ name }) => name).join(', ') || emptyValue
 }
 
 export function createEventsColumnDefs({
@@ -255,9 +252,13 @@ export function createEventsColumnDefs({
         createdVisual: createdTagVisual,
         footer: <ManageTagsAndTypesLink />,
       }),
-      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => (
-        <TruncatedText text={formatEventTags(data?.tags, emptyValue)} />
-      ),
+      cellStyle: chipCellStyle,
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) =>
+        data && data.tags.length > 0 ? (
+          <TagChips tags={data.tags} limit={FALLBACK_VISIBLE_TAGS} />
+        ) : (
+          emptyValue
+        ),
     },
     {
       field: 'description',

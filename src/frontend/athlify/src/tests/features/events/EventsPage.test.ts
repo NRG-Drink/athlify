@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GridDateFilter } from '../../../components/ag-grid/GridDateFilter'
 import i18next from 'i18next'
-import { createEventsColumnDefs, formatEventTags } from '../../../features/events/EventsGridColumns'
+import { createEventsColumnDefs } from '../../../features/events/EventsGridColumns'
 import { clearNoOpGridFilters } from '../../../components/ag-grid/GridFilterParams'
 import { getGridQuery } from '../../../features/events/EventsGridQuery'
 import {
@@ -27,13 +27,6 @@ describe('EventsPage grid type filter', () => {
     } finally {
       vi.unstubAllEnvs()
     }
-  })
-
-  it('formats event tags for the grid and uses the empty value when none are assigned', () => {
-    expect(formatEventTags([{ name: 'Spring rides' }, { name: 'Training' }], '—')).toBe(
-      'Spring rides, Training',
-    )
-    expect(formatEventTags([], '—')).toBe('—')
   })
 
   it('sends selected event types to the server while retaining other filters', () => {
@@ -126,9 +119,9 @@ describe('EventsPage grid type filter', () => {
     ['startsWith', 'startsWith'],
     ['endsWith', 'endsWith'],
   ])('translates the %s text filter to the backend operator', (type, operator) => {
-    expect(
-      getGridQuery([], { name: { filter: 'ride', type } }, null).where,
-    ).toEqual({ name: { [operator]: 'ride' } })
+    expect(getGridQuery([], { name: { filter: 'ride', type } }, null).where).toEqual({
+      name: { [operator]: 'ride' },
+    })
   })
 
   it.each([
@@ -254,7 +247,10 @@ describe('EventsPage grid type filter', () => {
     })
     const textColumn = columns.find(({ field }) => field === 'name')
     const dateColumn = columns.find(({ field }) => field === 'startDate')
-    const textParams = textColumn?.filterParams as { defaultOption?: string; filterOptions?: { displayKey?: string; displayName?: string }[] }
+    const textParams = textColumn?.filterParams as {
+      defaultOption?: string
+      filterOptions?: { displayKey?: string; displayName?: string }[]
+    }
     const dateParams = dateColumn?.filterParams as { namespace?: string }
 
     expect(textParams.defaultOption).toBe('none')
