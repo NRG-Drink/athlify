@@ -13,12 +13,7 @@ public class SeedTuiHostTests
         await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
         var operations = new RecordingOperations();
         var output = new StringWriter();
-        var host = new SeedTuiHost(
-            services.GetRequiredService<SeedRegistry>(),
-            operations,
-            new TestRuntimeConfiguration(null, "Development"),
-            new FixedTerminal(false),
-            output);
+        var host = CreateHost(services, operations, terminalAvailable: false, output);
 
         var exitCode = await host.RunAsync(new SeedTuiOptions("user"), CancellationToken.None);
 
@@ -32,12 +27,7 @@ public class SeedTuiHostTests
     {
         await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
         var operations = new RecordingOperations();
-        var host = new SeedTuiHost(
-            services.GetRequiredService<SeedRegistry>(),
-            operations,
-            new TestRuntimeConfiguration(null, "Development"),
-            new FixedTerminal(true),
-            new StringWriter());
+        var host = CreateHost(services, operations, terminalAvailable: true, new StringWriter());
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
@@ -53,12 +43,7 @@ public class SeedTuiHostTests
         await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
         var operations = new RecordingOperations();
         var output = new StringWriter();
-        var host = new SeedTuiHost(
-            services.GetRequiredService<SeedRegistry>(),
-            operations,
-            new TestRuntimeConfiguration(null, "Development"),
-            new FixedTerminal(true),
-            output);
+        var host = CreateHost(services, operations, terminalAvailable: true, output);
 
         var exitCode = await host.RunAsync(new SeedTuiOptions("user", "missing"), CancellationToken.None);
 
@@ -66,6 +51,17 @@ public class SeedTuiHostTests
         await Assert.That(output.ToString()).Contains("missing");
         await Assert.That(operations.PrepareCalls).IsEqualTo(0);
     }
+
+    private static SeedTuiHost CreateHost(
+        ServiceProvider services,
+        ISeedOperations operations,
+        bool terminalAvailable,
+        TextWriter output) => new(
+        services.GetRequiredService<SeedRegistry>(),
+        operations,
+        new TestRuntimeConfiguration(null, "Development"),
+        new FixedTerminal(terminalAvailable),
+        output);
 
     private sealed class FixedTerminal(bool isAvailable) : IInteractiveTerminal
     {

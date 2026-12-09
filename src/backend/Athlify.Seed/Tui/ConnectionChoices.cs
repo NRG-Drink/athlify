@@ -3,30 +3,36 @@ using Athlify.Seed.Core;
 namespace Athlify.Seed.Tui;
 
 /// <summary>One connection that the interactive tool offers.</summary>
-/// <param name="Label">The text on the screen.</param>
 /// <param name="Name">The name in the settings file, or <c>null</c> for the environment variable.</param>
-public sealed record ConnectionChoice(string Label, string? Name);
-
-/// <summary>The connections that the screen offers and the one it starts with.</summary>
-public sealed class ConnectionChoices
+public sealed record ConnectionChoice(string? Name)
 {
     /// <summary>The label of the connection from the environment variable.</summary>
     public const string EnvironmentLabel = "environment";
 
+    /// <summary>The text on the screen.</summary>
+    public string Label => Name ?? EnvironmentLabel;
+}
+
+/// <summary>The connections that the screen offers and the one it starts with.</summary>
+public sealed class ConnectionChoices
+{
     public ConnectionChoices(ISeedRuntimeConfiguration configuration, string? requestedName)
     {
-        if (requestedName is not null)
+        var chosenName = configuration.ChooseConnectionName(requestedName);
+        if (chosenName is not null)
         {
-            configuration.GetNamedConnection(requestedName);
+            configuration.GetNamedConnection(chosenName);
         }
 
-        var hasEnvironment = !string.IsNullOrWhiteSpace(configuration.ConnectionString);
-        var named = configuration.ConnectionNames.Select(name => new ConnectionChoice(name, name));
-        All = hasEnvironment ? [new ConnectionChoice(EnvironmentLabel, null), .. named] : [.. named];
+        var named = configuration.ConnectionNames.Select(name => new ConnectionChoice(name));
+        ConnectionChoice[] choices = string.IsNullOrWhiteSpace(configuration.ConnectionString)
+            ? [.. named]
+            : [new ConnectionChoice(Name: null), .. named];
 
-        var initialName = requestedName ?? (hasEnvironment ? null : configuration.DefaultConnectionName);
-        InitialIndex = Math.Max(0, All.ToList().FindIndex(
-            choice => string.Equals(choice.Name, initialName, StringComparison.OrdinalIgnoreCase)));
+        All = choices;
+        InitialIndex = Math.Max(0, Array.FindIndex(
+            choices,
+            choice => string.Equals(choice.Name, chosenName, StringComparison.OrdinalIgnoreCase)));
     }
 
     public IReadOnlyList<ConnectionChoice> All { get; }

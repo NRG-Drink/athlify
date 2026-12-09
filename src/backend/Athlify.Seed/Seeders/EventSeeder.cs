@@ -5,19 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Random events over the six years before the reference date.</summary>
+/// <summary>Random events over the years before the reference date.</summary>
 public sealed class EventSeeder(SampleTypes sampleTypes) : ISeeder
 {
+    /// <summary>How far back the events start.</summary>
+    private const int Years = 6;
+
     public string Name => "events";
     public IReadOnlyCollection<string> DependsOn => [];
     public string? Profile => null;
 
-    public string Describe(SeedVolumes volumes) => $"{volumes.Events} events over the six years before the reference date.";
+    public string Describe(SeedVolumes volumes) => $"{volumes.Events} events over the {Years} years before the reference date.";
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var types = await sampleTypes.GetEventTypesAsync(context, cancellationToken);
-        var from = context.ReferenceDate.AddYears(-6);
+        var from = context.ReferenceDate.AddYears(-Years);
         var events = new Faker<Event>()
             .UseSeed(context.SubSeed(Name))
             .RuleFor(databaseEvent => databaseEvent.UserId, _ => context.UserId)

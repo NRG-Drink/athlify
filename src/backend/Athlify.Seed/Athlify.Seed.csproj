@@ -18,6 +18,11 @@
 		<None Update="seedsettings.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
+	<!-- Removes the copy of an earlier build after seedsettings.json was deleted. -->
+	<Target Name="RemoveDeletedSeedSettings" BeforeTargets="Build" Condition="!Exists('seedsettings.json')">
+		<Delete Files="$(OutDir)seedsettings.json" />
+	</Target>
+
 	<ItemGroup>
 		<ProjectReference Include="..\Athlify.Api\Athlify.Api.csproj" />
 	</ItemGroup>

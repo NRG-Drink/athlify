@@ -51,28 +51,12 @@ public class SeedRuntimeConfigurationTests
     [Test]
     public async Task TheExampleFileCanBeRead()
     {
-        var example = await File.ReadAllTextAsync(FindExampleFile());
+        var example = await File.ReadAllTextAsync(
+            System.IO.Path.Combine(AppContext.BaseDirectory, "Seeding", "seedsettings.example.json"));
         using var directory = new SettingsDirectory(example);
         var configuration = new SeedRuntimeConfiguration(directory.Path);
 
         await Assert.That(configuration.ConnectionNames).Contains(configuration.DefaultConnectionName!);
-    }
-
-    private static string FindExampleFile()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = System.IO.Path.Combine(directory.FullName, "Athlify.Seed", "seedsettings.example.json");
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException("seedsettings.example.json was not found above the test output.");
     }
 
     private sealed class SettingsDirectory : IDisposable

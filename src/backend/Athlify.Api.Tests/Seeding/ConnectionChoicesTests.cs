@@ -27,7 +27,7 @@ public class ConnectionChoicesTests
     {
         var choices = new ConnectionChoices(Configuration("Host=environment"), requestedName: null);
 
-        await Assert.That(choices.All[choices.InitialIndex].Label).IsEqualTo(ConnectionChoices.EnvironmentLabel);
+        await Assert.That(choices.All[choices.InitialIndex].Label).IsEqualTo(ConnectionChoice.EnvironmentLabel);
         await Assert.That(choices.All.Count).IsEqualTo(3);
     }
 
@@ -43,6 +43,17 @@ public class ConnectionChoicesTests
     public async Task RejectsAnUnknownRequestedConnection()
     {
         await Assert.That(() => new ConnectionChoices(Configuration(null), "missing")).Throws<SeedException>();
+    }
+
+    [Test]
+    public async Task RejectsAnUnknownDefaultConnectionLikeTheCommandLine()
+    {
+        var configuration = new TestRuntimeConfiguration(null, "Development", defaultConnectionName: "misspelled")
+        {
+            Connections = { ["aspire"] = "Host=a" },
+        };
+
+        await Assert.That(() => new ConnectionChoices(configuration, requestedName: null)).Throws<SeedException>();
     }
 
     [Test]

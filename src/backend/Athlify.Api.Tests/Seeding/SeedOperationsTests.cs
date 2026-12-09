@@ -209,6 +209,18 @@ public class SeedOperationsTests
     }
 
     [Test]
+    public async Task ClearWithoutAnyAreaIsRefusedInsteadOfClearingEverything()
+    {
+        await using var database = new SeedTestDatabase();
+        await using var services = SeedApplication.CreateServices(TextWriter.Null, TextReader.Null);
+        var operations = CreateOperations(services, database, new TestRuntimeConfiguration(Connection, "Development"));
+
+        var exception = Assert.Throws<SeedException>(() => operations.Prepare(Request(SeedVerb.Clear, "target", [])));
+
+        await Assert.That(exception.Message).Contains("at least one area");
+    }
+
+    [Test]
     public async Task ASavedConnectionToARemoteHostIsStillRefusedForWrites()
     {
         await using var database = new SeedTestDatabase();
@@ -222,6 +234,7 @@ public class SeedOperationsTests
         var exception = Assert.Throws<SeedException>(() => operations.Prepare(
             Request(SeedVerb.Clear, "target", ["tags"]) with { Connection = null, ConnectionName = "remote" }));
 
+        await Assert.That(exception.Message).Contains("'db.example.com' is not a local development host");
         await Assert.That(exception.Message).DoesNotContain("secret");
     }
 

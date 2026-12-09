@@ -79,18 +79,15 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
 
         common.AddTo(command);
         command.SetAction((parseResult, cancellationToken) => handler.RunAsync(
-            new SeedRequest(
-                SeedVerb.Seed,
-                parseResult.GetValue(areas) ?? [],
-                parseResult.GetValue(size),
-                parseResult.GetValue(seed),
-                parseResult.GetValue(referenceDate),
-                parseResult.GetValue(user)!,
-                common.Connection(parseResult),
-                parseResult.GetValue(reset),
-                common.Force(parseResult),
-                parseResult.GetValue(yes),
-                parseResult.GetValue(connectionName)),
+            CreateRequest(SeedVerb.Seed, parseResult, common) with
+            {
+                Areas = parseResult.GetValue(areas) ?? [],
+                Size = parseResult.GetValue(size),
+                Seed = parseResult.GetValue(seed),
+                ReferenceDate = parseResult.GetValue(referenceDate),
+                Reset = parseResult.GetValue(reset),
+                Yes = parseResult.GetValue(yes),
+            },
             cancellationToken));
         return command;
     }
@@ -110,18 +107,11 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         command.Add(yes);
         common.AddTo(command);
         command.SetAction((parseResult, cancellationToken) => handler.RunAsync(
-            new SeedRequest(
-                SeedVerb.Clear,
-                parseResult.GetValue(areas) ?? [],
-                SeedSize.Default,
-                DefaultSeed,
-                Today(),
-                parseResult.GetValue(user)!,
-                common.Connection(parseResult),
-                Reset: false,
-                common.Force(parseResult),
-                parseResult.GetValue(yes),
-                parseResult.GetValue(connectionName)),
+            CreateRequest(SeedVerb.Clear, parseResult, common) with
+            {
+                Areas = parseResult.GetValue(areas) ?? [],
+                Yes = parseResult.GetValue(yes),
+            },
             cancellationToken));
         return command;
     }
@@ -132,21 +122,23 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         var command = new Command("status", "Show how many rows each area holds for the user.");
         common.AddTo(command);
         command.SetAction((parseResult, cancellationToken) => handler.RunAsync(
-            new SeedRequest(
-                SeedVerb.Status,
-                [],
-                SeedSize.Default,
-                DefaultSeed,
-                Today(),
-                parseResult.GetValue(user)!,
-                common.Connection(parseResult),
-                Reset: false,
-                common.Force(parseResult),
-                Yes: false,
-                parseResult.GetValue(connectionName)),
+            CreateRequest(SeedVerb.Status, parseResult, common),
             cancellationToken));
         return command;
     }
+
+    private SeedRequest CreateRequest(SeedVerb verb, ParseResult parseResult, CommonOptions common) => new(
+        verb,
+        [],
+        SeedSize.Default,
+        DefaultSeed,
+        Today(),
+        parseResult.GetValue(user)!,
+        common.Connection(parseResult),
+        Reset: false,
+        common.Force(parseResult),
+        Yes: false,
+        parseResult.GetValue(connectionName));
 
     private sealed class CommonOptions
     {

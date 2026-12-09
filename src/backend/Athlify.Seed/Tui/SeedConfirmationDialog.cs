@@ -22,8 +22,8 @@ internal sealed class SeedConfirmationDialog : Runnable<bool>
         Width = 70;
         Height = 14;
         Add(
-            new Label { Text = $"Target: {plan.Target}", X = 1, Y = 1, Width = Dim.Fill(1) },
-            new Label { Text = $"User: {plan.Request.User}", X = 1, Y = 2, Width = Dim.Fill(1) },
+            new VerbatimLabel { Text = $"Target: {plan.Target}", X = 1, Y = 1, Width = Dim.Fill(1) },
+            new VerbatimLabel { Text = $"User: {plan.Request.User}", X = 1, Y = 2, Width = Dim.Fill(1) },
             new Label { Text = $"Areas: {string.Join(", ", plan.AreasToClear)}", X = 1, Y = 3, Width = Dim.Fill(1), Height = 2 },
             new Label { Text = detail, X = 1, Y = 5, Width = Dim.Fill(1), Height = 2 },
             new Label { Text = $"Type {confirmation.Phrase} to continue:", X = 1, Y = 8 },

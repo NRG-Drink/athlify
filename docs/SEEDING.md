@@ -48,7 +48,8 @@ password.
 
 `seedsettings.json` in `src/backend/Athlify.Seed/` keeps named connections, so
 you can switch between databases. Git and Docker ignore it, because it contains
-passwords. The build copies it next to the tool.
+passwords. The build copies it next to the tool and removes the copy again after
+you delete the file.
 
 ```json
 {
@@ -90,8 +91,8 @@ dotnet run --project src/backend/Athlify.Seed -- [--user NAME] [--connection-nam
 
 The screen shows:
 
-- a **Connection** picker with the saved connections, and `environment` when the
-  variable is set (hidden when nothing is saved);
+- a **Connection** drop-down with the saved connections, and `environment` when
+  the variable is set (hidden when nothing is saved);
 - the area list (`all`, `tss` and every area) with a description of the
   highlighted entry: what it inserts at the chosen size and which areas it needs;
 - the seed options (size, seed, reference date, reset);
@@ -99,9 +100,11 @@ The screen shows:
   a snapshot that is refreshed on demand and after each operation;
 - the buttons **Seed**, **Clear**, **Refresh status** and **Quit**.
 
-Navigate with Tab and Shift+Tab, move in the area list with the arrow keys,
-toggle areas or pick a connection with Space and quit with Esc or **Quit**.
-Controls are disabled while an operation runs, and quitting is refused.
+No area is ticked at the start; **Seed** and **Clear** act only on the areas you
+tick. Navigate with Tab and Shift+Tab, move in the area list with the arrow keys,
+tick areas with Space and quit with Esc or **Quit**. Space also opens the
+connection drop-down; choose with the arrow keys and Enter. Controls are disabled
+while an operation runs, and quitting is refused.
 
 - It needs an interactive terminal. With redirected input or output it prints
   an error and exits with code 2 before starting. Use the commands below to

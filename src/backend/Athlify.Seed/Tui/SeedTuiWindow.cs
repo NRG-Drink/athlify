@@ -16,7 +16,7 @@ public sealed class SeedTuiWindow : Runnable
     private readonly ConnectionChoices connections;
     private readonly CancellationToken cancellationToken;
     private readonly TextField userField;
-    private readonly OptionSelector? connectionSelector;
+    private readonly DropDownList? connectionList;
     private readonly ListView areasList;
     private readonly OptionSelector sizeSelector;
     private readonly TextField seedField;
@@ -63,19 +63,18 @@ public sealed class SeedTuiWindow : Runnable
         };
         if (connections.CanPick)
         {
-            connectionSelector = new OptionSelector
+            var labels = connections.All.Select(choice => choice.Label).ToArray();
+            connectionList = new DropDownList
             {
                 Id = "seed-connection",
                 X = 13,
                 Y = 2,
-                Width = Dim.Fill(1),
-                Height = 1,
-                Orientation = Orientation.Horizontal,
-                Values = Enumerable.Range(0, connections.All.Count).ToArray(),
-                Labels = connections.All.Select(choice => choice.Label).ToArray(),
+                Width = 28,
+                ReadOnly = true,
+                Source = new ListWrapper<string>(new ObservableCollection<string>(labels)),
+                Text = labels[connections.InitialIndex],
             };
-            connectionSelector.Value = connections.InitialIndex;
-            connectionSelector.ValueChanged += async (_, _) => await GuardHandlerAsync(RefreshStatusAsync);
+            connectionList.ValueChanged += async (_, _) => await GuardHandlerAsync(RefreshStatusAsync);
         }
 
         areasList = new ListView
@@ -89,7 +88,6 @@ public sealed class SeedTuiWindow : Runnable
             ShowMarks = true,
             Source = new ListWrapper<string>(new ObservableCollection<string>(areaNames)),
         };
-        areasList.Source!.SetMark(0, true);
         areasList.SelectedItem = 0;
         areasList.ValueChanged += (_, _) => ShowDescription();
 
@@ -129,7 +127,7 @@ public sealed class SeedTuiWindow : Runnable
             X = 1,
             Y = 6,
         };
-        targetLabel = new Label
+        targetLabel = new VerbatimLabel
         {
             Id = "seed-target",
             X = 1,
@@ -155,7 +153,7 @@ public sealed class SeedTuiWindow : Runnable
             Width = Dim.Fill(1),
             Height = 3,
         };
-        messageLabel = new Label
+        messageLabel = new VerbatimLabel
         {
             Id = "seed-message",
             X = 1,
@@ -215,9 +213,9 @@ public sealed class SeedTuiWindow : Runnable
         statusFrame.Add(targetLabel, resultsList);
 
         Add(new Label { Text = "User:", X = 1, Y = 1 }, userField);
-        if (connectionSelector is not null)
+        if (connectionList is not null)
         {
-            Add(new Label { Text = "Connection:", X = 1, Y = 2 }, connectionSelector);
+            Add(new Label { Text = "Connection:", X = 1, Y = 2 }, connectionList);
         }
 
         Add(
@@ -283,12 +281,12 @@ public sealed class SeedTuiWindow : Runnable
         }
 
         SetBusy(true, "Loading status…");
-        targetLabel.Text = "Database: loading…";
+        targetLabel.Text = "Database: unavailable";
         await GuardAsync(
             async () =>
             {
                 var plan = operations.Prepare(CreateRequest(SeedVerb.Status, [], reset: false, user));
-                targetLabel.Text = $"DB: {plan.Target}\nUser: {user}";
+                ShowTarget(plan);
                 var result = await operations.RunAsync(plan, destructiveApproved: false, progress: null, cancellationToken);
                 Ui(() =>
                 {
@@ -351,14 +349,7 @@ public sealed class SeedTuiWindow : Runnable
             return;
         }
 
-        var areas = SelectedAreas();
-        if (areas.Count == 0)
-        {
-            messageLabel.Text = "Select at least one area before clearing.";
-            return;
-        }
-
-        await ExecuteAsync(CreateRequest(SeedVerb.Clear, areas, reset: false, CurrentUser()));
+        await ExecuteAsync(CreateRequest(SeedVerb.Clear, SelectedAreas(), reset: false, CurrentUser()));
     }
 
     private async Task ExecuteAsync(SeedRequest request)
@@ -380,7 +371,7 @@ public sealed class SeedTuiWindow : Runnable
             return;
         }
 
-        targetLabel.Text = $"DB: {plan.Target}\nUser: {request.User}";
+        ShowTarget(plan);
         SetRows([$"Operation: {request.Verb}", $"Areas: {string.Join(", ", plan.ResolvedAreas)}"]);
         if (plan.IsDestructive && !ConfirmDestructive(plan))
         {
@@ -393,7 +384,7 @@ public sealed class SeedTuiWindow : Runnable
             async () =>
             {
                 var result = await operations.RunAsync(plan, destructiveApproved: true, CreateProgress(), cancellationToken);
-                var status = await TryReadStatusAsync(request.User);
+                var status = await TryReadStatusAsync(request);
                 Ui(() =>
                 {
                     var operationRows = result.Results.Select(Describe);
@@ -413,11 +404,11 @@ public sealed class SeedTuiWindow : Runnable
         ? message
         : $"{message} Areas listed above were already committed.";
 
-    private async Task<IReadOnlyList<AreaResult>?> TryReadStatusAsync(string user)
+    private async Task<IReadOnlyList<AreaResult>?> TryReadStatusAsync(SeedRequest completed)
     {
         try
         {
-            var plan = operations.Prepare(CreateRequest(SeedVerb.Status, [], reset: false, user));
+            var plan = operations.Prepare(completed with { Verb = SeedVerb.Status, Areas = [], Reset = false });
             return (await operations.RunAsync(plan, destructiveApproved: false, progress: null, cancellationToken)).Results;
         }
         catch (Exception exception) when (exception is SeedException or OperationCanceledException)
@@ -478,15 +469,17 @@ public sealed class SeedTuiWindow : Runnable
         Yes: false,
         ConnectionName: CurrentConnectionName());
 
+    private void ShowTarget(SeedOperationPlan plan) => targetLabel.Text = $"DB: {plan.Target}\nUser: {plan.Request.User}";
+
     private string CurrentUser() => userField.Text?.ToString() ?? string.Empty;
 
     private string? CurrentConnectionName() =>
-        connections.All.ElementAtOrDefault(connectionSelector?.Value ?? connections.InitialIndex)?.Name;
+        connections.All.FirstOrDefault(choice => choice.Label == connectionList?.Text)?.Name;
 
     private SeedSize SelectedSize() => (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default);
 
     private void ShowDescription() => descriptionLabel.Text = registry.Describe(
-        areaNames[Math.Clamp(areasList.SelectedItem ?? 0, 0, areaNames.Length - 1)],
+        areaNames[areasList.SelectedItem ?? 0],
         SeedVolumes.For(SelectedSize()));
 
     private IReadOnlyList<string> SelectedAreas() => areasList.GetAllMarkedItems()
@@ -539,7 +532,7 @@ public sealed class SeedTuiWindow : Runnable
         isBusy = busy;
         foreach (var control in new View?[]
                  {
-                     userField, connectionSelector, areasList, sizeSelector, seedField, referenceDateField, resetCheckBox,
+                     userField, connectionList, areasList, sizeSelector, seedField, referenceDateField, resetCheckBox,
                      seedButton, clearButton, refreshButton, quitButton,
                  })
         {

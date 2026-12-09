@@ -15,4 +15,7 @@ public interface ISeedRuntimeConfiguration
     string? DefaultConnectionName { get; }
 
     string GetNamedConnection(string name);
+
+    string? ChooseConnectionName(string? requestedName) =>
+        requestedName ?? (string.IsNullOrWhiteSpace(ConnectionString) ? DefaultConnectionName : null);
 }

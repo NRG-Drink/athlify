@@ -67,7 +67,7 @@ public sealed class SeedRegistry
             return $"Every area outside a profile: {Names(selected)}.";
         }
 
-        if (selected is not [var seeder] || seeder.Name != name)
+        if (ordered.FirstOrDefault(candidate => candidate.Name == name) is not { } seeder)
         {
             return $"Profile with the areas {Names(selected)}.";
         }

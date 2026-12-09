@@ -14,6 +14,11 @@ public sealed class SeedOperations(
 {
     public SeedOperationPlan Prepare(SeedRequest request)
     {
+        if (request.Verb == SeedVerb.Clear && request.Areas.Count == 0)
+        {
+            throw new SeedException("Select at least one area before clearing.");
+        }
+
         var connectionString = ResolveConnectionString(request);
         var target = DatabaseTarget.From(connectionString);
         var areas = request.Verb switch
@@ -41,14 +46,10 @@ public sealed class SeedOperations(
 
     private string ResolveConnectionString(SeedRequest request)
     {
-        var connectionString = request switch
-        {
-            { Connection: { } explicitConnection } => explicitConnection,
-            { ConnectionName: { } name } => runtimeConfiguration.GetNamedConnection(name),
-            _ when !string.IsNullOrWhiteSpace(runtimeConfiguration.ConnectionString) => runtimeConfiguration.ConnectionString,
-            _ when runtimeConfiguration.DefaultConnectionName is { } name => runtimeConfiguration.GetNamedConnection(name),
-            _ => null,
-        };
+        var connectionString = request.Connection
+            ?? (runtimeConfiguration.ChooseConnectionName(request.ConnectionName) is { } name
+                ? runtimeConfiguration.GetNamedConnection(name)
+                : runtimeConfiguration.ConnectionString);
 
         return !string.IsNullOrWhiteSpace(connectionString)
             ? connectionString
