@@ -40,6 +40,37 @@ The design decision is recorded in
 Every run first prints the target (host, port, database, user, seed, reference
 date and areas) and never prints the password.
 
+## Interactive tool
+
+`tui` opens a terminal screen instead of a one-shot command:
+
+```bash
+dotnet run --project src/backend/Athlify.Seed -- tui [--user NAME]
+```
+
+The screen shows the target (host, port, database; never the password), the row
+count of every area for the user (a snapshot, refreshed on demand and after each
+operation), the area list (`all`, `tss` and every area), the seed options (size,
+seed, reference date, reset) and the buttons **Seed**, **Clear**, **Refresh
+status** and **Quit**. Navigate with Tab and Shift+Tab, toggle areas with Space
+and quit with Esc or **Quit**. Seed and Clear stay disabled while no area is
+selected or an operation runs, and quitting is refused while an operation runs.
+
+- It is opt-in. `seed`, `clear` and `status` behave as before and stay the way
+  to script the tool; running the tool without a command still prints the help.
+- It needs an interactive terminal. With redirected input or output it prints
+  an error and exits with code 2 before starting.
+- The connection comes only from `ConnectionStrings__postgres-db`. The TUI has
+  no `--connection`, `--force` or `--yes`; use the commands below for a remote
+  or `Production` target.
+- **Clear** and **Seed** with *Reset* show a review of the target, the user and
+  the areas first. The operator must type `CLEAR` or `RESET`; Cancel and Esc
+  change nothing. The review states that real rows are removed as well.
+- Each area still runs in its own transaction. If an operation fails or stops
+  in the middle, the screen lists the completed areas and states that they are
+  already committed; there is no whole-run rollback.
+- Errors show a generic message; the connection string is never displayed.
+
 ## Commands
 
 ```text

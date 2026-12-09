@@ -13,9 +13,9 @@ public sealed record DatabaseTarget(string Host, int Port, string Database, stri
         {
             builder = new NpgsqlConnectionStringBuilder(connectionString);
         }
-        catch (ArgumentException exception)
+        catch (ArgumentException)
         {
-            throw new SeedException($"The connection string is not valid: {exception.Message}");
+            throw new SeedException("The connection string is not valid.");
         }
 
         return new DatabaseTarget(builder.Host ?? string.Empty, builder.Port, builder.Database ?? string.Empty, builder.Username ?? string.Empty);

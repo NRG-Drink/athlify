@@ -1,10 +1,11 @@
 using System.CommandLine;
 using Athlify.Seed.Core;
+using Athlify.Seed.Tui;
 
 namespace Athlify.Seed.Cli;
 
-/// <summary>Defines the verbs <c>seed</c>, <c>clear</c> and <c>status</c> and hands each parsed command to the handler.</summary>
-public sealed class SeedCommandLine(ISeedCommandHandler handler)
+/// <summary>Defines the verbs <c>seed</c>, <c>clear</c>, <c>status</c> and <c>tui</c> and hands each parsed command to the handler.</summary>
+public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tuiHost)
 {
     public const int DefaultSeed = 20261126;
     public const string DefaultUser = "user";
@@ -17,7 +18,23 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
         root.Add(BuildSeed());
         root.Add(BuildClear());
         root.Add(BuildStatus());
+        root.Add(BuildTui());
         return root;
+    }
+
+    private Command BuildTui()
+    {
+        var user = new Option<string>("--user")
+        {
+            Description = "Username whose rows the interactive tool manages.",
+            DefaultValueFactory = _ => DefaultUser,
+        };
+        var command = new Command("tui", "Open the interactive sample-data tool in a terminal.");
+        command.Add(user);
+        command.SetAction((parseResult, cancellationToken) => tuiHost.RunAsync(
+            new SeedTuiOptions(parseResult.GetValue(user)!),
+            cancellationToken));
+        return command;
     }
 
     private Command BuildSeed()
@@ -123,7 +140,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler)
 
         private readonly Option<string?> connection = new("--connection")
         {
-            Description = "PostgreSQL connection string. Default: environment variable ConnectionStrings__postgres-db.",
+            Description = $"PostgreSQL connection string. Default: environment variable {SeedRuntimeConfiguration.ConnectionVariable}.",
         };
 
         private readonly Option<bool> force = new("--force")

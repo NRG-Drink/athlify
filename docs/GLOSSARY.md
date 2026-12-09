@@ -354,7 +354,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [Sample data](SEEDING.md) and [ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
 
 **Seed tool** — The command line project `Athlify.Seed` (`seed`, `clear`, `status`)
-  that manages **Sample data**. See [Sample data](SEEDING.md).
+  that manages **Sample data**. The explicit `tui` command opens its interactive terminal
+  screen (Terminal.Gui), which uses the same operations and safety checks. See
+  [Sample data](SEEDING.md).
 
 **Soft delete** — Deletion by marking a record so it remains available for
   synchronization and traceability rules. See

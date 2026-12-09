@@ -13,12 +13,13 @@ public sealed class SeedRunner(SeedRegistry registry)
         SeedContext context,
         IReadOnlyCollection<string> areas,
         bool reset,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IProgress<AreaResult>? progress = null)
     {
         var results = new List<AreaResult>();
         if (reset)
         {
-            results.AddRange(await ClearAsync(context, areas, cancellationToken));
+            results.AddRange(await ClearAsync(context, areas, cancellationToken, progress));
         }
 
         foreach (var seeder in registry.Resolve(areas, includePrerequisites: true))
@@ -26,12 +27,16 @@ public sealed class SeedRunner(SeedRegistry registry)
             var existing = await seeder.CountAsync(context, cancellationToken);
             if (existing > 0)
             {
-                results.Add(new AreaResult(seeder.Name, AreaAction.Skipped, existing));
+                var skipped = new AreaResult(seeder.Name, AreaAction.Skipped, existing);
+                results.Add(skipped);
+                progress?.Report(skipped);
                 continue;
             }
 
             var inserted = await InTransactionAsync(context, () => seeder.SeedAsync(context, cancellationToken), cancellationToken);
-            results.Add(new AreaResult(seeder.Name, AreaAction.Seeded, inserted));
+            var seeded = new AreaResult(seeder.Name, AreaAction.Seeded, inserted);
+            results.Add(seeded);
+            progress?.Report(seeded);
         }
 
         return results;
@@ -41,24 +46,32 @@ public sealed class SeedRunner(SeedRegistry registry)
     public async Task<IReadOnlyList<AreaResult>> ClearAsync(
         SeedContext context,
         IReadOnlyCollection<string> areas,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IProgress<AreaResult>? progress = null)
     {
         var results = new List<AreaResult>();
         foreach (var seeder in registry.Resolve(areas, includePrerequisites: false).Reverse())
         {
             var removed = await InTransactionAsync(context, () => seeder.ClearAsync(context, cancellationToken), cancellationToken);
-            results.Add(new AreaResult(seeder.Name, AreaAction.Cleared, removed));
+            var cleared = new AreaResult(seeder.Name, AreaAction.Cleared, removed);
+            results.Add(cleared);
+            progress?.Report(cleared);
         }
 
         return results;
     }
 
-    public async Task<IReadOnlyList<AreaResult>> StatusAsync(SeedContext context, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<AreaResult>> StatusAsync(
+        SeedContext context,
+        CancellationToken cancellationToken,
+        IProgress<AreaResult>? progress = null)
     {
         var results = new List<AreaResult>();
         foreach (var seeder in registry.All)
         {
-            results.Add(new AreaResult(seeder.Name, AreaAction.Counted, await seeder.CountAsync(context, cancellationToken)));
+            var counted = new AreaResult(seeder.Name, AreaAction.Counted, await seeder.CountAsync(context, cancellationToken));
+            results.Add(counted);
+            progress?.Report(counted);
         }
 
         return results;

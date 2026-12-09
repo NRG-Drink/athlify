@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Seed.Database;
 
 /// <summary>Opens the PostgreSQL database and checks that it is ready: reachable, migrated and holding the target user.</summary>
-public sealed class TargetDatabase
+public sealed class TargetDatabase : ISeedTargetProvider
 {
     public async Task<SeedTarget> OpenAsync(string connectionString, string username, CancellationToken cancellationToken)
     {

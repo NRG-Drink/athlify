@@ -4,6 +4,7 @@ using Athlify.Seed.Core;
 using Athlify.Seed.Database;
 using Athlify.Seed.Safety;
 using Athlify.Seed.Seeders;
+using Athlify.Seed.Tui;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Seed;
@@ -40,8 +41,12 @@ public sealed class SeedApplication
         services.AddSingleton<SeedRegistry>();
         services.AddSingleton<SeedRunner>();
         services.AddSingleton<TargetGuard>();
-        services.AddSingleton<TargetDatabase>();
+        services.AddSingleton<ISeedTargetProvider, TargetDatabase>();
+        services.AddSingleton<ISeedRuntimeConfiguration, SeedRuntimeConfiguration>();
+        services.AddSingleton<ISeedOperations, SeedOperations>();
         services.AddSingleton<ISeedCommandHandler, SeedCommandHandler>();
+        services.AddSingleton<IInteractiveTerminal, ConsoleInteractiveTerminal>();
+        services.AddSingleton<ISeedTuiHost, SeedTuiHost>();
         services.AddSingleton<SeedCommandLine>();
         return services.BuildServiceProvider();
     }

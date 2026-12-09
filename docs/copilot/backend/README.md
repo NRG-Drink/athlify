@@ -57,7 +57,7 @@ model (Activities with merged activities, Garage, tags, Body-Stats, Events) as a
 owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
 are inserted only on demand by the seed tool (`Athlify.Seed`, see
-[`../../SEEDING.md`](../../SEEDING.md)). Authenticated sessions and
+[`../../SEEDING.md`](../../SEEDING.md), including the interactive `tui` command). Authenticated sessions and
 bicycle-photo HTTP endpoints are implemented; Wahoo synchronization is
 implemented but not yet verified against Wahoo; Dashboard analyses are not.
 Copilot must not present those missing parts as implemented.

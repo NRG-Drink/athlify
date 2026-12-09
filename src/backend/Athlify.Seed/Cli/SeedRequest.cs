@@ -25,4 +25,7 @@ public sealed record SeedRequest(
     string? Connection,
     bool Reset,
     bool Force,
-    bool Yes);
+    bool Yes)
+{
+    public bool IsDestructive => Verb == SeedVerb.Clear || (Verb == SeedVerb.Seed && Reset);
+}

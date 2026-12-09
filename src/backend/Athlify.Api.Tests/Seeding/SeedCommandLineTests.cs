@@ -1,5 +1,6 @@
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
+using Athlify.Seed.Tui;
 
 namespace Athlify.Api.Tests.Seeding;
 
@@ -8,7 +9,8 @@ public class SeedCommandLineTests
     private static async Task<(int ExitCode, SeedRequest? Request)> RunAsync(params string[] args)
     {
         var handler = new CapturingHandler();
-        var root = new SeedCommandLine(handler).Build();
+        var tuiHost = new CapturingTuiHost();
+        var root = new SeedCommandLine(handler, tuiHost).Build();
         var exitCode = await root.Parse(args).InvokeAsync();
         return (exitCode, handler.Request);
     }
@@ -80,6 +82,32 @@ public class SeedCommandLineTests
 
         await Assert.That(exitCode).IsNotEqualTo(0);
         await Assert.That(request).IsNull();
+    }
+
+    [Test]
+    public async Task TuiStartsOnlyForTheExplicitCommandAndReceivesItsUsername()
+    {
+        var tuiHost = new CapturingTuiHost();
+        var root = new SeedCommandLine(new CapturingHandler(), tuiHost).Build();
+
+        await root.Parse([]).InvokeAsync();
+        await Assert.That(tuiHost.Options).IsNull();
+
+        var exitCode = await root.Parse(["tui", "--user", "mia"]).InvokeAsync();
+
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(tuiHost.Options!.User).IsEqualTo("mia");
+    }
+
+    private sealed class CapturingTuiHost : ISeedTuiHost
+    {
+        public SeedTuiOptions? Options { get; private set; }
+
+        public Task<int> RunAsync(SeedTuiOptions options, CancellationToken cancellationToken)
+        {
+            Options = options;
+            return Task.FromResult(0);
+        }
     }
 
     private sealed class CapturingHandler : ISeedCommandHandler

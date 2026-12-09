@@ -57,6 +57,13 @@ decides where the tool lives, how it targets a database and what "clear" means.
   date replace the clock.
 - It writes only to local hosts outside `Production` unless `--force` is given,
   prints the target without the password, and runs each area in one transaction.
+- Presentation is separate from the operations. `ISeedOperations` prepares a
+  plan (sanitized target, resolved areas, areas to clear) and runs it; destructive
+  plans only run with explicit approval. The command handler and the interactive
+  `tui` command (Terminal.Gui, an opt-in adapter) both call it, so target guard,
+  owner scoping and per-area transactions are shared. The TUI reads the connection
+  only from the environment, offers no `--force` or `--yes`, and requires the typed
+  phrase `CLEAR` or `RESET` before destructive operations.
 - Compose publishes no database port; the optional `compose.seed.yaml` publishes it
   on the loopback interface for the tool.
 
@@ -66,6 +73,8 @@ decides where the tool lives, how it targets a database and what "clear" means.
 - `clear` can remove real data of the target user. The target is printed and a
   confirmation is required; `status` shows the counts beforehand.
 - A new entity area needs one seeder class and one registration.
+- The project takes a dependency on `Terminal.Gui` (2.6.0); it stays in the tool and
+  is not published with the API image.
 - The tool uses plain Npgsql without the retrying execution strategy of the Aspire
   enrichment, so it may open transactions itself.
 - If sample rows ever need to be told apart from real ones, a marker column and a

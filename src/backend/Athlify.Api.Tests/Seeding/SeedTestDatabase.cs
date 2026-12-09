@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Tests.Seeding;
 
 /// <summary>An empty SQLite database with the real model, shared by the contexts of several users.</summary>
-public sealed class SeedTestDatabase : IAsyncDisposable
+public sealed class SeedTestDatabase : IAsyncDisposable, ISeedTargetProvider
 {
     public static readonly DateOnly ReferenceDate = new(2026, 12, 6);
 
@@ -22,6 +22,28 @@ public sealed class SeedTestDatabase : IAsyncDisposable
         keepAlive.Open();
         using var db = CreateDbContext(new TargetUser());
         db.Database.EnsureCreated();
+    }
+
+    public async Task<SeedTarget> OpenAsync(string connectionString, string username, CancellationToken cancellationToken)
+    {
+        var currentUser = new TargetUser();
+        var db = CreateDbContext(currentUser);
+        try
+        {
+            var userId = await db.Users
+                .IgnoreQueryFilters()
+                .Where(user => user.Username == username)
+                .Select(user => (int?)user.Id)
+                .SingleOrDefaultAsync(cancellationToken)
+                ?? throw new SeedException($"There is no user '{username}'.");
+            currentUser.UserId = userId;
+            return new SeedTarget(db, userId);
+        }
+        catch
+        {
+            await db.DisposeAsync();
+            throw;
+        }
     }
 
     public async Task<SeedContext> AddUserAsync(string username, SeedSize size = SeedSize.Small, int seed = 1)
