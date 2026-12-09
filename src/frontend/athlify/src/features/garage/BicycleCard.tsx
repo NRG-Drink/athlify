@@ -14,6 +14,7 @@ interface BicycleCardProps {
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
   photoVersion: number
+  highlighted?: boolean
   onEdit: () => void
   onDelete: () => void
 }
@@ -22,6 +23,7 @@ export function BicycleCard({
   bicycle,
   gadgets,
   photoVersion,
+  highlighted,
   onEdit,
   onDelete,
 }: BicycleCardProps) {
@@ -32,12 +34,18 @@ export function BicycleCard({
   return (
     <Grid
       as="article"
+      data-equipment-id={bicycle.id}
+      data-highlighted={highlighted ? '' : undefined}
       gap="4"
       p="4"
       bg="bg.panel"
       borderWidth="1px"
       borderColor="border"
       borderRadius="l3"
+      _highlighted={{
+        borderColor: 'colorPalette.solid',
+        boxShadow: '0 0 0 2px var(--chakra-colors-color-palette-solid)',
+      }}
     >
       <BicyclePhoto
         uid={bicycle.uid}
