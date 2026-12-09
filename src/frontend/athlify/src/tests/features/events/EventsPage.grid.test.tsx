@@ -10,6 +10,7 @@ import {
 } from '../../../features/events/EventsGridState'
 import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
 import { mockGridViewport } from '../../utils/gridViewport'
+import type { EventEquipmentRecord } from '../../../features/events/eventEquipment'
 import { eventTypes, otherType } from '../../utils/eventTypes'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
@@ -30,10 +31,39 @@ function renderEventsPage(
     ui,
     (operation, variables) =>
       operation === 'EventsPageQuery'
-        ? { data: { eventTypes, tags: { __id: 'tags', nodes: eventTags } } }
+        ? {
+            data: {
+              eventTypes,
+              tags: { __id: 'tags', nodes: eventTags },
+              bikes: { nodes: [roadBike, oldBike] },
+              gadgets: { nodes: [bikeComputer] },
+            },
+          }
         : handler(operation, variables),
     options,
   )
+}
+
+const roadBike = {
+  id: 'Qmlrb==:1',
+  brand: 'Canyon',
+  model: 'Ultimate',
+  nickname: null,
+  deactivationDate: null,
+}
+const oldBike = {
+  id: 'Qmlrb==:2',
+  brand: 'Cube',
+  model: 'Agree',
+  nickname: 'Alter Renner',
+  deactivationDate: '2020-01-01',
+}
+const bikeComputer = {
+  id: 'R2FkZ==:1',
+  brand: 'Garmin',
+  model: 'Edge 840',
+  nickname: null,
+  deactivationDate: null,
 }
 
 const eventTags = [
@@ -416,6 +446,8 @@ it('pins a new event through active filters until the user unpins it', async () 
         name: 'Neues Event',
         startDate: new Date().toLocaleDateString('sv-SE'),
         typeId: null,
+        bikeId: null,
+        gadgetId: null,
         description: null,
         endDate: null,
         tagIds: [],
@@ -437,6 +469,8 @@ it('pins a new event through active filters until the user unpins it', async () 
           endDate: null,
           description: null,
           typeId: otherType.id,
+          bikeId: null,
+          gadgetId: null,
           tagIds: [],
         },
       },
@@ -614,14 +648,21 @@ describe('entity pickers in the events grid', () => {
     description: null,
     type: otherType,
     tags: [],
+    equipment: null as null | EventEquipmentRecord,
   }
+  const withoutTags = ['id', 'startDate', 'endDate', 'description', 'delete', 'tags']
+  const linkedBike = { __typename: 'Bike', ...roadBike }
+  const linkedGadget = { __typename: 'Gadget', ...bikeComputer }
 
-  function renderWithOneEvent() {
+  function renderWithOneEvent(
+    row: typeof eventRow = eventRow,
+    hidden: string[] = ['id', 'startDate', 'endDate', 'description', 'delete'],
+  ) {
     mockGridViewport()
     localStorage.setItem(
       EVENTS_COLUMN_STORAGE_KEY,
       JSON.stringify(
-        ['id', 'startDate', 'endDate', 'description', 'delete'].map((colId) => ({
+        hidden.map((colId) => ({
           colId,
           hide: true,
         })),
@@ -629,13 +670,13 @@ describe('entity pickers in the events grid', () => {
     )
     return renderEventsPage(<EventsPage />, (operation) => {
       if (operation === 'EventsGridUpdateMutation') {
-        return { data: { updateEvent: eventRow } }
+        return { data: { updateEvent: row } }
       }
       return {
         data: {
           events: {
             totalCount: 1,
-            nodes: [eventRow],
+            nodes: [row],
             pageInfo: { endCursor: null, hasNextPage: false },
           },
         },
@@ -676,6 +717,51 @@ describe('entity pickers in the events grid', () => {
     await waitFor(() =>
       expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
         event: { tagIds: ['tag-1', 'tag-2'] },
+      }),
+    )
+  })
+
+  it('shows the linked equipment', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: linkedBike }, withoutTags)
+
+    expect(await within(await eventCell('equipment')).findByText('Canyon Ultimate')).toBeInTheDocument()
+  })
+
+  it('keeps showing deactivated equipment of an event', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: { __typename: 'Bike', ...oldBike } }, withoutTags)
+
+    expect(
+      await within(await eventCell('equipment')).findByText('Alter Renner (ausser Betrieb)'),
+    ).toBeInTheDocument()
+  })
+
+  it('picks a bicycle and a gadget in the same picker and saves one link', async () => {
+    const { calls, user } = renderWithOneEvent(eventRow, withoutTags)
+
+    await user.click(await eventCell('equipment'))
+    await screen.findByRole('combobox', { name: 'Ausrüstung' })
+    expect(screen.getByText('Canyon Ultimate')).toBeInTheDocument()
+    expect(screen.getByText('Garmin Edge 840')).toBeInTheDocument()
+    expect(screen.getByText(/Alter Renner/)).toBeInTheDocument()
+    await user.keyboard('gar{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { bikeId: null, gadgetId: bikeComputer.id },
+      }),
+    )
+  })
+
+  it('keeps the equipment link when another field is edited', async () => {
+    const { calls, user } = renderWithOneEvent({ ...eventRow, equipment: linkedGadget }, withoutTags)
+
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair', bikeId: null, gadgetId: bikeComputer.id },
       }),
     )
   })

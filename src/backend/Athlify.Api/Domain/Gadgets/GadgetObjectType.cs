@@ -14,6 +14,7 @@ public static partial class GadgetObjectType
             .ResolveNodeWith(typeof(GadgetNode).GetMethod(nameof(GadgetNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.Activities);
+        descriptor.Ignore(x => x.Events);
     }
 
     public static Task<double> GetTotalDistanceAsync(

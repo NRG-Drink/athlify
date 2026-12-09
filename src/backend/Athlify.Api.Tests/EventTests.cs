@@ -8,7 +8,7 @@ namespace Athlify.Api.Tests;
 
 public class EventTests : WebApiTestBase
 {
-    private const string EventFields = "id name type { id name } description startDate endDate tags { id name }";
+    private const string EventFields = "id name type { id name } description startDate endDate tags { id name } equipment { __typename id }";
 
     private static readonly string Create = $$"""
         mutation($input: EventInput!) { createEvent(event: $input) { {{EventFields}} } }
@@ -26,10 +26,14 @@ public class EventTests : WebApiTestBase
         string? typeId = null,
         string startDate = "2026-09-12",
         string? endDate = null,
+        string? bikeId = null,
+        string? gadgetId = null,
         params string[] tagIds) => new
         {
             name,
             typeId,
+            bikeId,
+            gadgetId,
             description = "Wet road",
             startDate,
             endDate,
@@ -126,5 +130,100 @@ public class EventTests : WebApiTestBase
         var node = (await DataAsync(client, $"query($id: ID!) {{ node(id: $id) {{ ... on Event {{ {EventFields} }} }} }}", new { id = created }))
             .GetProperty("node");
         await Assert.That(TagNames(node)).IsEmpty();
+    }
+
+    [Test]
+    public async Task AnEventIsLinkedToABicycleOrAGadgetAndTheLinkCanBeChangedAndCleared()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = Id(await CreateBikeAsync(client));
+        var gadget = Id(await CreateGadgetAsync(client));
+
+        var onBike = await CreateAsync(client, Input(bikeId: bike));
+        var onGadget = (await DataAsync(client, Update, new { id = Id(onBike), input = Input(gadgetId: gadget) })).GetProperty("updateEvent");
+        var cleared = (await DataAsync(client, Update, new { id = Id(onBike), input = Input() })).GetProperty("updateEvent");
+
+        await Assert.That(onBike.GetProperty("equipment").GetProperty("__typename").GetString()).IsEqualTo("Bike");
+        await Assert.That(onBike.GetProperty("equipment").GetProperty("id").GetString()).IsEqualTo(bike);
+        await Assert.That(onGadget.GetProperty("equipment").GetProperty("__typename").GetString()).IsEqualTo("Gadget");
+        await Assert.That(onGadget.GetProperty("equipment").GetProperty("id").GetString()).IsEqualTo(gadget);
+        await Assert.That(IsNull(cleared.GetProperty("equipment"))).IsTrue();
+    }
+
+    [Test]
+    public async Task TheEquipmentLinkIsStillThereWhenTheEventIsListedAgain()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = Id(await CreateBikeAsync(client));
+        var gadget = Id(await CreateGadgetAsync(client));
+        await CreateAsync(client, Input(name: "Repair", startDate: "2026-09-12", bikeId: bike));
+        await CreateAsync(client, Input(name: "Battery", startDate: "2026-09-11", gadgetId: gadget));
+        await CreateAsync(client, Input(name: "Goal", startDate: "2026-09-10"));
+
+        var events = Nodes(await DataAsync(client, $"query {{ events {{ nodes {{ name equipment {{ __typename id }} }} }} }}"), "events");
+
+        await Assert.That(events[0].GetProperty("equipment").GetProperty("id").GetString()).IsEqualTo(bike);
+        await Assert.That(events[1].GetProperty("equipment").GetProperty("id").GetString()).IsEqualTo(gadget);
+        await Assert.That(IsNull(events[2].GetProperty("equipment"))).IsTrue();
+    }
+
+    [Test]
+    public async Task OneEventCannotBeLinkedToABicycleAndAGadgetAtOnce()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = Id(await CreateBikeAsync(client));
+        var gadget = Id(await CreateGadgetAsync(client));
+
+        var root = await PostAsync(client, Create, new { input = Input(bikeId: bike, gadgetId: gadget) });
+
+        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(Nodes(await DataAsync(client, EventsQuery), "events").Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ForeignEquipmentBehavesAsMissing()
+    {
+        var luca = await CreateUserClientAsync();
+        var mia = await CreateUserClientAsync("mia@example.com");
+        var lucasBike = Id(await CreateBikeAsync(luca));
+        var lucasGadget = Id(await CreateGadgetAsync(luca));
+
+        var withBike = await PostAsync(mia, Create, new { input = Input(bikeId: lucasBike) });
+        var withGadget = await PostAsync(mia, Create, new { input = Input(gadgetId: lucasGadget) });
+
+        await Assert.That(ErrorCodes(withBike)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(ErrorCodes(withGadget)).Contains(DomainErrors.ValidationCode);
+    }
+
+    [Test]
+    public async Task DeletingEquipmentKeepsItsEventsWithoutTheLink()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = Id(await CreateBikeAsync(client));
+        var gadget = Id(await CreateGadgetAsync(client));
+        var onBike = Id(await CreateAsync(client, Input(name: "Repair", bikeId: bike)));
+        var onGadget = Id(await CreateAsync(client, Input(name: "Battery", gadgetId: gadget)));
+
+        await DataAsync(client, DeleteBikeMutation, new { id = bike });
+        await DataAsync(client, DeleteGadgetMutation, new { id = gadget });
+
+        var events = Nodes(await DataAsync(client, "query { events { nodes { id name equipment { id } } } }"), "events");
+        await Assert.That(events.Count).IsEqualTo(2);
+        await Assert.That(events.All(e => IsNull(e.GetProperty("equipment")))).IsTrue();
+        await Assert.That(events.Select(e => e.GetProperty("id").GetString()!)).IsEquivalentTo(new[] { onBike, onGadget });
+    }
+
+    [Test]
+    public async Task DeactivatingEquipmentKeepsTheLinkOnItsEvents()
+    {
+        var client = await CreateUserClientAsync();
+        var bike = await CreateBikeAsync(client);
+        var created = Id(await CreateAsync(client, Input(bikeId: Id(bike))));
+
+        await DataAsync(client, UpdateBikeMutation, new { id = Id(bike), input = BikeInput(deactivationDate: "2026-10-01") });
+
+        var node = (await DataAsync(client, $"query($id: ID!) {{ node(id: $id) {{ ... on Event {{ {EventFields} }} }} }}", new { id = created }))
+            .GetProperty("node");
+        await Assert.That(node.GetProperty("equipment").GetProperty("id").GetString()).IsEqualTo(Id(bike));
     }
 }

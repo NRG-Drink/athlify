@@ -364,8 +364,12 @@ Each Event contains:
   in the Dashboard charts;
 - description;
 - tag;
-- start date; and
-- an optional end date.
+- start date;
+- an optional end date; and
+- an optional link to one piece of equipment, a bicycle or a gadget, chosen in
+  one picker (for example the bicycle that was repaired or the bike computer
+  that crashed). Deleting the equipment keeps the Event and clears the link;
+  deactivating it keeps the link.
 
 Events can be created, viewed, updated and deleted by their owner. They remain
 associated with the owning user's personal context and are shown in
@@ -460,7 +464,7 @@ The user records, edits or deletes personal body measurements with a date.
 
 ### UC-09 Manage Event
 
-The user enters the type, date, title and description of an Event. The Event appears on the Events page and in the Dashboard's timeline context.
+The user enters the type, date, title, description and, optionally, the bicycle or gadget of an Event. The Event appears on the Events page and in the Dashboard's timeline context.
 
 ---
 

@@ -213,8 +213,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
-  break or goal, with an Event type, a start date and an optional end date.
-  See [`CONCEPT.md`](concept/CONCEPT.md).
+  break or goal, with an Event type, a start date, an optional end date and an
+  optional link to one piece of Equipment (a bicycle or a gadget). Deleting
+  that equipment keeps the Event and clears the link; deactivating it changes
+  nothing. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Event type** — A kind of Event that each user defines, with a name and a
   predefined colour for the chart markers; an Event may have none. The initial
@@ -229,7 +231,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Equipment** — A bicycle or a gadget, treated alike in the API and the app: the
   GraphQL interface `Equipment` carries brand, model, nickname, purchase and
   deactivation date, description, price, source, tags, total distance and
-  maintenance cycles. Bicycles and gadgets keep separate tables. See
+  maintenance cycles. Bicycles and gadgets keep separate tables. An Event can
+  point to one piece of Equipment. See
   [`data-model.md`](concept/data-model.md) and
   [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
@@ -399,7 +402,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Entity picker** — The popup that edits a cell of the Activities or Events
   table, or a field of the activity edit dialog, which points to the user's own
-  entries: type and bicycle (one value or none), gadgets and tags (any number). It searches as the user types and, for types
+  entries: type and bicycle (one value or none), gadgets and tags (any number).
+  The Events table also picks one piece of Equipment (a bicycle or a gadget)
+  in the same picker. It searches as the user types and, for types
   and tags, creates a missing entry. The search covers the first 200 entries.
 
 **Tag** — A label that a user defines once and can assign to activities,

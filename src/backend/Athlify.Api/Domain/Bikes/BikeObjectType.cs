@@ -14,6 +14,7 @@ public static partial class BikeObjectType
             .ResolveNodeWith(typeof(BikeNode).GetMethod(nameof(BikeNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
         descriptor.Ignore(x => x.Activities);
+        descriptor.Ignore(x => x.Events);
     }
 
     public static Task<double> GetTotalDistanceAsync(

@@ -52,7 +52,7 @@ The backend provides the reliable data and domain-logic contract for the fronten
 ### Should Have
 
 - manage Body-Stats across multiple measurement points;
-- manage Events such as accidents, injuries, repairs, breaks and goals;
+- manage Events such as accidents, injuries, repairs, breaks and goals, optionally linked to one bicycle or gadget;
 - display Activities in a table with direct cell editing (TSS included, validated from 0 to 10000) and in a calendar with weekly summary; add an activity immediately with valid minimum values and a localized default description (an activity also has an optional name of up to 150 characters, shown in its own column and imported from the Wahoo workout name), pinning the new row for inline completion;
 - store an optional elapsed time per activity, reject one shorter than the duration and calculate it for merges;
 - merge activities without losing the original activities;
