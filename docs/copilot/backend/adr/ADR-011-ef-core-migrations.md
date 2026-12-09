@@ -1,4 +1,4 @@
-# ADR-011: EF Core migrations for the schema; endpoint tests on EF Core InMemory
+# ADR-011: EF Core migrations for production; endpoint tests on InMemory and SQLite
 
 **Date**: 2026-10-07
 **Status**: Proposed
@@ -9,9 +9,11 @@
 The Body-Stats prototype created its PostgreSQL schema with
 `EnsureCreated`, which cannot change an existing database. The domain model
 now has about twenty tables, and every later feature (authentication, Strava
-synchronization, analytics) will change it. The endpoint tests run on EF Core
-InMemory, which does not enforce unique indexes, check constraints or foreign
-keys and cannot run migrations.
+synchronization, analytics) will change it. Endpoint tests use EF Core InMemory
+for provider-independent behavior and SQLite for relational behavior. InMemory
+does not enforce unique indexes,
+check constraints or foreign keys; SQLite does. The test hosts create their
+schemas from the model rather than applying PostgreSQL-specific migrations.
 
 ## Options Considered
 
@@ -21,27 +23,29 @@ keys and cannot run migrations.
 - Cons: Every schema change deletes all data; impossible once real data
   exists.
 
-### Option 2: EF Core migrations; tests stay on InMemory
+### Option 2: EF Core migrations; tests use InMemory and SQLite
 
-- Pros: Schema changes are versioned and applied at startup; tests stay
-  fast and need no Docker.
-- Cons: Database constraints (unique indexes, the maintenance-cycle check
-  constraint, `SET NULL`) are not covered by automated tests, so the rules
-  must also be checked in application code.
+- Pros: Schema changes are versioned and applied at startup; relational
+  constraints and SQL translation can be exercised without Docker or a server.
+- Cons: SQLite does not prove PostgreSQL-specific migration, locking, isolation
+  or error behavior; rules must also be checked in application code.
 
-### Option 3: EF Core migrations; tests on PostgreSQL with Testcontainers
+### Option 3: EF Core migrations; tests on PostgreSQL
 
-- Pros: Tests cover the real constraints and migrations.
-- Cons: Every test run needs Docker and is slower.
+- Pros: Tests cover the production provider's constraints and migrations.
+- Cons: Every test run requires a PostgreSQL server and provider-specific test infrastructure.
 
 ## Decision
 
-**Chosen**: Option 2 — EF Core migrations, tests on InMemory.
+**Chosen**: Option 2 — EF Core migrations for PostgreSQL production, tests on
+InMemory and SQLite, with no PostgreSQL server required by the test suite.
 
-The API applies pending migrations at startup (`MigrateAsync`) when the
-provider is relational; tests use `EnsureCreated` on InMemory. Every rule is
-enforced in application code before saving, so the endpoint tests cover it;
-the database constraints are a second line of defence.
+The API applies pending migrations at startup (`MigrateAsync`) in production.
+InMemory tests use `EnsureCreated`; relational tests use SQLite `EnsureCreated`
+from the model. `MigrationsMatchModelTests` compares the model and migration
+snapshot offline, but does not prove that a migration applies to PostgreSQL.
+Every domain rule is enforced in application code before saving; database
+constraints remain a second line of defence in production.
 
 ## Consequences
 
@@ -52,10 +56,10 @@ the database constraints are a second line of defence.
 
 ### Negative / Trade-offs
 
-- Constraint and migration behavior is verified manually against PostgreSQL
-  (`dotnet ef migrations script`, a run on a fresh database).
-- `ExecuteUpdate` and `ExecuteDelete` cannot be used, because InMemory does
-  not support them; dependents are loaded and changed explicitly.
+- The routine test suite does not verify PostgreSQL constraint or migration
+  execution, PostgreSQL-specific concurrency, or provider-specific error codes.
+- `ExecuteUpdate` and `ExecuteDelete` cannot be exercised by the InMemory
+  provider; use SQLite tests when relational query behavior is needed.
 - A database created by the prototype's `EnsureCreated` must be deleted once.
 
 ## Implementation Notes

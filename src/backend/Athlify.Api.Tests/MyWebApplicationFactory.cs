@@ -84,7 +84,8 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         base.ConfigureStartupConfiguration(configurationBuilder);
 
         // Program.cs registers the DbContext through Aspire, which validates this key at startup.
-        // The value is never used to connect: ConfigureWebHost swaps the provider for EF Core InMemory.
+        // The value is never used to connect: the test host replaces the provider
+        // (InMemory by default, SQLite for relational tests).
         configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:postgres-db"] = "Host=localhost;Database=unused",
@@ -118,14 +119,15 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
     public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User) =>
         Services.CreateClientForNewUserAsync(CreateClient, username, role);
 
-    /// <summary>Replaces the production database provider. The default is EF Core InMemory, which needs no server.</summary>
+    /// <summary>
+    /// Replaces the production database provider. The default is EF Core InMemory, which needs no server but ignores
+    /// transactions and constraints; use <see cref="SqliteWebApplicationFactory"/> when tests need relational behavior.
+    /// </summary>
     protected virtual void ConfigureDatabase(IServiceCollection services)
     {
         RemoveDbContextRegistrations(services);
 
         var databaseName = $"athlify-tests-{Guid.NewGuid()}";
-        // InMemory ignores transactions; the serializable isolation of the role change is verified on PostgreSQL only
-        // (see PostgresWebApplicationFactory).
         services.AddDbContext<AthlifyDbContext>(options => options
             .UseInMemoryDatabase(databaseName)
             .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning)));
@@ -144,7 +146,7 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
     }
 }
 
-/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, PostgreSQL, per-test).</summary>
+/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, SQLite, PostgreSQL, per-test).</summary>
 public static class TestUserClients
 {
     public static async Task<HttpClient> CreateClientForNewUserAsync(
@@ -213,4 +215,10 @@ public class TestAuthHandler(
         return Task.FromResult(AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));
     }
+}
+
+/// <summary>For a context that only reads the model or builds the schema, where no query runs.</summary>
+public sealed class NobodyIsSignedIn : ICurrentUser
+{
+    public int? UserId => null;
 }

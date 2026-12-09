@@ -1,3 +1,4 @@
+using Athlify.Api.Domain.Tags;
 using System.CommandLine;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
@@ -25,6 +26,8 @@ public sealed class SeedApplication
         services.AddSingleton(output);
         services.AddSingleton(input);
         services.AddSingleton<SampleTags>();
+        services.AddSingleton<SampleTypes>();
+        services.AddSingleton<InitialTagsAndTypes>();
         services.AddSingleton<ActivityFaker>();
         services.AddSingleton<TssActivities>();
         services.AddSingleton<ISeeder, TagSeeder>();
@@ -32,7 +35,7 @@ public sealed class SeedApplication
         services.AddSingleton<ISeeder, MergedActivitySeeder>();
         services.AddSingleton<ISeeder, BodyStatsSeeder>();
         services.AddSingleton<ISeeder, EventSeeder>();
-        services.AddSingleton<ISeeder, VehicleSeeder>();
+        services.AddSingleton<ISeeder, BikeSeeder>();
         services.AddSingleton<ISeeder, GadgetSeeder>();
         services.AddSingleton<ISeeder, MaintenanceCycleSeeder>();
         services.AddSingleton<ISeeder, AssignmentSeeder>();

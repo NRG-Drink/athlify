@@ -90,7 +90,7 @@ src/frontend/athlify/src/
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
 ├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable,
-│                     #   KpiTile, FormDialog, ConfirmDialog, TagChips, BrandMark, toggles, switcher)
+│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, BrandMark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
 ├── relay/            # Relay environment
@@ -111,14 +111,23 @@ the complete overview and no longer select tabs.
 
 - Bicycles use a responsive 1/2/3-column photo-card grid with the server's
   total distance, tags, source, purchase/deactivation information and mounted
-  gadgets (the gadgets in use whose `vehicles` include the bicycle). Gadgets are
+  gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
   rows of one list with their distance and most urgent maintenance state.
   Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color. The page has no detail view, URL state or filters.
+  icon and semantic color. The page has no detail view or filters. The only URL
+  state is `?equipment=<id>` (with `&section=maintenance` to scroll to the
+  maintenance list), the target of the equipment preview card of the Activities
+  and Events tables: the page scrolls that card or row into view and highlights
+  it (`data-highlighted`), opens the retired items first when the item is
+  retired, and ignores an unknown id.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
-- `EquipmentFormDialog` serves bicycles and gadgets. `equipmentValues.ts`
+- `EquipmentFormDialog` serves bicycles and gadgets; the page treats both as
+  `EquipmentItem` (shared fields through the inline fragment
+  `garageEquipmentFields_item`, one `saveEquipment` / `deleteEquipment`
+  entry point in `useGarageMutations.ts`). Other features that reference equipment use the
+  `equipmentPreview_item` fragment from `lib/equipmentPreview.ts`. `equipmentValues.ts`
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
   ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
@@ -129,12 +138,12 @@ the complete overview and no longer select tabs.
   moves the focus to the first one. "Log service" in a maintenance row reports
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
-  Activities, adds a new tag to that list without a refetch.
+  Activities, inserts a new tag into that list alphabetically without a refetch.
 - Cards and rows show price and description (gadgets also the purchase date)
   behind a "Details" fold that only exists when there is something to show.
-- The query selects `Vehicle.hasPhoto`, never photo bytes. `vehiclePhotoApi`
-  uses authenticated HTTP at `/api/vehicles/{uid}/photo`, with the stable
-  vehicle UID. The client loads binary responses through revocable Blob URLs,
+- The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
+  uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
+  bike UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
 - A bicycle mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
@@ -144,7 +153,7 @@ the complete overview and no longer select tabs.
 
 The `/dashboard` view loads activities, Body-Stats and Events with `fetchQuery` and
 aggregates them by day, week, month or year in the browser
-([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, Indoor/Outdoor,
+([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)): filters (period, activity types,
 tags, Grouping, Compare mode, Presets stored per user; a new user starts with the six Initial presets, which are plain Presets afterwards, [ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)) in the URL, one or more charts, each with a multi-select per topic (Track, Fitness,
 Body), a legend and one value axis per unit, with Event markers and an overview table. In Compare mode a second panel loads and
 aggregates the Comparison range (`compare` parameter) with the same
@@ -176,12 +185,18 @@ managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
 backend revokes all refresh tokens), and the account language is applied at the
-start of every session by `AuthAndRelayProvider`. The `/activities` view is a
+start of every session by `AuthAndRelayProvider`. The `/settings/tags-and-types`
+view lists activity types, Event types and tags (`features/settings/tags-and-types/`) and
+reloads after every change. Pages that offer types or tags refetch them when the
+tab gets the focus again, and filters, Saved views and Presets drop the ids of
+deleted entries once the complete lists are loaded (`pruneActivityFilters`,
+`pruneEventTypeFilter`). The type and tags cells of the Events grid and the type, bicycle, gadget and tag fields of the activity calendar's edit dialog use the shared entity picker (`components/entity-picker/`); the Events page loads the user's tags for it. The equipment cell of the Events grid picks one bicycle or gadget in the same picker from the user's bikes and gadgets (`EventsPageQuery`), keeps a deactivated or unloaded current one and sends `bikeId` or `gadgetId` (`equipmentLinkInput`).
+The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
-the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of 20 rows
+the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
-add creates a pinned row immediately for inline completion. The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
+add creates a pinned row immediately for inline completion. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are edited with the generic `ScaleCellEditor` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value) and shown as `ScaleChip`s (emoji and number, the word as tooltip and `aria-label`). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
 beyond the Relay store is a still open decision. Record it as an ADR
 when it is made.
@@ -232,7 +247,8 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
-| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos; `?equipment=` highlights one item) | Primary Navigation |
+| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |

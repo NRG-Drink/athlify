@@ -4,20 +4,23 @@ import {
   applyActivityFilters,
   parseActivityFilters,
   setActivityFilterValues,
+  upgradeLegacyScale,
+  knownIds,
+  pruneActivityFilters,
 } from '../../../features/activities/activityFilters'
 
 describe('activity filters', () => {
   it('parses every repeated value and ignores invalid enum values', () => {
     expect(
       parseActivityFilters(
-        new URLSearchParams('type=INDOOR&type=ROAD&type=bad&vehicle=vehicle-1&tag=tag-1&wind=bad'),
+        new URLSearchParams('type=type-indoor&type=type-road&bike=bike-1&tag=tag-1&wind=bad'),
       ),
     ).toEqual({
-      types: ['INDOOR', 'ROAD'],
-      vehicleIds: ['vehicle-1'],
+      typeIds: ['type-indoor', 'type-road'],
+      bikeIds: ['bike-1'],
       tagIds: ['tag-1'],
     })
-    expect(parseActivityFilters(new URLSearchParams('type=bad&wind=bad'))).toEqual({})
+    expect(parseActivityFilters(new URLSearchParams('wind=bad'))).toEqual({})
   })
 
   it('maps ticked values to OR-lists in the GraphQL input', () => {
@@ -25,16 +28,16 @@ describe('activity filters', () => {
     vi.setSystemTime(new Date('2026-10-17T10:00:00Z'))
     expect(
       activityFiltersToWhere({
-        types: ['ROAD', 'GRAVEL'],
-        vehicleIds: ['vehicle-1', 'vehicle-2'],
+        typeIds: ['type-road', 'type-gravel'],
+        bikeIds: ['bike-1', 'bike-2'],
         tagIds: ['tag-1'],
-        winds: ['STRONG'],
+        winds: ['4'],
       }),
     ).toEqual({
-      type: { in: ['ROAD', 'GRAVEL'] },
-      vehicle: { id: { in: ['vehicle-1', 'vehicle-2'] } },
+      type: { id: { in: ['type-road', 'type-gravel'] } },
+      bike: { id: { in: ['bike-1', 'bike-2'] } },
       tags: { some: { id: { in: ['tag-1'] } } },
-      wind: { in: ['STRONG'] },
+      wind: { in: [4] },
     })
     expect(activityFiltersToWhere({})).toBeUndefined()
     vi.useRealTimers()
@@ -42,28 +45,79 @@ describe('activity filters', () => {
 
   it('writes one parameter per ticked value and preserves unrelated parameters', () => {
     expect(
-      applyActivityFilters(new URLSearchParams('view=table&type=ROAD&wind=CALM'), {
-        types: ['INDOOR', 'GRAVEL'],
+      applyActivityFilters(new URLSearchParams('view=table&type=type-road&wind=1'), {
+        typeIds: ['type-indoor', 'type-gravel'],
       }).toString(),
-    ).toBe('view=table&type=INDOOR&type=GRAVEL')
+    ).toBe('view=table&type=type-indoor&type=type-gravel')
   })
 
-  it('sets the values of one filter, drops unknown enum values and an empty list', () => {
-    expect(setActivityFilterValues({}, 'type', ['ROAD', 'GRAVEL'])).toEqual({
-      types: ['ROAD', 'GRAVEL'],
+  it('sets the values of one filter, and drops an empty list', () => {
+    expect(setActivityFilterValues({}, 'type', ['type-road', 'type-gravel'])).toEqual({
+      typeIds: ['type-road', 'type-gravel'],
     })
-    expect(setActivityFilterValues({}, 'type', ['ROAD', 'bad'])).toEqual({ types: ['ROAD'] })
-    expect(setActivityFilterValues({ types: ['ROAD'] }, 'type', [])).toEqual({ types: undefined })
-    expect(setActivityFilterValues({ winds: ['CALM'] }, 'tag', ['tag-1'])).toEqual({
-      winds: ['CALM'],
+    expect(setActivityFilterValues({ typeIds: ['type-road'] }, 'type', [])).toEqual({ typeIds: undefined })
+    expect(setActivityFilterValues({ winds: ['1'] }, 'tag', ['tag-1'])).toEqual({
+      winds: ['1'],
       tagIds: ['tag-1'],
     })
   })
 
+  it('reads the old wind names from URLs and saved filters as numbers', () => {
+    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual(['1', '5', '3'])
+    expect(setActivityFilterValues({}, 'wind', ['LIGHT', 'bad'])).toEqual({ winds: ['2'] })
+    expect(upgradeLegacyScale('VERY_GOOD')).toBe('5')
+    expect(upgradeLegacyScale('4')).toBe('4')
+    expect(upgradeLegacyScale('toString')).toBe('toString')
+  })
+
   it('clears every value of one filter and keeps the others', () => {
-    expect(setActivityFilterValues({ types: ['ROAD'], winds: ['CALM'] }, 'type', [])).toEqual({
-      types: undefined,
-      winds: ['CALM'],
+    expect(setActivityFilterValues({ typeIds: ['type-road'], winds: ['1'] }, 'type', [])).toEqual({
+      typeIds: undefined,
+      winds: ['1'],
     })
+  })
+})
+
+describe('links and views from before vehicles became bikes', () => {
+  const legacyId = btoa('Vehicle:7')
+  const bikeId = btoa('Bike:7')
+
+  it('reads the vehicle parameter as the bike filter and converts its global IDs', () => {
+    expect(
+      parseActivityFilters(new URLSearchParams(`vehicle=${legacyId}&bike=${bikeId}&vehicle=plain`))
+        .bikeIds,
+    ).toEqual([bikeId, 'plain'])
+  })
+
+  it('drops the vehicle parameter when the filters are written back', () => {
+    const next = applyActivityFilters(new URLSearchParams(`vehicle=${legacyId}&q=x`), {
+      bikeIds: [bikeId],
+    })
+
+    expect(next.getAll('vehicle')).toEqual([])
+    expect(next.getAll('bike')).toEqual([bikeId])
+    expect(next.get('q')).toBe('x')
+  })
+})
+
+describe('filters that name types and tags', () => {
+  it('drops the values of deleted entries and keeps the rest', () => {
+    const known = { typeIds: new Set(['type-road']), tagIds: new Set<string>() }
+
+    expect(
+      pruneActivityFilters(
+        { typeIds: ['type-road', 'gone'], tagIds: ['gone'], winds: ['1'] },
+        known,
+      ),
+    ).toEqual({ typeIds: ['type-road'], tagIds: undefined, winds: ['1'] })
+  })
+
+  it('returns the same filters when nothing is gone or the list is not complete', () => {
+    const filters = { typeIds: ['type-road'], tagIds: ['tag-1'] }
+
+    expect(pruneActivityFilters(filters, {})).toBe(filters)
+    expect(pruneActivityFilters(filters, { typeIds: new Set(['type-road']) })).toBe(filters)
+    expect(knownIds({ nodes: [{ id: 'a' }], pageInfo: { hasNextPage: true } })).toBeUndefined()
+    expect(knownIds({ nodes: [{ id: 'a' }] })).toEqual(new Set(['a']))
   })
 })

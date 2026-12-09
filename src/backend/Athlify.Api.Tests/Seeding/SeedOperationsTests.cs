@@ -41,7 +41,7 @@ public class SeedOperationsTests
 
         var plan = operations.Prepare(Request(SeedVerb.Seed, "target", ["maintenance-cycles"], reset: true));
 
-        await Assert.That(plan.ResolvedAreas).IsEquivalentTo(new[] { "tags", "vehicles", "gadgets", "maintenance-cycles" });
+        await Assert.That(plan.ResolvedAreas).IsEquivalentTo(new[] { "tags", "bikes", "gadgets", "maintenance-cycles" });
         await Assert.That(plan.AreasToClear).IsEquivalentTo(new[] { "maintenance-cycles" });
     }
 

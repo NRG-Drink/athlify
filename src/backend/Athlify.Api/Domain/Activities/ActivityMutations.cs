@@ -88,16 +88,20 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
 
     private static async Task ApplyAsync(Activity target, ActivityInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
-        var vehicle = await Links.LoadOptionalAsync(db.Vehicles, input.VehicleId, "Bicycle", cancellationToken);
+        var type = await Links.LoadOptionalAsync(db.ActivityTypes, input.TypeId, "Activity type", cancellationToken);
+        var bike = await Links.LoadOptionalAsync(db.Bikes, input.BikeId, "Bicycle", cancellationToken);
         var gadgets = await Links.LoadAllAsync(db.Gadgets, input.GadgetIds, "Gadget", cancellationToken);
         var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
 
         target.Date = UtcDateTime.Normalize(input.Date);
-        target.Type = input.Type;
+        target.Type = type;
+        target.TypeId = type?.Id;
         target.Time = input.Time;
         target.ElapsedTime = input.ElapsedTime;
         target.Distance = input.Distance;
         target.ElevationGain = input.ElevationGain;
+        target.Tss = input.Tss;
+        target.Name = Text.OrNull(input.Name);
         target.Description = Text.OrNull(input.Description);
         target.HeartRateMin = input.HeartRateMin;
         target.HeartRateMax = input.HeartRateMax;
@@ -105,8 +109,8 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         target.Mood = input.Mood;
         target.Effort = input.Effort;
         target.Wind = input.Wind;
-        target.Vehicle = vehicle;
-        target.VehicleId = vehicle?.Id;
+        target.Bike = bike;
+        target.BikeId = bike?.Id;
         Links.ReplaceWith(target.Gadgets, gadgets);
         Links.ReplaceWith(target.Tags, tags);
         target.Recalculate();

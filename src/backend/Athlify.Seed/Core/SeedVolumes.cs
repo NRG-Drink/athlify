@@ -9,7 +9,7 @@ public sealed record SeedVolumes(
     int MergeYears,
     int BodyStats,
     int Events,
-    int Vehicles,
+    int Bikes,
     int Gadgets,
     int Assignments)
 {

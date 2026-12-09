@@ -1,6 +1,7 @@
-import { Grid, Skeleton, type GridProps } from '@chakra-ui/react'
+import { Grid, Link, Skeleton, Text, type GridProps } from '@chakra-ui/react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import type { ApiLanguage } from '../../i18n/languages'
@@ -8,6 +9,8 @@ import { useFetchKey } from '../../relay/useFetchKey'
 import { WahooPanel } from '../wahoo/WahooPanel'
 import { PasswordForm } from './PasswordForm'
 import { ProfileForm } from './ProfileForm'
+import { SettingsPanel } from './SettingsPanel'
+import { paths } from '../../navigation/paths'
 import type { SettingsPageQuery } from './__generated__/SettingsPageQuery.graphql'
 
 const query = graphql`
@@ -39,6 +42,18 @@ function SettingsSkeleton() {
   )
 }
 
+function TagsAndTypesPanel() {
+  const { t } = useTranslation()
+  return (
+    <SettingsPanel title={t('tagsAndTypes.title')}>
+      <Text color="fg.muted">{t('tagsAndTypes.intro')}</Text>
+      <Link asChild alignSelf="start">
+        <RouterLink to={paths.tagsAndTypes}>{t('tagsAndTypes.manage')}</RouterLink>
+      </Link>
+    </SettingsPanel>
+  )
+}
+
 function SettingsForms({ fetchKey }: { fetchKey: number }) {
   const { me } = useLazyLoadQuery<SettingsPageQuery>(
     query,
@@ -57,6 +72,7 @@ function SettingsForms({ fetchKey }: { fetchKey: number }) {
       />
       <PasswordForm />
       <WahooPanel />
+      <TagsAndTypesPanel />
     </SettingsGrid>
   )
 }

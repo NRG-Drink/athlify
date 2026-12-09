@@ -1,20 +1,87 @@
 import type { ChecklistOption } from '../../components/Checklist'
 
-export const activityTypes = ['ROAD', 'MOUNTAIN', 'GRAVEL', 'INDOOR'] as const
-export type ActivityType = (typeof activityTypes)[number]
-
-export const winds = ['CALM', 'LIGHT', 'MODERATE', 'STRONG', 'STORMY'] as const
+/** Wind from 1 (calm) to 5 (stormy), as text because the pickers and the URL carry text; the API takes the number. */
+export const winds = ['1', '2', '3', '4', '5'] as const
 export type Wind = (typeof winds)[number]
 
-export const moods = ['VERY_BAD', 'BAD', 'NEUTRAL', 'GOOD', 'VERY_GOOD'] as const
+/** Mood from 1 (very bad) to 5 (very good), as text like the wind. */
+export const moods = ['1', '2', '3', '4', '5'] as const
 export type Mood = (typeof moods)[number]
+
+/** The names that wind and mood had before they became numbers; URLs and saved views may still hold them. */
+const LEGACY_SCALE_NAMES: Readonly<Record<string, string>> = {
+  CALM: '1',
+  LIGHT: '2',
+  MODERATE: '3',
+  STRONG: '4',
+  STORMY: '5',
+  VERY_BAD: '1',
+  BAD: '2',
+  NEUTRAL: '3',
+  GOOD: '4',
+  VERY_GOOD: '5',
+}
+
+/** A wind or mood value with an old name replaced by its number; anything else is returned as it is. */
+export function upgradeLegacyScale(value: string): string {
+  return Object.hasOwn(LEGACY_SCALE_NAMES, value) ? LEGACY_SCALE_NAMES[value] : value
+}
 
 /** Each filter holds the ticked values; an empty or missing list means the filter is off. */
 export interface ActivityFilters {
-  types?: ActivityType[]
-  vehicleIds?: string[]
+  typeIds?: string[]
+  bikeIds?: string[]
   tagIds?: string[]
   winds?: Wind[]
+}
+
+/** The ids that still exist; a missing set means they are not all known, so nothing is dropped. */
+export interface KnownActivityIds {
+  typeIds?: ReadonlySet<string>
+  tagIds?: ReadonlySet<string>
+}
+
+/** The ids of a loaded list, or undefined when the list is missing or holds only its first page. */
+export function knownIds(
+  connection:
+    | {
+        readonly nodes?: ReadonlyArray<{ readonly id: string }> | null
+        readonly pageInfo?: { readonly hasNextPage: boolean }
+      }
+    | null
+    | undefined,
+): ReadonlySet<string> | undefined {
+  if (!connection?.nodes || connection.pageInfo?.hasNextPage) return undefined
+  return new Set(connection.nodes.map(({ id }) => id))
+}
+
+/** Drops filter values of deleted types and tags; returns the same object when there are none. */
+export function pruneActivityFilters(
+  filters: ActivityFilters,
+  known: KnownActivityIds,
+): ActivityFilters {
+  const prune = (ids: string[] | undefined, existing: ReadonlySet<string> | undefined) => {
+    if (!ids || !existing || ids.every((id) => existing.has(id))) return ids
+    return orUndefined(ids.filter((id) => existing.has(id)))
+  }
+  const typeIds = prune(filters.typeIds, known.typeIds)
+  const tagIds = prune(filters.tagIds, known.tagIds)
+  return typeIds === filters.typeIds && tagIds === filters.tagIds
+    ? filters
+    : { ...filters, typeIds, tagIds }
+}
+
+/** The URL parameter of the bike filter before vehicles were renamed to bikes. */
+const LEGACY_BIKE_PARAM = 'vehicle'
+
+/** Global IDs encode the type name, so an ID that was issued for a `Vehicle` is the same record's `Bike` ID. */
+export function upgradeLegacyBikeId(id: string): string {
+  try {
+    const match = atob(id).match(/^Vehicle:(\d+)$/)
+    return match ? btoa(`Bike:${match[1]}`) : id
+  } catch {
+    return id
+  }
 }
 
 /** Distinct, non-empty values of a repeated URL parameter. */
@@ -38,32 +105,37 @@ const orUndefined = <T>(list: T[]) => (list.length > 0 ? list : undefined)
 
 export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
   return {
-    types: orUndefined(enumValues(activityTypes, readValues(params, 'type'))),
-    vehicleIds: orUndefined(readValues(params, 'vehicle')),
+    typeIds: orUndefined(readValues(params, 'type')),
+    bikeIds: orUndefined([
+      ...new Set([
+        ...readValues(params, 'bike'),
+        ...readValues(params, LEGACY_BIKE_PARAM).map(upgradeLegacyBikeId),
+      ]),
+    ]),
     tagIds: orUndefined(readValues(params, 'tag')),
-    winds: orUndefined(enumValues(winds, readValues(params, 'wind'))),
+    winds: orUndefined(enumValues(winds, readValues(params, 'wind').map(upgradeLegacyScale))),
   }
 }
 
 /** OR within a filter (`in`); the filters are combined with AND by the backend. */
 export function activityFiltersToWhere(filters: ActivityFilters) {
   const where: {
-    type?: { in: ActivityType[] }
-    vehicle?: { id: { in: string[] } }
+    type?: { id: { in: string[] } }
+    bike?: { id: { in: string[] } }
     tags?: { some: { id: { in: string[] } } }
-    wind?: { in: Wind[] }
+    wind?: { in: number[] }
   } = {}
-  if (filters.types) where.type = { in: filters.types }
-  if (filters.vehicleIds) where.vehicle = { id: { in: filters.vehicleIds } }
+  if (filters.typeIds) where.type = { id: { in: filters.typeIds } }
+  if (filters.bikeIds) where.bike = { id: { in: filters.bikeIds } }
   if (filters.tagIds) where.tags = { some: { id: { in: filters.tagIds } } }
-  if (filters.winds) where.wind = { in: filters.winds }
+  if (filters.winds) where.wind = { in: filters.winds.map(Number) }
   return Object.keys(where).length > 0 ? where : undefined
 }
 
 /** Each filter key, in column order, with the field of ActivityFilters that holds its values. The key is also the URL parameter. */
 export const activityFilterFields = {
-  type: 'types',
-  vehicle: 'vehicleIds',
+  type: 'typeIds',
+  bike: 'bikeIds',
   tag: 'tagIds',
   wind: 'winds',
 } as const satisfies Record<string, keyof ActivityFilters>
@@ -74,6 +146,7 @@ const activityFilterKeys = Object.keys(activityFilterFields) as ActivityFilterKe
 
 export function applyActivityFilters(params: URLSearchParams, filters: ActivityFilters) {
   const next = new URLSearchParams(params)
+  next.delete(LEGACY_BIKE_PARAM)
   for (const key of activityFilterKeys) {
     next.delete(key)
     for (const value of filters[activityFilterFields[key]] ?? []) next.append(key, value)
@@ -89,13 +162,13 @@ export function setActivityFilterValues(
 ): ActivityFilters {
   switch (key) {
     case 'type':
-      return { ...filters, types: orUndefined(enumValues(activityTypes, ids)) }
-    case 'vehicle':
-      return { ...filters, vehicleIds: orUndefined([...ids]) }
+      return { ...filters, typeIds: orUndefined([...ids]) }
+    case 'bike':
+      return { ...filters, bikeIds: orUndefined([...ids]) }
     case 'tag':
       return { ...filters, tagIds: orUndefined([...ids]) }
     case 'wind':
-      return { ...filters, winds: orUndefined(enumValues(winds, ids)) }
+      return { ...filters, winds: orUndefined(enumValues(winds, ids.map(upgradeLegacyScale))) }
   }
 }
 

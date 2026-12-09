@@ -11,7 +11,7 @@ public sealed class EquipmentUsageQuery
 {
     public async Task<EquipmentUsage> LoadAsync(
         AthlifyDbContext db,
-        IReadOnlyCollection<int> vehicleIds,
+        IReadOnlyCollection<int> bikeIds,
         IReadOnlyCollection<int> gadgetIds,
         DateOnly? from,
         CancellationToken cancellationToken)
@@ -24,16 +24,16 @@ public sealed class EquipmentUsageQuery
                 .Select(g => new
                 {
                     g.Id,
-                    VehicleIds = g.Vehicles.Select(v => v.Id).ToList(),
+                    BikeIds = g.Bikes.Select(v => v.Id).ToList(),
                     g.PurchaseDate,
                     g.DeactivationDate,
                 })
                 .ToListAsync(cancellationToken);
         var mountingsByGadget = gadgets.ToDictionary(
             g => g.Id,
-            g => new GadgetMounting(g.VehicleIds, g.PurchaseDate, g.DeactivationDate));
-        var countedVehicleIds = vehicleIds.Concat(gadgets.SelectMany(g => g.VehicleIds)).Distinct().ToList();
-        if (countedVehicleIds.Count == 0 && gadgetIds.Count == 0)
+            g => new GadgetMounting(g.BikeIds, g.PurchaseDate, g.DeactivationDate));
+        var countedBikeIds = bikeIds.Concat(gadgets.SelectMany(g => g.BikeIds)).Distinct().ToList();
+        if (countedBikeIds.Count == 0 && gadgetIds.Count == 0)
         {
             return new EquipmentUsage([], mountingsByGadget);
         }
@@ -46,9 +46,9 @@ public sealed class EquipmentUsageQuery
         }
 
         var activities = await counted
-            .Where(a => (a.VehicleId != null && countedVehicleIds.Contains(a.VehicleId.Value))
+            .Where(a => (a.BikeId != null && countedBikeIds.Contains(a.BikeId.Value))
                 || a.Gadgets.Any(g => gadgetIds.Contains(g.Id)))
-            .Select(a => new ActivityUsage(a.Date, a.Distance, a.VehicleId, a.Gadgets.Select(g => g.Id).ToList()))
+            .Select(a => new ActivityUsage(a.Date, a.Distance, a.BikeId, a.Gadgets.Select(g => g.Id).ToList()))
             .ToListAsync(cancellationToken);
 
         return new EquipmentUsage(activities, mountingsByGadget);

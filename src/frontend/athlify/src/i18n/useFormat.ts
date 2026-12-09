@@ -3,7 +3,7 @@ import { formatDate, formatDateTime, formatDayMonth } from '../lib/dates'
 import type { MetricUnit } from '../lib/metrics'
 import { dateFromKey } from '../lib/period'
 
-// German uses the Swiss conventions of the product ("Velos", decimal point); the team decided on
+// German uses the Swiss conventions of the product ("Fahrräder", decimal point); the team decided on
 // the decimal point. This is the single place to switch to de-DE (decimal comma).
 export const localeFor = (language: string) => (language.startsWith('de') ? 'de-CH' : 'en-GB')
 

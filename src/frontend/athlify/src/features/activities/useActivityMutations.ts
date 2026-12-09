@@ -12,7 +12,11 @@ const createMutation = graphql`
     createActivity(activity: $input) {
       id
       date
-      type
+      type {
+        id
+        name
+      }
+      name
       description
       time
       elapsedTime
@@ -27,7 +31,7 @@ const createMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model
@@ -42,6 +46,7 @@ const createMutation = graphql`
       tags {
         id
         name
+        color
       }
     }
   }
@@ -52,7 +57,11 @@ const updateMutation = graphql`
     updateActivity(id: $id, activity: $input) {
       id
       date
-      type
+      type {
+        id
+        name
+      }
+      name
       description
       time
       elapsedTime
@@ -67,7 +76,7 @@ const updateMutation = graphql`
       effort
       wind
       source
-      vehicle {
+      bike {
         id
         brand
         model
@@ -82,6 +91,7 @@ const updateMutation = graphql`
       tags {
         id
         name
+        color
       }
     }
   }

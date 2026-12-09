@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
@@ -11,18 +11,28 @@ import type { Gadget } from './garageTypes'
 
 interface GadgetRowProps {
   gadget: Gadget
+  highlighted?: boolean
   onEdit: () => void
   onDelete: () => void
 }
 
-export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
+export function GadgetRow({ gadget, highlighted, onEdit, onDelete }: GadgetRowProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const name = vehicleLabel(gadget)
-  const countsAllRides = gadget.vehicles.length > 0 && !gadget.purchaseDate
+  const name = equipmentLabel(gadget)
+  const countsAllRides = gadget.bikes.length > 0 && !gadget.purchaseDate
 
   return (
-    <Stack as="li" gap="2" p="4" borderBottomWidth="1px" borderColor="border">
+    <Stack
+      as="li"
+      data-equipment-id={gadget.id}
+      data-highlighted={highlighted ? '' : undefined}
+      gap="2"
+      p="4"
+      borderBottomWidth="1px"
+      borderColor="border"
+      _highlighted={{ bg: 'colorPalette.subtle' }}
+    >
       <Grid
         gap="4"
         alignItems="center"
@@ -76,7 +86,7 @@ export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
       </Grid>
       <Text textStyle="sm" color="fg.muted">
         {t('garage.gadgets.mountedOn', {
-          equipment: gadget.vehicles.map(vehicleLabel).join(', ') || t('garage.noEquipment'),
+          equipment: gadget.bikes.map(equipmentLabel).join(', ') || t('garage.noEquipment'),
         })}
       </Text>
       <Flex wrap="wrap" align="center" gap="2">

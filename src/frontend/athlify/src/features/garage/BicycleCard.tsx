@@ -2,18 +2,19 @@ import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
-import { brandAndModel, vehicleLabel } from '../../lib/equipment'
+import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { ActionsMenu } from './ActionsMenu'
 import { BicyclePhoto } from './BicyclePhoto'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
-import type { Gadget, Vehicle } from './garageTypes'
+import type { Gadget, Bike } from './garageTypes'
 
 interface BicycleCardProps {
-  bicycle: Vehicle
+  bicycle: Bike
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
   photoVersion: number
+  highlighted?: boolean
   onEdit: () => void
   onDelete: () => void
 }
@@ -22,22 +23,29 @@ export function BicycleCard({
   bicycle,
   gadgets,
   photoVersion,
+  highlighted,
   onEdit,
   onDelete,
 }: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const name = vehicleLabel(bicycle)
+  const name = equipmentLabel(bicycle)
 
   return (
     <Grid
       as="article"
+      data-equipment-id={bicycle.id}
+      data-highlighted={highlighted ? '' : undefined}
       gap="4"
       p="4"
       bg="bg.panel"
       borderWidth="1px"
       borderColor="border"
       borderRadius="l3"
+      _highlighted={{
+        borderColor: 'colorPalette.solid',
+        boxShadow: '0 0 0 2px var(--chakra-colors-color-palette-solid)',
+      }}
     >
       <BicyclePhoto
         uid={bicycle.uid}
@@ -81,7 +89,7 @@ export function BicycleCard({
       </Flex>
       <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
         {gadgets.length > 0
-          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(vehicleLabel).join(', ') })
+          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(equipmentLabel).join(', ') })
           : t('garage.bicycles.noMountedGadgets')}
       </Text>
       <Text textStyle="sm" color="fg.muted">

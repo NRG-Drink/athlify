@@ -118,12 +118,12 @@ The three metric groups are displayed as visually distinct Dashboard areas. Char
 
 - Period (last 42 days, year to date, first half, second half or full year of the current year) or freely selectable date range.
 - Activity tags.
-- Activity type, especially Indoor or Outdoor.
+- Activity type, one or more of the user's own types.
 - Bicycle used.
 
 The filters apply to the displayed metrics, charts, activity trends and Events. The Dashboard should remain useful even when there is little or no data and should show a clear empty state.
 
-The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, Indoor/Outdoor and tags (the Body Metrics ignore the activity filters), saves filter sets as Presets that belong to the user, can be updated with the current filters or renamed and are available on every device (every new user starts with an initial set of Presets for the former quick periods, which the user may delete or overwrite without affecting other users) and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
+The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, activity types and tags (the Body Metrics ignore the activity filters), saves filter sets as Presets that belong to the user, can be updated with the current filters or renamed and are available on every device (every new user starts with an initial set of Presets for the former quick periods, which the user may delete or overwrite without affecting other users) and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
 
 In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
@@ -131,14 +131,14 @@ The Dashboard offers two layouts, chosen in the filters: side by side (the defau
 
 ### 3.3 Activity management
 
-The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Wahoo, created manually, viewed, filtered by description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
+The Activities page provides complete management of cycling activities. It offers a table with direct cell editing and a calendar view with a weekly summary similar to TrainingPeaks. Activities can be imported from Wahoo, created manually, viewed, filtered by name, description, date range and activity attributes, sorted, edited, deleted and merged. The list supports saved views, which can be updated with the current filters and table layout or renamed, and temporarily pinning activities above the current results.
 
 The Activities page contains a visible **Wahoo sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
 
 An activity contains, from a domain perspective:
 
 - date;
-- activity type (enum);
+- optionally an activity type, one of the user's own types;
 - optionally assigned bicycle;
 - assigned gadgets;
 - time or duration (moving time);
@@ -156,7 +156,7 @@ An activity contains, from a domain perspective:
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
-Supported activity types include road bike, mountain bike, gravel and indoor cycling or trainer rides. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
+Activity types, Event types and tags belong to the user. A new account starts with an initial set (activity types road, mountain, gravel and indoor; Event types such as crash, repair and goal; tags such as commute, training and race) in its language. On the page "Tags and types", reached from Settings, the user creates, renames and deletes them and gives a tag or an Event type one of the predefined colours; the lists are alphabetical and names are unique per user, ignoring case. Deleting an entry that is not used needs no confirmation. Deleting a used one asks first and says where it is used; only the links are removed, so activities and Events of a deleted type have no type. Missing entries of the initial set can be restored. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
 
 Multiple activities can be merged into one activity, for example when a device was paused during a stop. The merged activity is listed and counted instead of the originals, can be edited like any activity and can be split again; the original activities stay stored and hidden. An activity belongs to at most one merge.
 
@@ -360,11 +360,16 @@ goals or other relevant events.
 Each Event contains:
 
 - name;
-- type: crash, injury, illness, repair, break, goal or other;
+- type: one of the user's Event types, or none; its colour marks the Event
+  in the Dashboard charts;
 - description;
 - tag;
-- start date; and
-- an optional end date.
+- start date;
+- an optional end date; and
+- an optional link to one piece of equipment, a bicycle or a gadget, chosen in
+  one picker (for example the bicycle that was repaired or the bike computer
+  that crashed). Deleting the equipment keeps the Event and clears the link;
+  deactivating it keeps the link.
 
 Events can be created, viewed, updated and deleted by their owner. They remain
 associated with the owning user's personal context and are shown in
@@ -459,7 +464,7 @@ The user records, edits or deletes personal body measurements with a date.
 
 ### UC-09 Manage Event
 
-The user enters the type, date, title and description of an Event. The Event appears on the Events page and in the Dashboard's timeline context.
+The user enters the type, date, title, description and, optionally, the bicycle or gadget of an Event. The Event appears on the Events page and in the Dashboard's timeline context.
 
 ---
 
@@ -489,7 +494,7 @@ Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.
 | Understandability | The most important functions can be found and used without technical knowledge. |
 | Clarity | Activities, equipment, Body-Stats and Events are clearly separated. |
 | Visualization | Track Metrics, Fitness Metrics and Body Metrics are shown in a Dashboard chart (single chart view, trial of issue 134) in which the user selects any metrics from the three topics. The user can add further charts with their own metrics, for example when a chart is crowded or to keep topics apart, and remove them again; each chart can mark the Events of the range directly in the plot (on by default, switchable per chart; the tooltip names the Events of the hovered period); all charts share the hover marker and, in Compare mode, one value scale per unit. The user picks bar, line or area for each metric, with a default per metric. Each unit gets its own labelled value axis, and a legend names and toggles every series. |
-| Filtering | The user can filter Dashboard data by period, tags, activity type (Indoor/Outdoor) and bicycle, and compare two ranges with the same filters. |
+| Filtering | The user can filter Dashboard data by period, tags, activity types and bicycle, and compare two ranges with the same filters. |
 | Responsiveness | The application is practical to use on desktop, tablet and smartphone. |
 | Accessible operation | Contrast, keyboard operation and understandable labels are considered. |
 | Privacy | Personal training, body and Event data remains assigned to the respective user. |
@@ -529,7 +534,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 │                         | Events                    │
 │ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
-│ Filter: [Period] [Tags] [Indoor/Outdoor] [Bicycle] │
+│ Filter: [Period] [Tags] [Activity types] [Bicycle]  │
 │ Compare: [Off] [Last year] [Previous]              │
 │ Layout: [Side by side] [Stacked]                   │
 ├────────────────────────────────────────────────────┤
@@ -668,7 +673,7 @@ functional concept:
 | 2 | Should the language already be switchable on the login page? | UX decision for the entry point. |
 | 3 | Which charts are mandatory for academic assessment? | Helps prioritize Dashboard functions. |
 | 4 | How should TSS be calculated or represented when power or heart-rate data is missing? | Affects activity validation, analytics and transparency. |
-| 5 | How is Indoor/Outdoor determined reliably for imported Wahoo rides? Wahoo workout types name indoor rides; this is not yet verified with real data. | Affects filters, activity type mapping and synchronization. |
+| 5 | How are imported Wahoo rides reliably recognized as indoor? Wahoo workout types name indoor rides; this is not yet verified with real data. | Affects filters, activity type mapping and synchronization. |
 | 6 | Which authentication and deployment choices will replace the planned baseline as implementation begins? | Affects the API contract, security boundaries and operational architecture. |
 
 Decided on 4 October 2026 (see [`data-model.md`](data-model.md)): tags are
@@ -677,15 +682,25 @@ belongs to at most one merge (a merged activity is an activity of its own, [ADR-
 and are related to them by date in the Dashboard timeline.
 
 Decided on 7 October 2026 (see
-[ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)): Event
-types are the fixed set crash, injury, illness, repair, break, goal and other;
+[ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md)):
 mood has five levels from very bad to very good, effort ranges from 1 to 10
-and wind from calm to stormy. Personal data is stored in PostgreSQL with
+and wind from calm to stormy. Event types, first
+fixed, belong to each user since 8 December 2026
+([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)). Personal data is stored in PostgreSQL with
 versioned schema migrations
 ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)).
 
+Decided on 7 December 2026 (see
+[ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)): activity types are managed
+per user, like tags, and an activity may have no type. Indoor is an ordinary
+type, and the Dashboard filters by any number of types.
+
 Decided on 5 December 2026: an imported ride takes over the TSS value Wahoo
 supplies and stays empty without one, because a ride is imported only once.
+
+Decided on 8 December 2026: the user can enter, correct and clear the TSS of any
+activity. A synchronization never overwrites an entered value, and Reset to
+originals of a merged activity calculates it from the originals again.
 
 ---
 

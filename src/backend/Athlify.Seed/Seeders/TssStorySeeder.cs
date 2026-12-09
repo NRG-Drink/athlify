@@ -8,7 +8,7 @@ namespace Athlify.Seed.Seeders;
 /// A 182 day training story (base weeks, a hard block, a break, restart, build and taper) that ends yesterday, for
 /// the fitness and form charts.
 /// </summary>
-public sealed class TssStorySeeder(TssActivities tssActivities) : ISeeder
+public sealed class TssStorySeeder(TssActivities tssActivities, SampleTypes sampleTypes) : ISeeder
 {
     /// <summary>Description of the activities of the story, to find them again.</summary>
     public const string Description = "TSS training story";
@@ -28,6 +28,7 @@ public sealed class TssStorySeeder(TssActivities tssActivities) : ISeeder
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
+        var road = (await sampleTypes.GetActivityTypesAsync(context, cancellationToken))[ActivityType.RoadKey];
         var start = context.ReferenceDateTime.AddDays(-Days).AddHours(8);
         var activities = new List<Activity>();
         for (var day = 0; day < Days; day++)
@@ -35,16 +36,16 @@ public sealed class TssStorySeeder(TssActivities tssActivities) : ISeeder
             var tss = DailyTss(day);
             if (tss > 0)
             {
-                activities.Add(Create(context, start.AddDays(day), tss));
+                activities.Add(Create(context, road, start.AddDays(day), tss));
             }
         }
 
-        activities.Add(Create(context, start.AddDays(10).AddHours(9), 25));
-        activities.Add(Create(context, start.AddDays(12), null));
+        activities.Add(Create(context, road, start.AddDays(10).AddHours(9), 25));
+        activities.Add(Create(context, road, start.AddDays(12), null));
         var merged = new ActivityMerging().Create(
         [
-            Create(context, start.AddDays(45), 40),
-            Create(context, start.AddDays(45).AddHours(3), 30),
+            Create(context, road, start.AddDays(45), 40),
+            Create(context, road, start.AddDays(45).AddHours(3), 30),
         ]);
         merged.UserId = context.UserId;
         activities.Add(merged);
@@ -80,6 +81,6 @@ public sealed class TssStorySeeder(TssActivities tssActivities) : ISeeder
         };
     }
 
-    private Activity Create(SeedContext context, DateTime date, double? tss) =>
-        tssActivities.Create(context, date, tss, Description);
+    private Activity Create(SeedContext context, ActivityType road, DateTime date, double? tss) =>
+        tssActivities.Create(context, road, date, tss, Description);
 }

@@ -104,12 +104,16 @@ sample data can be reproduced.
 | `merged-activities` | 5 merged activities of 3 originals each over 2 years; the originals stay hidden | `tags` |
 | `body-stats` | 400 measurements with gaps and evening values | none |
 | `events` | 20 events over 6 years | none |
-| `vehicles` | 3 bicycles, the last one deactivated | `tags` |
-| `gadgets` | 5 gadgets on one or two bicycles each | `tags`, `vehicles` |
-| `maintenance-cycles` | one cycle per bicycle and gadget | `vehicles`, `gadgets` |
-| `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `vehicles`, `gadgets` |
+| `bikes` | 3 bicycles, the last one deactivated | `tags` |
+| `gadgets` | 5 gadgets on one or two bicycles each | `tags`, `bikes` |
+| `maintenance-cycles` | one cycle per bicycle and gadget | `bikes`, `gadgets` |
+| `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `bikes`, `gadgets` |
 | `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
 | `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |
+
+Activities and events use the user's own activity and Event types of the initial
+set (by key, then by name). A missing type is created once and reused; `clear`
+never removes types, because they belong to the user's lists, not to the areas.
 
 `--size small` inserts about a tenth of this, `--size large` about three
 times as many activities and five times as many body measurements (2000).

@@ -1,15 +1,17 @@
-import { Button, Field, Grid, Stack, Textarea } from '@chakra-ui/react'
+import { Button, Field, Grid, Input, Stack, Textarea } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../../i18n/useFormat'
-import { Checklist } from '../../../components/Checklist'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { DateTimeField } from '../../../components/DateTimeField'
 import { FormDialog } from '../../../components/FormDialog'
 import { NumberField } from '../../../components/NumberField'
+import { EntityPickerField } from '../../../components/entity-picker/EntityPickerField'
+import type { PickerOption } from '../../../components/entity-picker/pickerRows'
+import { ManageTagsAndTypesLink } from '../../../components/ManageTagsAndTypesLink'
 import { SelectField } from '../../../components/SelectField'
 import { DurationField } from '../DurationField'
-import { activityTypes, moods, winds, type FilterOption } from '../activityFilters'
+import { moods, winds } from '../activityFilters'
 import { enumOptions } from '../activityFormatting'
 import {
   activityToValues,
@@ -23,16 +25,25 @@ import type { CalendarNode } from './useCalendarData'
 
 interface Props {
   activity: CalendarNode
-  vehicles: readonly FilterOption[]
-  gadgets: readonly FilterOption[]
-  tags: readonly FilterOption[]
+  types: readonly PickerOption[]
+  bikes: readonly PickerOption[]
+  gadgets: readonly PickerOption[]
+  tags: readonly PickerOption[]
   onClose: () => void
   /** The activity was saved or deleted: the calendar reloads. */
   onChanged: () => void
 }
 
 /** Edits every value of an activity that the table lets you change. */
-export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose, onChanged }: Props) {
+export function ActivityEditDialog({
+  activity,
+  types,
+  bikes,
+  gadgets,
+  tags,
+  onClose,
+  onChanged,
+}: Props) {
   const { t } = useTranslation()
   const format = useFormat()
   const mutations = useActivityMutations()
@@ -55,7 +66,7 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
     })
   }
 
-  const name = activity.description?.trim() || t(`activities.types.${activity.type}`, { defaultValue: activity.type })
+  const name = activity.name?.trim() || activity.description?.trim() || activity.type?.name || t('activities.untyped')
 
   return (
     <>
@@ -76,11 +87,12 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
             error={errors.date}
             required
           />
-          <SelectField
+          <EntityPickerField
             label={t('activities.columns.type')}
-            value={values.type}
-            onChange={(value) => value && set('type', value)}
-            options={enumOptions(t, 'types', activityTypes)}
+            value={values.typeId}
+            onChange={(value) => set('typeId', value)}
+            options={types}
+            footer={<ManageTagsAndTypesLink />}
           />
           <Grid templateColumns="repeat(2, minmax(0, 1fr))" gap="3">
             <Field.Root required invalid={!!errors.duration}>
@@ -119,12 +131,17 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
               onChange={(value) => set('elevationGain', value)}
               error={errors.elevationGain}
             />
-            <SelectField
-              label={t('activities.columns.vehicle')}
-              value={values.vehicleId}
-              onChange={(value) => set('vehicleId', value)}
-              emptyLabel="—"
-              options={vehicles}
+            <NumberField
+              label={t('activities.columns.tss')}
+              value={values.tss}
+              onChange={(value) => set('tss', value)}
+              error={errors.tss}
+            />
+            <EntityPickerField
+              label={t('activities.columns.bike')}
+              value={values.bikeId}
+              onChange={(value) => set('bikeId', value)}
+              options={bikes}
             />
             <NumberField
               label={t('activities.columns.heartRateMin')}
@@ -170,29 +187,33 @@ export function ActivityEditDialog({ activity, vehicles, gadgets, tags, onClose,
             />
           </Grid>
           {gadgets.length > 0 && (
-            <Field.Root>
-              <Field.Label>{t('activities.columns.gadgets')}</Field.Label>
-              <Checklist
-                label={t('activities.columns.gadgets')}
-                options={gadgets}
-                value={values.gadgetIds}
-                onChange={(value) => set('gadgetIds', value)}
-                searchable
-              />
-            </Field.Root>
+            <EntityPickerField
+              multiple
+              label={t('activities.columns.gadgets')}
+              value={values.gadgetIds}
+              onChange={(value) => set('gadgetIds', value)}
+              options={gadgets}
+            />
           )}
           {tags.length > 0 && (
-            <Field.Root>
-              <Field.Label>{t('activities.columns.tags')}</Field.Label>
-              <Checklist
-                label={t('activities.columns.tags')}
-                options={tags}
-                value={values.tagIds}
-                onChange={(value) => set('tagIds', value)}
-                searchable
-              />
-            </Field.Root>
+            <EntityPickerField
+              multiple
+              label={t('activities.columns.tags')}
+              value={values.tagIds}
+              onChange={(value) => set('tagIds', value)}
+              options={tags}
+              footer={<ManageTagsAndTypesLink />}
+            />
           )}
+          <Field.Root invalid={!!errors.name}>
+            <Field.Label>{t('activities.columns.name')}</Field.Label>
+            <Input
+              value={values.name}
+              maxLength={150}
+              onChange={(event) => set('name', event.target.value)}
+            />
+            <Field.ErrorText>{errors.name}</Field.ErrorText>
+          </Field.Root>
           <Field.Root invalid={!!errors.description}>
             <Field.Label>{t('activities.columns.description')}</Field.Label>
             <Textarea

@@ -6,7 +6,7 @@ import { FormDialog } from '../../components/FormDialog'
 import { useFormat } from '../../i18n/useFormat'
 import type { ActivityMergeCreateDialogQuery } from './__generated__/ActivityMergeCreateDialogQuery.graphql'
 import type { ActivityRow } from './ActivitiesGridTypes'
-import { enumLabel, formatDuration, formatOptionalNumber } from './activityFormatting'
+import { formatDuration, formatOptionalNumber } from './activityFormatting'
 import { mergeMismatches, previewMerge, type MergeSource } from './activityMerge'
 
 const originalsQuery = graphql`
@@ -17,7 +17,11 @@ const originalsQuery = graphql`
         mergedActivities {
           id
           date
-          type
+          type {
+            id
+            name
+          }
+          name
           description
           time
           elapsedTime
@@ -27,7 +31,7 @@ const originalsQuery = graphql`
           heartRateMin
           heartRateMax
           heartRateAverage
-          vehicle {
+          bike {
             id
             brand
             model
@@ -87,10 +91,9 @@ function MergePreview({
   const format = useFormat()
   const merged = previewMerge(originals)
   const mismatches = mergeMismatches(originals)
-  const hasMismatch = mismatches.day || mismatches.type || mismatches.vehicle
+  const hasMismatch = mismatches.day || mismatches.type || mismatches.bike
 
-  const duration = (seconds: number) =>
-    `${formatDuration(seconds)} ${t('activities.units.duration')}`
+  const duration = formatDuration
 
   const summary = [
     [t('activities.columns.date'), format.dateTime(merged.date)],
@@ -132,7 +135,7 @@ function MergePreview({
           aria-label={t('activities.merge.create.preview')}
         >
           <Text fontWeight="medium">
-            {merged.description || enumLabel(t, 'types', merged.type)}
+            {merged.name || merged.description || merged.type?.name || t('activities.untyped')}
           </Text>
           <Text textStyle="xs" color="fg.muted" mb="3">
             {t('activities.merge.create.takes', { count: originals.length })}
@@ -152,7 +155,7 @@ function MergePreview({
         {hasMismatch && (
           <Text role="status" color="fg.warning">
             {t('activities.merge.create.mismatch', {
-              reasons: (['day', 'type', 'vehicle'] as const)
+              reasons: (['day', 'type', 'bike'] as const)
                 .filter((key) => mismatches[key])
                 .map((key) => t(`activities.merge.mismatch.${key}`))
                 .join(', '),
@@ -169,7 +172,7 @@ function MergePreview({
             <Table.Header>
               <Table.Row>
                 <Table.ColumnHeader>{t('activities.columns.date')}</Table.ColumnHeader>
-                <Table.ColumnHeader>{t('activities.columns.description')}</Table.ColumnHeader>
+                <Table.ColumnHeader>{t('activities.columns.name')}</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign="end">
                   {t('activities.columns.duration')}
                 </Table.ColumnHeader>
@@ -182,7 +185,9 @@ function MergePreview({
               {originals.map((row) => (
                 <Table.Row key={row.id}>
                   <Table.Cell>{format.dateTime(row.date)}</Table.Cell>
-                  <Table.Cell>{row.description || enumLabel(t, 'types', row.type)}</Table.Cell>
+                  <Table.Cell>
+                    {row.name || row.description || row.type?.name || t('activities.untyped')}
+                  </Table.Cell>
                   <Table.Cell textAlign="end">{formatDuration(row.time)}</Table.Cell>
                   <Table.Cell textAlign="end">
                     {formatOptionalNumber(format, row.distance, 1)}

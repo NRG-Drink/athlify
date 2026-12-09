@@ -19,6 +19,21 @@ public class SeedRunnerTests
         (await Runner.StatusAsync(context, CancellationToken.None)).ToDictionary(result => result.Area, result => result.Rows);
 
     [Test]
+    public async Task ActivitiesAndEventsGetTheUsersTypesAndNoTypeIsDuplicated()
+    {
+        await using var database = new SeedTestDatabase();
+        var context = await database.AddUserAsync("user", SeedSize.Small);
+
+        await Runner.SeedAsync(context, ["activities", "events"], reset: false, CancellationToken.None);
+        await Runner.SeedAsync(context, ["tss"], reset: false, CancellationToken.None);
+
+        await Assert.That(await context.Db.ActivityTypes.CountAsync()).IsEqualTo(4);
+        await Assert.That(await context.Db.EventTypes.CountAsync()).IsEqualTo(7);
+        await Assert.That(await context.Db.Activities.CountAsync(activity => activity.TypeId == null)).IsEqualTo(0);
+        await Assert.That(await context.Db.Events.CountAsync(databaseEvent => databaseEvent.TypeId == null)).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task SeedingAllInsertsTheDefaultVolumes()
     {
         await using var database = new SeedTestDatabase();
@@ -32,12 +47,12 @@ public class SeedRunnerTests
         await Assert.That(counts["merged-activities"]).IsEqualTo(5);
         await Assert.That(counts["body-stats"]).IsEqualTo(400);
         await Assert.That(counts["events"]).IsEqualTo(20);
-        await Assert.That(counts["vehicles"]).IsEqualTo(3);
+        await Assert.That(counts["bikes"]).IsEqualTo(3);
         await Assert.That(counts["gadgets"]).IsEqualTo(5);
         await Assert.That(counts["maintenance-cycles"]).IsEqualTo(8);
         await Assert.That(counts["assignments"]).IsEqualTo(40);
         await Assert.That(counts["tss-scenario"]).IsEqualTo(0);
-        await Assert.That(await context.Db.Vehicles.CountAsync(vehicle => vehicle.DeactivationDate != null)).IsEqualTo(1);
+        await Assert.That(await context.Db.Bikes.CountAsync(bike => bike.DeactivationDate != null)).IsEqualTo(1);
     }
 
     [Test]
@@ -116,8 +131,8 @@ public class SeedRunnerTests
         await using var database = new SeedTestDatabase();
         var context = await database.AddUserAsync("user");
 
-        await Runner.SeedAsync(context, ["activities", "vehicles", "tags"], reset: false, CancellationToken.None);
-        await Runner.SeedAsync(context, ["activities", "vehicles"], reset: true, CancellationToken.None);
+        await Runner.SeedAsync(context, ["activities", "bikes", "tags"], reset: false, CancellationToken.None);
+        await Runner.SeedAsync(context, ["activities", "bikes"], reset: true, CancellationToken.None);
 
         var names = await context.Db.Tags.Select(tag => tag.NormalizedName).ToListAsync();
         await Assert.That(names.Distinct().Count()).IsEqualTo(names.Count);
@@ -164,19 +179,19 @@ public class SeedRunnerTests
         var results = await Runner.SeedAsync(context, ["maintenance-cycles"], reset: false, CancellationToken.None);
 
         var counts = await CountsAsync(context);
-        await Assert.That(results.Select(result => result.Area)).IsEquivalentTo(new[] { "tags", "vehicles", "gadgets", "maintenance-cycles" });
-        await Assert.That(counts["maintenance-cycles"]).IsEqualTo(counts["vehicles"] + counts["gadgets"]);
+        await Assert.That(results.Select(result => result.Area)).IsEquivalentTo(new[] { "tags", "bikes", "gadgets", "maintenance-cycles" });
+        await Assert.That(counts["maintenance-cycles"]).IsEqualTo(counts["bikes"] + counts["gadgets"]);
         await Assert.That(counts["activities"]).IsEqualTo(0);
     }
 
     [Test]
-    public async Task AssignmentsWithoutActiveVehiclesInsertNothing()
+    public async Task AssignmentsWithoutActiveBikesInsertNothing()
     {
         await using var database = new SeedTestDatabase();
         var context = await database.AddUserAsync("user");
         await Runner.SeedAsync(context, ["gadgets", "activities"], reset: false, CancellationToken.None);
-        await context.Db.Vehicles.ExecuteUpdateAsync(
-            setters => setters.SetProperty(vehicle => vehicle.DeactivationDate, SeedTestDatabase.ReferenceDate));
+        await context.Db.Bikes.ExecuteUpdateAsync(
+            setters => setters.SetProperty(bike => bike.DeactivationDate, SeedTestDatabase.ReferenceDate));
 
         var results = await Runner.SeedAsync(context, ["assignments"], reset: false, CancellationToken.None);
 
@@ -211,9 +226,9 @@ public class SeedRunnerTests
         var bodyStats = await context.Db.BodyStats.OrderBy(entry => entry.Date)
             .Select(entry => $"{entry.Date:O}|{entry.Weight}")
             .ToListAsync();
-        var vehicles = await context.Db.Vehicles.OrderBy(vehicle => vehicle.Brand).ThenBy(vehicle => vehicle.Model).ThenBy(vehicle => vehicle.PurchaseDate)
-            .Select(vehicle => $"{vehicle.Brand}|{vehicle.Model}|{vehicle.PurchaseDate}|{vehicle.DeactivationDate}")
+        var bikes = await context.Db.Bikes.OrderBy(bike => bike.Brand).ThenBy(bike => bike.Model).ThenBy(bike => bike.PurchaseDate)
+            .Select(bike => $"{bike.Brand}|{bike.Model}|{bike.PurchaseDate}|{bike.DeactivationDate}")
             .ToListAsync();
-        return [.. activities, .. bodyStats, .. vehicles];
+        return [.. activities, .. bodyStats, .. bikes];
     }
 }

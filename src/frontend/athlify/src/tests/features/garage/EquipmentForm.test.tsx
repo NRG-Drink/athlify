@@ -5,14 +5,14 @@ import { renderWithRelay, type Handler } from '../../utils/relay'
 import { chooseAction, chooseAdd } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
-vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
-  getVehiclePhoto: vi.fn().mockResolvedValue(null),
-  putVehiclePhoto: vi.fn(),
-  deleteVehiclePhoto: vi.fn(),
+vi.mock('../../../features/garage/bikePhotoApi', () => ({
+  getBikePhoto: vi.fn().mockResolvedValue(null),
+  putBikePhoto: vi.fn(),
+  deleteBikePhoto: vi.fn(),
 }))
 
-const CREATE_BICYCLE = 'useGarageMutationsCreateVehicleMutation'
-const UPDATE_BICYCLE = 'useGarageMutationsUpdateVehicleMutation'
+const CREATE_BICYCLE = 'useGarageMutationsCreateBikeMutation'
+const UPDATE_BICYCLE = 'useGarageMutationsUpdateBikeMutation'
 const CREATE_GADGET = 'useGarageMutationsCreateGadgetMutation'
 const UPDATE_GADGET = 'useGarageMutationsUpdateGadgetMutation'
 const CREATE_TAG = 'useCreateTagMutation'
@@ -30,7 +30,7 @@ function renderPage(
 
 type Page = ReturnType<typeof renderPage>
 
-const created = () => ({ data: { createVehicle: { id: 'vehicle-new', uid: 'uid-new' } } })
+const created = () => ({ data: { createBike: { id: 'bike-new', uid: 'uid-new' } } })
 
 async function open(page: Page, command: string) {
   const edited = /^«(.+)» bearbeiten$/.exec(command)?.[1]
@@ -60,10 +60,10 @@ describe('equipment form', () => {
   it.each([
     [
       'Gadget hinzufügen',
-      'Fahrten montierter Velos zählen ab diesem Tag.',
-      'Fahrten montierter Velos zählen bis und mit diesem Tag.',
+      'Fahrten montierter Fahrräder zählen ab diesem Tag.',
+      'Fahrten montierter Fahrräder zählen bis und mit diesem Tag.',
     ],
-    ['Velo hinzufügen', '', ''],
+    ['Fahrrad hinzufügen', '', ''],
   ])('describes the dates after «%s»', async (command, purchase, deactivation) => {
     const page = renderPage()
     const dialog = await open(page, command)
@@ -76,7 +76,7 @@ describe('equipment form', () => {
 
   it('creates a bicycle with all fields and tags', async () => {
     const page = renderPage({ [CREATE_BICYCLE]: created })
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
     expect(moreDetails(dialog)).toHaveAttribute('aria-expanded', 'false')
     await fillRequired(page, dialog)
     await page.user.type(within(dialog).getByLabelText('Name'), 'Renner')
@@ -90,7 +90,7 @@ describe('equipment form', () => {
 
     expect(page.calls(CREATE_BICYCLE)).toEqual([
       {
-        vehicle: {
+        bike: {
           brand: 'Canyon',
           model: 'Endurace',
           nickname: 'Renner',
@@ -109,9 +109,9 @@ describe('equipment form', () => {
   it('prefills an edit with the fold open and sends the complete input', async () => {
     const page = renderPage(
       {
-        [UPDATE_BICYCLE]: () => ({ data: { updateVehicle: { id: bicycle.id, uid: bicycle.uid } } }),
+        [UPDATE_BICYCLE]: () => ({ data: { updateBike: { id: bicycle.id, uid: bicycle.uid } } }),
       },
-      { vehicles: [detailed] },
+      { bikes: [detailed] },
     )
     const dialog = await open(page, '«Gravi» bearbeiten')
 
@@ -122,7 +122,7 @@ describe('equipment form', () => {
 
     expect(page.calls(UPDATE_BICYCLE)[0]).toMatchObject({
       id: bicycle.id,
-      vehicle: {
+      bike: {
         nickname: 'Gravi',
         purchaseDate: '2026-09-12',
         price: 2400,
@@ -134,7 +134,7 @@ describe('equipment form', () => {
 
   it('shows client errors under the fields, focuses the first and saves nothing', async () => {
     const page = renderPage()
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
 
     await save(page, dialog)
 
@@ -146,7 +146,7 @@ describe('equipment form', () => {
 
   it('keeps the focus in the field being corrected', async () => {
     const page = renderPage()
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
     await save(page, dialog)
     const brand = within(dialog).getByLabelText(/Marke/)
     await waitFor(() => expect(brand).toHaveFocus())
@@ -159,7 +159,7 @@ describe('equipment form', () => {
 
   it('opens the fold for an error inside it and focuses the field', async () => {
     const page = renderPage()
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
     await fillRequired(page, dialog)
     await page.user.click(moreDetails(dialog))
     await page.user.type(textbox(dialog, 'Preis'), 'abc')
@@ -183,7 +183,7 @@ describe('equipment form', () => {
     const page = renderPage({
       [CREATE_BICYCLE]: () => ({ data: null, errors: [serverError('brand', 'TOO_LONG')] }),
     })
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
     await fillRequired(page, dialog)
 
     await save(page, dialog)
@@ -196,7 +196,7 @@ describe('equipment form', () => {
   it('translates server errors of a failed update, also inside the fold', async () => {
     const page = renderPage({
       [UPDATE_BICYCLE]: () => ({
-        data: { updateVehicle: null },
+        data: { updateBike: null },
         errors: [serverError('price', 'PRICE_TOO_LARGE')],
       }),
     })
@@ -211,7 +211,7 @@ describe('equipment form', () => {
     const page = renderPage({
       [CREATE_BICYCLE]: () => ({ data: null, errors: [serverError(undefined)] }),
     })
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
     await fillRequired(page, dialog)
 
     await save(page, dialog)
@@ -222,12 +222,12 @@ describe('equipment form', () => {
 
   it('discards the input on cancel', async () => {
     const page = renderPage()
-    let dialog = await open(page, 'Velo hinzufügen')
+    let dialog = await open(page, 'Fahrrad hinzufügen')
     await fillRequired(page, dialog)
 
     await page.user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    dialog = await open(page, 'Velo hinzufügen')
+    dialog = await open(page, 'Fahrrad hinzufügen')
 
     expect(within(dialog).getByLabelText(/Marke/)).toHaveValue('')
     expect(page.calls(CREATE_BICYCLE)).toHaveLength(0)
@@ -237,7 +237,7 @@ describe('equipment form', () => {
     const page = renderPage({
       [CREATE_TAG]: () => ({ data: { createTag: { id: 'tag-2', name: 'Winter' } } }),
     })
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
 
     await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'Winter{Enter}')
 
@@ -250,7 +250,7 @@ describe('equipment form', () => {
 
   it('ticks an existing tag instead of creating it twice', async () => {
     const page = renderPage()
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
 
     await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'gravel')
     await page.user.click(within(dialog).getByRole('button', { name: 'Erstellen' }))
@@ -263,7 +263,7 @@ describe('equipment form', () => {
     const page = renderPage({
       [CREATE_TAG]: () => ({ data: null, errors: [serverError(undefined)] }),
     })
-    const dialog = await open(page, 'Velo hinzufügen')
+    const dialog = await open(page, 'Fahrrad hinzufügen')
 
     await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'Winter{Enter}')
 
@@ -273,16 +273,16 @@ describe('equipment form', () => {
 
   it.each([
     [[], []],
-    [['Gravi'], ['vehicle-1']],
+    [['Gravi'], ['bike-1']],
     [
       ['Gravi', 'Alt (ausser Betrieb)'],
-      ['vehicle-1', 'vehicle-2'],
+      ['bike-1', 'bike-2'],
     ],
-  ])('creates a gadget linked to %o', async (names, vehicleIds) => {
-    const retired = { ...bicycle, id: 'vehicle-2', nickname: 'Alt', deactivationDate: '2020-01-01' }
+  ])('creates a gadget linked to %o', async (names, bikeIds) => {
+    const retired = { ...bicycle, id: 'bike-2', nickname: 'Alt', deactivationDate: '2020-01-01' }
     const page = renderPage(
       { [CREATE_GADGET]: () => ({ data: { createGadget: { id: 'gadget-new' } } }) },
-      { vehicles: [bicycle, retired], gadgets: [] },
+      { bikes: [bicycle, retired], gadgets: [] },
     )
     const dialog = await open(page, 'Gadget hinzufügen')
     await fillRequired(page, dialog)
@@ -292,7 +292,7 @@ describe('equipment form', () => {
 
     await save(page, dialog)
 
-    expect(page.calls(CREATE_GADGET)[0]).toMatchObject({ gadget: { vehicleIds } })
+    expect(page.calls(CREATE_GADGET)[0]).toMatchObject({ gadget: { bikeIds } })
   })
 
   it('unlinks every bicycle of a gadget', async () => {
@@ -304,13 +304,13 @@ describe('equipment form', () => {
     await page.user.click(within(dialog).getByRole('checkbox', { name: 'Gravi' }))
     await save(page, dialog)
 
-    expect(page.calls(UPDATE_GADGET)[0]).toMatchObject({ gadget: { vehicleIds: [] } })
+    expect(page.calls(UPDATE_GADGET)[0]).toMatchObject({ gadget: { bikeIds: [] } })
   })
 
   it('says when there is no bicycle to link', async () => {
-    const page = renderPage({}, { vehicles: [], gadgets: [] })
+    const page = renderPage({}, { bikes: [], gadgets: [] })
     const dialog = await open(page, 'Gadget hinzufügen')
 
-    expect(within(dialog).getByText('Noch keine Velos zum Zuordnen.')).toBeVisible()
+    expect(within(dialog).getByText('Noch keine Fahrräder zum Zuordnen.')).toBeVisible()
   })
 })

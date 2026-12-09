@@ -130,7 +130,7 @@ volume was created before the migrations existed; remove it once with
 
 - Open `http://localhost:5095/graphql` to explore the schema in the
   Hot Chocolate GraphQL IDE (for example, `me`, `activities`,
-  `createActivity`, `vehicles`, `events`, `bodyStats`).
+  `createActivity`, `bikes`, `events`, `bodyStats`).
 - Open the frontend and go to **Activities** to browse the list, filter it from
   the column headers and load more rows.
 - Open the frontend and go to **Body-Stats** to see the measurements, add,

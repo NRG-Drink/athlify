@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesCalendarPage } from '../../../features/activities/calendar/ActivitiesCalendarPage'
 import { ActivitiesViewToggle } from '../../../features/activities/ActivitiesViewToggle'
 import { renderWithRelay, type Handler } from '../../utils/relay'
+import { activityTypes, roadType } from '../../utils/activityTypes'
 
 const CALENDAR = 'useCalendarDataActivitiesQuery'
 const noMore = { endCursor: null, hasNextPage: false }
@@ -10,7 +11,7 @@ const noMore = { endCursor: null, hasNextPage: false }
 const node = (id: string, date: string, extra: Record<string, unknown> = {}) => ({
   id,
   date,
-  type: 'ROAD',
+  type: roadType,
   description: 'Feierabendrunde',
   time: 3600,
   elapsedTime: 4500,
@@ -25,7 +26,7 @@ const node = (id: string, date: string, extra: Record<string, unknown> = {}) => 
   effort: null,
   wind: null,
   merge: null,
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
   ...extra,
@@ -35,7 +36,7 @@ const handler =
   (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
   (operation: string): unknown => {
     if (operation === 'ActivitiesCalendarPageQuery') {
-      return { data: { vehicles: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
+      return { data: { activityTypes, bikes: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
     }
     if (operation === CALENDAR) {
       if (nodes === 'error') return { data: null, errors: [{ message: 'x' }] }
@@ -78,19 +79,19 @@ describe('ActivitiesCalendarPage', () => {
     const summary = await screen.findByRole('group', {
       name: /Zusammenfassung der Woche ab 02\.11\.2026/,
     })
-    expect(within(summary).getByText('2:00 Std.')).toBeInTheDocument()
+    expect(within(summary).getByText('2:00:00')).toBeInTheDocument()
     expect(within(summary).getByText('60.0 km')).toBeInTheDocument()
   })
 
   it('requests the weeks around today together with the URL filters', async () => {
     const { calls } = render(
       handler(),
-      '/activities/calendar?month=2026-11&type=ROAD&q=Runde&from=2026-01-01',
+      '/activities/calendar?month=2026-11&type=type-road&q=Runde&from=2026-01-01',
     )
     await screen.findByRole('group', { name: /03\.11\.2026/ })
     const [variables] = calls(CALENDAR)
     const text = JSON.stringify(variables)
-    expect(text).toContain('"type":{"in":["ROAD"]}')
+    expect(text).toContain('"type":{"id":{"in":["type-road"]}}')
     expect(text).toContain('Runde')
     expect(text).not.toContain('2026-01-01')
     expect(text).toContain('"gte":"' + new Date(2026, 9, 12).toISOString())
@@ -179,17 +180,73 @@ describe('ActivitiesCalendarPage', () => {
 
     expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
       id: 'a1',
-      input: { distance: 42.5, elapsedTime: 4500 },
+      input: { distance: 42.5, elapsedTime: 4500, tss: 50 },
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(calls(CALENDAR).length).toBeGreaterThan(1))
+  })
+
+  it.each([
+    ['72,5', 72.5],
+    ['', null],
+  ])('saves the TSS "%s" from the dialog', async (text, tss) => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+    const field = within(dialog).getByRole('textbox', { name: 'TSS' })
+
+    await user.clear(field)
+    if (text) await user.type(field, text)
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({ input: { tss } })
+  })
+
+  it('picks the type and the tags in the dialog with the entity pickers', async () => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+
+    await user.click(within(dialog).getByRole('button', { name: /Typ/ }))
+    await user.keyboard('grav{Enter}')
+    await user.click(within(dialog).getByRole('button', { name: /Tags/ }))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /Tags/ })).toHaveFocus())
+    await user.keyboard(' ')
+    await user.keyboard('{Escape}')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+      id: 'a1',
+      input: { typeId: 'type-gravel', tagIds: ['t1'] },
+    })
+  })
+
+  it('rejects a negative TSS in the dialog', async () => {
+    const { user, calls } = render()
+    const dialog = await openEdit(user)
+    const field = within(dialog).getByRole('textbox', { name: 'TSS' })
+
+    await user.clear(field)
+    await user.type(field, '-5')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(within(dialog).getByText('Bitte einen Wert ab 0 eingeben.')).toBeInTheDocument()
+    expect(calls('useActivityMutationsUpdateMutation')).toHaveLength(0)
   })
 
   it('rejects an elapsed time shorter than the duration in the dialog', async () => {
     const { user, calls } = render()
     const dialog = await openEdit(user)
     const elapsed = within(dialog).getByRole('textbox', { name: 'Gesamtzeit' })
-    expect(elapsed).toHaveValue('1:15')
+    expect(elapsed).toHaveValue('1:15:00')
 
     await user.clear(elapsed)
     await user.type(elapsed, '0:30')
@@ -228,10 +285,10 @@ describe('ActivitiesViewToggle', () => {
     const { user, router } = renderWithRelay(
       <ActivitiesViewToggle current="table" />,
       () => ({ data: {} }),
-      { path: '/activities?type=ROAD&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
+      { path: '/activities?type=type-road&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
     )
     await user.click(screen.getByRole('button', { name: 'Kalender' }))
     expect(router.state.location.pathname).toBe('/activities/calendar')
-    expect(router.state.location.search).toBe('?type=ROAD&q=a')
+    expect(router.state.location.search).toBe('?type=type-road&q=a')
   })
 })

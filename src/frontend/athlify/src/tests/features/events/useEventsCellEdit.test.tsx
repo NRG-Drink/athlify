@@ -15,8 +15,9 @@ const row: EventsGridRow = {
   startDate: '2026-03-01',
   endDate: null,
   description: '',
-  type: 'GOAL',
+  type: { id: 'type-goal' },
   tags: [{ id: 'tag-1' }],
+  equipment: null,
 }
 
 const updatedEvent = { id: 'event-1', name: 'Trail', startDate: '2026-03-02' }

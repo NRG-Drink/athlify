@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>Resolves and replaces the links of a record (tags, gadgets, vehicles).</summary>
+/// <summary>Resolves and replaces the links of a record (tags, gadgets, bikes).</summary>
 public static class Links
 {
     public static async Task<List<T>> LoadAllAsync<T>(

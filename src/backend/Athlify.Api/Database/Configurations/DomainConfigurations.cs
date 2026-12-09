@@ -5,7 +5,7 @@ using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -17,9 +17,35 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
     public void Configure(EntityTypeBuilder<Tag> builder)
     {
         builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.Property(t => t.Name).HasMaxLength(TagValidation.MaxNameLength);
-        builder.Property(t => t.NormalizedName).HasMaxLength(TagValidation.MaxNameLength);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
         builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+    }
+}
+
+public class ActivityTypeConfiguration : IEntityTypeConfiguration<ActivityType>
+{
+    public void Configure(EntityTypeBuilder<ActivityType> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.SystemKey).HasMaxLength(ActivityType.MaxSystemKeyLength);
+        builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+        builder.HasIndex(t => new { t.UserId, t.SystemKey }).IsUnique();
+    }
+}
+
+public class EventTypeConfiguration : IEntityTypeConfiguration<EventType>
+{
+    public void Configure(EntityTypeBuilder<EventType> builder)
+    {
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(t => t.Name).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.NormalizedName).HasMaxLength(UserListEntry.MaxNameLength);
+        builder.Property(t => t.SystemKey).HasMaxLength(EventType.MaxSystemKeyLength);
+        builder.HasIndex(t => new { t.UserId, t.NormalizedName }).IsUnique();
+        builder.HasIndex(t => new { t.UserId, t.SystemKey }).IsUnique();
     }
 }
 
@@ -38,9 +64,9 @@ public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
     }
 }
 
-public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
+public class BikeConfiguration : IEntityTypeConfiguration<Bike>
 {
-    public void Configure(EntityTypeBuilder<Vehicle> builder)
+    public void Configure(EntityTypeBuilder<Bike> builder)
     {
         builder.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.Property(v => v.Brand).HasMaxLength(EquipmentValidation.MaxNameLength);
@@ -48,18 +74,18 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.Nickname).HasMaxLength(EquipmentValidation.MaxNameLength);
         builder.Property(v => v.Description).HasMaxLength(EquipmentValidation.MaxDescriptionLength);
         builder.Property(v => v.Price).HasPrecision(EquipmentValidation.PricePrecision, EquipmentValidation.PriceScale);
-        builder.HasMany(v => v.Tags).WithMany(t => t.Vehicles).UsingEntity("VehicleTags");
+        builder.HasMany(v => v.Tags).WithMany(t => t.Bikes).UsingEntity("BikeTags");
     }
 }
 
-public class VehiclePhotoConfiguration : IEntityTypeConfiguration<VehiclePhoto>
+public class BikePhotoConfiguration : IEntityTypeConfiguration<BikePhoto>
 {
-    public void Configure(EntityTypeBuilder<VehiclePhoto> builder)
+    public void Configure(EntityTypeBuilder<BikePhoto> builder)
     {
-        builder.HasKey(photo => photo.VehicleId);
-        builder.HasOne<Vehicle>()
+        builder.HasKey(photo => photo.BikeId);
+        builder.HasOne<Bike>()
             .WithOne()
-            .HasForeignKey<VehiclePhoto>(photo => photo.VehicleId)
+            .HasForeignKey<BikePhoto>(photo => photo.BikeId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<User>()
             .WithMany()
@@ -74,14 +100,19 @@ public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
     public void Configure(EntityTypeBuilder<Activity> builder)
     {
         builder.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.Property(a => a.Name).HasMaxLength(ActivityValidation.MaxNameLength);
         builder.Property(a => a.Description).HasMaxLength(ActivityValidation.MaxDescriptionLength);
         builder.HasIndex(a => new { a.UserId, a.Date });
         builder.HasIndex(a => new { a.UserId, a.WahooWorkoutId })
             .IsUnique()
             .HasFilter("\"WahooWorkoutId\" IS NOT NULL");
-        builder.HasOne(a => a.Vehicle)
+        builder.HasOne(a => a.Type)
+            .WithMany(t => t.Activities)
+            .HasForeignKey(a => a.TypeId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(a => a.Bike)
             .WithMany(v => v.Activities)
-            .HasForeignKey(a => a.VehicleId)
+            .HasForeignKey(a => a.BikeId)
             .OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(a => a.Tags).WithMany(t => t.Activities).UsingEntity("ActivityTags");
         builder.HasMany(a => a.Gadgets).WithMany(g => g.Activities).UsingEntity("ActivityGadgets");
@@ -103,7 +134,7 @@ public class GadgetConfiguration : IEntityTypeConfiguration<Gadget>
         builder.Property(g => g.Description).HasMaxLength(EquipmentValidation.MaxDescriptionLength);
         builder.Property(g => g.Price).HasPrecision(EquipmentValidation.PricePrecision, EquipmentValidation.PriceScale);
         builder.HasMany(g => g.Tags).WithMany(t => t.Gadgets).UsingEntity("GadgetTags");
-        builder.HasMany(g => g.Vehicles).WithMany(v => v.Gadgets).UsingEntity("VehicleGadgets");
+        builder.HasMany(g => g.Bikes).WithMany(v => v.Gadgets).UsingEntity("BikeGadgets");
     }
 }
 
@@ -113,11 +144,11 @@ public class MaintenanceCycleConfiguration : IEntityTypeConfiguration<Maintenanc
     {
         builder.ToTable(t => t.HasCheckConstraint(
             "CK_MaintenanceCycles_ExactlyOneParent",
-            "(\"VehicleId\" IS NULL) <> (\"GadgetId\" IS NULL)"));
+            "(\"BikeId\" IS NULL) <> (\"GadgetId\" IS NULL)"));
         builder.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(m => m.Vehicle)
+        builder.HasOne(m => m.Bike)
             .WithMany(v => v.MaintenanceCycles)
-            .HasForeignKey(m => m.VehicleId)
+            .HasForeignKey(m => m.BikeId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(m => m.Gadget)
             .WithMany(g => g.MaintenanceCycles)
@@ -136,6 +167,21 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.Name).HasMaxLength(EventValidation.MaxNameLength);
         builder.Property(e => e.Description).HasMaxLength(EventValidation.MaxDescriptionLength);
         builder.HasIndex(e => new { e.UserId, e.StartDate });
+        builder.HasOne(e => e.Type)
+            .WithMany(t => t.Events)
+            .HasForeignKey(e => e.TypeId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.ToTable(t => t.HasCheckConstraint(
+            "CK_Events_AtMostOneEquipment",
+            "\"BikeId\" IS NULL OR \"GadgetId\" IS NULL"));
+        builder.HasOne(e => e.Bike)
+            .WithMany(b => b.Events)
+            .HasForeignKey(e => e.BikeId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(e => e.Gadget)
+            .WithMany(g => g.Events)
+            .HasForeignKey(e => e.GadgetId)
+            .OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(e => e.Tags).WithMany(t => t.Events).UsingEntity("EventTags");
     }
 }

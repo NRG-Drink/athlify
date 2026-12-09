@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Seed.Seeders;
 
 /// <summary>Merged activities whose originals follow each other on one day; the originals stay hidden behind the merge.</summary>
-public sealed class MergedActivitySeeder(SampleTags sampleTags, ActivityFaker activityFaker) : ISeeder
+public sealed class MergedActivitySeeder(SampleTags sampleTags, SampleTypes sampleTypes, ActivityFaker activityFaker) : ISeeder
 {
     public string Name => "merged-activities";
     public IReadOnlyCollection<string> DependsOn => ["tags"];
@@ -15,13 +15,14 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, ActivityFaker ac
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.ActivityTagNames, cancellationToken);
-        var faker = activityFaker.Create(context, Name, tags, context.Volumes.MergeYears);
+        var types = await sampleTypes.GetActivityTypesAsync(context, cancellationToken);
+        var faker = activityFaker.Create(context, Name, tags, types, context.Volumes.MergeYears);
         var merging = new ActivityMerging();
         var merges = new List<Activity>();
         for (var index = 0; index < context.Volumes.Merges; index++)
         {
             var originals = faker.Generate(context.Volumes.OriginalsPerMerge);
-            AlignAsOneRide(originals);
+            AlignAsOneRide(originals, types[ActivityType.IndoorKey]);
             var merge = merging.Create(originals);
             merge.UserId = context.UserId;
             merges.Add(merge);
@@ -42,7 +43,7 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, ActivityFaker ac
         context.AllActivities
             .Where(activity => activity.Source == Source.Merged || activity.MergedIntoId != null);
 
-    private static void AlignAsOneRide(List<Activity> originals)
+    private static void AlignAsOneRide(List<Activity> originals, ActivityType indoor)
     {
         var first = originals[0];
         var start = first.Date;
@@ -50,7 +51,8 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, ActivityFaker ac
         {
             original.Date = start;
             original.Type = first.Type;
-            if (first.Type == ActivityType.Indoor)
+            original.TypeId = first.TypeId;
+            if (first.Type == indoor)
             {
                 original.ElevationGain = null;
                 original.Wind = null;

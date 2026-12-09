@@ -42,7 +42,7 @@ Computed with a Fitness (Chronic Training Load, CTL) time constant of 42 days, a
 
 ## Training story
 
-Run `ClearsActivities` first, then `InsertsTssTrainingStory`, so that the short scenario above does not overlap. It writes 182 days that end yesterday: 12 base weeks (every fourth week easy), a 10-day hard block, a 10-day break, 5 restart weeks, 6 build weeks and a taper week. It also has a double day, a ride without TSS and a merged ride. Use the day grouping, then weeks and months, with a range of at least 180 days.
+For long-range manual verification, prepare an equivalent 182-day dataset ending yesterday; no seed command is currently provided. The historical scenario consists of 12 base weeks (every fourth week easy), a 10-day hard block, a 10-day break, 5 restart weeks, 6 build weeks and a taper week. It also has a double day, a ride without TSS and a merged ride. Use the day grouping, then weeks and months, with a range of at least 180 days.
 
 Expected values at the end of selected days ("days ago" counts back from today; yesterday is 1):
 

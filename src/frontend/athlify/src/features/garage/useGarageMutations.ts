@@ -8,6 +8,7 @@ import {
   type MappedFieldErrors,
 } from '../../lib/fieldErrors'
 import { mapEquipmentErrors, type EquipmentField } from './equipmentValues'
+import type { EquipmentKind } from './garageTypes'
 import {
   mapMaintenanceErrors,
   type MaintenanceCycleInput,
@@ -15,33 +16,33 @@ import {
 } from './maintenanceValues'
 import type { useGarageMutationsCreateCycleMutation } from './__generated__/useGarageMutationsCreateCycleMutation.graphql'
 import type { useGarageMutationsCreateGadgetMutation } from './__generated__/useGarageMutationsCreateGadgetMutation.graphql'
-import type { useGarageMutationsCreateVehicleMutation } from './__generated__/useGarageMutationsCreateVehicleMutation.graphql'
+import type { useGarageMutationsCreateBikeMutation } from './__generated__/useGarageMutationsCreateBikeMutation.graphql'
 import type { useGarageMutationsDeleteCycleMutation } from './__generated__/useGarageMutationsDeleteCycleMutation.graphql'
 import type { useGarageMutationsDeleteGadgetMutation } from './__generated__/useGarageMutationsDeleteGadgetMutation.graphql'
-import type { useGarageMutationsDeleteVehicleMutation } from './__generated__/useGarageMutationsDeleteVehicleMutation.graphql'
+import type { useGarageMutationsDeleteBikeMutation } from './__generated__/useGarageMutationsDeleteBikeMutation.graphql'
 import type { useGarageMutationsUpdateCycleMutation } from './__generated__/useGarageMutationsUpdateCycleMutation.graphql'
 import type { useGarageMutationsUpdateGadgetMutation } from './__generated__/useGarageMutationsUpdateGadgetMutation.graphql'
-import type { useGarageMutationsUpdateVehicleMutation } from './__generated__/useGarageMutationsUpdateVehicleMutation.graphql'
+import type { useGarageMutationsUpdateBikeMutation } from './__generated__/useGarageMutationsUpdateBikeMutation.graphql'
 
-const createVehicleMutation = graphql`
-  mutation useGarageMutationsCreateVehicleMutation($vehicle: VehicleInput!) {
-    createVehicle(vehicle: $vehicle) {
+const createBikeMutation = graphql`
+  mutation useGarageMutationsCreateBikeMutation($bike: BikeInput!) {
+    createBike(bike: $bike) {
       id
       uid
     }
   }
 `
-const updateVehicleMutation = graphql`
-  mutation useGarageMutationsUpdateVehicleMutation($id: ID!, $vehicle: VehicleInput!) {
-    updateVehicle(id: $id, vehicle: $vehicle) {
+const updateBikeMutation = graphql`
+  mutation useGarageMutationsUpdateBikeMutation($id: ID!, $bike: BikeInput!) {
+    updateBike(id: $id, bike: $bike) {
       id
       uid
     }
   }
 `
-const deleteVehicleMutation = graphql`
-  mutation useGarageMutationsDeleteVehicleMutation($id: ID!) {
-    deleteVehicle(id: $id)
+const deleteBikeMutation = graphql`
+  mutation useGarageMutationsDeleteBikeMutation($id: ID!) {
+    deleteBike(id: $id)
   }
 `
 const createGadgetMutation = graphql`
@@ -94,12 +95,12 @@ interface SaveCallbacks<Field extends string = EquipmentField> {
 
 export function useGarageMutations() {
   const { t } = useTranslation()
-  const [commitCreateVehicle, creatingVehicle] =
-    useMutation<useGarageMutationsCreateVehicleMutation>(createVehicleMutation)
-  const [commitUpdateVehicle, updatingVehicle] =
-    useMutation<useGarageMutationsUpdateVehicleMutation>(updateVehicleMutation)
-  const [commitDeleteVehicle, deletingVehicle] =
-    useMutation<useGarageMutationsDeleteVehicleMutation>(deleteVehicleMutation)
+  const [commitCreateBike, creatingBike] =
+    useMutation<useGarageMutationsCreateBikeMutation>(createBikeMutation)
+  const [commitUpdateBike, updatingBike] =
+    useMutation<useGarageMutationsUpdateBikeMutation>(updateBikeMutation)
+  const [commitDeleteBike, deletingBike] =
+    useMutation<useGarageMutationsDeleteBikeMutation>(deleteBikeMutation)
   const [commitCreateGadget, creatingGadget] =
     useMutation<useGarageMutationsCreateGadgetMutation>(createGadgetMutation)
   const [commitUpdateGadget, updatingGadget] =
@@ -149,29 +150,29 @@ export function useGarageMutations() {
     }
   }
 
-  const createVehicle = (
-    vehicle: useGarageMutationsCreateVehicleMutation['variables']['vehicle'],
+  const createBike = (
+    bike: useGarageMutationsCreateBikeMutation['variables']['bike'],
     callbacks: SaveCallbacks,
   ) =>
-    commitCreateVehicle({
-      variables: { vehicle },
-      ...saveHandlers<useGarageMutationsCreateVehicleMutation['response']>(
-        (response) => response.createVehicle?.uid,
+    commitCreateBike({
+      variables: { bike },
+      ...saveHandlers<useGarageMutationsCreateBikeMutation['response']>(
+        (response) => response.createBike?.uid,
         'garage.bicycles.saved',
         callbacks,
         mapEquipmentErrors,
       ),
     })
 
-  const updateVehicle = (
+  const updateBike = (
     id: string,
-    vehicle: useGarageMutationsUpdateVehicleMutation['variables']['vehicle'],
+    bike: useGarageMutationsUpdateBikeMutation['variables']['bike'],
     callbacks: SaveCallbacks,
   ) =>
-    commitUpdateVehicle({
-      variables: { id, vehicle },
-      ...saveHandlers<useGarageMutationsUpdateVehicleMutation['response']>(
-        (response) => response.updateVehicle?.uid,
+    commitUpdateBike({
+      variables: { id, bike },
+      ...saveHandlers<useGarageMutationsUpdateBikeMutation['response']>(
+        (response) => response.updateBike?.uid,
         'garage.bicycles.saved',
         callbacks,
         mapEquipmentErrors,
@@ -219,11 +220,11 @@ export function useGarageMutations() {
     onGone()
   }
 
-  const deleteVehicle = (id: string, onGone: () => void) =>
-    commitDeleteVehicle({
+  const deleteBike = (id: string, onGone: () => void) =>
+    commitDeleteBike({
       variables: { id },
       onCompleted: (response, errors) =>
-        settleDelete(response.deleteVehicle, errors, 'garage.bicycles.deleted', onGone),
+        settleDelete(response.deleteBike, errors, 'garage.bicycles.deleted', onGone),
       onError: () => fail('garage.errors.deleteFailed'),
     })
 
@@ -276,23 +277,44 @@ export function useGarageMutations() {
       onError: () => fail('garage.errors.deleteFailed'),
     })
 
+  const saveEquipment = (
+    {
+      kind,
+      id,
+      input,
+      bikeIds,
+    }: {
+      kind: EquipmentKind
+      /** The id of the equipment to update; without it the equipment is created. */
+      id: string | null
+      input: useGarageMutationsCreateBikeMutation['variables']['bike']
+      /** The bicycles a gadget is mounted on; bicycles have none. */
+      bikeIds: string[]
+    },
+    callbacks: SaveCallbacks,
+  ) => {
+    if (kind === 'bike')
+      return id ? updateBike(id, input, callbacks) : createBike(input, callbacks)
+    const gadget = { ...input, bikeIds }
+    return id ? updateGadget(id, gadget, callbacks) : createGadget(gadget, callbacks)
+  }
+
+  const deleteEquipment = (kind: EquipmentKind, id: string, onGone: () => void) =>
+    kind === 'bike' ? deleteBike(id, onGone) : deleteGadget(id, onGone)
+
   return {
-    createVehicle,
-    updateVehicle,
-    deleteVehicle,
-    createGadget,
-    updateGadget,
-    deleteGadget,
+    saveEquipment,
+    deleteEquipment,
     createCycle,
     updateCycle,
     deleteCycle,
     isSaving:
-      creatingVehicle ||
-      updatingVehicle ||
+      creatingBike ||
+      updatingBike ||
       creatingGadget ||
       updatingGadget ||
       creatingCycle ||
       updatingCycle,
-    isDeleting: deletingVehicle || deletingGadget || deletingCycle,
+    isDeleting: deletingBike || deletingGadget || deletingCycle,
   }
 }

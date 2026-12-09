@@ -8,6 +8,7 @@ import {
   validate,
   type ActivityInputValues,
 } from '../../../features/activities/activityInput'
+import { formatDuration } from '../../../features/activities/activityFormatting'
 import { formatDateTime } from '../../../lib/dates'
 
 const t = i18next.getFixedT('de')
@@ -27,17 +28,24 @@ describe('parseDuration', () => {
     expect(parseDuration('0:00')).toBe(0)
   })
 
+  it('reads hours, minutes and seconds', () => {
+    expect(parseDuration('1:05:09')).toBe(3909)
+    expect(parseDuration('0:00:45')).toBe(45)
+    expect(parseDuration('1:30')).toBe(5400)
+    expect(parseDuration('596523:14:07')).toBe(2_147_483_647)
+  })
+
   it('reads whole hours', () => {
     expect(parseDuration('3')).toBe(10800)
     expect(parseDuration(' 90 ')).toBe(324000)
     expect(parseDuration('0')).toBe(0)
   })
 
-  it('reads decimal hours with a point or a comma, rounded to whole minutes', () => {
+  it('reads decimal hours with a point or a comma, rounded to the second', () => {
     expect(parseDuration('1.50')).toBe(5400)
     expect(parseDuration('1,5')).toBe(5400)
     expect(parseDuration('0.25')).toBe(900)
-    expect(parseDuration('1.333')).toBe(4800)
+    expect(parseDuration('1.333')).toBe(4799)
     expect(parseDuration('1.30')).toBe(4680)
   })
 
@@ -45,7 +53,9 @@ describe('parseDuration', () => {
     expect(parseDuration('')).toBeNull()
     expect(parseDuration('-3')).toBeNull()
     expect(parseDuration('1:75')).toBeNull()
-    expect(parseDuration('1:02:05')).toBeNull()
+    expect(parseDuration('1:02:60')).toBeNull()
+    expect(parseDuration('1:02:5')).toBeNull()
+    expect(parseDuration('1:02:05:00')).toBeNull()
     expect(parseDuration('1:5')).toBeNull()
     expect(parseDuration('abc')).toBeNull()
     expect(parseDuration('1.')).toBeNull()
@@ -66,17 +76,17 @@ describe('elapsed time', () => {
     expect(toInput(valid({ elapsedDuration: '2:00' })).elapsedTime).toBe(7200)
   })
 
-  it('keeps the stored seconds while the minutes are unchanged', () => {
-    const values = valid({ elapsedDuration: '2:00', elapsedTime: 7259 })
-
-    expect(toInput(values).elapsedTime).toBe(7259)
+  it('keeps the seconds', () => {
+    expect(toInput(valid({ elapsedDuration: '2:00:59' })).elapsedTime).toBe(7259)
   })
 
-  it('is raised to the stored time when the typed minutes equal those of the time', () => {
-    const values = valid({ duration: '1:02', time: 3725, elapsedDuration: '1:02' })
+  it('may equal the duration to the second but not be a second shorter', () => {
+    const equal = valid({ duration: '1:02:05', elapsedDuration: '1:02:05' })
+    expect(validate(equal, t, now)).toEqual({})
+    expect(toInput(equal)).toMatchObject({ time: 3725, elapsedTime: 3725 })
 
-    expect(validate(values, t, now)).toEqual({})
-    expect(toInput(values)).toMatchObject({ time: 3725, elapsedTime: 3725 })
+    const shorter = valid({ duration: '1:02:05', elapsedDuration: '1:02:04' })
+    expect(validate(shorter, t, now).elapsedDuration).toBeDefined()
   })
 
   it('must not be shorter than the duration and must be a duration', () => {
@@ -84,7 +94,7 @@ describe('elapsed time', () => {
       'Die Gesamtzeit darf nicht kürzer als die Dauer sein.',
     )
     expect(validate(valid({ elapsedDuration: 'abc' }), t, now).elapsedDuration).toBe(
-      'Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.',
+      'Bitte im Format Std:Min:Sek, Std:Min oder in Stunden (z. B. 1,5) eingeben.',
     )
   })
 })
@@ -114,7 +124,7 @@ describe('validate', () => {
   it('checks duration format and that it is above zero', () => {
     expect(validate(valid({ duration: '3' }), t, now).duration).toBeUndefined()
     expect(validate(valid({ duration: '1h' }), t, now).duration).toBe(
-      'Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.',
+      'Bitte im Format Std:Min:Sek, Std:Min oder in Stunden (z. B. 1,5) eingeben.',
     )
     expect(validate(valid({ duration: '0:00' }), t, now).duration).toBe(
       'Bitte einen Wert grösser als 0 eingeben.',
@@ -124,7 +134,7 @@ describe('validate', () => {
   it('rejects durations beyond the 32-bit seconds the API stores, including overflow', () => {
     expect(validate(valid({ duration: '596523:14' }), t, now).duration).toBeUndefined()
     for (const duration of ['596523:15', '600000:00', '600000.5', '600000', `${'9'.repeat(400)}`])
-      expect(validate(valid({ duration }), t, now).duration).toBe('Höchstens 596523:14 Std.')
+      expect(validate(valid({ duration }), t, now).duration).toBe('Höchstens 596523:14:07.')
   })
 
   it('allows zero but not negative distance and elevation', () => {
@@ -182,6 +192,11 @@ describe('validate', () => {
     expect(validate(valid({ effort: '7' }), t, now).effort).toBeUndefined()
   })
 
+  it('limits the name', () => {
+    expect(validate(valid({ name: 'x'.repeat(151) }), t, now).name).toBe('Höchstens 150 Zeichen.')
+    expect(validate(valid({ name: 'x'.repeat(150) }), t, now).name).toBeUndefined()
+  })
+
   it('limits the description', () => {
     expect(validate(valid({ description: 'x'.repeat(2001) }), t, now).description).toBe(
       'Höchstens 2000 Zeichen.',
@@ -191,13 +206,15 @@ describe('validate', () => {
 
 describe('toInput', () => {
   it('maps text to the mutation input with null for empty optional fields', () => {
-    expect(toInput(valid({ description: '  ', vehicleId: '' }))).toEqual({
+    expect(toInput(valid({ name: '  ', description: '  ', bikeId: '' }))).toEqual({
       date: now.toISOString(),
-      type: 'ROAD',
+      typeId: null,
       time: 5400,
       elapsedTime: null,
       distance: 42.5,
       elevationGain: null,
+      tss: null,
+      name: null,
       description: null,
       heartRateMin: null,
       heartRateMax: null,
@@ -205,7 +222,7 @@ describe('toInput', () => {
       mood: null,
       effort: null,
       wind: null,
-      vehicleId: null,
+      bikeId: null,
       gadgetIds: [],
       tagIds: [],
     })
@@ -215,58 +232,60 @@ describe('toInput', () => {
     const input = toInput(
       valid({
         elevationGain: '2340',
+        name: ' Gotthard ',
         description: ' Gotthard-Runde ',
         heartRateMin: '120',
         heartRateAverage: '142',
         heartRateMax: '170',
         effort: '7',
-        mood: 'GOOD',
-        wind: 'LIGHT',
-        vehicleId: 'vehicle-1',
+        mood: '4',
+        wind: '2',
+        bikeId: 'bike-1',
         gadgetIds: ['gadget-1'],
         tagIds: ['tag-1', 'tag-2'],
       }),
     )
     expect(input).toMatchObject({
       elevationGain: 2340,
+      name: 'Gotthard',
       description: 'Gotthard-Runde',
       heartRateMin: 120,
       heartRateAverage: 142,
       heartRateMax: 170,
       effort: 7,
-      mood: 'GOOD',
-      wind: 'LIGHT',
-      vehicleId: 'vehicle-1',
+      mood: 4,
+      wind: 2,
+      bikeId: 'bike-1',
       gadgetIds: ['gadget-1'],
       tagIds: ['tag-1', 'tag-2'],
     })
   })
 
-  it('keeps the stored seconds while the minutes are unchanged', () => {
-    // 3725 s is shown as 1:02.
-    expect(toInput(valid({ duration: '1:02', time: 3725 })).time).toBe(3725)
-    expect(toInput(valid({ duration: '1,0333', time: 3725 })).time).toBe(3725)
-    expect(toInput(valid({ duration: '1:03', time: 3725 })).time).toBe(3780)
-    expect(toInput(valid({ duration: '1:02', time: null })).time).toBe(3720)
+  it('keeps the seconds of an imported ride that the form shows', () => {
+    expect(formatDuration(3725)).toBe('1:02:05')
+    expect(toInput(valid({ duration: formatDuration(3725) })).time).toBe(3725)
+    expect(toInput(valid({ duration: '1:03:05' })).time).toBe(3785)
+    expect(toInput(valid({ duration: '1:02' })).time).toBe(3720)
   })
 })
 
 describe('input values', () => {
   const activity = {
     date: new Date(2026, 9, 1, 18, 15).toISOString(),
-    type: 'GRAVEL',
+    type: { id: 'type-gravel' },
     time: 3725,
     elapsedTime: null,
     distance: 98,
     elevationGain: null,
+    tss: 85.4,
     description: 'Gotthard-Runde',
     heartRateMin: null,
     heartRateMax: null,
     heartRateAverage: 142,
     mood: null,
     effort: null,
-    wind: 'CALM',
-    vehicle: { id: 'vehicle-1' },
+    wind: 1,
+    bike: { id: 'bike-1' },
     gadgets: [{ id: 'gadget-1' }],
     tags: [],
   }
@@ -274,12 +293,12 @@ describe('input values', () => {
   it('starts empty, with type and bicycle of the latest activity', () => {
     expect(newActivityValues({}, now)).toMatchObject({
       date: '12.10.2026, 07:30',
-      type: 'ROAD',
-      vehicleId: '',
+      typeId: '',
+      bikeId: '',
     })
-    expect(newActivityValues({ type: 'INDOOR', vehicleId: 'vehicle-2' }, now)).toMatchObject({
-      type: 'INDOOR',
-      vehicleId: 'vehicle-2',
+    expect(newActivityValues({ typeId: 'type-indoor', bikeId: 'bike-2' }, now)).toMatchObject({
+      typeId: 'type-indoor',
+      bikeId: 'bike-2',
     })
   })
 
@@ -287,14 +306,14 @@ describe('input values', () => {
     const values = activityToValues(activity)
     expect(values).toMatchObject({
       date: '01.10.2026, 18:15',
-      type: 'GRAVEL',
-      duration: '1:02',
-      time: 3725,
+      typeId: 'type-gravel',
+      duration: '1:02:05',
       distance: '98',
       elevationGain: '',
-      vehicleId: 'vehicle-1',
+      tss: '85.4',
+      bikeId: 'bike-1',
       heartRateAverage: '142',
-      wind: 'CALM',
+      wind: '1',
       mood: '',
       gadgetIds: ['gadget-1'],
     })

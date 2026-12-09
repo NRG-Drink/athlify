@@ -32,8 +32,8 @@ follows the operating system. Every rule below holds in both modes.
 
 - The UI is bilingual, German first and English (i18next, ADR-003). Swiss
   German spelling: "schliessen", "grösser", never "ß". Bicycles are
-  "Velos".
-- Address the rider with informal *du*: "Velos erfassen
+  "Fahrräder".
+- Address the rider with informal *du*: "Fahrräder erfassen
   kannst du bald."
 - Use sentence case for titles and buttons: "Seite nicht gefunden",
   "Erneut versuchen". Domain nouns keep their product spelling:
@@ -98,8 +98,11 @@ follows the operating system. Every rule below holds in both modes.
   meaningful icons need 3:1 in both modes. `src/tests/theme/contrast.test.ts`
   enforces this for the theme. New colour pairs in views must meet it too.
 - **Tag chips** are the one exception to the token rule: `tagColorPalette`
-  (`lib/tagColors.ts`) picks a built-in Chakra palette, orange included, from
-  the tag's id, so one tag looks the same everywhere. Use it for tags only.
+  (`lib/tagColors.ts`) gives the built-in Chakra palette the user chose for the
+  tag (`TAG_COLORS`, picked from swatches, never a free colour code) or, without
+  a choice, one derived from the tag's id, orange included, so one tag looks the
+  same everywhere. Event types use the same swatches (without the automatic
+  choice) for their chart markers.
 - **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients
@@ -209,25 +212,25 @@ In short:
   `TimeField` (`HH:MM`, typed or picked from hours and five-minute steps);
   `DateTimeField` puts both under one label. Activities use grid cell
   editing instead; their date and duration cells open popup editors with
-  `DateTimeField` and `DurationField` (`h:mm`, hours 0–23 and five-minute
-  steps picked, longer durations typed as `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
+  `DateTimeField` and `DurationField` (`h:mm:ss`, hours 0–23 and five-second
+  and five-minute steps picked, longer durations typed as `h:mm:ss`, `h:mm` or hours). Never use native `date`, `time` or `datetime-local`
   inputs: they follow the browser's locale (`11/01/2026, 11:31 PM`).
 - Every text field is normalised when it is left: numbers to their
-  canonical form (`42,50` → `42.5`), durations to `h:mm`
-  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00`, `1.5`
-  and `1,5` → `1:30`), times to `HH:MM`, dates to `DD.MM.YYYY`.
-- Activity durations are edited in the grid and keep their stored seconds
-  when the edited minutes remain unchanged. A duration above `596523:14`
-  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14 Std.";
+  canonical form (`42,50` → `42.5`), durations to `h:mm:ss`
+  (whole and decimal hours with `.` or `,` are converted: `3` → `3:00:00`, `1.5`
+  and `1,5` → `1:30:00`), times to `HH:MM`, dates to `DD.MM.YYYY`.
+- Activity durations are shown and edited to the second; picking hours or
+  minutes keeps the seconds. A duration above `596523:14:07`
+  (the API's 32-bit seconds) is rejected with "Höchstens 596523:14:07.";
   a rejected cell edit shows a toast and puts the old value back.
 - Number fields carry their unit as an addon beside the input. A group of
   fields with the same unit (heart rate min/Ø/max) names it once in the
   legend ("Herzfrequenz (bpm)") instead, so three fields fit side by side
   on phones.
-- Activities choose mood, wind, gadgets and tags through their grid editors.
-  A small "+ Neuer Tag" button in the tags cell editor opens a popover with
-  the name, "Abbrechen" and "Erstellen" (Enter creates); an existing name is
-  ticked instead of created twice.
+- Activities and Events choose type, bicycle, gadgets and tags with the entity
+  picker (see its row under Components), in the tables and in the edit dialog
+  of the activity calendar. In a form the picker opens in a popover under a
+  button that shows the chosen names (`EntityPickerField`).
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the
@@ -310,7 +313,7 @@ from Wahoo, focus moves to the panel heading.
 ## Garage equipment
 
 The Garage answers "what needs doing?" first. Its permanent sections, in order,
-are "Als Nächstes" (maintenance), "Velos" and "Gadgets"; they are not tabs.
+are "Als Nächstes" (maintenance), "Fahrräder" and "Gadgets"; they are not tabs.
 Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
 primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 
@@ -368,8 +371,10 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
   `l3` card with padding `6`. While the first-run status is open, `AuthPending`
   shows the same frame with a spinner (`role="status"`), so no page flashes before
   the right one is known.
-- **First-run status.** A failed status request falls back to the login form
-  without an error banner.
+- **First-run status.** A failed status request shows the login form with a
+  warning that the server is not ready and a retry button. The warning replaces
+  the session-restore error, which has the same cause. A retry keeps the
+  entries and either removes the warning or opens the setup page.
 - **First-run setup page.** One task: the `h1` "Athlify einrichten", one sentence,
   then the token (first, with the hint where to find it), first and last name,
   username, password and confirmation, and one full-width `brand` button. Errors
@@ -412,6 +417,7 @@ Before designing something new, check whether one of these already covers it
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
 | `DataTable` | Every list table, sorted by the server (controlled `sort`; a first click sorts descending). It also renders the count above the rows (`count`, 0.875rem `fg.muted`) and "load more" with its inline error (`pagination`), so tables never build these themselves; `DataTableSkeleton` is their loading state. The header spans the full width: every header cell, the row-actions column included, is sticky on `bg`, so rows never show through it while scrolling. A column with a `description` explains itself in a tooltip (see below). A column can declare a `filter`: its trigger shows the ticked count (`brand.subtle` badge with `brand.fg`) and opens a `FilterPopover`. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
+| Entity picker (`components/entity-picker/`, grid editors in `components/ag-grid/entity-picker/`) | Popup under the cell: search field over a list of at most 50 rows, each with an icon, colour dot or bike photo and a name. Single mode marks the value with a check and starts with "Keine Auswahl"; multi mode has a box per row and lists the ticked entries first. "«Name» erstellen" appears when no entry has the typed name. Enter or Tab confirms and moves on, Escape cancels; in multi mode Space toggles after an arrow key or with an empty search. The management link below is reached with ArrowDown from the last row. |
 | Chart hover details (`TrendChart`) | The popover of the hovered bucket. A `fg.muted` title (the period) over one row per series in a four-column grid: colour swatch, name, right-aligned `kpiSmall` value (negative with a real minus sign) and the unit in `fg.muted`. A series without a value keeps its row with a muted "—", so the popover does not change height; events follow in their own colour. |
 | Calendar week summary (`CalendarGrid`) | Week title in `fg.muted`, one size larger than the hover title, then the Fitness, Fatigue and Form tiles (1px border in the value's fixed colour at 40 %, no fill, name above a `kpiSmall` value), then time, distance, TSS and elevation gain as label and value rows. |
 | `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. `DataTable` columns set `description`; self-explaining headers there get none. |
@@ -421,7 +427,9 @@ Before designing something new, check whether one of these already covers it
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
-| `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. |
+| `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. It wraps `ChipList`, which the Activities table also uses for gadgets. |
+| `ChipList` | Chips of any items (`id`, `label`, optional palette and content). With `limit` it becomes one line that fits its container: a `ResizeObserver` measures the width, the chips that fit are shown and the rest folds into a focusable "+N" chip, which is always inside the column. A single chip that is too wide shrinks with an ellipsis. `limit` is only the count shown where the width cannot be measured. The "+N" is a button: a click, Enter or Space opens a popover of fixed width (17.5rem) that lists the hidden items as chips in a flow layout, and Escape, a second click or a click outside closes it; its `aria-label` names the hidden items. In a grid cell the click is stopped natively so it does not start the cell editor. Every table cell that lists several items uses it: tags in Activities and Events, gadgets in Activities, and the events of a bucket in the dashboard table. Chips take the font size of their cell and are 1.5rem high with a small radius. Events in the dashboard table are plain gray chips. Grid cells that hold it center it vertically (`chipCellStyle`). |
+| `EquipmentPreviewCard` (`features/garage/`) | A bike or gadget name as a button that opens a 13.75rem `Popover` card: photo or placeholder, the nickname (else brand and model) as a link to `/garage?equipment=<id>` with the bike or gadget icon on the right, brand and model below when a nickname exists, and the row "Nächste Wartung" with a status badge that links to `/garage?equipment=<id>&section=maintenance`. No field labels. Data (`useEquipmentPreview`) and the full photo load on the first open and are kept for the life of the cell; a failed photo shows the placeholder. In editable grid cells the click is stopped natively so it does not start the cell editor, and the button is not in the tab order so Enter and F2 still open the editor. Used for the bike and gadget names in Activities and the equipment in Events. |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
 | `DueCountBadge` (`layouts/`) | The navigation's due maintenance count, placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |

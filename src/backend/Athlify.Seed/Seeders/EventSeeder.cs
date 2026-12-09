@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Seed.Seeders;
 
 /// <summary>Random events over the six years before the reference date.</summary>
-public sealed class EventSeeder : ISeeder
+public sealed class EventSeeder(SampleTypes sampleTypes) : ISeeder
 {
     public string Name => "events";
     public IReadOnlyCollection<string> DependsOn => [];
@@ -14,12 +14,13 @@ public sealed class EventSeeder : ISeeder
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
+        var types = await sampleTypes.GetEventTypesAsync(context, cancellationToken);
         var from = context.ReferenceDate.AddYears(-6);
         var events = new Faker<Event>()
             .UseSeed(context.SubSeed(Name))
             .RuleFor(databaseEvent => databaseEvent.UserId, _ => context.UserId)
             .RuleFor(databaseEvent => databaseEvent.Name, faker => faker.Lorem.Sentence(4))
-            .RuleFor(databaseEvent => databaseEvent.Type, faker => faker.PickRandom(Enum.GetValues<EventType>()))
+            .RuleFor(databaseEvent => databaseEvent.Type, faker => faker.PickRandom(types))
             .RuleFor(databaseEvent => databaseEvent.Description, faker => faker.Lorem.Sentence())
             .RuleFor(databaseEvent => databaseEvent.StartDate, faker => faker.Date.BetweenDateOnly(from, context.ReferenceDate))
             .RuleFor(

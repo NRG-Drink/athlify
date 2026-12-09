@@ -1,3 +1,4 @@
+import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
@@ -7,6 +8,7 @@ import {
 } from '../../../features/activities/ActivitiesGridState'
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -27,13 +29,14 @@ const base: Activity = {
   __typename: 'Activity',
   id: 'activity-1',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: roadType,
   time: 5400,
   elapsedTime: null,
   distance: 42.5,
   averageSpeed: 28.3,
   elevationGain: null,
   tss: null,
+  name: null,
   description: 'Feierabendrunde',
   heartRateMin: null,
   heartRateMax: null,
@@ -42,14 +45,16 @@ const base: Activity = {
   effort: null,
   wind: null,
   source: 'MANUAL',
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
 
 const canyon = {
-  __typename: 'Vehicle',
-  id: 'vehicle-1',
+  __typename: 'Bike',
+  id: 'bike-1',
+  uid: 'bike-uid-1',
+  hasPhoto: false,
   brand: 'Canyon',
   model: 'Grail',
   nickname: null,
@@ -59,10 +64,10 @@ const second: Activity = {
   ...base,
   id: 'activity-2',
   date: '2026-10-14T08:00:00Z',
-  type: 'GRAVEL',
+  type: gravelType,
   description: null,
   heartRateAverage: 142,
-  vehicle: canyon,
+  bike: canyon,
   source: 'MERGED',
 }
 
@@ -79,7 +84,8 @@ const rows = (nodes: Activity[]) => ({
 const lookups = (latest: Activity | undefined = base) => ({
   data: {
     latest: { nodes: latest ? [{ id: latest.id, type: latest.type }] : [] },
-    vehicles: { nodes: [canyon], pageInfo: { hasNextPage: false } },
+    activityTypes,
+    bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
         { __typename: 'Gadget', id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
@@ -255,15 +261,362 @@ describe('ActivitiesPage editing', () => {
           description: 'No longer matching',
           time: 5400,
           distance: 42.5,
-          type: 'ROAD',
+          typeId: 'type-road',
         },
       })
       expect(calls(GRID)[1]).toMatchObject({
-        where: { description: { contains: 'Feierabendrunde' } },
+        where: {
+          or: [
+            { name: { contains: 'Feierabendrunde' } },
+            { description: { contains: 'Feierabendrunde' } },
+          ],
+        },
       })
       expect(router.state.location.search).toBe('?q=Feierabendrunde')
       expect(await screen.findByText('Keine passenden Aktivitäten')).toBeInTheDocument()
       expect(screen.queryByText('Feierabendrunde')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('name', () => {
+    const named: Activity = { ...base, name: 'Gotthard' }
+
+    it('saves an edited name and keeps the other values', async () => {
+      showColumns('date', 'name')
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...named, name: 'Furka' } } }
+          : serve([named]).handler(operation),
+      )
+
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: 'Gotthard' })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const editor = await screen.findByDisplayValue('Gotthard')
+      await user.clear(editor)
+      await user.type(editor, 'Furka{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({
+        input: { name: 'Furka', description: 'Feierabendrunde' },
+      })
+    })
+  })
+
+  describe('TSS', () => {
+    const loaded: Activity = { ...base, tss: 1234.5 }
+    const render = () => {
+      showColumns('date', 'tss')
+      return page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: loaded } }
+          : serve([loaded]).handler(operation),
+      )
+    }
+    const openEditor = async ({ user }: ReturnType<typeof render>) => {
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: "1'235" })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      return screen.findByDisplayValue('1234.5')
+    }
+
+    it('saves an edited TSS', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '90,5{Enter}')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { tss: 90.5, distance: 42.5 } })
+    })
+
+    it('clears the TSS', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.keyboard('{Enter}')
+
+      await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
+      expect(view.calls(UPDATE)[0]).toMatchObject({ input: { tss: null } })
+    })
+
+    it('rejects a negative TSS with a message', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '-5{Enter}')
+
+      expect(await screen.findByText('Bitte einen Wert ab 0 eingeben.')).toBeInTheDocument()
+      expect(view.calls(UPDATE)).toHaveLength(0)
+    })
+
+    it('cancels with Escape', async () => {
+      const view = render()
+      const editor = await openEditor(view)
+
+      await view.user.clear(editor)
+      await view.user.type(editor, '5{Escape}')
+
+      await waitFor(() => expect(screen.queryByDisplayValue('5')).not.toBeInTheDocument())
+      expect(view.calls(UPDATE)).toHaveLength(0)
+    })
+  })
+
+  describe('effort, mood and wind', () => {
+    it('saves an edited effort next to the mood and wind cells', async () => {
+      showColumns('date', 'effort', 'mood', 'wind')
+      const rated = { ...base, effort: 5, mood: 3, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...rated, effort: 7 } } }
+          : serve([rated]).handler(operation),
+      )
+      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /5/ })[0])
+      cell.focus()
+      await user.keyboard('{Enter}')
+      const slider = await screen.findByRole('slider', { name: 'Anstrengung' })
+      expect(slider).toHaveAttribute('aria-valuetext', 'Mittel')
+      await user.keyboard('7{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { effort: 7 } })
+    })
+
+    it('opens the wind editor and saves the choice', async () => {
+      showColumns('date', 'wind')
+      const windy = { ...base, wind: 2 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...windy, wind: 4 } } }
+          : serve([windy]).handler(operation),
+      )
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: /Leicht/ })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await screen.findByRole('slider', { name: 'Wind' })
+      await user.keyboard('4{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { wind: 4 } })
+    })
+
+    it('opens the mood editor and saves the choice', async () => {
+      showColumns('date', 'mood')
+      const happy = { ...base, mood: 3 }
+      const { user, calls } = page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: { ...happy, mood: 5 } } }
+          : serve([happy]).handler(operation),
+      )
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: /Neutral/ })[0],
+      )
+      cell.focus()
+      await user.keyboard('{Enter}')
+      await screen.findByRole('slider', { name: 'Stimmung' })
+      await user.keyboard('{End}{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { mood: 5 } })
+    })
+  })
+
+  describe('entity pickers', () => {
+    const editing = (handler?: (operation: string) => unknown) => {
+      const server = serve([base])
+      return page((operation) =>
+        operation === UPDATE
+          ? { data: { updateActivity: base } }
+          : (handler?.(operation) ?? server.handler(operation)),
+      )
+    }
+    const openPicker = async (
+      user: ReturnType<typeof page>['user'],
+      colId: string,
+      name: string,
+    ) => {
+      await activityCell(base.date as string)
+      const cell = await waitFor(() => {
+        const found = table().querySelector<HTMLElement>(`[role="gridcell"][col-id="${colId}"]`)
+        expect(found).not.toBeNull()
+        return found!
+      })
+      await user.click(cell)
+      const search = await screen.findByRole('combobox', { name })
+      await waitFor(() => expect(search).toHaveFocus())
+      return search
+    }
+
+    it.each([
+      ['type', 'Typ', 'gravel', { typeId: 'type-gravel' }],
+      ['bike', 'Fahrrad', 'grail', { bikeId: 'bike-1' }],
+      ['gadgets', 'Gadgets', 'elemnt{ArrowDown} ', { gadgetIds: ['gadget-1'] }],
+      ['tags', 'Tags', 'intervall{ArrowDown} ', { tagIds: ['tag-1'] }],
+    ])('saves what the %s picker selects', async (colId, name, keys, input) => {
+      showColumns('date', colId as (typeof activitiesColumnIds)[number])
+      const { user, calls } = editing()
+      await openPicker(user, colId, name)
+      await user.keyboard(`${keys}{Enter}`)
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input })
+    })
+
+    it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
+      showColumns('date', 'gadgets')
+      const withGadgets = {
+        ...base,
+        gadgets: [
+          { id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+          { id: 'gadget-2', brand: 'Garmin', model: 'Edge', nickname: null },
+        ],
+      }
+      const { user } = page((operation) => serve([withGadgets]).handler(operation))
+      await activityCell(base.date as string)
+      const cell = await waitFor(() => {
+        const found = table().querySelector<HTMLElement>('[role="gridcell"][col-id="gadgets"]')
+        expect(found).not.toBeNull()
+        return found!
+      })
+
+      await user.click(await within(cell).findByRole('button', { name: '1 weitere: Garmin Edge' }))
+
+      const popover = await screen.findByRole('dialog', { name: '1 weitere' })
+      expect(
+        within(popover).getByRole('button', { name: 'Garmin Edge, Details anzeigen' }),
+      ).toBeVisible()
+      expect(screen.queryByRole('combobox', { name: 'Gadgets' })).not.toBeInTheDocument()
+    })
+
+    describe('equipment preview card', () => {
+      const PREVIEW = 'useEquipmentPreviewQuery'
+      const trigger = 'Canyon Grail, Details anzeigen'
+      const bikeCell = async () => {
+        showColumns('date', 'bike')
+        const { user, calls } = page((operation) =>
+          operation === PREVIEW
+            ? {
+                data: {
+                  node: {
+                    __typename: 'Bike',
+                    __isEquipment: 'Bike',
+                    id: 'bike-1',
+                    uid: 'bike-uid-1',
+                    brand: 'Canyon',
+                    model: 'Grail',
+                    nickname: null,
+                    hasPhoto: false,
+                    maintenanceCycles: [
+                      {
+                        id: 'cycle-1',
+                        status: 'OK',
+                        intervalDistance: 2000,
+                        intervalDays: null,
+                        distanceSinceService: 1500,
+                        daysSinceService: null,
+                      },
+                    ],
+                  },
+                },
+              }
+            : serve([second]).handler(operation),
+        )
+        await activityCell(second.date as string)
+        const cell = await waitFor(() => {
+          const found = table().querySelector<HTMLElement>('[role="gridcell"][col-id="bike"]')
+          expect(found).not.toBeNull()
+          return found!
+        })
+        return { user, cell, calls }
+      }
+
+      it('requests nothing until the name is clicked and then shows the links', async () => {
+        const { user, cell, calls } = await bikeCell()
+        const name = await within(cell).findByRole('button', { name: trigger })
+        expect(calls(PREVIEW)).toHaveLength(0)
+
+        await user.click(name)
+
+        const card = await screen.findByRole('dialog', { name: 'Canyon Grail' })
+        expect(
+          await within(card).findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
+        ).toHaveAttribute('href', '/garage?equipment=bike-1')
+        expect(
+          within(card).getByRole('link', { name: 'Nächste Wartung in 500 km, Wartung öffnen' }),
+        ).toHaveAttribute('href', '/garage?equipment=bike-1&section=maintenance')
+        expect(calls(PREVIEW)).toHaveLength(1)
+      })
+
+      it('closes with Escape and uses the cache when it opens again', async () => {
+        const { user, cell, calls } = await bikeCell()
+        const name = await within(cell).findByRole('button', { name: trigger })
+
+        await user.click(name)
+        await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })
+        await user.keyboard('{Escape}')
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+        await user.click(name)
+
+        expect(await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })).toBeVisible()
+        expect(calls(PREVIEW)).toHaveLength(1)
+      })
+
+      it('does not open the editor when the name is clicked', async () => {
+        const { user, cell } = await bikeCell()
+
+        await user.click(await within(cell).findByRole('button', { name: trigger }))
+
+        await screen.findByRole('dialog', { name: 'Canyon Grail' })
+        expect(screen.queryByRole('combobox', { name: 'Fahrrad' })).not.toBeInTheDocument()
+      })
+
+      it('opens the editor when the cell is clicked beside the name', async () => {
+        const { user, cell } = await bikeCell()
+        await within(cell).findByRole('button', { name: trigger })
+
+        await user.click(cell)
+
+        expect(await screen.findByRole('combobox', { name: 'Fahrrad' })).toBeInTheDocument()
+      })
+
+      it('opens the editor with Enter on the cell', async () => {
+        const { user, cell } = await bikeCell()
+        await within(cell).findByRole('button', { name: trigger })
+
+        cell.focus()
+        await user.keyboard('{Enter}')
+
+        expect(await screen.findByRole('combobox', { name: 'Fahrrad' })).toBeInTheDocument()
+      })
+    })
+
+    it('creates a tag inside the picker and saves it', async () => {
+      showColumns('date', 'tags')
+      const { user, calls } = editing((operation) =>
+        operation === 'useCreateTagMutation'
+          ? { data: { createTag: { id: 'tag-2', name: 'Winter', color: null } } }
+          : undefined,
+      )
+      const search = await openPicker(user, 'tags', 'Tags')
+      await user.keyboard('Winter{Enter}')
+
+      await waitFor(() =>
+        expect(screen.getByRole('option', { name: 'Winter' })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        ),
+      )
+      expect(search).toHaveFocus()
+      await user.keyboard('{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { tagIds: ['tag-2'] } })
     })
   })
 
@@ -312,7 +665,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '2:00')
+      await edit(view, '1:45:00', 'Gesamtzeit', '2:00')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 5400, elapsedTime: 7200 } })
@@ -322,7 +675,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'elapsedTime')
       const view = render()
 
-      await edit(view, '1:45', 'Gesamtzeit', '')
+      await edit(view, '1:45:00', 'Gesamtzeit', '')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { elapsedTime: null } })
@@ -332,7 +685,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '1:40')
+      await edit(view, '1:30:00', 'Dauer', '1:40')
 
       await waitFor(() => expect(view.calls(UPDATE)).toHaveLength(1))
       expect(view.calls(UPDATE)[0]).toMatchObject({ input: { time: 6000, elapsedTime: 6300 } })
@@ -342,7 +695,7 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'time')
       const view = render()
 
-      await edit(view, '1:30', 'Dauer', '2:00')
+      await edit(view, '1:30:00', 'Dauer', '2:00')
 
       expect(
         await screen.findByText('Die Gesamtzeit darf nicht kürzer als die Dauer sein.'),
@@ -363,7 +716,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -372,15 +725,15 @@ describe('ActivitiesPage editing', () => {
       await user.clear(editor)
       await user.type(editor, `${'9'.repeat(400)}:00{Enter}`)
 
-      expect(await screen.findByText('Höchstens 596523:14 Std.')).toBeInTheDocument()
+      expect(await screen.findByText('Höchstens 596523:14:07.')).toBeInTheDocument()
       await waitFor(() =>
-        expect(within(table()).getAllByRole('gridcell', { name: '1:30' }).length).toBeGreaterThan(
-          0,
-        ),
+        expect(
+          within(table()).getAllByRole('gridcell', { name: '1:30:00' }).length,
+        ).toBeGreaterThan(0),
       )
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.
-      expect(screen.getAllByText('Höchstens 596523:14 Std.')).toHaveLength(1)
+      expect(screen.getAllByText('Höchstens 596523:14:07.')).toHaveLength(1)
     }, 30_000)
 
     it('saves a duration picked from the hours and minutes', async () => {
@@ -390,7 +743,7 @@ describe('ActivitiesPage editing', () => {
       )
 
       const cell = await waitFor(
-        () => within(table()).getAllByRole('gridcell', { name: '1:30' })[0],
+        () => within(table()).getAllByRole('gridcell', { name: '1:30:00' })[0],
       )
       cell.focus()
       await user.keyboard('{Enter}')
@@ -404,7 +757,7 @@ describe('ActivitiesPage editing', () => {
         within(screen.getByRole('group', { name: 'Minuten' })).getByRole('button', { name: '15' }),
       )
       const editor = screen.getByRole('textbox', { name: 'Dauer' })
-      expect(editor).toHaveValue('2:15')
+      expect(editor).toHaveValue('2:15:00')
       editor.focus()
       await user.keyboard('{Enter}')
 
@@ -555,11 +908,11 @@ describe('ActivitiesPage editing', () => {
       ...base,
       id: 'activity-3',
       date: '2026-10-20T06:00:00Z',
-      type: 'GRAVEL',
+      type: gravelType,
       time: 3600,
       distance: 30,
       description: null,
-      vehicle: canyon,
+      bike: canyon,
     }
 
     const creating = (before: Activity[], after: Activity[], latest?: Activity) => {
@@ -579,10 +932,10 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'GRAVEL',
+        typeId: 'type-gravel',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
@@ -599,18 +952,18 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'ROAD',
+        typeId: 'type-road',
         time: 60,
         distance: 0,
         description: 'Neue Aktivität',
-        vehicleId: null,
+        bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
       expect(await screen.findByText('Aktivität gespeichert.')).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID)).toHaveLength(2))
       expect(calls(GRID).at(-1)).toMatchObject({
-        first: 20,
+        first: GRID_PAGE_SIZE,
         order: [{ distance: 'DESC' }, { id: 'DESC' }],
       })
       await waitFor(() => expect(screen.getByText('3 Aktivitäten')).toBeInTheDocument())
@@ -620,7 +973,7 @@ describe('ActivitiesPage editing', () => {
     it('says so when the active filters hide the new activity', async () => {
       const { user, calls, router } = page(
         creating([base, second], [base, second]),
-        '/activities?type=GRAVEL',
+        '/activities?type=type-gravel',
       )
       await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
 
@@ -628,8 +981,8 @@ describe('ActivitiesPage editing', () => {
         await screen.findByText('Aktivität gespeichert. Die aktiven Filter blenden sie aus.'),
       ).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
-      expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { in: ['GRAVEL'] } } })
-      expect(router.state.location.search).toBe('?type=GRAVEL')
+      expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { id: { in: ['type-gravel'] } } } })
+      expect(router.state.location.search).toBe('?type=type-gravel')
     })
 
     it('can add the first activity from the empty state', async () => {
@@ -638,10 +991,10 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
-        type: 'ROAD',
+        typeId: 'type-road',
         time: 60,
         distance: 0,
-        vehicleId: null,
+        bikeId: null,
       })
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })

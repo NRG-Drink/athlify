@@ -7,7 +7,7 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,16 +24,18 @@ public sealed class UserDataDeletion
     public static readonly Type[] OwnedEntityTypes =
     [
         typeof(Activity),
+        typeof(ActivityType),
         typeof(RefreshToken),
         typeof(BodyStats),
         typeof(Event),
+        typeof(EventType),
         typeof(WahooConnection),
         typeof(WahooCredentials),
         typeof(WahooSkippedWorkout),
         typeof(SavedView),
         typeof(Tag),
-        typeof(VehiclePhoto),
-        typeof(Vehicle),
+        typeof(BikePhoto),
+        typeof(Bike),
         typeof(Gadget),
         typeof(MaintenanceCycle),
     ];
@@ -41,16 +43,18 @@ public sealed class UserDataDeletion
     public async Task RemoveAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)
     {
         await RemoveOwnedAsync<Activity>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<ActivityType>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<RefreshToken>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<BodyStats>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Event>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<EventType>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<WahooConnection>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<WahooCredentials>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<WahooSkippedWorkout>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<SavedView>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
-        await RemoveOwnedAsync<VehiclePhoto>(db, user.Id, cancellationToken);
-        await RemoveOwnedAsync<Vehicle>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<BikePhoto>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<Bike>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);
 

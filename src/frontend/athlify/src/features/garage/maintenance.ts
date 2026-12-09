@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
 import { LuCircleCheck, LuCircleHelp, LuClock3, LuGauge, LuTriangleAlert } from 'react-icons/lu'
-import { vehicleLabel } from '../../lib/equipment'
-import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
+import { equipmentLabel } from '../../lib/equipment'
+import type { EquipmentItem, MaintenanceCycle } from './garageTypes'
 
 interface StatusStyle {
   /** Semantic color token with `fg` and `subtle` steps. */
@@ -28,13 +28,10 @@ export interface MaintenanceEntry {
   equipment: string
 }
 
-export function maintenanceEntries(
-  vehicles: readonly Vehicle[],
-  gadgets: readonly Gadget[],
-): MaintenanceEntry[] {
-  return [...vehicles, ...gadgets]
+export function maintenanceEntries(equipment: readonly EquipmentItem[]): MaintenanceEntry[] {
+  return equipment
     .flatMap((item) =>
-      item.maintenanceCycles.map((cycle) => ({ cycle, equipment: vehicleLabel(item) })),
+      item.maintenanceCycles.map((cycle) => ({ cycle, equipment: equipmentLabel(item) })),
     )
     .sort((a, b) => statusStyle(a.cycle.status).rank - statusStyle(b.cycle.status).rank)
 }
@@ -61,4 +58,36 @@ export function equipmentStatus(cycles: readonly MaintenanceCycle[]) {
     if (count(status) > 0) return { status, count: count(status) }
   }
   return null
+}
+
+/** The most urgent interval of an item and what is left of it, by distance or days. */
+export interface NextMaintenance {
+  status: string
+  /** Kilometres left, rounded; negative when overdue. Null when the interval has no distance. */
+  distanceLeft: number | null
+  /** Days left; negative when overdue. Null when the interval has no days. */
+  daysLeft: number | null
+}
+
+export function nextMaintenance(
+  cycles: readonly Pick<
+    MaintenanceCycle,
+    'status' | 'intervalDistance' | 'intervalDays' | 'distanceSinceService' | 'daysSinceService'
+  >[],
+): NextMaintenance | null {
+  const [cycle] = [...cycles]
+    .filter((candidate) => candidate.status !== 'INACTIVE')
+    .sort((a, b) => statusStyle(a.status).rank - statusStyle(b.status).rank)
+  if (!cycle) return null
+  return {
+    status: cycle.status,
+    distanceLeft:
+      cycle.intervalDistance == null
+        ? null
+        : Math.round(cycle.intervalDistance - (cycle.distanceSinceService ?? 0)),
+    daysLeft:
+      cycle.intervalDays == null || cycle.daysSinceService == null
+        ? null
+        : cycle.intervalDays - cycle.daysSinceService,
+  }
 }

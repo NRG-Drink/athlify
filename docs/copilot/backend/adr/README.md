@@ -14,7 +14,7 @@ considered before creating a backend-specific ADR.
 
 | ADR | Title | Status |
 |---|---|---|
-| [ADR-011](ADR-011-ef-core-migrations.md) | EF Core migrations for the schema; endpoint tests on EF Core InMemory | Proposed |
+| [ADR-011](ADR-011-ef-core-migrations.md) | EF Core migrations for production; endpoint tests on InMemory and SQLite | Proposed |
 | [ADR-013](ADR-013-admin-user-management.md) | Admin user management bypasses the Owner filter for `User` only and checks the role in the database | Proposed |
 | [ADR-023](ADR-023-password-hashing.md) | Passwords are hashed with the ASP.NET Core PBKDF2 hasher and upgraded at login | Proposed |
 | [ADR-024](ADR-024-first-run-setup.md) | First-run setup derives its state from the data and is protected by an in-memory setup token | Proposed |
@@ -25,6 +25,7 @@ The API style is a shared decision; see
 enforcement, the value domains and the validation error contract are shared
 decisions too ([ADR-009](../../adr/ADR-009-ownership-query-filters.md),
 [ADR-010](../../adr/ADR-010-activity-and-event-value-domains.md),
+[ADR-026](../../adr/ADR-026-mood-and-wind-as-integers.md),
 [ADR-015](../../adr/ADR-015-validation-error-contract.md)). The backend
 is under `src/backend/Athlify.Api/`. An implementation detail there is not an
 accepted architectural decision until it is recorded here.

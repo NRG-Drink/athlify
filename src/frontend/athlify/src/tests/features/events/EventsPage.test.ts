@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { GridDateFilter } from '../../../components/ag-grid/GridDateFilter'
 import i18next from 'i18next'
-import { createEventsColumnDefs, formatEventTags } from '../../../features/events/EventsGridColumns'
+import { createEventsColumnDefs } from '../../../features/events/EventsGridColumns'
 import { clearNoOpGridFilters } from '../../../components/ag-grid/GridFilterParams'
 import { getGridQuery } from '../../../features/events/EventsGridQuery'
 import {
@@ -16,6 +16,7 @@ import {
   serializeEventsColumnState,
 } from '../../../features/events/EventsGridState'
 import { toGraphQLDate } from '../../../features/events/useEventsPageState'
+import { pruneEventTypeFilter } from '../../../features/events/pruneEventTypeFilter'
 
 describe('EventsPage grid type filter', () => {
   it('preserves date-only URL filters in time zones west of UTC', () => {
@@ -28,26 +29,19 @@ describe('EventsPage grid type filter', () => {
     }
   })
 
-  it('formats event tags for the grid and uses the empty value when none are assigned', () => {
-    expect(formatEventTags([{ name: 'Spring rides' }, { name: 'Training' }], '—')).toBe(
-      'Spring rides, Training',
-    )
-    expect(formatEventTags([], '—')).toBe('—')
-  })
-
   it('sends selected event types to the server while retaining other filters', () => {
     const baseWhere = { name: { contains: 'service' } }
     const query = getGridQuery([], { type: { values: ['REPAIR', 'GOAL'] } }, baseWhere)
 
     expect(query.where).toEqual({
-      and: [baseWhere, { type: { in: ['REPAIR', 'GOAL'] } }],
+      and: [baseWhere, { type: { id: { in: ['REPAIR', 'GOAL'] } } }],
     })
   })
 
   it('keeps an empty selection as a filter that matches no types', () => {
     const query = getGridQuery([], { type: { values: [] } }, null)
 
-    expect(query.where).toEqual({ type: { in: [] } })
+    expect(query.where).toEqual({ type: { id: { in: [] } } })
   })
 
   it('round-trips grid filters as readable URL parameters and sorting without dropping other arguments', () => {
@@ -125,9 +119,9 @@ describe('EventsPage grid type filter', () => {
     ['startsWith', 'startsWith'],
     ['endsWith', 'endsWith'],
   ])('translates the %s text filter to the backend operator', (type, operator) => {
-    expect(
-      getGridQuery([], { name: { filter: 'ride', type } }, null).where,
-    ).toEqual({ name: { [operator]: 'ride' } })
+    expect(getGridQuery([], { name: { filter: 'ride', type } }, null).where).toEqual({
+      name: { [operator]: 'ride' },
+    })
   })
 
   it.each([
@@ -168,6 +162,22 @@ describe('EventsPage grid type filter', () => {
     expect(getGridQuery([], { startDate: { type } }, null).where).toEqual(expected)
   })
 
+  it('sorts the type column by the type name', () => {
+    expect(getGridQuery([{ colId: 'type', sort: 'asc' }], {}, null).order).toEqual([
+      { type: { name: 'ASC' } },
+      { id: 'ASC' },
+    ])
+  })
+
+  it.each([
+    ['keeps known types', ['a'], { type: { values: ['a'] } }],
+    ['drops a deleted type', ['a', 'gone'], { type: { values: ['a'] } }],
+    ['removes a filter of only deleted types', ['gone'], {}],
+    ['keeps an empty selection', [], { type: { values: [] } }],
+  ])('%s', (_, values, expected) => {
+    expect(pruneEventTypeFilter({ type: { values } }, new Set(['a']))).toEqual(expected)
+  })
+
   it('translates a tag blank filter to an empty tag collection', () => {
     expect(getGridQuery([], { tags: { type: 'blank' } }, null).where).toEqual({
       tags: { none: {} },
@@ -175,7 +185,7 @@ describe('EventsPage grid type filter', () => {
   })
 
   it('does not send a backend clause for the default none filter', () => {
-    const baseWhere = { type: { eq: 'REPAIR' as const } }
+    const baseWhere = { name: { eq: 'Repair' } }
     expect(getGridQuery([], { name: { type: 'none' } }, baseWhere).where).toEqual(baseWhere)
     expect(getGridQuery([], { name: { type: 'none' } }, null).where).toBeNull()
   })
@@ -228,10 +238,20 @@ describe('EventsPage grid type filter', () => {
       pinnedEventIds: new Set(),
       onDelete: () => {},
       onTogglePin: () => {},
+      types: [],
+      onCreateType: () => {},
+      isCreatingType: false,
+      tags: [],
+      equipment: [],
+      onCreateTag: () => {},
+      isCreatingTag: false,
     })
     const textColumn = columns.find(({ field }) => field === 'name')
     const dateColumn = columns.find(({ field }) => field === 'startDate')
-    const textParams = textColumn?.filterParams as { defaultOption?: string; filterOptions?: { displayKey?: string; displayName?: string }[] }
+    const textParams = textColumn?.filterParams as {
+      defaultOption?: string
+      filterOptions?: { displayKey?: string; displayName?: string }[]
+    }
     const dateParams = dateColumn?.filterParams as { namespace?: string }
 
     expect(textParams.defaultOption).toBe('none')

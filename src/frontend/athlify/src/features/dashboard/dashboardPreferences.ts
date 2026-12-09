@@ -18,6 +18,7 @@ import {
   parseTrackMetric,
   type ChartKind,
 } from './dashboardMetrics'
+import type { KnownActivityIds } from '../activities/activityFilters'
 
 export const DASHBOARD_VIEW_STORAGE_KEY = 'athlify.dashboard.view.v1'
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
@@ -216,6 +217,23 @@ export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
   serialize: ({ search }) => ({ search }),
 }
 
+/** A preset's search without deleted types and tags, to compare it with the current search. */
+function withoutDeletedIds(search: string, known: KnownActivityIds | undefined) {
+  const params = new URLSearchParams(search)
+  let changed = false
+  for (const [param, existing] of [
+    ['type', known?.typeIds],
+    ['tag', known?.tagIds],
+  ] as const) {
+    const ids = params.getAll(param)
+    if (!existing || ids.every((id) => existing.has(id))) continue
+    changed = true
+    params.delete(param)
+    for (const id of ids.filter((value) => existing.has(value))) params.append(param, id)
+  }
+  return changed ? params.toString() : search
+}
+
 /**
  * The user's saved presets as the controls of the preset picker: `search` is the current URL
  * search of the filters, and `applySearch` replaces it with a preset's.
@@ -223,12 +241,16 @@ export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
 export function useDashboardViews(
   search: string,
   applySearch: (search: string) => void,
+  known?: KnownActivityIds,
 ): SavedViewControls<DashboardView> {
   const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
   const current = useMemo(() => ({ search }), [search])
   const apply = useCallback((view: DashboardView) => applySearch(view.search), [applySearch])
   const clear = useCallback(() => applySearch(''), [applySearch])
-  const matches = useCallback((view: DashboardView) => view.search === search, [search])
+  const matches = useCallback(
+    (view: DashboardView) => withoutDeletedIds(view.search, known) === search,
+    [known, search],
+  )
 
   return useSavedViewControls({
     savedViews,

@@ -1,3 +1,4 @@
+using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Events;
@@ -12,5 +13,26 @@ public static partial class EventObjectType
             .IdField(x => x.Id)
             .ResolveNodeWith(typeof(EventNode).GetMethod(nameof(EventNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
+        descriptor.Ignore(x => x.TypeId);
+        descriptor.Ignore(x => x.BikeId);
+        descriptor.Ignore(x => x.GadgetId);
+        descriptor.Ignore(x => x.Bike);
+        descriptor.Ignore(x => x.Gadget);
+    }
+
+    /// <summary>The bicycle or gadget the Event concerns; empty for an Event without equipment.</summary>
+    public static async Task<Equipment?> GetEquipmentAsync(
+        [Parent(requires: nameof(Event.BikeId) + "," + nameof(Event.GadgetId))] Event @event,
+        EventEquipmentDataLoader equipment,
+        CancellationToken cancellationToken)
+    {
+        if (@event.BikeId is { } bikeId)
+        {
+            return await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Bike, bikeId), cancellationToken);
+        }
+
+        return @event.GadgetId is { } gadgetId
+            ? await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Gadget, gadgetId), cancellationToken)
+            : null;
     }
 }

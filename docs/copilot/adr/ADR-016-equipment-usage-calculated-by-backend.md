@@ -9,7 +9,7 @@
 The Garage (#88) has to show how far each bicycle and gadget has been ridden
 and which maintenance is due (#137). Maintenance cycles store only their
 intervals (`intervalDistance`, `intervalDays`) and `lastServiceDate`.
-Activities carry the distance and link to one bicycle (`vehicleId`) and to
+Activities carry the distance and link to one bicycle (`bikeId`) and to
 any number of gadgets.
 
 Gadgets are linked to activities only by hand. Strava activities name the
@@ -57,7 +57,7 @@ because it needs the whole filtered history anyway.
 
 The GraphQL fields are:
 
-- `Vehicle.totalDistance` and `Gadget.totalDistance`;
+- `Bike.totalDistance` and `Gadget.totalDistance`;
 - `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`;
 - `dueMaintenanceCycleCount` on the query root, the number of the caller's
   cycles with status `DUE`, for the navigation badge (added with #166, while
@@ -108,7 +108,7 @@ ADR was still proposed.
     on.
   - `MaintenanceProgressQuery` calculates cycle progress from the rides since
     the earliest last service of the selected cycles.
-  - Class-based GreenDonut DataLoaders (`VehicleDistanceDataLoader`,
+  - Class-based GreenDonut DataLoaders (`BikeDistanceDataLoader`,
     `GadgetDistanceDataLoader`, `MaintenanceProgressDataLoader`) batch per
     list.
   - Each batch uses its own DI scope and `AthlifyDbContext`, because the

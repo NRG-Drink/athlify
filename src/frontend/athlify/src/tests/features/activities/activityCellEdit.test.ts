@@ -7,19 +7,20 @@ const t = i18next.getFixedT('de')
 
 const row: ActivityInputSource = {
   date: '2025-05-15T07:30:00.000Z',
-  type: 'ROAD',
+  type: { id: 'type-road' },
   time: 5400,
   elapsedTime: 9000,
   distance: 42.5,
   elevationGain: 300,
+  tss: 80,
   description: 'Morning ride',
   heartRateMin: 110,
   heartRateAverage: 140,
   heartRateMax: 170,
-  mood: 'GOOD',
+  mood: 4,
   effort: 5,
-  wind: 'LIGHT',
-  vehicle: { id: 'vehicle-1' },
+  wind: 2,
+  bike: { id: 'bike-1' },
   gadgets: [{ id: 'gadget-1' }],
   tags: [{ id: 'tag-1' }],
 }
@@ -27,7 +28,7 @@ const row: ActivityInputSource = {
 describe('activityInputFromCellChange', () => {
   it('keeps the elapsed time when another cell changes, and clears or sets it from its own', () => {
     expect(activityInputFromCellChange(row, 'distance', '50', t)).toMatchObject({
-      input: { elapsedTime: 9000 },
+      input: { elapsedTime: 9000, tss: 80 },
     })
     expect(activityInputFromCellChange(row, 'elapsedTime', '2:45', t)).toMatchObject({
       input: { elapsedTime: 9900 },
@@ -54,7 +55,7 @@ describe('activityInputFromCellChange', () => {
         date: row.date,
         time: 7500,
         distance: 42.5,
-        vehicleId: 'vehicle-1',
+        bikeId: 'bike-1',
         gadgetIds: ['gadget-1'],
         tagIds: ['tag-1'],
       },
@@ -89,8 +90,16 @@ describe('activityInputFromCellChange', () => {
     })
     for (const duration of ['600000:00', `${'9'.repeat(400)}:00`])
       expect(activityInputFromCellChange(row, 'time', duration, t)).toEqual({
-        error: 'Höchstens 596523:14 Std.',
+        error: 'Höchstens 596523:14:07.',
       })
+  })
+
+  it.each([
+    ['-1', 'Bitte einen Wert ab 0 eingeben.'],
+    ['viel', 'Bitte eine Zahl eingeben.'],
+    ['10001', 'Höchstens 10000 TSS.'],
+  ])('rejects a TSS of %s', (value, error) => {
+    expect(activityInputFromCellChange(row, 'tss', value, t)).toEqual({ error })
   })
 
   it('ignores columns which are not editable activity inputs', () => {
@@ -98,22 +107,25 @@ describe('activityInputFromCellChange', () => {
   })
 
   it.each([
-    ['type', 'GRAVEL', { type: 'GRAVEL' }],
+    ['type', 'type-gravel', { typeId: 'type-gravel' }],
+    ['name', 'Gotthard', { name: 'Gotthard' }],
     ['description', 'Intervalle', { description: 'Intervalle' }],
     ['distance', '50,5', { distance: 50.5 }],
     ['elevationGain', '', { elevationGain: null }],
+    ['tss', '120,5', { tss: 120.5 }],
+    ['tss', '', { tss: null }],
     ['heartRateMin', '100', { heartRateMin: 100 }],
     ['heartRateMax', '180', { heartRateMax: 180 }],
     ['effort', '8', { effort: 8 }],
     ['mood', '', { mood: null }],
     ['wind', '', { wind: null }],
-    ['vehicle', '', { vehicleId: null }],
+    ['bike', '', { bikeId: null }],
     ['tags', [], { tagIds: [] }],
   ])('writes an edit of the %s column', (column, value, changed) => {
     expect(activityInputFromCellChange(row, column, value, t)).toMatchObject({ input: changed })
   })
 
-  it.each(['type', 'mood', 'wind'])('rejects an unknown %s', (column) => {
+  it.each(['mood', 'wind'])('rejects an unknown %s', (column) => {
     expect(activityInputFromCellChange(row, column, 'NOPE', t)).toEqual({
       error: expect.any(String),
     })

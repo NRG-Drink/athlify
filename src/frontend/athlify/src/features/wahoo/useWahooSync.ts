@@ -21,10 +21,13 @@ const previewMutation = graphql`
         ride {
           wahooWorkoutId
           date
-          type
+          type {
+            id
+            name
+          }
           time
           distance
-          description
+          name
         }
         match {
           activityId
@@ -48,7 +51,7 @@ const importMutation = graphql`
       staleCount
       singleRide {
         date
-        description
+        name
         distance
         time
         elevationGain

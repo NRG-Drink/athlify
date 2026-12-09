@@ -51,8 +51,8 @@ public class SeedRegistryTests
     {
         var names = Names(CreateRegistry().Resolve(["maintenance-cycles"], includePrerequisites: true));
 
-        await Assert.That(names).IsEquivalentTo(new[] { "tags", "vehicles", "gadgets", "maintenance-cycles" });
-        await Assert.That(Array.IndexOf(names, "vehicles")).IsLessThan(Array.IndexOf(names, "gadgets"));
+        await Assert.That(names).IsEquivalentTo(new[] { "tags", "bikes", "gadgets", "maintenance-cycles" });
+        await Assert.That(Array.IndexOf(names, "bikes")).IsLessThan(Array.IndexOf(names, "gadgets"));
     }
 
     [Test]

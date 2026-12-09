@@ -7,14 +7,14 @@ namespace Athlify.Api.Domain.Wahoo;
 public sealed record WahooRide(
     long WorkoutId,
     DateTime Date,
-    ActivityType Type,
+    string TypeKey,
     int Time,
     int? ElapsedTime,
     double Distance,
     double? ElevationGain,
     int? HeartRateAverage,
     double? Tss,
-    string? Description,
+    string? Name,
     string? TimeZone);
 
 /// <summary>A manual activity a Wahoo ride may be the same as.</summary>
@@ -40,20 +40,20 @@ public sealed record WahooImportPlan(
 /// <summary>Translates Wahoo workouts into activity values and finds likely duplicates. Reads and writes nothing.</summary>
 public sealed class WahooImportPlanner
 {
-    private static readonly IReadOnlyDictionary<int, ActivityType> Types = new Dictionary<int, ActivityType>
+    private static readonly IReadOnlyDictionary<int, string> TypeKeys = new Dictionary<int, string>
     {
-        [0] = ActivityType.Road,
-        [11] = ActivityType.Gravel,
-        [12] = ActivityType.Indoor,
-        [13] = ActivityType.Mountain,
-        [14] = ActivityType.Road,
-        [15] = ActivityType.Road,
-        [16] = ActivityType.Road,
-        [49] = ActivityType.Indoor,
-        [61] = ActivityType.Indoor,
-        [64] = ActivityType.Road,
-        [68] = ActivityType.Indoor,
-        [70] = ActivityType.Road,
+        [0] = ActivityType.RoadKey,
+        [11] = ActivityType.GravelKey,
+        [12] = ActivityType.IndoorKey,
+        [13] = ActivityType.MountainKey,
+        [14] = ActivityType.RoadKey,
+        [15] = ActivityType.RoadKey,
+        [16] = ActivityType.RoadKey,
+        [49] = ActivityType.IndoorKey,
+        [61] = ActivityType.IndoorKey,
+        [64] = ActivityType.RoadKey,
+        [68] = ActivityType.IndoorKey,
+        [70] = ActivityType.RoadKey,
     };
 
     private const double MatchShare = 0.10;
@@ -76,13 +76,13 @@ public sealed class WahooImportPlanner
         foreach (var workout in workouts.DistinctBy(w => w.Id))
         {
             if (workout.Summary is not { } summary
-                || !Types.TryGetValue(workout.TypeId, out var type)
+                || !TypeKeys.TryGetValue(workout.TypeId, out var typeKey)
                 || knownWorkoutIds.Contains(workout.Id))
             {
                 continue;
             }
 
-            if (ToRide(workout, summary, type, now) is { } ride)
+            if (ToRide(workout, summary, typeKey, now) is { } ride)
             {
                 rides.Add(ride);
             }
@@ -100,7 +100,7 @@ public sealed class WahooImportPlanner
             skipped);
     }
 
-    private WahooRide? ToRide(WahooWorkout workout, WahooWorkoutSummary summary, ActivityType type, DateTime now)
+    private WahooRide? ToRide(WahooWorkout workout, WahooWorkoutSummary summary, string typeKey, DateTime now)
     {
         var date = UtcDateTime.Normalize(workout.Starts);
         if (RoundedPositive(summary.MovingSeconds) is not { } time
@@ -111,20 +111,20 @@ public sealed class WahooImportPlanner
 
         var elapsed = RoundedPositive(summary.ElapsedSeconds);
         var heartRate = RoundedPositive(summary.HeartRateAverage);
-        var description = Text.OrNull(workout.Name);
+        var name = Text.OrNull(workout.Name);
         return new WahooRide(
             workout.Id,
             date,
-            type,
+            typeKey,
             time,
             elapsed >= time ? elapsed : null,
             summary.DistanceMeters is >= 0 and var meters ? meters / 1000 : 0,
             summary.AscentMeters is >= 0 ? summary.AscentMeters : null,
             heartRate is >= ActivityValidation.MinHeartRate and <= ActivityValidation.MaxHeartRate ? heartRate : null,
-            summary.Tss is > 0 ? summary.Tss : null,
-            description?.Length > ActivityValidation.MaxDescriptionLength
-                ? description[..ActivityValidation.MaxDescriptionLength]
-                : description,
+            summary.Tss is > 0 and <= ActivityValidation.MaxTss ? summary.Tss : null,
+            name?.Length > ActivityValidation.MaxNameLength
+                ? name[..ActivityValidation.MaxNameLength]
+                : name,
             summary.TimeZone);
     }
 

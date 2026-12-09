@@ -5,7 +5,7 @@ import { Checklist } from '../../components/Checklist'
 import { FormDialog } from '../../components/FormDialog'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
-import { equipmentOptionLabel, vehicleLabel } from '../../lib/equipment'
+import { equipmentOptionLabel, equipmentLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { EquipmentFields } from './EquipmentFields'
 import {
@@ -19,19 +19,19 @@ import {
 } from './equipmentValues'
 import { PhotoField, type PhotoChange } from './PhotoField'
 import { TagPicker } from './TagPicker'
-import type { Gadget, Vehicle } from './garageTypes'
+import type { Gadget, Bike } from './garageTypes'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
 
 export type EquipmentDialog =
-  { kind: 'vehicle'; item: Vehicle | null } | { kind: 'gadget'; item: Gadget | null }
+  { kind: 'bike'; item: Bike | null } | { kind: 'gadget'; item: Gadget | null }
 
-export type SavedEquipment = ({ kind: 'vehicle'; uid: string } & PhotoChange) | { kind: 'gadget' }
+export type SavedEquipment = ({ kind: 'bike'; uid: string } & PhotoChange) | { kind: 'gadget' }
 
 interface EquipmentFormDialogProps {
   dialog: EquipmentDialog
-  vehicles: readonly Vehicle[]
-  hasMoreVehicles: boolean
+  bikes: readonly Bike[]
+  hasMoreBikes: boolean
   tags: GaragePageQuery$data['tags']
   onClose: () => void
   /** The server confirmed the save. */
@@ -39,14 +39,14 @@ interface EquipmentFormDialogProps {
 }
 
 const titleKeys = {
-  vehicle: { add: 'garage.bicycles.addTitle', edit: 'garage.bicycles.editTitle' },
+  bike: { add: 'garage.bicycles.addTitle', edit: 'garage.bicycles.editTitle' },
   gadget: { add: 'garage.gadgets.addTitle', edit: 'garage.gadgets.editTitle' },
 }
 
 export function EquipmentFormDialog({
   dialog,
-  vehicles,
-  hasMoreVehicles,
+  bikes,
+  hasMoreBikes,
   tags,
   onClose,
   onSaved,
@@ -55,8 +55,8 @@ export function EquipmentFormDialog({
   const mutations = useGarageMutations()
   const { createTag, isCreating } = useCreateTag(tags?.__id)
   const [values, setValues] = useState<EquipmentFormValues>(() => toEquipmentValues(dialog.item))
-  const [vehicleIds, setVehicleIds] = useState<string[]>(() =>
-    dialog.kind === 'gadget' ? (dialog.item?.vehicles.map((vehicle) => vehicle.id) ?? []) : [],
+  const [bikeIds, setBikeIds] = useState<string[]>(() =>
+    dialog.kind === 'gadget' ? (dialog.item?.bikes.map((bike) => bike.id) ?? []) : [],
   )
   const [photo, setPhoto] = useState<PhotoChange>({ photoFile: null, removePhoto: false })
   const [errors, setErrors] = useState<EquipmentErrors>({})
@@ -97,19 +97,16 @@ export function EquipmentFormDialog({
     showErrors(found)
     if (Object.keys(found).length > 0) return
     const input = toEquipmentInput(values)
-    if (dialog.kind === 'vehicle') {
-      const callbacks = {
-        onSuccess: (uid: string) => onSaved({ kind: 'vehicle', uid, ...photo }),
+    mutations.saveEquipment(
+      { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds },
+      {
+        onSuccess: (uid) =>
+          onSaved(
+            dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' },
+          ),
         onFieldErrors: showErrors,
-      }
-      if (dialog.item) mutations.updateVehicle(dialog.item.id, input, callbacks)
-      else mutations.createVehicle(input, callbacks)
-      return
-    }
-    const gadget = { ...input, vehicleIds }
-    const callbacks = { onSuccess: () => onSaved({ kind: 'gadget' }), onFieldErrors: showErrors }
-    if (dialog.item) mutations.updateGadget(dialog.item.id, gadget, callbacks)
-    else mutations.createGadget(gadget, callbacks)
+      },
+    )
   }
 
   const today = localDateKey(new Date())
@@ -126,12 +123,12 @@ export function EquipmentFormDialog({
       size="lg"
     >
       <Stack ref={bodyRef} gap="4">
-        {dialog.kind === 'vehicle' && (
+        {dialog.kind === 'bike' && (
           <PhotoField
             value={photo}
             onChange={setPhoto}
             hasPhoto={dialog.item?.hasPhoto ?? false}
-            name={dialog.item ? vehicleLabel(dialog.item) : title}
+            name={dialog.item ? equipmentLabel(dialog.item) : title}
           />
         )}
         <EquipmentFields
@@ -151,7 +148,7 @@ export function EquipmentFormDialog({
           }
         >
           {dialog.kind === 'gadget' &&
-            (vehicles.length === 0 ? (
+            (bikes.length === 0 ? (
               <Text textStyle="sm" color="fg.muted">
                 {t('garage.form.noBicycles')}
               </Text>
@@ -159,14 +156,14 @@ export function EquipmentFormDialog({
               <Checklist
                 label={t('garage.fields.mountedOn')}
                 showLabel
-                options={vehicles.map((vehicle) => ({
-                  id: vehicle.id,
-                  label: equipmentOptionLabel(vehicle, today, t),
+                options={bikes.map((bike) => ({
+                  id: bike.id,
+                  label: equipmentOptionLabel(bike, today, t),
                 }))}
-                value={vehicleIds}
-                onChange={setVehicleIds}
-                searchable={vehicles.length > 8}
-                hasMore={hasMoreVehicles}
+                value={bikeIds}
+                onChange={setBikeIds}
+                searchable={bikes.length > 8}
+                hasMore={hasMoreBikes}
               />
             ))}
           <TagPicker

@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Seed.Core;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
@@ -11,12 +11,12 @@ public sealed class MaintenanceCycleSeeder : ISeeder
     private static readonly string[] Names = ["Chain service", "Brake pads", "Annual inspection", "Battery"];
 
     public string Name => "maintenance-cycles";
-    public IReadOnlyCollection<string> DependsOn => ["vehicles", "gadgets"];
+    public IReadOnlyCollection<string> DependsOn => ["bikes", "gadgets"];
     public string? Profile => null;
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
-        var vehicles = await context.Db.Vehicles.ToListAsync(cancellationToken);
+        var bikes = await context.Db.Bikes.ToListAsync(cancellationToken);
         var gadgets = await context.Db.Gadgets.ToListAsync(cancellationToken);
         var today = context.ReferenceDate;
         var cycles = new Faker<MaintenanceCycle>()
@@ -30,13 +30,13 @@ public sealed class MaintenanceCycleSeeder : ISeeder
             .RuleFor(
                 cycle => cycle.LastServiceDate,
                 faker => faker.Random.Bool(0.85f) ? faker.Date.BetweenDateOnly(today.AddYears(-1), today) : null)
-            .Generate(vehicles.Count + gadgets.Count);
-        foreach (var (cycle, vehicle) in cycles.Zip(vehicles))
+            .Generate(bikes.Count + gadgets.Count);
+        foreach (var (cycle, bike) in cycles.Zip(bikes))
         {
-            cycle.Vehicle = vehicle;
+            cycle.Bike = bike;
         }
 
-        foreach (var (cycle, gadget) in cycles.Skip(vehicles.Count).Zip(gadgets))
+        foreach (var (cycle, gadget) in cycles.Skip(bikes.Count).Zip(gadgets))
         {
             cycle.Gadget = gadget;
         }

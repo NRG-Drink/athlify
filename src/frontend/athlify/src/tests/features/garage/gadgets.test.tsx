@@ -4,13 +4,13 @@ import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay } from '../../utils/relay'
 import { bicycle, gadget, garage } from './garageFixtures'
 
-vi.mock('../../../features/garage/vehiclePhotoApi', () => ({
-  getVehiclePhoto: vi.fn().mockResolvedValue(null),
-  putVehiclePhoto: vi.fn(),
-  deleteVehiclePhoto: vi.fn(),
+vi.mock('../../../features/garage/bikePhotoApi', () => ({
+  getBikePhoto: vi.fn().mockResolvedValue(null),
+  putBikePhoto: vi.fn(),
+  deleteBikePhoto: vi.fn(),
 }))
 
-const NO_PURCHASE_DATE = 'Ohne Kaufdatum: alle Fahrten der Velos'
+const NO_PURCHASE_DATE = 'Ohne Kaufdatum: alle Fahrten der Fahrräder'
 const UNKNOWN_REASON = /Letzter Service: — \(kein Service- oder Kaufdatum erfasst\)/
 
 const cycle = (status: string, overrides: object = {}) => ({
@@ -18,7 +18,7 @@ const cycle = (status: string, overrides: object = {}) => ({
   id: `cycle-${status}`,
   name: `Intervall ${status}`,
   status,
-  vehicle: null,
+  bike: null,
   gadget: { id: gadget.id },
   ...overrides,
 })
@@ -74,7 +74,7 @@ describe('gadget row', () => {
 
   it.each([
     ['has a purchase date', { purchaseDate: '2026-02-01' }],
-    ['is not mounted', { vehicles: [] }],
+    ['is not mounted', { bikes: [] }],
   ])('leaves the note out when the gadget %s', async (_, overrides) => {
     renderGarage({ gadgets: [{ ...gadget, ...overrides }] })
 
@@ -103,7 +103,7 @@ describe('bicycle card', () => {
   })
 
   it('says when no gadget is mounted', async () => {
-    renderGarage({ gadgets: [{ ...gadget, vehicles: [] }] })
+    renderGarage({ gadgets: [{ ...gadget, bikes: [] }] })
 
     expect(within(await bicycleCard()).getByText('Gadgets: keine')).toBeVisible()
   })

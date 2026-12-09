@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Seed.Seeders;
 
 /// <summary>Random activities over several years; clearing removes every activity of the user, including merged and deleted ones.</summary>
-public sealed class ActivitySeeder(SampleTags sampleTags, ActivityFaker activityFaker) : ISeeder
+public sealed class ActivitySeeder(SampleTags sampleTags, SampleTypes sampleTypes, ActivityFaker activityFaker) : ISeeder
 {
     public string Name => "activities";
     public IReadOnlyCollection<string> DependsOn => ["tags"];
@@ -13,8 +13,9 @@ public sealed class ActivitySeeder(SampleTags sampleTags, ActivityFaker activity
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.ActivityTagNames, cancellationToken);
+        var types = await sampleTypes.GetActivityTypesAsync(context, cancellationToken);
         var activities = activityFaker
-            .Create(context, Name, tags, context.Volumes.ActivityYears)
+            .Create(context, Name, tags, types, context.Volumes.ActivityYears)
             .Generate(context.Volumes.Activities);
 
         context.Db.Activities.AddRange(activities);

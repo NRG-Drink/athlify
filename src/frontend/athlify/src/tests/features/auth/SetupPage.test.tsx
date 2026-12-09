@@ -103,12 +103,59 @@ describe('first-run routing', () => {
   test.each([
     ['a network error', 'network-error' as const],
     ['a server error', { status: 500 }],
-  ])('falls back to the login form after %s', async (_name, status) => {
+  ])('shows the login form with a server message after %s', async (_name, status) => {
     stubServer({ status })
     renderApp(paths.login)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Anmelden' })).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Der Server ist nicht bereit.')
+    expect(screen.getByLabelText('Benutzername')).toBeInTheDocument()
+  })
+
+  test('removes the server message after a successful retry and keeps the entries', async () => {
+    const answers: { status: Answer } = { status: { status: 500 } }
+    stubServer(answers)
+    const { user } = renderApp(paths.login)
+    await user.type(await screen.findByLabelText('Benutzername'), 'ada')
+
+    answers.status = { status: 200, body: { initialized: true } }
+    await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    expect(screen.getByLabelText('Benutzername')).toHaveValue('ada')
+  })
+
+  test('leads to the setup page when a retry finds no administrator', async () => {
+    const answers: { status: Answer } = { status: 'network-error' }
+    stubServer(answers)
+    const { router, user } = renderApp(paths.login)
+    const retry = await screen.findByRole('button', { name: 'Erneut versuchen' })
+
+    answers.status = open.status
+    await user.click(retry)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Athlify einrichten' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(paths.setup)
+  })
+
+  test('keeps the server message when a retry fails again', async () => {
+    const fetchMock = stubServer({ status: { status: 500 } })
+    const { user } = renderApp(paths.login)
+
+    await user.click(await screen.findByRole('button', { name: 'Erneut versuchen' }))
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(await screen.findByRole('button', { name: 'Erneut versuchen' })).toBeEnabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Der Server ist nicht bereit.')
+  })
+
+  test('sends the setup page to the login page when the server cannot answer', async () => {
+    stubServer({ status: { status: 500 } })
+    const { router } = renderApp(paths.setup)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Der Server ist nicht bereit.')
+    expect(router.state.location.pathname).toBe(paths.login)
   })
 
   test('sends the setup page of an initialized instance to the login page', async () => {

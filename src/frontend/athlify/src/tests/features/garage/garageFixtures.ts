@@ -1,5 +1,7 @@
 export const bicycle = {
-  id: 'vehicle-1',
+  __typename: 'Bike',
+  __isEquipment: 'Bike',
+  id: 'bike-1',
   uid: 'e91b60c0-22ce-4a31-9df5-6dca3f18125d',
   hasPhoto: false,
   brand: 'Canyon',
@@ -23,13 +25,15 @@ export const bicycle = {
       distanceSinceService: 600,
       daysSinceService: 30,
       status: 'DUE',
-      vehicle: { id: 'vehicle-1' },
+      bike: { id: 'bike-1' },
       gadget: null,
     },
   ],
 }
 
 export const gadget = {
+  __typename: 'Gadget',
+  __isEquipment: 'Gadget',
   id: 'gadget-1',
   brand: 'Garmin',
   model: 'Edge',
@@ -41,22 +45,22 @@ export const gadget = {
   source: 'MANUAL',
   totalDistance: 320,
   tags: [],
-  vehicles: [{ id: 'vehicle-1', nickname: 'Gravi', brand: 'Canyon', model: 'Grail' }],
+  bikes: [{ id: 'bike-1', nickname: 'Gravi', brand: 'Canyon', model: 'Grail' }],
   maintenanceCycles: [],
 }
 
 export const garage = ({
-  vehicles = [bicycle],
+  bikes = [bicycle],
   gadgets = [gadget],
   tags = [{ id: 'tag-1', name: 'Gravel' }],
 }: {
-  vehicles?: readonly object[] | null
+  bikes?: readonly object[] | null
   gadgets?: readonly object[] | null
   tags?: readonly object[]
 } = {}) => ({
   data: {
     tags: { nodes: tags, pageInfo: { hasNextPage: false } },
-    vehicles: { nodes: vehicles, pageInfo: { hasNextPage: false } },
+    bikes: { nodes: bikes, pageInfo: { hasNextPage: false } },
     gadgets: { nodes: gadgets, pageInfo: { hasNextPage: false } },
   },
 })

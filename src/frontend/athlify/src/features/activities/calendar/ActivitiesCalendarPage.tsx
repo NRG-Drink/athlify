@@ -8,9 +8,11 @@ import { useRememberedSearch } from '../../../components/useRememberedSearch'
 import { Page, PageErrorState } from '../../../components/Page'
 import { QueryBoundary } from '../../../components/QueryBoundary'
 import { localeFor } from '../../../i18n/useFormat'
-import { vehicleLabel } from '../../../lib/equipment'
+import { equipmentLabel } from '../../../lib/equipment'
 import { dateFromKey, localDateKey } from '../../../lib/period'
 import { useFetchKey } from '../../../relay/useFetchKey'
+import { useRefetchOnFocus } from '../../../relay/useRefetchOnFocus'
+import { knownIds } from '../activityFilters'
 import { ActivitiesViewToggle } from '../ActivitiesViewToggle'
 import { ActivityCategoryFilters } from '../ActivityCategoryFilters'
 import { defaultActivitySort } from '../activityQuery'
@@ -19,6 +21,13 @@ import {
   useActivityFilterState,
 } from '../useActivityFilterState'
 import { ActivityEditDialog } from './ActivityEditDialog'
+import {
+  bikeOption,
+  gadgetOption,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from '../activityPickerOptions'
 import { CalendarMonthPicker } from './CalendarMonthPicker'
 import { CalendarGrid, type CalendarGridHandle } from './CalendarGrid'
 import {
@@ -36,9 +45,20 @@ import type { ActivitiesCalendarPageQuery } from './__generated__/ActivitiesCale
 
 const pageQuery = graphql`
   query ActivitiesCalendarPageQuery {
-    vehicles(first: 200) {
+    activityTypes(first: 200) {
       nodes {
         id
+        name
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
+    bikes(first: 200) {
+      nodes {
+        id
+        uid
+        hasPhoto
         brand
         model
         nickname
@@ -56,6 +76,10 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
+      }
+      pageInfo {
+        hasNextPage
       }
     }
   }
@@ -76,29 +100,45 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
     (next: URLSearchParams) => setSearchParams(next, { replace: true }),
     [setSearchParams],
   )
-  const filterState = useActivityFilterState(
-    searchParams,
-    replaceParams,
-    ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
-  )
-  const { query } = filterState
   const options = useLazyLoadQuery<ActivitiesCalendarPageQuery>(
     pageQuery,
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
-  const vehicles = useMemo(
-    () =>
-      options.vehicles?.nodes?.map((item) => ({ id: item.id, label: vehicleLabel(item) })) ?? [],
-    [options.vehicles],
+  useRefetchOnFocus(pageQuery)
+  const known = useMemo(
+    () => ({ typeIds: knownIds(options.activityTypes), tagIds: knownIds(options.tags) }),
+    [options.activityTypes, options.tags],
   )
-  const gadgets = useMemo(
-    () => options.gadgets?.nodes?.map((item) => ({ id: item.id, label: vehicleLabel(item) })) ?? [],
-    [options.gadgets],
+  const filterState = useActivityFilterState(
+    searchParams,
+    replaceParams,
+    ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
+    known,
+  )
+  const { query } = filterState
+  const types = useMemo(
+    () => options.activityTypes?.nodes?.map((type) => ({ id: type.id, label: type.name })) ?? [],
+    [options.activityTypes],
+  )
+  const bikes = useMemo(
+    () =>
+      options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
+    [options.bikes],
   )
   const tags = useMemo(
     () => options.tags?.nodes?.map((tag) => ({ id: tag.id, label: tag.name })) ?? [],
     [options.tags],
+  )
+
+  const pickerChoices = useMemo(
+    () => ({
+      types: selectionOptions(options.activityTypes?.nodes ?? [], [], typeOption),
+      bikes: selectionOptions(options.bikes?.nodes ?? [], [], bikeOption),
+      gadgets: selectionOptions(options.gadgets?.nodes ?? [], [], gadgetOption),
+      tags: selectionOptions(options.tags?.nodes ?? [], [], tagOption),
+    }),
+    [options],
   )
 
   const todayKey = localDateKey(new Date())
@@ -213,7 +253,8 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityCategoryFilters
           quickFilter={filterState.quickFilter}
           filters={filterState.currentQuery.filters}
-          vehicles={vehicles}
+          types={types}
+          bikes={bikes}
           tags={tags}
           active={filtered}
           onQuickFilterChange={filterState.onQuickFilterChange}
@@ -274,9 +315,10 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityEditDialog
           key={editing.id}
           activity={editing}
-          vehicles={vehicles}
-          gadgets={gadgets}
-          tags={tags}
+          types={pickerChoices.types}
+          bikes={pickerChoices.bikes}
+          gadgets={pickerChoices.gadgets}
+          tags={pickerChoices.tags}
           onClose={() => setEditing(null)}
           onChanged={reload}
         />

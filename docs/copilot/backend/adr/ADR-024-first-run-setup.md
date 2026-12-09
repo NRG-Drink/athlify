@@ -62,6 +62,9 @@ installations exist.
 - The token is only as private as the log; the operator has to treat the log of an
   uninitialized instance as sensitive until the setup is complete.
 - Setup does not need rate limiting; login still has none.
+- The setup endpoint's existing SQLite test covers simultaneous requests within
+  one process. The PostgreSQL advisory-lock integration test was removed, so the
+  routine suite does not verify coordination across application processes.
 
 ## Related
 

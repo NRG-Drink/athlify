@@ -6,7 +6,8 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Users;
+using Athlify.Api.Domain.Bikes;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Athlify.Api.Domain;
@@ -24,6 +25,11 @@ public static class DomainServiceExtensions
             .AddSingleton<TagValidation>()
             .AddSingleton<SavedViewValidation>()
             .AddSingleton<InitialSavedViews>()
+            .AddSingleton<InitialTagsAndTypes>()
+            .AddSingleton<NewUserSetup>()
+            .AddSingleton<UserLists>()
+            .AddSingleton<ActivityTypeValidation>()
+            .AddSingleton<EventTypeValidation>()
             .AddSingleton<MaintenanceCycleValidation>()
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()
@@ -31,6 +37,10 @@ public static class DomainServiceExtensions
             .AddScoped<ActivityNode>()
             .AddScoped<ActivityMutation>()
             .AddScoped<ActivityQuery>()
+            .AddScoped<ActivityTypeNode>()
+            .AddScoped<ActivityTypeQuery>()
+            .AddScoped<ActivityTypeMutation>()
+            .AddScoped<InitialTagsAndTypesMutation>()
             .AddScoped<ActivityMergeMutation>()
             .AddScoped<BodyStatsNode>()
             .AddScoped<BodyStatsMutation>()
@@ -38,8 +48,12 @@ public static class DomainServiceExtensions
             .AddScoped<EventNode>()
             .AddScoped<EventQuery>()
             .AddScoped<EventMutation>()
+            .AddScoped<EventTypeNode>()
+            .AddScoped<EventTypeQuery>()
+            .AddScoped<EventTypeMutation>()
             .AddScoped<GadgetNode>()
             .AddScoped<GadgetQuery>()
+            .AddScoped<GadgetCrud>()
             .AddScoped<GadgetMutation>()
             .AddScoped<SavedViewNode>()
             .AddScoped<SavedViewQuery>()
@@ -49,9 +63,10 @@ public static class DomainServiceExtensions
             .AddScoped<TagMutation>()
             .AddScoped<MaintenanceCycleNode>()
             .AddScoped<MaintenanceCycleMutation>()
-            .AddScoped<VehicleNode>()
-            .AddScoped<VehicleQuery>()
-            .AddScoped<VehicleMutation>();
+            .AddScoped<BikeNode>()
+            .AddScoped<BikeQuery>()
+            .AddScoped<BikeCrud>()
+            .AddScoped<BikeMutation>();
         builder.Services.TryAddSingleton(TimeProvider.System);
 
         return builder;

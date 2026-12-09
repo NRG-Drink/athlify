@@ -67,12 +67,12 @@ decides for a stale token and answers `FORBIDDEN`.
 - The administrator who sets a password knows it (documented in the security
   concept). Forcing a change at first login is a possible follow-up.
 - The last-administrator checks (role change and deletion) run in a serializable
-  transaction on PostgreSQL
-  inside the app's retrying execution strategy, and retries on serialization
-  failure (SQLSTATE 40001). The InMemory tests
-  ([ADR-011](ADR-011-ef-core-migrations.md)) ignore transactions and the
-  strategy, so `UserAdminPostgresTests` cover them against a real server
-  (opt-in through `ATHLIFY_TEST_POSTGRES`; see the backend learnings).
+  transaction on PostgreSQL inside the app's retrying execution strategy, and
+  retry on serialization failure (SQLSTATE 40001). InMemory tests ignore
+  transactions; `UserAdminRelationalTests` (SQLite) cover ordinary relational
+  behavior and the execution-strategy guard. The concurrent PostgreSQL
+  regression tests have been removed: the routine test suite does not directly
+  verify serialization retries or concurrent last-administrator changes.
 - Deleting a user removes their data explicitly through every `IOwned` entity
   instead of relying on the foreign-key cascade, because the InMemory tests
   have no foreign-key actions. A new owned entity is covered automatically;

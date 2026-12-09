@@ -12,13 +12,13 @@ public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
     private static readonly string[] Models = ["Computer", "Heart-rate sensor", "Helmet", "Chain", "Tyres"];
 
     public string Name => "gadgets";
-    public IReadOnlyCollection<string> DependsOn => ["tags", "vehicles"];
+    public IReadOnlyCollection<string> DependsOn => ["tags", "bikes"];
     public string? Profile => null;
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.GarageTagNames, cancellationToken);
-        var vehicles = await context.Db.Vehicles.ToListAsync(cancellationToken);
+        var bikes = await context.Db.Bikes.ToListAsync(cancellationToken);
         var today = context.ReferenceDate;
         var gadgets = new Faker<Gadget>()
             .UseSeed(context.SubSeed(Name))
@@ -33,10 +33,10 @@ public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
             .RuleFor(gadget => gadget.Price, faker => Math.Round(faker.Random.Decimal(20, 500), 2))
             .RuleFor(gadget => gadget.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 2)).ToList())
             .RuleFor(
-                gadget => gadget.Vehicles,
-                faker => vehicles.Count == 0
+                gadget => gadget.Bikes,
+                faker => bikes.Count == 0
                     ? []
-                    : faker.PickRandom(vehicles, Math.Min(faker.Random.Int(1, 2), vehicles.Count)).ToList())
+                    : faker.PickRandom(bikes, Math.Min(faker.Random.Int(1, 2), bikes.Count)).ToList())
             .Generate(context.Volumes.Gadgets);
 
         context.Db.Gadgets.AddRange(gadgets);

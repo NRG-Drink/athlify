@@ -47,8 +47,6 @@
         "to": "Bis",
         "invalidDate": "Bitte ein gültiges Datum eingeben.",
         "type": "Typ",
-        "indoor": "Indoor",
-        "outdoor": "Outdoor",
         "tags": "Tags",
         "grouping": "Gruppierung",
         "compare": "Vergleich",
@@ -214,6 +212,7 @@
         "submit": "Anmelden",
         "failed": "Anmeldung fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort und versuche es erneut.",
         "sessionRestoreFailed": "Deine Sitzung konnte nicht wiederhergestellt werden. Melde dich bitte erneut an.",
+        "serverNotReady": "Der Server ist nicht bereit. Die Anmeldung funktioniert zurzeit möglicherweise nicht.",
         "notice": {
           "setupComplete": "Administrator erstellt. Melde dich jetzt an.",
           "alreadyComplete": "Die Einrichtung ist bereits abgeschlossen."
@@ -276,6 +275,7 @@
       "openDurationPicker": "Dauer wählen",
       "hours": "Stunden",
       "minutes": "Minuten",
+      "seconds": "Sekunden",
       "errors": {
         "required": "Pflichtfeld.",
         "passwordTooShort": "Das Passwort braucht mindestens {{min}} Zeichen.",
@@ -364,7 +364,7 @@
       },
       "delete": {
         "title": "Benutzer löschen?",
-        "description": "{{name}} ({{username}}) wird mit allen Aktivitäten, Velos, Gadgets, Tags, Events und Body-Stats endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+        "description": "{{name}} ({{username}}) wird mit allen Aktivitäten, Fahrräder, Gadgets, Tags, Events und Body-Stats endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
         "confirm": "Löschen",
         "success": "Benutzer gelöscht."
       },
@@ -392,23 +392,23 @@
       "bicycles": {
         "mountedGadgets": "Gadgets: {{gadgets}}",
         "noMountedGadgets": "Gadgets: keine",
-        "title": "Velos",
-        "add": "Velo hinzufügen",
-        "editTitle": "Velo bearbeiten",
-        "addTitle": "Velo hinzufügen",
-        "emptyTitle": "Noch keine Velos",
-        "emptyMessage": "Erfasse dein erstes Velo, damit du Kilometer und Wartung hier im Blick hast.",
-        "saved": "Velo gespeichert.",
-        "deleted": "Velo gelöscht."
+        "title": "Fahrräder",
+        "add": "Fahrrad hinzufügen",
+        "editTitle": "Fahrrad bearbeiten",
+        "addTitle": "Fahrrad hinzufügen",
+        "emptyTitle": "Noch keine Fahrräder",
+        "emptyMessage": "Erfasse dein erstes Fahrrad, damit du Kilometer und Wartung hier im Blick hast.",
+        "saved": "Fahrrad gespeichert.",
+        "deleted": "Fahrrad gelöscht."
       },
       "gadgets": {
-        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Velos",
+        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Fahrräder",
         "title": "Gadgets",
         "add": "Gadget hinzufügen",
         "editTitle": "Gadget bearbeiten",
         "addTitle": "Gadget hinzufügen",
         "emptyTitle": "Noch keine Gadgets",
-        "emptyMessage": "Füge Gadgets hinzu, um sie mit deinen Velos und Aktivitäten zu verknüpfen.",
+        "emptyMessage": "Füge Gadgets hinzu, um sie mit deinen Fahrräder und Aktivitäten zu verknüpfen.",
         "mountedOn": "Montiert an: {{equipment}}",
         "moreAvailable": "Angezeigt werden nur {{shown}} Gadgets.",
         "saved": "Gadget gespeichert.",
@@ -445,7 +445,7 @@
       "purchaseDate": "Kaufdatum: {{date}}",
       "purchaseDateMissing": "Kaufdatum: — (nicht erfasst)",
       "deactivatedOn": "Deaktiviert am {{date}}",
-      "moreAvailable": "Angezeigt werden nur {{shown}} Velos.",
+      "moreAvailable": "Angezeigt werden nur {{shown}} Fahrräder.",
       "loadFailed": "Die Garage konnte nicht geladen werden.",
       "noEquipment": "Nicht zugewiesen",
       "actions": {
@@ -454,13 +454,13 @@
         "menuNamed": "Aktionen für «{{name}}»"
       },
       "delete": {
-        "vehicle": {
-          "title": "Velo löschen?",
+        "bike": {
+          "title": "Fahrrad löschen?",
           "description": "«{{name}}» wird mit Foto und Wartungsintervallen gelöscht. Aktivitäten und Gadgets bleiben, verlieren aber die Zuordnung."
         },
         "gadget": {
           "title": "Gadget löschen?",
-          "description": "«{{name}}» wird mit seinen Wartungsintervallen gelöscht. Aktivitäten und Velos bleiben, verlieren aber die Zuordnung."
+          "description": "«{{name}}» wird mit seinen Wartungsintervallen gelöscht. Aktivitäten und Fahrräder bleiben, verlieren aber die Zuordnung."
         },
         "maintenance": {
           "title": "Wartungsintervall löschen?",
@@ -477,7 +477,7 @@
         "description": "Beschreibung",
         "mountedOn": "Montiert an",
         "name": "Name des Intervalls",
-        "equipment": "Velo oder Gadget",
+        "equipment": "Fahrrad oder Gadget",
         "intervalDistance": "Streckenintervall",
         "intervalDays": "Zeitintervall",
         "lastServiceDate": "Letzter Service",
@@ -490,8 +490,8 @@
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
         "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",
         "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
-        "uploadFailed": "Das Velo wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
-        "removeFailed": "Das Velo wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+        "uploadFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
+        "removeFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
         "retry": "Erneut versuchen"
       },
       "status": {
@@ -503,7 +503,7 @@
       },
       "validation": {
         "nameRequired": "Gib einen Namen für das Intervall ein.",
-        "equipmentRequired": "Wähle ein Velo oder Gadget aus.",
+        "equipmentRequired": "Wähle ein Fahrrad oder Gadget aus.",
         "tooLong": "Höchstens {{max}} Zeichen.",
         "invalidDate": "Gib ein Datum als TT.MM.JJJJ ein.",
         "priceNegative": "Der Preis darf nicht negativ sein.",
@@ -521,10 +521,10 @@
         "toggle": "Details"
       },
       "form": {
-        "purchaseDateRideHint": "Fahrten montierter Velos zählen ab diesem Tag.",
-        "deactivationDateRideHint": "Fahrten montierter Velos zählen bis und mit diesem Tag.",
+        "purchaseDateRideHint": "Fahrten montierter Fahrräder zählen ab diesem Tag.",
+        "deactivationDateRideHint": "Fahrten montierter Fahrräder zählen bis und mit diesem Tag.",
         "moreDetails": "Weitere Details",
-        "noBicycles": "Noch keine Velos zum Zuordnen.",
+        "noBicycles": "Noch keine Fahrräder zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
       },
       "add": "Hinzufügen",
@@ -534,8 +534,8 @@
         "due_other": "{{count}} fällig",
         "dueSoon_one": "{{count}} bald fällig",
         "dueSoon_other": "{{count}} bald fällig",
-        "bicycles_one": "{{count}} Velo",
-        "bicycles_other": "{{count}} Velos",
+        "bicycles_one": "{{count}} Fahrrad",
+        "bicycles_other": "{{count}} Fahrräder",
         "gadgets_one": "{{count}} Gadget",
         "gadgets_other": "{{count}} Gadgets"
       },
@@ -554,10 +554,25 @@
       "MANUAL": "Manuell",
       "WAHOO": "Wahoo"
     },
+    "equipmentCard": {
+      "trigger": "{{name}}, Details anzeigen",
+      "kind": {
+        "bike": "Fahrrad",
+        "gadget": "Gadget"
+      },
+      "openInGarage": "{{name}} in der Garage öffnen",
+      "openMaintenance": "Nächste Wartung {{value}}, Wartung öffnen",
+      "nextMaintenance": "Nächste Wartung",
+      "overdue": "überfällig",
+      "inDistance": "in {{count}} km",
+      "inDays_one": "in {{count}} Tag",
+      "inDays_other": "in {{count}} Tagen"
+    },
     "tags": {
       "more": "+{{count}}",
+      "moreAria": "{{count}} weitere: {{names}}",
+      "moreTitle": "{{count}} weitere",
       "new": "Neuer Tag",
-      "name": "Name des Tags",
       "create": "Erstellen",
       "created": "Tag «{{name}}» erstellt.",
       "createFailed": "Der Tag konnte nicht erstellt werden. Gibt es ihn schon?"
@@ -591,7 +606,7 @@
     },
     "activities": {
       "units": {
-        "duration": "Std.",
+        "duration": "Std:Min:Sek",
         "distance": "km",
         "elevation": "m",
         "speed": "km/h",
@@ -600,7 +615,7 @@
       },
       "filters": {
         "type": "Aktivitätstyp",
-        "vehicle": "Velo",
+        "bike": "Fahrrad",
         "tag": "Tag",
         "wind": "Wind",
         "done": "Fertig",
@@ -673,15 +688,9 @@
           "after": "Nach"
         }
       },
-      "types": {
-        "ROAD": "Strasse",
-        "MOUNTAIN": "Mountainbike",
-        "GRAVEL": "Gravel",
-        "INDOOR": "Indoor"
-      },
       "columnHints": {
         "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
-        "duration": "Fahrzeit als Std:Min oder in Stunden, z. B. 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
+        "duration": "Fahrzeit als Std:Min:Sek, Std:Min oder in Stunden, z. B. 1:05:09, 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elapsedTime": "Vom Start bis zum Ende, inklusive Pausen.",
         "elevationGain": "Summe aller Anstiege der Fahrt in Metern.",
         "speed": "Durchschnittsgeschwindigkeit: Distanz geteilt durch Fahrzeit. Athlify berechnet sie automatisch.",
@@ -690,12 +699,13 @@
         "effort": "Wie anstrengend sich die Fahrt angefühlt hat, von 1 (sehr leicht) bis 10 (maximal).",
         "mood": "Wie du dich auf der Fahrt gefühlt hast, von «Sehr schlecht» bis «Sehr gut».",
         "wind": "Windverhältnisse während der Fahrt, von «Windstill» bis «Stürmisch».",
-        "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Velocomputer oder Pulsgurt.",
+        "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Fahrradcomputer oder Pulsgurt.",
         "actions": "Fahrt anheften oder löschen.",
         "date": "Beginn der Fahrt. Die Liste ist standardmässig nach diesem Datum sortiert.",
         "type": "Art der Aktivität, z. B. Strassenfahrt oder Indoor.",
-        "description": "Deine Notiz zur Fahrt. Lange Texte siehst du vollständig, wenn du darüberfährst.",
-        "vehicle": "Das Velo, mit dem du die Fahrt gemacht hast.",
+        "name": "Der Titel der Fahrt, wie ihn auch Wahoo vergibt. Optional.",
+        "description": "Ein längerer Text, der den Namen ergänzt. Lange Texte siehst du vollständig, wenn du darüberfährst.",
+        "bike": "Das Fahrrad, mit dem du die Fahrt gemacht hast.",
         "distance": "Gefahrene Strecke in Kilometern.",
         "tags": "Eigene Stichwörter, mit denen du Fahrten gruppierst und filterst.",
         "heartRateMin": "Tiefster Puls der Fahrt in Schlägen pro Minute.",
@@ -705,12 +715,13 @@
       "columns": {
         "merge": "Zusammenführen",
         "date": "Datum",
+        "name": "Name",
         "type": "Typ",
         "description": "Beschreibung",
         "duration": "Dauer",
         "elapsedTime": "Gesamtzeit",
         "distance": "Distanz",
-        "vehicle": "Velo",
+        "bike": "Fahrrad",
         "elevationGain": "Höhenmeter",
         "speed": "Ø Geschwindigkeit",
         "tss": "TSS",
@@ -737,18 +748,18 @@
         "filteredMessage": "Passe die Filter an oder setze sie zurück."
       },
       "moods": {
-        "VERY_BAD": "Sehr schlecht",
-        "BAD": "Schlecht",
-        "NEUTRAL": "Neutral",
-        "GOOD": "Gut",
-        "VERY_GOOD": "Sehr gut"
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Neutral",
+        "4": "Gut",
+        "5": "Sehr gut"
       },
       "winds": {
-        "CALM": "Windstill",
-        "LIGHT": "Leicht",
-        "MODERATE": "Mässig",
-        "STRONG": "Stark",
-        "STORMY": "Stürmisch"
+        "1": "Windstill",
+        "2": "Leicht",
+        "3": "Mässig",
+        "4": "Stark",
+        "5": "Stürmisch"
       },
       "effortLevels": {
         "easy": "Leicht",
@@ -795,13 +806,15 @@
         "date": "Datum und Startzeit",
         "elapsedTimeHint": "Inklusive Pausen. Leer = wie Dauer.",
         "errors": {
-          "duration": "Bitte im Format Std:Min oder in Stunden (z. B. 1,5) eingeben.",
-          "durationRange": "Höchstens {{max}} Std.",
+          "duration": "Bitte im Format Std:Min:Sek, Std:Min oder in Stunden (z. B. 1,5) eingeben.",
+          "durationRange": "Höchstens {{max}}.",
           "elapsedShorter": "Die Gesamtzeit darf nicht kürzer als die Dauer sein.",
           "futureDate": "Das Datum darf nicht in der Zukunft liegen.",
           "heartRateRange": "Bitte einen Wert zwischen 20 und 250 eingeben.",
           "heartRateOrder": "Min ≤ Ø ≤ Max – bitte prüfe die Werte.",
           "effortRange": "Bitte einen Wert zwischen 1 und 10 wählen.",
+          "tssRange": "Höchstens {{max}} TSS.",
+          "nameLength": "Höchstens {{max}} Zeichen.",
           "descriptionLength": "Höchstens {{max}} Zeichen."
         }
       },
@@ -845,7 +858,7 @@
         "mismatch": {
           "day": "verschiedene Tage",
           "type": "verschiedene Typen",
-          "vehicle": "verschiedene Velos"
+          "bike": "verschiedene Fahrräder"
         },
         "create": {
           "title": "Vorschau der Zusammenführung",
@@ -895,7 +908,9 @@
           "success": "Die zusammengeführte Aktivität wurde auf ihre Originale zurückgesetzt."
         }
       },
-      "notRecorded": "Nicht erfasst"
+      "notRecorded": "Nicht erfasst",
+      "notSet": "Nicht gesetzt",
+      "untyped": "Aktivität"
     },
     "bodyStats": {
       "metrics": {
@@ -1136,16 +1151,8 @@
         "endDate": "Bis",
         "type": "Typ",
         "tags": "Tags",
+        "equipment": "Ausrüstung",
         "description": "Beschreibung"
-      },
-      "types": {
-        "CRASH": "Sturz",
-        "INJURY": "Verletzung",
-        "ILLNESS": "Krankheit",
-        "REPAIR": "Reparatur",
-        "BREAK": "Pause",
-        "GOAL": "Ziel",
-        "OTHER": "Sonstiges"
       },
       "typeFilter": {
         "ariaLabel": "Nach Eventtyp filtern",
@@ -1175,14 +1182,19 @@
         "name": "Name des Events, z. B. ein Rennen oder eine Trainingsphase.",
         "startDate": "Erster Tag des Events.",
         "endDate": "Letzter Tag des Events. Leer bei einem eintägigen Event.",
-        "type": "Art des Events, z. B. Rennen oder Camp.",
+        "type": "Dein Eventtyp, z. B. Sturz oder Ziel.",
         "tags": "Stichwörter des Events, durch Kommas getrennt.",
+        "equipment": "Das Fahrrad oder Gadget, um das es im Event geht, z. B. eine Reparatur oder ein Sturz.",
         "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
       }
     },
     "trend": {
       "legend": "Legende",
       "hideSeries": "{{label}} ausblenden"
+    },
+    "entityPicker": {
+      "none": "Keine Auswahl",
+      "create": "«{{name}}» erstellen"
     },
     "checklist": {
       "search": "Suchen …",
@@ -1202,7 +1214,7 @@
         "title": "Wahoo ist noch nicht aktiviert",
         "description": "Der Server braucht einen Verschlüsselungsschlüssel, um deine Wahoo-Zugangsdaten zu speichern. Setze die Servereinstellung Wahoo:EncryptionKey (Umgebungsvariable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) auf einen Base64-Wert aus 32 Zufallsbytes und starte den Server neu."
       },
-      "intro": "Importiert deine Velofahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
+      "intro": "Importiert deine Radfahrten, die du mit Wahoo aufgezeichnet hast. Fahrten aus anderen Apps gibt Wahoo nicht weiter.",
       "setupHelp": "Erstelle ein Wahoo-Entwicklerkonto, registriere eine eigene Wahoo-App und trage ihre Zugangsdaten hier ein.",
       "registerLink": "Beim Wahoo-Entwicklerportal registrieren",
       "redirectHelp": "Trage diese Weiterleitungsadresse in deiner Wahoo-App ein und ersetze <your-host> durch die Adresse, unter der du Athlify aufrufst:",
@@ -1263,7 +1275,7 @@
         "upToDate": "Alles aktuell. Keine neuen Fahrten.",
         "total_one": "{{count}} neue Fahrt · {{distance}}",
         "total_other": "{{count}} neue Fahrten · {{distance}}",
-        "noBicycle": "Neue Fahrten haben noch kein Velo.",
+        "noBicycle": "Neue Fahrten haben noch kein Fahrrad.",
         "duplicates_one": "Mögliches Duplikat ({{count}})",
         "duplicates_other": "Mögliche Duplikate ({{count}})",
         "linkNote": "Verknüpfen behält deine Werte. Das lässt sich nicht rückgängig machen.",
@@ -1293,7 +1305,7 @@
         "skipped_other": "{{count}} Fahrten übersprungen (ohne Dauer oder mit Datum in der Zukunft)",
         "stale_one": "{{count}} Entscheidung galt nicht mehr und wurde nicht angewendet.",
         "stale_other": "{{count}} Entscheidungen galten nicht mehr und wurden nicht angewendet.",
-        "assignBicycle": "Ordne den neuen Fahrten in der Tabelle ein Velo zu, damit Distanz und Wartung stimmen.",
+        "assignBicycle": "Ordne den neuen Fahrten in der Tabelle ein Fahrrad zu, damit Distanz und Wartung stimmen.",
         "toActivities": "Zu den Aktivitäten",
         "discard": {
           "title": "Auswahl verwerfen?",
@@ -1301,6 +1313,62 @@
           "confirm": "Verwerfen"
         }
       }
+    },
+    "activityTypes": {
+      "new": "Neuer Typ",
+      "created": "Typ «{{name}}» erstellt.",
+      "createFailed": "Der Typ konnte nicht erstellt werden. Gibt es ihn schon?"
+    },
+    "tagsAndTypes": {
+      "title": "Tags und Typen",
+      "intro": "Eigene Aktivitätstypen, Eventtypen und Tags anlegen, umbenennen und löschen und Eventtypen und Tags eine Farbe geben.",
+      "manage": "Tags und Typen verwalten",
+      "types": "Aktivitätstypen",
+      "eventTypes": "Eventtypen",
+      "tags": "Tags",
+      "add": "Hinzufügen",
+      "rename": "{{name}} umbenennen",
+      "delete": "{{name}} löschen",
+      "confirmDelete": "Löschen",
+      "deleteTagTitle": "Tag «{{name}}» löschen?",
+      "deleteTagDescription": "Verwendet in: {{usage}}. Nur der Tag wird entfernt, alles andere bleibt erhalten.",
+      "deleteTypeTitle": "Typ «{{name}}» löschen?",
+      "deleteTypeDescription": "Verwendet in: {{usage}}. Diese Aktivitäten bleiben erhalten und haben danach keinen Typ.",
+      "deleteEventTypeDescription": "Verwendet in: {{usage}}. Diese Events bleiben erhalten und haben danach keinen Typ.",
+      "usage": {
+        "activities_one": "{{count}} Aktivität",
+        "activities_other": "{{count}} Aktivitäten",
+        "bicycles_one": "{{count}} Fahrrad",
+        "bicycles_other": "{{count}} Fahrräder",
+        "gadgets_one": "{{count}} Gadget",
+        "gadgets_other": "{{count}} Gadgets",
+        "events_one": "{{count}} Event",
+        "events_other": "{{count}} Events"
+      },
+      "restore": "Startauswahl wiederherstellen",
+      "restored": "Fehlende Einträge der Startauswahl wurden ergänzt.",
+      "nameTaken": "Diesen Namen gibt es schon.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden.",
+      "loadFailed": "Tags und Typen konnten nicht geladen werden.",
+      "color": {
+        "choose": "Farbe von {{name}} wählen",
+        "automatic": "Automatisch",
+        "names": {
+          "GRAY": "Grau",
+          "RED": "Rot",
+          "ORANGE": "Orange",
+          "YELLOW": "Gelb",
+          "GREEN": "Grün",
+          "TEAL": "Türkis",
+          "CYAN": "Cyan",
+          "BLUE": "Blau",
+          "PURPLE": "Violett",
+          "PINK": "Pink"
+        }
+      }
+    },
+    "eventTypes": {
+      "new": "Neuer Eventtyp"
     }
   }
 }

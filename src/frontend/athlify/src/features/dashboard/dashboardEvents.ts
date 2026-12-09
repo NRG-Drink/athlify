@@ -1,27 +1,20 @@
 import { bucketKey, type Grouping } from '../../lib/aggregate'
 import { dateFromKey } from '../../lib/period'
-import { eventTypes } from '../events/EventTypes'
 import type { TrendMarker } from '../../components/TrendChart'
-
-export type EventType = (typeof eventTypes)[number]
 
 export interface MarkableEvent {
   id: string
   name: string
-  type: EventType
+  /** Palette colour of the event's type; empty for an event without a type. */
+  color: string | null
   startDate: string
   endDate: string | null
 }
 
-/** Setbacks are drawn in the effort colour, goals in the secondary colour, everything else neutral. */
-const markerColors: Record<EventType, string> = {
-  CRASH: 'var(--chakra-colors-chart-effort)',
-  INJURY: 'var(--chakra-colors-chart-effort)',
-  ILLNESS: 'var(--chakra-colors-chart-effort)',
-  REPAIR: 'var(--chakra-colors-chart-form)',
-  BREAK: 'var(--chakra-colors-chart-form)',
-  OTHER: 'var(--chakra-colors-chart-form)',
-  GOAL: 'var(--chakra-colors-chart-secondary)',
+function markerColor(color: string | null) {
+  return color
+    ? `var(--chakra-colors-${color.toLowerCase()}-solid)`
+    : 'var(--chakra-colors-chart-form)'
 }
 
 /**
@@ -42,7 +35,7 @@ export function toMarkers(
       {
         id: event.id,
         name: event.name,
-        color: markerColors[event.type],
+        color: markerColor(event.color),
         startKey: startKey < firstKey ? firstKey : startKey,
         endKey: endKey > lastKey ? lastKey : endKey,
       },

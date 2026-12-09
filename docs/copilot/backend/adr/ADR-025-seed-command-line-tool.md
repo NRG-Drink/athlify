@@ -48,7 +48,7 @@ decides where the tool lives, how it targets a database and what "clear" means.
   target user (`--user`, by username).
 - Each area is a seeder (`ISeeder`) with prerequisites; a registry sorts them.
   Areas are `tags`, `activities`, `merged-activities`, `body-stats`, `events`,
-  `vehicles`, `gadgets`, `maintenance-cycles` and `assignments`; the profile `tss`
+  `bikes`, `gadgets`, `maintenance-cycles` and `assignments`; the profile `tss`
   (`tss-scenario`, `tss-story`) is not part of `all`.
 - Re-running skips an area in which the user already has rows. `--reset` clears the
   named areas first. `clear` removes every row of the named areas of the user,

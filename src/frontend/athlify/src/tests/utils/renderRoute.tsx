@@ -18,7 +18,7 @@ export const defaultAuth: AuthContextValue = {
 }
 
 const emptyGarage = {
-  vehicles: { nodes: [], pageInfo: { hasNextPage: false } },
+  bikes: { nodes: [], pageInfo: { hasNextPage: false } },
   gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
 }
 

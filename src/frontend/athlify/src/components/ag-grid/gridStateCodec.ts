@@ -74,14 +74,16 @@ function parseJson(raw: string | null): unknown {
 export function createColumnStateCodec<TColumnState extends GridColumnState = GridColumnState>(
   columnIds: readonly string[],
   normalize: (columns: TColumnState[]) => TColumnState[] = (columns) => columns,
+  /** Stored column ids that were renamed, mapped to their current id. */
+  renamedColumns: Readonly<Record<string, string>> = {},
 ) {
   const parseValue = (parsed: unknown): TColumnState[] => {
     if (!Array.isArray(parsed)) return []
     const columns = parsed.flatMap((item): TColumnState[] => {
-      if (!isRecord(item) || typeof item.colId !== 'string' || !columnIds.includes(item.colId)) {
-        return []
-      }
-      const state: GridColumnState = { colId: item.colId, width: 100 }
+      if (!isRecord(item) || typeof item.colId !== 'string') return []
+      const colId = renamedColumns[item.colId] ?? item.colId
+      if (!columnIds.includes(colId)) return []
+      const state: GridColumnState = { colId, width: 100 }
       if (typeof item.width === 'number' && Number.isFinite(item.width) && item.width > 0) {
         state.width = item.width
       }

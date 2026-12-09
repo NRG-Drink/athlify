@@ -22,7 +22,7 @@ describe('activity query', () => {
 
   it('round-trips external filters, column filters, sorting and keeps unrelated parameters', () => {
     const query = {
-      filters: { types: ['ROAD' as const] },
+      filters: { typeIds: ['type-road'] },
       gridFilters: { description: { type: 'contains', filter: 'evening' } },
       quickFilter: 'ride',
       fromFilter: '2026-01-01',
@@ -49,7 +49,7 @@ describe('activity query', () => {
 
   it('maps every filter and sort into server query inputs with stable tie-breaking', () => {
     const query = {
-      filters: { types: ['ROAD' as const], vehicleIds: ['bike-1'] },
+      filters: { typeIds: ['type-road'], bikeIds: ['bike-1'] },
       gridFilters: {
         description: { type: 'contains', filter: 'morning' },
         distance: { type: 'greaterThan', filter: 20 },
@@ -65,8 +65,8 @@ describe('activity query', () => {
     const variables = activityQueryVariables(query)
     expect(variables.where).toMatchObject({
       and: expect.arrayContaining([
-        { type: { in: ['ROAD'] }, vehicle: { id: { in: ['bike-1'] } } },
-        { description: { contains: 'ride' } },
+        { type: { id: { in: ['type-road'] } }, bike: { id: { in: ['bike-1'] } } },
+        { or: [{ name: { contains: 'ride' } }, { description: { contains: 'ride' } }] },
         { description: { contains: 'morning' } },
         { distance: { gt: 20 } },
       ]),
@@ -150,25 +150,41 @@ describe('activity query', () => {
 
   it('splits AG Grid categorical filters into the compatible URL filters', () => {
     const split = splitActivityFilterModel({
-      type: { values: ['ROAD', 'INDOOR'] },
-      vehicle: { values: ['bike-1'] },
+      type: { values: ['type-road', 'type-indoor'] },
+      bike: { values: ['bike-1'] },
       tags: { values: ['tag-1'] },
-      wind: { values: ['CALM'] },
+      wind: { values: ['1'] },
       description: { type: 'contains', filter: 'ride' },
     })
     expect(split.filters).toEqual({
-      types: ['ROAD', 'INDOOR'],
-      vehicleIds: ['bike-1'],
+      typeIds: ['type-road', 'type-indoor'],
+      bikeIds: ['bike-1'],
       tagIds: ['tag-1'],
-      winds: ['CALM'],
+      winds: ['1'],
     })
     expect(split.gridFilters).toEqual({ description: { type: 'contains', filter: 'ride' } })
     expect(activityFilterModel({ ...split })).toEqual({
-      type: { values: ['ROAD', 'INDOOR'] },
-      vehicle: { values: ['bike-1'] },
+      type: { values: ['type-road', 'type-indoor'] },
+      bike: { values: ['bike-1'] },
       tags: { values: ['tag-1'] },
-      wind: { values: ['CALM'] },
+      wind: { values: ['1'] },
       description: { type: 'contains', filter: 'ride' },
+    })
+  })
+
+  it('sends mood filters as numbers and reads old names', () => {
+    expect(activityQueryVariables({
+        filters: {},
+        gridFilters: { mood: { values: ['4', 'VERY_GOOD'] } },
+        quickFilter: '',
+        fromFilter: '',
+        toFilter: '',
+        sort: defaultActivitySort,
+      }).where).toEqual({
+      mood: { in: [4, 5] },
+    })
+    expect(activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } })).toEqual({
+      mood: { values: ['4'] },
     })
   })
 })
