@@ -318,6 +318,27 @@ describe('merging activities in the table', () => {
     })
   })
 
+  it('keeps the originals open when Escape cancels a cell edit', async () => {
+    showColumns('merge', 'date')
+    const { user } = page((operation: string) =>
+      operation === DETAIL
+        ? { data: { node: { ...merged, mergedActivities: [original('original-1', 'Teil eins')] } } }
+        : handlerFor([merged])(operation),
+    )
+    const dialog = await openOriginals(user)
+    const cell = await within(dialog).findByRole('gridcell', { name: 'Teil eins' })
+    cell.focus()
+    await user.keyboard('{Enter}')
+    await screen.findAllByDisplayValue('Teil eins')
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(cell).toHaveFocus())
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('adds the ticked activities to a merge', async () => {
     showColumns('merge', 'date')
     const { user, calls } = page(

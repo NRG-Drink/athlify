@@ -3,7 +3,7 @@ import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
-import { LuLink, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuLink, LuPackage, LuPin, LuPinOff, LuShapes, LuTrash2 } from 'react-icons/lu'
 import {
   createGridDateFilterParams,
   createGridNumberFilterParams,
@@ -14,11 +14,17 @@ import { equipmentLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { TruncatedText } from '../../components/ag-grid/TruncatedCell'
-import { ActivityMultiSelectCellEditor } from './ActivityMultiSelectCellEditor'
+import {
+  MultiEntityPickerCellEditor,
+  SingleEntityPickerCellEditor,
+} from '../../components/ag-grid/entity-picker/EntityPickerCellEditors'
+import type { PickerOption } from '../../components/ag-grid/entity-picker/pickerRows'
+import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
+import { TagDot } from '../../components/TagDot'
+import { BikeThumbnail } from '../garage/BikeThumbnail'
 import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
 import { moods, winds, type FilterOption } from './activityFilters'
-import { TypeCellEditor } from '../../components/ag-grid/TypeCellEditor'
 import type { Formatter } from '../../i18n/useFormat'
 import {
   effortLevel,
@@ -46,6 +52,8 @@ type ActivitiesChecklistFilterParams = {
   merge: { options: FilterOption[]; label: string }
 }
 
+export type BikeRecord = NonNullable<ActivityRow['bike']> & { uid: string; hasPhoto: boolean }
+
 type ActivitiesGridColumnOptions = {
   t: TFunction
   format: Formatter
@@ -58,7 +66,7 @@ type ActivitiesGridColumnOptions = {
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
   bikes: readonly FilterOption[]
-  bikeRecords: readonly NonNullable<ActivityRow['bike']>[]
+  bikeRecords: readonly BikeRecord[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
   tags: readonly FilterOption[]
@@ -82,11 +90,38 @@ const gadgetNames = (row: ActivityRow) => row.gadgets.map(equipmentLabel).join('
 function selectionOptions<T extends { id: string }>(
   records: readonly T[],
   current: readonly T[],
-  labelFor: (record: T) => string,
-): FilterOption[] {
-  const options = new Map([...records, ...current].map((record) => [record.id, record]))
-  return [...options.values()].map((record) => ({ id: record.id, label: labelFor(record) }))
+  optionFor: (record: T) => Omit<PickerOption, 'id'>,
+): PickerOption[] {
+  const loaded = new Set(records.map(({ id }) => id))
+  const options = [...records, ...current.filter(({ id }) => !loaded.has(id))]
+  return options.map((record) => ({ id: record.id, ...optionFor(record) }))
 }
+
+const entityPickerColumn = {
+  cellEditorPopup: true,
+  cellEditorPopupPosition: 'under',
+  singleClickEdit: true,
+} as const
+
+const typeOption = ({ name }: { name: string }) => ({
+  label: name,
+  visual: <LuShapes aria-hidden />,
+})
+
+const bikeOption = (bike: NonNullable<ActivityRow['bike']> & Partial<BikeRecord>) => ({
+  label: equipmentLabel(bike),
+  visual: <BikeThumbnail uid={bike.uid} hasPhoto={bike.hasPhoto ?? false} />,
+})
+
+const gadgetOption = (gadget: ActivityRow['gadgets'][number]) => ({
+  label: equipmentLabel(gadget),
+  visual: <LuPackage aria-hidden />,
+})
+
+const tagOption = ({ id, name, color }: ActivityRow['tags'][number]) => ({
+  label: name,
+  visual: <TagDot id={id} color={color} />,
+})
 
 const effortPalettes = ['green', 'yellow', 'orange', 'red'] as const
 const moodPalettes = ['red', 'orange', 'gray', 'teal', 'green'] as const
@@ -378,18 +413,15 @@ export function useActivitiesGridColumns({
           Object.assign(data, { type })
           return true
         },
-        cellEditor: TypeCellEditor,
-        cellEditorPopup: true,
+        ...entityPickerColumn,
+        cellEditor: SingleEntityPickerCellEditor,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(
-            typeRecords,
-            data?.type ? [data.type] : [],
-            ({ name }) => name,
-          ),
+          options: selectionOptions(typeRecords, data?.type ? [data.type] : [], typeOption),
           label: t('activities.columns.type'),
-          newLabel: t('activityTypes.new'),
-          onCreateType,
-          isCreatingType,
+          onCreate: onCreateType,
+          isCreating: isCreatingType,
+          createdVisual: () => <LuShapes aria-hidden />,
+          footer: <ManageTagsAndTypesLink />,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data?.type ? <TruncatedText text={data.type.name} /> : '—',
@@ -477,22 +509,22 @@ export function useActivitiesGridColumns({
         valueGetter: ({ data }) => data?.bike?.id ?? '',
         valueSetter: ({ data, newValue }) => {
           if (!data) return false
+          const known = data.bike ? [...bikeRecords, data.bike] : bikeRecords
           const bike =
             typeof newValue === 'string'
-              ? (bikeRecords.find((option) => option.id === newValue) ?? null)
+              ? (known.find((option) => option.id === newValue) ?? null)
               : null
           if ((data.bike?.id ?? '') === (bike?.id ?? '')) return false
           Object.assign(data, { bike })
           return true
         },
-        cellEditor: 'agSelectCellEditor',
-        cellEditorParams: {
-          values: ['', ...bikeRecords.map(({ id }) => id)],
-          valueFormatter: ({ value }: { value: string }) => {
-            const bike = bikeRecords.find((option) => option.id === value)
-            return bike ? equipmentLabel(bike) : '—'
-          },
-        },
+        ...entityPickerColumn,
+        cellEditor: SingleEntityPickerCellEditor,
+        cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
+          options: selectionOptions(bikeRecords, data?.bike ? [data.bike] : [], bikeOption),
+          label: t('activities.columns.bike'),
+          hasMore: hasMoreBikes,
+        }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data?.bike ? <TruncatedText text={equipmentLabel(data.bike)} /> : '—',
       },
@@ -703,11 +735,12 @@ export function useActivitiesGridColumns({
           Object.assign(data, { gadgets: next })
           return true
         },
-        cellEditor: ActivityMultiSelectCellEditor,
-        cellEditorPopup: true,
+        ...entityPickerColumn,
+        cellEditor: MultiEntityPickerCellEditor,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], equipmentLabel),
+          options: selectionOptions(gadgetRecords, data?.gadgets ?? [], gadgetOption),
           label: t('activities.columns.gadgets'),
+          hasMore: hasMoreGadgets,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? truncated(gadgetNames(data)) : null,
@@ -735,13 +768,16 @@ export function useActivitiesGridColumns({
           Object.assign(data, { tags: next })
           return true
         },
-        cellEditor: ActivityMultiSelectCellEditor,
-        cellEditorPopup: true,
+        ...entityPickerColumn,
+        cellEditor: MultiEntityPickerCellEditor,
         cellEditorParams: ({ data }: { data?: ActivityRow }) => ({
-          options: selectionOptions(tagRecords, data?.tags ?? [], ({ name }) => name),
+          options: selectionOptions(tagRecords, data?.tags ?? [], tagOption),
           label: t('activities.columns.tags'),
-          onCreateTag,
-          isCreatingTag,
+          hasMore: hasMoreTags,
+          onCreate: onCreateTag,
+          isCreating: isCreatingTag,
+          createdVisual: (id: string) => <TagDot id={id} />,
+          footer: <ManageTagsAndTypesLink />,
         }),
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
           if (!data) return null
@@ -778,6 +814,9 @@ export function useActivitiesGridColumns({
     typeRecords,
     onCreateType,
     isCreatingType,
+    hasMoreBikes,
+    hasMoreGadgets,
+    hasMoreTags,
   ])
   return columnDefs
 }

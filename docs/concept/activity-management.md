@@ -59,9 +59,11 @@ local stand-in for Wahoo only.
   none), the current date and time, a one-minute duration, zero distance and a
   localized "New Activity" description.
   The row is pinned while the user completes it through inline cell editing.
-  There is no copy function. Tags and
-  activity types can be created from a small popover in their cell editors,
-  which also link to the page "Tags and types" (opened in a new tab). A filter,
+  There is no copy function. Type, bicycle,
+  gadgets and tags are chosen with a searchable entity picker that one click or
+  Enter opens: type and bicycle take one value or none, gadgets and tags any
+  number. A missing tag or activity type is created inside the picker, which
+  also links to the page "Tags and types" (opened in a new tab). A filter,
   link or saved view that names a deleted type or tag drops that value. Delete requires
   confirmation and warns when the activity belongs to a merge.
 - Calendar view with weekly summary inspired by TrainingPeaks.

@@ -1175,6 +1175,10 @@
       "legend": "Legende",
       "hideSeries": "{{label}} ausblenden"
     },
+    "entityPicker": {
+      "none": "Keine Auswahl",
+      "create": "«{{name}}» erstellen"
+    },
     "checklist": {
       "search": "Suchen …",
       "noMatches": "Keine Treffer.",

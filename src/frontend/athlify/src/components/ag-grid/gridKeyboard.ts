@@ -6,6 +6,9 @@ export const gridNavigationKeys: ReadonlySet<string> = new Set(['Enter', 'Escape
 /** Marks a field inside an editor that handles Enter itself, so the grid ignores the key. */
 export const ENTER_OWNER_ATTRIBUTE = 'data-editor-owns-enter'
 
+/** Marks a field that handles Enter and Tab itself, because it sets the value before it moves on. */
+export const NAVIGATION_OWNER_ATTRIBUTE = 'data-editor-owns-navigation'
+
 const enterOwnerSelector = [
   'textarea',
   'button',
@@ -26,6 +29,14 @@ const focusableSelector =
 
 function enterStaysInField({ key, target }: KeyboardEvent) {
   return key === 'Enter' && target instanceof Element && target.closest(`[${ENTER_OWNER_ATTRIBUTE}]`) !== null
+}
+
+function fieldMovesOnItself({ key, target }: KeyboardEvent) {
+  return (
+    (key === 'Enter' || key === 'Tab') &&
+    target instanceof Element &&
+    target.closest(`[${NAVIGATION_OWNER_ATTRIBUTE}]`) !== null
+  )
 }
 
 function tabStaysInEditor(event: KeyboardEvent) {
@@ -79,7 +90,8 @@ function handlesCellControls({ event, editing, column, node }: SuppressKeyboardE
 
 export function enterMovesToNextEditableCell(params: SuppressKeyboardEventParams): boolean {
   const { event, editing, api } = params
-  if (editing && (tabStaysInEditor(event) || enterStaysInField(event))) return true
+  if (editing && (fieldMovesOnItself(event) || tabStaysInEditor(event) || enterStaysInField(event)))
+    return true
   if (handlesCellControls(params)) return true
   const isPlainEnter = event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey
   if (!editing || !isPlainEnter || enterIsOwnedByEditor(event.target)) return false
