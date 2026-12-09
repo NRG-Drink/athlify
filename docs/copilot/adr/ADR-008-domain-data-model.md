@@ -51,10 +51,10 @@ a data migration and API changes. The full model is the ERD in
 
 ### Equipment
 
-#### Option 1: Separate `Vehicle` and `Gadget` tables
+#### Option 1: Separate `Bike` and `Gadget` tables
 
-- Pros: Matches the concept and the Garage views; vehicle-only data such as
-  the Strava gear ID stays on the vehicle; simple foreign keys from
+- Pros: Matches the concept and the Garage views; bike-only data such as
+  the Strava gear ID stays on the bike; simple foreign keys from
   activities.
 - Cons: Duplicated columns; a maintenance cycle needs two nullable foreign
   keys with a check constraint.
@@ -68,7 +68,7 @@ a data migration and API changes. The full model is the ERD in
 ## Decision
 
 **Chosen**: per-user `Tag` entity, exclusive merge membership, separate
-`Vehicle` and `Gadget` tables. In addition, Events are not linked to
+`Bike` and `Gadget` tables. In addition, Events are not linked to
 activities (the Dashboard timeline relates them by date) and the user role
 is an enum on `User`.
 
@@ -89,7 +89,7 @@ needs.
 
 - Tags need a management flow (create, rename, delete).
 - Moving an activity to another merge is a two-step operation.
-- Vehicle and gadget columns are duplicated.
+- Bike and gadget columns are duplicated.
 
 ## Implementation Notes
 
@@ -99,6 +99,6 @@ needs.
 - `Activity.mergedIntoId` is nullable (originally `mergeId`, see
   [ADR-020](ADR-020-merged-activity-as-activity-row.md)); a merge needs at least
   two originals and is split when fewer remain.
-- `MaintenanceCycle` has exactly one of `vehicleId` and `gadgetId`.
+- `MaintenanceCycle` has exactly one of `bikeId` and `gadgetId`.
 - Join tables are not GraphQL types; they appear as list fields such as
   `Activity.tags` and `Activity.gadgets`.

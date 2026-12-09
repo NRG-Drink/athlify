@@ -6,7 +6,7 @@ namespace Athlify.Api.Domain.Activities;
 
 /// <summary>
 /// The merge rules. A merged activity is an ordinary <see cref="Activity"/> with <see cref="Source.Merged"/> that
-/// starts with the first original's description, bicycle, gadgets and tags and with the originals' summed values.
+/// starts with the first original's type, description, bicycle, gadgets and tags and with the originals' summed values.
 /// The originals stay in the table, point to it through <see cref="Activity.MergedIntoId"/> and are hidden by the
 /// named query filter. The sums are calculated when originals are merged, added or removed and are editable
 /// afterwards; nothing recalculates them silently.
@@ -68,12 +68,13 @@ public sealed class ActivityMerging
         var merged = new Activity
         {
             Date = first.Date,
-            Type = first.Type,
+            TypeId = first.TypeId,
+            Name = first.Name,
             Description = first.Description,
             Mood = first.Mood,
             Effort = first.Effort,
             Wind = first.Wind,
-            VehicleId = first.VehicleId,
+            BikeId = first.BikeId,
             Source = Source.Merged,
             Tags = [.. first.Tags],
             Gadgets = [.. first.Gadgets],

@@ -2,7 +2,6 @@ using System.Data;
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Wahoo;
 using HotChocolate.Authorization;
 using HotChocolate.Types.Relay;
@@ -17,7 +16,7 @@ public sealed partial class UserAdminMutation(
     UserAdminRules userAdminRules,
     UserAdminValidation userAdminValidation,
     UserDataDeletion userDataDeletion,
-    InitialSavedViews initialSavedViews)
+    NewUserSetup newUserSetup)
 {
     [Authorize(Roles = [nameof(UserRole.Admin)])]
     public async Task<User> CreateUser(
@@ -48,7 +47,7 @@ public sealed partial class UserAdminMutation(
 
         try
         {
-            await initialSavedViews.SaveNewUserAsync(db, user, cancellationToken);
+            await newUserSetup.SaveNewUserAsync(db, user, cancellationToken);
         }
         catch (DbUpdateException)
         {

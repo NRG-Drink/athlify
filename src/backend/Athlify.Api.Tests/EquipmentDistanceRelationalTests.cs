@@ -15,21 +15,21 @@ public class EquipmentDistanceRelationalTests
         await using var factory = new SqliteWebApplicationFactory();
 
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client, VehicleInput(purchaseDate: "2025-01-01")));
-        var chain = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike])));
+        var bike = Id(await CreateBikeAsync(client, BikeInput(purchaseDate: "2025-01-01")));
+        var chain = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
         var bikeCycle = Id(await CreateCycleAsync(client,
-            CycleInput(vehicleId: bike, intervalDistance: 100, lastServiceDate: "2025-06-10")));
+            CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: "2025-06-10")));
         var chainCycle = Id(await CreateCycleAsync(client,
             CycleInput(gadgetId: chain, intervalDistance: 50, lastServiceDate: null)));
-        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 10, 23, 0, 0, DateTimeKind.Utc), distance: 30, vehicleId: bike));
-        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 11, 0, 0, 0, DateTimeKind.Utc), distance: 20, vehicleId: bike));
+        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 10, 23, 0, 0, DateTimeKind.Utc), distance: 30, bikeId: bike));
+        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 11, 0, 0, 0, DateTimeKind.Utc), distance: 20, bikeId: bike));
         await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 12, 8, 0, 0, DateTimeKind.Utc), distance: 5, gadgetIds: [chain]));
 
         var garage = await DataAsync(client, GarageQuery);
-        var bikeProgress = GarageCycle(garage, "vehicles", bike, bikeCycle);
+        var bikeProgress = GarageCycle(garage, "bikes", bike, bikeCycle);
         var chainProgress = GarageCycle(garage, "gadgets", chain, chainCycle);
 
-        await Assert.That(TotalDistance(garage, "vehicles", bike)).IsEqualTo(50);
+        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
         await Assert.That(TotalDistance(garage, "gadgets", chain)).IsEqualTo(55);
         await Assert.That(bikeProgress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(20);
         await Assert.That(chainProgress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(55);

@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { WahooSyncAction } from '../../../features/wahoo/WahooSyncAction'
 import { graphqlError, renderWithRelay, type Handler } from '../../utils/relay'
+import { activityTypes, roadType } from '../../utils/activityTypes'
 
 const STATUS = 'WahooSyncActionQuery'
 const PREVIEW = 'useWahooSyncPreviewMutation'
@@ -25,10 +26,10 @@ const duplicate = (id: string, preselected: boolean) => ({
   ride: {
     wahooWorkoutId: id,
     date: '2026-12-03T07:30:00Z',
-    type: 'ROAD',
+    type: roadType,
     time: 3600,
     distance: 40.2,
-    description: `Runde ${id}`,
+    name: `Runde ${id}`,
   },
   match: {
     activityId: `activity-${id}`,
@@ -79,7 +80,11 @@ function render(operations: Record<string, unknown>) {
     <StrictMode>
       <WahooSyncAction onImported={onImported} />
     </StrictMode>,
-    answer({ [STATUS]: status(), ...operations }),
+    answer({
+      [STATUS]: status(),
+      useActivityTypeOptionsQuery: { data: { activityTypes } },
+      ...operations,
+    }),
   )
   return { ...rendered, onImported }
 }
@@ -146,7 +151,7 @@ describe('WahooSyncAction', () => {
     expect(within(dialog).getByText('1 Fahrt wartet auf deine Entscheidung')).toBeVisible()
     expect(calls(IMPORT)).toEqual([
       {
-        decisions: [{ wahooWorkoutId: '1', action: 'LINK', activityId: 'activity-1', type: null }],
+        decisions: [{ wahooWorkoutId: '1', action: 'LINK', activityId: 'activity-1', typeId: null }],
       },
     ])
 
@@ -190,7 +195,7 @@ describe('WahooSyncAction', () => {
         importedCount: 1,
         singleRide: {
           date: '2026-12-04T07:30:00Z',
-          description: 'Morgenrunde',
+          name: 'Morgenrunde',
           distance: 42.3,
           time: 6060,
           elevationGain: 410,
@@ -244,6 +249,7 @@ describe('WahooSyncAction', () => {
     let attempts = 0
     const { user } = renderWithRelay(<WahooSyncAction onImported={() => {}} />, (operation) => {
       if (operation === STATUS) return status()
+      if (operation === 'useActivityTypeOptionsQuery') return { data: { activityTypes } }
       attempts += 1
       return attempts === 1 ? graphqlError('WAHOO_AUTHORIZATION_REVOKED') : preview(0)
     })

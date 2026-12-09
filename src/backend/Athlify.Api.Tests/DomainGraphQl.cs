@@ -8,19 +8,32 @@ public static class DomainGraphQl
 {
     public const string TagFields = "id name createdAt modifiedAt";
 
-    public const string VehicleFields = """
+    public const string BikeFields = """
         id uid brand model nickname purchaseDate description deactivationDate price source
         tags { id name }
         """;
 
     public const string ActivityFields = """
-        id date type time elapsedTime distance averageSpeed elevationGain tss description
+        id date type { id name } name time elapsedTime distance averageSpeed elevationGain tss description
         heartRateMin heartRateMax heartRateAverage mood effort wind source wahooWorkoutId
         createdAt modifiedAt
-        vehicle { id brand tags { id name } }
+        bike { id brand tags { id name } }
         gadgets { id model }
         tags { id name }
         """;
+
+    public static async Task<string> CreateActivityTypeAsync(HttpClient client, string name) =>
+        Id((await DataAsync(client,
+            "mutation($input: ActivityTypeInput!) { createActivityType(activityType: $input) { id } }",
+            new { input = new { name } })).GetProperty("createActivityType"));
+
+    public static async Task<string> CreateEventTypeAsync(HttpClient client, string name) =>
+        Id((await DataAsync(client,
+            "mutation($input: EventTypeInput!) { createEventType(eventType: $input) { id } }",
+            new { input = new { name } })).GetProperty("createEventType"));
+
+    public static string? TypeName(JsonElement record) =>
+        IsNull(record.GetProperty("type")) ? null : record.GetProperty("type").GetProperty("name").GetString();
 
     public static Dictionary<string, object?> With(object input, string field, object? value)
     {
@@ -34,7 +47,7 @@ public static class DomainGraphQl
             mutation($input: TagInput!) { createTag(tag: $input) { {{TagFields}} } }
             """, new { input = new { name } })).GetProperty("createTag");
 
-    public static object VehicleInput(
+    public static object BikeInput(
         string brand = "Canyon",
         string model = "Ultimate",
         string? purchaseDate = null,
@@ -52,22 +65,22 @@ public static class DomainGraphQl
             tagIds,
         };
 
-    public static readonly string CreateVehicleMutation = $$"""
-        mutation($input: VehicleInput!) { createVehicle(vehicle: $input) { {{VehicleFields}} } }
+    public static readonly string CreateBikeMutation = $$"""
+        mutation($input: BikeInput!) { createBike(bike: $input) { {{BikeFields}} } }
         """;
 
-    public static readonly string UpdateVehicleMutation = $$"""
-        mutation($id: ID!, $input: VehicleInput!) { updateVehicle(id: $id, vehicle: $input) { {{VehicleFields}} } }
+    public static readonly string UpdateBikeMutation = $$"""
+        mutation($id: ID!, $input: BikeInput!) { updateBike(id: $id, bike: $input) { {{BikeFields}} } }
         """;
 
-    public const string DeleteVehicleMutation = "mutation($id: ID!) { deleteVehicle(id: $id) }";
+    public const string DeleteBikeMutation = "mutation($id: ID!) { deleteBike(id: $id) }";
 
-    public static async Task<JsonElement> CreateVehicleAsync(HttpClient client, object? input = null) =>
-        (await DataAsync(client, CreateVehicleMutation, new { input = input ?? VehicleInput() })).GetProperty("createVehicle");
+    public static async Task<JsonElement> CreateBikeAsync(HttpClient client, object? input = null) =>
+        (await DataAsync(client, CreateBikeMutation, new { input = input ?? BikeInput() })).GetProperty("createBike");
 
     public static object ActivityInput(
         DateTime? date = null,
-        string type = "ROAD",
+        string? typeId = null,
         int time = 3600,
         double distance = 30,
         double? elevationGain = null,
@@ -75,19 +88,23 @@ public static class DomainGraphQl
         int? heartRateMax = null,
         int? heartRateAverage = null,
         int? effort = null,
-        string? mood = null,
-        string? wind = null,
-        string? vehicleId = null,
+        int? mood = null,
+        int? wind = null,
+        string? bikeId = null,
         string[]? gadgetIds = null,
         int? elapsedTime = null,
+        string? name = null,
+        double? tss = null,
         params string[] tagIds) => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
-            type,
+            typeId,
             time,
             elapsedTime,
             distance,
             elevationGain,
+            tss,
+            name,
             description = (string?)null,
             heartRateMin,
             heartRateMax,
@@ -95,7 +112,7 @@ public static class DomainGraphQl
             mood,
             effort,
             wind,
-            vehicleId,
+            bikeId,
             gadgetIds = gadgetIds ?? [],
             tagIds,
         };
@@ -125,19 +142,19 @@ public static class DomainGraphQl
     public static DateTime Day(int day, int hour = 8) => new(2025, 6, day, hour, 0, 0, DateTimeKind.Utc);
 
     public static async Task<string> RideAsync(
-        HttpClient client, DateTime date, double distance, string? vehicleId = null, params string[] gadgetIds) =>
-        Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, vehicleId: vehicleId, gadgetIds: gadgetIds)));
+        HttpClient client, DateTime date, double distance, string? bikeId = null, params string[] gadgetIds) =>
+        Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, bikeId: bikeId, gadgetIds: gadgetIds)));
 
     public const string GadgetFields = """
         id brand model nickname purchaseDate description deactivationDate price source
-        tags { id name } vehicles { id model } maintenanceCycles { id name }
+        tags { id name } bikes { id model } maintenanceCycles { id name }
         """;
 
     public static object GadgetInput(
         string brand = "Garmin",
         string model = "Edge 840",
         decimal? price = null,
-        string[]? vehicleIds = null,
+        string[]? bikeIds = null,
         string? nickname = null,
         string? purchaseDate = null,
         string? deactivationDate = null,
@@ -151,7 +168,7 @@ public static class DomainGraphQl
             deactivationDate,
             price,
             tagIds,
-            vehicleIds = vehicleIds ?? [],
+            bikeIds = bikeIds ?? [],
         };
 
     public static readonly string CreateGadgetMutation = $$"""
@@ -167,10 +184,10 @@ public static class DomainGraphQl
     public static async Task<JsonElement> CreateGadgetAsync(HttpClient client, object? input = null) =>
         (await DataAsync(client, CreateGadgetMutation, new { input = input ?? GadgetInput() })).GetProperty("createGadget");
 
-    public const string CycleFields = "id name intervalDistance intervalDays lastServiceDate description vehicle { id } gadget { id }";
+    public const string CycleFields = "id name intervalDistance intervalDays lastServiceDate description bike { id } gadget { id }";
 
     public static object CycleInput(
-        string? vehicleId = null,
+        string? bikeId = null,
         string? gadgetId = null,
         string name = "Chain",
         double? intervalDistance = 3000,
@@ -178,7 +195,7 @@ public static class DomainGraphQl
         string? description = null,
         string? lastServiceDate = "2026-09-01") => new
         {
-            vehicleId,
+            bikeId,
             gadgetId,
             name,
             intervalDistance,
@@ -191,7 +208,7 @@ public static class DomainGraphQl
 
     public const string GarageQuery = $$"""
         query {
-          vehicles(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
+          bikes(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
           gadgets(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
         }
         """;

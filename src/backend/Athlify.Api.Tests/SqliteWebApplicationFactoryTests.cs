@@ -14,7 +14,7 @@ public class SqliteWebApplicationFactoryTests
         await using var factory = new SqliteWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var root = await PostAsync(client, "query { vehicles { nodes { id } } }");
+        var root = await PostAsync(client, "query { bikes { nodes { id } } }");
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsFalse();
     }

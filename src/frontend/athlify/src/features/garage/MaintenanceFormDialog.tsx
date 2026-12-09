@@ -9,7 +9,7 @@ import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { equipmentOptionLabel } from '../../lib/equipment'
 import { inputLimit } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { Gadget, MaintenanceCycle, Vehicle } from './garageTypes'
+import type { EquipmentItem, EquipmentKind, Gadget, MaintenanceCycle, Bike } from './garageTypes'
 import {
   equipmentValue,
   MAX_CYCLE_DESCRIPTION_LENGTH,
@@ -25,7 +25,7 @@ import { useGarageMutations } from './useGarageMutations'
 
 interface MaintenanceFormDialogProps {
   cycle: MaintenanceCycle | null
-  vehicles: readonly Vehicle[]
+  bikes: readonly Bike[]
   gadgets: readonly Gadget[]
   onClose: () => void
   /** The server confirmed the save. */
@@ -34,7 +34,7 @@ interface MaintenanceFormDialogProps {
 
 export function MaintenanceFormDialog({
   cycle,
-  vehicles,
+  bikes,
   gadgets,
   onClose,
   onSaved,
@@ -74,7 +74,7 @@ export function MaintenanceFormDialog({
   }
 
   const today = localDateKey(new Date())
-  const options = (kind: 'vehicle' | 'gadget', items: readonly (Vehicle | Gadget)[]) =>
+  const options = (kind: EquipmentKind, items: readonly EquipmentItem[]) =>
     items.map((item) => ({
       id: equipmentValue(kind, item.id),
       label: equipmentOptionLabel(item, today, t),
@@ -104,7 +104,7 @@ export function MaintenanceFormDialog({
           label={t('garage.fields.equipment')}
           value={values.equipment}
           onChange={(value) => change('equipment', value)}
-          options={[...options('vehicle', vehicles), ...options('gadget', gadgets)]}
+          options={[...options('bike', bikes), ...options('gadget', gadgets)]}
           error={errors.equipment}
         />
         <Stack gap="2" role="group" aria-labelledby={intervalHintId}>

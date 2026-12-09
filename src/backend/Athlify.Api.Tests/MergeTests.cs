@@ -66,19 +66,20 @@ public class MergeTests : WebApiTestBase
     public async Task MergedActivityStartsWithTheFirstOriginalsFields()
     {
         var client = await CreateUserClientAsync();
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         var tag = Id(await CreateTagAsync(client, "Tour"));
         var start = DateTime.UtcNow.AddDays(-1);
-        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, type: "GRAVEL", vehicleId: bike, tagIds: tag)));
-        var second = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(2))));
+        var first = Id(await CreateActivityAsync(client, ActivityInput(date: start, typeId: await CreateActivityTypeAsync(client, "Gravel"), bikeId: bike, name: "Alpine tour", tagIds: tag)));
+        var second = Id(await CreateActivityAsync(client, ActivityInput(date: start.AddHours(2), name: "Second")));
 
         var merged = await MergeAsync(client, first, second);
 
         var node = (await DataAsync(client, $$"""
-            query($id: ID!) { node(id: $id) { ... on Activity { type vehicle { id } tags { id } } } }
+            query($id: ID!) { node(id: $id) { ... on Activity { type { name } name bike { id } tags { id } } } }
             """, new { id = Id(merged) })).GetProperty("node");
-        await Assert.That(node.GetProperty("type").GetString()).IsEqualTo("GRAVEL");
-        await Assert.That(Id(node.GetProperty("vehicle"))).IsEqualTo(bike);
+        await Assert.That(TypeName(node)).IsEqualTo("Gravel");
+        await Assert.That(node.GetProperty("name").GetString()).IsEqualTo("Alpine tour");
+        await Assert.That(Id(node.GetProperty("bike"))).IsEqualTo(bike);
         await Assert.That(Ids(node.GetProperty("tags").EnumerateArray())).IsEquivalentTo(new[] { tag });
     }
 
@@ -149,14 +150,16 @@ public class MergeTests : WebApiTestBase
     public async Task ResettingCalculatesTheValuesFromTheOriginalsAgain()
     {
         var client = await CreateUserClientAsync();
-        var a = Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5)));
-        var b = Id(await CreateActivityAsync(client, ActivityInput(time: 1200, distance: 15)));
+        var a = Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5, tss: 20)));
+        var b = Id(await CreateActivityAsync(client, ActivityInput(time: 1200, distance: 15, tss: 30)));
         var merged = Id(await MergeAsync(client, a, b));
-        await DataAsync(client, UpdateActivityMutation, new { id = merged, input = ActivityInput(time: 5, distance: 99) });
+        var edited = (await DataAsync(client, UpdateActivityMutation, new { id = merged, input = ActivityInput(time: 5, distance: 99, tss: 80) })).GetProperty("updateActivity");
 
         var reset = (await DataAsync(client, Reset, new { id = merged })).GetProperty("resetMergedActivity");
         var plainReset = (await DataAsync(client, Reset, new { id = a })).GetProperty("resetMergedActivity");
 
+        await Assert.That(edited.GetProperty("tss").GetDouble()).IsEqualTo(80.0);
+        await Assert.That(reset.GetProperty("tss").GetDouble()).IsEqualTo(50.0);
         await Assert.That(reset.GetProperty("time").GetInt32()).IsEqualTo(1800);
         await Assert.That(reset.GetProperty("distance").GetDouble()).IsEqualTo(20.0);
         await Assert.That(IsNull(plainReset)).IsTrue();

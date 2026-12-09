@@ -1,8 +1,7 @@
 import { Box, Image } from '@chakra-ui/react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike } from 'react-icons/lu'
-import { getVehiclePhoto } from './vehiclePhotoApi'
+import { useBikePhotoUrl } from './useBikePhotoUrl'
 
 interface BicyclePhotoProps {
   uid: string
@@ -13,31 +12,7 @@ interface BicyclePhotoProps {
 
 export function BicyclePhoto({ uid, hasPhoto, name, photoVersion }: BicyclePhotoProps) {
   const { t } = useTranslation()
-  const [photo, setPhoto] = useState<{ uid: string; url: string | null; failed: boolean }>()
-
-  useEffect(() => {
-    const controller = new AbortController()
-    let objectUrl: string | null = null
-
-    if (hasPhoto) {
-      void getVehiclePhoto(uid, controller.signal)
-        .then((blob) => {
-          objectUrl = blob ? URL.createObjectURL(blob) : null
-          setPhoto({ uid, url: objectUrl, failed: !blob })
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setPhoto({ uid, url: null, failed: true })
-        })
-    }
-
-    return () => {
-      controller.abort()
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
-    }
-  }, [hasPhoto, photoVersion, uid])
-
-  const currentPhoto = photo?.uid === uid ? photo : null
-  const url = hasPhoto && !currentPhoto?.failed ? currentPhoto?.url : null
+  const { url, markFailed } = useBikePhotoUrl(uid, hasPhoto, photoVersion)
 
   return (
     <Box
@@ -50,7 +25,7 @@ export function BicyclePhoto({ uid, hasPhoto, name, photoVersion }: BicyclePhoto
       aria-label={t('garage.photo.label', { name })}
       role="img"
     >
-      {url && !currentPhoto?.failed ? (
+      {url ? (
         <Image
           src={url}
           alt=""
@@ -58,7 +33,7 @@ export function BicyclePhoto({ uid, hasPhoto, name, photoVersion }: BicyclePhoto
           objectFit="contain"
           w="full"
           h="full"
-          onError={() => setPhoto({ uid, url: null, failed: true })}
+          onError={markFailed}
         />
       ) : (
         <Box color="fg.muted" aria-hidden>

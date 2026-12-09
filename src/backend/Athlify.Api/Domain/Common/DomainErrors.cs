@@ -102,9 +102,11 @@ public sealed class ValidationErrors
         }
     }
 
+    public GraphQLException ToException() => new(_errors);
+
     public void ThrowIfAny()
     {
-        if (_errors.Count > 0) throw new GraphQLException(_errors);
+        if (_errors.Count > 0) throw ToException();
     }
 }
 

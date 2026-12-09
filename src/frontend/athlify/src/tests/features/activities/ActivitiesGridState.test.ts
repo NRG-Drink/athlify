@@ -11,7 +11,7 @@ describe('Activities grid state', () => {
   it('round-trips the saved query as URL parameters and the column state', () => {
     const view: ActivitiesSavedViewData = {
       query: {
-        filters: { types: ['ROAD'] },
+        filters: { typeIds: ['type-road'] },
         gridFilters: { distance: { type: 'greaterThan', filter: 50 } },
         quickFilter: 'morning',
         fromFilter: '2026-01-01',
@@ -82,5 +82,24 @@ describe('Activities grid state', () => {
       { colId: 'date', width: 180, pinned: 'left' },
       { colId: 'distance', width: 120 },
     ])
+  })
+
+  it('keeps the meaning of a saved view that holds the vehicle filter and column', () => {
+    const parsed = activitiesSavedViewCodec.parse({
+      query: `vehicle=${btoa('Vehicle:3')}&type=type-road`,
+      columns: [
+        { colId: 'vehicle', width: 150 },
+        { colId: 'date', width: 180 },
+      ],
+    })
+
+    expect(parsed?.query.filters).toEqual({ typeIds: ['type-road'], bikeIds: [btoa('Bike:3')] })
+    expect(parsed?.columns.map(({ colId }) => colId)).toEqual(['bike', 'date'])
+  })
+
+  it('reads a stored column layout that still names the vehicle column', () => {
+    const columns = parseActivitiesColumnState(JSON.stringify([{ colId: 'vehicle', width: 150 }]))
+
+    expect(columns).toEqual([{ colId: 'bike', width: 150 }])
   })
 })

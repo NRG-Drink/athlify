@@ -5,7 +5,7 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using HotChocolate;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -558,12 +558,12 @@ public class UserAdminTests : WebApiTestBase
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         db.BodyStats.Add(new BodyStats { UserId = userId, Date = DateTime.UtcNow, Weight = 70 });
         db.Tags.Add(new Tag { UserId = userId, Name = "Tour", NormalizedName = "TOUR" });
-        db.Vehicles.Add(new Vehicle { UserId = userId, Brand = "Canyon", Model = "Endurace" });
+        db.Bikes.Add(new Bike { UserId = userId, Brand = "Canyon", Model = "Endurace" });
         db.Activities.Add(new Activity
         {
             UserId = userId,
             Date = DateTime.UtcNow,
-            Type = ActivityType.Road,
+            Type = new ActivityType { UserId = userId, Name = "Road", NormalizedName = "ROAD" },
             Time = 3600,
             Distance = 30,
             DeletedAt = softDeleted ? DateTime.UtcNow : null,
@@ -577,7 +577,8 @@ public class UserAdminTests : WebApiTestBase
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         return await db.BodyStats.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Tags.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
-            + await db.Vehicles.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
+            + await db.ActivityTypes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
+            + await db.Bikes.IgnoreQueryFilters().CountAsync(e => e.UserId == userId)
             + await db.Activities.IgnoreQueryFilters().CountAsync(e => e.UserId == userId);
     }
 

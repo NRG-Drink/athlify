@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.SavedViews;
 
@@ -28,41 +27,8 @@ public sealed class InitialSavedViews
         new("all", "year", "Alle Daten", "All data"),
     ];
 
-    /// <summary>
-    /// Saves a new user together with their initial presets in one transaction. It runs inside the execution
-    /// strategy, so a transient failure repeats the whole unit.
-    /// </summary>
-    public Task SaveNewUserAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken) =>
-        TrySaveNewUserAsync(db, user, null, cancellationToken);
-
-    /// <summary>
-    /// Like <see cref="SaveNewUserAsync"/>, but runs <paramref name="precondition"/> first inside the same
-    /// transaction. When it returns <c>false</c> nothing is saved and the result is <c>false</c>.
-    /// </summary>
-    public Task<bool> TrySaveNewUserAsync(
-        AthlifyDbContext db,
-        User user,
-        Func<AthlifyDbContext, CancellationToken, Task<bool>>? precondition,
-        CancellationToken cancellationToken) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
-        {
-            db.ChangeTracker.Clear();
-            user.Id = 0;
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-            if (precondition is not null && !await precondition(db, cancellationToken))
-            {
-                return false;
-            }
-
-            db.Users.Add(user);
-            await db.SaveChangesAsync(cancellationToken);
-            Add(db, user);
-            await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return true;
-        });
-
-    private void Add(AthlifyDbContext db, User user)
+    /// <summary>Adds the presets of a saved user to the context; the caller saves.</summary>
+    public void Add(AthlifyDbContext db, User user)
     {
         foreach (var preset in Presets)
         {

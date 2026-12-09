@@ -35,19 +35,19 @@ should not be selected with ordinary Garage queries.
 
 ## Decision
 
-**Chosen**: Option 3. Persist one optional `VehiclePhoto` row per vehicle,
+**Chosen**: Option 3. Persist one optional `BikePhoto` row per bike,
 including its owner, validated content type and bytes. Provide authenticated
-`GET`, `PUT` and `DELETE /api/vehicles/{uid}/photo` routes using the stable
-vehicle UID. GraphQL exposes only the batched `Vehicle.hasPhoto` flag.
+`GET`, `PUT` and `DELETE /api/bikes/{uid}/photo` routes using the stable
+bike UID. GraphQL exposes only the batched `Bike.hasPhoto` flag.
 
 The server accepts JPEG, PNG and WebP up to 5 MiB, checks the encoded format,
 and enforces decoded dimension and pixel limits before storing the image.
 Reads are owner-scoped and return `private, no-store` with
-`X-Content-Type-Options: nosniff`. Unknown and foreign-owned vehicle UIDs use
+`X-Content-Type-Options: nosniff`. Unknown and foreign-owned bike UIDs use
 the same not-found response.
 
-The frontend saves vehicle metadata first. Photo upload or removal is a
-separate operation; if it fails, the saved vehicle remains and the client
+The frontend saves bike metadata first. Photo upload or removal is a
+separate operation; if it fails, the saved bike remains and the client
 retries only the photo request. Each bicycle has at most one photo; gadgets
 and service-history records do not gain photos.
 

@@ -73,13 +73,17 @@ function setOrDelete(params: URLSearchParams, key: string, value: string) {
   else params.delete(key)
 }
 
+const keepGridFilters = (model: Record<string, unknown>) => model
+
 /**
  * The URL-backed state of a grid page: quick filter, date range, grid filters and sort, the column
- * layout the page wants and the user's saved views. `config` must not change.
+ * layout the page wants and the user's saved views. `config` must not change. `pruneGridFilters`
+ * removes filter values that no longer exist.
  */
 export function useGridPageState<TColumnState extends GridColumnState, TWhere, TExtra = undefined>(
   config: GridPageStateConfig<TColumnState, TWhere, TExtra>,
   extra?: GridPageExtra<TExtra>,
+  pruneGridFilters: (model: Record<string, unknown>) => Record<string, unknown> = keepGridFilters,
 ) {
   const {
     codec,
@@ -96,7 +100,10 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
   const fromFilter = searchParams.get(urlParams.from) ?? ''
   const toFilter = searchParams.get(urlParams.to) ?? ''
-  const filterModel = useMemo(() => codec.parseFilterModel(searchParams), [codec, searchParams])
+  const filterModel = useMemo(
+    () => pruneGridFilters(codec.parseFilterModel(searchParams)),
+    [codec, pruneGridFilters, searchParams],
+  )
   const sortModel = useMemo(() => codec.parseSortModel(searchParams), [codec, searchParams])
   const [columnState, setColumnState] = useState<TColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
@@ -216,13 +223,14 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
         setOrDelete(params, urlParams.from, view.filters.from)
         setOrDelete(params, urlParams.to, view.filters.to)
         if (extra && view.extra !== undefined) extra.apply(view.extra, params)
-        return codec.applyGridState(params, view.filters.grid, view.sort)
+        return codec.applyGridState(params, pruneGridFilters(view.filters.grid), view.sort)
       })
       setColumnState(view.columns)
     },
     [
       codec,
       extra,
+      pruneGridFilters,
       showWrittenValue,
       updateSearchParams,
       urlParams.from,
@@ -236,14 +244,24 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       view.filters.quick === quickFilter &&
       view.filters.from === fromFilter &&
       view.filters.to === toFilter &&
-      stableStringify(view.filters.grid) === stableStringify(filterModel) &&
+      stableStringify(pruneGridFilters(view.filters.grid)) === stableStringify(filterModel) &&
       stableStringify(view.sort) === stableStringify(sortModel) &&
       codec.columns.serialize(view.columns) === codec.columns.serialize(columnState) &&
       (!extra ||
         view.extra === undefined ||
         extra.value === undefined ||
         extra.matches(view.extra, extra.value)),
-    [codec, columnState, extra, filterModel, fromFilter, quickFilter, sortModel, toFilter],
+    [
+      codec,
+      columnState,
+      extra,
+      filterModel,
+      fromFilter,
+      pruneGridFilters,
+      quickFilter,
+      sortModel,
+      toFilter,
+    ],
   )
 
   const extraValue = extra?.value

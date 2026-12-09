@@ -8,7 +8,7 @@ import { ALL_SINCE } from '../../../features/dashboard/useDashboardPageState'
 const event = (id: string, startDate: string, endDate: string | null) => ({
   id,
   name: id,
-  type: 'CRASH' as const,
+  color: 'ORANGE',
   startDate,
   endDate,
 })
@@ -24,6 +24,19 @@ describe('toMarkers', () => {
     expect(markers).toMatchObject([
       { id: 'single', startKey: '2026-11-02', endKey: '2026-11-02' },
       { id: 'long', startKey: '2026-11-02', endKey: '2026-11-23' },
+    ])
+  })
+
+  test('draws an event in the colour of its type, and a neutral one without a type', () => {
+    const markers = toMarkers(
+      [event('typed', '2026-11-04', null), { ...event('untyped', '2026-11-05', null), color: null }],
+      'day',
+      '2026-11-01',
+      '2026-11-30',
+    )
+    expect(markers.map(({ color }) => color)).toEqual([
+      'var(--chakra-colors-orange-solid)',
+      'var(--chakra-colors-chart-form)',
     ])
   })
 

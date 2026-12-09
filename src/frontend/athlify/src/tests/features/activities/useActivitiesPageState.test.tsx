@@ -13,13 +13,16 @@ import { useCallback } from 'react'
 import { RelayEnvironmentProvider } from 'react-relay'
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router-dom'
 
+/** Nothing loaded yet, so no filter value is dropped. */
+const known = {}
+
 function renderState(
   searchParams: URLSearchParams,
   replaceParams = vi.fn(),
   views: ServerSavedView[] = [],
 ) {
   const { wrapper } = relayHookWrapper(createSavedViewsServer(views).handle)
-  return renderHook(() => useActivitiesPageState(searchParams, replaceParams), { wrapper })
+  return renderHook(() => useActivitiesPageState(searchParams, replaceParams, known), { wrapper })
 }
 
 describe('Activities page state', () => {
@@ -155,7 +158,7 @@ describe('quick filter', () => {
         (next: URLSearchParams) => setSearchParams(next, { replace: true }),
         [setSearchParams],
       )
-      const state = useActivitiesPageState(searchParams, replaceParams)
+      const state = useActivitiesPageState(searchParams, replaceParams, known)
       controls.state = state
       snapshots.push({ quickFilter: state.filters.quickFilter, q: searchParams.get('q') })
       return null

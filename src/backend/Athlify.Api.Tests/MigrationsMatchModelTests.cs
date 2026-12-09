@@ -1,7 +1,7 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -24,7 +24,7 @@ public class MigrationsMatchModelTests
     }
 
     [Test]
-    public async Task TheVehiclePhotoMigrationIsPartOfTheMigrations()
+    public async Task TheBikePhotoMigrationIsPartOfTheMigrations()
     {
         await using var db = CreateContext();
 
@@ -32,15 +32,15 @@ public class MigrationsMatchModelTests
     }
 
     [Test]
-    [Arguments(typeof(Vehicle))]
+    [Arguments(typeof(Bike))]
     [Arguments(typeof(Gadget))]
     public async Task ThePriceColumnHasTheDeclaredPrecisionInTheModelAndInTheMigrations(Type equipment)
     {
         await using var db = CreateContext();
         var migrations = db.GetService<IMigrationsAssembly>();
 
-        var modelPrice = db.Model.FindEntityType(equipment)!.FindProperty(nameof(Vehicle.Price))!;
-        var migratedPrice = migrations.ModelSnapshot!.Model.FindEntityType(equipment)!.FindProperty(nameof(Vehicle.Price))!;
+        var modelPrice = db.Model.FindEntityType(equipment)!.FindProperty(nameof(Bike.Price))!;
+        var migratedPrice = migrations.ModelSnapshot!.Model.FindEntityType(equipment)!.FindProperty(nameof(Bike.Price))!;
 
         await Assert.That(modelPrice.GetPrecision()).IsEqualTo(EquipmentValidation.PricePrecision);
         await Assert.That(modelPrice.GetScale()).IsEqualTo(EquipmentValidation.PriceScale);

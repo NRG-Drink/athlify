@@ -10,21 +10,35 @@ import { Page, PageEmptyState } from '../../components/Page'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
-import { vehicleLabel } from '../../lib/equipment'
-import type { FilterOption } from './activityFilters'
+import { equipmentLabel } from '../../lib/equipment'
+import { knownIds, type FilterOption } from './activityFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { ActivitiesGridControls } from './ActivitiesGridControls'
+import { useCreateActivityType } from '../../hooks/useCreateActivityType'
 import { useCreateTag } from '../../hooks/useCreateTag'
+import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { useActivitiesPageState } from './useActivitiesPageState'
 import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
 import type { ActivitiesPageQuery } from './__generated__/ActivitiesPageQuery.graphql'
 
 const pageQuery = graphql`
   query ActivitiesPageQuery {
-    vehicles(first: 200) {
+    activityTypes(first: 200) {
+      __id
       nodes {
         id
+        name
+      }
+      pageInfo {
+        hasNextPage
+      }
+    }
+    bikes(first: 200) {
+      nodes {
+        id
+        uid
+        hasPhoto
         brand
         model
         nickname
@@ -49,6 +63,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -58,7 +73,9 @@ const pageQuery = graphql`
     latest: activities(first: 1, order: [{ date: DESC }, { id: DESC }]) {
       nodes {
         id
-        type
+        type {
+          id
+        }
       }
     }
   }
@@ -67,11 +84,13 @@ const pageQuery = graphql`
 type Equipment = { id: string; brand: string; model: string; nickname?: string | null }
 
 const equipmentOptions = (items: readonly Equipment[] | null | undefined): FilterOption[] =>
-  items?.map((item) => ({ id: item.id, label: vehicleLabel(item) })) ?? []
+  items?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? []
 
-const tagOptions = (
+const namedOptions = (
   items: readonly { id: string; name: string }[] | null | undefined,
 ): FilterOption[] => items?.map((tag) => ({ id: tag.id, label: tag.name })) ?? []
+
+const NO_ENTRIES: readonly never[] = []
 
 interface ContentProps {
   fetchKey: number
@@ -84,19 +103,30 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
     (next: URLSearchParams) => setSearchParams(next, { replace: true }),
     [setSearchParams],
   )
-  const pageState = useActivitiesPageState(searchParams, replaceParams)
-  const { query } = pageState
   const queryData = useLazyLoadQuery<ActivitiesPageQuery>(
     pageQuery,
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
+  useRefetchOnFocus(pageQuery)
+  const known = useMemo(
+    () => ({ typeIds: knownIds(queryData.activityTypes), tagIds: knownIds(queryData.tags) }),
+    [queryData.activityTypes, queryData.tags],
+  )
+  const pageState = useActivitiesPageState(searchParams, replaceParams, known)
+  const { query } = pageState
   const tagMutation = useCreateTag(queryData.tags?.__id)
 
-  const vehicles = useMemo(() => equipmentOptions(queryData.vehicles?.nodes), [queryData.vehicles])
+  const typeMutation = useCreateActivityType(queryData.activityTypes?.__id)
+
+  const types = useMemo(
+    () => namedOptions(queryData.activityTypes?.nodes),
+    [queryData.activityTypes],
+  )
+  const bikes = useMemo(() => equipmentOptions(queryData.bikes?.nodes), [queryData.bikes])
   const gadgets = useMemo(() => equipmentOptions(queryData.gadgets?.nodes), [queryData.gadgets])
-  const tags = useMemo(() => tagOptions(queryData.tags?.nodes), [queryData.tags])
-  const hasMoreVehicles = queryData.vehicles?.pageInfo.hasNextPage ?? false
+  const tags = useMemo(() => namedOptions(queryData.tags?.nodes), [queryData.tags])
+  const hasMoreBikes = queryData.bikes?.pageInfo.hasNextPage ?? false
   const hasMoreGadgets = queryData.gadgets?.pageInfo.hasNextPage ?? false
   const hasMoreTags = queryData.tags?.pageInfo.hasNextPage ?? false
   const latest = queryData.latest?.nodes?.[0]
@@ -136,22 +166,26 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
       <ActivitiesTable
         query={query}
         filterModel={pageState.filterModel}
-        vehicles={vehicles}
-        vehicleRecords={queryData.vehicles?.nodes ?? []}
+        types={types}
+        typeRecords={queryData.activityTypes?.nodes ?? NO_ENTRIES}
+        onCreateType={typeMutation.createType}
+        isCreatingType={typeMutation.isCreating}
+        bikes={bikes}
+        bikeRecords={queryData.bikes?.nodes ?? []}
         gadgets={gadgets}
         gadgetRecords={queryData.gadgets?.nodes ?? []}
         tags={tags}
-        tagRecords={queryData.tags?.nodes ?? []}
+        tagRecords={queryData.tags?.nodes ?? NO_ENTRIES}
         onCreateTag={tagMutation.createTag}
         isCreatingTag={tagMutation.isCreating}
-        hasMoreVehicles={hasMoreVehicles}
+        hasMoreBikes={hasMoreBikes}
         hasMoreGadgets={hasMoreGadgets}
         hasMoreTags={hasMoreTags}
         onGridStateChange={pageState.onGridStateChange}
         columnState={pageState.columnState}
         resetTableVersion={pageState.resetTableVersion}
         onColumnStateChange={pageState.onColumnStateChange}
-        latestType={latest?.type}
+        latestTypeId={latest?.type?.id}
         emptyMessage={emptyMessage}
       />
     </Stack>

@@ -3,18 +3,47 @@ import { DateCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
-import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuBike, LuPackage, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
+import { EquipmentPreviewCard } from '../garage/EquipmentPreviewCard'
+import { equipmentOptionLabel } from '../../lib/equipment'
+import { localDateKey } from '../../lib/period'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
-import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
+import { TruncatedCell, TruncatedText } from '../../components/ag-grid/TruncatedCell'
+import {
+  MultiEntityPickerCellEditor,
+  SingleEntityPickerCellEditor,
+} from '../../components/ag-grid/entity-picker/EntityPickerCellEditors'
+import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
+import { TagChips } from '../../components/TagChips'
+import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
+import {
+  createdTagVisual,
+  createdTypeVisual,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from '../activities/activityPickerOptions'
 import {
   createGridDateFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import type { EventsRow } from './EventsGridTypes'
+import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsTypeFilter } from './EventsTypeFilter'
-import { eventTypes } from './EventTypes'
+
+export type EventTypeRecord = NonNullable<EventsRow['type']>
+
+export type EventTagRecord = EventsRow['tags'][number] & { color?: string | null }
+
+const FALLBACK_VISIBLE_TAGS = 2
+
+const entityPickerColumn = {
+  cellEditorPopup: true,
+  cellEditorPopupPosition: 'under',
+  singleClickEdit: true,
+} as const
 
 type EventsColumnOptions = {
   t: TFunction
@@ -25,6 +54,13 @@ type EventsColumnOptions = {
   pinnedEventIds: ReadonlySet<string>
   onDelete: (id: string) => void
   onTogglePin: (row: EventsRow) => void
+  types: readonly EventTypeRecord[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
+  tags: readonly EventTagRecord[]
+  equipment: readonly EventEquipmentRecord[]
+  onCreateTag: (name: string, onCreated: (id: string) => void) => void
+  isCreatingTag: boolean
 }
 
 function formatEventDate(
@@ -48,13 +84,6 @@ function getEventRowNumber(id: string | undefined): number | null {
   }
 }
 
-export function formatEventTags(
-  tags: ReadonlyArray<{ name: string }> | null | undefined,
-  emptyValue: string,
-): string {
-  return tags?.map(({ name }) => name).join(', ') || emptyValue
-}
-
 export function createEventsColumnDefs({
   t,
   formatDate,
@@ -64,9 +93,23 @@ export function createEventsColumnDefs({
   pinnedEventIds,
   onDelete,
   onTogglePin,
+  types,
+  onCreateType,
+  isCreatingType,
+  tags,
+  equipment,
+  onCreateTag,
+  isCreatingTag,
 }: EventsColumnOptions): ColDef<EventsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'events')
   const dateFilterParams = createGridDateFilterParams('events')
+  const todayKey = localDateKey(new Date())
+  const equipmentName = (item: EventEquipmentRecord) => equipmentOptionLabel(item, todayKey, t)
+  const equipmentPickerOption = (item: EventEquipmentRecord) => ({
+    label: equipmentName(item),
+    visual: item.__typename === 'Gadget' ? <LuPackage aria-hidden /> : <LuBike aria-hidden />,
+  })
+  const typeOptions = types.map(({ id, name }) => ({ id, label: name }))
 
   const columns: ColDef<EventsRow>[] = [
     {
@@ -161,28 +204,110 @@ export function createEventsColumnDefs({
       cellEditorPopup: true,
     },
     {
-      field: 'type',
+      colId: 'type',
       headerName: t('events.columns.type'),
       filter: EventsTypeFilter,
+      filterParams: { options: typeOptions },
       minWidth: 120,
-      valueFormatter: ({ value }) => (value ? t(`events.types.${value}`) : emptyValue),
       editable: !isUpdating,
-      cellEditor: 'agSelectCellEditor',
-      cellEditorParams: {
-        values: [...eventTypes],
-        valueFormatter: ({ value }: { value: (typeof eventTypes)[number] }) =>
-          t(`events.types.${value}`),
+      valueGetter: ({ data }) => data?.type?.id ?? '',
+      valueSetter: ({ data, newValue }) => {
+        if (!data) return false
+        const type = types.find((option) => option.id === newValue) ?? null
+        if ((data.type?.id ?? '') === (type?.id ?? '')) return false
+        Object.assign(data, { type })
+        return true
       },
+      ...entityPickerColumn,
+      cellEditor: SingleEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions(types, data?.type ? [data.type] : [], typeOption),
+        label: t('events.columns.type'),
+        onCreate: onCreateType,
+        isCreating: isCreatingType,
+        createdVisual: createdTypeVisual,
+        footer: <ManageTagsAndTypesLink />,
+      }),
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => data?.type?.name ?? emptyValue,
     },
     {
-      field: 'tags',
+      colId: 'tags',
       headerName: t('events.columns.tags'),
       filter: 'agTextColumnFilter',
       filterParams: textFilterParams,
       sortable: false,
       minWidth: 160,
-      valueFormatter: ({ value }) => formatEventTags(value, emptyValue),
-      cellRenderer: TruncatedCell,
+      editable: !isUpdating,
+      valueGetter: ({ data }) => data?.tags.map(({ id }) => id) ?? [],
+      valueSetter: ({ data, newValue }) => {
+        if (!data || !Array.isArray(newValue)) return false
+        const records = new Map<string, EventTagRecord>(
+          [...data.tags, ...tags].map((tag) => [tag.id, tag]),
+        )
+        const ids = newValue.filter((id): id is string => typeof id === 'string')
+        if (JSON.stringify(data.tags.map(({ id }) => id)) === JSON.stringify(ids)) return false
+        Object.assign(data, {
+          tags: ids.flatMap((id) => {
+            const tag = records.get(id)
+            return tag ? [tag] : []
+          }),
+        })
+        return true
+      },
+      ...entityPickerColumn,
+      cellEditor: MultiEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions<EventTagRecord>(tags, data?.tags ?? [], tagOption),
+        label: t('events.columns.tags'),
+        onCreate: onCreateTag,
+        isCreating: isCreatingTag,
+        createdVisual: createdTagVisual,
+        footer: <ManageTagsAndTypesLink />,
+      }),
+      cellStyle: chipCellStyle,
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) =>
+        data && data.tags.length > 0 ? (
+          <TagChips tags={data.tags} limit={FALLBACK_VISIBLE_TAGS} />
+        ) : (
+          emptyValue
+        ),
+    },
+    {
+      colId: 'equipment',
+      headerName: t('events.columns.equipment'),
+      sortable: false,
+      minWidth: 160,
+      editable: !isUpdating,
+      valueGetter: ({ data }) => data?.equipment?.id ?? '',
+      valueSetter: ({ data, newValue }) => {
+        if (!data) return false
+        const record = equipment.find((option) => option.id === newValue) ?? null
+        if ((data.equipment?.id ?? '') === (record?.id ?? '')) return false
+        Object.assign(data, { equipment: record })
+        return true
+      },
+      ...entityPickerColumn,
+      cellEditor: SingleEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions<EventEquipmentRecord>(
+          equipment,
+          data?.equipment ? [data.equipment] : [],
+          equipmentPickerOption,
+        ),
+        label: t('events.columns.equipment'),
+      }),
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) =>
+        data?.equipment ? (
+          <TruncatedText text={equipmentName(data.equipment)}>
+            <EquipmentPreviewCard
+              equipmentId={data.equipment.id}
+              kind={data.equipment.__typename === 'Gadget' ? 'gadget' : 'bike'}
+              label={equipmentName(data.equipment)}
+            />
+          </TruncatedText>
+        ) : (
+          <TruncatedText text={emptyValue} />
+        ),
     },
     {
       field: 'description',

@@ -36,9 +36,9 @@ public class EquipmentUsageTests
     [Test]
     public async Task BicycleCountsItsOwnRides()
     {
-        await Assert.That(Usage.DistanceOfVehicle(Road)).IsEqualTo(30);
-        await Assert.That(Usage.DistanceOfVehicle(Gravel)).IsEqualTo(40);
-        await Assert.That(Usage.DistanceOfVehicle(99)).IsEqualTo(0);
+        await Assert.That(Usage.DistanceOfBike(Road)).IsEqualTo(30);
+        await Assert.That(Usage.DistanceOfBike(Gravel)).IsEqualTo(40);
+        await Assert.That(Usage.DistanceOfBike(99)).IsEqualTo(0);
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class EquipmentUsageTests
         var usage = UsageWithComputer(purchased, deactivated);
 
         await Assert.That(usage.DistanceOfGadget(Computer)).IsEqualTo(expected);
-        await Assert.That(usage.DistanceOfVehicle(Road)).IsEqualTo(30);
+        await Assert.That(usage.DistanceOfBike(Road)).IsEqualTo(30);
     }
 
     [Test]
@@ -72,7 +72,7 @@ public class EquipmentUsageTests
     [Test]
     public async Task FromExcludesEarlierRides()
     {
-        await Assert.That(Usage.DistanceOfVehicle(Road, Date(2))).IsEqualTo(20);
+        await Assert.That(Usage.DistanceOfBike(Road, Date(2))).IsEqualTo(20);
         await Assert.That(Usage.DistanceOfGadget(Computer, Date(3))).IsEqualTo(5 + 100);
         await Assert.That(Usage.DistanceOfGadget(Computer, Date(6))).IsEqualTo(0);
     }

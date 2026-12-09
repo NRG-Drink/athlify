@@ -22,7 +22,11 @@ const activitiesQuery = graphql`
       nodes {
         id
         date
-        type
+        type {
+          id
+          name
+        }
+        name
         description
         time
         elapsedTime
@@ -37,7 +41,7 @@ const activitiesQuery = graphql`
         effort
         wind
         source
-        vehicle {
+        bike {
           id
           brand
           model

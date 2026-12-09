@@ -4,6 +4,7 @@ import {
   type GridPageStateConfig,
   type GridSavedViewControls,
 } from '../../components/ag-grid/useGridPageState'
+import { useCallback } from 'react'
 import { localDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import {
@@ -11,6 +12,7 @@ import {
   eventsGridStateCodec,
   type EventsColumnState,
 } from './EventsGridState'
+import { pruneEventTypeFilter } from './pruneEventTypeFilter'
 
 export type EventsPageFilterControls = GridPageFilterControls
 export type EventsSavedViewControls = GridSavedViewControls<EventsColumnState>
@@ -51,6 +53,10 @@ const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
   buildWhere: buildEventsWhere,
 }
 
-export function useEventsPageState() {
-  return useGridPageState(config)
+export function useEventsPageState(knownTypeIds?: ReadonlySet<string>) {
+  const prune = useCallback(
+    (model: Record<string, unknown>) => pruneEventTypeFilter(model, knownTypeIds),
+    [knownTypeIds],
+  )
+  return useGridPageState(config, undefined, prune)
 }

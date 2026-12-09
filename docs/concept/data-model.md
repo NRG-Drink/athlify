@@ -46,18 +46,22 @@ domains).
 - **Activity**: see [Activity fields](#activity-fields).
 - **Merged activity**: an Activity with source `Merged` that stands for at
   least two original activities; see [Activity merges](#activity-merges).
-- **Vehicle**: brand, model, nickname, purchase date, tags, description,
+- **Bike**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
-- **VehiclePhoto**: optional primary image for one vehicle. This owner-scoped
+- **BikePhoto**: optional primary image for one bike. This owner-scoped
   persistence record contains the image bytes and content type; it is not a
   GraphQL entity.
 - **Gadget**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
-- **MaintenanceCycle**: a maintenance schedule of exactly one vehicle or
+- **Equipment**: the API treats bikes and gadgets alike through the GraphQL
+  interface `Equipment` (common fields, tags, total distance, maintenance
+  cycles); the tables stay separate
+  ([ADR-023](../copilot/adr/ADR-023-equipment-as-shared-abstraction.md)).
+- **MaintenanceCycle**: a maintenance schedule of exactly one bike or
   gadget with `name`, `intervalDistance` (km), `intervalDays`,
   `lastServiceDate` and `description`. At least one interval is set.
 - **Calculated equipment fields** (not stored, calculated per request):
-  - `totalDistance` of a vehicle and of a gadget;
+  - `totalDistance` of a bike and of a gadget;
   - `distanceSinceService`, `daysSinceService` and `status`
     (`MaintenanceStatus`) of a maintenance cycle.
 
@@ -69,10 +73,19 @@ domains).
   string column `comment` of the Body-Stats entry. There is no separate table,
   link or list; a model that gets a note later gets the same column.
 - **Event**: name, type, description, tags, start date and optional end
-  date. The type is one of `Crash`, `Injury`, `Illness`, `Repair`, `Break`,
-  `Goal` and `Other`.
-- **Tag**: a label defined per user. One tag can be assigned to activities,
-  vehicles, gadgets and Events, so the Dashboard tag filter works across them.
+  date. The type is optional, and so is the link to one piece of equipment:
+  `bikeId` or `gadgetId`, never both (two nullable columns, as for maintenance
+  cycles, [ADR-023](../copilot/adr/ADR-023-equipment-as-shared-abstraction.md)).
+- **EventType**: a kind of Event defined per user, with a name (unique like tag
+  names), a predefined `color` and, for the initial set, an internal
+  `systemKey`
+  ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
+- **ActivityType**: a kind of ride defined per user, with a name (unique like
+  tag names) and, for the initial set, an internal
+  `systemKey`
+  ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
+- **Tag**: a label defined per user, with an optional predefined `color`. One tag can be assigned to activities,
+  bikes, gadgets and Events, so the Dashboard tag filter works across them.
   Names are unique per user, ignoring case and surrounding spaces.
 - **SavedView**: a named Saved view of a grid or a Dashboard Preset with
   `scope` (`Activities`, `Events`, `BodyStats`, `Dashboard`), `name`,
@@ -85,24 +98,25 @@ domains).
 
 ## Relationships
 
-- A user owns any number of activities, vehicles, gadgets, Body-Stats,
+- A user owns any number of activities, bikes, gadgets, Body-Stats,
   Events, tags and Saved views, and has at most one Wahoo connection
   and one set of Wahoo credentials.
-- A vehicle has at most one optional primary photo. The photo and vehicle
+- A bike has at most one optional primary photo. The photo and bike
   always have the same owner.
-- An activity can optionally be assigned to a vehicle.
+- An activity can optionally be assigned to a bike.
+- An activity has at most one activity type.
 - An activity can be assigned to multiple gadgets, and a gadget to multiple
   activities.
-- A vehicle can be linked to multiple gadgets, and a gadget can be linked to
-  multiple vehicles.
-- A maintenance cycle belongs to exactly one vehicle or one gadget; a vehicle
+- A bike can be linked to multiple gadgets, and a gadget can be linked to
+  multiple bikes.
+- A maintenance cycle belongs to exactly one bike or one gadget; a bike
   or gadget can have several maintenance cycles. Selecting a cycle shows its
   current interval and service details in the Garage.
 - An original activity belongs to at most one merged activity; a merged
   activity groups at least two originals.
-- Activities, vehicles, gadgets and Events can carry any number of tags.
+- Activities, bikes, gadgets and Events can carry any number of tags.
 - Events are not linked to activities; the Dashboard timeline relates them by
-  date.
+  date. An Event may be linked to one bike or one gadget.
 - A Body-Stats entry has at most one note; the note lives in the entry itself.
 - A soft-deleted activity remains with its deletion timestamp and is hidden from
   normal views and synchronization. A later Wahoo synchronization must not
@@ -115,7 +129,7 @@ domains).
 | `id`*              |      No      | Unique internal identifier                           |
 | `date`             |     Yes      | Date and start time                                  |
 | `type`             |     Yes      | Activity type, e.g. road bike, MTB, gravel or indoor |
-| `vehicleId`        |     Yes      | Assigned bicycle                                     |
+| `bikeId`        |     Yes      | Assigned bicycle                                     |
 | `gadgetIds`        |     Yes      | Gadgets used                                         |
 | `mergedIntoId`*    |      No      | Merged activity this original belongs to; set by merging |
 | `time`             |     Yes      | Activity duration (moving time)                      |
@@ -123,15 +137,16 @@ domains).
 | `distance`         |     Yes      | Distance                                             |
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
-| `tss`*             |      No      | Training Stress Score, set by the system             |
+| `tss`              | Yes/imported | Optional Training Stress Score, 0 to 10000           |
+| `name`             |     Yes      | Optional short name, at most 150 characters          |
 | `description`      |     Yes      | Description or note                                  |
 | `tags`             |     Yes      | The user's tags (n:m to Tag)                         |
 | `heartRateMin`     | Yes/imported | Minimum heart rate                                   |
 | `heartRateMax`     | Yes/imported | Maximum heart rate                                   |
 | `heartRateAverage` | Yes/imported | Average heart rate                                   |
-| `mood`             |     Yes      | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood`    |
+| `mood`             |     Yes      | Integer 1 (very bad) to 5 (very good)                |
 | `effort`           |     Yes      | Subjective effort from 1 to 10                       |
-| `wind`             | Yes/imported | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy`    |
+| `wind`             | Yes/imported | Integer 1 (calm) to 5 (stormy)                       |
 | `source`           |      No      | Activity source: Wahoo, manual or merged             |
 | `wahooWorkoutId`   |      No      | External reference for Wahoo rides                   |
 | `createdAt`*       |      No      | Creation timestamp                                   |
@@ -141,8 +156,9 @@ domains).
 An asterisk marks system or calculated data. These fields are displayed but
 cannot be edited directly through the form. `averageSpeed` is distance
 divided by time in km/h. Athlify's own TSS calculation remains open; until it
-is decided, `tss` is empty except for imported rides, which take over the value
-Wahoo supplies.
+is decided, `tss` holds what the user enters and what imported rides take over
+from Wahoo. A later calculation must not replace a value the user entered;
+whether to store the origin of a value is decided with that calculation.
 
 ## Activity merges
 
@@ -155,7 +171,7 @@ total, so only the merged activity is listed and counted
 ([ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md)).
 
 The merged activity starts at the earliest original's start with that
-original's type, description, bicycle, gadgets, tags, mood, effort and wind.
+original's type, name, description, bicycle, gadgets, tags, mood, effort and wind.
 Time, distance, elevation gain and TSS are the sums of the originals (a sum of
 missing values stays empty), the elapsed time runs from the first start to the
 last end (an original without one ends after its `time`) and is never below the
@@ -169,39 +185,45 @@ originals again; deleting the merged activity soft-deletes its originals too.
 
 ## Entity relationship diagram
 
-Join tables (`ACTIVITY_GADGET`, `VEHICLE_GADGET` and the `*_TAG` tables) are
+Join tables (`ACTIVITY_GADGET`, `BIKE_GADGET` and the `*_TAG` tables) are
 persistence details; the API exposes them as list fields such as
 `Activity.gadgets` or `Activity.tags`.
 
 ```mermaid
 erDiagram
     USER ||--o{ ACTIVITY : owns
-    USER ||--o{ VEHICLE : owns
-    USER ||--o{ VEHICLE_PHOTO : owns
+    USER ||--o{ BIKE : owns
+    USER ||--o{ BIKE_PHOTO : owns
     USER ||--o{ GADGET : owns
     USER ||--o{ BODY_STATS : records
     USER ||--o{ EVENT : records
     USER ||--o{ TAG : defines
+    USER ||--o{ ACTIVITY_TYPE : defines
+    USER ||--o{ EVENT_TYPE : defines
+    ACTIVITY_TYPE |o--o{ ACTIVITY : classifies
+    EVENT_TYPE |o--o{ EVENT : classifies
     USER ||--o| WAHOO_CONNECTION : connects
     USER ||--o| WAHOO_CREDENTIALS : stores
     USER ||--o{ WAHOO_SKIPPED_WORKOUT : "never imports"
     USER ||--o{ MAINTENANCE_CYCLE : owns
     USER ||--o{ SAVED_VIEW : saves
 
-    VEHICLE |o--o{ ACTIVITY : "used for"
-    VEHICLE ||--o| VEHICLE_PHOTO : "has primary photo"
+    BIKE |o--o{ ACTIVITY : "used for"
+    BIKE ||--o| BIKE_PHOTO : "has primary photo"
     ACTIVITY |o--o{ ACTIVITY : "merges originals"
     ACTIVITY ||--o{ ACTIVITY_GADGET : uses
     GADGET ||--o{ ACTIVITY_GADGET : "used in"
-    VEHICLE ||--o{ VEHICLE_GADGET : equips
-    GADGET ||--o{ VEHICLE_GADGET : "mounted on"
-    VEHICLE |o--o{ MAINTENANCE_CYCLE : "maintained by"
+    BIKE ||--o{ BIKE_GADGET : equips
+    GADGET ||--o{ BIKE_GADGET : "mounted on"
+    BIKE |o--o{ MAINTENANCE_CYCLE : "maintained by"
     GADGET |o--o{ MAINTENANCE_CYCLE : "maintained by"
+    BIKE |o--o{ EVENT : "concerns"
+    GADGET |o--o{ EVENT : "concerns"
 
     TAG ||--o{ ACTIVITY_TAG : labels
     ACTIVITY ||--o{ ACTIVITY_TAG : tagged
-    TAG ||--o{ VEHICLE_TAG : labels
-    VEHICLE ||--o{ VEHICLE_TAG : tagged
+    TAG ||--o{ BIKE_TAG : labels
+    BIKE ||--o{ BIKE_TAG : tagged
     TAG ||--o{ GADGET_TAG : labels
     GADGET ||--o{ GADGET_TAG : tagged
     TAG ||--o{ EVENT_TAG : labels
@@ -252,23 +274,24 @@ erDiagram
         int id PK
         uuid uid UK
         int userId FK
-        int vehicleId FK "nullable"
+        int bikeId FK "nullable"
         int mergedIntoId FK "nullable, original of a merged activity"
         datetime date "date and start time"
-        enum type "Road | Mountain | Gravel | Indoor"
+        int typeId FK "nullable"
         int time "duration in seconds"
         int elapsedTime "seconds incl. stops, nullable"
         double distance "km"
         double averageSpeed "calculated"
         double elevationGain "m, nullable"
-        double tss "calculated, nullable"
+        double tss "nullable"
+        string name "nullable, max 150"
         string description "nullable"
         int heartRateMin "nullable"
         int heartRateMax "nullable"
         int heartRateAverage "nullable"
-        enum mood "VeryBad | Bad | Neutral | Good | VeryGood, nullable"
+        int mood "1 to 5, nullable"
         int effort "1-10, nullable"
-        enum wind "Calm | Light | Moderate | Strong | Stormy, nullable"
+        int wind "1 to 5, nullable"
         enum source "Manual | Wahoo | Merged"
         bigint wahooWorkoutId "nullable, unique per user"
         datetime createdAt
@@ -279,7 +302,7 @@ erDiagram
         int activityId PK, FK
         int gadgetId PK, FK
     }
-    VEHICLE {
+    BIKE {
         int id PK
         uuid uid UK
         int userId FK
@@ -294,8 +317,8 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
-    VEHICLE_PHOTO {
-        int vehicleId PK, FK
+    BIKE_PHOTO {
+        int bikeId PK, FK
         int userId FK
         string contentType
         bytes data
@@ -315,15 +338,15 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
-    VEHICLE_GADGET {
-        int vehicleId PK, FK
+    BIKE_GADGET {
+        int bikeId PK, FK
         int gadgetId PK, FK
     }
     MAINTENANCE_CYCLE {
         int id PK
         uuid uid UK
-        int userId FK "owner of the vehicle or gadget"
-        int vehicleId FK "nullable, exactly one of vehicleId or gadgetId"
+        int userId FK "owner of the bike or gadget"
+        int bikeId FK "nullable, exactly one of bikeId or gadgetId"
         int gadgetId FK "nullable"
         string name
         double intervalDistance "km, nullable"
@@ -352,7 +375,9 @@ erDiagram
         uuid uid UK
         int userId FK
         string name
-        enum type "Crash | Injury | Illness | Repair | Break | Goal | Other"
+        int typeId FK "nullable"
+        int bikeId FK "nullable, not with gadgetId"
+        int gadgetId FK "nullable, not with bikeId"
         string description "nullable"
         date startDate
         date endDate "nullable"
@@ -365,6 +390,28 @@ erDiagram
         int userId FK "unique with normalizedName"
         string name
         string normalizedName "upper case, trimmed"
+        string color "nullable, predefined"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    EVENT_TYPE {
+        int id PK
+        uuid uid UK
+        int userId FK "unique with normalizedName and with systemKey"
+        string name
+        string normalizedName "upper case, trimmed"
+        string color "predefined"
+        string systemKey "nullable, initial set only"
+        datetime createdAt
+        datetime modifiedAt
+    }
+    ACTIVITY_TYPE {
+        int id PK
+        uuid uid UK
+        int userId FK "unique with normalizedName and with systemKey"
+        string name
+        string normalizedName "upper case, trimmed"
+        string systemKey "nullable, initial set only"
         datetime createdAt
         datetime modifiedAt
     }
@@ -383,8 +430,8 @@ erDiagram
         int activityId PK, FK
         int tagId PK, FK
     }
-    VEHICLE_TAG {
-        int vehicleId PK, FK
+    BIKE_TAG {
+        int bikeId PK, FK
         int tagId PK, FK
     }
     GADGET_TAG {
@@ -402,35 +449,38 @@ erDiagram
 Rules that the diagram cannot express:
 
 1. A merged activity has at least two originals.
-2. A maintenance cycle has exactly one of `vehicleId` and `gadgetId`.
+2. A maintenance cycle has exactly one of `bikeId` and `gadgetId`.
 3. Join tables and `mergedIntoId` only connect records of the same owner.
 4. A Body-Stats entry holds at most one note, the `comment` string (max 2000 characters, validated by the API).
-5. `averageSpeed` and `tss` are calculated by the backend and are never
-   client input. Equipment distances and maintenance status are calculated
+5. `averageSpeed` is calculated by the backend and is never client input;
+   `tss` is client input from 0 to 10000 or empty. Equipment distances and maintenance status are calculated
    by the backend on read and have no column.
 6. `(userId, wahooWorkoutId)` is unique for activities and `(userId,
    workoutId)` for skipped rides, which keeps Wahoo synchronization idempotent.
-7. `(userId, normalizedName)` is unique for tags, so names are unique per
-   user ignoring case.
+7. `(userId, normalizedName)` is unique for tags and for activity types, so
+   names are unique per user ignoring case; `(userId, systemKey)` is unique for
+   activity types.
 8. Soft-deleted activities keep their links but are excluded from normal views,
    aggregates; originals of a merged activity are hidden from both.
-9. A maintenance cycle has the same owner as its vehicle or gadget.
-10. An Event's end date is not before its start date; a maintenance cycle has
+9. A maintenance cycle has the same owner as its bike or gadget.
+10. An Event's end date is not before its start date, and it has at most one of
+    `bikeId` and `gadgetId` (check constraint); a maintenance cycle has
     at least one interval.
 11. `(userId, scope, name)` is unique for Saved views; a scope holds at most
     100 views of a user, and `data` is a JSON object of at most 32 KB. A
     save or rename through an update changes a view by id and never creates
     another one; a name another view of the page has is refused (`NAME_TAKEN`).
-12. A vehicle photo is unique per vehicle and has the same owner as that
-    vehicle.
+12. A bike photo is unique per bike and has the same owner as that
+    bike.
 
 ## Delete behavior
 
 | Deleted record | Effect |
 |---|---|
-| Vehicle | `vehicleId` of its activities (soft-deleted ones included) is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
-| Gadget | Links to activities (soft-deleted ones included), vehicles and tags and its maintenance cycles are deleted |
+| Bike | `bikeId` of its activities (soft-deleted ones included) and of its Events is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
+| Gadget | Links to activities (soft-deleted ones included), bikes and tags and its maintenance cycles are deleted; `gadgetId` of its Events is cleared |
 | Tag | Its links are deleted; tagged records remain |
+| Activity type | `typeId` of its activities (hidden ones included) is cleared |
 | Activity | Soft delete only (`deletedAt`); deleting a merged activity soft-deletes its originals too |
 | Merged activity | Split: the merged activity is removed and its originals are shown again |
 | Body-Stats entry | Its note is deleted |

@@ -17,19 +17,19 @@ public class WahooImportPlannerTests
         var ride = Plan([workout]).NewRides.Single();
 
         await Assert.That(ride).IsEqualTo(new WahooRide(
-            1, Start, ActivityType.Road, 6060, 6600, 42.3, 410, 142, 68.5, "Morning Ride", "Europe/Zurich"));
+            1, Start, ActivityType.RoadKey, 6060, 6600, 42.3, 410, 142, 68.5, "Morning Ride", "Europe/Zurich"));
     }
 
     [Test]
-    [Arguments(0, ActivityType.Road)]
-    [Arguments(11, ActivityType.Gravel)]
-    [Arguments(13, ActivityType.Mountain)]
-    [Arguments(12, ActivityType.Indoor)]
-    [Arguments(61, ActivityType.Indoor)]
-    [Arguments(70, ActivityType.Road)]
-    public async Task CyclingTypesAreMapped(int typeId, ActivityType type)
+    [Arguments(0, ActivityType.RoadKey)]
+    [Arguments(11, ActivityType.GravelKey)]
+    [Arguments(13, ActivityType.MountainKey)]
+    [Arguments(12, ActivityType.IndoorKey)]
+    [Arguments(61, ActivityType.IndoorKey)]
+    [Arguments(70, ActivityType.RoadKey)]
+    public async Task CyclingTypesAreMapped(int typeId, string typeKey)
     {
-        await Assert.That(Plan([Workout(1, typeId: typeId)]).NewRides.Single().Type).IsEqualTo(type);
+        await Assert.That(Plan([Workout(1, typeId: typeId)]).NewRides.Single().TypeKey).IsEqualTo(typeKey);
     }
 
     [Test]
@@ -44,7 +44,7 @@ public class WahooImportPlannerTests
         await Assert.That(ride.ElevationGain).IsNull();
         await Assert.That(ride.HeartRateAverage).IsNull();
         await Assert.That(ride.Tss).IsNull();
-        await Assert.That(ride.Description!.Length).IsEqualTo(ActivityValidation.MaxDescriptionLength);
+        await Assert.That(ride.Name!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
     }
 
     [Test]

@@ -52,4 +52,27 @@ describe('DateTimeCellEditor', () => {
     expect(screen.getByRole('textbox', { name: 'Datum' })).toHaveValue('05.03.2026')
     expect(screen.getByRole('textbox', { name: 'Zeit' })).toHaveValue('18:30')
   })
+
+  it('has no visible label but keeps the accessible name of the group', () => {
+    render(
+      <ChakraProviderAthlify>
+        <DateTimeCellEditor {...editorProps(new Date(2026, 2, 5, 18, 30).toISOString())} />
+      </ChakraProviderAthlify>,
+    )
+
+    expect(screen.getByRole('group', { name: 'Datum' })).toBeInTheDocument()
+    expect(document.querySelector('label')).toBeNull()
+  })
+
+  it('focuses and selects the date when it opens', () => {
+    render(
+      <ChakraProviderAthlify>
+        <DateTimeCellEditor {...editorProps(new Date(2026, 2, 5, 18, 30).toISOString())} />
+      </ChakraProviderAthlify>,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Datum', description: '' })
+    expect(input).toHaveFocus()
+    expect((input as HTMLInputElement).selectionEnd).toBe('05.03.2026'.length)
+  })
 })

@@ -38,7 +38,7 @@ public class WahooSyncTests
     private const string Activities = """
         query {
             activities(first: 200) {
-                nodes { id source distance time elapsedTime tss heartRateAverage type description vehicle { id } }
+                nodes { id source distance time elapsedTime tss heartRateAverage type { name } description bike { id } }
             }
         }
         """;
@@ -56,7 +56,7 @@ public class WahooSyncTests
         var imported = await ActivitiesAsync(client);
         var edited = imported[0].GetProperty("id").GetString();
         await DataAsync(client, UpdateActivityMutation,
-            new { id = edited, input = ActivityInput(date: Start, distance: 99) });
+            new { id = edited, input = ActivityInput(date: Start, distance: 99, tss: 70) });
         var second = await ImportAsync(client);
         var after = await ActivitiesAsync(client);
         var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
@@ -67,12 +67,12 @@ public class WahooSyncTests
         await Assert.That(first.GetProperty("importedCount").GetInt32()).IsEqualTo(2);
         await Assert.That(imported[0].GetProperty("source").GetString()).IsEqualTo("WAHOO");
         await Assert.That(imported[0].GetProperty("tss").GetDouble()).IsEqualTo(55);
-        await Assert.That(IsNull(imported[0].GetProperty("vehicle"))).IsTrue();
+        await Assert.That(IsNull(imported[0].GetProperty("bike"))).IsTrue();
         await Assert.That(second.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(after.Count).IsEqualTo(2);
         var kept = after.Single(a => a.GetProperty("id").GetString() == edited);
         await Assert.That(kept.GetProperty("distance").GetDouble()).IsEqualTo(99);
-        await Assert.That(kept.GetProperty("tss").GetDouble()).IsEqualTo(55);
+        await Assert.That(kept.GetProperty("tss").GetDouble()).IsEqualTo(70);
         await Assert.That(status.GetProperty("lastSyncStatus").GetString()).IsEqualTo("SUCCESS");
         await Assert.That(IsNull(status.GetProperty("lastSyncAt"))).IsFalse();
     }
@@ -139,6 +139,23 @@ public class WahooSyncTests
     }
 
     [Test]
+    public async Task LinkingDoesNotOverwriteAManualTss()
+    {
+        await using var factory = new WahooWebApplicationFactory();
+        var client = await ConnectedClientAsync(factory);
+        await CreateActivityAsync(client, ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500, tss: 90));
+        factory.Wahoo.Workouts.Add(Workout(1, Start));
+
+        var duplicate = (await PreviewAsync(client)).GetProperty("duplicates")[0];
+        var activityId = duplicate.GetProperty("match").GetProperty("activityId").GetString();
+        var result = await ImportAsync(client, Decision(1, "LINK", activityId));
+        var activity = (await ActivitiesAsync(client)).Single();
+
+        await Assert.That(result.GetProperty("linkedCount").GetInt32()).IsEqualTo(1);
+        await Assert.That(activity.GetProperty("tss").GetDouble()).IsEqualTo(90);
+    }
+
+    [Test]
     public async Task UndecidedRidesWaitAndOutdatedChoicesAreNotApplied()
     {
         await using var factory = new WahooWebApplicationFactory();
@@ -148,7 +165,8 @@ public class WahooSyncTests
 
         var undecided = await ImportAsync(client);
         var wrongTarget = await ImportAsync(client, Decision(1, "LINK", null), Decision(999, "IMPORT"));
-        var imported = await ImportAsync(client, Decision(1, "IMPORT", type: "GRAVEL"));
+        var gravel = await CreateActivityTypeAsync(client, "Gravel");
+        var imported = await ImportAsync(client, Decision(1, "IMPORT", typeId: gravel));
         var activities = await ActivitiesAsync(client);
 
         await Assert.That(undecided.GetProperty("waitingCount").GetInt32()).IsEqualTo(1);
@@ -157,7 +175,7 @@ public class WahooSyncTests
         await Assert.That(wrongTarget.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(imported.GetProperty("importedCount").GetInt32()).IsEqualTo(1);
         await Assert.That(activities.Count).IsEqualTo(3);
-        await Assert.That(activities.Select(a => a.GetProperty("type").GetString())).Contains("GRAVEL");
+        await Assert.That(activities.Select(TypeName)).Contains("Gravel");
         await Assert.That(activities.Select(a => a.GetProperty("id").GetString()))
             .Contains(manual.GetProperty("id").GetString());
     }
@@ -245,8 +263,8 @@ public class WahooSyncTests
     private static WahooWorkout Workout(long id, DateTime start, double meters = 40000) =>
         new(id, start, 0, $"Ride {id}", new(3600, 4000, meters, 300, 140, 55, "Europe/Zurich"));
 
-    private static object Decision(long workoutId, string action, string? activityId = null, string? type = null) =>
-        new { wahooWorkoutId = workoutId.ToString(), action, activityId, type };
+    private static object Decision(long workoutId, string action, string? activityId = null, string? typeId = null) =>
+        new { wahooWorkoutId = workoutId.ToString(), action, activityId, typeId };
 
     private static async Task<HttpClient> ConnectedClientAsync(WahooWebApplicationFactory factory)
     {

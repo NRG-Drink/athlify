@@ -2,9 +2,9 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Vehicles;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -21,15 +21,16 @@ public partial class Program
 
         builder.Services.AddDbContext<AthlifyDbContext>(e => ConfigurePostgresDb(e, builder.Configuration));
         builder.EnrichNpgsqlDbContext<AthlifyDbContext>();
+        builder.Services.AddSingleton<DatabaseSchema>();
 
         // GraphQL
         builder.Services
             .AddGraphQLServer()
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
-            .AddDataLoader<VehicleDistanceDataLoader>()
-            .AddDataLoader<VehiclePhotoPresenceDataLoader>()
-            .AddDataLoader<GadgetDistanceDataLoader>()
+            .AddDataLoader<EquipmentDistanceDataLoader>()
+            .AddDataLoader<EventEquipmentDataLoader>()
+            .AddDataLoader<BikePhotoPresenceDataLoader>()
             .AddDataLoader<MaintenanceProgressDataLoader>()
             .AddGlobalObjectIdentification()
             .AddProjections()
@@ -68,14 +69,20 @@ public partial class Program
         var app = builder.Build();
         app.UseSearchEngineBlocking();
         app.UseAuth();
-        app.MapVehiclePhotoEndpoints();
+        app.MapBikePhotoEndpoints();
 
-        if (app.Configuration.GetValue<bool>("Database:AutoMigrate", true))
+        var autoMigrate = app.Configuration.GetValue<bool>("Database:AutoMigrate", true);
+        if (autoMigrate)
         {
             await MigrateAndProvisionDevelopmentUserAsync(app);
         }
 
         await InitializeSetupStateAsync(app);
+
+        if (!autoMigrate)
+        {
+            await ReportPendingMigrationsAsync(app);
+        }
 
         // Only the local Vite dev server needs cross-origin access; other environments are same-origin.
         if (app.Environment.IsDevelopment())
@@ -106,18 +113,20 @@ public partial class Program
         app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
         app.MapGet("/health/ready", async (
             AthlifyDbContext db,
+            DatabaseSchema schema,
             ILogger<Program> logger,
             CancellationToken cancellationToken) =>
         {
             try
             {
                 return await db.Database.CanConnectAsync(cancellationToken)
+                    && await schema.IsUpToDateAsync(db, cancellationToken)
                     ? Results.Ok(new { status = "ready" })
                     : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
             {
-                logger.LogWarning(exception, "Readiness check could not connect to the database.");
+                logger.LogWarning(exception, "Readiness check could not read the database.");
                 return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
         });
@@ -146,6 +155,13 @@ public partial class Program
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         await scope.ServiceProvider.GetRequiredService<SetupState>().InitializeAsync(db, CancellationToken.None);
+    }
+
+    private static async Task ReportPendingMigrationsAsync(WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        await scope.ServiceProvider.GetRequiredService<DatabaseSchema>().ReportPendingMigrationsAsync(db, CancellationToken.None);
     }
 
     private static async Task MigrateAndProvisionDevelopmentUserAsync(WebApplication app)

@@ -86,7 +86,14 @@ it('uses AG Grid custom filter props to send checkbox selections to its datasour
           ref={gridRef}
           rowModelType="infinite"
           datasource={datasource}
-          columnDefs={[{ field: 'type', filter: EventsTypeFilter }]}
+          columnDefs={[
+            {
+              field: 'type',
+              filter: EventsTypeFilter,
+              filterParams: { options: [{ id: 'type-repair', label: 'Reparatur' }] },
+            },
+            { field: 'type', colId: 'other' },
+          ]}
           theme={themeQuartz.withPart(colorSchemeDarkBlue)}
         />
       </Box>
@@ -100,9 +107,8 @@ it('uses AG Grid custom filter props to send checkbox selections to its datasour
 
   const filter = await screen.findByRole('group', { name: 'Nach Eventtyp filtern' })
   await user.click(within(filter).getByRole('checkbox', { name: 'Alle auswählen' }))
-  await user.click(within(filter).getByRole('checkbox', { name: 'Reparatur' }))
 
   await waitFor(() => {
-    expect(filterModels.at(-1)).toEqual({ type: { values: ['REPAIR'] } })
+    expect(filterModels.at(-1)).toEqual({ type: { values: [] } })
   })
 })

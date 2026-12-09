@@ -4,7 +4,6 @@ using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Athlify.Api.Domain.Tags;
 
@@ -12,7 +11,7 @@ namespace Athlify.Api.Domain.Tags;
 public sealed partial class TagQuery
 {
     private static readonly Func<SortDefinition<Tag>, SortDefinition<Tag>> DefaultOrder =
-        sort => sort.AddAscending(t => t.Name).AddAscending(t => t.Id);
+        sort => sort.AddAscending(t => t.NormalizedName).AddAscending(t => t.Id);
 
     [UseFiltering]
     [UseSorting]
@@ -30,18 +29,20 @@ public sealed partial class TagQuery
 }
 
 [MutationType]
-public sealed partial class TagMutation(TagValidation tagValidation)
+public sealed partial class TagMutation(TagValidation tagValidation, UserLists userLists)
 {
     public async Task<Tag> CreateTag(
         TagInput tag,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        await ThrowIfInvalidAsync(tag, null, db, cancellationToken);
+        tagValidation.ThrowIfInvalid(tag);
+        await userLists.ThrowIfNameTakenAsync(db.Tags, tag.Name, null, cancellationToken);
 
-        var created = new Tag { Name = tag.Name.Trim(), NormalizedName = Tag.Normalize(tag.Name) };
+        var created = new Tag { Color = tag.Color };
+        created.Rename(tag.Name);
         db.Tags.Add(created);
-        await SaveAsync(db, cancellationToken);
+        await userLists.SaveAsync(db, cancellationToken);
         return created;
     }
 
@@ -57,10 +58,11 @@ public sealed partial class TagMutation(TagValidation tagValidation)
             return null;
         }
 
-        await ThrowIfInvalidAsync(tag, id, db, cancellationToken);
-        existing.Name = tag.Name.Trim();
-        existing.NormalizedName = Tag.Normalize(tag.Name);
-        await SaveAsync(db, cancellationToken);
+        tagValidation.ThrowIfInvalid(tag);
+        await userLists.ThrowIfNameTakenAsync(db.Tags, tag.Name, id, cancellationToken);
+        existing.Rename(tag.Name);
+        existing.Color = tag.Color;
+        await userLists.SaveAsync(db, cancellationToken);
         return existing;
     }
 
@@ -71,9 +73,9 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         CancellationToken cancellationToken)
     {
         var existing = await db.Tags
-            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter])
+            .IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter])
             .Include(t => t.Activities)
-            .Include(t => t.Vehicles)
+            .Include(t => t.Bikes)
             .Include(t => t.Gadgets)
             .Include(t => t.Events)
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
@@ -83,7 +85,7 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         }
 
         existing.Activities.Clear();
-        existing.Vehicles.Clear();
+        existing.Bikes.Clear();
         existing.Gadgets.Clear();
         existing.Events.Clear();
         db.Tags.Remove(existing);
@@ -91,28 +93,6 @@ public sealed partial class TagMutation(TagValidation tagValidation)
         return id;
     }
 
-    private async Task ThrowIfInvalidAsync(TagInput tag, int? id, AthlifyDbContext db, CancellationToken cancellationToken)
-    {
-        tagValidation.ThrowIfInvalid(tag);
-
-        var normalized = Tag.Normalize(tag.Name);
-        if (await db.Tags.AnyAsync(t => t.NormalizedName == normalized && t.Id != id, cancellationToken))
-        {
-            throw DomainErrors.Validation("A tag with this name already exists.");
-        }
-    }
-
-    private async Task SaveAsync(AthlifyDbContext db, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: "23505" })
-        {
-            throw DomainErrors.Validation("A tag with this name already exists.");
-        }
-    }
 }
 
 public sealed class TagNode

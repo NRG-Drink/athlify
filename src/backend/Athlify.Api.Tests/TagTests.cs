@@ -28,7 +28,22 @@ public class TagTests : WebApiTestBase
     }
 
     [Test]
-    public async Task NamesAreTrimmedAndListedAlphabetically()
+    public async Task ATagKeepsTheChosenColourUntilItIsCleared()
+    {
+        var client = await CreateUserClientAsync();
+        var id = Id((await DataAsync(client, "mutation { createTag(tag: { name: \"race\", color: RED }) { id color } }"))
+            .GetProperty("createTag"));
+        const string update = "mutation($id: ID!, $color: TagColor) { updateTag(id: $id, tag: { name: \"race\", color: $color }) { color } }";
+
+        var changed = (await DataAsync(client, update, new { id, color = "TEAL" })).GetProperty("updateTag");
+        var cleared = (await DataAsync(client, update, new { id, color = (string?)null })).GetProperty("updateTag");
+
+        await Assert.That(changed.GetProperty("color").GetString()).IsEqualTo("TEAL");
+        await Assert.That(IsNull(cleared.GetProperty("color"))).IsTrue();
+    }
+
+    [Test]
+    public async Task NamesAreTrimmedAndTagsAreListedAlphabetically()
     {
         var client = await CreateUserClientAsync();
         foreach (var name in new[] { "winter", "  alps ", "race" })
@@ -76,13 +91,13 @@ public class TagTests : WebApiTestBase
         var tag = Id(await CreateTagAsync(client, "race"));
         var kept = Id(await CreateActivityAsync(client, ActivityInput(tagIds: [tag])));
         var softDeleted = Id(await CreateActivityAsync(client, ActivityInput(tagIds: [tag])));
-        var vehicle = Id(await CreateVehicleAsync(client, VehicleInput(tagIds: [tag])));
+        var bikeId = Id(await CreateBikeAsync(client, BikeInput(tagIds: [tag])));
         await DataAsync(client, DeleteActivityMutation, new { id = softDeleted });
 
         await DataAsync(client, DeleteTag, new { id = tag });
 
         var activity = (await DataAsync(client, ActivityNodeQuery, new { id = kept })).GetProperty("node");
-        var bike = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Vehicle { tags { id } } } }", new { id = vehicle }))
+        var bike = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { tags { id } } } }", new { id = bikeId }))
             .GetProperty("node");
         await Assert.That(TagNames(activity)).IsEmpty();
         await Assert.That(bike.GetProperty("tags").GetArrayLength()).IsEqualTo(0);

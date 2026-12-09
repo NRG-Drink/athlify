@@ -7,7 +7,7 @@ import {
 } from '../../lib/fieldErrors'
 import { dateKeyOf, dateText, numberText, parseDecimal } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { MaintenanceCycle } from './garageTypes'
+import type { EquipmentKind, MaintenanceCycle } from './garageTypes'
 import type { useGarageMutationsCreateCycleMutation } from './__generated__/useGarageMutationsCreateCycleMutation.graphql'
 
 /** Longest cycle name the server accepts. */
@@ -22,7 +22,7 @@ export type MaintenanceCycleInput =
 
 export interface MaintenanceFormValues {
   name: string
-  /** `vehicle:<id>`, `gadget:<id>` or empty. */
+  /** `bike:<id>`, `gadget:<id>` or empty. */
   equipment: string
   /** Typed with a decimal point or comma. */
   intervalDistance: string
@@ -36,10 +36,10 @@ export type MaintenanceField = keyof MaintenanceFormValues
 
 export type MaintenanceErrors = Partial<Record<MaintenanceField, string>>
 
-/** Field names as the server reports them; it names a missing bicycle or gadget `vehicleId`. */
+/** Field names as the server reports them; it names a missing bicycle or gadget `bikeId`. */
 const SERVER_FIELDS = [
   'name',
-  'vehicleId',
+  'bikeId',
   'intervalDistance',
   'intervalDays',
   'lastServiceDate',
@@ -55,11 +55,11 @@ const RULE_KEYS = {
   EXACTLY_ONE_PARENT: 'garage.validation.equipmentRequired',
 }
 
-export const equipmentValue = (kind: 'vehicle' | 'gadget', id: string) => `${kind}:${id}`
+export const equipmentValue = (kind: EquipmentKind, id: string) => `${kind}:${id}`
 
 export function toMaintenanceValues(cycle: MaintenanceCycle | null): MaintenanceFormValues {
-  const parent = cycle?.vehicle
-    ? equipmentValue('vehicle', cycle.vehicle.id)
+  const parent = cycle?.bike
+    ? equipmentValue('bike', cycle.bike.id)
     : cycle?.gadget
       ? equipmentValue('gadget', cycle.gadget.id)
       : ''
@@ -128,7 +128,7 @@ export function toMaintenanceInput(values: MaintenanceFormValues): MaintenanceCy
   const [kind, id] = values.equipment.split(':')
   const optionalNumber = (text: string) => (text.trim() === '' ? null : parseDecimal(text))
   return {
-    vehicleId: kind === 'vehicle' ? id : null,
+    bikeId: kind === 'bike' ? id : null,
     gadgetId: kind === 'gadget' ? id : null,
     name: values.name.trim(),
     intervalDistance: optionalNumber(values.intervalDistance),
@@ -140,7 +140,7 @@ export function toMaintenanceInput(values: MaintenanceFormValues): MaintenanceCy
 
 export function serviceInput(cycle: MaintenanceCycle, date: string): MaintenanceCycleInput {
   return {
-    vehicleId: cycle.vehicle?.id ?? null,
+    bikeId: cycle.bike?.id ?? null,
     gadgetId: cycle.gadget?.id ?? null,
     name: cycle.name,
     intervalDistance: cycle.intervalDistance,
@@ -154,7 +154,7 @@ export function mapMaintenanceErrors(
   errors: readonly GraphQLErrorLike[],
 ): MappedFieldErrors<MaintenanceField> {
   const { fieldErrors, fieldValues, general } = mapFieldErrors(errors, SERVER_FIELDS, {}, RULE_KEYS)
-  const { vehicleId: equipment, ...others } = fieldErrors
+  const { bikeId: equipment, ...others } = fieldErrors
   return {
     fieldErrors: equipment ? { ...others, equipment } : others,
     fieldValues,

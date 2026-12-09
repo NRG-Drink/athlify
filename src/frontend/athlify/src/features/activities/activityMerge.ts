@@ -9,6 +9,7 @@ export type MergeSource = Pick<
   | 'id'
   | 'date'
   | 'type'
+  | 'name'
   | 'description'
   | 'time'
   | 'elapsedTime'
@@ -18,7 +19,7 @@ export type MergeSource = Pick<
   | 'heartRateMin'
   | 'heartRateMax'
   | 'heartRateAverage'
-  | 'vehicle'
+  | 'bike'
 >
 
 /** The reasons the activities do not look like one ride: different day, type or bicycle. */
@@ -26,8 +27,8 @@ export function mergeMismatches(activities: readonly MergeSource[]) {
   const differs = (key: (row: MergeSource) => string) => new Set(activities.map(key)).size > 1
   return {
     day: differs((row) => row.date.slice(0, 10)),
-    type: differs((row) => row.type),
-    vehicle: differs((row) => row.vehicle?.id ?? ''),
+    type: differs((row) => row.type?.id ?? ''),
+    bike: differs((row) => row.bike?.id ?? ''),
   }
 }
 
@@ -46,7 +47,7 @@ const extreme = (values: readonly Optional[], pick: (...numbers: number[]) => nu
 }
 
 /**
- * The merged activity as the server will create it: the start, description, type and bicycle of the
+ * The merged activity as the server will create it: the start, name, description, type and bicycle of the
  * first original, the sums of time, distance, elevation gain and TSS, the heart rate extremes and the
  * average weighted by time. The elapsed time reaches from the first start to the last end and is at
  * least the summed time.
@@ -71,8 +72,9 @@ export function previewMerge(originals: readonly MergeSource[]) {
   return {
     date: first.date,
     type: first.type,
+    name: first.name,
     description: first.description,
-    vehicle: first.vehicle,
+    bike: first.bike,
     time,
     elapsedTime: Math.max(Math.round((end - Date.parse(first.date)) / 1000), time),
     distance: originals.reduce((sum, row) => sum + row.distance, 0),

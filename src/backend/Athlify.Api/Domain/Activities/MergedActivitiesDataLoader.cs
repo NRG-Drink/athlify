@@ -21,7 +21,8 @@ public sealed class MergedActivitiesDataLoader(
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         var originals = await ActivityMerging.WithoutMemberFilter(db)
             .AsNoTracking()
-            .Include(a => a.Vehicle)
+            .Include(a => a.Type)
+            .Include(a => a.Bike)
             .Include(a => a.Tags)
             .Include(a => a.Gadgets)
             .Where(a => a.MergedIntoId != null && keys.Contains(a.MergedIntoId.Value))

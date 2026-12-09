@@ -21,8 +21,9 @@ import {
 import { parsePeriod } from '../../lib/period'
 import {
   parseActivityFilters,
+  pruneActivityFilters,
   type ActivityFilters,
-  type ActivityType,
+  type KnownActivityIds,
 } from '../activities/activityFilters'
 
 export const DASHBOARD_FROM_PARAM = 'from'
@@ -45,8 +46,6 @@ const TAG_PARAM = 'tag'
 
 export { ALL_SINCE }
 
-const OUTDOOR_TYPES: ActivityType[] = ['ROAD', 'MOUNTAIN', 'GRAVEL']
-
 export interface DashboardState {
   /** The range as absolute dates, with any relative date resolved against today. */
   range: DateRange
@@ -55,10 +54,8 @@ export interface DashboardState {
   /** The quick range that is active; undefined for a custom range. */
   period: Period | undefined
   grouping: Grouping
-  /** Only the type and tag filters apply to the dashboard. */
+  /** Only the activity type and tag filters apply to the dashboard. */
   filters: ActivityFilters
-  indoor: boolean
-  outdoor: boolean
   /** The comparison range shown beside the main range; undefined while compare mode is off. */
   compare: ResolvedCompare | undefined
   layout: DashboardLayout
@@ -71,8 +68,7 @@ export interface DashboardStateActions {
   setFrom: (from: string) => void
   setTo: (to: string) => void
   setGrouping: (grouping: Grouping) => void
-  setIndoor: (indoor: boolean) => void
-  setOutdoor: (outdoor: boolean) => void
+  setTypeIds: (ids: string[]) => void
   setTagIds: (ids: string[]) => void
   /** Turns compare mode on with the given mode, or off with undefined. */
   setCompareMode: (mode: CompareMode | undefined) => void
@@ -82,11 +78,17 @@ export interface DashboardStateActions {
 }
 
 /** The dashboard's filters as read from, and written to, the URL. */
-export function useDashboardPageState(): DashboardState & DashboardStateActions {
+export function useDashboardPageState(
+  known?: KnownActivityIds,
+): DashboardState & DashboardStateActions {
   useRememberedSearch('athlify.dashboard.search.v1')
   const [params, setParams] = useSearchParams()
   const paramsKey = params.toString()
   const today = useMemo(() => new Date(), [])
+  const deletedIds = [
+    ...params.getAll(TYPE_PARAM).filter((id) => known?.typeIds && !known.typeIds.has(id)),
+    ...params.getAll(TAG_PARAM).filter((id) => known?.tagIds && !known.tagIds.has(id)),
+  ].join(' ')
 
   const state = useMemo<DashboardState>(() => {
     const current = new URLSearchParams(paramsKey)
@@ -107,9 +109,13 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       ? { from: rawFrom, to: rawTo }
       : range
     const grouping = parseGrouping(current.get(DASHBOARD_GROUPING_PARAM))
-    const { types, tagIds } = parseActivityFilters(current)
-    const indoor = types?.includes('INDOOR') ?? false
-    const outdoor = types?.some((type) => type !== 'INDOOR') ?? false
+    const deleted = new Set(deletedIds.split(' '))
+    const parsed = parseActivityFilters(current)
+    const remaining = (ids: string[] | undefined) => new Set(ids?.filter((id) => !deleted.has(id)))
+    const { typeIds, tagIds } = pruneActivityFilters(
+      { typeIds: parsed.typeIds, tagIds: parsed.tagIds },
+      { typeIds: remaining(parsed.typeIds), tagIds: remaining(parsed.tagIds) },
+    )
     const compareMode = parseCompareMode(current.get(DASHBOARD_COMPARE_PARAM))
     const compare = compareMode
       ? resolveCompareRange({
@@ -126,7 +132,7 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       canonical.set(DASHBOARD_TO_PARAM, rangeInput.to)
     }
     canonical.set(DASHBOARD_GROUPING_PARAM, grouping)
-    for (const type of types ?? []) canonical.append(TYPE_PARAM, type)
+    for (const id of typeIds ?? []) canonical.append(TYPE_PARAM, id)
     for (const id of tagIds ?? []) canonical.append(TAG_PARAM, id)
     if (compare) canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
     const layout = parseDashboardLayout(current.get(DASHBOARD_LAYOUT_PARAM))
@@ -137,14 +143,12 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
       rangeInput,
       period,
       grouping,
-      filters: { types, tagIds },
-      indoor,
-      outdoor,
+      filters: { typeIds, tagIds },
       compare,
       layout,
       search: canonical.toString(),
     }
-  }, [paramsKey, today])
+  }, [paramsKey, today, deletedIds])
 
   const update = useCallback(
     (change: (next: URLSearchParams) => void) =>
@@ -159,17 +163,11 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
     [setParams],
   )
 
-  const setTypes = useCallback(
-    (indoor: boolean, outdoor: boolean) =>
-      update((next) => {
-        next.delete(TYPE_PARAM)
-        if (indoor === outdoor) return
-        for (const type of indoor ? (['INDOOR'] as ActivityType[]) : OUTDOOR_TYPES) {
-          next.append(TYPE_PARAM, type)
-        }
-      }),
-    [update],
-  )
+  const setIds = (param: string, ids: string[]) =>
+    update((next) => {
+      next.delete(param)
+      for (const id of ids) next.append(param, id)
+    })
 
   return {
     ...state,
@@ -192,14 +190,8 @@ export function useDashboardPageState(): DashboardState & DashboardStateActions 
         next.delete(DASHBOARD_PERIOD_PARAM)
       }),
     setGrouping: (grouping) => update((next) => next.set(DASHBOARD_GROUPING_PARAM, grouping)),
-    // An unticked pair means "no type filter", so ticking both also shows every type.
-    setIndoor: (indoor) => setTypes(indoor, state.outdoor),
-    setOutdoor: (outdoor) => setTypes(state.indoor, outdoor),
-    setTagIds: (ids) =>
-      update((next) => {
-        next.delete(TAG_PARAM)
-        for (const id of ids) next.append(TAG_PARAM, id)
-      }),
+    setTypeIds: (ids) => setIds(TYPE_PARAM, ids),
+    setTagIds: (ids) => setIds(TAG_PARAM, ids),
     setLayout: (layout) =>
       update((next) => {
         if (layout === 'rows') next.set(DASHBOARD_LAYOUT_PARAM, layout)

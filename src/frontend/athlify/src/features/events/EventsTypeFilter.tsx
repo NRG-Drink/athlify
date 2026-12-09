@@ -2,26 +2,24 @@ import { Box } from '@chakra-ui/react'
 import { useGridFilter, type CustomFilterProps } from 'ag-grid-react'
 import { useTranslation } from 'react-i18next'
 
-type EventRow = {
-  type: string
+type TypeFilterModel = { values: string[] }
+/** AG Grid passes the column's `filterParams` to a custom filter as top-level props. */
+type TypeFilterParams = Pick<
+  CustomFilterProps<unknown, unknown, TypeFilterModel>,
+  'model' | 'onModelChange'
+> & {
+  options?: readonly { id: string; label: string }[]
 }
 
-const eventTypes = ['CRASH', 'INJURY', 'ILLNESS', 'REPAIR', 'BREAK', 'GOAL', 'OTHER'] as const
-type EventType = (typeof eventTypes)[number]
-type TypeFilterModel = { values: EventType[] }
-type TypeFilterParams = Pick<
-  CustomFilterProps<EventRow, unknown, TypeFilterModel>,
-  'model' | 'onModelChange'
->
-
-export function EventsTypeFilter({ model, onModelChange }: TypeFilterParams) {
+export function EventsTypeFilter({ model, onModelChange, options = [] }: TypeFilterParams) {
   const { t } = useTranslation()
   useGridFilter({ doesFilterPass: () => true })
 
   const selectedTypes = model?.values ?? null
   const allSelected = selectedTypes === null
+  const allIds = options.map(({ id }) => id)
 
-  const updateSelection = (values: EventType[] | null) => {
+  const updateSelection = (values: string[] | null) => {
     onModelChange(values === null ? null : { values })
   }
 
@@ -42,25 +40,25 @@ export function EventsTypeFilter({ model, onModelChange }: TypeFilterParams) {
         />
         {t('events.typeFilter.selectAll')}
       </Box>
-      {eventTypes.map((type) => (
-        <Box as="label" key={type} display="flex" alignItems="center" gap="2" cursor="pointer">
+      {options.map(({ id, label }) => (
+        <Box as="label" key={id} display="flex" alignItems="center" gap="2" cursor="pointer">
           <input
             type="checkbox"
-            aria-label={t(`events.types.${type}`)}
-            checked={allSelected || selectedTypes.includes(type)}
+            aria-label={label}
+            checked={allSelected || selectedTypes.includes(id)}
             onChange={(event) => {
-              const current = selectedTypes ?? [...eventTypes]
+              const current = selectedTypes ?? allIds
               const next = event.target.checked
-                ? [...current, type]
-                : current.filter((selectedType) => selectedType !== type)
+                ? [...current, id]
+                : current.filter((selected) => selected !== id)
               updateSelection(
-                next.length === eventTypes.length
+                next.length === allIds.length
                   ? null
-                  : eventTypes.filter((value) => next.includes(value)),
+                  : allIds.filter((value) => next.includes(value)),
               )
             }}
           />
-          {t(`events.types.${type}`)}
+          {label}
         </Box>
       ))}
     </Box>

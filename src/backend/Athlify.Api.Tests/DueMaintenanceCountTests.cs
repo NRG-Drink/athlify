@@ -13,8 +13,8 @@ public class DueMaintenanceCountTests
 
     private static async Task DueCycleAsync(HttpClient client)
     {
-        var bike = Id(await CreateVehicleAsync(client));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 10, lastServiceDate: null));
+        var bike = Id(await CreateBikeAsync(client));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 10, lastServiceDate: null));
         await RideAsync(client, Day(2), 50, bike);
     }
 
@@ -32,19 +32,19 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
-        var retired = Id(await CreateVehicleAsync(client, VehicleInput(model: "Grizl", deactivationDate: "2025-06-01")));
-        var computer = Id(await CreateGadgetAsync(client, GadgetInput(vehicleIds: [bike])));
+        var bike = Id(await CreateBikeAsync(client));
+        var retired = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
+        var computer = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
         await RideAsync(client, Day(2), 95, bike);
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 90, lastServiceDate: null));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 90, lastServiceDate: null));
         await CreateCycleAsync(client, CycleInput(gadgetId: computer, intervalDistance: 50, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 100, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 1000, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: null, intervalDays: 30, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(vehicleId: retired, intervalDays: 1, lastServiceDate: "2025-01-01"));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 1000, lastServiceDate: null));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: null, intervalDays: 30, lastServiceDate: null));
+        await CreateCycleAsync(client, CycleInput(bikeId: retired, intervalDays: 1, lastServiceDate: "2025-01-01"));
 
         var garage = await DataAsync(client, GarageQuery);
-        var statuses = new[] { "vehicles", "gadgets" }
+        var statuses = new[] { "bikes", "gadgets" }
             .SelectMany(list => Nodes(garage, list))
             .SelectMany(item => item.GetProperty("maintenanceCycles").EnumerateArray())
             .Select(cycle => cycle.GetProperty("status").GetString())
@@ -59,8 +59,8 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 100, lastServiceDate: null));
+        var bike = Id(await CreateBikeAsync(client));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
         await RideAsync(client, Day(2), 60, bike);
 
         var before = await CountAsync(client);
@@ -77,13 +77,13 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateVehicleAsync(client));
+        var bike = Id(await CreateBikeAsync(client));
         await RideAsync(client, Day(2), 60, bike);
         await RideAsync(client, Day(10), 50, bike);
         await RideAsync(client, Day(20), 5, bike);
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 100, lastServiceDate: oldestService));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 40, lastServiceDate: "2025-06-05"));
-        await CreateCycleAsync(client, CycleInput(vehicleId: bike, intervalDistance: 40, lastServiceDate: "2025-06-15"));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: oldestService));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-05"));
+        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-15"));
 
         await Assert.That(await CountAsync(client)).IsEqualTo(expected);
     }

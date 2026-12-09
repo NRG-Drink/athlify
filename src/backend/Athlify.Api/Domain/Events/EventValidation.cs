@@ -14,6 +14,7 @@ public sealed class EventValidation
         errors.Text(input.Name, "Name", MaxNameLength, required: true);
         errors.Text(input.Description, "Description", MaxDescriptionLength, required: false);
         errors.AddIf(input.EndDate < input.StartDate, "The end date must not be before the start date.");
+        errors.AddIf(input.BikeId is not null && input.GadgetId is not null, "An Event can be linked to one piece of equipment only.");
         errors.ThrowIfAny();
     }
 }

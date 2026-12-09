@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
-import { afterEach, expect, it, vi } from 'vitest'
+import type { ReactElement } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
@@ -9,7 +10,9 @@ import {
 } from '../../../features/events/EventsGridState'
 import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
 import { mockGridViewport } from '../../utils/gridViewport'
-import { renderWithRelay } from '../../utils/relay'
+import type { EventEquipmentRecord } from '../../../features/events/eventEquipment'
+import { eventTypes, otherType } from '../../utils/eventTypes'
+import { renderWithRelay, type Handler } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
 
 afterEach(() => {
@@ -17,6 +20,56 @@ afterEach(() => {
   localStorage.removeItem(EVENTS_COLUMN_STORAGE_KEY)
   localStorage.removeItem(EVENTS_PREFERENCES_STORAGE_KEY)
 })
+
+/** Renders the page with the user's Event types; `handler` answers everything else. */
+function renderEventsPage(
+  ui: ReactElement,
+  handler: Handler,
+  options?: Parameters<typeof renderWithRelay>[2],
+) {
+  return renderWithRelay(
+    ui,
+    (operation, variables) =>
+      operation === 'EventsPageQuery'
+        ? {
+            data: {
+              eventTypes,
+              tags: { __id: 'tags', nodes: eventTags },
+              bikes: { nodes: [roadBike, oldBike] },
+              gadgets: { nodes: [bikeComputer] },
+            },
+          }
+        : handler(operation, variables),
+    options,
+  )
+}
+
+const roadBike = {
+  id: 'Qmlrb==:1',
+  brand: 'Canyon',
+  model: 'Ultimate',
+  nickname: null,
+  deactivationDate: null,
+}
+const oldBike = {
+  id: 'Qmlrb==:2',
+  brand: 'Cube',
+  model: 'Agree',
+  nickname: 'Alter Renner',
+  deactivationDate: '2020-01-01',
+}
+const bikeComputer = {
+  id: 'R2FkZ==:1',
+  brand: 'Garmin',
+  model: 'Edge 840',
+  nickname: null,
+  deactivationDate: null,
+}
+
+const eventTags = [
+  { id: 'tag-1', name: 'Rennen', color: 'RED' },
+  { id: 'tag-2', name: 'Urlaub', color: 'BLUE' },
+]
 
 const emptyEvents = () => ({
   data: {
@@ -26,7 +79,7 @@ const emptyEvents = () => ({
 
 it('shows the filter panel open by default', async () => {
   mockGridViewport()
-  renderWithRelay(<EventsPage />, emptyEvents)
+  renderEventsPage(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
   expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
@@ -34,7 +87,7 @@ it('shows the filter panel open by default', async () => {
 
 it('remembers a collapsed filter panel after leaving the page', async () => {
   mockGridViewport()
-  const first = renderWithRelay(<EventsPage />, emptyEvents)
+  const first = renderEventsPage(<EventsPage />, emptyEvents)
   await first.user.click(await screen.findByText('Ansichten & Filter'))
   await waitFor(() =>
     expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
@@ -43,7 +96,7 @@ it('remembers a collapsed filter panel after leaving the page', async () => {
   )
   first.unmount()
 
-  renderWithRelay(<EventsPage />, emptyEvents)
+  renderEventsPage(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
   expect(screen.getByLabelText('Schnellfilter')).not.toBeVisible()
@@ -52,7 +105,7 @@ it('remembers a collapsed filter panel after leaving the page', async () => {
 it('ignores damaged remembered panel values', async () => {
   mockGridViewport()
   localStorage.setItem(EVENTS_PREFERENCES_STORAGE_KEY, '{"controlsOpen":3}')
-  renderWithRelay(<EventsPage />, emptyEvents)
+  renderEventsPage(<EventsPage />, emptyEvents)
 
   await screen.findByRole('grid')
   expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
@@ -77,13 +130,13 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     from: '2026-01-01',
     gridFilters: JSON.stringify({
       name: { filter: 'trail', type: 'contains' },
-      type: { values: ['REPAIR'] },
+      type: { values: ['type-repair'] },
     }),
     gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
   })
 
   const savedViews = createSavedViewsServer()
-  const { calls, router, user } = renderWithRelay(
+  const { calls, router, user } = renderEventsPage(
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
     { path: `/?${query.toString()}` },
@@ -105,7 +158,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
               ],
             },
             { name: { contains: 'trail' } },
-            { type: { in: ['REPAIR'] } },
+            { type: { id: { in: ['type-repair'] } } },
           ],
         },
       }),
@@ -125,7 +178,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   })
   await waitFor(() => {
     expect(router.state.location.search).toContain('filter.name.filter=trail')
-    expect(router.state.location.search).toContain('filter.type.values=REPAIR')
+    expect(router.state.location.search).toContain('filter.type.values=type-repair')
     expect(router.state.location.search).toContain('gridSort=')
   })
 
@@ -147,7 +200,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
       from: '2026-01-01',
       grid: {
         name: { filter: 'trail', type: 'contains' },
-        type: { values: ['REPAIR'] },
+        type: { values: ['type-repair'] },
       },
     },
     sort: [{ colId: 'name', sort: 'desc' }],
@@ -181,7 +234,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
 it('deletes a row and reloads with the active filter and sorting intact', async () => {
   mockGridViewport()
   let deleted = false
-  const { calls, user } = renderWithRelay(
+  const { calls, user } = renderEventsPage(
     <EventsPage />,
     (operation) => {
       if (operation === 'EventsGridDeleteMutation') {
@@ -201,7 +254,7 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
                     startDate: '2026-01-01',
                     endDate: null,
                     description: null,
-                    type: 'OTHER',
+                    type: otherType,
                     tags: [],
                   },
                 ],
@@ -231,7 +284,7 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
 it('refreshes server-filtered rows after a successful cell edit', async () => {
   mockGridViewport()
   let updated = false
-  const { calls, user } = renderWithRelay(
+  const { calls, user } = renderEventsPage(
     <EventsPage />,
     (operation) => {
       if (operation === 'EventsGridUpdateMutation') {
@@ -244,7 +297,7 @@ it('refreshes server-filtered rows after a successful cell edit', async () => {
               startDate: '2026-01-01',
               endDate: null,
               description: null,
-              type: 'OTHER',
+              type: otherType,
               tags: [],
             },
           },
@@ -263,7 +316,7 @@ it('refreshes server-filtered rows after a successful cell edit', async () => {
                     startDate: '2026-01-01',
                     endDate: null,
                     description: null,
-                    type: 'OTHER',
+                    type: otherType,
                     tags: [],
                   },
                 ],
@@ -294,7 +347,7 @@ it('refreshes server-filtered rows after a successful cell edit', async () => {
 
 it('accepts localized date filters and writes ISO dates to the URL', async () => {
   mockGridViewport()
-  const { router, user } = renderWithRelay(
+  const { router, user } = renderEventsPage(
     <EventsPage />,
     () => ({
       data: {
@@ -326,7 +379,7 @@ it('pins a new event through active filters until the user unpins it', async () 
     gridFilters: JSON.stringify({ name: { filter: 'unmatched', type: 'contains' } }),
     gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
   })
-  const { calls, user, router } = renderWithRelay(
+  const { calls, user, router } = renderEventsPage(
     <EventsPage />,
     (operation) => {
       if (operation === 'EventsGridCreateMutation') {
@@ -338,7 +391,7 @@ it('pins a new event through active filters until the user unpins it', async () 
               startDate: new Date().toLocaleDateString('sv-SE'),
               endDate: null,
               description: null,
-              type: 'OTHER',
+              type: otherType,
               tags: [],
             },
           },
@@ -353,7 +406,7 @@ it('pins a new event through active filters until the user unpins it', async () 
               startDate: new Date().toLocaleDateString('sv-SE'),
               endDate: null,
               description: null,
-              type: 'OTHER',
+              type: otherType,
               tags: [],
             },
           },
@@ -392,7 +445,9 @@ it('pins a new event through active filters until the user unpins it', async () 
       event: {
         name: 'Neues Event',
         startDate: new Date().toLocaleDateString('sv-SE'),
-        type: 'OTHER',
+        typeId: null,
+        bikeId: null,
+        gadgetId: null,
         description: null,
         endDate: null,
         tagIds: [],
@@ -413,7 +468,9 @@ it('pins a new event through active filters until the user unpins it', async () 
           startDate: new Date().toLocaleDateString('sv-SE'),
           endDate: null,
           description: null,
-          type: 'OTHER',
+          typeId: otherType.id,
+          bikeId: null,
+          gadgetId: null,
           tagIds: [],
         },
       },
@@ -430,7 +487,7 @@ it('pins a new event through active filters until the user unpins it', async () 
 
 it('lets the user pin and unpin an existing event row', async () => {
   mockGridViewport()
-  const { user } = renderWithRelay(<EventsPage />, () => ({
+  const { user } = renderEventsPage(<EventsPage />, () => ({
     data: {
       events: {
         totalCount: 1,
@@ -441,7 +498,7 @@ it('lets the user pin and unpin an existing event row', async () => {
             startDate: '2026-01-01',
             endDate: null,
             description: null,
-            type: 'OTHER',
+            type: otherType,
             tags: [],
           },
         ],
@@ -465,7 +522,7 @@ it('lets the user pin and unpin an existing event row', async () => {
 it('explains a column in a tooltip on its header', async () => {
   mockGridViewport()
   const savedViews = createSavedViewsServer()
-  const { user } = renderWithRelay(
+  const { user } = renderEventsPage(
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
@@ -513,7 +570,7 @@ it('selects a saved view only when the user picks it and lets the user choose no
       },
     },
   ])
-  const { router, user } = renderWithRelay(
+  const { router, user } = renderEventsPage(
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
@@ -551,7 +608,7 @@ it('shows the rows when the language changes while the first page is loading', a
     releaseFirstPage = resolve
   })
   let requests = 0
-  const { calls } = renderWithRelay(<EventsPage />, async (operation) => {
+  const { calls } = renderEventsPage(<EventsPage />, async (operation) => {
     if (operation !== 'EventsManagementPageQuery') return { data: {} }
     if (requests++ === 0) await firstPageGate
     return {
@@ -565,7 +622,7 @@ it('shows the rows when the language changes while the first page is loading', a
               startDate: '2026-01-01',
               endDate: null,
               description: null,
-              type: 'OTHER',
+              type: otherType,
               tags: [],
             },
           ],
@@ -580,4 +637,132 @@ it('shows the rows when the language changes while the first page is loading', a
   releaseFirstPage()
 
   await screen.findByText('Loaded after language change', {}, { timeout: 5000 })
+})
+
+describe('entity pickers in the events grid', () => {
+  const eventRow = {
+    id: 'RXZlbnQ6MQ==',
+    name: 'Trail',
+    startDate: '2026-01-01',
+    endDate: null,
+    description: null,
+    type: otherType,
+    tags: [],
+    equipment: null as null | EventEquipmentRecord,
+  }
+  const withoutTags = ['id', 'startDate', 'endDate', 'description', 'delete', 'tags']
+  const linkedBike = { __typename: 'Bike', ...roadBike }
+  const linkedGadget = { __typename: 'Gadget', ...bikeComputer }
+
+  function renderWithOneEvent(
+    row: typeof eventRow = eventRow,
+    hidden: string[] = ['id', 'startDate', 'endDate', 'description', 'delete'],
+  ) {
+    mockGridViewport()
+    localStorage.setItem(
+      EVENTS_COLUMN_STORAGE_KEY,
+      JSON.stringify(
+        hidden.map((colId) => ({
+          colId,
+          hide: true,
+        })),
+      ),
+    )
+    return renderEventsPage(<EventsPage />, (operation) => {
+      if (operation === 'EventsGridUpdateMutation') {
+        return { data: { updateEvent: row } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: 1,
+            nodes: [row],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    })
+  }
+
+  async function eventCell(colId: string) {
+    await screen.findByText('Trail')
+    return waitFor(() => {
+      const cell = document.querySelector<HTMLElement>(`[role="row"] [role="gridcell"][col-id="${colId}"]`)
+      if (!cell) throw new Error(`no ${colId} cell`)
+      return cell
+    })
+  }
+
+  it('picks the type by searching and confirming with Enter', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await screen.findByText('Trail')
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair' },
+      }),
+    )
+  })
+
+  it('picks several tags and saves them together', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await user.click(await eventCell('tags'))
+    await user.keyboard(' {ArrowDown} {Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { tagIds: ['tag-1', 'tag-2'] },
+      }),
+    )
+  })
+
+  it('shows the linked equipment', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: linkedBike }, withoutTags)
+
+    expect(await within(await eventCell('equipment')).findByText('Canyon Ultimate')).toBeInTheDocument()
+  })
+
+  it('keeps showing deactivated equipment of an event', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: { __typename: 'Bike', ...oldBike } }, withoutTags)
+
+    expect(
+      await within(await eventCell('equipment')).findByText('Alter Renner (ausser Betrieb)'),
+    ).toBeInTheDocument()
+  })
+
+  it('picks a bicycle and a gadget in the same picker and saves one link', async () => {
+    const { calls, user } = renderWithOneEvent(eventRow, withoutTags)
+
+    await user.click(await eventCell('equipment'))
+    await screen.findByRole('combobox', { name: 'Ausrüstung' })
+    expect(screen.getByText('Canyon Ultimate')).toBeInTheDocument()
+    expect(screen.getByText('Garmin Edge 840')).toBeInTheDocument()
+    expect(screen.getByText(/Alter Renner/)).toBeInTheDocument()
+    await user.keyboard('gar{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { bikeId: null, gadgetId: bikeComputer.id },
+      }),
+    )
+  })
+
+  it('keeps the equipment link when another field is edited', async () => {
+    const { calls, user } = renderWithOneEvent({ ...eventRow, equipment: linkedGadget }, withoutTags)
+
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair', bikeId: null, gadgetId: bikeComputer.id },
+      }),
+    )
+  })
 })

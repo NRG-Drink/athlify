@@ -9,5 +9,12 @@ export const paths = {
   bodyStats: '/body-stats',
   events: '/events',
   settings: '/settings',
+  tagsAndTypes: '/settings/tags-and-types',
   adminUsers: '/admin/users',
 } as const
+
+export const garageEquipmentPath = (equipmentId: string) =>
+  `${paths.garage}?equipment=${encodeURIComponent(equipmentId)}`
+
+export const garageMaintenancePath = (equipmentId: string) =>
+  `${garageEquipmentPath(equipmentId)}&section=maintenance`

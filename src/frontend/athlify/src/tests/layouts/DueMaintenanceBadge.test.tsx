@@ -9,10 +9,10 @@ import { primaryNav } from '../utils/primaryNav'
 import { graphqlError } from '../utils/relay'
 import { renderRoute } from '../utils/renderRoute'
 
-vi.mock('../../features/garage/vehiclePhotoApi', () => ({
-  getVehiclePhoto: vi.fn().mockResolvedValue(null),
-  putVehiclePhoto: vi.fn(),
-  deleteVehiclePhoto: vi.fn(),
+vi.mock('../../features/garage/bikePhotoApi', () => ({
+  getBikePhoto: vi.fn().mockResolvedValue(null),
+  putBikePhoto: vi.fn(),
+  deleteBikePhoto: vi.fn(),
 }))
 
 const COUNT_QUERY = 'useDueMaintenanceCountQuery'

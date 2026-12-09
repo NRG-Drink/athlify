@@ -1,3 +1,4 @@
+import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { formatDateTime } from '../../../lib/dates'
 import userEvent from '@testing-library/user-event'
 import { act, screen, waitFor, within } from '@testing-library/react'
@@ -9,12 +10,13 @@ import {
 } from '../../../features/activities/ActivitiesGridState'
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
+import { activityTypes, roadType } from '../../utils/activityTypes'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
   id: 'activity-1',
   date: '2026-10-16T08:00:00Z',
-  type: 'ROAD',
+  type: roadType,
   time: 5400,
   distance: 42.5,
   averageSpeed: 28.3,
@@ -29,7 +31,7 @@ const activity: Record<string, unknown> & { id: string } = {
   mood: null,
   effort: null,
   wind: null,
-  vehicle: null,
+  bike: null,
   gadgets: [],
   tags: [],
 }
@@ -42,9 +44,9 @@ const richActivity: typeof activity = {
   heartRateMin: 120,
   heartRateMax: 170,
   heartRateAverage: 142,
-  mood: 'GOOD',
+  mood: 4,
   effort: 7,
-  wind: 'LIGHT',
+  wind: 2,
   gadgets: [{ id: 'gadget-1', brand: 'Garmin', model: 'Edge', nickname: null }],
   tags: [{ id: 'tag-1', name: 'Training' }],
 }
@@ -60,7 +62,8 @@ const response = (nodes = [activity]) => ({
       },
     },
     latest: { nodes: [] },
-    vehicles: { nodes: [], pageInfo: { hasNextPage: false } },
+    activityTypes,
+    bikes: { nodes: [], pageInfo: { hasNextPage: false } },
     gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
   },
@@ -117,7 +120,7 @@ describe('ActivitiesPage', () => {
     await within(grid).findByText('Strasse')
     await waitFor(() => expect(calls('ActivitiesTablePageQuery')).toHaveLength(1))
     expect(calls('ActivitiesTablePageQuery')[0]).toMatchObject({
-      first: 20,
+      first: GRID_PAGE_SIZE,
       where: null,
       order: [{ date: 'DESC' }, { id: 'DESC' }],
     })
@@ -167,14 +170,14 @@ describe('ActivitiesPage', () => {
 
   it('shows the filtered empty state and resets filters without changing the sort', async () => {
     const { calls, router, user } = renderWithRelay(<ActivitiesPage />, () => response([]), {
-      path: '/activities?type=INDOOR&sort=-distance',
+      path: '/activities?type=type-indoor&sort=-distance',
       routePath: '/activities',
     })
 
     await screen.findByText('Keine passenden Aktivitäten')
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery')[0]).toMatchObject({
-        where: { type: { in: ['INDOOR'] } },
+        where: { type: { id: { in: ['type-indoor'] } } },
       }),
     )
     const resetButtons = await screen.findAllByRole('button', { name: 'Filter zurücksetzen' })
@@ -208,9 +211,9 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    await within(grid).findByText('1:30')
+    await within(grid).findByText('1:30:00')
     const header = await columnHeader(grid, 'Dauer')
-    expect(header).toHaveTextContent('Std.')
+    expect(header).toHaveTextContent('Std:Min:Sek')
   })
 
   it('renders description and heart rate details in their visible columns', async () => {
@@ -259,9 +262,9 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('🥵 7')
-    expect(within(grid).getByTitle('Gut')).toHaveTextContent('🙂')
-    expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut')
+    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('🥵7')
+    expect(within(grid).getByTitle('Gut')).toHaveTextContent('🙂4')
+    expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut (4)')
   })
 
   it('renders wind with its accessible label', async () => {
@@ -273,10 +276,10 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃')
+    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃2')
   })
 
-  it('renders gadgets and tag chips, limiting the visible tags to two', async () => {
+  it('renders gadgets and tag chips, folding the tags that do not fit into +N', async () => {
     mockWideViewport()
     showColumns('gadgets', 'tags')
     const manyTags = {
@@ -290,10 +293,32 @@ describe('ActivitiesPage', () => {
 
     const grid = await findActivitiesGrid()
     expect(await within(grid).findByText('Garmin Edge')).toBeInTheDocument()
-    expect(within(grid).getByText('Eins')).toBeInTheDocument()
-    expect(within(grid).getByText('Zwei')).toBeInTheDocument()
-    expect(within(grid).queryByText('Drei')).not.toBeInTheDocument()
-    expect(within(grid).getByText('+3')).toBeInTheDocument()
+    expect(within(grid).getByText('Eins')).toBeVisible()
+    expect(within(grid).getByText('Zwei')).not.toBeVisible()
+    expect(within(grid).getByText('+4')).toBeVisible()
+  })
+
+  it('shows gadgets as preview chips with an overflow for the rest', async () => {
+    mockWideViewport()
+    showColumns('gadgets')
+    const two = {
+      ...richActivity,
+      gadgets: [
+        { id: 'gadget-1', brand: 'Garmin', model: 'Edge', nickname: null },
+        { id: 'gadget-2', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+      ],
+    }
+    renderWithRelay(<ActivitiesPage />, () => response([two]), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    expect(
+      await within(grid).findByRole('button', { name: 'Garmin Edge, Details anzeigen' }),
+    ).toBeVisible()
+    expect(within(grid).getByText('Wahoo Elemnt')).not.toBeVisible()
+    expect(within(grid).getByLabelText('1 weitere: Wahoo Elemnt')).toHaveTextContent('+1')
   })
 
   it('uses the server order for rows when a sort is read from the URL', async () => {
@@ -327,6 +352,29 @@ describe('ActivitiesPage', () => {
     expect(header).not.toHaveAttribute('aria-sort')
   })
 
+  it('filters the duration as typed h:mm:ss and sends seconds', async () => {
+    showColumns('time')
+    const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Dauer')
+    await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
+    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    await user.click(await screen.findByRole('option', { name: 'Grösser als' }))
+    const filter = document.querySelector<HTMLElement>('.ag-filter')!
+    await user.type(within(filter).getAllByRole('textbox')[0], '1:30:30{Enter}')
+
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { time: { gt: 5430 } },
+      }),
+    )
+    expect(router.state.location.search).toContain('5430')
+  })
+
   it('lists the activity types in the type filter and filters by the selection', async () => {
     showColumns('type')
     const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
@@ -349,10 +397,10 @@ describe('ActivitiesPage', () => {
     await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
-        where: { type: { in: ['ROAD', 'MOUNTAIN', 'GRAVEL'] } },
+        where: { type: { id: { in: ['type-road', 'type-mountain', 'type-gravel'] } } },
       }),
     )
-    expect(router.state.location.search).toBe('?type=ROAD&type=MOUNTAIN&type=GRAVEL')
+    expect(router.state.location.search).toBe('?type=type-road&type=type-mountain&type=type-gravel')
     await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
 
     await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
@@ -387,7 +435,7 @@ describe('ActivitiesPage', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
-        where: { description: { contains: 'See' } },
+        where: { or: [{ name: { contains: 'See' } }, { description: { contains: 'See' } }] },
       }),
     )
   })

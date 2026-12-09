@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
 import type { Environment, GraphQLTaggedNode, OperationType } from 'relay-runtime'
+import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import type { ActivityRow, BodyRow } from '../../lib/aggregate'
 import { CTL_DAYS } from '../../lib/fitness'
 import { localDateKey, type DateRange } from '../../lib/period'
@@ -19,9 +20,6 @@ import type {
   useDashboardDataEventsQuery,
   useDashboardDataEventsQuery$variables,
 } from './__generated__/useDashboardDataEventsQuery.graphql'
-import type { EventType } from './dashboardEvents'
-
-const PAGE_SIZE = 200
 
 /** Days of activities loaded before the range so the fitness values are already warmed up. */
 const WARM_UP_DAYS = CTL_DAYS * 3
@@ -69,7 +67,9 @@ const eventsQuery = graphql`
       nodes {
         id
         name
-        type
+        type {
+          color
+        }
         startDate
         endDate
       }
@@ -84,7 +84,7 @@ const eventsQuery = graphql`
 export interface DashboardEvent {
   id: string
   name: string
-  type: EventType
+  color: string | null
   startDate: string
   endDate: string | null
 }
@@ -131,7 +131,7 @@ export function fetchAllPages<Q extends OperationType, T>(
     const response = await fetchQuery<Q>(
       environment,
       query,
-      { first: PAGE_SIZE, after, where } as Q['variables'],
+      { first: CHART_PAGE_SIZE, after, where } as Q['variables'],
       network,
     ).toPromise()
     return response ? selectConnection(response) : undefined
@@ -268,7 +268,7 @@ async function loadEvents(environment: Environment, range: DateRange): Promise<D
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
-    type: row.type as EventType,
+    color: row.type?.color ?? null,
     startDate: String(row.startDate),
     endDate: row.endDate ? String(row.endDate) : null,
   }))

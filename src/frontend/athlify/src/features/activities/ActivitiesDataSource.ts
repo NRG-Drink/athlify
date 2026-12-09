@@ -1,5 +1,6 @@
 import { type SortModelItem } from 'ag-grid-community'
 import { fetchQuery, type Environment, type GraphQLTaggedNode } from 'react-relay'
+import { GRID_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
 import { CursorInfiniteDatasource } from '../events/CursorInfiniteDatasource'
 import type {
   ActivitiesTablePageQuery,
@@ -7,8 +8,6 @@ import type {
   ActivitySortInput,
 } from './__generated__/ActivitiesTablePageQuery.graphql'
 import type { ActivityRow } from './ActivitiesGridTypes'
-
-const PAGE_SIZE = 20
 
 export type GridQuery = {
   where: ActivityFilterInput | null
@@ -36,7 +35,7 @@ export class ActivitiesDataSource extends CursorInfiniteDatasource<ActivityRow, 
     onResultCountChange,
   }: DataSourceOptions) {
     super({
-      pageSize: PAGE_SIZE,
+      pageSize: GRID_PAGE_SIZE,
       initialQuery,
       getQuery,
       fetchPage: async (first, after, { where, order }) => {

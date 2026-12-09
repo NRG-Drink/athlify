@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests;
@@ -36,6 +38,13 @@ public class SqliteWebApplicationFactory : MyWebApplicationFactory
         var schemaOptions = new DbContextOptionsBuilder<AthlifyDbContext>().UseSqlite(connectionString).Options;
         using var schema = new AthlifyDbContext(schemaOptions, new NobodyIsSignedIn());
         schema.Database.EnsureCreated();
+
+        var history = schema.GetService<IHistoryRepository>();
+        schema.Database.ExecuteSqlRaw(history.GetCreateIfNotExistsScript());
+        foreach (var migration in schema.Database.GetMigrations())
+        {
+            schema.Database.ExecuteSqlRaw(history.GetInsertScript(new HistoryRow(migration, "10.0.0")));
+        }
     }
 
     protected override void Dispose(bool disposing)

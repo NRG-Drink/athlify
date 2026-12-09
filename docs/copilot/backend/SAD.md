@@ -25,7 +25,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The Body-Stats page calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
-| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
+| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
@@ -60,7 +60,7 @@ src/backend/
 │   │   ├── Common/                 # Entity, Equipment, IOwned, Source, DomainErrors, ValidationErrors, Links, Projection
 │   │   ├── Users/                  # User, ICurrentUser, DevelopmentCurrentUser, provisioner, `me`
 │   │   ├── Body/                   # Body-Stats and their note
-│   │   ├── Tags/  Vehicles/  Gadgets/  Activities/  Events/
+│   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
@@ -88,7 +88,9 @@ src/backend/
   `X.cs` (entity), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
   resolvers (`XQueries.cs`, `XMutations.cs`, `XNode.cs`, or one `XResolvers.cs`
   while it stays short). Bicycles and gadgets share the unmapped `Equipment`
-  base.
+  base, the GraphQL interface `Equipment`, `EquipmentCrud` and
+  `EquipmentDistanceDataLoader`
+  ([ADR-023](../adr/ADR-023-equipment-as-shared-abstraction.md)).
 - Ownership: `AthlifyDbContext` hides other users' records with the named
   query filter `Owner` and assigns new records to the signed-in user. The user
   comes only from `ICurrentUser`; runtime authentication registers
@@ -102,7 +104,7 @@ src/backend/
   calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
-  - The fields: `Vehicle.totalDistance`, `Gadget.totalDistance`, and
+  - The fields: `Bike.totalDistance`, `Gadget.totalDistance`, and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
     cycles, reading only the rides since their earliest last service (all
@@ -119,12 +121,12 @@ src/backend/
     deactivation dates, each once) and
     `MaintenanceDueCalculator`.
   - "Today" comes from `TimeProvider`.
-- `VehiclePhoto` is an owner-scoped one-to-one persistence record keyed by
-  `VehicleId`, not a GraphQL node. The vehicle exposes only batched
+- `BikePhoto` is an owner-scoped one-to-one persistence record keyed by
+  `BikeId`, not a GraphQL node. The bike exposes only batched
   `hasPhoto`; photo bytes use authenticated `GET`, `PUT` and `DELETE`
-  `/api/vehicles/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
+  `/api/bikes/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
   or WebP up to 5 MiB and enforce decoded image size limits. Reads return
-  `private, no-store` and `nosniff`. Vehicle and account deletion explicitly
+  `private, no-store` and `nosniff`. Bike and account deletion explicitly
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
@@ -175,7 +177,9 @@ src/backend/
   setup token; `FirstAdminCreator` saves the user and the initial presets in one
   transaction after a PostgreSQL advisory lock and a recheck. It is
   initialized at every start, also with `Database:AutoMigrate` off.
-- At startup the API applies pending migrations and, only in the
+- With `Database:AutoMigrate` off, `DatabaseSchema` logs the pending migrations
+  as an error at startup, and `/health/ready` answers `503` until none are left.
+- With it on, the API applies pending migrations at startup and, only in the
   `Development` environment, provisions the development Administrator and a
   regular development user (`user`/`user`) on every start. Sample data is not
   written at startup; the former explicit PostgreSQL-backed sample-data tests
@@ -265,11 +269,19 @@ fails the suite, but it does not prove a migration applies to PostgreSQL.
 - Every personal entity has a unique owner.
 - Queries, mutations and synchronizations must respect the owner context.
 - Activities distinguish between manual and synchronized data.
-- Calculated values such as average speed and TSS are not treated as freely editable inputs.
+- Calculated values such as average speed are never inputs. TSS is an optional input (0 to 10000) until Athlify calculates it.
 - Deleted synchronized Activities must not be unexpectedly reactivated by a later sync.
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - A merged activity retains its original Activities traceably (hidden, not deleted); an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
+- An Event links to at most one piece of equipment through the nullable `BikeId` or `GadgetId`
+  (check constraint, `SET NULL` on delete, cleared explicitly in `BikeCrud` and `GadgetCrud`); the GraphQL
+  field `Event.equipment` is resolved by `EventEquipmentDataLoader`.
+- Activity types and Event types are per-user records and optional on a record
+  ([ADR-027](../adr/ADR-027-activity-types-as-user-records.md)). Tags and types share name, alphabetical order and the unique rule (`UserListEntry`, `UserLists`). `NewUserSetup`
+  seeds the initial set and the Initial presets in one transaction for every way
+  an account is created. Deletes unlink explicitly, because the in-memory test
+  provider has no foreign key actions.
 - Saved views and Presets are stored per user with an opaque `jsonb` payload;
   the backend validates only its shape and size, never its fields
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)).

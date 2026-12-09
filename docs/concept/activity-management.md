@@ -12,11 +12,11 @@ local stand-in for Wahoo only.
 
 ## Views and functions
 
-- List/table view. The list shows the date and start time, type, description,
+- List/table view. The list shows the date and start time, name, type, description,
   duration, distance, bicycle, elevation gain, average speed and TSS; on wide
   screens it also shows average heart rate, effort, mood, wind, gadgets and
   tags (as chips). The source is not a column. Missing values are shown as
-  "—", never as 0. Users can search descriptions and filter by an inclusive
+  "—", never as 0. Users can search names and descriptions and filter by an inclusive
   date range or year-to-date from the controls above the grid. Each bound of
   the date range and each date column filter takes either a fixed date or a
   relative date such as `now-30d/d` (see the glossary), which is resolved
@@ -28,7 +28,7 @@ local stand-in for Wahoo only.
   default and neither sortable nor filterable. Filter and sort state is kept in the URL. Sorting is
   server-side across all matching activities, not only the loaded page, and
   supports multiple sort columns; newest first is the default. Type,
-  description, bicycle, mood, wind, gadgets and tags are not sortable because
+  name, description, bicycle, mood, wind, gadgets and tags are not sortable because
   their stored values would not sort in their natural order. The number of
   matching activities is shown above the grid.
 - Saved views store the URL-backed filters and sort order together with column
@@ -45,18 +45,28 @@ local stand-in for Wahoo only.
 - Table cells are directly editable for every functional input field,
   including date and start time, tags, gadgets and minimum/average/maximum
   heart rate. Date and start time and the duration are typed or picked in
-  popup cell editors; a duration is at most 596523:14 hours (the stored
-  32-bit seconds), and a rejected edit keeps the old value without saving.
+  popup cell editors; durations and elapsed times are shown and edited to the
+  second as `h:mm:ss` (typed as `h:mm:ss`, `h:mm` or whole or decimal hours,
+  or picked with hours, minutes and seconds that keep each other's values);
+  a duration is at most 596523:14:07 (the stored 32-bit seconds), and a
+  rejected edit keeps the old value without saving. The duration column filter
+  takes the same input and sends seconds to the API.
   The elapsed time (start to end, stops included) is optional, is edited the
   same way and must not be shorter than the duration; an empty value means the
   same as the duration.
   Calculated and system-managed values remain read-only. "Add
   activity" immediately creates a row with the most recent activity type (or
-  ROAD), the current date and time, a one-minute duration, zero distance and a
+  none), the current date and time, a one-minute duration, zero distance and a
   localized "New Activity" description.
   The row is pinned while the user completes it through inline cell editing.
-  There is no copy function. Tags can be
-  created from a small popover in the tags cell editor. Delete requires
+  There is no copy function. Type, bicycle,
+  gadgets and tags are chosen with a searchable entity picker that one click or
+  Enter opens, in the table and in the edit dialog of the calendar: type and
+  bicycle take one value or none, gadgets and tags any number. The Events
+  table chooses type and tags the same way and a bicycle or gadget (one value
+  or none) in a single equipment picker. A missing tag or activity type is created inside the picker, which
+  also links to the page "Tags and types" (opened in a new tab). A filter,
+  link or saved view that names a deleted type or tag drops that value. Delete requires
   confirmation and warns when the activity belongs to a merge.
 - Calendar view with weekly summary inspired by TrainingPeaks.
 - Full CRUD for manual and synchronized activities.
@@ -65,8 +75,10 @@ local stand-in for Wahoo only.
 - Display of the last synchronization time or error.
 - Preview with duplicate review before anything is imported, and a summary
   afterwards.
-- Imported activities have source `Wahoo`, no bicycle, and are edited and
-  deleted like manual ones.
+- Imported activities have source `Wahoo`, no bicycle, take the Wahoo workout
+  name as their activity name (cut to 150 characters) and are edited and
+  deleted like manual ones. Rides imported before the name existed keep the
+  Wahoo name in their description.
 
 ## Editability
 
@@ -76,7 +88,6 @@ Non-editable fields:
 
 - `id`
 - `averageSpeed`
-- `tss`
 - `source`
 - `wahooWorkoutId`
 - `createdAt`
@@ -111,8 +122,8 @@ stateDiagram-v2
 | `id`* | internal ID | No |
 | `userId` | owner | No |
 | `date` | date and start time | Yes |
-| `type` | enum or activity type | Yes |
-| `vehicleId` | optional bicycle | Yes |
+| `typeId` | optional activity type, one of the user's own | Yes |
+| `bikeId` | optional bicycle | Yes |
 | `gadgetIds` | n:m to gadgets | Yes |
 | `mergeId`* | optional merge, set by merging | No |
 | `time` | duration (moving time) | Yes |
@@ -120,15 +131,16 @@ stateDiagram-v2
 | `distance` | distance | Yes |
 | `averageSpeed`* | calculated value | No |
 | `elevationGain` | elevation gain | Yes/imported |
-| `tss`* | calculated Training Stress Score | No |
+| `tss` | optional Training Stress Score, 0 to 10000; a Wahoo synchronization never overwrites an entered value | Yes/imported |
+| `name` | optional short name, at most 150 characters, trimmed | Yes |
 | `description` | description | Yes |
 | `tags` | n:m to the user's tags | Yes |
 | `heartRateMin` | minimum heart rate | Yes/imported |
 | `heartRateMax` | maximum heart rate | Yes/imported |
 | `heartRateAverage` | average heart rate | Yes/imported |
-| `mood` | `VeryBad`, `Bad`, `Neutral`, `Good` or `VeryGood` | Yes |
-| `effort` | subjective effort from 1 to 10 | Yes |
-| `wind` | `Calm`, `Light`, `Moderate`, `Strong` or `Stormy` | Yes/imported |
+| `mood` | integer from 1 (very bad) to 5 (very good) | Yes |
+| `effort` | subjective effort from 1 to 10; the table shows it as a chip with the emoji of its group (easy, moderate, hard, maximal) and edits it with a slider | Yes |
+| `wind` | integer from 1 (calm) to 5 (stormy) | Yes/imported |
 | `source`* | Wahoo, manual or merged | No |
 | `wahooWorkoutId`* | external Wahoo reference | No |
 | `createdAt`* | creation timestamp | No |
@@ -149,7 +161,7 @@ the new merge. If fewer than two originals remain, the merge is split. See [`dat
 When merging, the merged activity takes the following values:
 
 - Start: the earliest start of the originals.
-- Description, type, bicycle, gadgets, tags, mood, effort and wind: those of
+- Name, description, type, bicycle, gadgets, tags, mood, effort and wind: those of
   the first original (earliest start).
 - Time, distance, elevation gain and TSS: the sums of the originals.
 - Elapsed time: from the first start to the last end, where an original ends
@@ -160,10 +172,10 @@ When merging, the merged activity takes the following values:
 
 The sums are calculated only when originals are merged, added or removed.
 Afterwards the merged activity is edited like any other activity, and its
-values may differ from the sums; nothing recalculates them silently. TSS stays
-calculated and read-only. **Reset to originals** calculates time, elapsed time,
+values may differ from the sums; nothing recalculates them silently.
+**Reset to originals** calculates time, elapsed time,
 distance, elevation gain, TSS, heart rate and start from the originals again and so
-discards manual edits of these values; description, bicycle, tags and the
+discards manual edits of these values; name, description, bicycle, tags and the
 other fields stay as they are.
 
 ### Merge in the Activities table
@@ -201,9 +213,9 @@ The calendar view is its own page, `/activities/calendar`, next to the Activitie
 
 The week summary shows time, distance, TSS and elevation gain of the week's activities, and fitness, fatigue and form. All values respect the active filters: the calendar uses the same type, bicycle, tag, quick and numeric column filters as the table (the calendar has no wind control; a wind filter from the URL still applies); the table's date range does not apply, because the calendar has its own scroll position. Fitness, fatigue and form are computed from the filtered activities only, including the 126 days (three times the fitness time constant) before the loaded weeks for warm-up, and are the values at the end of the week (at today for the current week; none for future weeks). Under a filter they therefore describe the load of the matching activities, not the athlete's overall form.
 
-A card opens an edit dialog with every property the table lets you change (date, type, duration, elapsed time, distance, elevation gain, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
+A card opens an edit dialog with every property the table lets you change (date, name, type, duration, elapsed time, distance, elevation gain, TSS, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
 
 ## Open technical learning points
 
-- Check how Indoor and Outdoor rides from Wahoo can be distinguished reliably.
+- Check how Wahoo rides can be reliably recognized as indoor.
 - Define how TSS is calculated when no power or heart-rate data is available.

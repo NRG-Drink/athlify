@@ -2,8 +2,8 @@ import { Fieldset, RadioGroup, Stack, Table, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { SelectField } from '../../components/SelectField'
 import { useFormat } from '../../i18n/useFormat'
-import { activityTypes, type ActivityType } from '../activities/activityFilters'
-import { enumLabel, enumOptions, formatDuration } from '../activities/activityFormatting'
+import type { FilterOption } from '../activities/activityFilters'
+import { formatDuration } from '../activities/activityFormatting'
 import type { WahooPreview } from './useWahooSync'
 
 const wahooChoices = ['LINK', 'IMPORT', 'SKIP', 'LATER'] as const
@@ -11,21 +11,28 @@ export type WahooChoiceAction = (typeof wahooChoices)[number]
 
 export interface WahooChoice {
   action: WahooChoiceAction
-  type: ActivityType
+  /** Empty for the type the ride maps to, which may be none. */
+  typeId: string
 }
 
 interface WahooDuplicateFieldProps {
   duplicate: WahooPreview['duplicates'][number]
   choice: WahooChoice
+  types: readonly FilterOption[]
   onChange: (choice: WahooChoice) => void
 }
 
 /** One possible duplicate: both sides line by line and what to do with the Wahoo ride. */
-export function WahooDuplicateField({ duplicate, choice, onChange }: WahooDuplicateFieldProps) {
+export function WahooDuplicateField({
+  duplicate,
+  choice,
+  types,
+  onChange,
+}: WahooDuplicateFieldProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const { ride, match } = duplicate
-  const name = ride.description || enumLabel(t, 'types', ride.type)
+  const name = ride.name || ride.type?.name || t('activities.untyped')
   const rows = [
     {
       label: t('wahoo.sync.start'),
@@ -93,11 +100,12 @@ export function WahooDuplicateField({ duplicate, choice, onChange }: WahooDuplic
         </Text>
       )}
       {choice.action === 'IMPORT' && (
-        <SelectField<ActivityType>
+        <SelectField
           label={t('wahoo.sync.type')}
-          value={choice.type}
-          options={enumOptions(t, 'types', activityTypes)}
-          onChange={(type) => type && onChange({ ...choice, type })}
+          value={choice.typeId}
+          emptyLabel={ride.type ? undefined : '—'}
+          options={types}
+          onChange={(typeId) => onChange({ ...choice, typeId })}
         />
       )}
     </Fieldset.Root>

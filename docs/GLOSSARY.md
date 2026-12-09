@@ -17,6 +17,17 @@
 **Activity** — A single cycling session, entered manually or imported from
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
+**Activity type** (German "Typ") — A kind of ride that the user defines, such
+  as road, gravel or indoor. An activity has at most one. See
+  [`data-model.md`](concept/data-model.md).
+
+**Activity name** — The optional short title of an activity (`name`, German
+  *Name*, at most 150 characters), shown in its own table column next to the
+  date and used as the title of calendar cards. It is filterable but not
+  sortable; the longer *description* stays a separate note. Wahoo imports take
+  the workout name; a merge keeps the first original's name. See
+  [`activity-management.md`](concept/activity-management.md).
+
 **Administrator** — A User with all regular personal-area permissions plus
   permission to manage user accounts. See [`CONCEPT.md`](concept/CONCEPT.md).
 
@@ -34,6 +45,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
   Garage. Each bicycle has at most one; gadgets do not have photos. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
+  API (`Bike`, `bikes`), the database (`Bikes`) and the code; the former name
+  "vehicle" is no longer used. Old links and saved views that still say `vehicle` keep working.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Body Metrics** — Personal measurements such as weight, body-fat, muscle and
   water percentage, and bone mass. See [`data-model.md`](concept/data-model.md).
@@ -111,7 +127,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
-  Indoor/Outdoor, tags, Grouping, the Compare mode with its Comparison range and the
+  activity types, tags,
+  Grouping, the Compare mode with its Comparison range and the
   Dashboard layout),
   saved like a Saved view and managed the same way (New, Copy, Save with an
   optional new name, Delete, "no preset"). A new account starts with the **Initial presets**.
@@ -149,6 +166,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   protected by the setup token and ends for good once the Administrator exists.
   See [ADR-024](copilot/backend/adr/ADR-024-first-run-setup.md).
 
+**Server not ready** — State of the login page when the server cannot answer
+  whether the first-run setup is done. It shows a warning with a retry action
+  and keeps the login form usable.
+
 **Setup token** — The random one-time secret that the API writes to its log at
   every start while no Administrator exists and that the first-run setup
   requires. It lives in memory only and stops working when the setup completes.
@@ -169,12 +190,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
-**Effort** — How hard an activity felt to the user, from 1 to 10. See
+**Effort** — How hard an activity felt to the user, from 1 to 10. The table edits
+  effort, mood and wind with a slider and shows them as chips (emoji and number).
+  See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 
 **Elapsed time** — The optional duration of an activity from its start to its
   end, stops included (`elapsedTime`, German *Gesamtzeit*). It is never shorter
-  than the moving time; without a value it equals the moving time. Totals and
+  than the moving time (to the second); without a value it equals the moving
+  time. It is shown as `h:mm:ss`. Totals and
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
@@ -189,17 +213,28 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
-  break or goal, with an Event type, a start date and an optional end date.
-  See [`CONCEPT.md`](concept/CONCEPT.md).
+  break or goal, with an Event type, a start date, an optional end date and an
+  optional link to one piece of Equipment (a bicycle or a gadget). Deleting
+  that equipment keeps the Event and clears the link; deactivating it changes
+  nothing. See [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Event type** — The kind of an Event: crash, injury, illness, repair, break,
-  goal or other. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Event type** — A kind of Event that each user defines, with a name and a
+  predefined colour for the chart markers; an Event may have none. The initial
+  set has crash, injury, illness, repair, break, goal and other. See
+  [ADR-027](copilot/adr/ADR-027-activity-types-as-user-records.md).
 
 **Filter** — A selection that determines which data is displayed in a view.
 
 **Fitness Metrics** — The training load metrics TSS, Fitness/CTL, Fatigue/ATL and
   Form/TSB. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Equipment** — A bicycle or a gadget, treated alike in the API and the app: the
+  GraphQL interface `Equipment` carries brand, model, nickname, purchase and
+  deactivation date, description, price, source, tags, total distance and
+  maintenance cycles. Bicycles and gadgets keep separate tables. An Event can
+  point to one piece of Equipment. See
+  [`data-model.md`](concept/data-model.md) and
+  [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
 **Form** — A user interface for entering or editing data.
 
@@ -211,6 +246,23 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Garage** — The personal area for managing bicycles, gadgets and maintenance
   in one responsive overview: the "Up next" maintenance list, then Bicycles and
   Gadgets. See [`CONCEPT.md`](concept/CONCEPT.md).
+
+**Garage link** — The link to a bicycle or gadget in the Garage,
+  `/garage?equipment=<id>`; with `&section=maintenance` it scrolls to the
+  maintenance list instead. The Garage scrolls the item into view and highlights
+  it; an unknown id is ignored. In tables it sits in the
+  [equipment preview card](#equipment-preview-card).
+
+**Equipment preview card** — The small card that opens when the name of a
+  bicycle or gadget is clicked in the Activities or Events table: photo or
+  placeholder, nickname (or brand and model) as a Garage link, brand and model,
+  the type icon, and the next maintenance as a badge that links to the
+  maintenance list. It loads its data only on the first open. Clicking
+  elsewhere in the cell, Enter and F2 still open the cell editor.
+
+**Gadget chip** — A gadget in the Activities table, shown like a tag as a chip
+  whose name opens the equipment preview card. Chips that do not fit the cell collapse into a "+N"
+  chip, a button that opens a popover listing the rest as chips.
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
@@ -227,9 +279,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   maintenance cycle. No service history is kept. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
-**Indoor/Outdoor** **(open)** — The activity type indicating whether a cycling
-  session took place indoors or outdoors; the authoritative determination rule
-  is still open. See [`activity-management.md`](concept/activity-management.md).
+**Indoor** **(open)** — A ride that did not take place outdoors; "Indoor" is one
+  of the activity types of the initial set, not a property of a type. How Wahoo
+  rides are recognized as indoor is still open. See
+  [`activity-management.md`](concept/activity-management.md).
+
+**Initial set** — The activity types, Event types and tags a new account starts with, in
+  its language. They are ordinary entries afterwards; "restore" adds the missing
+  ones again. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Input** — The record a client sends to create or update one entity, named
   `<Entity>Input` in the GraphQL schema (for example `ActivityInput`). It holds
@@ -263,12 +320,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md#merging-activities) and
   [ADR-020](copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
-**Mood** — How the user felt during an activity: very bad, bad, neutral, good
-  or very good. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Mood** — How the user felt during an activity, stored as an integer from 1
+  (very bad) to 5 (very good); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).
 
 **Moving time** — The duration of an activity as entered or recorded without
-  stops (`time`, shown as *Dauer* / *Duration*). See
+  stops (`time`, shown as *Dauer* / *Duration*), always as `h:mm:ss`. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
 **Note** — The one optional free-text field of a Body-Stats entry. The API stores
@@ -360,10 +417,19 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   forms. A password change signs the user out. See
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
+**Entity picker** — The popup that edits a cell of the Activities or Events
+  table, or a field of the activity edit dialog, which points to the user's own
+  entries: type and bicycle (one value or none), gadgets and tags (any number).
+  The Events table also picks one piece of Equipment (a bicycle or a gadget)
+  in the same picker. It searches as the user types and, for types
+  and tags, creates a missing entry. The search covers the first 200 entries.
+
 **Tag** — A label that a user defines once and can assign to activities,
-  bicycles, gadgets and Events. Tag names are unique per user. New tags can be
-  created in the Activities grid and in the bicycle and gadget forms. See
-  [`data-model.md`](concept/data-model.md).
+  bicycles, gadgets and Events. Tag names are unique per user, ignoring case.
+  New tags can be created in the Activities grid, in the bicycle and gadget
+  forms and on the page "Tags and types", where they are also renamed, coloured
+  and deleted. Lists are alphabetical. A tag has one of the predefined colours
+  or, without a choice, an automatic one. See [`data-model.md`](concept/data-model.md).
 
 **Toast / feedback** — Short-lived visible information about an action's
   success or failure.
@@ -411,7 +477,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **TSS** — Training Stress Score, a load value for an activity. Shown as
   "Training (TSS)" in the metric picker and with the unit TSS, for example "Training: 100 TSS". Imported rides
-  take over Wahoo's value; Athlify's own calculation is still open. See
+  take over Wahoo's value, and the user can enter, change or clear it (0 to
+  10000) in the Activities table and the activity edit dialog; Athlify's own
+  calculation is still open. See
   [`activity-management.md`](concept/activity-management.md).
 
 **UI state** — The loading, empty, error or populated state of a view.
@@ -468,6 +536,6 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   linked activity or on a skipped ride, never used as an Athlify ID. See
   [`data-model.md`](concept/data-model.md).
 
-**Wind** — The wind conditions of an activity: calm, light, moderate, strong
-  or stormy. See
-  [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
+**Wind** — The wind conditions of an activity, stored as an integer from 1
+  (calm) to 5 (stormy); the labels and emoji belong to the frontend. See
+  [ADR-026](copilot/adr/ADR-026-mood-and-wind-as-integers.md).

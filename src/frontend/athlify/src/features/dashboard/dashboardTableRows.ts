@@ -22,6 +22,8 @@ export interface DashboardTableRow {
   atl: number | undefined
   tsb: number | undefined
   events: string
+  /** The events of the bucket, one entry each. */
+  eventChips: { id: string; label: string; colorPalette: string }[]
 }
 
 /** The rows of the overview table, one per bucket of the displayed range. */
@@ -31,6 +33,8 @@ export function buildTableRows(
   labels: BucketLabels,
 ): DashboardTableRow[] {
   return view.buckets.map(({ key, start }) => {
+    const markersOf = (bucket: string) =>
+      view.markers.filter((marker) => marker.startKey <= bucket && bucket <= marker.endKey)
     const activity = view.activities.get(key)
     const body = view.bodyStats.get(key)
     const form = view.fitness.get(key)
@@ -51,10 +55,14 @@ export function buildTableRows(
       ctl: form?.ctl,
       atl: form?.atl,
       tsb: form?.tsb,
-      events: view.markers
-        .filter((marker) => marker.startKey <= key && key <= marker.endKey)
+      events: markersOf(key)
         .map((marker) => marker.name)
         .join(', '),
+      eventChips: markersOf(key).map((marker) => ({
+        id: marker.id,
+        label: marker.name,
+        colorPalette: 'gray',
+      })),
     }
   })
 }
