@@ -51,6 +51,7 @@ function EventsGridProbe({ version, onApi }: Version & ProbeProps) {
     onCreateType: () => {},
     isCreatingType: false,
     tags: [],
+    equipment: [],
     onCreateTag: () => {},
     isCreatingTag: false,
   })

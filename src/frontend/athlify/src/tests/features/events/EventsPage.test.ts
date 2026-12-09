@@ -249,6 +249,7 @@ describe('EventsPage grid type filter', () => {
       onCreateType: () => {},
       isCreatingType: false,
       tags: [],
+      equipment: [],
       onCreateTag: () => {},
       isCreatingTag: false,
     })
