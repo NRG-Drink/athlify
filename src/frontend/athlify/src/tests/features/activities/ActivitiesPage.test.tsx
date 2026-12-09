@@ -298,7 +298,7 @@ describe('ActivitiesPage', () => {
     expect(within(grid).getByText('+4')).toBeVisible()
   })
 
-  it('shows gadgets as linked chips with an overflow for the rest', async () => {
+  it('shows gadgets as preview chips with an overflow for the rest', async () => {
     mockWideViewport()
     showColumns('gadgets')
     const two = {
@@ -314,10 +314,9 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByRole('link', { name: 'Garmin Edge' })).toHaveAttribute(
-      'href',
-      '/garage?equipment=gadget-1',
-    )
+    expect(
+      await within(grid).findByRole('button', { name: 'Garmin Edge, Details anzeigen' }),
+    ).toBeVisible()
     expect(within(grid).getByText('Wahoo Elemnt')).not.toBeVisible()
     expect(within(grid).getByLabelText('1 weitere: Wahoo Elemnt')).toHaveTextContent('+1')
   })

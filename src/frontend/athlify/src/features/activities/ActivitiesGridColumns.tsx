@@ -10,7 +10,7 @@ import {
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
-import { EquipmentLink } from '../../components/EquipmentLink'
+import { EquipmentPreviewCard } from '../garage/EquipmentPreviewCard'
 import { ChipList, TagChips } from '../../components/TagChips'
 import { equipmentLabel } from '../../lib/equipment'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
@@ -508,7 +508,11 @@ export function useActivitiesGridColumns({
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data?.bike ? (
             <TruncatedText text={equipmentLabel(data.bike)}>
-              <EquipmentLink equipmentId={data.bike.id} label={equipmentLabel(data.bike)} />
+              <EquipmentPreviewCard
+                equipmentId={data.bike.id}
+                kind="bike"
+                label={equipmentLabel(data.bike)}
+              />
             </TruncatedText>
           ) : (
             '—'
@@ -736,7 +740,13 @@ export function useActivitiesGridColumns({
             id: gadget.id,
             label: equipmentLabel(gadget),
             colorPalette: 'gray',
-            content: <EquipmentLink equipmentId={gadget.id} label={equipmentLabel(gadget)} />,
+            content: (
+              <EquipmentPreviewCard
+                equipmentId={gadget.id}
+                kind="gadget"
+                label={equipmentLabel(gadget)}
+              />
+            ),
           }))
           return <ChipList items={items} limit={FALLBACK_VISIBLE_GADGETS} />
         },

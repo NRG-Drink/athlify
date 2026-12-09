@@ -554,6 +554,20 @@
       "MANUAL": "Manual",
       "WAHOO": "Wahoo"
     },
+    "equipmentCard": {
+      "trigger": "{{name}}, show details",
+      "kind": {
+        "bike": "Bike",
+        "gadget": "Gadget"
+      },
+      "openInGarage": "Open {{name}} in the Garage",
+      "openMaintenance": "Next maintenance {{value}}, open maintenance",
+      "nextMaintenance": "Next maintenance",
+      "overdue": "overdue",
+      "inDistance": "in {{count}} km",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
+    },
     "tags": {
       "more": "+{{count}}",
       "moreAria": "{{count}} more: {{names}}",

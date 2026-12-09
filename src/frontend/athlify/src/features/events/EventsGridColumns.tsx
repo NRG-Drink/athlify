@@ -5,6 +5,7 @@ import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { LuBike, LuPackage, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
+import { EquipmentPreviewCard } from '../garage/EquipmentPreviewCard'
 import { equipmentOptionLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
@@ -295,9 +296,18 @@ export function createEventsColumnDefs({
         ),
         label: t('events.columns.equipment'),
       }),
-      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => (
-        <TruncatedText text={data?.equipment ? equipmentName(data.equipment) : emptyValue} />
-      ),
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) =>
+        data?.equipment ? (
+          <TruncatedText text={equipmentName(data.equipment)}>
+            <EquipmentPreviewCard
+              equipmentId={data.equipment.id}
+              kind={data.equipment.__typename === 'Gadget' ? 'gadget' : 'bike'}
+              label={equipmentName(data.equipment)}
+            />
+          </TruncatedText>
+        ) : (
+          <TruncatedText text={emptyValue} />
+        ),
     },
     {
       field: 'description',

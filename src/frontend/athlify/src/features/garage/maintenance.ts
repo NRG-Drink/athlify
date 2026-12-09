@@ -59,3 +59,35 @@ export function equipmentStatus(cycles: readonly MaintenanceCycle[]) {
   }
   return null
 }
+
+/** The most urgent interval of an item and what is left of it, by distance or days. */
+export interface NextMaintenance {
+  status: string
+  /** Kilometres left, rounded; negative when overdue. Null when the interval has no distance. */
+  distanceLeft: number | null
+  /** Days left; negative when overdue. Null when the interval has no days. */
+  daysLeft: number | null
+}
+
+export function nextMaintenance(
+  cycles: readonly Pick<
+    MaintenanceCycle,
+    'status' | 'intervalDistance' | 'intervalDays' | 'distanceSinceService' | 'daysSinceService'
+  >[],
+): NextMaintenance | null {
+  const [cycle] = [...cycles]
+    .filter((candidate) => candidate.status !== 'INACTIVE')
+    .sort((a, b) => statusStyle(a.status).rank - statusStyle(b.status).rank)
+  if (!cycle) return null
+  return {
+    status: cycle.status,
+    distanceLeft:
+      cycle.intervalDistance == null
+        ? null
+        : Math.round(cycle.intervalDistance - (cycle.distanceSinceService ?? 0)),
+    daysLeft:
+      cycle.intervalDays == null || cycle.daysSinceService == null
+        ? null
+        : cycle.intervalDays - cycle.daysSinceService,
+  }
+}
