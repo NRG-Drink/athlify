@@ -24,7 +24,7 @@ public class SeedRunnerTests
         await using var database = new SeedTestDatabase();
         var context = await database.AddUserAsync("user", SeedSize.Small);
 
-        await Runner.SeedAsync(context, ["activities", "events"], reset: false, CancellationToken.None);
+        await Runner.SeedAsync(context, ["activities", "merged-activities", "events"], reset: false, CancellationToken.None);
         await Runner.SeedAsync(context, ["tss"], reset: false, CancellationToken.None);
 
         await Assert.That(await context.Db.ActivityTypes.CountAsync()).IsEqualTo(4);

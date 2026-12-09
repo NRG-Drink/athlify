@@ -134,6 +134,8 @@ The `tss` profile is not part of `all`. The data of the
   asks for confirmation unless `--yes` is given. `clear tags` removes all tags
   of the user, `clear activities` all activities including merged and deleted
   ones, and `clear tss` only the activities with the two TSS descriptions.
+- Clearing `bikes` or `gadgets` also removes their links from the user's activities and events (the rows stay, the
+  bike or gadget is emptied), so real rows lose that link as well.
 - Areas are cleared dependents first and run in one transaction each.
 - `status` prints the row count of every area for the user.
 
