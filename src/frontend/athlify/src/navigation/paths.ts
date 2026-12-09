@@ -15,3 +15,6 @@ export const paths = {
 
 export const garageEquipmentPath = (equipmentId: string) =>
   `${paths.garage}?equipment=${encodeURIComponent(equipmentId)}`
+
+export const garageMaintenancePath = (equipmentId: string) =>
+  `${garageEquipmentPath(equipmentId)}&section=maintenance`
