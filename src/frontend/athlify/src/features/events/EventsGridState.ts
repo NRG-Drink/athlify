@@ -19,6 +19,7 @@ export const eventsColumnIds = [
   'endDate',
   'type',
   'tags',
+  'equipment',
   'description',
 ] as const
 

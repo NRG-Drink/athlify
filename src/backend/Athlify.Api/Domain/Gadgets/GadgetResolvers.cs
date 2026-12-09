@@ -67,6 +67,7 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
             .Include(g => g.Tags)
             .Include(g => g.Bikes)
             .Include(g => g.Activities)
+            .Include(g => g.Events)
             .Include(g => g.MaintenanceCycles);
 
     protected override async Task ApplyLinksAsync(
@@ -86,6 +87,11 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
     {
         existing.Bikes.Clear();
         existing.Activities.Clear();
+        foreach (var @event in existing.Events)
+        {
+            @event.GadgetId = null;
+        }
+
         return Task.CompletedTask;
     }
 }

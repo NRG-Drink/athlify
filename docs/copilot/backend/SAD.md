@@ -255,6 +255,9 @@ Each area should separate domain logic, data access and presentation so that per
 - Gadgets can be assigned to multiple Activities; a bicycle is optionally assigned to an Activity.
 - A merged activity retains its original Activities traceably (hidden, not deleted); an Activity belongs to at most one merge.
 - Tags are managed per user and shared by Activities, bicycles, gadgets and Events.
+- An Event links to at most one piece of equipment through the nullable `BikeId` or `GadgetId`
+  (check constraint, `SET NULL` on delete, cleared explicitly in `BikeCrud` and `GadgetCrud`); the GraphQL
+  field `Event.equipment` is resolved by `EventEquipmentDataLoader`.
 - Activity types and Event types are per-user records and optional on a record
   ([ADR-027](../adr/ADR-027-activity-types-as-user-records.md)). Tags and types share name, alphabetical order and the unique rule (`UserListEntry`, `UserLists`). `NewUserSetup`
   seeds the initial set and the Initial presets in one transaction for every way

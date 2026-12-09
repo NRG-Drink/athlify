@@ -189,7 +189,7 @@ view lists activity types, Event types and tags (`features/settings/tags-and-typ
 reloads after every change. Pages that offer types or tags refetch them when the
 tab gets the focus again, and filters, Saved views and Presets drop the ids of
 deleted entries once the complete lists are loaded (`pruneActivityFilters`,
-`pruneEventTypeFilter`). The type and tags cells of the Events grid and the type, bicycle, gadget and tag fields of the activity calendar's edit dialog use the shared entity picker (`components/entity-picker/`); the Events page loads the user's tags for it.
+`pruneEventTypeFilter`). The type and tags cells of the Events grid and the type, bicycle, gadget and tag fields of the activity calendar's edit dialog use the shared entity picker (`components/entity-picker/`); the Events page loads the user's tags for it. The equipment cell of the Events grid picks one bicycle or gadget in the same picker from the user's bikes and gadgets (`EventsPageQuery`), keeps a deactivated or unloaded current one and sends `bikeId` or `gadgetId` (`equipmentLinkInput`).
 The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through

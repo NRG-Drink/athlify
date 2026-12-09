@@ -9,6 +9,7 @@ import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { knownIds } from '../activities/activityFilters'
+import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsGrid } from './EventsGrid'
 import { EventsPageControls } from './EventsPageControls'
 import { useEventsPageState } from './useEventsPageState'
@@ -36,6 +37,24 @@ const pageQuery = graphql`
         color
       }
     }
+    bikes(first: 200) {
+      nodes {
+        id
+        brand
+        model
+        nickname
+        deactivationDate
+      }
+    }
+    gadgets(first: 200) {
+      nodes {
+        id
+        brand
+        model
+        nickname
+        deactivationDate
+      }
+    }
   }
 `
 
@@ -53,6 +72,13 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
   const typeMutation = useCreateEventType(data.eventTypes?.__id)
   const tagMutation = useCreateTag(data.tags?.__id)
   const { preferences, updatePreferences } = useEventsPreferences()
+  const equipment = useMemo<EventEquipmentRecord[]>(
+    () => [
+      ...(data.bikes?.nodes ?? NO_ENTRIES).map((bike) => ({ ...bike, __typename: 'Bike' })),
+      ...(data.gadgets?.nodes ?? NO_ENTRIES).map((gadget) => ({ ...gadget, __typename: 'Gadget' })),
+    ],
+    [data.bikes, data.gadgets],
+  )
 
   return (
     <Box display="grid" gap="6">
@@ -72,6 +98,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         onCreateType={typeMutation.createType}
         isCreatingType={typeMutation.isCreating}
         tags={data.tags?.nodes ?? NO_ENTRIES}
+        equipment={equipment}
         onCreateTag={tagMutation.createTag}
         isCreatingTag={tagMutation.isCreating}
         onColumnStateChange={state.onColumnStateChange}

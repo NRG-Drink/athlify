@@ -391,6 +391,7 @@ type BodyStatsEdge {
 }
 
 type Event implements Node {
+  equipment: Equipment @cost(weight: "10")
   id: ID!
   name: String!
   type: EventType
@@ -915,6 +916,8 @@ input EventFilterInput {
 input EventInput {
   name: String!
   typeId: ID
+  bikeId: ID
+  gadgetId: ID
   description: String
   startDate: LocalDate!
   endDate: LocalDate

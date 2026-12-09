@@ -5,6 +5,7 @@ import { graphql, useMutation } from 'react-relay'
 import { toaster } from '../../components/ui/toaster'
 import { parseDate } from '../../lib/dates'
 import { localDateKey } from '../../lib/period'
+import { equipmentLinkInput } from './eventEquipment'
 import type { EventsGridUpdateMutation } from './__generated__/EventsGridUpdateMutation.graphql'
 
 export type EventsGridRow = {
@@ -15,6 +16,7 @@ export type EventsGridRow = {
   description: string | null
   type: { id: string } | null
   tags: ReadonlyArray<{ id: string }>
+  equipment: { __typename: string; id: string } | null
 }
 
 const updateEventMutation = graphql`
@@ -32,6 +34,14 @@ const updateEventMutation = graphql`
       }
       tags {
         id
+      }
+      equipment {
+        __typename
+        id
+        brand
+        model
+        nickname
+        deactivationDate
       }
     }
   }
@@ -96,6 +106,7 @@ export function useEventsCellEdit(onEventUpdated?: (event: UpdatedEvent) => void
         event: {
           name: row.name,
           typeId: row.type?.id ?? null,
+          ...equipmentLinkInput(row.equipment),
           description: row.description || null,
           startDate,
           endDate,

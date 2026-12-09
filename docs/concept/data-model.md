@@ -73,7 +73,9 @@ domains).
   string column `comment` of the Body-Stats entry. There is no separate table,
   link or list; a model that gets a note later gets the same column.
 - **Event**: name, type, description, tags, start date and optional end
-  date. The type is optional.
+  date. The type is optional, and so is the link to one piece of equipment:
+  `bikeId` or `gadgetId`, never both (two nullable columns, as for maintenance
+  cycles, [ADR-023](../copilot/adr/ADR-023-equipment-as-shared-abstraction.md)).
 - **EventType**: a kind of Event defined per user, with a name (unique like tag
   names), a predefined `color` and, for the initial set, an internal
   `systemKey`
@@ -114,7 +116,7 @@ domains).
   activity groups at least two originals.
 - Activities, bikes, gadgets and Events can carry any number of tags.
 - Events are not linked to activities; the Dashboard timeline relates them by
-  date.
+  date. An Event may be linked to one bike or one gadget.
 - A Body-Stats entry has at most one note; the note lives in the entry itself.
 - A soft-deleted activity remains with its deletion timestamp and is hidden from
   normal views and synchronization. A later Wahoo synchronization must not
@@ -215,6 +217,8 @@ erDiagram
     GADGET ||--o{ BIKE_GADGET : "mounted on"
     BIKE |o--o{ MAINTENANCE_CYCLE : "maintained by"
     GADGET |o--o{ MAINTENANCE_CYCLE : "maintained by"
+    BIKE |o--o{ EVENT : "concerns"
+    GADGET |o--o{ EVENT : "concerns"
 
     TAG ||--o{ ACTIVITY_TAG : labels
     ACTIVITY ||--o{ ACTIVITY_TAG : tagged
@@ -372,6 +376,8 @@ erDiagram
         int userId FK
         string name
         int typeId FK "nullable"
+        int bikeId FK "nullable, not with gadgetId"
+        int gadgetId FK "nullable, not with bikeId"
         string description "nullable"
         date startDate
         date endDate "nullable"
@@ -457,7 +463,8 @@ Rules that the diagram cannot express:
 8. Soft-deleted activities keep their links but are excluded from normal views,
    aggregates; originals of a merged activity are hidden from both.
 9. A maintenance cycle has the same owner as its bike or gadget.
-10. An Event's end date is not before its start date; a maintenance cycle has
+10. An Event's end date is not before its start date, and it has at most one of
+    `bikeId` and `gadgetId` (check constraint); a maintenance cycle has
     at least one interval.
 11. `(userId, scope, name)` is unique for Saved views; a scope holds at most
     100 views of a user, and `data` is a JSON object of at most 32 KB. A
@@ -470,8 +477,8 @@ Rules that the diagram cannot express:
 
 | Deleted record | Effect |
 |---|---|
-| Bike | `bikeId` of its activities (soft-deleted ones included) is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
-| Gadget | Links to activities (soft-deleted ones included), bikes and tags and its maintenance cycles are deleted |
+| Bike | `bikeId` of its activities (soft-deleted ones included) and of its Events is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
+| Gadget | Links to activities (soft-deleted ones included), bikes and tags and its maintenance cycles are deleted; `gadgetId` of its Events is cleared |
 | Tag | Its links are deleted; tagged records remain |
 | Activity type | `typeId` of its activities (hidden ones included) is cleared |
 | Activity | Soft delete only (`deletedAt`); deleting a merged activity soft-deletes its originals too |

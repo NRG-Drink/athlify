@@ -171,6 +171,17 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
             .WithMany(t => t.Events)
             .HasForeignKey(e => e.TypeId)
             .OnDelete(DeleteBehavior.SetNull);
+        builder.ToTable(t => t.HasCheckConstraint(
+            "CK_Events_AtMostOneEquipment",
+            "\"BikeId\" IS NULL OR \"GadgetId\" IS NULL"));
+        builder.HasOne(e => e.Bike)
+            .WithMany(b => b.Events)
+            .HasForeignKey(e => e.BikeId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(e => e.Gadget)
+            .WithMany(g => g.Events)
+            .HasForeignKey(e => e.GadgetId)
+            .OnDelete(DeleteBehavior.SetNull);
         builder.HasMany(e => e.Tags).WithMany(t => t.Events).UsingEntity("EventTags");
     }
 }

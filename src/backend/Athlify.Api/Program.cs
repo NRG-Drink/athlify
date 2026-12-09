@@ -2,6 +2,7 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
@@ -28,6 +29,7 @@ public partial class Program
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
             .AddDataLoader<EquipmentDistanceDataLoader>()
+            .AddDataLoader<EventEquipmentDataLoader>()
             .AddDataLoader<BikePhotoPresenceDataLoader>()
             .AddDataLoader<MaintenanceProgressDataLoader>()
             .AddGlobalObjectIdentification()

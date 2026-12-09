@@ -3,11 +3,13 @@ import { DateCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
-import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuBike, LuPackage, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
+import { equipmentOptionLabel } from '../../lib/equipment'
+import { localDateKey } from '../../lib/period'
 import { TableTooltip } from '../../components/ag-grid/TableTooltip'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
-import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
+import { TruncatedCell, TruncatedText } from '../../components/ag-grid/TruncatedCell'
 import {
   MultiEntityPickerCellEditor,
   SingleEntityPickerCellEditor,
@@ -27,6 +29,7 @@ import {
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
 import type { EventsRow } from './EventsGridTypes'
+import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsTypeFilter } from './EventsTypeFilter'
 
 export type EventTypeRecord = NonNullable<EventsRow['type']>
@@ -54,6 +57,7 @@ type EventsColumnOptions = {
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
   tags: readonly EventTagRecord[]
+  equipment: readonly EventEquipmentRecord[]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
   isCreatingTag: boolean
 }
@@ -92,11 +96,18 @@ export function createEventsColumnDefs({
   onCreateType,
   isCreatingType,
   tags,
+  equipment,
   onCreateTag,
   isCreatingTag,
 }: EventsColumnOptions): ColDef<EventsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'events')
   const dateFilterParams = createGridDateFilterParams('events')
+  const todayKey = localDateKey(new Date())
+  const equipmentName = (item: EventEquipmentRecord) => equipmentOptionLabel(item, todayKey, t)
+  const equipmentPickerOption = (item: EventEquipmentRecord) => ({
+    label: equipmentName(item),
+    visual: item.__typename === 'Gadget' ? <LuPackage aria-hidden /> : <LuBike aria-hidden />,
+  })
   const typeOptions = types.map(({ id, name }) => ({ id, label: name }))
 
   const columns: ColDef<EventsRow>[] = [
@@ -259,6 +270,34 @@ export function createEventsColumnDefs({
         ) : (
           emptyValue
         ),
+    },
+    {
+      colId: 'equipment',
+      headerName: t('events.columns.equipment'),
+      sortable: false,
+      minWidth: 160,
+      editable: !isUpdating,
+      valueGetter: ({ data }) => data?.equipment?.id ?? '',
+      valueSetter: ({ data, newValue }) => {
+        if (!data) return false
+        const record = equipment.find((option) => option.id === newValue) ?? null
+        if ((data.equipment?.id ?? '') === (record?.id ?? '')) return false
+        Object.assign(data, { equipment: record })
+        return true
+      },
+      ...entityPickerColumn,
+      cellEditor: SingleEntityPickerCellEditor,
+      cellEditorParams: ({ data }: { data?: EventsRow }) => ({
+        options: selectionOptions<EventEquipmentRecord>(
+          equipment,
+          data?.equipment ? [data.equipment] : [],
+          equipmentPickerOption,
+        ),
+        label: t('events.columns.equipment'),
+      }),
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => (
+        <TruncatedText text={data?.equipment ? equipmentName(data.equipment) : emptyValue} />
+      ),
     },
     {
       field: 'description',

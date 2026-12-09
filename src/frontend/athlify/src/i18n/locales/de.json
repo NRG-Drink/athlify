@@ -1137,6 +1137,7 @@
         "endDate": "Bis",
         "type": "Typ",
         "tags": "Tags",
+        "equipment": "Ausrüstung",
         "description": "Beschreibung"
       },
       "typeFilter": {
@@ -1169,6 +1170,7 @@
         "endDate": "Letzter Tag des Events. Leer bei einem eintägigen Event.",
         "type": "Dein Eventtyp, z. B. Sturz oder Ziel.",
         "tags": "Stichwörter des Events, durch Kommas getrennt.",
+        "equipment": "Das Fahrrad oder Gadget, um das es im Event geht, z. B. eine Reparatur oder ein Sturz.",
         "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
       }
     },

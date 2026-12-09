@@ -13,6 +13,7 @@ import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadO
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
 import { toaster } from '../../components/ui/toaster'
 import { useFormat } from '../../i18n/useFormat'
+import { equipmentLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import type { EventsGridDeleteMutation } from './__generated__/EventsGridDeleteMutation.graphql'
@@ -35,6 +36,7 @@ import {
   type EventsFilterModel,
   type EventsSortModel,
 } from './EventsGridState'
+import type { EventEquipmentRecord } from './eventEquipment'
 import { useEventsCellEdit } from './useEventsCellEdit'
 
 type EventsGridProps = {
@@ -47,6 +49,7 @@ type EventsGridProps = {
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
   tags: readonly EventTagRecord[]
+  equipment: readonly EventEquipmentRecord[]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
   isCreatingTag: boolean
   onColumnStateChange: (columns: EventsColumnState[]) => void
@@ -76,6 +79,14 @@ const pageQuery = graphql`
         tags {
           id
           name
+        }
+        equipment {
+          __typename
+          id
+          brand
+          model
+          nickname
+          deactivationDate
         }
       }
       pageInfo {
@@ -109,6 +120,14 @@ const createMutation = graphql`
         id
         name
       }
+      equipment {
+        __typename
+        id
+        brand
+        model
+        nickname
+        deactivationDate
+      }
     }
   }
 `
@@ -127,6 +146,7 @@ export function EventsGrid({
   onCreateType,
   isCreatingType,
   tags,
+  equipment,
   onCreateTag,
   isCreatingTag,
   onColumnStateChange,
@@ -171,6 +191,15 @@ export function EventsGrid({
   }, [datasource, gridApi])
   useReloadOnChangedOrRemoved(types, reloadRows)
   useReloadOnChangedOrRemoved(tags, reloadRows)
+  const shownEquipment = useMemo(
+    () =>
+      equipment.map((item) => ({
+        id: item.id,
+        name: `${equipmentLabel(item)}|${item.deactivationDate ?? ''}`,
+      })),
+    [equipment],
+  )
+  useReloadOnChangedOrRemoved(shownEquipment, reloadRows)
 
   const onEventUpdated = useCallback(
     (event: UpdatedEvent) => {
@@ -229,6 +258,8 @@ export function EventsGrid({
           name: t('events.add.defaultName'),
           startDate: localDateKey(new Date()),
           typeId: null,
+          bikeId: null,
+          gadgetId: null,
           description: null,
           endDate: null,
           tagIds: [],
@@ -264,6 +295,7 @@ export function EventsGrid({
         onCreateType,
         isCreatingType,
         tags,
+        equipment,
         onCreateTag,
         isCreatingTag,
       }),
@@ -273,6 +305,7 @@ export function EventsGrid({
       isCreatingTag,
       isCreatingType,
       isDeleting,
+      equipment,
       isUpdating,
       onCreateTag,
       onCreateType,

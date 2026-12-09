@@ -1,6 +1,7 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Events;
 using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Gadgets;
@@ -13,6 +14,9 @@ public class Gadget : Equipment
 
     // Only used to remove the links when the gadget is deleted.
     public ICollection<Activity> Activities { get; set; } = [];
+
+    // Only used to clear the gadget on its events when it is deleted.
+    public ICollection<Event> Events { get; set; } = [];
 }
 
 /// <summary>

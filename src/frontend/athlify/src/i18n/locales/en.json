@@ -1137,6 +1137,7 @@
         "endDate": "To",
         "type": "Type",
         "tags": "Tags",
+        "equipment": "Equipment",
         "description": "Description"
       },
       "typeFilter": {
@@ -1169,6 +1170,7 @@
         "endDate": "Last day of the event. Empty for a one-day event.",
         "type": "Your type of event, for example crash or goal.",
         "tags": "Keywords of the event, separated by commas.",
+        "equipment": "The bike or gadget the event is about, for example a repair or a crash.",
         "description": "Your note on the event. Hover over long text to see all of it."
       }
     },
