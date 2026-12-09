@@ -25,17 +25,25 @@ The design decision is recorded in
    (resource `postgres-db`) or from your Compose `.env`:
 
    ```bash
-   export ConnectionStrings__postgres-db="Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password>"
+   CS="Host=localhost;Port=5094;Database=postgres-db;Username=postgres;Password=<password>"
    ```
 
-   PowerShell: `$env:'ConnectionStrings__postgres-db' = "..."`. The option
-   `--connection` overrides the variable.
 3. Check what the user already has, then seed everything:
 
    ```bash
-   dotnet run --project src/backend/Athlify.Seed -- status
-   dotnet run --project src/backend/Athlify.Seed -- seed
+   dotnet run --project src/backend/Athlify.Seed -- status --connection "$CS"
+   dotnet run --project src/backend/Athlify.Seed -- seed --connection "$CS"
    ```
+
+Instead of `--connection`, the tool also reads the environment variable
+`ConnectionStrings__postgres-db`; the option overrides it. Because the name
+contains a hyphen, Bash cannot `export` it, so set it with `env` for one run:
+
+```bash
+env "ConnectionStrings__postgres-db=$CS" dotnet run --project src/backend/Athlify.Seed -- tui
+```
+
+PowerShell: `${env:ConnectionStrings__postgres-db} = "..."`.
 
 Every run first prints the target (host, port, database, user, seed, reference
 date and areas) and never prints the password.
@@ -45,7 +53,7 @@ date and areas) and never prints the password.
 `tui` opens a terminal screen instead of a one-shot command:
 
 ```bash
-dotnet run --project src/backend/Athlify.Seed -- tui [--user NAME]
+env "ConnectionStrings__postgres-db=$CS" dotnet run --project src/backend/Athlify.Seed -- tui [--user NAME]
 ```
 
 The screen shows the target (host, port, database; never the password), the row
