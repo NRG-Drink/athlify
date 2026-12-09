@@ -251,7 +251,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Gadget chip** — A gadget in the Activities table, shown like a tag as a chip
   that links to the Garage. Chips that do not fit the cell collapse into a "+N"
-  chip, which lists the rest on hover and keyboard focus.
+  chip, a button that opens a popover listing the rest as chips.
 
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
