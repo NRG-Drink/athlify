@@ -84,7 +84,8 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         base.ConfigureStartupConfiguration(configurationBuilder);
 
         // Program.cs registers the DbContext through Aspire, which validates this key at startup.
-        // The value is never used to connect: ConfigureWebHost swaps the provider for EF Core InMemory.
+        // The value is never used to connect: the test host replaces the provider
+        // (InMemory by default, SQLite for relational tests).
         configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:postgres-db"] = "Host=localhost;Database=unused",
@@ -120,8 +121,7 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
 
     /// <summary>
     /// Replaces the production database provider. The default is EF Core InMemory, which needs no server but ignores
-    /// transactions and constraints: use <see cref="SqliteWebApplicationFactory"/> for those and
-    /// <see cref="PostgresWebApplicationFactory"/> for row locks and serializable isolation.
+    /// transactions and constraints; use <see cref="SqliteWebApplicationFactory"/> when tests need relational behavior.
     /// </summary>
     protected virtual void ConfigureDatabase(IServiceCollection services)
     {

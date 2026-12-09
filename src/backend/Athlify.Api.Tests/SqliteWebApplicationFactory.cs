@@ -10,8 +10,8 @@ namespace Athlify.Api.Tests;
 /// <summary>
 /// Runs the API against a relational SQLite database in memory, for tests that need foreign keys, unique indexes,
 /// real SQL translation or the execution strategy of the app, without a server. The schema comes from
-/// <c>EnsureCreated</c> because the migrations are specific to PostgreSQL. Row locks, serializable isolation and
-/// <c>PostgresException</c> need <see cref="PostgresWebApplicationFactory"/>.
+/// <c>EnsureCreated</c> because the migrations are specific to PostgreSQL. PostgreSQL-specific row locks,
+/// serializable isolation and <c>PostgresException</c> behavior are not exercised by the test suite.
 /// </summary>
 public class SqliteWebApplicationFactory : MyWebApplicationFactory
 {

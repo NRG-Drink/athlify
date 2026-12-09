@@ -48,7 +48,7 @@ flowchart LR
 | Backend | ASP.NET Core (.NET 10) | Domain model implemented |
 | Database | PostgreSQL through Docker Compose in production and Aspire in development, EF Core migrations ([ADR-011](backend/adr/ADR-011-ef-core-migrations.md)) | In use |
 | Ownership | EF Core query filters behind `ICurrentUser` ([ADR-009](adr/ADR-009-ownership-query-filters.md)) | Proposed; implemented with a development user |
-| Test persistence | EF Core InMemory | Endpoint tests only |
+| Test persistence | EF Core InMemory and SQLite in-memory | Endpoint tests use InMemory or SQLite according to the behavior under test; no PostgreSQL server is required |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
 | Authentication | Backend-owned authentication and authorization | Planned |
 | External integration | Wahoo Cloud API through backend synchronization | Connection and synchronization implemented, not yet verified against Wahoo |

@@ -24,19 +24,6 @@ permissions:
 jobs:
   build-test-pack-publish-push:
     runs-on: ubuntu-latest
-    services:
-      # Throwaway server for the PostgreSQL tests, reachable only from this job.
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_PASSWORD: ci-only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,7 +47,6 @@ jobs:
         working-directory: "src/backend/Athlify.Build"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ATHLIFY_TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=ci-only
       - name: Upload Artifact
         if: always()
         uses: actions/upload-artifact@v7

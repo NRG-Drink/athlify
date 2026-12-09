@@ -34,8 +34,7 @@ npm run typecheck
 npm run lint
 npm run build
 cd ../../..
-dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit)
-# the PostgreSQL tests are skipped unless ATHLIFY_TEST_POSTGRES is set, see backend learnings
+dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no PostgreSQL server required)
 ```
 
 ## Documentation
