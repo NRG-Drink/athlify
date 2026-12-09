@@ -244,6 +244,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   in one responsive overview: the "Up next" maintenance list, then Bicycles and
   Gadgets. See [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Garage link** — The name of a bicycle or gadget in the Activities table, which
+  links to `/garage?equipment=<id>`. The Garage scrolls the item into view and
+  highlights it; an unknown id is ignored. Clicking elsewhere in the cell, Enter
+  and F2 still open the cell editor.
+
+**Gadget chip** — A gadget in the Activities table, shown like a tag as a chip
+  that links to the Garage. Chips that do not fit the cell collapse into a "+N"
+  chip, which lists the rest on hover and keyboard focus.
+
 **Global ID** — The opaque, type-aware identifier that the API returns as `id`
   for every entity. Clients never parse or build it. See
   [`ADR-006`](copilot/adr/ADR-006-relay-global-ids.md).
