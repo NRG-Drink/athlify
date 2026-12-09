@@ -556,6 +556,7 @@
     },
     "tags": {
       "more": "+{{count}}",
+      "moreAria": "{{count}} more: {{names}}",
       "new": "New tag",
       "create": "Create",
       "created": "Tag “{{name}}” created.",
