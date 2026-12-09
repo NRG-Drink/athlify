@@ -11,18 +11,28 @@ import type { Gadget } from './garageTypes'
 
 interface GadgetRowProps {
   gadget: Gadget
+  highlighted?: boolean
   onEdit: () => void
   onDelete: () => void
 }
 
-export function GadgetRow({ gadget, onEdit, onDelete }: GadgetRowProps) {
+export function GadgetRow({ gadget, highlighted, onEdit, onDelete }: GadgetRowProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const name = equipmentLabel(gadget)
   const countsAllRides = gadget.bikes.length > 0 && !gadget.purchaseDate
 
   return (
-    <Stack as="li" gap="2" p="4" borderBottomWidth="1px" borderColor="border">
+    <Stack
+      as="li"
+      data-equipment-id={gadget.id}
+      data-highlighted={highlighted ? '' : undefined}
+      gap="2"
+      p="4"
+      borderBottomWidth="1px"
+      borderColor="border"
+      _highlighted={{ bg: 'colorPalette.subtle' }}
+    >
       <Grid
         gap="4"
         alignItems="center"

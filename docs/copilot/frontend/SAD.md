@@ -90,7 +90,7 @@ src/frontend/athlify/src/
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
 ├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable,
-│                     #   KpiTile, FormDialog, ConfirmDialog, TagChips, BrandMark, toggles, switcher)
+│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, EquipmentLink, BrandMark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
 ├── relay/            # Relay environment
@@ -114,7 +114,11 @@ the complete overview and no longer select tabs.
   gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
   rows of one list with their distance and most urgent maintenance state.
   Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color. The page has no detail view, URL state or filters.
+  icon and semantic color. The page has no detail view or filters. The only URL
+  state is `?equipment=<id>`, the target of the equipment links of the
+  Activities table: the page scrolls that card or row into view and highlights
+  it (`data-highlighted`), opens the retired items first when the item is
+  retired, and ignores an unknown id.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -242,7 +246,7 @@ does not suspend or throw: `null` (loading or failed) shows no badge.
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
-| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos)                       | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos; `?equipment=` highlights one item) | Primary Navigation |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |

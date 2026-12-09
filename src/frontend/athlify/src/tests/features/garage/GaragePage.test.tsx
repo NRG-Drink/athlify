@@ -2,11 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
-import {
-  deleteBikePhoto,
-  getBikePhoto,
-  putBikePhoto,
-} from '../../../features/garage/bikePhotoApi'
+import { deleteBikePhoto, getBikePhoto, putBikePhoto } from '../../../features/garage/bikePhotoApi'
 import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { chooseAction, chooseAdd } from './garageActions'
@@ -67,6 +63,58 @@ describe('GaragePage', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Fahrräder' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
+  })
+
+  describe('deep link to equipment', () => {
+    const retiredGadget = {
+      ...gadget,
+      id: 'gadget-old',
+      nickname: 'Alter Computer',
+      deactivationDate: '2020-01-01',
+    }
+    const highlighted = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-highlighted]')).map((element) =>
+        element.getAttribute('data-equipment-id'),
+      )
+
+    it('scrolls to and highlights a gadget', async () => {
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+      const { container } = renderPage(() => garage(), '/garage?equipment=gadget-1')
+
+      await screen.findByRole('heading', { level: 3, name: 'Computer' })
+
+      expect(highlighted(container)).toEqual(['gadget-1'])
+      expect(scroll).toHaveBeenCalled()
+      expect(scroll.mock.contexts.at(-1)).toHaveAttribute('data-equipment-id', 'gadget-1')
+    })
+
+    it('highlights a bicycle', async () => {
+      const { container } = renderPage(() => garage(), '/garage?equipment=bike-1')
+
+      await screen.findByRole('heading', { level: 3, name: 'Gravi' })
+
+      expect(highlighted(container)).toEqual(['bike-1'])
+    })
+
+    it('opens the retired items for a retired target', async () => {
+      const { container } = renderPage(
+        () => garage({ gadgets: [gadget, retiredGadget] }),
+        '/garage?equipment=gadget-old',
+      )
+
+      expect(await screen.findByRole('heading', { level: 3, name: 'Alter Computer' })).toBeVisible()
+      expect(highlighted(container)).toEqual(['gadget-old'])
+    })
+
+    it('ignores an unknown id', async () => {
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+      const { container } = renderPage(() => garage(), '/garage?equipment=unknown')
+
+      await screen.findByRole('heading', { level: 3, name: 'Computer' })
+
+      expect(highlighted(container)).toEqual([])
+      expect(scroll).not.toHaveBeenCalled()
+    })
   })
 
   it('shows independent empty states and keeps create actions available', async () => {

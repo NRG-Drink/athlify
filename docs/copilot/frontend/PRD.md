@@ -60,6 +60,8 @@ The frontend provides domain functions through an understandable, responsive use
   see invalid input under its field and learn what a delete removes;
 - see inline, without a detail view or filter, each gadget's distance and
   maintenance state and each bicycle's mounted gadgets;
+- open a bicycle or gadget in the Garage from its name in the Activities table
+  (`/garage?equipment=<id>`), where it is scrolled into view and highlighted;
 - manage gadgets and maintenance cycles in the Garage, with current
   server-calculated maintenance status, due maintenance first, one-step service
   logging and no service-history records;

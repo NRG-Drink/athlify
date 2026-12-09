@@ -9,8 +9,9 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { LuBike, LuGauge, LuPlus, LuWatch } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -120,6 +121,16 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     },
   )
   useRefetchOnFocus(pageQuery)
+  const [searchParams] = useSearchParams()
+  const linkedId = searchParams.get('equipment')
+
+  useEffect(() => {
+    if (!linkedId) return
+    const element = Array.from(document.querySelectorAll('[data-equipment-id]')).find(
+      (candidate) => candidate.getAttribute('data-equipment-id') === linkedId,
+    )
+    element?.scrollIntoView({ block: 'center' })
+  }, [linkedId])
 
   if (!data.bikes.nodes || !data.gadgets.nodes) {
     throw new Error('The Garage response is missing equipment.')
@@ -135,6 +146,9 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
   const retiredBikes = bikes.filter(retired)
   const retiredGadgets = gadgets.filter(retired)
   const retiredCount = retiredBikes.length + retiredGadgets.length
+  const linkedItem = [...bikes, ...gadgets].find((item) => item.id === linkedId)
+  const highlightedId = linkedItem?.id ?? null
+  const linkedIsRetired = linkedItem !== undefined && retired(linkedItem)
   const hasEquipment = bikes.length + gadgets.length > 0
   const countOf = (status: string) => cycles.filter(({ cycle }) => cycle.status === status).length
   const summary = [
@@ -319,6 +333,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 items={activeBikes}
                 gadgets={activeGadgets}
                 photoVersion={photoVersion}
+                highlightedId={highlightedId}
                 onEdit={editEquipment}
                 onDelete={deleteEquipment}
               />
@@ -347,6 +362,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
               activeGadgets.length > 0 && (
                 <GadgetList
                   items={activeGadgets}
+                  highlightedId={highlightedId}
                   onEdit={editEquipment}
                   onDelete={deleteEquipment}
                 />
@@ -361,7 +377,12 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         </section>
 
         {retiredCount > 0 && (
-          <Collapsible.Root lazyMount unmountOnExit>
+          <Collapsible.Root
+            key={linkedIsRetired ? highlightedId : 'retired'}
+            defaultOpen={linkedIsRetired}
+            lazyMount
+            unmountOnExit
+          >
             <Collapsible.Trigger asChild>
               <Button variant="ghost">
                 <FoldIndicator />
@@ -375,6 +396,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                     items={retiredBikes}
                     gadgets={activeGadgets}
                     photoVersion={photoVersion}
+                    highlightedId={highlightedId}
                     onEdit={editEquipment}
                     onDelete={deleteEquipment}
                   />
@@ -382,6 +404,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
                 {retiredGadgets.length > 0 && (
                   <GadgetList
                     items={retiredGadgets}
+                    highlightedId={highlightedId}
                     onEdit={editEquipment}
                     onDelete={deleteEquipment}
                   />

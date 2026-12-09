@@ -3,6 +3,7 @@ import type {
   ColDef,
   GridApi,
   GridReadyEvent,
+  ICellRendererParams,
   IRowNode,
   RowClassRules,
   SortChangedEvent,
@@ -12,8 +13,9 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronRight } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
+import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
-import { TruncatedCell } from '../../components/ag-grid/TruncatedCell'
+import { ChipList } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
@@ -41,6 +43,8 @@ export interface DashboardTableProps {
   /** Heading of the card; the stacked layout shows the range's dates here instead of the default. */
   title?: string
 }
+
+const FALLBACK_VISIBLE_EVENTS = 1
 
 /** Class of the row that matches the hovered bucket. */
 export const ACTIVE_ROW_CLASS = 'dashboard-row-active'
@@ -197,7 +201,11 @@ export function DashboardTable({
         field: 'events',
         headerName: label('events'),
         width: 240,
-        cellRenderer: TruncatedCell,
+        cellStyle: chipCellStyle,
+        cellRenderer: ({ data }: ICellRendererParams<DashboardTableRow>) =>
+          data && data.eventChips.length > 0 ? (
+            <ChipList items={data.eventChips} limit={FALLBACK_VISIBLE_EVENTS} />
+          ) : null,
       },
     ]
     return withHeaderHints(columns, (columnId) => t(`dashboard.table.columnHints.${columnId}`))
