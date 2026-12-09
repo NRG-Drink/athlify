@@ -486,6 +486,9 @@ namespace Athlify.Api.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("BikeId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -495,6 +498,9 @@ namespace Athlify.Api.Database.Migrations
 
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
+
+                    b.Property<int?>("GadgetId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("ModifiedAt")
                         .HasColumnType("timestamp with time zone");
@@ -518,6 +524,10 @@ namespace Athlify.Api.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BikeId");
+
+                    b.HasIndex("GadgetId");
+
                     b.HasIndex("TypeId");
 
                     b.HasIndex("Uid")
@@ -525,7 +535,10 @@ namespace Athlify.Api.Database.Migrations
 
                     b.HasIndex("UserId", "StartDate");
 
-                    b.ToTable("Events");
+                    b.ToTable("Events", t =>
+                        {
+                            t.HasCheckConstraint("CK_Events_AtMostOneEquipment", "\"BikeId\" IS NULL OR \"GadgetId\" IS NULL");
+                        });
                 });
 
             modelBuilder.Entity("Athlify.Api.Domain.Events.EventType", b =>
@@ -1128,6 +1141,16 @@ namespace Athlify.Api.Database.Migrations
 
             modelBuilder.Entity("Athlify.Api.Domain.Events.Event", b =>
                 {
+                    b.HasOne("Athlify.Api.Domain.Bikes.Bike", "Bike")
+                        .WithMany("Events")
+                        .HasForeignKey("BikeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Athlify.Api.Domain.Gadgets.Gadget", "Gadget")
+                        .WithMany("Events")
+                        .HasForeignKey("GadgetId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Athlify.Api.Domain.Events.EventType", "Type")
                         .WithMany("Events")
                         .HasForeignKey("TypeId")
@@ -1138,6 +1161,10 @@ namespace Athlify.Api.Database.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Bike");
+
+                    b.Navigation("Gadget");
 
                     b.Navigation("Type");
                 });
@@ -1279,6 +1306,8 @@ namespace Athlify.Api.Database.Migrations
                 {
                     b.Navigation("Activities");
 
+                    b.Navigation("Events");
+
                     b.Navigation("MaintenanceCycles");
                 });
 
@@ -1289,6 +1318,8 @@ namespace Athlify.Api.Database.Migrations
 
             modelBuilder.Entity("Athlify.Api.Domain.Gadgets.Gadget", b =>
                 {
+                    b.Navigation("Events");
+
                     b.Navigation("MaintenanceCycles");
                 });
 

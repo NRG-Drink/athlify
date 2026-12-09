@@ -67,6 +67,7 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
             .Include(v => v.Tags)
             .Include(v => v.Gadgets)
             .Include(v => v.Activities)
+            .Include(v => v.Events)
             .Include(v => v.MaintenanceCycles);
 
     protected override Task ApplyLinksAsync(
@@ -84,6 +85,11 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
         foreach (var activity in existing.Activities)
         {
             activity.BikeId = null;
+        }
+
+        foreach (var @event in existing.Events)
+        {
+            @event.BikeId = null;
         }
 
         existing.Gadgets.Clear();
