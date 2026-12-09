@@ -21,6 +21,13 @@ import {
   useActivityFilterState,
 } from '../useActivityFilterState'
 import { ActivityEditDialog } from './ActivityEditDialog'
+import {
+  bikeOption,
+  gadgetOption,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from '../activityPickerOptions'
 import { CalendarMonthPicker } from './CalendarMonthPicker'
 import { CalendarGrid, type CalendarGridHandle } from './CalendarGrid'
 import {
@@ -50,6 +57,8 @@ const pageQuery = graphql`
     bikes(first: 200) {
       nodes {
         id
+        uid
+        hasPhoto
         brand
         model
         nickname
@@ -67,6 +76,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -116,13 +126,19 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
       options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
     [options.bikes],
   )
-  const gadgets = useMemo(
-    () => options.gadgets?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
-    [options.gadgets],
-  )
   const tags = useMemo(
     () => options.tags?.nodes?.map((tag) => ({ id: tag.id, label: tag.name })) ?? [],
     [options.tags],
+  )
+
+  const pickerChoices = useMemo(
+    () => ({
+      types: selectionOptions(options.activityTypes?.nodes ?? [], [], typeOption),
+      bikes: selectionOptions(options.bikes?.nodes ?? [], [], bikeOption),
+      gadgets: selectionOptions(options.gadgets?.nodes ?? [], [], gadgetOption),
+      tags: selectionOptions(options.tags?.nodes ?? [], [], tagOption),
+    }),
+    [options],
   )
 
   const todayKey = localDateKey(new Date())
@@ -299,10 +315,10 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         <ActivityEditDialog
           key={editing.id}
           activity={editing}
-          types={types}
-          bikes={bikes}
-          gadgets={gadgets}
-          tags={tags}
+          types={pickerChoices.types}
+          bikes={pickerChoices.bikes}
+          gadgets={pickerChoices.gadgets}
+          tags={pickerChoices.tags}
           onClose={() => setEditing(null)}
           onChanged={reload}
         />

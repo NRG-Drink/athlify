@@ -2,14 +2,16 @@ import { Button, Field, Grid, Input, Stack, Textarea } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../../i18n/useFormat'
-import { Checklist } from '../../../components/Checklist'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { DateTimeField } from '../../../components/DateTimeField'
 import { FormDialog } from '../../../components/FormDialog'
 import { NumberField } from '../../../components/NumberField'
+import { EntityPickerField } from '../../../components/entity-picker/EntityPickerField'
+import type { PickerOption } from '../../../components/entity-picker/pickerRows'
+import { ManageTagsAndTypesLink } from '../../../components/ManageTagsAndTypesLink'
 import { SelectField } from '../../../components/SelectField'
 import { DurationField } from '../DurationField'
-import { moods, winds, type FilterOption } from '../activityFilters'
+import { moods, winds } from '../activityFilters'
 import { enumOptions } from '../activityFormatting'
 import {
   activityToValues,
@@ -23,10 +25,10 @@ import type { CalendarNode } from './useCalendarData'
 
 interface Props {
   activity: CalendarNode
-  types: readonly FilterOption[]
-  bikes: readonly FilterOption[]
-  gadgets: readonly FilterOption[]
-  tags: readonly FilterOption[]
+  types: readonly PickerOption[]
+  bikes: readonly PickerOption[]
+  gadgets: readonly PickerOption[]
+  tags: readonly PickerOption[]
   onClose: () => void
   /** The activity was saved or deleted: the calendar reloads. */
   onChanged: () => void
@@ -85,12 +87,12 @@ export function ActivityEditDialog({
             error={errors.date}
             required
           />
-          <SelectField
+          <EntityPickerField
             label={t('activities.columns.type')}
             value={values.typeId}
             onChange={(value) => set('typeId', value)}
-            emptyLabel="—"
             options={types}
+            footer={<ManageTagsAndTypesLink />}
           />
           <Grid templateColumns="repeat(2, minmax(0, 1fr))" gap="3">
             <Field.Root required invalid={!!errors.duration}>
@@ -135,11 +137,10 @@ export function ActivityEditDialog({
               onChange={(value) => set('tss', value)}
               error={errors.tss}
             />
-            <SelectField
+            <EntityPickerField
               label={t('activities.columns.bike')}
               value={values.bikeId}
               onChange={(value) => set('bikeId', value)}
-              emptyLabel="—"
               options={bikes}
             />
             <NumberField
@@ -186,28 +187,23 @@ export function ActivityEditDialog({
             />
           </Grid>
           {gadgets.length > 0 && (
-            <Field.Root>
-              <Field.Label>{t('activities.columns.gadgets')}</Field.Label>
-              <Checklist
-                label={t('activities.columns.gadgets')}
-                options={gadgets}
-                value={values.gadgetIds}
-                onChange={(value) => set('gadgetIds', value)}
-                searchable
-              />
-            </Field.Root>
+            <EntityPickerField
+              multiple
+              label={t('activities.columns.gadgets')}
+              value={values.gadgetIds}
+              onChange={(value) => set('gadgetIds', value)}
+              options={gadgets}
+            />
           )}
           {tags.length > 0 && (
-            <Field.Root>
-              <Field.Label>{t('activities.columns.tags')}</Field.Label>
-              <Checklist
-                label={t('activities.columns.tags')}
-                options={tags}
-                value={values.tagIds}
-                onChange={(value) => set('tagIds', value)}
-                searchable
-              />
-            </Field.Root>
+            <EntityPickerField
+              multiple
+              label={t('activities.columns.tags')}
+              value={values.tagIds}
+              onChange={(value) => set('tagIds', value)}
+              options={tags}
+              footer={<ManageTagsAndTypesLink />}
+            />
           )}
           <Field.Root invalid={!!errors.name}>
             <Field.Label>{t('activities.columns.name')}</Field.Label>

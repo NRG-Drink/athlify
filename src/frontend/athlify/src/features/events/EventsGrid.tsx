@@ -19,7 +19,11 @@ import type { EventsGridDeleteMutation } from './__generated__/EventsGridDeleteM
 import type { EventsGridCreateMutation } from './__generated__/EventsGridCreateMutation.graphql'
 import type { EventsGridUpdateMutation } from './__generated__/EventsGridUpdateMutation.graphql'
 import { EventsDataSource } from './EventsDataSource'
-import { createEventsColumnDefs, type EventTypeRecord } from './EventsGridColumns'
+import {
+  createEventsColumnDefs,
+  type EventTagRecord,
+  type EventTypeRecord,
+} from './EventsGridColumns'
 import { defaultOrder, getGridQuery } from './EventsGridQuery'
 import { copyEventRow, type EventsRow } from './EventsGridTypes'
 import {
@@ -42,6 +46,9 @@ type EventsGridProps = {
   types: readonly EventTypeRecord[]
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
+  tags: readonly EventTagRecord[]
+  onCreateTag: (name: string, onCreated: (id: string) => void) => void
+  isCreatingTag: boolean
   onColumnStateChange: (columns: EventsColumnState[]) => void
   onGridStateChange: (filters: EventsFilterModel, sort: EventsSortModel) => void
 }
@@ -119,6 +126,9 @@ export function EventsGrid({
   types,
   onCreateType,
   isCreatingType,
+  tags,
+  onCreateTag,
+  isCreatingTag,
   onColumnStateChange,
   onGridStateChange,
 }: EventsGridProps) {
@@ -160,6 +170,7 @@ export function EventsGrid({
     gridApi?.refreshInfiniteCache()
   }, [datasource, gridApi])
   useReloadOnChangedOrRemoved(types, reloadRows)
+  useReloadOnChangedOrRemoved(tags, reloadRows)
 
   const onEventUpdated = useCallback(
     (event: UpdatedEvent) => {
@@ -252,16 +263,22 @@ export function EventsGrid({
         types,
         onCreateType,
         isCreatingType,
+        tags,
+        onCreateTag,
+        isCreatingTag,
       }),
     [
       deleteEvent,
       format.date,
+      isCreatingTag,
       isCreatingType,
       isDeleting,
       isUpdating,
+      onCreateTag,
       onCreateType,
       pinnedIds,
       t,
+      tags,
       togglePinned,
       types,
     ],

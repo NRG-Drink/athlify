@@ -50,6 +50,9 @@ function EventsGridProbe({ version, onApi }: Version & ProbeProps) {
     types: [],
     onCreateType: () => {},
     isCreatingType: false,
+    tags: [],
+    onCreateTag: () => {},
+    isCreatingTag: false,
   })
   return <ProbeGrid columnDefs={columnDefs} onApi={onApi} />
 }

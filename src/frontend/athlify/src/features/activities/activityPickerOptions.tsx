@@ -1,0 +1,50 @@
+import { LuPackage, LuShapes } from 'react-icons/lu'
+import type { PickerOption } from '../../components/entity-picker/pickerRows'
+import { TagDot } from '../../components/TagDot'
+import { equipmentLabel } from '../../lib/equipment'
+import { BikeThumbnail } from '../garage/BikeThumbnail'
+
+/** The options of a picker: the loaded records plus the current ones that are not among them. */
+export function selectionOptions<T extends { id: string }>(
+  records: readonly T[],
+  current: readonly T[],
+  optionFor: (record: T) => Omit<PickerOption, 'id'>,
+): PickerOption[] {
+  const loaded = new Set(records.map(({ id }) => id))
+  const options = [...records, ...current.filter(({ id }) => !loaded.has(id))]
+  return options.map((record) => ({ id: record.id, ...optionFor(record) }))
+}
+
+export const typeOption = ({ name }: { name: string }) => ({
+  label: name,
+  visual: <LuShapes aria-hidden />,
+})
+
+export const bikeOption = (bike: {
+  brand: string
+  model: string
+  nickname?: string | null
+  uid?: string
+  hasPhoto?: boolean
+}) => ({
+  label: equipmentLabel(bike),
+  visual: <BikeThumbnail uid={bike.uid} hasPhoto={bike.hasPhoto ?? false} />,
+})
+
+export const gadgetOption = (gadget: {
+  brand: string
+  model: string
+  nickname?: string | null
+}) => ({
+  label: equipmentLabel(gadget),
+  visual: <LuPackage aria-hidden />,
+})
+
+export const tagOption = ({ id, name, color }: { id: string; name: string; color?: string | null }) => ({
+  label: name,
+  visual: <TagDot id={id} color={color} />,
+})
+
+export const createdTypeVisual = () => <LuShapes aria-hidden />
+
+export const createdTagVisual = (id: string) => <TagDot id={id} />

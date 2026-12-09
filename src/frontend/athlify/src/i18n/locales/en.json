@@ -556,7 +556,6 @@
     "tags": {
       "more": "+{{count}}",
       "new": "New tag",
-      "name": "Tag name",
       "create": "Create",
       "created": "Tag “{{name}}” created.",
       "createFailed": "The tag could not be created. Does it already exist?"
@@ -1298,7 +1297,6 @@
     },
     "activityTypes": {
       "new": "New type",
-      "name": "Type name",
       "created": "Type “{{name}}” created.",
       "createFailed": "The type could not be created. Does it already exist?"
     },

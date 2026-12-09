@@ -206,6 +206,29 @@ describe('ActivitiesCalendarPage', () => {
     expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({ input: { tss } })
   })
 
+  it('picks the type and the tags in the dialog with the entity pickers', async () => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+
+    await user.click(within(dialog).getByRole('button', { name: /Typ/ }))
+    await user.keyboard('grav{Enter}')
+    await user.click(within(dialog).getByRole('button', { name: /Tags/ }))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /Tags/ })).toHaveFocus())
+    await user.keyboard(' ')
+    await user.keyboard('{Escape}')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+      id: 'a1',
+      input: { typeId: 'type-gravel', tagIds: ['t1'] },
+    })
+  })
+
   it('rejects a negative TSS in the dialog', async () => {
     const { user, calls } = render()
     const dialog = await openEdit(user)

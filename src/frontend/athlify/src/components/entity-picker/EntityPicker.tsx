@@ -1,11 +1,9 @@
 import { Box, HStack, Input, Stack, Text } from '@chakra-ui/react'
-import type { GridApi } from 'ag-grid-community'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCheck, LuPlus, LuSquare, LuSquareCheck } from 'react-icons/lu'
-import { MAX_NAME_LENGTH } from '../../../lib/tags'
-import { CellEditorFrame } from '../CellEditorFrame'
-import { ENTER_OWNER_ATTRIBUTE, NAVIGATION_OWNER_ATTRIBUTE } from '../gridKeyboard'
+import { MAX_NAME_LENGTH } from '../../lib/tags'
+import { ENTER_OWNER_ATTRIBUTE, NAVIGATION_OWNER_ATTRIBUTE } from '../ag-grid/gridKeyboard'
 import { pickerRows, type PickerOption, type PickerRow } from './pickerRows'
 
 export interface EntityPickerSettings {
@@ -22,23 +20,30 @@ export interface EntityPickerSettings {
   createdVisual?: (id: string) => ReactNode
 }
 
+/** The Enter or Tab press that confirms the picker, so the host can move the focus on. */
+export interface ConfirmKey {
+  shiftKey: boolean
+  nativeEvent: globalThis.KeyboardEvent
+}
+
 type Props = EntityPickerSettings & {
-  api: GridApi
   /** The key that started the edit; a character becomes the first search text. */
-  eventKey: string | null
+  eventKey?: string | null
   multiple?: boolean
   selectedIds: readonly string[]
   noneLabel?: string
   onPick: (id: string) => void
   onCreated: (id: string) => void
+  /** Called after a single pick by click, so the host can close the picker. */
   onClose: () => void
+  /** Called after Enter or Tab: the host moves on to the next field or cell. */
+  onConfirm: (key: ConfirmKey) => void
 }
 
 const typedCharacter = (key: string | null) => (key?.length === 1 && key.trim() ? key : '')
 
 export function EntityPicker({
-  api,
-  eventKey,
+  eventKey = null,
   options,
   label,
   multiple = false,
@@ -52,6 +57,7 @@ export function EntityPicker({
   onPick,
   onCreated,
   onClose,
+  onConfirm,
 }: Props) {
   const { t } = useTranslation()
   const listId = useId()
@@ -120,10 +126,7 @@ export function EntityPicker({
       return
     }
     if (!multiple && hasInteracted && active) onPick(active.key)
-    const moved = event.shiftKey
-      ? api.tabToPreviousCell(event.nativeEvent)
-      : api.tabToNextCell(event.nativeEvent)
-    if (!moved) api.stopEditing()
+    onConfirm(event)
   }
 
   const move = (step: 1 | -1) => {
@@ -155,8 +158,7 @@ export function EntityPicker({
   }
 
   return (
-    <CellEditorFrame width="64" selectText={false}>
-      <Stack gap="2">
+    <Stack gap="2">
         <Input
           ref={inputRef}
           size="sm"
@@ -243,7 +245,6 @@ export function EntityPicker({
             {footer}
           </Box>
         )}
-      </Stack>
-    </CellEditorFrame>
+    </Stack>
   )
 }

@@ -5,6 +5,7 @@ import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Page } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useCreateEventType } from '../../hooks/useCreateEventType'
+import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { knownIds } from '../activities/activityFilters'
@@ -27,10 +28,18 @@ const pageQuery = graphql`
         hasNextPage
       }
     }
+    tags(first: 200) {
+      __id
+      nodes {
+        id
+        name
+        color
+      }
+    }
   }
 `
 
-const NO_TYPES: readonly never[] = []
+const NO_ENTRIES: readonly never[] = []
 
 function EventsContent({ fetchKey }: { fetchKey: number }) {
   const data = useLazyLoadQuery<EventsPageQuery>(
@@ -42,6 +51,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
   const known = useMemo(() => knownIds(data.eventTypes), [data.eventTypes])
   const state = useEventsPageState(known)
   const typeMutation = useCreateEventType(data.eventTypes?.__id)
+  const tagMutation = useCreateTag(data.tags?.__id)
   const { preferences, updatePreferences } = useEventsPreferences()
 
   return (
@@ -58,9 +68,12 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         sortModel={state.sortModel}
         columnState={state.columnState}
         resetTableVersion={state.resetTableVersion}
-        types={data.eventTypes?.nodes ?? NO_TYPES}
+        types={data.eventTypes?.nodes ?? NO_ENTRIES}
         onCreateType={typeMutation.createType}
         isCreatingType={typeMutation.isCreating}
+        tags={data.tags?.nodes ?? NO_ENTRIES}
+        onCreateTag={tagMutation.createTag}
+        isCreatingTag={tagMutation.isCreating}
         onColumnStateChange={state.onColumnStateChange}
         onGridStateChange={state.onGridStateChange}
       />
