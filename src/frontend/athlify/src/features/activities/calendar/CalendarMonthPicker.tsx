@@ -36,22 +36,24 @@ export function CalendarMonthPicker({ label, current, onPick }: Props) {
       width="auto"
       flexShrink="0"
     >
-      <Heading as="h2" size="lg" me="1" flexShrink="0" whiteSpace="nowrap" aria-live="polite">
-        <DatePicker.Trigger asChild>
-          <Button
-            variant="ghost"
-            size="md"
-            px="2"
-            fontSize="inherit"
-            fontWeight="inherit"
-            minW="max-content"
-            aria-label={t('activities.calendar.pickMonth', { month: label })}
-          >
-            {label}
-            <LuChevronDown aria-hidden />
-          </Button>
-        </DatePicker.Trigger>
-      </Heading>
+      <DatePicker.Control border="0" p="0" minH="0" width="auto" flexShrink="0">
+        <Heading as="h2" size="lg" me="1" flexShrink="0" whiteSpace="nowrap" aria-live="polite">
+          <DatePicker.Trigger asChild>
+            <Button
+              variant="ghost"
+              size="md"
+              px="2"
+              fontSize="inherit"
+              fontWeight="inherit"
+              minW="max-content"
+              aria-label={t('activities.calendar.pickMonth', { month: label })}
+            >
+              {label}
+              <LuChevronDown aria-hidden />
+            </Button>
+          </DatePicker.Trigger>
+        </Heading>
+      </DatePicker.Control>
       <Portal>
         <DatePicker.Positioner>
           <DatePicker.Content>
