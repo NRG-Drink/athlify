@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TagChips } from '../../components/TagChips'
@@ -28,13 +28,29 @@ describe('TagChips', () => {
     expect(screen.getByLabelText('1 weitere: Winter')).toHaveTextContent('+1')
   })
 
-  it('lists the hidden chips when the overflow gets focus', async () => {
+  it('opens a popover with the hidden chips when the overflow is clicked and closes it on Escape', async () => {
     renderChips({ tags, limit: 1 })
+    const user = userEvent.setup()
 
-    await userEvent.tab()
-    expect(screen.getByLabelText('2 weitere: Alltag, Winter')).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: '2 weitere: Alltag, Winter' }))
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Alltag, Winter')
+    const popover = await screen.findByRole('dialog', { name: '2 weitere' })
+    expect(within(popover).getByText('Alltag')).toBeVisible()
+    expect(within(popover).getByText('Winter')).toBeVisible()
+    expect(within(popover).queryByText('Gravel')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens the popover with the keyboard', async () => {
+    renderChips({ tags, limit: 1 })
+    const user = userEvent.setup()
+
+    await user.tab()
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByRole('dialog', { name: '2 weitere' })).toBeVisible()
   })
 
   describe('in a measured column', () => {

@@ -289,7 +289,9 @@ describe('ActivitiesPage editing', () => {
           : serve([named]).handler(operation),
       )
 
-      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: 'Gotthard' })[0])
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: 'Gotthard' })[0],
+      )
       cell.focus()
       await user.keyboard('{Enter}')
       const editor = await screen.findByDisplayValue('Gotthard')
@@ -314,7 +316,9 @@ describe('ActivitiesPage editing', () => {
       )
     }
     const openEditor = async ({ user }: ReturnType<typeof render>) => {
-      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: "1'235" })[0])
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: "1'235" })[0],
+      )
       cell.focus()
       await user.keyboard('{Enter}')
       return screen.findByDisplayValue('1234.5')
@@ -370,7 +374,9 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'effort', 'mood', 'wind')
       const rated = { ...base, effort: 5, mood: 3, wind: 2 }
       const { user, calls } = page((operation) =>
-        operation === UPDATE ? { data: { updateActivity: { ...rated, effort: 7 } } } : serve([rated]).handler(operation),
+        operation === UPDATE
+          ? { data: { updateActivity: { ...rated, effort: 7 } } }
+          : serve([rated]).handler(operation),
       )
       const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /5/ })[0])
       cell.focus()
@@ -386,9 +392,13 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'wind')
       const windy = { ...base, wind: 2 }
       const { user, calls } = page((operation) =>
-        operation === UPDATE ? { data: { updateActivity: { ...windy, wind: 4 } } } : serve([windy]).handler(operation),
+        operation === UPDATE
+          ? { data: { updateActivity: { ...windy, wind: 4 } } }
+          : serve([windy]).handler(operation),
       )
-      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Leicht/ })[0])
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: /Leicht/ })[0],
+      )
       cell.focus()
       await user.keyboard('{Enter}')
       await screen.findByRole('slider', { name: 'Wind' })
@@ -401,9 +411,13 @@ describe('ActivitiesPage editing', () => {
       showColumns('date', 'mood')
       const happy = { ...base, mood: 3 }
       const { user, calls } = page((operation) =>
-        operation === UPDATE ? { data: { updateActivity: { ...happy, mood: 5 } } } : serve([happy]).handler(operation),
+        operation === UPDATE
+          ? { data: { updateActivity: { ...happy, mood: 5 } } }
+          : serve([happy]).handler(operation),
       )
-      const cell = await waitFor(() => within(table()).getAllByRole('gridcell', { name: /Neutral/ })[0])
+      const cell = await waitFor(
+        () => within(table()).getAllByRole('gridcell', { name: /Neutral/ })[0],
+      )
       cell.focus()
       await user.keyboard('{Enter}')
       await screen.findByRole('slider', { name: 'Stimmung' })
@@ -452,6 +466,30 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
       expect(calls(UPDATE)[0]).toMatchObject({ input })
+    })
+
+    it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
+      showColumns('date', 'gadgets')
+      const withGadgets = {
+        ...base,
+        gadgets: [
+          { id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+          { id: 'gadget-2', brand: 'Garmin', model: 'Edge', nickname: null },
+        ],
+      }
+      const { user } = page((operation) => serve([withGadgets]).handler(operation))
+      await activityCell(base.date as string)
+      const cell = await waitFor(() => {
+        const found = table().querySelector<HTMLElement>('[role="gridcell"][col-id="gadgets"]')
+        expect(found).not.toBeNull()
+        return found!
+      })
+
+      await user.click(await within(cell).findByRole('button', { name: '1 weitere: Garmin Edge' }))
+
+      const popover = await screen.findByRole('dialog', { name: '1 weitere' })
+      expect(within(popover).getByRole('link', { name: 'Garmin Edge' })).toBeVisible()
+      expect(screen.queryByRole('combobox', { name: 'Gadgets' })).not.toBeInTheDocument()
     })
 
     describe('equipment links', () => {
@@ -635,9 +673,9 @@ describe('ActivitiesPage editing', () => {
 
       expect(await screen.findByText('Höchstens 596523:14:07.')).toBeInTheDocument()
       await waitFor(() =>
-        expect(within(table()).getAllByRole('gridcell', { name: '1:30:00' }).length).toBeGreaterThan(
-          0,
-        ),
+        expect(
+          within(table()).getAllByRole('gridcell', { name: '1:30:00' }).length,
+        ).toBeGreaterThan(0),
       )
       expect(calls(UPDATE)).toHaveLength(0)
       // Putting the old value back is not an edit: it must not be validated and toasted again.

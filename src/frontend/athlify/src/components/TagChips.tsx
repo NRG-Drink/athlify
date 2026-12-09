@@ -1,8 +1,7 @@
-import { Flex, Tag, chakra } from '@chakra-ui/react'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Flex, Popover, Portal, Tag, Text, chakra } from '@chakra-ui/react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tagColorPalette } from '../lib/tagColors'
-import { TableTooltip } from './ag-grid/TableTooltip'
 
 /** A chip: the label text is used for the overflow listing and the text alternative. */
 export interface ChipItem {
@@ -109,6 +108,27 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
   const hasHidden = hidden.length > 0
   const moreLabel = t('tags.moreAria', { count: hidden.length, names: hidden.join(', ') })
   const moreText = t('tags.more', { count: Math.max(hidden.length, 1) })
+  const rest = items.slice(fit.count)
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const element = trigger.current
+    if (!element) return
+    const toggle = (event: MouseEvent) => {
+      event.stopPropagation()
+      setOpen((current) => !current)
+    }
+    const keepKey = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+    }
+    element.addEventListener('click', toggle)
+    element.addEventListener('keydown', keepKey)
+    return () => {
+      element.removeEventListener('click', toggle)
+      element.removeEventListener('keydown', keepKey)
+    }
+  }, [hasHidden, fit.measured])
 
   return (
     <Flex
@@ -153,19 +173,71 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
           display="inline-flex"
           style={hasHidden ? undefined : offscreen}
         >
-          <TableTooltip content={hidden.join(', ')} disabled={!hasHidden}>
-            <Tag.Root
-              size="sm"
-              variant="outline"
-              fontSize="inherit"
-              minH="6"
-              borderRadius="l2"
-              tabIndex={hasHidden ? 0 : -1}
-              aria-label={moreLabel}
-            >
-              <Tag.Label>{moreText}</Tag.Label>
-            </Tag.Root>
-          </TableTooltip>
+          <Popover.Root
+            open={open && hasHidden}
+            onOpenChange={({ open: next }) => setOpen(next)}
+            positioning={{ placement: 'bottom-start', gutter: 8 }}
+            lazyMount
+            unmountOnExit
+          >
+            <Popover.Trigger asChild>
+              <Tag.Root
+                asChild
+                size="sm"
+                variant="outline"
+                fontSize="inherit"
+                minH="6"
+                borderRadius="l2"
+                cursor="pointer"
+              >
+                <button
+                  ref={trigger}
+                  type="button"
+                  tabIndex={hasHidden ? 0 : -1}
+                  aria-label={moreLabel}
+                >
+                  <Tag.Label>{moreText}</Tag.Label>
+                </button>
+              </Tag.Root>
+            </Popover.Trigger>
+            <Portal>
+              <Popover.Positioner>
+                <Popover.Content
+                  aria-label={t('tags.moreTitle', { count: rest.length })}
+                  width="min(17.5rem, calc(100vw - 2rem))"
+                  bg="bg.panel"
+                  borderWidth="1px"
+                  borderRadius="l3"
+                  _dark={{ shadow: 'none' }}
+                >
+                  <Popover.Arrow>
+                    <Popover.ArrowTip />
+                  </Popover.Arrow>
+                  <Popover.Body p="3" fontSize="sm">
+                    <Text textStyle="xs" fontWeight="semibold" color="fg.muted" mb="2">
+                      {t('tags.moreTitle', { count: rest.length })}
+                    </Text>
+                    <Flex wrap="wrap" gap="1.5">
+                      {rest.map((item) => (
+                        <Tag.Root
+                          key={item.id}
+                          size="sm"
+                          variant="subtle"
+                          fontSize="inherit"
+                          minH="6"
+                          borderRadius="l2"
+                          maxW="full"
+                          colorPalette={item.colorPalette}
+                        >
+                          <Tag.Label>{item.content ?? item.label}</Tag.Label>
+                        </Tag.Root>
+                      ))}
+                    </Flex>
+                  </Popover.Body>
+                </Popover.Content>
+              </Popover.Positioner>
+            </Portal>
+          </Popover.Root>
         </chakra.span>
       )}
     </Flex>

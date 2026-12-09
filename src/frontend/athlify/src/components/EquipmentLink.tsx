@@ -1,5 +1,5 @@
 import { chakra } from '@chakra-ui/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { garageEquipmentPath } from '../navigation/paths'
 
@@ -21,6 +21,11 @@ export function EquipmentLink({ equipmentId, label }: EquipmentLinkProps) {
   const navigate = useNavigate()
   const anchor = useRef<HTMLAnchorElement>(null)
   const href = garageEquipmentPath(equipmentId)
+  const [inGridCell, setInGridCell] = useState(false)
+
+  useEffect(() => {
+    setInGridCell(anchor.current?.closest('[role="gridcell"]') != null)
+  }, [])
 
   useEffect(() => {
     const element = anchor.current
@@ -39,7 +44,7 @@ export function EquipmentLink({ equipmentId, label }: EquipmentLinkProps) {
     <chakra.a
       ref={anchor}
       href={href}
-      tabIndex={-1}
+      tabIndex={inGridCell ? -1 : undefined}
       color="fg"
       textDecoration="underline"
       textDecorationColor="border.emphasized"
