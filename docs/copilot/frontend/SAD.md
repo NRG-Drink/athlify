@@ -90,7 +90,7 @@ src/frontend/athlify/src/
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
 ├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable,
-│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, EquipmentLink, BrandMark, toggles, switcher)
+│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, BrandMark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
 ├── relay/            # Relay environment
@@ -115,8 +115,9 @@ the complete overview and no longer select tabs.
   rows of one list with their distance and most urgent maintenance state.
   Maintenance statuses are sorted due-first and shown with translated text, an
   icon and semantic color. The page has no detail view or filters. The only URL
-  state is `?equipment=<id>`, the target of the equipment links of the
-  Activities table: the page scrolls that card or row into view and highlights
+  state is `?equipment=<id>` (with `&section=maintenance` to scroll to the
+  maintenance list), the target of the equipment preview card of the Activities
+  and Events tables: the page scrolls that card or row into view and highlights
   it (`data-highlighted`), opens the retired items first when the item is
   retired, and ignores an unknown id.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
