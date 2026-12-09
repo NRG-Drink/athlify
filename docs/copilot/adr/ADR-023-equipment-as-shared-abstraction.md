@@ -7,9 +7,9 @@
 
 ## Context
 
-Bicycles (`Vehicle`) and gadgets share the `Equipment` base class, but resolvers, data loaders and the Garage page
+Bicycles and gadgets share the `Equipment` base class, but resolvers, data loaders and the Garage page
 were written twice, and every feature that touches equipment would have to be built twice. Linking Events to
-equipment is next and must refer to "equipment" once.
+equipment (issue 201) must refer to "equipment" once.
 
 ## Options Considered
 
@@ -52,6 +52,8 @@ equipment is next and must refer to "equipment" once.
 ### Negative / Trade-offs
 
 - A foreign key to equipment is still two nullable columns with a check constraint, as for maintenance cycles.
+  The Event link (`BikeId`, `GadgetId`, at most one, `ON DELETE SET NULL`) is implemented this way; the API takes
+  `bikeId` or `gadgetId` and returns one `equipment: Equipment`, batched by `EventEquipmentDataLoader`.
 - Fragment fields on an interface are typed optional in Relay's generated types when spread into a concrete type,
   so the shared fields are read through an `@inline` fragment instead.
 
