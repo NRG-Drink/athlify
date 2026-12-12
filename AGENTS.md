@@ -51,7 +51,7 @@ When asked to update README.md, follow the section structure/style of the
 Sumonta056/Readme-Template
 (title + badges → Overview & Features → Tech Stack & Sources → Getting
 Started & Installation → Usage → Contributing → Issues → License), adapted
-for this project (it's a private GitHub-hosted repo with no OSS license —
+for this project (it's a public GitHub-hosted repo with no OSS license —
 don't add fake GitHub/MIT boilerplate; the "Contributing"/"Issues"/"License"
 sections should reflect the real GitHub workflow and proprietary
 status). Keep the Table of Contents in sync with the actual headings, and

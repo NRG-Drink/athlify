@@ -106,8 +106,8 @@ mood, effort and wind are decided; see
 - The backend implements owner-scoped GraphQL CRUD for Activities, merges,
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events, plus
   authenticated sessions, bicycle-photo HTTP endpoints and the Wahoo
-  synchronization (not yet verified against Wahoo). Dashboard analyses are not
-  implemented.
+  synchronization (not yet verified against Wahoo). There is no backend
+  analytics module; the frontend computes the Dashboard.
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

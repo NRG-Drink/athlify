@@ -9,8 +9,8 @@ modules. The Wahoo OAuth callback is a frontend route that completes the
 connection with a mutation ([Wahoo connection](#wahoo-connection)).
 
 The backend implements the domain areas marked as implemented below.
-Authentication is still planned; connecting and synchronizing Wahoo are
-implemented, tested against a local stand-in for Wahoo only. The Dashboard
+Authentication is implemented, as are connecting and synchronizing Wahoo, which
+are tested against a local stand-in for Wahoo only. The Dashboard
 analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
@@ -133,9 +133,9 @@ negative, heart rates between 20 and 250 with minimum ≤ average ≤ maximum,
 more than one day in the future. `mood` and `wind` are integers from 1 to 5
 ([ADR-026](../copilot/adr/ADR-026-mood-and-wind-as-integers.md)); `typeId` is optional
 ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
-Internal IDs and external Wahoo IDs are separate references, and the future
-synchronization must be idempotent. Calendar data and weekly summaries are
-still planned.
+Internal IDs and external Wahoo IDs are separate references, and the
+synchronization must be idempotent. The frontend builds the calendar days and
+weekly summaries from the activity list query.
 
 ## Garage, tags and Events
 

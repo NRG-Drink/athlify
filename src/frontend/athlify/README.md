@@ -1,6 +1,6 @@
 # Athlify Frontend
 
-React 19 + TypeScript + Vite app shell for Athlify, using Chakra UI v3,
+React 19 + TypeScript + Vite frontend for Athlify, using Chakra UI v3,
 react-router-dom and i18next.
 
 ```bash

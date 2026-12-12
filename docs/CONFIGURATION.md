@@ -11,7 +11,7 @@ repository. Never commit credentials or tokens.
 | Environment | `ASPNETCORE_ENVIRONMENT` in `launchSettings.json` | `Development` |
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
 | Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
-| Development users | `Athlify:DevelopmentUser` (`Email`, `FirstName`, `LastName`) and `Athlify:DevelopmentUser:RegularUser` | In the `Development` environment, startup creates the Administrator if missing and provisions a regular user (default username and password `user`). Requests still require authentication and use the signed-in user's owner context. Administrator defaults: `admin@athlify.local`, `Athlify`, `Admin` |
+| Development users | `Athlify:DevelopmentUser` and `Athlify:DevelopmentUser:RegularUser`, each with `FirstName`, `LastName`, `Username` and `Password` (`Domain/Users/DevelopmentUserProvisioner.cs`) | In the `Development` environment, startup creates the accounts if their username is missing: the Administrator (`admin` / `admin`) and a regular user (`user` / `user`). Requests still require authentication and use the signed-in user's owner context. Never run a reachable installation in `Development` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/seedsettings.json`. See [Sample data](SEEDING.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
@@ -121,7 +121,7 @@ with "relation already exists". Delete the Aspire data volume once:
 | Setting | Location | Current value / behavior |
 | --- | --- | --- |
 | Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`) |
-| UI language | `src/i18n/index.js` | Default `de`, fallback `en`; not persisted. Also sets `html lang` and the meta description (`meta.description`) |
+| UI language | `src/i18n/index.js` | Starts in `de`, fallback `en`. After sign-in and after a reload the language of the account applies (`src/auth/useAccountLanguage.ts`); it is chosen under Settings. Also sets `html lang` and the meta description (`meta.description`) |
 | Crawler blocking | `public/robots.txt`, `index.html` | `Disallow: /` for every crawler and `noindex, nofollow, noarchive`; not configurable |
 | Color mode | `src/components/ui/color-mode.tsx` | `next-themes`, class-based light/dark; follows the system until the user picks a mode, which is stored in `localStorage` (`theme`) |
 | Theme | `src/theme/` | Colors, gradients, radii, text styles and self-hosted fonts ([ADR-005](copilot/frontend/adr/ADR-005-theme-tokens.md)) |
@@ -136,11 +136,29 @@ is baked into the static build.
 
 | Setting | Location | Purpose |
 | --- | --- | --- |
-| npm package | `src/frontend/athlify/package.json` | Frontend dependencies, scripts and Node.js 20 or later (no root `package.json`) |
+| npm package | `src/frontend/athlify/package.json` | Frontend dependencies, scripts and the Node.js version: use Node.js 24 LTS, as CI does (no root `package.json`) |
 | .NET tools | `src/backend/dotnet-tools.json` | Pins `dotnet-ef` for creating migrations; restored automatically in the dev container |
-| Dev container | `.devcontainer/devcontainer.json`, `post-create.sh` | Tools and editor plugins; forwarded API, HTTPS frontend (`7096`), HTTP fallback (`5096`), Aspire and pgweb ports; persistent volumes for GitHub/Copilot CLI logins, package caches and the frontend's `node_modules` |
+| Dev container | `.devcontainer/devcontainer.json`, `post-create.sh` | Tools and editor plugins; forwarded API, HTTPS frontend (`7096`), HTTP fallback (`5096`), Aspire and pgweb ports; persistent volumes for GitHub/Copilot CLI logins, package caches and the frontend's `node_modules`. See [Dev container](#dev-container) |
 | Database UI | `src/backend/Athlify.AppHost/AppHost.cs` | Aspire starts pgweb next to PostgreSQL on `http://localhost:5050` |
 | Documentation root | `.agents/docs-root` | Points AI documentation skills to `docs/copilot` |
+
+### Dev container
+
+`.devcontainer/` provides .NET 10 SDK, Node.js, Docker-in-Docker, the Aspire
+CLI, `dotnet-ef` and the `gh` and `copilot` CLIs. Aspire starts PostgreSQL
+inside the container; the host only needs Docker to run the dev container. The
+container forwards ports 5095 (API), 7096 (HTTPS frontend; 5096 is the HTTP
+fallback), 15163 and 17244 (Aspire dashboard) and 5050 (pgweb). CLI logins,
+the NuGet and npm caches and the frontend's `node_modules` live in Docker
+volumes, so they survive rebuilds and never mix with a `node_modules` on the
+host (`docker volume ls`, then `docker volume rm …` to reset).
+
+Both editors get Copilot and i18n plugins. In WebStorm (JetBrains Gateway) the
+container also installs the Markdown, Mermaid, GraphQL (with Relay support
+through `graphql.config.yml`), Docker, `.env` and `.ignore` plugins. Mermaid
+diagrams (for example the ERD in [`data-model.md`](concept/data-model.md)) do
+not render in the Markdown preview of a dev container session; open the folder
+in a local WebStorm or view the file on GitHub.
 
 ### Docker Compose deployment
 
@@ -156,9 +174,14 @@ Start a clean stack with:
 
 ```bash
 cp .env.example .env
-# Set POSTGRES_PASSWORD in .env
+# Set POSTGRES_PASSWORD and JWT_SIGNING_KEY in .env
 docker compose up --build
 ```
+
+Open the application at `http://localhost:8080` (`WEB_PORT`). The session
+cookie is `Secure`, so any other address, including another device on the same
+network, needs HTTPS in front of the application. Over plain HTTP, sign-in is
+lost on reload.
 
 The application applies pending EF Core migrations after PostgreSQL is
 healthy. It serves the frontend assets, GraphQL and `/health/live` and

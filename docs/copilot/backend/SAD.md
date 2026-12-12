@@ -9,8 +9,8 @@
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
 provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
-endpoints and the Wahoo synchronization. Dashboard analyses are not
-implemented yet.
+endpoints and the Wahoo synchronization. It has no analytics module yet; the
+frontend computes the Dashboard.
 
 ## Architecture Style
 
@@ -23,7 +23,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 
 | Layer | Technology | Rationale |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Vite and Relay | The Body-Stats page calls this API |
+| Frontend | React, TypeScript, Vite and Relay | The frontend calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
 | Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
@@ -196,8 +196,8 @@ src/backend/
   untracked `seedsettings.json`, environment variable, saved default), the target
   and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
-- Authenticated sessions and owner-scoped access are implemented. Dashboard
-  analysis is not.
+- Authenticated sessions and owner-scoped access are implemented. Backend
+  Dashboard analysis is not.
 - `WahooSync` previews and imports rides. It reads all pages through
   `WahooConnections.CallAsync`, lets `WahooImportPlanner` (no I/O) map them and
   find possible duplicates, and saves one import in a single `SaveChanges`.
