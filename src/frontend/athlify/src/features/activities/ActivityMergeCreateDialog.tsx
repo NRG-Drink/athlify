@@ -128,8 +128,8 @@ function MergePreview({
       <Stack gap="4">
         <Box
           borderWidth="1px"
-          borderColor="border.emphasized"
-          borderRadius="md"
+          borderColor="border"
+          borderRadius="l2"
           p="3"
           role="group"
           aria-label={t('activities.merge.create.preview')}

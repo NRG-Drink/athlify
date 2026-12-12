@@ -14,7 +14,8 @@ import {
 } from '@chakra-ui/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight, LuInfo } from 'react-icons/lu'
+import { LuInfo } from 'react-icons/lu'
+import { FoldIndicator } from '../../components/FoldIndicator'
 
 /** The chart area is this tall while loading, on error and when drawn, so the page does not jump. */
 export const DASHBOARD_CHART_HEIGHT = 240
@@ -88,12 +89,7 @@ export function DashboardMetricCard({
         <Flex align="center" wrap="wrap" columnGap="4" rowGap="2">
           <Heading as="h2" size="lg">
             <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
-              <Collapsible.Indicator
-                transition="transform 0.2s"
-                _open={{ transform: 'rotate(90deg)' }}
-              >
-                <LuChevronRight aria-hidden />
-              </Collapsible.Indicator>
+              <FoldIndicator />
               {title}
             </Collapsible.Trigger>
           </Heading>

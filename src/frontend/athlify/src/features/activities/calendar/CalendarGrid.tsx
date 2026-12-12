@@ -198,7 +198,7 @@ function FitnessTile({
       align="center"
       gap="0"
       py="1"
-      borderRadius="md"
+      borderRadius="l2"
       borderWidth="1px"
       borderColor={`${color}/40`}
     >

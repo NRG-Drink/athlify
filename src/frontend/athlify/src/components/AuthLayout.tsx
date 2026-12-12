@@ -1,7 +1,7 @@
-import { Box, Flex, Grid, Spinner, Text } from '@chakra-ui/react'
+import { Box, Flex, Grid, Spinner } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BrandMark } from './BrandMark'
+import { Wordmark } from './Wordmark'
 
 function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -18,9 +18,8 @@ function AuthShell({ children }: { children: ReactNode }) {
       py="8"
     >
       <Grid width="full" maxW="md" gap="6">
-        <Flex align="center" justify="center" gap="2" fontWeight="bold" fontSize="1.25rem">
-          <BrandMark boxSize="8" />
-          <Text>Athlify</Text>
+        <Flex justify="center">
+          <Wordmark />
         </Flex>
         {children}
       </Grid>

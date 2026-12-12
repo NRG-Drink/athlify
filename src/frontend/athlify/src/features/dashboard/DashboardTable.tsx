@@ -10,12 +10,12 @@ import type {
 } from 'ag-grid-community'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
 import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { ChipList } from '../../components/TagChips'
+import { FoldIndicator } from '../../components/FoldIndicator'
 import { useFormat } from '../../i18n/useFormat'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
@@ -289,12 +289,7 @@ export function DashboardTable({
         <Flex align="center" justify="space-between" wrap="wrap" columnGap="4" rowGap="2">
           <Heading as="h2" size="lg">
             <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
-              <Collapsible.Indicator
-                transition="transform 0.2s"
-                _open={{ transform: 'rotate(90deg)' }}
-              >
-                <LuChevronRight aria-hidden />
-              </Collapsible.Indicator>
+              <FoldIndicator />
               {title ?? t('dashboard.table.title')}
             </Collapsible.Trigger>
           </Heading>
