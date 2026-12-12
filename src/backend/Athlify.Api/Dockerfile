@@ -16,6 +16,7 @@ WORKDIR /backend
 
 # Check changes on dependencies first
 COPY ["src/backend/Athlify.Api/Athlify.Api.csproj", "Athlify.Api/"]
+COPY ["src/backend/Athlify.Model/Athlify.Model.csproj", "Athlify.Model/"]
 RUN dotnet restore "Athlify.Api/Athlify.Api.csproj"
 
 COPY src/backend/ ./
