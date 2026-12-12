@@ -76,8 +76,7 @@ optional bicycle photos. The Settings page lets the signed-in user edit their ow
 profile, language and password. The Body-Stats history is an AG Grid with URL-backed filters, saved views stored per user, configurable columns, pinned rows, form-free creation of a pinned measurement and inline editing ([ADR-013](adr/ADR-013-grid-lists-fetch-outside-the-relay-store.md)). The Events page uses the backend API to list,
 create, edit and delete personal events, with URL-backed filters and saved
 views. The backend is under `../../../src/backend/`. See
-[`SAD.md`](SAD.md) for the folder layout and open decisions. Do not present
-the exploration UI as completed product functionality.
+[`SAD.md`](SAD.md) for the folder layout and open decisions. Check the source code before describing a function as implemented.
 
 Verify frontend changes with `npm test`, `npm run typecheck`, `npm run lint`
 and `npm run build` in `src/frontend/athlify/`. There are no git hooks, so
