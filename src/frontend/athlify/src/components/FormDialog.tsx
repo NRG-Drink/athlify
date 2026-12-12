@@ -18,6 +18,10 @@ export interface FormDialogProps {
   cancelable?: boolean
   /** False when a click beside the dialog must not close it. */
   dismissOnOutsideClick?: boolean
+  /** Shown at the start of the footer, apart from cancel and submit, for example a delete action. */
+  footerStart?: ReactNode
+  /** Fills the whole screen on phones instead of being a bottom sheet. */
+  fullScreenOnPhone?: boolean
   children: ReactNode
 }
 
@@ -37,6 +41,8 @@ export function FormDialog({
   size = 'md',
   cancelable = true,
   dismissOnOutsideClick = true,
+  footerStart,
+  fullScreenOnPhone = false,
   children,
 }: FormDialogProps) {
   const { t } = useTranslation()
@@ -63,7 +69,15 @@ export function FormDialog({
         <Dialog.Backdrop />
         <Dialog.Positioner>
           {/* Portals leave the app's brand palette, so the dialog sets it again. */}
-          <Dialog.Content colorPalette="brand">
+          <Dialog.Content
+            colorPalette="brand"
+            {...(fullScreenOnPhone && {
+              minH: { base: '100dvh', sm: 'auto' },
+              maxH: { base: '100dvh', sm: 'calc(100% - 7.5rem)' },
+              my: { base: '0', sm: '16' },
+              rounded: { base: '0', sm: 'l3' },
+            })}
+          >
             {/* A flex column like the content itself: only then does the body scroll inside the
                 dialog's height and the footer with Save and Cancel stays visible. */}
             <chakra.form
@@ -79,6 +93,7 @@ export function FormDialog({
               </Dialog.Header>
               <Dialog.Body>{children}</Dialog.Body>
               <Dialog.Footer>
+                {footerStart && <chakra.div me="auto">{footerStart}</chakra.div>}
                 {cancelable && (
                   <Dialog.ActionTrigger asChild>
                     <Button variant="outline" disabled={busy}>

@@ -288,7 +288,8 @@
       },
       "choose": "Bitte wählen",
       "clear": "Leeren",
-      "clearValue": "{{field}} leeren"
+      "clearValue": "{{field}} leeren",
+      "infoAbout": "Hinweis zu {{field}}"
     },
     "period": {
       "label": "Zeitraum",
@@ -786,6 +787,14 @@
           "nameLength": "Höchstens {{max}} Zeichen.",
           "descriptionLength": "Höchstens {{max}} Zeichen.",
           "ratingRange": "{{scale}}: Bitte einen Wert zwischen {{min}} und {{max}} wählen."
+        },
+        "sections": {
+          "activity": "Aktivität",
+          "performance": "Leistung",
+          "heartRate": "Herzfrequenz",
+          "feeling": "Befinden und Bedingungen",
+          "equipment": "Ausrüstung und Tags",
+          "notes": "Notizen"
         }
       },
       "view": {
@@ -1170,7 +1179,9 @@
     },
     "entityPicker": {
       "none": "Keine Auswahl",
-      "create": "«{{name}}» erstellen"
+      "create": "«{{name}}» erstellen",
+      "add": "Hinzufügen",
+      "remove": "{{name}} entfernen"
     },
     "checklist": {
       "search": "Suchen …",

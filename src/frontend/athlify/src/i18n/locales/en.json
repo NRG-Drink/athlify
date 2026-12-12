@@ -288,7 +288,8 @@
       },
       "choose": "Choose one",
       "clear": "Clear",
-      "clearValue": "Clear {{field}}"
+      "clearValue": "Clear {{field}}",
+      "infoAbout": "About {{field}}"
     },
     "period": {
       "label": "Period",
@@ -786,6 +787,14 @@
           "nameLength": "At most {{max}} characters.",
           "descriptionLength": "At most {{max}} characters.",
           "ratingRange": "{{scale}}: please choose a value between {{min}} and {{max}}."
+        },
+        "sections": {
+          "activity": "Activity",
+          "performance": "Performance",
+          "heartRate": "Heart rate",
+          "feeling": "Feeling and conditions",
+          "equipment": "Equipment and tags",
+          "notes": "Notes"
         }
       },
       "view": {
@@ -1170,7 +1179,9 @@
     },
     "entityPicker": {
       "none": "None",
-      "create": "Create “{{name}}”"
+      "create": "Create “{{name}}”",
+      "add": "Add",
+      "remove": "Remove {{name}}"
     },
     "checklist": {
       "search": "Search …",
