@@ -1,11 +1,14 @@
 import { Button, Flex } from '@chakra-ui/react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ACTIVITY_GRID_FILTERS_PARAM } from './activityQuery'
 import { activityFilterFields } from './activityFilters'
-import { paths } from '../../navigation/paths'
-
-export type ActivitiesView = 'table' | 'calendar'
+import {
+  activitiesViewPaths,
+  rememberActivitiesView,
+  type ActivitiesView,
+} from './lastActivitiesView'
 
 /** The URL parameters both views understand; the others (dates, sort, month) belong to one view. */
 const sharedFilterParams = [
@@ -14,15 +17,12 @@ const sharedFilterParams = [
   ACTIVITY_GRID_FILTERS_PARAM,
 ]
 
-const viewPaths: Record<ActivitiesView, string> = {
-  table: paths.activities,
-  calendar: paths.activitiesCalendar,
-}
-
 export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { search } = useLocation()
+
+  useEffect(() => rememberActivitiesView(current), [current])
 
   const open = (view: ActivitiesView) => {
     if (view === current) return
@@ -32,7 +32,7 @@ export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
       for (const value of source.getAll(key)) next.append(key, value)
     }
     const query = next.toString()
-    navigate(query ? `${viewPaths[view]}?${query}` : viewPaths[view])
+    navigate(query ? `${activitiesViewPaths[view]}?${query}` : activitiesViewPaths[view])
   }
 
   return (

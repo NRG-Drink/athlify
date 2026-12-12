@@ -1,7 +1,9 @@
 import { Box, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { Link as RouterLink, NavLink, useLocation } from 'react-router-dom'
+import { activitiesEntryPath } from '../features/activities/lastActivitiesView'
 import { primaryNavItems } from '../navigation/navItems'
+import { paths } from '../navigation/paths'
 import { indicatorBar } from '../theme/indicator'
 import { DueCountBadge } from './DueCountBadge'
 
@@ -52,6 +54,7 @@ const columnLinkStyles = {
 export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksProps) {
   const { t } = useTranslation()
   const isRow = direction === 'row'
+  const { pathname } = useLocation()
 
   return (
     <Stack
@@ -65,6 +68,15 @@ export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksPr
     >
       {primaryNavItems.map((item) => {
         const due = item.id === 'garage' && dueCount ? dueCount : null
+        const entry =
+          item.path === paths.activities
+            ? {
+                as: RouterLink,
+                to: activitiesEntryPath(pathname),
+                'aria-current': pathname.startsWith(item.path) ? ('page' as const) : undefined,
+              }
+            : { as: NavLink, to: item.path }
+        const { as: EntryLink, ...target } = entry
 
         return (
           <li key={item.id}>
@@ -80,7 +92,7 @@ export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksPr
               focusVisibleRing="outside"
               {...(isRow ? rowLinkStyles : columnLinkStyles)}
             >
-              <NavLink to={item.path} onClick={onNavigate}>
+              <EntryLink {...target} onClick={onNavigate}>
                 <Box
                   as="span"
                   display={isRow ? { base: 'none', lg: 'inline-flex' } : 'inline-flex'}
@@ -100,7 +112,7 @@ export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksPr
                 </Box>
                 {due && !isRow && <DueCountBadge count={due} ms="auto" />}
                 {due && <VisuallyHidden>{t('nav.dueMaintenance', { count: due })}</VisuallyHidden>}
-              </NavLink>
+              </EntryLink>
             </Link>
           </li>
         )
