@@ -28,17 +28,21 @@ if ($frontend) {
 }
 if ($backend) {
     $jobs += Start-Job -Name backend -ScriptBlock {
-        param($dir)
-        dotnet run --project $dir 2>&1
-        "EXITCODE=$LASTEXITCODE"
-    } -ArgumentList (Join-Path $root 'src/backend/Athlify.Api.Tests')
+        param($backendRoot)
+        $exitCode = 0
+        foreach ($project in 'Athlify.Api.Tests', 'Athlify.Seed.Tests') {
+            dotnet run --project (Join-Path $backendRoot $project) 2>&1
+            if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE }
+        }
+        "EXITCODE=$exitCode"
+    } -ArgumentList (Join-Path $root 'src/backend')
 }
 
 $failed = $false
 foreach ($job in $jobs) {
     Write-Host "=== $($job.Name) ==="
     $output = @(Receive-Job $job -Wait)
-    $output | Where-Object { $_ -notlike 'EXITCODE=*' } | Select-Object -Last 25
+    $output | Where-Object { $_ -notlike 'EXITCODE=*' } | Select-Object -Last 40
     if (($output | Select-Object -Last 1) -ne 'EXITCODE=0') { $failed = $true }
 }
 $jobs | Remove-Job
