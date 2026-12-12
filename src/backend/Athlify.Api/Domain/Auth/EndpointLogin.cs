@@ -18,11 +18,19 @@ public class EndpointLogin
         [Service] ICookieService cookieService,
         [Service] IHashService hashService,
         [Service] PasswordUpgrade passwordUpgrade,
+        [Service] SignInThrottle throttle,
         [Service] AthlifyDbContext db)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
         {
             return Results.Unauthorized();
+        }
+
+        var signIn = throttle.TryBegin(httpContext.Connection.RemoteIpAddress, input.Username);
+        if (!signIn.IsAllowed)
+        {
+            httpContext.Response.Headers.RetryAfter = signIn.RetryAfterHeader;
+            return Results.StatusCode(StatusCodes.Status429TooManyRequests);
         }
 
         try
@@ -41,6 +49,7 @@ public class EndpointLogin
                     return Results.Unauthorized();
                 }
 
+                signIn.Succeed();
                 var storedHash = dbUser!.PasswordHash;
                 if (verification == PasswordVerificationResult.SuccessRehashNeeded)
                 {
@@ -60,6 +69,7 @@ public class EndpointLogin
         }
         catch (Exception)
         {
+            signIn.Abandon();
             var error = new Exception("An error occurred while processing the request.");
             return Results.InternalServerError(error);
         }

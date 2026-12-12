@@ -16,6 +16,11 @@ connect Wahoo and import their rides.
   constant-time; the token stops working when setup completes.
   See [ADR-024](../copilot/backend/adr/ADR-024-first-run-setup.md).
 - Login with email and password.
+- Repeated failed sign-ins are rejected for a limited time: per account and
+  client address, and per client address across accounts, never per account
+  alone, so that nobody can lock out another user from elsewhere. Unknown
+  accounts are treated like existing ones. Wrong setup tokens count towards the
+  address limit.
 - Short-lived access token and revocable refresh token.
 - Role-based permissions for user administration. Administrators retain all
   permissions available to regular users and gain additional user-management
@@ -79,7 +84,8 @@ connect Wahoo and import their rides.
   documented byte and pixel limits.
 - Validated bicycle photos are served with `Cache-Control: private, no-store`
   and `X-Content-Type-Options: nosniff`.
-- Rate limiting protects login and synchronization from abuse.
+- Rate limiting protects login and synchronization from abuse. For login, see
+  the limit under [Authentication and authorization](#authentication-and-authorization).
 - CORS, XSS, CSRF and SQL injection protection must be addressed as
   appropriate to the selected implementation.
 - UI filters are not an authorization boundary; every personal query,

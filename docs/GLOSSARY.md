@@ -170,6 +170,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   whether the first-run setup is done. It shows a warning with a retry action
   and keeps the login form usable.
 
+**Sign-in limit** — The rule that rejects further sign-ins for a while after
+  repeated wrong passwords, counted per account and client address and per
+  client address, never per account alone. Wrong setup tokens count towards the
+  address limit.
+
 **Setup token** — The random one-time secret that the API writes to its log at
   every start while no Administrator exists and that the first-run setup
   requires. It lives in memory only and stops working when the setup completes.

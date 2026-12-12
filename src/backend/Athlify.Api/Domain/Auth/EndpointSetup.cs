@@ -27,6 +27,7 @@ public sealed class EndpointSetup
 {
     public const string AlreadyCompleteCode = "SETUP_ALREADY_COMPLETE";
     public const string TokenInvalidCode = "SETUP_TOKEN_INVALID";
+    public const string TooManyAttemptsCode = "TOO_MANY_ATTEMPTS";
 
     public async Task<IResult> HandleStatus(
         HttpContext httpContext,
@@ -44,6 +45,7 @@ public sealed class EndpointSetup
         SetupState setupState,
         UserAdminValidation validation,
         FirstAdminCreator creator,
+        SignInThrottle throttle,
         AthlifyDbContext db)
     {
         var cancellationToken = httpContext.RequestAborted;
@@ -52,10 +54,19 @@ public sealed class EndpointSetup
             return Failure(StatusCodes.Status409Conflict, AlreadyCompleteCode);
         }
 
+        var attempt = throttle.TryBegin(httpContext.Connection.RemoteIpAddress, username: null);
+        if (!attempt.IsAllowed)
+        {
+            httpContext.Response.Headers.RetryAfter = attempt.RetryAfterHeader;
+            return Failure(StatusCodes.Status429TooManyRequests, TooManyAttemptsCode);
+        }
+
         if (!setupState.MatchesToken(input.Token))
         {
             return Failure(StatusCodes.Status403Forbidden, TokenInvalidCode);
         }
+
+        attempt.Succeed();
 
         if (!TryParseLanguage(input.Language, out var language))
         {

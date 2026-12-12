@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../../components/AuthLayout'
 import { useAuth } from '../../auth/context'
+import { SignInThrottledError } from '../../auth/errors'
 import { useSetupStatus, type SetupHandOff } from '../../auth/setupStatusContext'
 import { paths } from '../../navigation/paths'
+import { tooManyAttemptsText } from './tooManyAttemptsText'
 
 function readLocationState(state: unknown): Partial<SetupHandOff> {
   if (typeof state !== 'object' || state === null) return {}
@@ -42,8 +44,12 @@ export function LoginPage() {
     try {
       await login(username.trim(), password)
       navigate(paths.dashboard, { replace: true })
-    } catch {
-      setLoginError(t('auth.login.failed'))
+    } catch (error) {
+      setLoginError(
+        error instanceof SignInThrottledError
+          ? tooManyAttemptsText(t, error.retryAfterSeconds)
+          : t('auth.login.failed'),
+      )
     }
   }
 

@@ -97,6 +97,12 @@ src/backend/
   `CurrentUserFromHttpContext`, which reads the user id from the validated
   principal. Development startup provisions local accounts
   ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
+- Sign-in limit: `SignInThrottle` (singleton, in memory) counts failed
+  `POST /auth/login` attempts per account and client address and per client
+  address, and wrong setup tokens per address. An attempt is counted before the
+  password is verified and taken back when it was right, so parallel guesses
+  cannot pass the limit. ASP.NET Core's rate limiting middleware is not used: it
+  counts every request and cannot see the user name.
 - Activities are soft deleted (`NotDeleted` filter). The originals of a merged
   activity are hidden by the `NotMergeMember` filter
   ([ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md)).

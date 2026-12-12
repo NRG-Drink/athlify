@@ -11,8 +11,13 @@ import { routes } from '../../../routes'
 import { defaultAuth } from '../../utils/renderRoute'
 import { createTestEnvironment } from '../../utils/relay'
 
-type Answer =
-  { status: number; body?: unknown } | 'network-error' | Promise<{ status: number; body?: unknown }>
+interface Reply {
+  status: number
+  body?: unknown
+  headers?: Record<string, string>
+}
+
+type Answer = Reply | 'network-error' | Promise<Reply>
 
 function stubServer(answers: { status?: Answer; setup?: Answer }) {
   const fetchMock = vi.fn<typeof fetch>(async (input) => {
@@ -23,6 +28,7 @@ function stubServer(answers: { status?: Answer; setup?: Answer }) {
       throw new TypeError('Failed to fetch')
     return new Response(resolved.body === undefined ? null : JSON.stringify(resolved.body), {
       status: resolved.status,
+      headers: resolved.headers,
     })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -247,6 +253,25 @@ describe('SetupPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Anmelden' })).toBeInTheDocument()
     expect(screen.getByText('Die Einrichtung ist bereits abgeschlossen.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(paths.login)
+  })
+
+  test('says when to try again after too many attempts and keeps the entries', async () => {
+    stubServer({
+      ...open,
+      setup: {
+        status: 429,
+        headers: { 'Retry-After': '600' },
+        body: { errors: [{ code: 'TOO_MANY_ATTEMPTS' }] },
+      },
+    })
+    const { user } = renderApp(paths.setup)
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Administrator erstellen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Zu viele Versuche. Versuch es in 10 Minuten erneut.',
+    )
+    expect(screen.getByLabelText('Passwort', { exact: true })).toHaveValue('a-long-enough-password')
   })
 
   test('keeps the entries but not the passwords after a server error', async () => {

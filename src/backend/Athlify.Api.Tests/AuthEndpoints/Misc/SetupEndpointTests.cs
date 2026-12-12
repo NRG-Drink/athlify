@@ -5,7 +5,6 @@ using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
@@ -223,6 +222,34 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
         await Assert.That(await CountUsersAsync()).IsEqualTo(1);
     }
+
+    [Test]
+    public async Task Setup_AfterThirtyWrongTokens_RejectsEvenTheRightToken()
+    {
+        var token = Token;
+        for (var i = 0; i < 30; i++)
+        {
+            using var wrong = await PostSetupAsync(ValidBody(token: "not-the-token"));
+            await Assert.That(wrong.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+        }
+
+        using var response = await PostSetupAsync(ValidBody(token: token));
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.TooManyRequests);
+        await Assert.That(response.Headers.RetryAfter).IsNotNull();
+        await Assert.That((await FirstErrorAsync(response)).Code).IsEqualTo(EndpointSetup.TooManyAttemptsCode);
+        await Assert.That(await CountUsersAsync()).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Setup_WithTheRightTokenButInvalidFields_IsNotCounted()
+    {
+        for (var i = 0; i < 31; i++)
+        {
+            using var invalid = await PostSetupAsync(ValidBody(password: "short"));
+            await Assert.That(invalid.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        }
+    }
 }
 
 [Category("Auth")]
@@ -266,18 +293,6 @@ public sealed class SetupEndpointInitializedTests(AuthApiTestFixture<Initialized
 
 public sealed class SetupStateTests
 {
-    private sealed class CollectingLogger : ILogger<SetupState>
-    {
-        public List<string> Messages { get; } = [];
-
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-        public bool IsEnabled(LogLevel logLevel) => true;
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            Messages.Add($"{logLevel}: {formatter(state, exception)}");
-    }
-
     private static AthlifyDbContext NewDb() => new(
         new DbContextOptionsBuilder<AthlifyDbContext>().UseInMemoryDatabase($"setup-state-{Guid.NewGuid()}").Options,
         new AuthApiFactory.TestCurrentUser());
@@ -285,7 +300,7 @@ public sealed class SetupStateTests
     [Test]
     public async Task InitializeAsync_WithoutAdministrator_LogsTheTokenOnceAsAWarning()
     {
-        var logger = new CollectingLogger();
+        var logger = new CollectingLogger<SetupState>();
         var state = new SetupState(logger);
         await using var db = NewDb();
 
@@ -299,7 +314,7 @@ public sealed class SetupStateTests
     [Test]
     public async Task InitializeAsync_WithAnAdministrator_LogsNothingAndDropsTheToken()
     {
-        var logger = new CollectingLogger();
+        var logger = new CollectingLogger<SetupState>();
         var state = new SetupState(logger);
         await using var db = NewDb();
         db.Users.Add(new User { Username = "root", Role = UserRole.Admin });
@@ -314,7 +329,7 @@ public sealed class SetupStateTests
     [Test]
     public async Task InitializeAsync_WhenTheDatabaseCannotBeRead_StillLogsTheToken()
     {
-        var logger = new CollectingLogger();
+        var logger = new CollectingLogger<SetupState>();
         var state = new SetupState(logger);
         var db = NewDb();
         await db.DisposeAsync();

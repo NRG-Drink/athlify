@@ -5,6 +5,7 @@ import { RelayEnvironmentProvider } from 'react-relay'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, test, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../../../auth/context'
+import { SignInThrottledError } from '../../../auth/errors'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
 import { paths } from '../../../navigation/paths'
 import { routes } from '../../../routes'
@@ -60,6 +61,21 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Anmeldung fehlgeschlagen. Prüfe deinen Benutzernamen und dein Passwort und versuche es erneut.',
     )
+  })
+
+  test.each([
+    [840, 'Zu viele Versuche. Versuch es in 14 Minuten erneut.'],
+    [20, 'Zu viele Versuche. Versuch es in 1 Minute erneut.'],
+    [null, 'Zu viele Versuche. Versuch es später erneut.'],
+  ])('says when to try again after too many attempts (%s seconds)', async (seconds, text) => {
+    const login = vi.fn().mockRejectedValue(new SignInThrottledError(seconds))
+    const { user } = renderRoute(paths.login, undefined, { isLoggedIn: false, login })
+
+    await user.type(screen.getByRole('textbox', { name: 'Benutzername' }), 'admin')
+    await user.type(screen.getByLabelText('Passwort'), 'wrong-password')
+    await user.click(screen.getByRole('button', { name: 'Anmelden' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
 
   test('navigates to the dashboard after a successful sign-in', async () => {

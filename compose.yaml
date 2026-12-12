@@ -26,6 +26,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       Wahoo__EncryptionKey: ${WAHOO_ENCRYPTION_KEY:-}
       Database__AutoMigrate: "true"
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${TRUST_FORWARDED_HEADERS:-false}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY must be set (see docs/CONFIGURATION.md)}
     depends_on:
       db:

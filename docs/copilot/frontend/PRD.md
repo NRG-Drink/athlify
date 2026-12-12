@@ -30,6 +30,7 @@ The frontend provides domain functions through an understandable, responsive use
 ### Must Have
 
 - Login and logout (accounts are created by an Administrator; there is no self-registration);
+- after too many failed sign-ins, say when to try again;
 - a first-run setup page that creates the first Administrator on a new
   installation;
 - manually record, view, edit and delete personal activities;

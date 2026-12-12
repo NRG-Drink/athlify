@@ -199,6 +199,9 @@
     "auth": {
       "restoringSession": "Sitzung wird wiederhergestellt …",
       "sessionRefreshFailed": "Deine Sitzung konnte nicht aktualisiert werden. Melde dich erneut an, um den Zugriff wiederherzustellen.",
+      "tooManyAttempts_one": "Zu viele Versuche. Versuch es in {{count}} Minute erneut.",
+      "tooManyAttempts_other": "Zu viele Versuche. Versuch es in {{count}} Minuten erneut.",
+      "tooManyAttemptsLater": "Zu viele Versuche. Versuch es später erneut.",
       "logout": {
         "label": "Abmelden",
         "failed": "Du wurdest auf diesem Gerät abgemeldet. Die Serversitzung könnte noch aktiv sein."

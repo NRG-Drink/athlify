@@ -25,6 +25,13 @@ public static class WebapplicationBuilderExtensions
             .Bind(jwtConfigSection)
             .ValidateOnStart();
         builder.Services
+            .AddOptions<SignInLimitOptions>()
+            .Bind(builder.Configuration.GetSection(SignInLimitOptions.SectionName))
+            .Validate(
+                limits => limits is { MaxFailuresPerAccount: > 0, MaxFailuresPerAddress: > 0, WindowMinutes: > 0 },
+                "Every value in the SignInLimit section must be greater than 0.")
+            .ValidateOnStart();
+        builder.Services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((options, jwtOptions) => ConfigureJwtOptions(options, jwtOptions.Value));
 
@@ -37,6 +44,7 @@ public static class WebapplicationBuilderExtensions
             .Configure<PasswordHasherOptions>(options => options.IterationCount = HashService.PasswordIterationCount)
             .AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>()
             .AddSingleton<IHashService, HashService>()
+            .AddSingleton<SignInThrottle>()
             .AddScoped<PasswordUpgrade>()
             .AddScoped<PasswordChangeCommit>()
             .AddScoped<ICurrentUser, CurrentUserFromHttpContext>()

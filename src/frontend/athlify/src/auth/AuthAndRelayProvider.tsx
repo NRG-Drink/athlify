@@ -2,8 +2,9 @@ import { Center, Spinner, Text, VStack } from '@chakra-ui/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RelayEnvironmentProvider } from 'react-relay'
-import { authUrl, readAccessTokenResponse } from './api'
+import { authUrl, readAccessTokenResponse, readRetryAfterSeconds } from './api'
 import { AuthContext, type AuthContextValue } from './context'
+import { SignInThrottledError } from './errors'
 import { authEvents } from './events'
 import { clearRefreshFailure, invalidateRefreshRequests, refreshAccessToken } from './refresh'
 import {
@@ -142,6 +143,10 @@ export function AuthAndRelayProvider({ children }: { children: ReactNode }) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, password }),
           })
+
+          if (response.status === 429) {
+            throw new SignInThrottledError(readRetryAfterSeconds(response))
+          }
 
           if (!response.ok) {
             throw new Error(
