@@ -1,8 +1,8 @@
-import { Box, Button, Field, Grid, Input } from '@chakra-ui/react'
+import { Button, Field, Grid, Input } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BorderedGroup } from '../BorderedGroup'
-import { ControlsPanel } from '../ControlsPanel'
+import { ControlsPanel, type ControlsPanelProps } from '../ControlsPanel'
 import { RelativeDateField } from '../RelativeDateField'
 import { SavedViewPicker } from '../saved-views/SavedViewPicker'
 import { gridSavedViewTexts } from '../saved-views/savedViewTexts'
@@ -10,38 +10,58 @@ import { SavedViewsFeedback } from '../saved-views/SavedViewsFeedback'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
 import type { GridPageFilterControls } from './useGridPageState'
 
-interface GridPageControlsProps<TView extends { id: string; name: string }> {
+interface DateBoundFieldProps {
+  label: string
+  value: string
+  invalid: boolean
+  onInvalidChange: (invalid: boolean) => void
+  onCommit: (value: string) => void
+}
+
+function DateBoundField({ label, value, invalid, onInvalidChange, onCommit }: DateBoundFieldProps) {
+  const { t } = useTranslation()
+
+  return (
+    <Field.Root invalid={invalid}>
+      <Field.Label>{label}</Field.Label>
+      <RelativeDateField
+        label={label}
+        value={value}
+        commitEmpty
+        invalidDateText={t('pageControls.invalidDate')}
+        onInvalidChange={onInvalidChange}
+        onCommit={onCommit}
+      />
+    </Field.Root>
+  )
+}
+
+type NamedView = { id: string; name: string }
+
+interface GridPageControlsProps<TView extends NamedView> extends Pick<
+  ControlsPanelProps,
+  'summary' | 'open' | 'defaultOpen' | 'onOpenChange'
+> {
   /** Page whose saved-view texts the panel shows. */
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
   views: SavedViewControls<TView>
-  summary?: string
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean) => void
 }
 
-export function GridPageControls<TView extends { id: string; name: string }>({
+export function GridPageControls<TView extends NamedView>({
   namespace,
   filters,
   views,
-  summary,
-  open,
-  defaultOpen,
-  onOpenChange,
+  ...panelProps
 }: GridPageControlsProps<TView>) {
   const { t } = useTranslation()
   const viewTexts = gridSavedViewTexts(t, namespace)
   const [invalidFields, setInvalidFields] = useState({ from: false, to: false })
+  const setInvalid = (bound: 'from' | 'to') => (invalid: boolean) =>
+    setInvalidFields((current) => ({ ...current, [bound]: invalid }))
 
   return (
-    <ControlsPanel
-      title={t('pageControls.title')}
-      summary={summary}
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-    >
+    <ControlsPanel title={t('pageControls.title')} {...panelProps}>
       <SavedViewPicker
         views={views}
         texts={viewTexts}
@@ -67,38 +87,30 @@ export function GridPageControls<TView extends { id: string; name: string }>({
               onChange={(event) => filters.onQuickFilterChange(event.target.value)}
             />
           </Field.Root>
-          <Field.Root invalid={invalidFields.from}>
-            <Field.Label>{t('pageControls.from')}</Field.Label>
-            <RelativeDateField
-              label={t('pageControls.from')}
-              value={filters.fromFilter}
-              commitEmpty
-              invalidDateText={t('pageControls.invalidDate')}
-              onInvalidChange={(from) => setInvalidFields((current) => ({ ...current, from }))}
-              onCommit={filters.onFromFilterChange}
-            />
-          </Field.Root>
-          <Field.Root invalid={invalidFields.to}>
-            <Field.Label>{t('pageControls.to')}</Field.Label>
-            <RelativeDateField
-              label={t('pageControls.to')}
-              value={filters.toFilter}
-              commitEmpty
-              invalidDateText={t('pageControls.invalidDate')}
-              onInvalidChange={(to) => setInvalidFields((current) => ({ ...current, to }))}
-              onCommit={filters.onToFilterChange}
-            />
-          </Field.Root>
+          <DateBoundField
+            label={t('pageControls.from')}
+            value={filters.fromFilter}
+            invalid={invalidFields.from}
+            onInvalidChange={setInvalid('from')}
+            onCommit={filters.onFromFilterChange}
+          />
+          <DateBoundField
+            label={t('pageControls.to')}
+            value={filters.toFilter}
+            invalid={invalidFields.to}
+            onInvalidChange={setInvalid('to')}
+            onCommit={filters.onToFilterChange}
+          />
           <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
             <Field.Label>{t('pageControls.filterActions')}</Field.Label>
-            <Box display="grid" gridTemplateColumns="repeat(2, max-content)" gap="2">
+            <Grid templateColumns="repeat(2, max-content)" gap="2">
               <Button size="sm" onClick={filters.onFilterYearToDate}>
                 {t('pageControls.filterYtd')}
               </Button>
               <Button size="sm" variant="outline" onClick={filters.onResetFilters}>
                 {t('pageControls.resetFilters')}
               </Button>
-            </Box>
+            </Grid>
           </Field.Root>
         </Grid>
       </BorderedGroup>

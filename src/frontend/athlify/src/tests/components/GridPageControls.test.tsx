@@ -70,21 +70,36 @@ describe('GridPageControls', () => {
     expect(filters.onResetFilters).toHaveBeenCalledOnce()
   })
 
-  it('blocks a new view while a date is invalid, also after collapsing', async () => {
-    const { user, toggle } = renderControls()
-    const create = () => screen.getByRole('button', { name: 'Neu' })
-    expect(create()).toBeEnabled()
+  it('commits each date bound to its own filter', async () => {
+    const { user, filters } = renderControls()
 
-    await user.type(screen.getByRole('textbox', { name: 'Von' }), '31.02.2026')
+    await user.type(screen.getByRole('textbox', { name: 'Von' }), '01.02.2026')
+    await user.tab()
+    await user.type(screen.getByRole('textbox', { name: 'Bis' }), '28.02.2026')
     await user.tab()
 
-    expect(await screen.findByText('Bitte ein gültiges Datum eingeben.')).toBeInTheDocument()
-    expect(create()).toBeDisabled()
-
-    await user.click(toggle())
-    await waitFor(() => expect(toggle()).toHaveAttribute('aria-expanded', 'false'))
-    await user.click(toggle())
-
-    expect(create()).toBeDisabled()
+    expect(filters.onFromFilterChange).toHaveBeenLastCalledWith('2026-02-01')
+    expect(filters.onToFilterChange).toHaveBeenLastCalledWith('2026-02-28')
   })
+
+  it.each(['Von', 'Bis'])(
+    'blocks a new view while %s is invalid, also after collapsing',
+    async (bound) => {
+      const { user, toggle } = renderControls()
+      const create = () => screen.getByRole('button', { name: 'Neu' })
+      expect(create()).toBeEnabled()
+
+      await user.type(screen.getByRole('textbox', { name: bound }), '31.02.2026')
+      await user.tab()
+
+      expect(await screen.findByText('Bitte ein gültiges Datum eingeben.')).toBeInTheDocument()
+      expect(create()).toBeDisabled()
+
+      await user.click(toggle())
+      await waitFor(() => expect(toggle()).toHaveAttribute('aria-expanded', 'false'))
+      await user.click(toggle())
+
+      expect(create()).toBeDisabled()
+    },
+  )
 })

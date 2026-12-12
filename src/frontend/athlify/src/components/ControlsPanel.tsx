@@ -2,8 +2,8 @@ import { Box, Collapsible, Flex, Text } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { FoldIndicator } from './FoldIndicator'
 
-interface ControlsPanelProps {
-  /** Heading of the panel; also the accessible name of its toggle. */
+export interface ControlsPanelProps {
+  /** Heading of the panel, shown inside its toggle. */
   title: string
   /** Short state shown at the end of the heading row, such as the number of active filters. */
   summary?: string

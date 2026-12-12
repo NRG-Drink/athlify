@@ -23,10 +23,13 @@ export default defineConfig([
       // https://eslint.org/docs/latest/rules/no-unused-vars
       '@typescript-eslint/no-unused-vars': 'warn',
       // https://archive.eslint.org/docs/4.0.0/rules/prefer-const
-      'prefer-const': ['warn', {
-          'destructuring': 'all',
-          'ignoreReadBeforeAssign': false,
-      }],
+      'prefer-const': [
+        'warn',
+        {
+          destructuring: 'all',
+          ignoreReadBeforeAssign: false,
+        },
+      ],
     },
   },
   {
@@ -39,7 +42,8 @@ export default defineConfig([
           patterns: [
             {
               regex: '(^|/)features/',
-              message: 'Shared code must not import from features/. Move the shared part down instead.',
+              message:
+                'Shared code must not import from features/. Move the shared part down instead.',
             },
           ],
         },
@@ -64,7 +68,8 @@ export default defineConfig([
           message: 'Use colorPalette brand, or red for destructive actions.',
         },
         {
-          selector: 'JSXAttribute Literal[value=/^#([0-9a-fA-F]{3}){1,2}([0-9a-fA-F]{2})?$/]',
+          selector:
+            'JSXAttribute[name.name!=/^(href|to)$/] Literal[value=/^#([0-9a-fA-F]{3}){1,2}([0-9a-fA-F]{2})?$/]',
           message: 'Use a semantic colour token instead of a hex value.',
         },
         {

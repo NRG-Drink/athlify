@@ -1,10 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { ControlsPanel } from '../../components/ControlsPanel'
+import { ControlsPanel, type ControlsPanelProps } from '../../components/ControlsPanel'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 
-function renderPanel(props: Partial<Parameters<typeof ControlsPanel>[0]> = {}) {
+function renderPanel(props: Partial<ControlsPanelProps> = {}) {
   const user = userEvent.setup()
   render(
     <ChakraProviderAthlify>
