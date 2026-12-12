@@ -97,6 +97,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
   seed tool.
 - [Contributing guide](docs/CONTRIBUTING.md): branches, commits, hooks and
   documentation rules.
+- [Submission triage](docs/review/SUBMISSION-TRIAGE.md): open work ranked
+  before submission, with screenshots of the app.
 
 ## Getting Started & Installation
 
