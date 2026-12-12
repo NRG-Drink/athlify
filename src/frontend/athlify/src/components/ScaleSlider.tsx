@@ -1,5 +1,5 @@
 import { Box, HStack, Text } from '@chakra-ui/react'
-import { useRef, type KeyboardEvent, type Ref } from 'react'
+import { useRef, useState, type KeyboardEvent, type Ref } from 'react'
 
 /** What a scale slider shows; the table editor takes the same as `cellEditorParams`. */
 export interface ScaleSettings {
@@ -32,7 +32,7 @@ const DIGIT_BUFFER_MS = 800
 
 /**
  * A whole-number scale as a row of steps. Arrow keys move, Home and End jump, digits set the value
- * (`1` then `0` makes 10), Delete clears, and a step can be clicked.
+ * (`1` then `0` makes 10), Delete clears, and a step can be clicked. A mouse over a step previews it.
  */
 export function ScaleSlider({
   value,
@@ -49,6 +49,7 @@ export function ScaleSlider({
   emptyText,
 }: ScaleSliderProps) {
   const digits = useRef({ text: '', at: 0 })
+  const [hovered, setHovered] = useState<number | null>(null)
 
   const inRange = (next: number) => Number.isInteger(next) && next >= min && next <= max
 
@@ -95,7 +96,9 @@ export function ScaleSlider({
 
   const steps = Array.from({ length: max - min + 1 }, (_, index) => min + index)
   const valueText = value === null ? emptyText : describe(value)
-  const emoji = value === null ? undefined : emojiOf?.(value)
+  const shown = hovered ?? value
+  const previewing = hovered !== null && hovered !== value
+  const emoji = shown === null ? undefined : emojiOf?.(shown)
 
   return (
     <Box
@@ -113,7 +116,7 @@ export function ScaleSlider({
       _focusVisible={{ outline: '2px solid', outlineColor: 'colorPalette.focusRing' }}
       rounded="l1"
     >
-      <HStack gap="1">
+      <HStack gap="1" onPointerLeave={() => setHovered(null)}>
         {steps.map((step) => (
           <Box
             key={step}
@@ -122,6 +125,9 @@ export function ScaleSlider({
             flex="1"
             py={{ base: '4', sm: '2' }}
             cursor="pointer"
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setHovered(step)
+            }}
             onMouseDown={(event) => {
               event.preventDefault()
               onChange(step)
@@ -130,15 +136,18 @@ export function ScaleSlider({
             <Box
               h="2"
               rounded="full"
-              colorPalette={value === null ? undefined : colorPaletteOf?.(step)}
-              bg={value !== null && step <= value ? 'colorPalette.solid' : 'bg.emphasized'}
+              transform={step === hovered ? 'scaleY(1.75)' : undefined}
+              transition="transform 0.1s"
+              opacity={previewing && step <= hovered ? 0.65 : 1}
+              colorPalette={shown === null ? undefined : colorPaletteOf?.(step)}
+              bg={shown !== null && step <= shown ? 'colorPalette.solid' : 'bg.emphasized'}
             />
           </Box>
         ))}
       </HStack>
-      <Text textAlign="center" fontWeight="medium">
+      <Text textAlign="center" fontWeight="medium" color={previewing ? 'fg.muted' : undefined}>
         {emoji ? `${emoji} ` : ''}
-        {value === null ? emptyText : `${value} · ${valueText}`}
+        {shown === null ? emptyText : `${shown} · ${describe(shown)}`}
       </Text>
     </Box>
   )

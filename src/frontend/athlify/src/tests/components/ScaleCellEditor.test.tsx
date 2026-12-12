@@ -101,6 +101,19 @@ describe('ScaleCellEditor', () => {
     expect(slider()).toHaveAttribute('aria-valuetext', 'Nicht gesetzt')
   })
 
+  it('previews the step under the mouse without choosing it', async () => {
+    const { user, onValueChange, slider } = renderEditor(2)
+    const step = slider().querySelector('[data-step="5"]')!
+
+    await user.hover(step)
+    expect(slider()).toHaveTextContent('5 · Stufe 5')
+    expect(slider()).toHaveAttribute('aria-valuenow', '2')
+
+    await user.unhover(step)
+    expect(slider()).toHaveTextContent('2 · Stufe 2')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
   it('leaves Enter, Tab and Escape to the grid', () => {
     const { slider } = renderEditor(3)
     const stop = vi.fn()
