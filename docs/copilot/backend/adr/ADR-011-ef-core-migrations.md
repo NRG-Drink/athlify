@@ -64,8 +64,9 @@ constraints remain a second line of defence in production.
 
 ## Implementation Notes
 
-- Migrations live in `src/backend/Athlify.Api/Database/Migrations/`; create
-  them with `dotnet ef migrations add <Name> --project Athlify.Api
+- Migrations live in `src/backend/Athlify.Model/Database/Migrations/`
+  ([ADR-028](ADR-028-model-as-its-own-library.md)); create
+  them with `dotnet ef migrations add <Name> --project Athlify.Model
   --output-dir Database/Migrations` from `src/backend/` (the `dotnet-ef` tool
   is pinned in `src/backend/dotnet-tools.json`; run `dotnet tool restore`
   first).

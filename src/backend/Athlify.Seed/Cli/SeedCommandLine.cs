@@ -22,7 +22,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
 
     private readonly Option<string?> connectionName = new("--connection-name")
     {
-        Description = $"Name of a connection in {SeedRuntimeConfiguration.SettingsFile}.",
+        Description = $"Name of a connection in {Program.SettingsFile}.",
         Recursive = true,
     };
 
@@ -144,7 +144,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
     {
         private readonly Option<string?> connection = new("--connection")
         {
-            Description = $"PostgreSQL connection string. Overrides --connection-name, the environment variable {SeedRuntimeConfiguration.ConnectionVariable} and {SeedRuntimeConfiguration.SettingsFile}.",
+            Description = $"PostgreSQL connection string. Overrides --connection-name, the environment variable {SeedRuntimeConfiguration.ConnectionVariable} and {Program.SettingsFile}.",
         };
 
         private readonly Option<bool> force = new("--force")

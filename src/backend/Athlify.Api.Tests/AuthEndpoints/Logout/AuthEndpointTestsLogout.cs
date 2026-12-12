@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Auth;
 using System.Net;
+using Athlify.Model.Auth;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Logout;
 

@@ -1,3 +1,5 @@
+using Athlify.Model.Common;
+
 namespace Athlify.Api.Domain.Common;
 
 /// <summary>The GraphQL interface of bicycles and gadgets: what every piece of equipment has.</summary>

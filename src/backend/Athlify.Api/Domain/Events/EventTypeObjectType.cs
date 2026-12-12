@@ -1,4 +1,5 @@
 using HotChocolate.Types.Relay;
+using Athlify.Model.Events;
 
 namespace Athlify.Api.Domain.Events;
 

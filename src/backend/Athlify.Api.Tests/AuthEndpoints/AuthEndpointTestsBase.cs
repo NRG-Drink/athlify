@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Athlify.Model.Auth;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 

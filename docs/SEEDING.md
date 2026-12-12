@@ -3,7 +3,8 @@
 Athlify never writes sample data when it starts. The command line tool
 `src/backend/Athlify.Seed` inserts, removes and counts sample data on demand,
 for one user at a time. It replaces the explicit `DatabaseSeed` tests that used
-to live in `Athlify.Api.Tests`.
+to live in `Athlify.Api.Tests`. The tool
+reads the data model from `Athlify.Model` and does not reference the API.
 
 Sample data is not the same as:
 
@@ -25,7 +26,7 @@ The design decision is recorded in
    dashboard (resource `postgres-db`):
 
    ```bash
-   cp src/backend/Athlify.Seed/seedsettings.example.json src/backend/Athlify.Seed/seedsettings.json
+   cp src/backend/Athlify.Seed/appsettings.example.json src/backend/Athlify.Seed/appsettings.json
    ```
 
 3. Open the interactive tool:
@@ -46,7 +47,7 @@ password.
 
 ## Connections
 
-`seedsettings.json` in `src/backend/Athlify.Seed/` keeps named connections, so
+`appsettings.json` in `src/backend/Athlify.Seed/` keeps named connections, so
 you can switch between databases. Git and Docker ignore it, because it contains
 passwords. The build copies it next to the tool and removes the copy again after
 you delete the file.
@@ -66,9 +67,9 @@ you delete the file.
 The file is optional. The tool takes the first connection it finds:
 
 1. `--connection "<connection string>"`
-2. `--connection-name <name>`, an entry of `seedsettings.json`
+2. `--connection-name <name>`, an entry of `appsettings.json`
 3. the environment variable `ConnectionStrings__postgres-db`
-4. `DefaultConnection` of `seedsettings.json`
+4. `DefaultConnection` of `appsettings.json`
 
 A saved connection gets the same [safety checks](#safety) as any other.
 
@@ -134,7 +135,7 @@ tui                   [--user NAME] [--connection-name NAME]    (also without a 
 | `areas` | `all` | One or more areas, a profile (`tss`) or `all`. Prerequisites of a seeded area are added |
 | `--user` | `user` | Username whose rows are read and written. Every query is scoped to this user |
 | `--connection` | see [Connections](#connections) | PostgreSQL connection string |
-| `--connection-name` | `DefaultConnection` | Name of a connection in `seedsettings.json` |
+| `--connection-name` | `DefaultConnection` | Name of a connection in `appsettings.json` |
 | `--size` | `default` | Amount of data, see below |
 | `--seed` | `20261126` | Base of the random numbers |
 | `--reference-date` | today (UTC) | The day that all dates count back from |
@@ -236,7 +237,7 @@ reachable interface.
    `CountAsync` for the target user. Read the
    volumes from `SeedContext.Volumes`, the dates from `SeedContext.ReferenceDate`
    (never the clock) and the random numbers from `SeedContext.SubSeed(Name)`.
-2. Register it in `SeedApplication.CreateServices` with
+2. Register it in `Program.AddServices` with
    `services.AddSingleton<ISeeder, YourSeeder>()`.
-3. Cover it in `Athlify.Api.Tests/Seeding/`; the tests run on SQLite and never
+3. Cover it in `Athlify.Seed.Tests/`; the tests run on SQLite and never
    need a real database.

@@ -1,4 +1,4 @@
-using Athlify.Api.Database;
+using Athlify.Model.Database;
 using Athlify.Seed.Core;
 using Microsoft.EntityFrameworkCore;
 

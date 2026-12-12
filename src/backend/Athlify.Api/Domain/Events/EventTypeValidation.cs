@@ -1,4 +1,7 @@
+using Athlify.Model.Tags;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Common;
+using Athlify.Model.Events;
 
 namespace Athlify.Api.Domain.Events;
 
@@ -11,4 +14,11 @@ public sealed class EventTypeValidation
         errors.Text(input.Name, "name", UserListEntry.MaxNameLength, required: true);
         errors.ThrowIfAny();
     }
+}
+
+/// <summary>Client input for an <see cref="EventType"/>.</summary>
+public record EventTypeInput
+{
+    public string Name { get; set; } = string.Empty;
+    public TagColor? Color { get; set; }
 }

@@ -1,5 +1,5 @@
-using Athlify.Api.Database;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Activities;
 

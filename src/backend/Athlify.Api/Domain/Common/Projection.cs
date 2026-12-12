@@ -1,5 +1,6 @@
 using GreenDonut.Data;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Common;
 

@@ -1,4 +1,4 @@
-using Athlify.Api.Database;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Bikes;
 

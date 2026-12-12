@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Gadgets;
+using Athlify.Model.Gadgets;
 using Athlify.Seed.Core;
 using Bogus;
 using Microsoft.EntityFrameworkCore;

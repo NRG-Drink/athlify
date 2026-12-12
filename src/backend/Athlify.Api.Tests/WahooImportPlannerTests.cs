@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Wahoo;
+using Athlify.Model.Activities;
 
 namespace Athlify.Api.Tests;
 
@@ -44,7 +45,7 @@ public class WahooImportPlannerTests
         await Assert.That(ride.ElevationGain).IsNull();
         await Assert.That(ride.HeartRateAverage).IsNull();
         await Assert.That(ride.Tss).IsNull();
-        await Assert.That(ride.Name!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
+        await Assert.That(ride.Name!.Length).IsEqualTo(Activity.MaxNameLength);
     }
 
     [Test]

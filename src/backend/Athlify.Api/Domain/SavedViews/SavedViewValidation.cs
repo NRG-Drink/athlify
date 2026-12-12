@@ -1,14 +1,13 @@
 using System.Text;
 using System.Text.Json;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.SavedViews;
 
 namespace Athlify.Api.Domain.SavedViews;
 
 /// <summary>Server-side validation of <see cref="SavedViewInput"/>; the payload itself stays opaque.</summary>
 public sealed class SavedViewValidation
 {
-    public const int MaxNameLength = 80;
-
     /// <summary>The largest payload in UTF-8 bytes.</summary>
     public const int MaxDataBytes = 32 * 1024;
 
@@ -58,7 +57,7 @@ public sealed class SavedViewValidation
     }
 
     private static void AddNameErrors(ValidationErrors errors, string name) =>
-        errors.Text(name, "name", MaxNameLength, required: true);
+        errors.Text(name, "name", SavedView.MaxNameLength, required: true);
 
     private static void AddDataErrors(ValidationErrors errors, int version, JsonElement data)
     {

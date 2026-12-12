@@ -1,10 +1,12 @@
+using Athlify.Model.Common;
+
 namespace Athlify.Api.Domain.Common;
 
 /// <summary>Error codes returned in <c>errors[].extensions.code</c>.</summary>
 public static class DomainErrors
 {
-    public const string ValidationCode = "VALIDATION_ERROR";
-    public const string NotAuthenticatedCode = "NOT_AUTHENTICATED";
+    public const string ValidationCode = DomainException.ValidationCode;
+    public const string NotAuthenticatedCode = DomainException.NotAuthenticatedCode;
     public const string CurrentPasswordIncorrectCode = "CURRENT_PASSWORD_INCORRECT";
     public const string ForbiddenCode = "FORBIDDEN";
     public const string UsernameTakenCode = "USERNAME_TAKEN";

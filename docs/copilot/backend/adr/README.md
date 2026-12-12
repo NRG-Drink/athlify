@@ -19,6 +19,7 @@ considered before creating a backend-specific ADR.
 | [ADR-023](ADR-023-password-hashing.md) | Passwords are hashed with the ASP.NET Core PBKDF2 hasher and upgraded at login | Proposed |
 | [ADR-024](ADR-024-first-run-setup.md) | First-run setup derives its state from the data and is protected by an in-memory setup token | Proposed |
 | [ADR-025](ADR-025-seed-command-line-tool.md) | Sample data comes from a separate command line tool that clears areas, not markers | Proposed |
+| [ADR-028](ADR-028-model-as-its-own-library.md) | The data model is its own library, shared by the API and the tools | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md). Ownership
@@ -27,7 +28,7 @@ decisions too ([ADR-009](../../adr/ADR-009-ownership-query-filters.md),
 [ADR-010](../../adr/ADR-010-activity-and-event-value-domains.md),
 [ADR-026](../../adr/ADR-026-mood-and-wind-as-integers.md),
 [ADR-015](../../adr/ADR-015-validation-error-contract.md)). The backend
-is under `src/backend/Athlify.Api/`. An implementation detail there is not an
+is under `src/backend/Athlify.Api/` and `src/backend/Athlify.Model/`. An implementation detail there is not an
 accepted architectural decision until it is recorded here.
 
 ## When to write an ADR

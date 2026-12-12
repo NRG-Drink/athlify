@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Hosting;
@@ -6,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints.PasswordChange;
 

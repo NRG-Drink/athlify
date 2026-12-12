@@ -1,5 +1,4 @@
 ﻿using System.Linq.Expressions;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +8,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 

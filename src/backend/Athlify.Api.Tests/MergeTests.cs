@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

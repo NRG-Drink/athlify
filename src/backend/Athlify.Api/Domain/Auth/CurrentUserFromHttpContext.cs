@@ -1,5 +1,6 @@
 ﻿using Athlify.Api.Domain.Users;
 using System.Security.Claims;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 

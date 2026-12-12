@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Database;
 

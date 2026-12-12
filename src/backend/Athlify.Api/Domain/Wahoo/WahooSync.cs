@@ -1,8 +1,11 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Athlify.Model.Activities;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Wahoo;
 
 namespace Athlify.Api.Domain.Wahoo;
 

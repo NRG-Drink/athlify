@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.SavedViews;
+using Athlify.Model.SavedViews;
 using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
 
@@ -113,9 +114,9 @@ public class SavedViewTests : WebApiTestBase
         var client = await CreateUserClientAsync();
 
         var root = await PostAsync(client, SaveMutation,
-            new { input = Input(name: new string('x', SavedViewValidation.MaxNameLength + 1)) });
+            new { input = Input(name: new string('x', SavedView.MaxNameLength + 1)) });
 
-        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedViewValidation.MaxNameLength);
+        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
     }
 
     [Test]
@@ -279,9 +280,9 @@ public class SavedViewTests : WebApiTestBase
         var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
 
         var root = await PostAsync(client, UpdateMutation,
-            new { id, input = UpdateInput(name: new string('x', SavedViewValidation.MaxNameLength + 1)) });
+            new { id, input = UpdateInput(name: new string('x', SavedView.MaxNameLength + 1)) });
 
-        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedViewValidation.MaxNameLength);
+        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
     }
 
     [Test]

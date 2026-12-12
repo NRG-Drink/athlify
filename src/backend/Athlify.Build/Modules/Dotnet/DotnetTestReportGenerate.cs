@@ -22,8 +22,12 @@ public class DotnetTestReportGenerate(IOptions<RunTestsSettings> reportSettings)
 {
     private static readonly string[] ExcludedClasses =
     [
-        "Athlify.Api.Database.Migrations*",
-        "Athlify.Api.Database.DesignTimeDbContextFactory*",
+        "Athlify.Model.Database.Migrations*",
+        "Athlify.Model.Database.DesignTimeDbContextFactory*",
+        "Athlify.Seed.Tui.SeedTuiWindow*",
+        "Athlify.Seed.Tui.SeedConfirmationDialog*",
+        "Athlify.Seed.Tui.UiProgress*",
+        "Athlify.Seed.Tui.VerbatimLabel*",
         "HotChocolate*",
         "Microsoft*",
     ];

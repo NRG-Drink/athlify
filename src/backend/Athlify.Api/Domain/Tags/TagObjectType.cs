@@ -1,4 +1,5 @@
 using HotChocolate.Types.Relay;
+using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Tags;
 

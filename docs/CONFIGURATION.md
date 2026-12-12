@@ -13,7 +13,7 @@ repository. Never commit credentials or tokens.
 | Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
 | Development users | `Athlify:DevelopmentUser` and `Athlify:DevelopmentUser:RegularUser`, each with `FirstName`, `LastName`, `Username` and `Password` (`Domain/Users/DevelopmentUserProvisioner.cs`) | In the `Development` environment, startup creates the accounts if their username is missing: the Administrator (`admin` / `admin`) and a regular user (`user` / `user`). Requests still require authentication and use the signed-in user's owner context. Never run a reachable installation in `Development` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
-| Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/seedsettings.json`. See [Sample data](SEEDING.md) |
+| Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/appsettings.json`. See [Sample data](SEEDING.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
 | Wahoo | `Wahoo:EncryptionKey` | See [Wahoo](#wahoo) |
@@ -108,7 +108,7 @@ The schema is versioned with EF Core migrations
 
 ```bash
 dotnet tool restore                      # installs the pinned dotnet-ef
-dotnet ef migrations add <Name> --project Athlify.Api --output-dir Database/Migrations
+dotnet ef migrations add <Name> --project Athlify.Model --output-dir Database/Migrations
 ```
 
 A database created before the migrations existed (the prototype used

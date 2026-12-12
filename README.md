@@ -194,6 +194,7 @@ Checks for contributors:
 
 ```bash
 dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit)
+dotnet run --project src/backend/Athlify.Seed.Tests  # tests of the seed tool
 cd src/frontend/athlify
 npm test
 npm run typecheck

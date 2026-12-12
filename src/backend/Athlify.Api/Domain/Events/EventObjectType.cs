@@ -1,5 +1,9 @@
 using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Events;
+using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Events;
 

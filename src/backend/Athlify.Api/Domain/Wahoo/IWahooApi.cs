@@ -1,3 +1,5 @@
+using Athlify.Model.Auth;
+
 namespace Athlify.Api.Domain.Wahoo;
 
 /// <summary>The part of the Wahoo Cloud API that Athlify uses.</summary>

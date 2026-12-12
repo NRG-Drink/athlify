@@ -1,12 +1,13 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

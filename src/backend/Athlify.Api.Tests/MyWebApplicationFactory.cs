@@ -15,6 +15,9 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using TUnit.AspNetCore;
 using TUnit.AspNetCore.Extensions;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests;
 

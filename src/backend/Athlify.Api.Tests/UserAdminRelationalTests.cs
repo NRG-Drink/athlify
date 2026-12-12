@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Body;
@@ -10,6 +9,16 @@ using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Athlify.Model.Activities;
+using Athlify.Model.Auth;
+using Athlify.Model.Bikes;
+using Athlify.Model.Body;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Events;
+using Athlify.Model.Gadgets;
+using Athlify.Model.Tags;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;

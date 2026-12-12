@@ -1,6 +1,7 @@
-using Athlify.Api.Database;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Common;
 

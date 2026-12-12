@@ -1,6 +1,7 @@
 using System.Reflection;
 using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
+using Athlify.Model.Common;
 
 namespace Athlify.Api.Tests;
 

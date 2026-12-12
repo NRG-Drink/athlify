@@ -29,4 +29,5 @@ README.md
 !.git/packed-refs
 !.git/refs/heads/**
 
+**/Athlify.Seed/appsettings.json
 **/seedsettings.json

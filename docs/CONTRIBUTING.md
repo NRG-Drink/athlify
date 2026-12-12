@@ -36,6 +36,7 @@ npm run lint
 npm run build
 cd ../../..
 dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no PostgreSQL server required)
+dotnet run --project src/backend/Athlify.Seed.Tests  # tests of the seed tool
 ```
 
 ## Documentation

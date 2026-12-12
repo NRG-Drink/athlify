@@ -1,7 +1,8 @@
 using System.Net.Http.Headers;
-using Athlify.Api.Database;
 using Microsoft.EntityFrameworkCore;
 using SkiaSharp;
+using Athlify.Model.Bikes;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Bikes;
 

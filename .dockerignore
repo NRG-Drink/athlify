@@ -13,4 +13,5 @@
 **/coverage
 *.log
 **/appsettings.Production.json
+**/Athlify.Seed/appsettings.json
 **/seedsettings.json

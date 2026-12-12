@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Athlify.Model.SavedViews;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;

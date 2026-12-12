@@ -1,13 +1,11 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Bikes;
 
 namespace Athlify.Api.Domain.Bikes;
 
 /// <summary>Server-side validation of <see cref="MaintenanceCycleInput"/>.</summary>
 public sealed class MaintenanceCycleValidation
 {
-    public const int MaxNameLength = 100;
-    public const int MaxDescriptionLength = 2000;
-
     /// <summary>Rule of a cycle without a parent or with both a bicycle and a gadget; reported on <c>bikeId</c>.</summary>
     public const string ExactlyOneParentRule = "EXACTLY_ONE_PARENT";
 
@@ -27,8 +25,8 @@ public sealed class MaintenanceCycleValidation
             "The last service date must not be in the future.", "lastServiceDate", DateInFutureRule);
         errors.AddIf((input.BikeId is null) == (input.GadgetId is null),
             "A maintenance cycle belongs to exactly one bicycle or one gadget.", "bikeId", ExactlyOneParentRule);
-        errors.Text(input.Name, "name", MaxNameLength, required: true);
-        errors.Text(input.Description, "description", MaxDescriptionLength, required: false);
+        errors.Text(input.Name, "name", MaintenanceCycle.MaxNameLength, required: true);
+        errors.Text(input.Description, "description", MaintenanceCycle.MaxDescriptionLength, required: false);
         errors.AddIf(input.IntervalDistance is null && input.IntervalDays is null,
             "Set an interval in kilometers or in days.", "intervalDistance", IntervalRequiredRule);
         errors.AddIf(input.IntervalDistance <= 0,

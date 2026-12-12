@@ -1,5 +1,7 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -46,8 +48,8 @@ public class GadgetTests : WebApiTestBase
         var cases = new (object Input, string Field, string? Rule, int? MaxLength)[]
         {
             (GadgetInput(brand: " "), "brand", null, null),
-            (GadgetInput(nickname: new string('a', EquipmentValidation.MaxNameLength + 1)),
-                "nickname", ValidationErrors.TooLongRule, EquipmentValidation.MaxNameLength),
+            (GadgetInput(nickname: new string('a', Equipment.MaxNameLength + 1)),
+                "nickname", ValidationErrors.TooLongRule, Equipment.MaxNameLength),
             (GadgetInput(price: -5m), "price", EquipmentValidation.PriceNegativeRule, null),
             (GadgetInput(price: EquipmentValidation.MaxPrice + 0.01m), "price", EquipmentValidation.PriceTooLargeRule, null),
             (GadgetInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
@@ -179,10 +181,10 @@ public class MaintenanceCycleTests : WebApiTestBase
             (CycleInput(bikeId: bike, intervalDistance: null, intervalDays: 0),
                 "intervalDays", MaintenanceCycleValidation.IntervalNotPositiveRule, null),
             (CycleInput(bikeId: bike, name: " "), "name", null, null),
-            (CycleInput(bikeId: bike, name: new string('a', MaintenanceCycleValidation.MaxNameLength + 1)),
-                "name", ValidationErrors.TooLongRule, MaintenanceCycleValidation.MaxNameLength),
-            (CycleInput(bikeId: bike, description: new string('a', MaintenanceCycleValidation.MaxDescriptionLength + 1)),
-                "description", ValidationErrors.TooLongRule, MaintenanceCycleValidation.MaxDescriptionLength),
+            (CycleInput(bikeId: bike, name: new string('a', MaintenanceCycle.MaxNameLength + 1)),
+                "name", ValidationErrors.TooLongRule, MaintenanceCycle.MaxNameLength),
+            (CycleInput(bikeId: bike, description: new string('a', MaintenanceCycle.MaxDescriptionLength + 1)),
+                "description", ValidationErrors.TooLongRule, MaintenanceCycle.MaxDescriptionLength),
         };
 
         foreach (var (input, field, rule, maxLength) in cases)
