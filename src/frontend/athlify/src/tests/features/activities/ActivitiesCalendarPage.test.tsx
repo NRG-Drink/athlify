@@ -274,6 +274,19 @@ describe('ActivitiesCalendarPage', () => {
     })
   })
 
+  it('moves the focus back to the slider after clearing a rating', async () => {
+    const { user } = render()
+    const dialog = await openEdit(user)
+    const wind = within(dialog).getByRole('slider', { name: 'Wind' })
+    wind.focus()
+    await user.keyboard('2')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Wind leeren' }))
+
+    expect(wind).toHaveFocus()
+    expect(wind).toHaveAttribute('aria-valuetext', 'Nicht gesetzt')
+  })
+
   it('shows the elapsed time hint behind an info button', async () => {
     const { user } = render()
     const dialog = await openEdit(user)
