@@ -7,6 +7,7 @@ import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuRotateCcw } from 'react-icons/lu'
 import { Page, PageEmptyState } from '../../components/Page'
+import { GridPageControls } from '../../components/ag-grid/GridPageControls'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
@@ -14,7 +15,6 @@ import { equipmentLabel } from '../../lib/equipment'
 import { knownIds, type FilterOption } from './activityFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
-import { ActivitiesGridControls } from './ActivitiesGridControls'
 import { useCreateActivityType } from '../../hooks/useCreateActivityType'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
@@ -162,7 +162,12 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 
   return (
     <Stack gap="6">
-      <ActivitiesGridControls filters={pageState.filters} views={pageState.views} />
+      <GridPageControls
+        namespace="activities"
+        filters={pageState.filters}
+        views={pageState.views}
+        defaultOpen
+      />
       <ActivitiesTable
         query={query}
         filterModel={pageState.filterModel}

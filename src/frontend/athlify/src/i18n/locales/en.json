@@ -1369,6 +1369,16 @@
     },
     "eventTypes": {
       "new": "New event type"
+    },
+    "pageControls": {
+      "title": "Views & filters",
+      "quickFilter": "Quick filter",
+      "from": "From",
+      "to": "To",
+      "filterActions": "Filter actions",
+      "filterYtd": "Year to date",
+      "resetFilters": "Reset filters",
+      "invalidDate": "Enter a valid date."
     }
   }
 }

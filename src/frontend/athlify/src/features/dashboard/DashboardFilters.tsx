@@ -1,8 +1,8 @@
-import { Box, Button, Collapsible, Field, Flex, Stack, Text } from '@chakra-ui/react'
+import { Box, Button, Field, Flex, Stack, Text } from '@chakra-ui/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronRight } from 'react-icons/lu'
 import { BorderedGroup } from '../../components/BorderedGroup'
+import { ControlsPanel } from '../../components/ControlsPanel'
 import { RelativeDateField } from '../../components/RelativeDateField'
 import { groupings } from '../../lib/aggregate'
 import { compareModes, type CompareMode } from '../../lib/compareRange'
@@ -160,137 +160,115 @@ export function DashboardFilters({
   const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
 
   return (
-    <Collapsible.Root open={open} onOpenChange={(details) => onOpenChange(details.open)}>
-      <Box
-        display="grid"
-        bg="bg.panel"
-        gap="2"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="15px"
-        p="3"
-      >
-        <Collapsible.Trigger display="flex" gap="2" alignItems="center">
-          <Collapsible.Indicator transition="transform 0.2s" _open={{ transform: 'rotate(90deg)' }}>
-            <LuChevronRight />
-          </Collapsible.Indicator>
-          <Text>{t('dashboard.filters.title')}</Text>
-        </Collapsible.Trigger>
-        <Collapsible.Content>
-          <Stack gap="3">
-            <Box w={{ base: 'full', md: 'auto' }}>
-              <SavedViewPicker views={views} texts={viewTexts} size="sm" />
-            </Box>
-            <SavedViewsFeedback views={views} texts={viewTexts} />
-
-            <BorderedGroup label={t('savedViews.filterGroup')}>
-              <Stack gap="3">
-                <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
-                  <ChipGroup label={t('dashboard.filters.period')}>
-                    {periods.map((period) => (
-                      <Button
-                        key={period}
-                        size="xs"
-                        variant={state.period === period ? 'solid' : 'outline'}
-                        aria-pressed={state.period === period}
-                        onClick={() => state.setPeriod(period)}
-                      >
-                        {t(`dashboard.filters.periods.${period}`)}
-                      </Button>
-                    ))}
-                  </ChipGroup>
-                  <Flex gap="2" w={{ base: 'full', sm: 'auto' }}>
-                    <RangeField
-                      label={t('dashboard.filters.from')}
-                      committed={state.rangeInput.from}
-                      onCommit={state.setFrom}
-                    />
-                    <RangeField
-                      label={t('dashboard.filters.to')}
-                      committed={state.rangeInput.to}
-                      onCommit={state.setTo}
-                    />
-                  </Flex>
-                  <Button size="sm" variant="outline" onClick={state.reset}>
-                    {t('dashboard.filters.reset')}
-                  </Button>
-                </Flex>
-
-                <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
-                  <ChipGroup label={t('dashboard.filters.compare')}>
-                    {compareOptions.map((option) => {
-                      const selected = (compareMode ?? 'off') === option
-                      return (
-                        <Button
-                          key={option}
-                          size="xs"
-                          variant={selected ? 'solid' : 'outline'}
-                          aria-pressed={selected}
-                          disabled={unbounded && option !== 'off'}
-                          onClick={() =>
-                            state.setCompareMode(option === 'off' ? undefined : option)
-                          }
-                        >
-                          {t(`dashboard.filters.compareModes.${option}`)}
-                        </Button>
-                      )
-                    })}
-                  </ChipGroup>
-                </Flex>
-                {unbounded && (
-                  <Text fontSize="xs" color="fg.muted">
-                    {t('dashboard.filters.compareAllHint')}
-                  </Text>
-                )}
-
-                <Stack gap="2">
-                  <ToggleChips
-                    label={t('dashboard.filters.type')}
-                    list={types}
-                    selectedIds={state.filters.typeIds ?? []}
-                    onChange={state.setTypeIds}
-                  />
-
-                  <ChipGroup label={t('dashboard.filters.grouping')}>
-                    {groupings.map((grouping) => (
-                      <Button
-                        key={grouping}
-                        size="xs"
-                        variant={state.grouping === grouping ? 'solid' : 'outline'}
-                        aria-pressed={state.grouping === grouping}
-                        onClick={() => state.setGrouping(grouping)}
-                      >
-                        {t(`dashboard.grouping.${grouping}`)}
-                      </Button>
-                    ))}
-                  </ChipGroup>
-
-                  <ChipGroup label={t('dashboard.filters.layout')}>
-                    {dashboardLayouts.map((layout) => (
-                      <Button
-                        key={layout}
-                        size="xs"
-                        variant={state.layout === layout ? 'solid' : 'outline'}
-                        aria-pressed={state.layout === layout}
-                        onClick={() => state.setLayout(layout)}
-                      >
-                        {t(`dashboard.filters.layouts.${layout}`)}
-                      </Button>
-                    ))}
-                  </ChipGroup>
-
-                  <ToggleChips
-                    label={t('dashboard.filters.tags')}
-                    list={tags}
-                    selectedIds={state.filters.tagIds ?? []}
-                    onChange={state.setTagIds}
-                  />
-                </Stack>
-              </Stack>
-            </BorderedGroup>
-          </Stack>
-        </Collapsible.Content>
+    <ControlsPanel title={t('pageControls.title')} open={open} onOpenChange={onOpenChange}>
+      <Box w={{ base: 'full', md: 'auto' }}>
+        <SavedViewPicker views={views} texts={viewTexts} size="sm" />
       </Box>
-    </Collapsible.Root>
+      <SavedViewsFeedback views={views} texts={viewTexts} />
+
+      <BorderedGroup label={t('savedViews.filterGroup')}>
+        <Stack gap="3">
+          <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
+            <ChipGroup label={t('dashboard.filters.period')}>
+              {periods.map((period) => (
+                <Button
+                  key={period}
+                  size="xs"
+                  variant={state.period === period ? 'solid' : 'outline'}
+                  aria-pressed={state.period === period}
+                  onClick={() => state.setPeriod(period)}
+                >
+                  {t(`dashboard.filters.periods.${period}`)}
+                </Button>
+              ))}
+            </ChipGroup>
+            <Flex gap="2" w={{ base: 'full', sm: 'auto' }}>
+              <RangeField
+                label={t('dashboard.filters.from')}
+                committed={state.rangeInput.from}
+                onCommit={state.setFrom}
+              />
+              <RangeField
+                label={t('dashboard.filters.to')}
+                committed={state.rangeInput.to}
+                onCommit={state.setTo}
+              />
+            </Flex>
+            <Button size="sm" variant="outline" onClick={state.reset}>
+              {t('dashboard.filters.reset')}
+            </Button>
+          </Flex>
+
+          <Flex wrap="wrap" align="end" columnGap="4" rowGap="2">
+            <ChipGroup label={t('dashboard.filters.compare')}>
+              {compareOptions.map((option) => {
+                const selected = (compareMode ?? 'off') === option
+                return (
+                  <Button
+                    key={option}
+                    size="xs"
+                    variant={selected ? 'solid' : 'outline'}
+                    aria-pressed={selected}
+                    disabled={unbounded && option !== 'off'}
+                    onClick={() => state.setCompareMode(option === 'off' ? undefined : option)}
+                  >
+                    {t(`dashboard.filters.compareModes.${option}`)}
+                  </Button>
+                )
+              })}
+            </ChipGroup>
+          </Flex>
+          {unbounded && (
+            <Text fontSize="xs" color="fg.muted">
+              {t('dashboard.filters.compareAllHint')}
+            </Text>
+          )}
+
+          <Stack gap="2">
+            <ToggleChips
+              label={t('dashboard.filters.type')}
+              list={types}
+              selectedIds={state.filters.typeIds ?? []}
+              onChange={state.setTypeIds}
+            />
+
+            <ChipGroup label={t('dashboard.filters.grouping')}>
+              {groupings.map((grouping) => (
+                <Button
+                  key={grouping}
+                  size="xs"
+                  variant={state.grouping === grouping ? 'solid' : 'outline'}
+                  aria-pressed={state.grouping === grouping}
+                  onClick={() => state.setGrouping(grouping)}
+                >
+                  {t(`dashboard.grouping.${grouping}`)}
+                </Button>
+              ))}
+            </ChipGroup>
+
+            <ChipGroup label={t('dashboard.filters.layout')}>
+              {dashboardLayouts.map((layout) => (
+                <Button
+                  key={layout}
+                  size="xs"
+                  variant={state.layout === layout ? 'solid' : 'outline'}
+                  aria-pressed={state.layout === layout}
+                  onClick={() => state.setLayout(layout)}
+                >
+                  {t(`dashboard.filters.layouts.${layout}`)}
+                </Button>
+              ))}
+            </ChipGroup>
+
+            <ToggleChips
+              label={t('dashboard.filters.tags')}
+              list={tags}
+              selectedIds={state.filters.tagIds ?? []}
+              onChange={state.setTagIds}
+            />
+          </Stack>
+        </Stack>
+      </BorderedGroup>
+    </ControlsPanel>
   )
 }

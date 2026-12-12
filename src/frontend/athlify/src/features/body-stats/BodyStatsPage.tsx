@@ -5,6 +5,7 @@ import { LuActivity, LuPlus } from 'react-icons/lu'
 import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page, PageEmptyState } from '../../components/Page'
+import { GridPageControls } from '../../components/ag-grid/GridPageControls'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
 import { buildBodyStatsChartView } from './bodyStatsChartView'
@@ -13,7 +14,6 @@ import type { BodyStatsChartSelection } from './BodyStatsGridState'
 import { newMeasurementInput } from './bodyStatsForm'
 import { BodyStatsGrid } from './BodyStatsGrid'
 import { getGridQuery } from './BodyStatsGridQuery'
-import { BodyStatsPageControls } from './BodyStatsPageControls'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
 import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
@@ -110,7 +110,8 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
 
       {!overview.isEmpty && (
         <Stack gap="6">
-          <BodyStatsPageControls
+          <GridPageControls
+            namespace="bodyStats"
             filters={state.filters}
             views={state.views}
             open={preferences.controlsOpen}
