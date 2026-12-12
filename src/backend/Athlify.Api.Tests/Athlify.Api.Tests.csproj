@@ -16,9 +16,11 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Athlify.Api\Athlify.Api.csproj" />
+		<ProjectReference Include="..\Athlify.Seed\Athlify.Seed.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
+	  <None Include="..\Athlify.Seed\seedsettings.example.json" Link="Seeding\seedsettings.example.json" CopyToOutputDirectory="PreserveNewest" />
 	  <None Update="AuthEndpoints\HashUpgrade\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>

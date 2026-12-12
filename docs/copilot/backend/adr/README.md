@@ -18,6 +18,7 @@ considered before creating a backend-specific ADR.
 | [ADR-013](ADR-013-admin-user-management.md) | Admin user management bypasses the Owner filter for `User` only and checks the role in the database | Proposed |
 | [ADR-023](ADR-023-password-hashing.md) | Passwords are hashed with the ASP.NET Core PBKDF2 hasher and upgraded at login | Proposed |
 | [ADR-024](ADR-024-first-run-setup.md) | First-run setup derives its state from the data and is protected by an in-memory setup token | Proposed |
+| [ADR-025](ADR-025-seed-command-line-tool.md) | Sample data comes from a separate command line tool that clears areas, not markers | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md). Ownership

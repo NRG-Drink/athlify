@@ -1,0 +1,7 @@
+# Optional override that publishes PostgreSQL on the loopback interface so that
+# the seed tool can reach it. See docs/SEEDING.md.
+#   docker compose -f compose.yaml -f compose.seed.yaml up -d
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"

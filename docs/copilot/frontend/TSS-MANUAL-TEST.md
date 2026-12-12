@@ -5,11 +5,9 @@ Checklist to confirm that TSS behaves as expected in the UI. Record the result o
 
 ## Prepare
 
-The sample-data tests that previously populated a configured PostgreSQL
-instance were removed with the PostgreSQL-dependent test workflow. No sample
-activity seeder is currently provided. The scenarios below remain expected-
-value references; reproduce them by creating equivalent activities manually
-if performing this QA checklist.
+1. Run `clear activities` to start from an empty activity list (optional; see [`SEEDING.md`](../../SEEDING.md)).
+2. For a realistic data set, run `seed activities` first: about 80 % of the rows get a TSS. An area that already has rows is skipped, so this has to come before the TSS data.
+3. Run `seed tss`: it inserts the scenario (`tss-scenario`) and the training story (`tss-story`) relative to today.
 
 ## Scenario data
 

@@ -47,14 +47,14 @@ This document describes the technical context for changes to the repository. The
 
 ```text
 src/backend/
-├── Athlify.slnx                    # solution (API + tests)
+├── Athlify.slnx                    # solution (API, tests, seed tool)
 ├── dotnet-tools.json               # pinned dotnet-ef tool
 ├── Athlify.Api/
-│   ├── Program.cs                  # DI, DbContext (not pooled), GraphQL, cost limits, migrate/provision/seed
+│   ├── Program.cs                  # DI, DbContext (not pooled), GraphQL, cost limits, migrate/provision
 │   ├── Database/
 │   │   ├── AthlifyDbContext.cs     # DbSets, Owner and NotDeleted query filters, owner and timestamp stamping
 │   │   ├── Configurations/         # keys, indexes, foreign keys and the check constraint per entity
-│   │   ├── Migrations/             # EF Core migrations (domain model and seed markers)
+│   │   ├── Migrations/             # EF Core migrations (domain model)
 │   │   └── DesignTimeDbContextFactory.cs
 │   ├── Domain/
 │   │   ├── Common/                 # Entity, Equipment, IOwned, Source, DomainErrors, ValidationErrors, Links, Projection
@@ -64,6 +64,7 @@ src/backend/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
+├── Athlify.Seed/                   # command line tool for sample data (seed, clear, status, interactive screen), ISeeder per area
 └── Athlify.Api.Tests/              # TUnit endpoint tests using InMemory and SQLite; no PostgreSQL test server
 ```
 
@@ -152,8 +153,8 @@ src/backend/
   (`RoleChanged`), a password reset does so too (`PasswordChanged`).
   `deleteUser` removes the user with everything they own in one `SaveChanges`:
   `UserDataDeletion` finds every `IOwned` entity through the model and removes
-  its rows with all query filters off, so soft-deleted activities go too,
-  plus the seed markers. PostgreSQL would cascade through the foreign keys,
+  its rows with all query filters off, so soft-deleted activities go too.
+  PostgreSQL would cascade through the foreign keys,
   but the InMemory tests have no foreign-key actions. Nobody can delete their
   own account (`CANNOT_DELETE_SELF`), which also keeps the last Administrator. Role
   changes and deletions run through one serializable-transaction helper
@@ -181,10 +182,20 @@ src/backend/
   as an error at startup, and `/health/ready` answers `503` until none are left.
 - With it on, the API applies pending migrations at startup and, only in the
   `Development` environment, provisions the development Administrator and a
-  regular development user (`user`/`user`) on every start. Sample data is not
-  written at startup; the former explicit PostgreSQL-backed sample-data tests
-  have been removed, so the repository currently provides no sample-data
-  seeder.
+  regular development user (`user`/`user`) on every start. Sample data is never written at startup: the command line tool
+  `Athlify.Seed` ([ADR-025](adr/ADR-025-seed-command-line-tool.md), usage in
+  [`SEEDING.md`](../../SEEDING.md)) inserts, clears and counts random Events, Activities (with tags; merged
+  activities with hidden originals), Garage equipment (bicycles, one of them
+  deactivated, gadgets and maintenance cycles; assigned to activities without a
+  bicycle) and Body-Stats for the user named by `--user`. It runs against any
+  PostgreSQL connection, uses `AthlifyDbContext` with the target user as current
+  user, skips areas that already have rows and refuses non-local hosts without
+  `--force`. Its `seed`, `clear` and `status` commands and the interactive screen
+  (Terminal.Gui, opened by `tui` or without a command) are two adapters over
+  `ISeedOperations`, which resolves the connection (argument, name in the
+  untracked `seedsettings.json`, environment variable, saved default), the target
+  and the areas, applies `TargetGuard` and requires explicit approval for
+  destructive operations.
 - Authenticated sessions and owner-scoped access are implemented. Dashboard
   analysis is not.
 - `WahooSync` previews and imports rides. It reads all pages through

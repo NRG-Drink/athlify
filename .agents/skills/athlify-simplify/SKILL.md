@@ -4,7 +4,6 @@ description: >
   Simplifies recently changed Athlify code for clarity and maintainability while
   preserving behavior. Use after implementing code changes or when explicitly
   asked to simplify/refine code; stay within the task's touched scope.
-model: opus
 ---
 
 # Athlify Simplify
