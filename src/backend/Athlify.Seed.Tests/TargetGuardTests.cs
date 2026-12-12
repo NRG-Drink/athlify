@@ -1,8 +1,9 @@
 using Athlify.Seed.Core;
 using Athlify.Seed.Safety;
 
-namespace Athlify.Api.Tests.Seeding;
+namespace Athlify.Seed.Tests;
 
+[Category("Seed")]
 public class TargetGuardTests
 {
     private readonly TargetGuard guard = new();

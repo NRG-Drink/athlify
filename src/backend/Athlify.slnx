@@ -4,5 +4,6 @@
   <Project Path="Athlify.AppHost/Athlify.AppHost.csproj" />
   <Project Path="Athlify.Build/Athlify.Build.csproj" />
   <Project Path="Athlify.Model/Athlify.Model.csproj" />
+  <Project Path="Athlify.Seed.Tests/Athlify.Seed.Tests.csproj" />
   <Project Path="Athlify.Seed/Athlify.Seed.csproj" />
 </Solution>

@@ -1,6 +1,6 @@
 using Athlify.Seed.Core;
 
-namespace Athlify.Api.Tests.Seeding;
+namespace Athlify.Seed.Tests;
 
 /// <summary>Seed tool settings that do not depend on the process environment or a settings file.</summary>
 internal sealed class TestRuntimeConfiguration(

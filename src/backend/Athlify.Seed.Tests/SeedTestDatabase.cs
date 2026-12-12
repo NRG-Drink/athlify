@@ -1,11 +1,14 @@
-using Athlify.Api.Database;
-using Athlify.Api.Domain.Users;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Athlify.Seed.Core;
 using Athlify.Seed.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
-namespace Athlify.Api.Tests.Seeding;
+namespace Athlify.Seed.Tests;
 
 /// <summary>An empty SQLite database with the real model, shared by the contexts of several users.</summary>
 public sealed class SeedTestDatabase : IAsyncDisposable, ISeedTargetProvider
