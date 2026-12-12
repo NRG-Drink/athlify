@@ -1,7 +1,7 @@
-using Athlify.Api.Domain.Activities;
-using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Events;
-using Athlify.Api.Domain.Tags;
+using Athlify.Model.Activities;
+using Athlify.Model.Common;
+using Athlify.Model.Events;
+using Athlify.Model.Tags;
 using Athlify.Seed.Core;
 using Microsoft.EntityFrameworkCore;
 

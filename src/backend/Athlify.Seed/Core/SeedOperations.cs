@@ -55,7 +55,7 @@ public sealed class SeedOperations(
             ? connectionString
             : throw new SeedException(
                 $"No connection. Pass --connection or --connection-name, set the environment variable {SeedRuntimeConfiguration.ConnectionVariable}, "
-                + $"or set a default connection in {SeedRuntimeConfiguration.SettingsFile}.");
+                + $"or set a default connection in {Program.SettingsFile}.");
     }
 
     public async Task<SeedOperationResult> RunAsync(

@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Tags;
+using Athlify.Model.Tags;
 using Athlify.Seed.Core;
 using Microsoft.EntityFrameworkCore;
 

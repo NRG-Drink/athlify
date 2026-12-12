@@ -1,5 +1,5 @@
-using Athlify.Api.Domain.Activities;
-using Athlify.Api.Domain.Tags;
+using Athlify.Model.Activities;
+using Athlify.Model.Tags;
 using Athlify.Seed.Core;
 using Bogus;
 

@@ -10,21 +10,23 @@
 
 	<ItemGroup>
 		<PackageReference Include="Bogus" Version="35.6.5" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
 		<PackageReference Include="System.CommandLine" Version="3.0.0" />
+		<PackageReference Include="System.Text.Json" Version="11.0.1" />
 		<PackageReference Include="Terminal.Gui" Version="2.6.0" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Update="seedsettings.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
-	<!-- Removes the copy of an earlier build after seedsettings.json was deleted. -->
-	<Target Name="RemoveDeletedSeedSettings" BeforeTargets="Build" Condition="!Exists('seedsettings.json')">
-		<Delete Files="$(OutDir)seedsettings.json" />
+	<!-- Removes the copy of an earlier build after appsettings.json was deleted. -->
+	<Target Name="RemoveDeletedSettings" BeforeTargets="Build" Condition="!Exists('appsettings.json')">
+		<Delete Files="$(OutDir)appsettings.json" />
 	</Target>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Athlify.Api\Athlify.Api.csproj" />
+		<ProjectReference Include="..\Athlify.Model\Athlify.Model.csproj" />
 	</ItemGroup>
 
 </Project>

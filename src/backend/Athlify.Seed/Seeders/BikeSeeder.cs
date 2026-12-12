@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Bikes;
+using Athlify.Model.Bikes;
 using Athlify.Seed.Core;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
