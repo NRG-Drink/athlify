@@ -89,8 +89,8 @@ src/frontend/athlify/src/
 ├── app/              # views without a domain (NotFoundPage, RouteErrorPage)
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
-├── components/       # domain-free building blocks (Page, QueryBoundary, DataTable,
-│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, BrandMark, toggles, switcher)
+├── components/       # domain-free building blocks (Page, QueryBoundary, ControlsPanel,
+│                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, Wordmark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
 ├── relay/            # Relay environment
