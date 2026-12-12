@@ -6,15 +6,14 @@
 
 ## Overview
 
-The frontend will provide the responsive, bilingual user interface for
+The frontend provides the responsive, bilingual user interface for
 Athlify's personal cycling data. It consumes the backend contract and does not
 own persistence, authorization or domain calculations.
 
 ## Architecture Style
 
-The target architecture is a modular single-page application built from
-separate domain views and shared presentation modules. It uses React 19,
-TypeScript and Vite.
+The frontend is a modular single-page application built from separate domain
+views and shared presentation modules. It uses React 19, TypeScript and Vite.
 
 ## Technology Stack
 
@@ -51,14 +50,13 @@ This document describes the technical context for frontend changes. The function
 ## Current frontend state
 
 The frontend is under `../../../src/frontend/athlify/`. It is a standalone
-npm package with its own `package.json` and `package-lock.json`. It is an app
-shell with three implemented domain slices: Body-Stats is the reference for
-domain pages (see [Domain page pattern](#domain-page-pattern)), and Activities
-and Events are list slices with editing. The Activities page lists activities
+npm package with its own `package.json` and `package-lock.json`. It has a page for each domain area; Body-Stats is the reference for domain
+pages (see [Domain page pattern](#domain-page-pattern)), and Activities and
+Events are lists with editing. The Activities page lists activities
 from the backend connection in AG Grid, applies URL-backed external and
 column filters and multi-column server sorting, automatically loads cursor
 pages while scrolling, edits supported values directly in cells, and adds,
-duplicates and deletes activities through their respective flows.
+deletes and merges activities through their respective flows.
 Saved views include filters, sorting and column layout and are stored per user
 on the server ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)); newly
 created activities and any existing rows the user pins can remain temporarily
@@ -487,7 +485,9 @@ flowchart LR
 
 ## Scalability
 
-- Current capacity: Technology-exploration app shell; no product behavior.
+- Current capacity: One user's data. The grids load cursor pages while
+  scrolling; the Dashboard and the calendar aggregate activities in the browser
+  ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)).
 - Scaling strategy: Keep views and shared UI modules independently replaceable;
   defer deployment-specific scaling decisions.
 - Known bottlenecks: Backend API and synchronization performance are outside

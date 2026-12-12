@@ -33,9 +33,9 @@ maintaining project context.
 ## Implementation context
 
 The repository contains a GraphQL backend with the owner-scoped domain model
-(`src/backend/`) and a React/TypeScript frontend app shell
-(`src/frontend/athlify/`). The AI documentation explains how to work safely
-with that current state:
+(`src/backend/`) and a React/TypeScript frontend (`src/frontend/athlify/`)
+with a page for each domain area. The AI documentation explains how to work
+safely with that current state:
 
 - [`copilot/README.md`](copilot/README.md) — central AI documentation index
 - [`copilot/frontend/README.md`](copilot/frontend/README.md) — frontend scope,

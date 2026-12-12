@@ -7,13 +7,13 @@ Technical detail documentation for the functional concept in [`CONCEPT.md`](CONC
 Athlify consists of a frontend, a web API and a database. The frontend communicates with the backend. The backend processes domain rules, stores personal data and integrates with Wahoo.
 
 This is the target architecture. The current repository contains a
-React/TypeScript frontend app shell and a GraphQL backend with the
+React/TypeScript frontend and a GraphQL backend with the
 owner-scoped domain model (Activities with merged activities, Garage, tags, Body-Stats and
 Events), authenticated sessions, the responsive Garage overview and the Wahoo
 account connection and synchronization (not yet verified against Wahoo).
-Dashboard analysis is still planned. The frontend calls the
-backend for Body-Stats, Activities, Events, Settings, user management, the
-Dashboard and Garage equipment.
+The frontend computes the Dashboard analyses. It calls the backend for
+Body-Stats, Activities, Events, Settings, user management, the Dashboard and
+Garage equipment.
 
 ```mermaid
 flowchart LR

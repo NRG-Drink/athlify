@@ -8,7 +8,7 @@ The application provides a German and English user interface. Project documentat
 
 | Layer | Technology | Status | Rationale |
 |---|---|---|---|
-| Frontend | React, TypeScript, Vite | Prototype app shell | Component-based UI, static typing and fast development |
+| Frontend | React, TypeScript, Vite | In use | Component-based UI, static typing and fast development |
 | UI components | Chakra UI v3 | Proposed | Accessible components, theming and light/dark mode ([ADR-002](../copilot/frontend/adr/ADR-002-chakra-ui-component-system.md)) |
 | Localization | i18next / react-i18next | Proposed | German and English UI from translation resources ([ADR-003](../copilot/frontend/adr/ADR-003-i18next-localization.md)) |
 | Backend | ASP.NET Core with C# (.NET 10) | Domain model implemented | Strongly typed web API and support for authentication and background tasks |

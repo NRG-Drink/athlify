@@ -76,7 +76,7 @@ Priorities (Must/Should/Could Have) are in the
   Wahoo synchronization is implemented but not yet verified against Wahoo.
   The Dashboard analyses are computed in the frontend; there is no backend
   analytics module.
-- The frontend app shell exists under `src/frontend/athlify/`. The Body-Stats
+- The frontend is under `src/frontend/athlify/`. The Body-Stats
   page, the Activities list (with add, edit, delete and merge), the Settings
   page (profile, language and password), the Events management page and the
   Administrator-only user management are implemented and talk to the backend,

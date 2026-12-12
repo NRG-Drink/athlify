@@ -6,13 +6,11 @@
 
 ## Overview
 
-Athlify is planned as a web application with a bilingual frontend, a backend
-API, persistent personal data and a Wahoo integration. The current repository
-contains an ASP.NET Core, Hot Chocolate GraphQL and PostgreSQL (EF Core, Npgsql)
+Athlify is a web application with a bilingual frontend, a backend
+API, persistent personal data and a Wahoo integration. The repository contains an ASP.NET Core, Hot Chocolate GraphQL and PostgreSQL (EF Core, Npgsql)
 backend (`src/backend/`) with the owner-scoped domain model, and a
-React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
-the Activities list with add, edit, delete and merge already call the
-API. Users can connect Wahoo and import their rides; this is not yet verified
+React/TypeScript frontend (`src/frontend/athlify/`) with a page for each
+domain area. Users can connect Wahoo and import their rides; this is not yet verified
 against Wahoo. The Dashboard computes its analyses in the frontend. Planned
 architecture must not be presented as implemented behavior.
 
@@ -21,7 +19,7 @@ documentation root.
 
 ## Architecture Style
 
-The target is a modular application with separated frontend views, backend
+Athlify is a modular application with separated frontend views, backend
 domain areas, persistence and integration boundaries. The backend domain
 areas and authentication exist; there is no backend analytics module.
 
@@ -39,17 +37,17 @@ flowchart LR
 
 | Layer | Technology | Status |
 | --- | --- | --- |
-| Frontend | React 19, TypeScript, Vite | App shell |
+| Frontend | React 19, TypeScript, Vite | In use |
 | UI components | Chakra UI v3 ([ADR-002](frontend/adr/ADR-002-chakra-ui-component-system.md)) | Proposed |
 | Localization | i18next ([ADR-003](frontend/adr/ADR-003-i18next-localization.md)) | Proposed |
 | API contract | GraphQL via Hot Chocolate ([ADR-001](adr/ADR-001-graphql-api-contract.md)) | Proposed; implemented for the domain areas |
 | Validation errors | Field, stable rule id and limit extensions, translated by the client ([ADR-015](adr/ADR-015-validation-error-contract.md)) | Proposed; users and Garage inputs |
 | Backend | ASP.NET Core (.NET 10) | Domain model implemented |
 | Database | PostgreSQL through Docker Compose in production and Aspire in development, EF Core migrations ([ADR-011](backend/adr/ADR-011-ef-core-migrations.md)) | In use |
-| Ownership | EF Core query filters behind `ICurrentUser` ([ADR-009](adr/ADR-009-ownership-query-filters.md)) | Proposed; implemented with a development user |
+| Ownership | EF Core query filters behind `ICurrentUser` ([ADR-009](adr/ADR-009-ownership-query-filters.md)) | Proposed; implemented for the signed-in user |
 | Test persistence | EF Core InMemory and SQLite in-memory | Endpoint tests use InMemory or SQLite according to the behavior under test; no PostgreSQL server is required |
 | Tests | TUnit (backend); Vitest and React Testing Library (frontend) | In use |
-| Authentication | Backend-owned authentication and authorization | Planned |
+| Authentication | Backend-owned authentication and authorization | In use |
 | External integration | Wahoo Cloud API through backend synchronization | Connection and synchronization implemented, not yet verified against Wahoo |
 
 See the [technology stack](../concept/technology-stack.md) and the
@@ -70,9 +68,9 @@ and ownership, and delegates to domain modules and persistence.
 
 ### Domain Modules
 
-The planned modules cover authentication and user assignment, Administrator
-user management, Activities and Wahoo synchronization, Dashboard analysis,
-Garage, Body-Stats and Events. Administrators retain the complete personal
+The modules cover authentication and user assignment, Administrator user
+management, Activities and Wahoo synchronization, Garage, Body-Stats and
+Events; the frontend computes the Dashboard analysis. Administrators retain the complete personal
 user experience.
 
 ### Persistence and Integration Boundaries
@@ -110,7 +108,7 @@ See the [security concept](../concept/security.md) and
 ## Scalability
 
 - Current capacity: backend on a single PostgreSQL instance, with sample
-  data only after the seed tool ran (`docs/SEEDING.md`); the Body-Stats page calls it.
+  data only after the seed tool ran (`docs/SEEDING.md`).
 - Scaling strategy: self-hosted for individual users. The initial deployment
   uses one PostgreSQL instance and one Docker Compose project
   ([testing and deployment](../concept/testing-deployment.md)).

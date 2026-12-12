@@ -33,7 +33,7 @@ filters, server sorting, saved views, column layout, cursor scrolling and
 add/edit/delete/merge, the Settings page, the Events management page and the
 Administrator-only user management are implemented, as are a first Dashboard
 and the responsive Garage overview for bicycles, gadgets and maintenance.
-Do not present the implemented slices as completed product functionality.
+Check the source code before describing a function as implemented.
 
 ## Documentation map
 
@@ -112,9 +112,8 @@ src/
   Body-Stats and Events, on PostgreSQL with EF Core migrations. Authenticated
   sessions and bicycle-photo HTTP endpoints are implemented. See
   [`backend/SAD.md`](backend/SAD.md).
-- **Frontend**: Chakra UI, react-router-dom and i18next app
-  shell with the App Layout, a Body-Stats domain page, and an
-  Activities grid with URL-backed filters and sorting, saved
+- **Frontend**: Chakra UI, react-router-dom and i18next application with
+  the App Layout, a Body-Stats domain page, and an Activities grid with URL-backed filters and sorting, saved
   views stored per user, cursor scrolling and add, edit, delete and merge, a Settings page
   for profile, language and password, a backend-backed Events management page
   and Administrator-only user management, a first Dashboard and the

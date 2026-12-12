@@ -79,7 +79,7 @@ src/
 └── frontend/athlify/     # React/Vite app (standalone npm package)
 ```
 
-The planned target stack is described in the
+The reasons for each choice are described in the
 [technology stack](docs/concept/technology-stack.md). Architecture decisions
 are recorded as ADRs (see [Documentation](#documentation)).
 
