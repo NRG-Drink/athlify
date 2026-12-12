@@ -5,20 +5,20 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Status](https://img.shields.io/badge/status-prototype-orange)
 
 ## Table of Contents
 
 - [Athlify](#athlify)
   - [Table of Contents](#table-of-contents)
   - [Overview \& Features](#overview--features)
+    - [Modules](#modules)
+    - [Notable achievements](#notable-achievements)
   - [Tech Stack \& Sources](#tech-stack--sources)
   - [Documentation](#documentation)
   - [Getting Started \& Installation](#getting-started--installation)
-    - [Prerequisites](#prerequisites)
-    - [Install](#install)
+    - [Try it with Docker](#try-it-with-docker)
+    - [Develop locally](#develop-locally)
     - [Dev Container](#dev-container)
-    - [Run](#run)
   - [Usage](#usage)
   - [Contributing](#contributing)
   - [Issues](#issues)
@@ -26,38 +26,56 @@
 
 ## Overview & Features
 
-Athlify is a self-hosted web application for cyclists. It imports rides from
-Wahoo (not yet verified against Wahoo itself), supports manual activity
-management and provides personal analysis of training, bicycles, body data and
-relevant events. The functional scope is defined in the
+Athlify is a self-hosted web application for cyclists. It keeps rides,
+equipment, maintenance, body measurements and events in one place and shows how
+they develop over time, without any social features. It is a student project;
+the functional scope is described in the
 [software concept](docs/concept/CONCEPT.md).
 
-The product is under active development. The repository currently contains:
+![Dashboard comparing the distance per month of two years, on a desktop screen](docs/images/dashboard-desktop.png)
 
-- **Backend**: a GraphQL API with the domain model — Activities with merged activities,
-  bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events — on
-  PostgreSQL with EF Core migrations, plus endpoint tests. Every record
-  belongs to a user, and authenticated requests are owner-scoped. Users can
-  connect Wahoo and import their rides after reviewing possible
-  duplicates; this is tested against a local stand-in for Wahoo only. Dashboard
-  analyses are not implemented.
-- **Frontend**: a React app with light/dark color mode, a German/English
-  language switcher and routing. The Activities page uses a grid with
-  URL-backed filters and sorting, saved views stored per user, configurable
-  columns and cursor scrolling. The Body-Stats page shows summary tiles, a
-  chart, a paged history table and add/edit/delete. Both use the backend API.
+<img src="docs/images/dashboard-phone.png" width="300" alt="Dashboard with the weekly distance on a phone screen">
+
+### Modules
+
+| Module | What it does |
+| --- | --- |
+| User management | First-run setup of the Administrator, user administration, profile, language and password |
+| Security | Sign-in with roles; the server limits every record to its owner |
+| Activities | Table with filters and saved views, calendar, add, edit, duplicate, delete and merge; ride import from Wahoo |
+| Garage | Bicycles with photo, gadgets, maintenance cycles with due status |
+| Dashboard | Configurable charts and a table of metrics per period, comparison of two periods, events shown in the charts |
+
+Events (linkable to bicycles and gadgets), Body-Stats and your own tags and
+activity types complete the modules.
+
+### Notable achievements
+
+- German and English interface, light and dark mode, layouts for desktop and
+  phone.
+- Own GraphQL API with cursor pagination and server-side filtering and sorting.
+- Wahoo import that shows likely duplicates before it writes anything.
+- One Docker Compose stack for the frontend, the API and the database.
+- Automated frontend and backend tests, run by GitHub Actions.
+- A [sample-data tool](docs/SEEDING.md) for years of realistic test data.
+
+**Why Wahoo instead of Strava:** the project first planned a Strava
+synchronization, but the Strava API now requires a paid subscription
+([ADR-021](docs/copilot/adr/ADR-021-wahoo-as-sync-provider.md)). The Wahoo
+import is tested against a local stand-in and has **not been verified against
+Wahoo itself**.
 
 ## Tech Stack & Sources
 
 | Area     | Technology                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------- |
-| Frontend | React 19, TypeScript, Vite, Chakra UI v3 (custom theme), react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
+| Frontend | React 19, TypeScript, Vite, Relay, Chakra UI v3 (custom theme), AG Grid, react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
 | Backend  | .NET 10, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
 | Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend)      |
 
 ```text
 src/
-├── backend/              # Athlify.slnx: Athlify.Api + Athlify.Api.Tests
+├── backend/              # Athlify.slnx: API, tests, Aspire AppHost and seed tool
 └── frontend/athlify/     # React/Vite app (standalone npm package)
 ```
 
@@ -82,62 +100,96 @@ are recorded as ADRs (see [Documentation](#documentation)).
 
 ## Getting Started & Installation
 
-### Prerequisites
+```bash
+git clone https://github.com/NRG-Drink/athlify.git
+cd athlify
+```
 
-- .NET 10 SDK
-- Node.js 20 or later with npm
-- Docker
+### Try it with Docker
 
-### Install
+Needs only Docker with Compose.
+
+1. Create the configuration file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. In `.env`, set `POSTGRES_PASSWORD` to a password of your choice and
+   `JWT_SIGNING_KEY` to a random text of at least 32 characters (for example
+   from `openssl rand -base64 48`). Set `WEB_PORT` if port 8080 is taken.
+3. Build and start the application. The first build takes several minutes.
+
+   ```bash
+   docker compose up --build -d --wait
+   ```
+
+4. Read the one-time setup token from the line that mentions `setup token`. Use
+   the latest one: it changes with every start until the setup is done.
+
+   ```bash
+   docker compose logs app
+   ```
+
+5. Open `http://localhost:8080`, enter the token, create the Administrator and
+   sign in. A new installation contains no data.
+
+Use `http://localhost`. Any other address, including a phone on the same
+network, needs HTTPS in front of the application, or the sign-in is lost on
+reload. Stop with `docker compose down`; the data stays in a Docker volume.
+[Configuration](docs/CONFIGURATION.md#docker-compose-deployment) covers
+upgrades, backups and the optional Wahoo key.
+
+### Develop locally
+
+Needs the .NET 10 SDK, Node.js 24 LTS with npm, Docker and the
+[Aspire CLI](https://aspire.dev/get-started/install-cli/).
 
 ```bash
 cd src/frontend/athlify
-npm install       # installs the frontend dependencies
-npm run relay     # generates the git-ignored Relay artifacts
+npm install
+npm run relay      # generates the git-ignored Relay files
+cd ../../..
+aspire run
 ```
 
-### Dev Container
+The application opens at `https://localhost:7096` (`http://localhost:5096`
+without a development certificate). The first start may ask to trust the
+certificate; on Linux the browser can still warn about it, which is safe to
+accept for `localhost`. Sign in with one of the development accounts:
 
-`.devcontainer/` provides a ready-to-use environment (.NET 10 SDK, Node.js 22,
-Docker-in-Docker, Aspire CLI, `dotnet-ef`, and the `gh` and `copilot` CLIs).
-Open the repository in VS Code and choose
-**Reopen in Container**; dependencies are installed and the Relay artifacts
-generated automatically. Aspire starts PostgreSQL inside the container; the
-host only needs Docker to run the dev container itself. Ports 5095 (API),
-7096 (HTTPS frontend; 5096 is the HTTP fallback), 15163/17244 (Aspire
-dashboard) and 5050 (pgweb database UI) are forwarded to the host. CLI logins
-(`gh`, `copilot`) and the
-NuGet/npm caches and the frontend's `node_modules` live in Docker volumes, so
-they survive rebuilds and never mix with a `node_modules` on the host
-(`docker volume ls`, then `docker volume rm …` to reset). Both editors get
-Copilot and i18n plugins. In WebStorm (JetBrains Gateway) the
-container also installs the Markdown, Mermaid, GraphQL (with Relay support via
-`graphql.config.yml`), Docker, `.env` and `.ignore` plugins. Mermaid diagrams (for
-example the ERD in `docs/concept/data-model.md`) do not render in the
-Markdown preview of a dev container session; open the repository folder in a
-local WebStorm or view the file on GitHub instead.
-
-### Run
-1. Start Docker
-2. `aspire run` or `dotnet run --project ./src/backend/Athlify.AppHost/Athlify.AppHost.csproj`
+| Username | Password | Role |
+| --- | --- | --- |
+| `user` | `user` | User |
+| `admin` | `admin` | Administrator |
 
 If the API fails at startup with "relation already exists", your database
 volume was created before the migrations existed; remove it once with
-`docker volume rm athlify-postgres-data` (see
+`docker volume rm athlify-postgres-data`. This deletes the local data (see
 [Configuration](docs/CONFIGURATION.md#database-migrations)).
+
+### Dev Container
+
+Open the repository in VS Code and choose **Reopen in Container**. It brings all
+tools, installs the dependencies and generates the Relay files; then run
+`aspire run`. Ports and editor setup are described in
+[Configuration](docs/CONFIGURATION.md#dev-container).
 
 ## Usage
 
-- Open `http://localhost:5095/graphql` to explore the schema in the
-  Hot Chocolate GraphQL IDE (for example, `me`, `activities`,
-  `createActivity`, `bikes`, `events`, `bodyStats`).
-- Open the frontend and go to **Activities** to browse the list, filter it from
-  the column headers and load more rows.
-- Open the frontend and go to **Body-Stats** to see the measurements, add,
-  edit or delete one, and switch the chart between measurements and periods.
-  Use the user menu in the header to switch the color mode and the language.
+1. Add a ride on **Activities** (table or calendar), or connect Wahoo under
+   **Settings**.
+2. Add bicycles, gadgets and maintenance cycles in the **Garage**, measurements
+   under **Body-Stats** and incidents under **Events**.
+3. Read the results on the **Dashboard**. Choose the language under
+   **Settings** and the color mode in the user menu.
 
-Common checks:
+To fill an account with sample data instead, follow
+[Sample data](docs/SEEDING.md) (needs the .NET 10 SDK).
+
+In development, `http://localhost:5095/graphql` opens the GraphQL IDE.
+
+Checks for contributors:
 
 ```bash
 dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit)
@@ -148,20 +200,18 @@ npm run lint
 npm run build
 ```
 
-This is a prototype. Do not treat it as the completed Athlify product.
-
 ## Contributing
 
-This is a private, GitHub-hosted student project by a two-person team.
-Work on a feature branch and open a pull request into `develop`. There are no
-git hooks, so run the checks above before committing. Keep the functional
-concept, the technical documents and the glossary in sync with your change, and follow [AGENTS.md](AGENTS.md). See
-the [contributing guide](docs/CONTRIBUTING.md) for details.
+This is a student project by a two-person team. Work on a feature branch and
+open a pull request into `develop`. There are no git hooks, so run the checks
+above before committing. Keep the functional concept, the technical documents
+and the glossary in sync with your change, and follow [AGENTS.md](AGENTS.md).
+See the [contributing guide](docs/CONTRIBUTING.md) for details.
 
 ## Issues
 
-Report defects and propose changes through the repository's private GitHub
-issues and pull requests.
+Report defects and propose changes through the repository's GitHub issues and
+pull requests.
 
 ## License
 

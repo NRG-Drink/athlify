@@ -14,7 +14,7 @@ React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
 the Activities list with add, edit, duplicate and delete already call the
 API. Authentication,
 Users can connect Wahoo and import their rides; this is not yet verified
-against Wahoo. The Dashboard analyses are planned. Planned
+against Wahoo. The Dashboard computes its analyses in the frontend. Planned
 architecture must not be presented as implemented behavior.
 
 This document is the canonical architecture entry point for the configured
@@ -24,7 +24,7 @@ documentation root.
 
 The target is a modular application with separated frontend views, backend
 domain areas, persistence and integration boundaries. The backend domain
-areas exist; authentication and backend analytics are still missing.
+areas and authentication exist; there is no backend analytics module.
 
 ## System Components
 

@@ -9,8 +9,8 @@
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
 provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
-endpoints and the Wahoo synchronization. Dashboard analyses are not
-implemented yet.
+endpoints and the Wahoo synchronization. It has no analytics module yet; the
+frontend computes the Dashboard.
 
 ## Architecture Style
 
@@ -196,8 +196,8 @@ src/backend/
   untracked `seedsettings.json`, environment variable, saved default), the target
   and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
-- Authenticated sessions and owner-scoped access are implemented. Dashboard
-  analysis is not.
+- Authenticated sessions and owner-scoped access are implemented. Backend
+  Dashboard analysis is not.
 - `WahooSync` previews and imports rides. It reads all pages through
   `WahooConnections.CallAsync`, lets `WahooImportPlanner` (no I/O) map them and
   find possible duplicates, and saves one import in a single `SaveChanges`.
