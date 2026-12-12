@@ -117,6 +117,7 @@ describe('activityInputFromCellChange', () => {
     ['heartRateMin', '100', { heartRateMin: 100 }],
     ['heartRateMax', '180', { heartRateMax: 180 }],
     ['effort', '8', { effort: 8 }],
+    ['mood', '5', { mood: 5 }],
     ['mood', '', { mood: null }],
     ['wind', '', { wind: null }],
     ['bike', '', { bikeId: null }],

@@ -262,8 +262,8 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('🥵7')
-    expect(within(grid).getByTitle('Gut')).toHaveTextContent('🙂4')
+    expect(await within(grid).findByTitle('Hart')).toHaveTextContent('7🥵Hart')
+    expect(within(grid).getByTitle('Gut')).toHaveTextContent('4🙂Gut')
     expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut (4)')
   })
 
@@ -276,7 +276,7 @@ describe('ActivitiesPage', () => {
     })
 
     const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('🍃2')
+    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('2🍃Leicht')
   })
 
   it('renders gadgets and tag chips, folding the tags that do not fit into +N', async () => {

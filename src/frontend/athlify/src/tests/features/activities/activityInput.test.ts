@@ -184,12 +184,20 @@ describe('validate', () => {
     ).toEqual({})
   })
 
+  it.each([
+    ['mood', 'Stimmung: Bitte einen Wert zwischen 1 und 5 wählen.'],
+    ['wind', 'Wind: Bitte einen Wert zwischen 1 und 5 wählen.'],
+  ] as const)('checks the %s against its scale and names it', (key, message) => {
+    expect(validate(valid({ [key]: 6 }), t, now)[key]).toBe(message)
+    expect(validate(valid({ [key]: 5 }), t, now)[key]).toBeUndefined()
+  })
+
   it('checks effort from 1 to 10', () => {
-    const message = 'Bitte einen Wert zwischen 1 und 10 wählen.'
-    expect(validate(valid({ effort: '0' }), t, now).effort).toBe(message)
-    expect(validate(valid({ effort: '11' }), t, now).effort).toBe(message)
-    expect(validate(valid({ effort: '2.5' }), t, now).effort).toBe(message)
-    expect(validate(valid({ effort: '7' }), t, now).effort).toBeUndefined()
+    const message = 'Anstrengung: Bitte einen Wert zwischen 1 und 10 wählen.'
+    expect(validate(valid({ effort: 0 }), t, now).effort).toBe(message)
+    expect(validate(valid({ effort: 11 }), t, now).effort).toBe(message)
+    expect(validate(valid({ effort: 2.5 }), t, now).effort).toBe(message)
+    expect(validate(valid({ effort: 7 }), t, now).effort).toBeUndefined()
   })
 
   it('limits the name', () => {
@@ -237,9 +245,9 @@ describe('toInput', () => {
         heartRateMin: '120',
         heartRateAverage: '142',
         heartRateMax: '170',
-        effort: '7',
-        mood: '4',
-        wind: '2',
+        effort: 7,
+        mood: 4,
+        wind: 2,
         bikeId: 'bike-1',
         gadgetIds: ['gadget-1'],
         tagIds: ['tag-1', 'tag-2'],
@@ -313,8 +321,8 @@ describe('input values', () => {
       tss: '85.4',
       bikeId: 'bike-1',
       heartRateAverage: '142',
-      wind: '1',
-      mood: '',
+      wind: 1,
+      mood: null,
       gadgetIds: ['gadget-1'],
     })
   })

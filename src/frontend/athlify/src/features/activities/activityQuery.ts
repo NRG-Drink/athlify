@@ -7,7 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
-import { upgradeLegacyScale, type Wind } from './activityFilters'
+import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
 
 export const activitySortColumns = [
   'date',
@@ -20,6 +20,8 @@ export const activitySortColumns = [
   'heartRateMin',
   'heartRateMax',
   'effort',
+  'mood',
+  'wind',
 ] as const
 
 export type ActivitySortColumn = (typeof activitySortColumns)[number]
@@ -193,6 +195,37 @@ function numberFilter(field: string, model: Record<string, unknown>) {
   return operator ? { [field]: { [operator]: value } } : null
 }
 
+function checkedRatings(scale: RatingScale, values: readonly unknown[]) {
+  return values
+    .map((value) => parseRating(scale, value))
+    .filter((value): value is number => value !== undefined)
+}
+
+const comparisons: Record<string, (value: number, operand: number | null) => boolean> = {
+  eq: (value, operand) => value === operand,
+  neq: (value, operand) => value !== operand,
+  lt: (value, operand) => operand !== null && value < operand,
+  lte: (value, operand) => operand !== null && value <= operand,
+  gt: (value, operand) => operand !== null && value > operand,
+  gte: (value, operand) => operand !== null && value >= operand,
+}
+
+function ratingsOfNumberFilter(scale: RatingScale, model: Record<string, unknown>) {
+  const clause = numberFilter(scale.key, model)
+  if (!clause) return []
+  const conditions = Object.entries(clause[scale.key] as Record<string, number | null>)
+  return ratingValues(scale).filter((value) =>
+    conditions.every(([operator, operand]) => comparisons[operator](value, operand)),
+  )
+}
+
+function ratingFilterModel(scale: RatingScale, model: Record<string, unknown>) {
+  const values = Array.isArray(model.values)
+    ? checkedRatings(scale, model.values)
+    : ratingsOfNumberFilter(scale, model)
+  return values.length > 0 ? { ...model, values: values.map(String) } : model
+}
+
 function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string, unknown>[] {
   const clauses: Record<string, unknown>[] = []
   for (const [column, raw] of Object.entries(gridFilters)) {
@@ -200,15 +233,8 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
     if (column === 'name' || column === 'description') {
       const filter = textFilter(column, raw)
       if (filter) clauses.push(filter)
-    } else if (column === 'mood' && Array.isArray(raw.values)) {
-      clauses.push({
-        mood: {
-          in: raw.values
-            .filter((value): value is string => typeof value === 'string')
-            .map((value) => Number(upgradeLegacyScale(value)))
-            .filter(Number.isInteger),
-        },
-      })
+    } else if ((column === 'mood' || column === 'effort') && Array.isArray(raw.values)) {
+      clauses.push({ [column]: { in: checkedRatings(ratingScales[column], raw.values) } })
     } else if (column === 'merge' && Array.isArray(raw.values)) {
       const merged = raw.values.includes('MERGED')
       const plain = raw.values.includes('PLAIN')
@@ -338,16 +364,13 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 /** Builds the AG Grid model from the URL-backed checklist filters and native column filters. */
 export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'gridFilters'>) {
   const model: ActivityGridFilterModel = { ...query.gridFilters }
-  const mood = model.mood
-  if (isRecord(mood) && Array.isArray(mood.values)) {
-    model.mood = {
-      ...mood,
-      values: mood.values.map((value) => (typeof value === 'string' ? upgradeLegacyScale(value) : value)),
-    }
+  for (const key of ['effort', 'mood'] as const) {
+    const filter = model[key]
+    if (isRecord(filter)) model[key] = ratingFilterModel(ratingScales[key], filter)
   }
   if (query.filters.typeIds?.length) model.type = { values: query.filters.typeIds }
   if (query.filters.bikeIds?.length) model.bike = { values: query.filters.bikeIds }
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
-  if (query.filters.winds?.length) model.wind = { values: query.filters.winds as Wind[] }
+  if (query.filters.winds?.length) model.wind = { values: query.filters.winds.map(String) }
   return model
 }

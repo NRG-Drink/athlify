@@ -1,14 +1,8 @@
 import type { TFunction } from 'i18next'
 import { formatDateTime, parseDateTime } from '../../lib/dates'
 import { parseDecimal, numberText } from '../../lib/formValues'
-import {
-  asEnum,
-  moods,
-  winds,
-  type Mood,
-  type Wind,
-} from './activityFilters'
 import { formatDuration } from './activityFormatting'
+import { isRating, ratingScales, type RatingKey } from './ratingScales'
 import type { useActivityMutationsCreateMutation } from './__generated__/useActivityMutationsCreateMutation.graphql'
 
 /** Editable activity values; empty strings stand for "not set". */
@@ -31,10 +25,10 @@ export interface ActivityInputValues {
   heartRateMin: string
   heartRateAverage: string
   heartRateMax: string
-  /** Empty or `1` to `10`. */
-  effort: string
-  mood: Mood | ''
-  wind: Wind | ''
+  /** A step of its scale in `ratingScales`; null for not set, like `mood` and `wind`. */
+  effort: number | null
+  mood: number | null
+  wind: number | null
   gadgetIds: string[]
   tagIds: string[]
 }
@@ -73,8 +67,6 @@ const MAX_NAME_LENGTH = 150
 const MAX_DESCRIPTION_LENGTH = 2000
 const MIN_HEART_RATE = 20
 const MAX_HEART_RATE = 250
-const MIN_EFFORT = 1
-const MAX_EFFORT = 10
 const MAX_TSS = 10_000
 /** The largest duration in seconds; the API stores it as a 32-bit integer. */
 export const MAX_DURATION_SECONDS = 2_147_483_647
@@ -122,9 +114,9 @@ export function newActivityValues(
     heartRateMin: '',
     heartRateAverage: '',
     heartRateMax: '',
-    effort: '',
-    mood: '',
-    wind: '',
+    effort: null,
+    mood: null,
+    wind: null,
     gadgetIds: [],
     tagIds: [],
   }
@@ -146,9 +138,9 @@ export function activityToValues(activity: ActivityInputSource): ActivityInputVa
     heartRateMin: numberText(activity.heartRateMin),
     heartRateAverage: numberText(activity.heartRateAverage),
     heartRateMax: numberText(activity.heartRateMax),
-    effort: numberText(activity.effort),
-    mood: asEnum(moods, String(activity.mood)) ?? '',
-    wind: asEnum(winds, String(activity.wind)) ?? '',
+    effort: activity.effort ?? null,
+    mood: activity.mood ?? null,
+    wind: activity.wind ?? null,
     gadgetIds: activity.gadgets.map((gadget) => gadget.id),
     tagIds: activity.tags.map((tag) => tag.id),
   }
@@ -239,10 +231,9 @@ export function validate(
   )
     errors.heartRateAverage = t('activities.form.errors.heartRateOrder')
 
-  if (values.effort !== '') {
-    const effort = parseInteger(values.effort)
-    if (effort === undefined || Number.isNaN(effort) || effort < MIN_EFFORT || effort > MAX_EFFORT)
-      errors.effort = t('activities.form.errors.effortRange')
+  for (const scale of Object.values(ratingScales)) {
+    const value = values[scale.key]
+    if (value !== null && !isRating(scale, value)) errors[scale.key] = ratingError(t, scale.key)
   }
 
   if (values.name.length > MAX_NAME_LENGTH)
@@ -254,6 +245,15 @@ export function validate(
     })
 
   return errors
+}
+
+function ratingError(t: TFunction, key: RatingKey) {
+  const { min, max } = ratingScales[key]
+  return t('activities.form.errors.ratingRange', {
+    scale: t(`activities.columns.${key}`),
+    min,
+    max,
+  })
 }
 
 function seconds(values: ActivityInputValues): number {
@@ -282,9 +282,9 @@ export function toInput(values: ActivityInputValues): ActivityMutationInput {
     heartRateMin: optionalNumber(values.heartRateMin),
     heartRateMax: optionalNumber(values.heartRateMax),
     heartRateAverage: optionalNumber(values.heartRateAverage),
-    mood: values.mood ? Number(values.mood) : null,
-    effort: optionalNumber(values.effort),
-    wind: values.wind ? Number(values.wind) : null,
+    mood: values.mood,
+    effort: values.effort,
+    wind: values.wind,
     bikeId: values.bikeId || null,
     gadgetIds: values.gadgetIds,
     tagIds: values.tagIds,
