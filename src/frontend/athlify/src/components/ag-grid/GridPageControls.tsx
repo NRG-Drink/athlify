@@ -73,13 +73,13 @@ export function GridPageControls<TView extends NamedView>({
       <BorderedGroup label={t('savedViews.filterGroup')}>
         <Grid
           templateColumns={{
-            base: 'repeat(2, minmax(0, 1fr))',
+            base: 'minmax(0, 1fr)',
             md: 'minmax(12rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) max-content',
           }}
           alignItems="center"
           gap="4"
         >
-          <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+          <Field.Root>
             <Field.Label>{t('pageControls.quickFilter')}</Field.Label>
             <Input
               aria-label={t('pageControls.quickFilter')}
@@ -101,7 +101,7 @@ export function GridPageControls<TView extends NamedView>({
             onInvalidChange={setInvalid('to')}
             onCommit={filters.onToFilterChange}
           />
-          <Field.Root gridColumn={{ base: '1 / -1', md: 'auto' }}>
+          <Field.Root>
             <Field.Label>{t('pageControls.filterActions')}</Field.Label>
             <Grid templateColumns="repeat(2, max-content)" gap="2">
               <Button size="sm" onClick={filters.onFilterYearToDate}>
