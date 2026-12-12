@@ -1,5 +1,7 @@
 using Athlify.Api.Domain.Common;
 using System.Globalization;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -50,10 +52,10 @@ public class BikeTests : WebApiTestBase
     }
 
     [Test]
-    [Arguments("brand", EquipmentValidation.MaxNameLength)]
-    [Arguments("model", EquipmentValidation.MaxNameLength)]
-    [Arguments("nickname", EquipmentValidation.MaxNameLength)]
-    [Arguments("description", EquipmentValidation.MaxDescriptionLength)]
+    [Arguments("brand", Equipment.MaxNameLength)]
+    [Arguments("model", Equipment.MaxNameLength)]
+    [Arguments("nickname", Equipment.MaxNameLength)]
+    [Arguments("description", Equipment.MaxDescriptionLength)]
     public async Task OverlongTextNamesTheTooLongRuleAndLimit(string field, int maxLength)
     {
         var client = await CreateUserClientAsync();

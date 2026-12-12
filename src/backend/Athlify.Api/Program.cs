@@ -8,6 +8,7 @@ using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Athlify.Model.Database;
 
 /* Created using the following sources
  * YouTube: https://www.youtube.com/watch?v=YL07NyBXC7M
@@ -28,6 +29,7 @@ public partial class Program
             .AddGraphQLServer()
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
+            .AddErrorFilter<DomainExceptionErrorFilter>()
             .AddDataLoader<EquipmentDistanceDataLoader>()
             .AddDataLoader<EventEquipmentDataLoader>()
             .AddDataLoader<BikePhotoPresenceDataLoader>()

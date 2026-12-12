@@ -1,5 +1,9 @@
+using Athlify.Model.Bikes;
 using Athlify.Api.Domain.Tags;
 using HotChocolate.Types.Relay;
+using Athlify.Model.Common;
+using Athlify.Model.Gadgets;
+using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Common;
 
@@ -21,18 +25,9 @@ public record EquipmentInput
 /// <summary>Server-side validation of <see cref="EquipmentInput"/>.</summary>
 public sealed class EquipmentValidation
 {
-    public const int MaxNameLength = 100;
-    public const int MaxDescriptionLength = 2000;
-
-    /// <summary>Total digits of a stored price (database precision).</summary>
-    public const int PricePrecision = 10;
-
-    /// <summary>Decimal places of a stored price (database scale); more decimals are rounded to cents.</summary>
-    public const int PriceScale = 2;
-
     /// <summary>Largest price that fits <see cref="PricePrecision"/> and <see cref="PriceScale"/> (99,999,999.99).</summary>
     public static readonly decimal MaxPrice =
-        (decimal)(Math.Pow(10, PricePrecision) - 1) / (decimal)Math.Pow(10, PriceScale);
+        (decimal)(Math.Pow(10, Equipment.PricePrecision) - 1) / (decimal)Math.Pow(10, Equipment.PriceScale);
 
     /// <summary>Rule of a price below 0.</summary>
     public const string PriceNegativeRule = "PRICE_NEGATIVE";
@@ -46,10 +41,10 @@ public sealed class EquipmentValidation
     public void ThrowIfInvalid(EquipmentInput input)
     {
         var errors = new ValidationErrors();
-        errors.Text(input.Brand, "brand", MaxNameLength, required: true);
-        errors.Text(input.Model, "model", MaxNameLength, required: true);
-        errors.Text(input.Nickname, "nickname", MaxNameLength, required: false);
-        errors.Text(input.Description, "description", MaxDescriptionLength, required: false);
+        errors.Text(input.Brand, "brand", Equipment.MaxNameLength, required: true);
+        errors.Text(input.Model, "model", Equipment.MaxNameLength, required: true);
+        errors.Text(input.Nickname, "nickname", Equipment.MaxNameLength, required: false);
+        errors.Text(input.Description, "description", Equipment.MaxDescriptionLength, required: false);
         errors.AddIf(input.Price < 0, "Price must not be negative.", "price", PriceNegativeRule);
         errors.AddIf(input.Price > MaxPrice, "Price is larger than the database can store.", "price", PriceTooLargeRule);
         errors.AddIf(
@@ -71,4 +66,17 @@ public sealed class EquipmentValidation
         target.DeactivationDate = input.DeactivationDate;
         target.Price = input.Price;
     }
+}
+
+/// <summary>Client input for a <see cref="Bike"/>; the fields are those every piece of equipment has.</summary>
+public record BikeInput : EquipmentInput;
+
+/// <summary>
+/// Client input for a <see cref="Gadget"/>. <c>tagIds</c> and <c>bikeIds</c> are complete sets; the link
+/// between gadgets and bicycles is edited from the gadget.
+/// </summary>
+public record GadgetInput : EquipmentInput
+{
+    [ID<Bike>]
+    public IReadOnlyList<int> BikeIds { get; set; } = [];
 }

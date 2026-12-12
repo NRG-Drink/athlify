@@ -1,9 +1,11 @@
-using Athlify.Api.Database;
+using Athlify.Model.Common;
 using Athlify.Api.Domain.Common;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Gadgets;
 

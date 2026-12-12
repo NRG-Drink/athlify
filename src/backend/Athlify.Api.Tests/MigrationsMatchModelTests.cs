@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Bikes;
@@ -6,6 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Tests;
 
@@ -42,10 +45,10 @@ public class MigrationsMatchModelTests
         var modelPrice = db.Model.FindEntityType(equipment)!.FindProperty(nameof(Bike.Price))!;
         var migratedPrice = migrations.ModelSnapshot!.Model.FindEntityType(equipment)!.FindProperty(nameof(Bike.Price))!;
 
-        await Assert.That(modelPrice.GetPrecision()).IsEqualTo(EquipmentValidation.PricePrecision);
-        await Assert.That(modelPrice.GetScale()).IsEqualTo(EquipmentValidation.PriceScale);
-        await Assert.That(migratedPrice.GetPrecision()).IsEqualTo(EquipmentValidation.PricePrecision);
-        await Assert.That(migratedPrice.GetScale()).IsEqualTo(EquipmentValidation.PriceScale);
+        await Assert.That(modelPrice.GetPrecision()).IsEqualTo(Equipment.PricePrecision);
+        await Assert.That(modelPrice.GetScale()).IsEqualTo(Equipment.PriceScale);
+        await Assert.That(migratedPrice.GetPrecision()).IsEqualTo(Equipment.PricePrecision);
+        await Assert.That(migratedPrice.GetScale()).IsEqualTo(Equipment.PriceScale);
     }
 
     private static AthlifyDbContext CreateContext() => new(

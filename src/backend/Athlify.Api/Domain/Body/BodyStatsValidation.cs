@@ -1,12 +1,11 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Body;
 
 namespace Athlify.Api.Domain.Body;
 
 /// <summary>Server-side validation of <see cref="BodyStatsInput"/>; the frontend validation is only feedback.</summary>
 public sealed class BodyStatsValidation
 {
-    public const int MaxCommentLength = 2000;
-
     public void ThrowIfInvalid(BodyStatsInput input)
     {
         var errors = new ValidationErrors();
@@ -15,8 +14,8 @@ public sealed class BodyStatsValidation
         errors.AddIf(!IsPercentage(input.BodyFatPercentage), "Body fat percentage must be between 0 and 100.");
         errors.AddIf(!IsPercentage(input.MusclePercentage), "Muscle percentage must be between 0 and 100.");
         errors.AddIf(!IsPercentage(input.WaterPercentage), "Water percentage must be between 0 and 100.");
-        errors.AddIf(input.Comment?.Length > MaxCommentLength,
-            $"A note must not be longer than {MaxCommentLength} characters.");
+        errors.AddIf(input.Comment?.Length > BodyStats.MaxCommentLength,
+            $"A note must not be longer than {BodyStats.MaxCommentLength} characters.");
 
         errors.ThrowIfAny();
     }

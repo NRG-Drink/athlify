@@ -1,4 +1,7 @@
-using Athlify.Api.Database;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Common;
 
@@ -6,7 +9,7 @@ namespace Athlify.Api.Domain.Common;
 public readonly record struct EquipmentKey(EquipmentKind Kind, int Id)
 {
     public static EquipmentKey Of(Equipment equipment) =>
-        new(equipment is Gadgets.Gadget ? EquipmentKind.Gadget : EquipmentKind.Bike, equipment.Id);
+        new(equipment is Gadget ? EquipmentKind.Gadget : EquipmentKind.Bike, equipment.Id);
 }
 
 /// <summary>The table a piece of equipment is stored in.</summary>

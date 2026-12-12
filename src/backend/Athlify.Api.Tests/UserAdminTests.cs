@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Body;
@@ -10,6 +9,13 @@ using HotChocolate;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Athlify.Model.Activities;
+using Athlify.Model.Auth;
+using Athlify.Model.Bikes;
+using Athlify.Model.Body;
+using Athlify.Model.Database;
+using Athlify.Model.Tags;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;

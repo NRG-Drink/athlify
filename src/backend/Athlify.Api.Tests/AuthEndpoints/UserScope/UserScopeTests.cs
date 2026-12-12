@@ -1,8 +1,10 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Athlify.Model.Activities;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints.UserScope;
 

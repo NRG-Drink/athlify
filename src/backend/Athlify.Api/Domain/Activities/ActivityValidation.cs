@@ -1,11 +1,10 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
 
 namespace Athlify.Api.Domain.Activities;
 
 public sealed class ActivityValidation
 {
-    public const int MaxNameLength = 150;
-    public const int MaxDescriptionLength = 2000;
     public const int MinHeartRate = 20;
     public const int MaxHeartRate = 250;
     public const int MinScale = 1;
@@ -25,8 +24,8 @@ public sealed class ActivityValidation
         errors.AddIf(input.Effort is < 1 or > 10, "Effort must be between 1 and 10.");
         errors.AddIf(input.Mood is < MinScale or > MaxScale, $"Mood must be between {MinScale} and {MaxScale}.");
         errors.AddIf(input.Wind is < MinScale or > MaxScale, $"Wind must be between {MinScale} and {MaxScale}.");
-        errors.Text(input.Name, "Name", MaxNameLength, required: false);
-        errors.Text(input.Description, "Description", MaxDescriptionLength, required: false);
+        errors.Text(input.Name, "Name", Activity.MaxNameLength, required: false);
+        errors.Text(input.Description, "Description", Activity.MaxDescriptionLength, required: false);
 
         foreach (var (value, name) in new[]
                  {

@@ -1,5 +1,7 @@
 using Athlify.Api.Domain.Common;
 using TUnit.Assertions.Enums;
+using Athlify.Model.Bikes;
+using Athlify.Model.Tags;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

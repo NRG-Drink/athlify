@@ -1,6 +1,8 @@
 using System.Text.Json;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Database;
+using Athlify.Model.SavedViews;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.SavedViews;
 

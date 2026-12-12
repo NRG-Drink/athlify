@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests;
 

@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.BodyStatsGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

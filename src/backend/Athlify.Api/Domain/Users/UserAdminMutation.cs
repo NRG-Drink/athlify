@@ -1,5 +1,4 @@
 using System.Data;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Wahoo;
@@ -7,6 +6,9 @@ using HotChocolate.Authorization;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Users;
 

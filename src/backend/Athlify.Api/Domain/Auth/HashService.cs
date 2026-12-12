@@ -2,6 +2,7 @@
 using System.Text;
 using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Identity;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 

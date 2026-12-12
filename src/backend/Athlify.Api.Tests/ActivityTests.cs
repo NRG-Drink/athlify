@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -200,13 +201,13 @@ public class ActivityTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var accepted = await CreateActivityAsync(client, ActivityInput(name: new string('n', ActivityValidation.MaxNameLength)));
+        var accepted = await CreateActivityAsync(client, ActivityInput(name: new string('n', Activity.MaxNameLength)));
         var root = await PostAsync(client, CreateActivityMutation, new
         {
-            input = ActivityInput(name: new string('n', ActivityValidation.MaxNameLength + 1)),
+            input = ActivityInput(name: new string('n', Activity.MaxNameLength + 1)),
         });
 
-        await Assert.That(accepted.GetProperty("name").GetString()!.Length).IsEqualTo(ActivityValidation.MaxNameLength);
+        await Assert.That(accepted.GetProperty("name").GetString()!.Length).IsEqualTo(Activity.MaxNameLength);
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         await Assert.That(Nodes(await DataAsync(client, ActivitiesQuery), "activities").Count).IsEqualTo(1);
     }

@@ -1,4 +1,3 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Hosting;
@@ -9,6 +8,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TUnit.AspNetCore;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 

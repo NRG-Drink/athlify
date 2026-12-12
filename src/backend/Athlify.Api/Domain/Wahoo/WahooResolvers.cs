@@ -1,10 +1,13 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using Athlify.Model.Activities;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
+using Athlify.Model.Wahoo;
 
 namespace Athlify.Api.Domain.Wahoo;
 

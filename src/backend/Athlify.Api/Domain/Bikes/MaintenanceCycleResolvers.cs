@@ -1,9 +1,12 @@
-using Athlify.Api.Database;
+using Athlify.Model.Common;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Bikes;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Bikes;
 

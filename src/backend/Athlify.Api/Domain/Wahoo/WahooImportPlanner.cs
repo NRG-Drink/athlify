@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -122,8 +123,8 @@ public sealed class WahooImportPlanner
             summary.AscentMeters is >= 0 ? summary.AscentMeters : null,
             heartRate is >= ActivityValidation.MinHeartRate and <= ActivityValidation.MaxHeartRate ? heartRate : null,
             summary.Tss is > 0 and <= ActivityValidation.MaxTss ? summary.Tss : null,
-            name?.Length > ActivityValidation.MaxNameLength
-                ? name[..ActivityValidation.MaxNameLength]
+            name?.Length > Activity.MaxNameLength
+                ? name[..Activity.MaxNameLength]
                 : name,
             summary.TimeZone);
     }

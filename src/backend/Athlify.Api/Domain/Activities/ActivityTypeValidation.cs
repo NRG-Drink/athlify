@@ -1,4 +1,6 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
+using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -11,4 +13,10 @@ public sealed class ActivityTypeValidation
         errors.Text(input.Name, "name", UserListEntry.MaxNameLength, required: true);
         errors.ThrowIfAny();
     }
+}
+
+/// <summary>Client input for an <see cref="ActivityType"/>.</summary>
+public record ActivityTypeInput
+{
+    public string Name { get; set; } = string.Empty;
 }

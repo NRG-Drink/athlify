@@ -3,6 +3,8 @@ using System.Text.Json;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Model.Bikes;
+using Athlify.Model.Gadgets;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

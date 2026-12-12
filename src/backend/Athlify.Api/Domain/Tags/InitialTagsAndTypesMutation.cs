@@ -1,6 +1,8 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Database;
+using Athlify.Model.Tags;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Tags;
 

@@ -1,3 +1,5 @@
+using Athlify.Model.Users;
+
 namespace Athlify.Api.Domain.Users;
 
 public record CreateUserInput(

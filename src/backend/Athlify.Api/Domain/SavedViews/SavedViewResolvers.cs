@@ -1,7 +1,8 @@
-using Athlify.Api.Database;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Athlify.Model.Database;
+using Athlify.Model.SavedViews;
 
 namespace Athlify.Api.Domain.SavedViews;
 

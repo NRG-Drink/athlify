@@ -1,9 +1,11 @@
 using System.Text.Json;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Athlify.Model.Database;
+using Athlify.Model.SavedViews;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
 

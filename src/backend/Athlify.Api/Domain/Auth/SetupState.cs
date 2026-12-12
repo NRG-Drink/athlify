@@ -1,8 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Users;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 

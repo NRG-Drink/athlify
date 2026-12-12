@@ -1,10 +1,11 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Athlify.Model.SavedViews;
 
 namespace Athlify.Api.Domain.SavedViews;
 

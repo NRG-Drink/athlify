@@ -11,7 +11,7 @@
 	<ItemGroup Condition="'$(ImplicitUsings)' == 'enable'">
 		<Using Include="Athlify.Api" />
 		<!-- HotChocolate.Types (a global using of Hot Chocolate) also has a Tag type. -->
-		<Using Include="Athlify.Api.Domain.Tags.Tag" Alias="Tag" />
+		<Using Include="Athlify.Model.Tags.Tag" Alias="Tag" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -25,6 +25,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
@@ -37,7 +38,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Database\Migrations\" />
+		<ProjectReference Include="..\Athlify.Model\Athlify.Model.csproj" />
 	</ItemGroup>
 
 </Project>

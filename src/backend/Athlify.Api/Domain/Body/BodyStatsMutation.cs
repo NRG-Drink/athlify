@@ -1,7 +1,8 @@
-using Athlify.Api.Database;
 using Athlify.Api.Domain.Common;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
+using Athlify.Model.Body;
+using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Body;
 
