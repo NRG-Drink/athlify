@@ -46,7 +46,7 @@ ownership checks, anonymous access).
 
 **Urgent** breaks a core flow, loses or exposes data, or leaves a required
 grading or proposal item unmet. A **quick win** is effort S, low risk and visible
-to a user or grader. Everything else is **not recommended** before submission.
+to a user or grader. Everything else comes after these two groups.
 
 ## Urgent
 
@@ -110,27 +110,29 @@ Items of `docs/administration/mail_submit-project.md` that are not simply done.
 
 All other items of the proposal are implemented.
 
-## Issues closed by this triage
+## Other open issues
 
-| Issue | Reason |
+Neither urgent nor a quick win by the criteria above. They stay open.
+
+| Issue | Topic |
 |---|---|
-| #253 Mobile usability check | Done by these checks; findings are in #297 and #300 |
-| #204 Evaluate Playwright | Done, see below |
-| #233 Notification system | The proposed reminder exists as a badge |
-| #124 Help popovers for fitness metrics | The chart's info popover explains fitness, fatigue and form |
-| #132 Replace period buttons with presets | Presets exist next to the period buttons |
-| #102 Refactor backend | Most points are done; the rest has no user or grading value now |
-| #234 Maintenance domain folder and root query | Internal; no consumer for the query |
-| #167, #127 Performance work | No measured problem: all data by day loads in about 2.7 s with 720 activities |
-| #177 Configurable operational values | Not needed to run or grade the app |
-| #174 WCAG 2.2 AA conformance | Too large before submission and not graded |
-| #215 Mounting date for gadget links | Accepted limitation (ADR-016); needs a migration |
-| #217 Sync ID column | Without a verified Wahoo connection it shows nothing real |
-| #182 Events in the calendar | Events already show in the charts, as proposed |
-| #190 Pin table columns | Convenience only |
-| #273 Preset shortcut buttons | Convenience only |
+| #102 | Refactor the backend |
+| #124 | Help popovers for fitness metrics |
+| #127, #167 | Performance of the Dashboard, charts and tables |
+| #132 | Named presets instead of the period buttons |
+| #174 | WCAG 2.2 AA conformance |
+| #177 | Configurable operational values |
+| #182 | Events in the calendar |
+| #190 | Pin table columns |
+| #215 | Mounting date for gadget links |
+| #217 | Sync ID column |
+| #233 | Notification system |
+| #234 | Maintenance domain folder and root query |
+| #273 | Preset shortcut buttons |
 
-Reopen any of them if the team disagrees.
+This triage completes [#253](https://github.com/NRG-Drink/athlify/issues/253)
+(mobile usability check; findings are in #297 and #300) and
+[#204](https://github.com/NRG-Drink/athlify/issues/204) (Playwright, see below).
 
 ## Playwright evaluation (#204)
 
