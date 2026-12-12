@@ -1,6 +1,6 @@
 import { expect } from 'vitest'
 
-/** Longer than the tooltip open delay of `DataTable` headers (300 ms). */
+/** Longer than the table tooltip open delay (300 ms). */
 const TOOLTIP_DELAY_MS = 400
 
 /**

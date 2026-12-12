@@ -1,30 +1,6 @@
-import {
-  Box,
-  Button,
-  Dialog,
-  IconButton,
-  Popover,
-  Portal,
-  useBreakpointValue,
-} from '@chakra-ui/react'
+import { Button, Dialog, Popover, Portal, useBreakpointValue } from '@chakra-ui/react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuListFilter } from 'react-icons/lu'
-
-export interface DataTableColumnFilter {
-  /** Accessible name of the trigger, for example "Filter by type". */
-  label: string
-  /** Heading of the bottom sheet on phones, for example "Activity type". Defaults to `label`. */
-  title?: string
-  /** Whether the column is filtered; highlights the trigger. */
-  active: boolean
-  /** Number of ticked values, shown on the trigger while the column is filtered. */
-  count?: number
-  /** Accessible name while active, so the current value is announced. Defaults to `label`. */
-  activeLabel?: string
-  /** Panel body. `close` dismisses the panel, for example after a value is ticked. */
-  content: (close: () => void) => ReactNode
-}
 
 interface FilterPopoverProps {
   /** Heading of the bottom sheet. */
@@ -105,57 +81,5 @@ export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
         </Popover.Positioner>
       </Portal>
     </Popover.Root>
-  )
-}
-
-/** Filter trigger of a column header: a funnel button that opens the panel next to the sort button. */
-export function ColumnFilter({
-  label,
-  title,
-  active,
-  count,
-  activeLabel,
-  content,
-}: DataTableColumnFilter) {
-  return (
-    <FilterPopover
-      title={title ?? label}
-      content={content}
-      trigger={
-        <IconButton
-          size="2xs"
-          variant="ghost"
-          position="relative"
-          aria-label={active ? (activeLabel ?? label) : label}
-          // Idle triggers fade in with the header hover (see DataTable); touch has no hover.
-          data-filter-idle={active ? undefined : ''}
-          color={active ? 'colorPalette.fg' : 'fg.muted'}
-          colorPalette="brand"
-          css={{ '&[data-state=open]': { opacity: 1 } }}
-        >
-          <LuListFilter aria-hidden />
-          {active && (
-            <Box
-              aria-hidden
-              position="absolute"
-              top="-1"
-              insetEnd="-1"
-              minW="4"
-              h="4"
-              px="1"
-              borderRadius="full"
-              bg="colorPalette.subtle"
-              color="colorPalette.fg"
-              fontSize="2xs"
-              fontWeight="semibold"
-              lineHeight="4"
-              textAlign="center"
-            >
-              {count}
-            </Box>
-          )}
-        </IconButton>
-      }
-    />
   )
 }

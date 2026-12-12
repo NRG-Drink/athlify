@@ -2,7 +2,7 @@ import { Box, Button, Field, Flex, Input } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuRotateCcw, LuSearch } from 'react-icons/lu'
 import { Checklist } from '../../components/Checklist'
-import { FilterPopover } from '../../components/ColumnFilter'
+import { FilterPopover } from '../../components/FilterPopover'
 import type { ActivityFilterKey, ActivityFilters, FilterOption } from './activityFilters'
 
 interface Props {
