@@ -24,7 +24,8 @@ follows the operating system. Every rule below holds in both modes.
 - **Meaning lives in tokens.** Views use semantic tokens (`bg*`, `fg*`,
   `border`, `brand.*`, `spark.*`, `chart.*`) and never hex values, raw
   scale steps (`brand.400`) or Chakra's built-in palettes (`teal.*`,
-  `blue.*`).
+  `blue.*`). `npm run lint` rejects hex values and any `colorPalette` other
+  than `brand` or `red` in views.
 - **Two moments.** On the phone, answer "what did my last ride add?" at a
   glance. On the laptop, compare periods and bicycles side by side.
 
@@ -138,7 +139,8 @@ follows the operating system. Every rule below holds in both modes.
   `fg.muted`; the tiles carry the value name above it instead.
 - **`textStyle="kicker"`:** 0.75rem, semibold, uppercase, 0.08em tracking.
   It is `brand.fg` by default and `fg.muted` inside tiles.
-- **Wordmark:** "Athlify" beside the mark is bold, 1.125rem, −0.02em.
+- **Wordmark:** `Wordmark` shows "Athlify" beside the mark, bold, 1.125rem,
+  −0.02em, in the header and on the pages before sign-in.
 - Buttons are semibold (button recipe). Body copy is 1rem/1.5rem; notes,
   deltas and table cells are 0.875rem.
 
@@ -166,15 +168,35 @@ In short:
   the Garage row. No animation; it is hidden from
   screen readers, and the link's and button's accessible names say the number.
 
+## List pages
+
+Activities, Events, Body-Stats and the Dashboard put their controls above the
+data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
+
+- **Panel.** `bg.panel`, hairline `border`, `l3`, padding `4`, a `kicker`
+  title behind the `FoldIndicator` chevron and `gap="4"` inside.
+- **Grid lists** (Activities, Events, Body-Stats) use `GridPageControls`: the
+  saved view, then the "Filter" group with "Schnellfilter", "Von", "Bis",
+  "Seit Jahresbeginn" and "Filter zurücksetzen". The labels live under
+  `pageControls.*`, not per page.
+- **Dashboard** puts its own preset and filter chips into the panel.
+- **Open state.** Events, Body-Stats and the Dashboard remember whether the
+  panel is open; Activities opens it on every visit.
+- **Below the panel** grid lists show `GridToolbar` (count, add button, column
+  picker) and the grid.
+
 ## Shape, depth and motion
 
 - Radii: `l2` (0.5rem) for buttons, inputs and drawer items; `l3` (0.75rem)
   for KPI tiles, panels, empty states and icon chips; `l1` (0.125rem) for
-  tight corners. Corners stay small and precise.
-- Depth comes from surface steps and hairline borders, not shadows.
+  tight corners. Corners stay small and precise. `npm run lint` rejects any
+  other radius value except `full` and `none`.
+- Depth of in-page surfaces comes from surface steps and hairline borders, not
+  shadows. Only floating layers (popovers, menus, chart hover details, cell
+  editors) cast one; popovers and menus drop it in dark mode.
 - Transitions are 150ms on colour, border and opacity only, eased out.
   Every transition turns off under `prefers-reduced-motion`
-  (`_motionReduce`).
+  (`_motionReduce`). A fold chevron is always `FoldIndicator`.
 
 ## States and accessibility
 
@@ -415,12 +437,15 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `DataTable` | Every list table, sorted by the server (controlled `sort`; a first click sorts descending). It also renders the count above the rows (`count`, 0.875rem `fg.muted`) and "load more" with its inline error (`pagination`), so tables never build these themselves; `DataTableSkeleton` is their loading state. The header spans the full width: every header cell, the row-actions column included, is sticky on `bg`, so rows never show through it while scrolling. A column with a `description` explains itself in a tooltip (see below). A column can declare a `filter`: its trigger shows the ticked count (`brand.subtle` badge with `brand.fg`) and opens a `FilterPopover`. |
+| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled, with an optional `summary` in its heading row. |
+| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`. |
+| `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
+| `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
 | Entity picker (`components/entity-picker/`, grid editors in `components/ag-grid/entity-picker/`) | Popup under the cell: search field over a list of at most 50 rows, each with an icon, colour dot or bike photo and a name. Single mode marks the value with a check and starts with "Keine Auswahl"; multi mode has a box per row and lists the ticked entries first. "«Name» erstellen" appears when no entry has the typed name. Enter or Tab confirms and moves on, Escape cancels; in multi mode Space toggles after an arrow key or with an empty search. The management link below is reached with ArrowDown from the last row. |
 | Chart hover details (`TrendChart`) | The popover of the hovered bucket. A `fg.muted` title (the period) over one row per series in a four-column grid: colour swatch, name, right-aligned `kpiSmall` value (negative with a real minus sign) and the unit in `fg.muted`. A series without a value keeps its row with a muted "—", so the popover does not change height; events follow in their own colour. |
 | Calendar week summary (`CalendarGrid`) | Week title in `fg.muted`, one size larger than the hover title, then the Fitness, Fatigue and Form tiles (1px border in the value's fixed colour at 40 %, no fill, name above a `kpiSmall` value), then time, distance, TSS and elevation gain as label and value rows. |
-| `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. `DataTable` columns set `description`; self-explaining headers there get none. |
+| `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
@@ -433,6 +458,7 @@ Before designing something new, check whether one of these already covers it
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
 | `DueCountBadge` (`layouts/`) | The navigation's due maintenance count, placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
+| `Wordmark` | The brand mark beside "Athlify". |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |
 | `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. The buttons wrap onto further lines when the row is too narrow. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
@@ -445,8 +471,7 @@ Before designing something new, check whether one of these already covers it
   (`fg.muted`, semibold), hairline `border`, accent `brand.solid`, and the
   `l3` wrapper radius. Both modes follow the same mapping.
 - The grid does not add its own focused-row styling. Row colours come only from
-  the hover and selected mappings above, unlike `DataTable`, which marks a
-  focused row with a muted background and a brand indicator bar.
+  the hover and selected mappings above.
 
 ## Iconography and brand mark
 

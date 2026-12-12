@@ -1,7 +1,7 @@
 import { Skeleton, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 
-/** Placeholder with the shape of a `DataTable`: the count line, the header and a few rows. */
+/** Placeholder with the shape of a list table: the count line, the header and a few rows. */
 export function DataTableSkeleton({ rows = 6 }: { rows?: number }) {
   const { t } = useTranslation()
   return (

@@ -1,6 +1,6 @@
 import { Box, Container, Flex, Link } from '@chakra-ui/react'
 import { Link as RouterLink } from 'react-router-dom'
-import { BrandMark } from '../components/BrandMark'
+import { Wordmark } from '../components/Wordmark'
 import { paths } from '../navigation/paths'
 import { MobileNav } from './MobileNav'
 import { PrimaryNav } from './PrimaryNav'
@@ -26,19 +26,13 @@ export function AppHeader() {
           <Link
             asChild
             display="flex"
-            alignItems="center"
-            gap="2"
-            fontWeight="bold"
-            fontSize="1.125rem"
-            letterSpacing="-0.02em"
             color="fg"
             textDecoration="none"
             focusVisibleRing="outside"
             _hover={{ textDecoration: 'none' }}
           >
             <RouterLink to={paths.dashboard}>
-              <BrandMark boxSize="7" />
-              Athlify
+              <Wordmark />
             </RouterLink>
           </Link>
           <PrimaryNav dueCount={dueCount} />

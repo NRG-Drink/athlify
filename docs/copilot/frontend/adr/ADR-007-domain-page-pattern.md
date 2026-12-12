@@ -69,7 +69,7 @@ Relay confirmed as the GraphQL client.
 
 ### Positive
 
-- A new area copies one folder and reuses `DataTable`, `MetricChart`,
+- A new area copies one folder and reuses `AgGridTable`, `MetricChart`,
   `KpiTile`, `FormDialog`, `ConfirmDialog` and `QueryBoundary`.
 - Components own their data needs, so they can be moved and tested alone.
 - Large lists do not reload after a change.
@@ -90,7 +90,7 @@ Relay confirmed as the GraphQL client.
 ## Implementation Notes
 
 - Reference implementation: `src/frontend/athlify/src/features/body-stats/`.
-- Shared building blocks: `src/components/` (`DataTable`, `MetricChart`,
+- Shared building blocks: `src/components/` (`ag-grid/AgGridTable`, `MetricChart`,
   `KpiTile`, `FormDialog`, `ConfirmDialog`, `QueryBoundary`,
   `Page`), `src/lib/` (`metrics`, `period`, `ticks`), `src/relay/`
   (`environment`), `src/i18n/useFormat.ts`.

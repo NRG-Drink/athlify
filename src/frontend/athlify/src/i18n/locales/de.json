@@ -18,7 +18,6 @@
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
       "filters": {
-        "title": "Ansichten & Filter",
         "preset": "Preset",
         "presetChoose": "Kein Preset",
         "presetName": "Name des Presets",
@@ -621,16 +620,6 @@
         "done": "Fertig",
         "reset": "Filter zurücksetzen"
       },
-      "controls": {
-        "title": "Ansichten & Filter",
-        "quickFilter": "Schnellfilter",
-        "fromFilter": "Von",
-        "toFilter": "Bis",
-        "filterActions": "Filteraktionen",
-        "filterYtd": "Seit Jahresbeginn",
-        "resetFilters": "Filter zurücksetzen",
-        "invalidDate": "Bitte ein gültiges Datum eingeben."
-      },
       "views": {
         "select": "Gespeicherte Ansicht auswählen",
         "choose": "Keine Ansicht",
@@ -989,16 +978,6 @@
       "loadFailed": "Body-Stats konnten nicht geladen werden.",
       "resultCount_one": "{{count}} Messung",
       "resultCount_other": "{{count}} Messungen",
-      "controls": {
-        "title": "Ansichten & Filter",
-        "quickFilter": "Schnellfilter",
-        "fromFilter": "Von",
-        "toFilter": "Bis",
-        "filterActions": "Filteraktionen",
-        "filterYtd": "Seit Jahresbeginn",
-        "resetFilters": "Filter zurücksetzen",
-        "invalidDate": "Bitte ein gültiges Datum eingeben."
-      },
       "views": {
         "select": "Gespeicherte Ansicht auswählen",
         "choose": "Keine Ansicht",
@@ -1066,9 +1045,6 @@
       "emptyValue": "—"
     },
     "events": {
-      "controls": {
-        "title": "Ansichten & Filter"
-      },
       "gridFilter": {
         "type": "Filterart",
         "none": "Kein Filter",
@@ -1087,15 +1063,6 @@
           "before": "Vor",
           "after": "Nach"
         }
-      },
-      "filterYtd": "Dieses Jahr",
-      "filterActions": "Filteraktionen",
-      "resetFilters": "Filter zurücksetzen",
-      "quickFilter": "Schnellfilter",
-      "fromFilter": "Von",
-      "toFilter": "Bis",
-      "filter": {
-        "invalidDate": "Bitte ein gültiges Datum eingeben."
       },
       "views": {
         "select": "Gespeicherte Ansichten",
@@ -1369,6 +1336,16 @@
     },
     "eventTypes": {
       "new": "Neuer Eventtyp"
+    },
+    "pageControls": {
+      "title": "Ansichten & Filter",
+      "quickFilter": "Schnellfilter",
+      "from": "Von",
+      "to": "Bis",
+      "filterActions": "Filteraktionen",
+      "filterYtd": "Seit Jahresbeginn",
+      "resetFilters": "Filter zurücksetzen",
+      "invalidDate": "Bitte ein gültiges Datum eingeben."
     }
   }
 }

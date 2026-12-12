@@ -486,7 +486,7 @@ function TrendTooltip({ row, series, markers }: TrendTooltipProps) {
                 aria-hidden
                 w="2.5"
                 h="2.5"
-                borderRadius="sm"
+                borderRadius="l1"
                 alignSelf="center"
                 style={{ background: entry.color }}
               />

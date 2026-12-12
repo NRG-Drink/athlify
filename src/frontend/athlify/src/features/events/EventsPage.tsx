@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Box, Skeleton } from '@chakra-ui/react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Page } from '../../components/Page'
+import { GridPageControls } from '../../components/ag-grid/GridPageControls'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useCreateEventType } from '../../hooks/useCreateEventType'
 import { useCreateTag } from '../../hooks/useCreateTag'
@@ -11,7 +12,6 @@ import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { knownIds } from '../activities/activityFilters'
 import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsGrid } from './EventsGrid'
-import { EventsPageControls } from './EventsPageControls'
 import { useEventsPageState } from './useEventsPageState'
 import { useEventsPreferences } from './eventsPreferences'
 import type { EventsPageQuery } from './__generated__/EventsPageQuery.graphql'
@@ -82,7 +82,8 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
 
   return (
     <Box display="grid" gap="6">
-      <EventsPageControls
+      <GridPageControls
+        namespace="events"
         filters={state.filters}
         views={state.views}
         open={preferences.controlsOpen}
