@@ -414,7 +414,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   that manages **Sample data**. Run without a command (or with `tui`) it opens an
   interactive terminal screen (Terminal.Gui) that describes every area and uses the
   same operations and safety checks. A *named connection* is a database connection
-  saved under a name in the untracked file `seedsettings.json`. See
+  saved under a name in the untracked file `appsettings.json`. See
   [Sample data](SEEDING.md).
 
 **Soft delete** — Deletion by marking a record so it remains available for

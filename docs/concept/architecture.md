@@ -61,7 +61,7 @@ the photos.
 athlify/
 ├── docs/concept/            # functional and technical concept
 ├── docs/copilot/            # implementation context, PRD/SAD, ADRs, learnings
-├── src/backend/             # .NET solution: Athlify.Api and Athlify.Api.Tests
+├── src/backend/             # .NET solution: API, model library, seed tool and their tests
 └── src/frontend/athlify/    # React/TypeScript/Vite app (standalone npm package)
 ```
 

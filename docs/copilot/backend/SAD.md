@@ -47,25 +47,23 @@ This document describes the technical context for changes to the repository. The
 
 ```text
 src/backend/
-├── Athlify.slnx                    # solution (API, tests, seed tool)
+├── Athlify.slnx                    # solution (model, API, seed tool, tests)
 ├── dotnet-tools.json               # pinned dotnet-ef tool
 ├── Athlify.Api/
 │   ├── Program.cs                  # DI, DbContext (not pooled), GraphQL, cost limits, migrate/provision
-│   ├── Database/
-│   │   ├── AthlifyDbContext.cs     # DbSets, Owner and NotDeleted query filters, owner and timestamp stamping
-│   │   ├── Configurations/         # keys, indexes, foreign keys and the check constraint per entity
-│   │   ├── Migrations/             # EF Core migrations (domain model)
-│   │   └── DesignTimeDbContextFactory.cs
+│   ├── Database/                   # DatabaseSchema: whether the database matches the migrations
 │   ├── Domain/
-│   │   ├── Common/                 # Entity, Equipment, IOwned, Source, DomainErrors, ValidationErrors, Links, Projection
-│   │   ├── Users/                  # User, ICurrentUser, DevelopmentCurrentUser, provisioner, `me`
+│   │   ├── Common/                 # DomainErrors, the DomainException error filter, ValidationErrors, Projection
+│   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
 ├── Athlify.Seed/                   # command line tool for sample data (seed, clear, status, interactive screen), ISeeder per area
-└── Athlify.Api.Tests/              # TUnit endpoint tests using InMemory and SQLite; no PostgreSQL test server
+├── Athlify.Model/                  # entities, AthlifyDbContext, configurations, migrations, ICurrentUser (ADR-028)
+├── Athlify.Api.Tests/              # TUnit endpoint tests using InMemory and SQLite; no PostgreSQL test server
+└── Athlify.Seed.Tests/             # TUnit tests of the seed tool on SQLite
 ```
 
 - Target framework: `net10.0`, with nullable reference types and implicit
@@ -81,12 +79,13 @@ src/backend/
   listed in [`api-design.md`](../../concept/api-design.md).
 - Models and inputs are separate. The **entity** is the stored model and also
   the GraphQL output type, so filtering, sorting, paging and `QueryContext`
-  projection run on the EF query; it carries no API attributes except `[ID]`
-  on `Entity.Id`. The **input** (`XInput`) is the only write model. How the API
+  projection run on the EF query; it lives in `Athlify.Model`
+  ([ADR-028](adr/ADR-028-model-as-its-own-library.md)) and carries no API
+  attributes except `[ID]` on `Entity.Id`. The **input** (`XInput`) is the only write model. How the API
   shows an entity (Relay node, hidden fields, filters) is configured in its
   `XObjectType` class. Output DTOs are only added where the data is not an
   entity, such as the future Dashboard results. One file per task:
-  `X.cs` (entity), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
+  `X.cs` (entity, in `Athlify.Model`), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
   resolvers (`XQueries.cs`, `XMutations.cs`, `XNode.cs`, or one `XResolvers.cs`
   while it stays short). Bicycles and gadgets share the unmapped `Equipment`
   base, the GraphQL interface `Equipment`, `EquipmentCrud` and
@@ -193,7 +192,7 @@ src/backend/
   `--force`. Its `seed`, `clear` and `status` commands and the interactive screen
   (Terminal.Gui, opened by `tui` or without a command) are two adapters over
   `ISeedOperations`, which resolves the connection (argument, name in the
-  untracked `seedsettings.json`, environment variable, saved default), the target
+  untracked `appsettings.json`, environment variable, saved default), the target
   and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
 - Authenticated sessions and owner-scoped access are implemented. Backend
@@ -258,7 +257,8 @@ Each area should separate domain logic, data access and presentation so that per
 
 ### Test hosts
 
-`Athlify.Api.Tests` uses EF Core InMemory for provider-independent resolver
+`Athlify.Api.Tests` (and `Athlify.Seed.Tests`, on SQLite only, for the seed tool)
+uses EF Core InMemory for provider-independent resolver
 and endpoint behavior and SQLite in memory for relational behavior. No test
 requires a PostgreSQL server:
 

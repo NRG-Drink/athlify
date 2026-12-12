@@ -51,8 +51,10 @@ If a requirement is not supported by these sources, do not invent a function. Do
 ## Current implementation status
 
 The backend is under `../../../src/backend/`. The solution
-`Athlify.slnx` contains `Athlify.Api` (ASP.NET Core, Hot Chocolate GraphQL,
-EF Core, PostgreSQL) and `Athlify.Api.Tests` (TUnit). It exposes the domain
+`Athlify.slnx` contains `Athlify.Api` (ASP.NET Core, Hot Chocolate GraphQL),
+`Athlify.Model` (entities, EF Core context and migrations for PostgreSQL), the
+seed tool `Athlify.Seed` and the TUnit projects `Athlify.Api.Tests` and
+`Athlify.Seed.Tests`. It exposes the domain
 model (Activities with merged activities, Garage, tags, Body-Stats, Events) as an
 owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
@@ -65,5 +67,6 @@ Copilot must not present those missing parts as implemented.
 See [`SAD.md`](SAD.md) for the layout and known gaps compared with the concept.
 
 Run the API with `dotnet run --project src/backend/Athlify.Api`. Run the
-tests with `dotnet run --project src/backend/Athlify.Api.Tests` (TUnit test
-projects are executables).
+tests with `dotnet run --project src/backend/Athlify.Api.Tests` and
+`dotnet run --project src/backend/Athlify.Seed.Tests` (TUnit test projects are
+executables).

@@ -43,8 +43,9 @@ decides where the tool lives, how it targets a database and what "clear" means.
 
 **Chosen**: Option 1.
 
-- The tool references `Athlify.Api` and uses its `AthlifyDbContext`, so it follows
-  the same model, filters and rules. The owner filter scopes every query to the
+- The tool references `Athlify.Model`
+  ([ADR-028](ADR-028-model-as-its-own-library.md)) and uses its
+  `AthlifyDbContext`, so it follows the same model, filters and rules. The owner filter scopes every query to the
   target user (`--user`, by username).
 - Each area is a seeder (`ISeeder`) with prerequisites; a registry sorts them.
   Areas are `tags`, `activities`, `merged-activities`, `body-stats`, `events`,
@@ -67,10 +68,9 @@ decides where the tool lives, how it targets a database and what "clear" means.
   It offers no `--connection`, `--force` or `--yes`, and requires the typed phrase
   `CLEAR` or `RESET` before destructive operations.
 - Connections can be saved under a name in an optional, untracked
-  `seedsettings.json`. The order is `--connection`, `--connection-name`, the
-  environment variable, then the file's default. The file is not called
-  `appsettings.json` because the referenced `Athlify.Api` already copies its own
-  `appsettings*.json` into the tool's output.
+  `appsettings.json`. The order is `--connection`, `--connection-name`, the
+  environment variable, then the file's default. `Program` sets up the host and
+  loads this file from the tool's own folder, then the environment variables.
 - Compose publishes no database port; the optional `compose.seed.yaml` publishes it
   on the loopback interface for the tool.
 
@@ -78,7 +78,7 @@ decides where the tool lives, how it targets a database and what "clear" means.
 
 - No required settings file, no `[Explicit]` tests, and `Bogus` moves out of the
   test project.
-- `seedsettings.json` holds passwords in plain text on the developer's machine;
+- `appsettings.json` holds passwords in plain text on the developer's machine;
   Git and Docker ignore it.
 - `clear` can remove real data of the target user. The target is printed and a
   confirmation is required; `status` shows the counts beforehand.
