@@ -30,7 +30,7 @@ Wahoo synchronization (not yet verified against Wahoo), but no backend
 analytics module; the frontend computes the Dashboard. It also contains a React/TypeScript frontend under
 `src/frontend/athlify/`. Body-Stats and the Activities list with AG Grid
 filters, server sorting, saved views, column layout, cursor scrolling and
-add/edit/duplicate/delete, the Settings page, the Events management page and the
+add/edit/delete/merge, the Settings page, the Events management page and the
 Administrator-only user management are implemented, as are a first Dashboard
 and the responsive Garage overview for bicycles, gadgets and maintenance.
 Do not present the implemented slices as completed product functionality.
@@ -115,7 +115,7 @@ src/
 - **Frontend**: Chakra UI, react-router-dom and i18next app
   shell with the App Layout, a Body-Stats domain page, and an
   Activities grid with URL-backed filters and sorting, saved
-  views stored per user, cursor scrolling and add, edit, duplicate and delete, a Settings page
+  views stored per user, cursor scrolling and add, edit, delete and merge, a Settings page
   for profile, language and password, a backend-backed Events management page
   and Administrator-only user management, a first Dashboard and the
   responsive Garage overview for bicycles, gadgets, maintenance and optional

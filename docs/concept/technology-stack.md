@@ -21,8 +21,8 @@ The application provides a German and English user interface. Project documentat
 The repository contains a React/TypeScript frontend under
 `src/frontend/athlify/` and an ASP.NET Core backend under `src/backend/`.
 The backend implements the owner-scoped domain model, authenticated sessions
-and Wahoo synchronization (not yet verified against Wahoo), but not Dashboard
-analyses.
+and Wahoo synchronization (not yet verified against Wahoo), but no backend
+analytics; the frontend computes the Dashboard.
 
 ## Rationale
 

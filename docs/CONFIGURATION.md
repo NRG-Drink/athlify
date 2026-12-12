@@ -121,7 +121,7 @@ with "relation already exists". Delete the Aspire data volume once:
 | Setting | Location | Current value / behavior |
 | --- | --- | --- |
 | Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`) |
-| UI language | `src/i18n/index.js` | Default `de`, fallback `en`; not persisted. Also sets `html lang` and the meta description (`meta.description`) |
+| UI language | `src/i18n/index.js` | Starts in `de`, fallback `en`. After sign-in and after a reload the language of the account applies (`src/auth/useAccountLanguage.ts`); it is chosen under Settings. Also sets `html lang` and the meta description (`meta.description`) |
 | Crawler blocking | `public/robots.txt`, `index.html` | `Disallow: /` for every crawler and `noindex, nofollow, noarchive`; not configurable |
 | Color mode | `src/components/ui/color-mode.tsx` | `next-themes`, class-based light/dark; follows the system until the user picks a mode, which is stored in `localStorage` (`theme`) |
 | Theme | `src/theme/` | Colors, gradients, radii, text styles and self-hosted fonts ([ADR-005](copilot/frontend/adr/ADR-005-theme-tokens.md)) |

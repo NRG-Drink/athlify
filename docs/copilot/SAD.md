@@ -11,9 +11,8 @@ API, persistent personal data and a Wahoo integration. The current repository
 contains an ASP.NET Core, Hot Chocolate GraphQL and PostgreSQL (EF Core, Npgsql)
 backend (`src/backend/`) with the owner-scoped domain model, and a
 React/TypeScript frontend (`src/frontend/athlify/`); the Body-Stats page and
-the Activities list with add, edit, duplicate and delete already call the
-API. Authentication,
-Users can connect Wahoo and import their rides; this is not yet verified
+the Activities list with add, edit, delete and merge already call the
+API. Users can connect Wahoo and import their rides; this is not yet verified
 against Wahoo. The Dashboard computes its analyses in the frontend. Planned
 architecture must not be presented as implemented behavior.
 

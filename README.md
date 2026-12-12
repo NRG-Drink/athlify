@@ -42,7 +42,7 @@ the functional scope is described in the
 | --- | --- |
 | User management | First-run setup of the Administrator, user administration, profile, language and password |
 | Security | Sign-in with roles; the server limits every record to its owner |
-| Activities | Table with filters and saved views, calendar, add, edit, duplicate, delete and merge; ride import from Wahoo |
+| Activities | Table with filters and saved views, calendar, add, edit, delete and merge; ride import from Wahoo |
 | Garage | Bicycles with photo, gadgets, maintenance cycles with due status |
 | Dashboard | Configurable charts and a table of metrics per period, comparison of two periods, events shown in the charts |
 
@@ -57,7 +57,7 @@ activity types complete the modules.
 - Wahoo import that shows likely duplicates before it writes anything.
 - One Docker Compose stack for the frontend, the API and the database.
 - Automated frontend and backend tests, run by GitHub Actions.
-- A [sample-data tool](docs/SEEDING.md) for years of realistic test data.
+- A [sample-data tool](docs/SEEDING.md) for years of test data.
 
 **Why Wahoo instead of Strava:** the project first planned a Strava
 synchronization, but the Strava API now requires a paid subscription
@@ -136,7 +136,8 @@ Needs only Docker with Compose.
 
 Use `http://localhost`. Any other address, including a phone on the same
 network, needs HTTPS in front of the application, or the sign-in is lost on
-reload. Stop with `docker compose down`; the data stays in a Docker volume.
+reload. The steps were tested with a Chromium-based browser. Stop with
+`docker compose down`; the data stays in a Docker volume.
 [Configuration](docs/CONFIGURATION.md#docker-compose-deployment) covers
 upgrades, backups and the optional Wahoo key.
 
@@ -177,8 +178,8 @@ tools, installs the dependencies and generates the Relay files; then run
 
 ## Usage
 
-1. Add a ride on **Activities** (table or calendar), or connect Wahoo under
-   **Settings**.
+1. Add a ride in the **Activities** table, or connect Wahoo under **Settings**.
+   The calendar view shows the rides by week and edits them.
 2. Add bicycles, gadgets and maintenance cycles in the **Garage**, measurements
    under **Body-Stats** and incidents under **Events**.
 3. Read the results on the **Dashboard**. Choose the language under
