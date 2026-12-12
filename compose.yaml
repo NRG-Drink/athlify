@@ -27,6 +27,9 @@ services:
       Wahoo__EncryptionKey: ${WAHOO_ENCRYPTION_KEY:-}
       Database__AutoMigrate: "true"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${TRUST_FORWARDED_HEADERS:-false}
+      SignInLimit__MaxFailuresPerAccount: ${SIGN_IN_MAX_FAILURES_PER_ACCOUNT:-5}
+      SignInLimit__MaxFailuresPerAddress: ${SIGN_IN_MAX_FAILURES_PER_ADDRESS:-30}
+      SignInLimit__WindowMinutes: ${SIGN_IN_WINDOW_MINUTES:-15}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY must be set (see docs/CONFIGURATION.md)}
     depends_on:
       db:
