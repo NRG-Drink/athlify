@@ -47,6 +47,39 @@ export default defineConfig([
     },
   },
   {
+    // Design rules that a selector can check, see docs/copilot/frontend/DESIGN-SYSTEM.md.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/tests/**', 'src/theme/**', 'src/components/ui/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXAttribute[name.name=/^(rounded|border.*Radius)$/] Literal[value=type(string)][value!=/^(l1|l2|l3|full|none|0)$/]',
+          message: 'Use the radius l1, l2 or l3 (or full, none).',
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='colorPalette'] Literal[value=type(string)][value!=/^(brand|red)$/]",
+          message: 'Use colorPalette brand, or red for destructive actions.',
+        },
+        {
+          selector: 'JSXAttribute Literal[value=/^#([0-9a-fA-F]{3}){1,2}([0-9a-fA-F]{2})?$/]',
+          message: 'Use a semantic colour token instead of a hex value.',
+        },
+        {
+          selector:
+            "JSXOpeningElement > JSXMemberExpression[object.name='Collapsible'][property.name='Indicator']",
+          message: 'Use FoldIndicator, which respects reduced motion.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/components/FoldIndicator.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
     // Generated Chakra UI snippets (npx @chakra-ui/cli snippet add); keep them as generated.
     files: ['src/components/ui/**/*.{ts,tsx}'],
     rules: {
