@@ -94,12 +94,12 @@ export function ActivityCategoryFilters({
           />
         ))}
       <FilterPopover
-        title={t('activities.controls.quickFilter')}
+        title={t('pageControls.quickFilter')}
         trigger={
           <Button
             size="sm"
             variant={quickFilter ? 'subtle' : 'outline'}
-            aria-label={t('activities.controls.quickFilter')}
+            aria-label={t('pageControls.quickFilter')}
           >
             <LuSearch aria-hidden />
             {quickFilter && (
@@ -111,7 +111,7 @@ export function ActivityCategoryFilters({
         }
         content={() => (
           <Field.Root>
-            <Field.Label>{t('activities.controls.quickFilter')}</Field.Label>
+            <Field.Label>{t('pageControls.quickFilter')}</Field.Label>
             <Input
               autoFocus
               value={quickFilter}
@@ -123,7 +123,7 @@ export function ActivityCategoryFilters({
       {active && (
         <Button size="sm" variant="ghost" onClick={onReset}>
           <LuRotateCcw aria-hidden />
-          {t('activities.controls.resetFilters')}
+          {t('pageControls.resetFilters')}
         </Button>
       )}
     </Flex>

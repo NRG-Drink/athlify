@@ -18,7 +18,6 @@
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
       "filters": {
-        "title": "Views & filters",
         "preset": "Preset",
         "presetChoose": "No preset",
         "presetName": "Preset name",
@@ -621,16 +620,6 @@
         "done": "Done",
         "reset": "Reset filters"
       },
-      "controls": {
-        "title": "Views & filters",
-        "quickFilter": "Quick filter",
-        "fromFilter": "From",
-        "toFilter": "To",
-        "filterActions": "Filter actions",
-        "filterYtd": "Year to date",
-        "resetFilters": "Reset filters",
-        "invalidDate": "Enter a valid date."
-      },
       "views": {
         "select": "Select saved view",
         "choose": "No view",
@@ -989,16 +978,6 @@
       "loadFailed": "Body stats could not be loaded.",
       "resultCount_one": "{{count}} measurement",
       "resultCount_other": "{{count}} measurements",
-      "controls": {
-        "title": "Views & filters",
-        "quickFilter": "Quick filter",
-        "fromFilter": "From",
-        "toFilter": "To",
-        "filterActions": "Filter actions",
-        "filterYtd": "Year to date",
-        "resetFilters": "Reset filters",
-        "invalidDate": "Enter a valid date."
-      },
       "views": {
         "select": "Select saved view",
         "choose": "No view",
@@ -1066,9 +1045,6 @@
       "emptyValue": "—"
     },
     "events": {
-      "controls": {
-        "title": "Views & filters"
-      },
       "gridFilter": {
         "type": "Filter type",
         "none": "No filter",
@@ -1087,15 +1063,6 @@
           "before": "Before",
           "after": "After"
         }
-      },
-      "filterYtd": "This year",
-      "filterActions": "Filter actions",
-      "resetFilters": "Reset filters",
-      "quickFilter": "Quick filter",
-      "fromFilter": "From",
-      "toFilter": "To",
-      "filter": {
-        "invalidDate": "Enter a valid date."
       },
       "views": {
         "select": "Saved views",
