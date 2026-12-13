@@ -16,7 +16,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        ICookieService cookieService,
+        IIpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
@@ -53,7 +53,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         var verifiedHash = user.PasswordHash;
         user.PasswordHash = hashService.HashPassword(change.NewPassword);
         var saved = await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
-            db, userId, cookieService.GetClientIp(httpContextAccessor), verifiedHash, cancellationToken);
+            db, userId, ipService.GetIpAddress(httpContextAccessor.HttpContext), verifiedHash, cancellationToken);
         return saved ? user : throw DomainErrors.CurrentPasswordIncorrect();
     }
 }

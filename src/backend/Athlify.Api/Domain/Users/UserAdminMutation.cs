@@ -72,11 +72,11 @@ public sealed partial class UserAdminMutation(
         ICurrentUser currentUser,
         AthlifyDbContext db,
         ITokenService tokenService,
-        ICookieService cookieService,
+        IIpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
-        var clientIp = cookieService.GetClientIp(httpContextAccessor);
+        var clientIp = ipService.GetIpAddress(httpContextAccessor.HttpContext);
 
         return await InSerializableTransactionAsync(db, async () =>
         {
@@ -114,7 +114,7 @@ public sealed partial class UserAdminMutation(
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        ICookieService cookieService,
+        IIpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
@@ -125,7 +125,7 @@ public sealed partial class UserAdminMutation(
         target.PasswordHash = hashService.HashPassword(input.NewPassword);
 
         await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
-            db, target.Id, cookieService.GetClientIp(httpContextAccessor), cancellationToken: cancellationToken);
+            db, target.Id, ipService.GetIpAddress(httpContextAccessor.HttpContext), cancellationToken: cancellationToken);
         return target;
     }
 
