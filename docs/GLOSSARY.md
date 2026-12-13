@@ -73,6 +73,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Day bucket** — One day of the calendar view: a header with the date and one card per
   activity of that day. It scrolls vertically when the cards do not fit.
 
+**Rating scale** — A whole-number scale of an activity (effort, mood, wind)
+  whose every step has a number, an emoji and a translated text, shown together.
+  See [`activity-management.md`](concept/activity-management.md).
+
 **Week summary** — The column after the seven days of a calendar week with its ISO week number
   (CW), the week's time,
   distance, TSS, elevation gain, fitness, fatigue and form, computed from the activities that
@@ -195,8 +199,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
-**Effort** — How hard an activity felt to the user, from 1 to 10. The table edits
-  effort, mood and wind with a slider and shows them as chips (emoji and number).
+**Effort** — How hard an activity felt to the user, from 1 (very easy) to 10
+  (maximal); a rating scale.
   See
   [ADR-010](copilot/adr/ADR-010-activity-and-event-value-domains.md).
 

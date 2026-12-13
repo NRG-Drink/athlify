@@ -1,38 +1,12 @@
 import type { ChecklistOption } from '../../components/Checklist'
-
-/** Wind from 1 (calm) to 5 (stormy), as text because the pickers and the URL carry text; the API takes the number. */
-export const winds = ['1', '2', '3', '4', '5'] as const
-export type Wind = (typeof winds)[number]
-
-/** Mood from 1 (very bad) to 5 (very good), as text like the wind. */
-export const moods = ['1', '2', '3', '4', '5'] as const
-export type Mood = (typeof moods)[number]
-
-/** The names that wind and mood had before they became numbers; URLs and saved views may still hold them. */
-const LEGACY_SCALE_NAMES: Readonly<Record<string, string>> = {
-  CALM: '1',
-  LIGHT: '2',
-  MODERATE: '3',
-  STRONG: '4',
-  STORMY: '5',
-  VERY_BAD: '1',
-  BAD: '2',
-  NEUTRAL: '3',
-  GOOD: '4',
-  VERY_GOOD: '5',
-}
-
-/** A wind or mood value with an old name replaced by its number; anything else is returned as it is. */
-export function upgradeLegacyScale(value: string): string {
-  return Object.hasOwn(LEGACY_SCALE_NAMES, value) ? LEGACY_SCALE_NAMES[value] : value
-}
+import { parseRating, ratingScales } from './ratingScales'
 
 /** Each filter holds the ticked values; an empty or missing list means the filter is off. */
 export interface ActivityFilters {
   typeIds?: string[]
   bikeIds?: string[]
   tagIds?: string[]
-  winds?: Wind[]
+  winds?: number[]
 }
 
 /** The ids that still exist; a missing set means they are not all known, so nothing is dropped. */
@@ -89,19 +63,12 @@ function readValues(params: URLSearchParams, key: string): string[] {
   return [...new Set(params.getAll(key).filter(Boolean))]
 }
 
-/** The value as one of the allowed enum values, or undefined. */
-export function asEnum<T extends string>(
-  allowed: readonly T[],
-  value: string | null | undefined,
-): T | undefined {
-  return allowed.find((item) => item === value)
-}
-
-/** The ids that are allowed enum values, in their order; unknown ones are dropped. */
-const enumValues = <T extends string>(allowed: readonly T[], ids: readonly string[]) =>
-  ids.map((id) => asEnum(allowed, id)).filter((value): value is T => value !== undefined)
-
 const orUndefined = <T>(list: T[]) => (list.length > 0 ? list : undefined)
+
+const windValues = (ids: readonly string[]) =>
+  ids
+    .map((id) => parseRating(ratingScales.wind, id))
+    .filter((value): value is number => value !== undefined)
 
 export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
   return {
@@ -113,7 +80,7 @@ export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
       ]),
     ]),
     tagIds: orUndefined(readValues(params, 'tag')),
-    winds: orUndefined(enumValues(winds, readValues(params, 'wind').map(upgradeLegacyScale))),
+    winds: orUndefined(windValues(readValues(params, 'wind'))),
   }
 }
 
@@ -128,7 +95,7 @@ export function activityFiltersToWhere(filters: ActivityFilters) {
   if (filters.typeIds) where.type = { id: { in: filters.typeIds } }
   if (filters.bikeIds) where.bike = { id: { in: filters.bikeIds } }
   if (filters.tagIds) where.tags = { some: { id: { in: filters.tagIds } } }
-  if (filters.winds) where.wind = { in: filters.winds.map(Number) }
+  if (filters.winds) where.wind = { in: filters.winds }
   return Object.keys(where).length > 0 ? where : undefined
 }
 
@@ -149,7 +116,7 @@ export function applyActivityFilters(params: URLSearchParams, filters: ActivityF
   next.delete(LEGACY_BIKE_PARAM)
   for (const key of activityFilterKeys) {
     next.delete(key)
-    for (const value of filters[activityFilterFields[key]] ?? []) next.append(key, value)
+    for (const value of filters[activityFilterFields[key]] ?? []) next.append(key, String(value))
   }
   return next
 }
@@ -168,7 +135,7 @@ export function setActivityFilterValues(
     case 'tag':
       return { ...filters, tagIds: orUndefined([...ids]) }
     case 'wind':
-      return { ...filters, winds: orUndefined(enumValues(winds, ids.map(upgradeLegacyScale))) }
+      return { ...filters, winds: orUndefined(windValues(ids)) }
   }
 }
 

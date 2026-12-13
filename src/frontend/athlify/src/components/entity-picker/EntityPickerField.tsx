@@ -1,11 +1,13 @@
-import { Button, Field, Popover, Text } from '@chakra-ui/react'
+import { Button, Field, Flex, Popover, Tag, Text } from '@chakra-ui/react'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronDown } from 'react-icons/lu'
+import { LuChevronDown, LuPlus } from 'react-icons/lu'
 import { EntityPicker, type EntityPickerSettings } from './EntityPicker'
 
 type FieldProps = EntityPickerSettings & {
   disabled?: boolean
+  /** Shows several picks as removable chips beside an add button instead of as one line of text. */
+  chips?: boolean
 } & (
     | { multiple?: false; value: string; onChange: (value: string) => void }
     | { multiple: true; value: readonly string[]; onChange: (value: string[]) => void }
@@ -13,14 +15,14 @@ type FieldProps = EntityPickerSettings & {
 
 /** A form field that picks one entry or several in the entity picker, which opens in a popover. */
 export function EntityPickerField(props: FieldProps) {
-  const { label, options, disabled, hasMore, footer, onCreate, isCreating, createdVisual } = props
+  const { label, options, disabled, chips, hasMore, footer, onCreate, isCreating, createdVisual } = props
   const { t } = useTranslation()
   const id = useId()
   const content = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const selectedIds = props.multiple ? props.value : props.value ? [props.value] : []
-  const names = options
-    .filter((option) => selectedIds.includes(option.id))
+  const selected = options.filter((option) => selectedIds.includes(option.id))
+  const names = selected
     .map((option) => option.label)
     .join(', ')
 
@@ -33,23 +35,59 @@ export function EntityPickerField(props: FieldProps) {
         lazyMount
         unmountOnExit
         initialFocusEl={() => content.current?.querySelector('input') ?? null}
-        positioning={{ placement: 'bottom-start', strategy: 'fixed', sameWidth: true }}
+        positioning={{ placement: 'bottom-start', strategy: 'fixed', sameWidth: !chips }}
       >
-        <Popover.Trigger asChild>
-          <Button
-            variant="outline"
-            width="full"
-            justifyContent="space-between"
-            fontWeight="normal"
-            disabled={disabled}
-            aria-labelledby={`${id}-label ${id}-value`}
-          >
-            <Text id={`${id}-value`} as="span" truncate>
-              {names || '—'}
-            </Text>
-            <LuChevronDown aria-hidden />
-          </Button>
-        </Popover.Trigger>
+        {chips && props.multiple ? (
+          <Flex wrap="wrap" gap="2" align="center" width="full">
+            {selected.map((option) => (
+              <Tag.Root key={option.id} size="lg" variant="outline" rounded="full">
+                {option.visual && <Tag.StartElement>{option.visual}</Tag.StartElement>}
+                <Tag.Label>{option.label}</Tag.Label>
+                <Tag.EndElement>
+                  <Tag.CloseTrigger
+                    type="button"
+                    disabled={disabled}
+                    aria-label={t('entityPicker.remove', { name: option.label })}
+                    onClick={() =>
+                      props.onChange(selectedIds.filter((chosen) => chosen !== option.id))
+                    }
+                  />
+                </Tag.EndElement>
+              </Tag.Root>
+            ))}
+            <Popover.Trigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                rounded="full"
+                disabled={disabled}
+                aria-labelledby={`${id}-label ${id}-value`}
+              >
+                <LuPlus aria-hidden />
+                <Text id={`${id}-value`} as="span">
+                  {t('entityPicker.add')}
+                </Text>
+              </Button>
+            </Popover.Trigger>
+          </Flex>
+        ) : (
+          <Popover.Trigger asChild>
+            <Button
+              variant="outline"
+              width="full"
+              justifyContent="space-between"
+              fontWeight="normal"
+              disabled={disabled}
+              aria-labelledby={`${id}-label ${id}-value`}
+            >
+              <Text id={`${id}-value`} as="span" truncate>
+                {names || '—'}
+              </Text>
+              <LuChevronDown aria-hidden />
+            </Button>
+          </Popover.Trigger>
+        )}
         <Popover.Positioner>
           <Popover.Content ref={content} bg="bg.panel">
             <Popover.Body p="2">

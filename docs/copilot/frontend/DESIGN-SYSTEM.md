@@ -46,13 +46,11 @@ follows the operating system. Every rule below holds in both modes.
 - Period labels come in pairs. Short labels go on toggles ("30 T", "90 T",
   "1 J", "Alle"); long labels go in accessible names and notes ("Letzte 30
   Tage", "in 30 Tagen").
-- No emoji in text. The one exception is a value scale where the emoji
-  carries the value (mood, wind and the effort group of an activity —
-  1–3 😌, 4–6 😅, 7–8 🥵, 9–10 🔥, shown before the number in the table and
-  above the slider thumb in the form): in the form each emoji
-  sits above its text label; in a table cell the emoji stands alone with
-  the label as `aria-label` and `title`; filters and filter chips use the
-  text only.
+- No emoji in text. The one exception is a rating scale where the emoji
+  carries the value (effort, mood and wind of an activity): number, emoji and
+  text are shown together in the table chip, under the slider and in filter
+  checklists. A narrow table column hides the text of a chip, which stays in
+  its `aria-label` and `title`; the emoji is never shown without the number.
 - Dates are `DD.MM.YYYY` and date-times `DD.MM.YYYY, HH:MM` (24 h) in
   every language (`lib/dates.ts` through `useFormat`); only chart axes
   name months ("Okt."). Number
@@ -252,11 +250,14 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
 - Activities and Events choose type, bicycle, gadgets and tags with the entity
   picker (see its row under Components), in the tables and in the edit dialog
   of the activity calendar. In a form the picker opens in a popover under a
-  button that shows the chosen names (`EntityPickerField`).
+  button that shows the chosen names (`EntityPickerField`); with `chips` the
+  picks of a multiple field are removable chips beside an add button.
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the
-  input without a confirmation question. A dialog whose input took a server
+  input without a confirmation question. A destructive action goes into
+  `footerStart`, apart from Cancel and submit; `fullScreenOnPhone` replaces the
+  bottom sheet for a long form. A dialog whose input took a server
   request to build, such as the Wahoo preview, sets
   `dismissOnOutsideClick={false}`, and a result view sets
   `cancelable={false}` so that only "Fertig" remains.
@@ -446,7 +447,9 @@ Before designing something new, check whether one of these already covers it
 | Chart hover details (`TrendChart`) | The popover of the hovered bucket. A `fg.muted` title (the period) over one row per series in a four-column grid: colour swatch, name, right-aligned `kpiSmall` value (negative with a real minus sign) and the unit in `fg.muted`. A series without a value keeps its row with a muted "—", so the popover does not change height; events follow in their own colour. |
 | Calendar week summary (`CalendarGrid`) | Week title in `fg.muted`, one size larger than the hover title, then the Fitness, Fatigue and Form tiles (1px border in the value's fixed colour at 40 %, no fill, name above a `kpiSmall` value), then time, distance, TSS and elevation gain as label and value rows. |
 | `Tooltip` (`components/ui/tooltip`), `TableTooltip` | Explains an abbreviated or technical term, never more. Every data table (Dashboard, Activities, Body-Stats, Events) uses `TableTooltip` (`components/ag-grid/`): a column header explains itself (unit, calculation, grouping) through a dotted `fg.muted` underline on its label, a cell whose text is clipped by its column shows the full text, and an icon-only row action shows its name. It opens on hover and keyboard focus after 300 ms and on a long press (500 ms) on touch, on `bg.panel` with a hairline `border`, `l2`, 0.875rem, at most `20rem` wide. Every column of an AG Grid table has a hint (`*.columnHints.*`); a clipped cell is focusable only while it is clipped. The tooltip is never the only place for data except for the rest of a clipped text, which the cell editor and the column width also give access to. |
-| `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
+| `FieldInfo` | An "i" button beside a field label that opens the field's hint in a popover (click, tap or Enter), for a hint that would make one field of a row taller than the others. The field keeps the hint as a screen-reader-only helper text. |
+| `ScaleSlider`, `ScaleField` | A rating as a row of steps (`role="slider"`; arrows, Home, End, digits, Delete, click) with number, emoji and text below; a mouse over a step previews it, and clearing returns the focus to the slider; `ScaleField` adds the label, "Leeren", the error and Enter to submit. The grid's `ScaleCellEditor` wraps the same slider. |
+| `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms, `xl` for sectioned ones) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |

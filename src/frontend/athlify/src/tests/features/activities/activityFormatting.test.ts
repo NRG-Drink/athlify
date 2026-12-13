@@ -1,13 +1,5 @@
-import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
-import {
-  effortLevel,
-  enumLabel,
-  formatHeartRate,
-} from '../../../features/activities/activityFormatting'
-
-const t = ((_key: string, options?: { defaultValue?: string }) =>
-  options?.defaultValue ?? _key) as unknown as TFunction
+import { formatHeartRate } from '../../../features/activities/activityFormatting'
 
 describe('formatHeartRate', () => {
   it('shows the average with min–max as title', () => {
@@ -21,31 +13,5 @@ describe('formatHeartRate', () => {
   it('shows a dash for a missing average but keeps 0 as a value', () => {
     expect(formatHeartRate(null, 120, 170)).toEqual({ text: '—' })
     expect(formatHeartRate(0, null, null)).toEqual({ text: '0' })
-  })
-})
-
-describe('formatting helpers', () => {
-  it('falls back to the raw enum value and a dash', () => {
-    expect(enumLabel(t, 'moods', 'EUPHORIC')).toBe('EUPHORIC')
-    expect(enumLabel(t, 'winds', null)).toBe('—')
-  })
-})
-
-describe('effortLevel', () => {
-  it('groups the ten steps into four emoji, and has none without an effort', () => {
-    const emoji = (effort: number | null) => effortLevel(t, effort)?.emoji
-    expect([1, 3, 4, 6, 7, 8, 9, 10].map(emoji)).toEqual([
-      '😌',
-      '😌',
-      '😅',
-      '😅',
-      '🥵',
-      '🥵',
-      '🔥',
-      '🔥',
-    ])
-    expect(effortLevel(t, 7)?.label).toBe('activities.effortLevels.hard')
-    expect(emoji(null)).toBeUndefined()
-    expect(emoji(0)).toBeUndefined()
   })
 })

@@ -229,6 +229,88 @@ describe('ActivitiesCalendarPage', () => {
     })
   })
 
+  it('groups the fields into sections with the name first', async () => {
+    const { user } = render()
+    const dialog = await openEdit(user)
+
+    expect(within(dialog).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Aktivität',
+      'Leistung',
+      'Herzfrequenz (bpm)',
+      'Befinden und Bedingungen',
+      'Ausrüstung und Tags',
+      'Notizen',
+    ])
+    expect(within(dialog).getAllByRole('textbox')[0]).toBe(
+      within(dialog).getByRole('textbox', { name: 'Name' }),
+    )
+  })
+
+  it('rates with the sliders, saves with Enter and removes a tag chip', async () => {
+    const base = handler()
+    const { user, calls } = render((operation) =>
+      operation === 'useActivityMutationsUpdateMutation'
+        ? { data: { updateActivity: { id: 'a1' } } }
+        : base(operation),
+    )
+    const dialog = await openEdit(user)
+
+    await user.click(within(dialog).getByRole('button', { name: /Tags/ }))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /Tags/ })).toHaveFocus())
+    await user.keyboard(' {Escape}')
+    await user.click(await within(dialog).findByRole('button', { name: /entfernen/ }))
+    within(dialog).getByRole('slider', { name: 'Stimmung' }).focus()
+    await user.keyboard('4')
+    within(dialog).getByRole('slider', { name: 'Wind' }).focus()
+    await user.keyboard('2')
+    await user.click(within(dialog).getByRole('button', { name: 'Wind leeren' }))
+    within(dialog).getByRole('slider', { name: 'Anstrengung' }).focus()
+    await user.keyboard('7')
+    expect(within(dialog).getByText('🥵 7 · Hart')).toBeInTheDocument()
+    await user.keyboard('{Enter}')
+
+    expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+      input: { effort: 7, mood: 4, wind: null, tagIds: [] },
+    })
+  })
+
+  it('moves the focus back to the slider after clearing a rating', async () => {
+    const { user } = render()
+    const dialog = await openEdit(user)
+    const wind = within(dialog).getByRole('slider', { name: 'Wind' })
+    wind.focus()
+    await user.keyboard('2')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Wind leeren' }))
+
+    expect(wind).toHaveFocus()
+    expect(wind).toHaveAttribute('aria-valuetext', 'Nicht gesetzt')
+  })
+
+  it('shows the elapsed time hint behind an info button', async () => {
+    const { user } = render()
+    const dialog = await openEdit(user)
+    const hint = 'Inklusive Pausen. Leer = wie Dauer.'
+    expect(within(dialog).getByRole('textbox', { name: 'Gesamtzeit' })).toHaveAccessibleDescription(
+      hint,
+    )
+
+    await user.click(within(dialog).getByRole('button', { name: 'Hinweis zu Gesamtzeit' }))
+
+    expect(await screen.findAllByText(hint)).toHaveLength(2)
+  })
+
+  it('focuses the first invalid field after a failed save', async () => {
+    const { user } = render()
+    const dialog = await openEdit(user)
+    const distance = within(dialog).getByRole('textbox', { name: 'Distanz' })
+
+    await user.clear(distance)
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(distance).toHaveFocus())
+  })
+
   it('rejects a negative TSS in the dialog', async () => {
     const { user, calls } = render()
     const dialog = await openEdit(user)

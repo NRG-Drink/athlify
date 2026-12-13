@@ -4,7 +4,6 @@ import {
   applyActivityFilters,
   parseActivityFilters,
   setActivityFilterValues,
-  upgradeLegacyScale,
   knownIds,
   pruneActivityFilters,
 } from '../../../features/activities/activityFilters'
@@ -31,7 +30,7 @@ describe('activity filters', () => {
         typeIds: ['type-road', 'type-gravel'],
         bikeIds: ['bike-1', 'bike-2'],
         tagIds: ['tag-1'],
-        winds: ['4'],
+        winds: [4],
       }),
     ).toEqual({
       type: { id: { in: ['type-road', 'type-gravel'] } },
@@ -56,24 +55,21 @@ describe('activity filters', () => {
       typeIds: ['type-road', 'type-gravel'],
     })
     expect(setActivityFilterValues({ typeIds: ['type-road'] }, 'type', [])).toEqual({ typeIds: undefined })
-    expect(setActivityFilterValues({ winds: ['1'] }, 'tag', ['tag-1'])).toEqual({
-      winds: ['1'],
+    expect(setActivityFilterValues({ winds: [1] }, 'tag', ['tag-1'])).toEqual({
+      winds: [1],
       tagIds: ['tag-1'],
     })
   })
 
   it('reads the old wind names from URLs and saved filters as numbers', () => {
-    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual(['1', '5', '3'])
-    expect(setActivityFilterValues({}, 'wind', ['LIGHT', 'bad'])).toEqual({ winds: ['2'] })
-    expect(upgradeLegacyScale('VERY_GOOD')).toBe('5')
-    expect(upgradeLegacyScale('4')).toBe('4')
-    expect(upgradeLegacyScale('toString')).toBe('toString')
+    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual([1, 5, 3])
+    expect(setActivityFilterValues({}, 'wind', ['LIGHT', 'bad'])).toEqual({ winds: [2] })
   })
 
   it('clears every value of one filter and keeps the others', () => {
-    expect(setActivityFilterValues({ typeIds: ['type-road'], winds: ['1'] }, 'type', [])).toEqual({
+    expect(setActivityFilterValues({ typeIds: ['type-road'], winds: [1] }, 'type', [])).toEqual({
       typeIds: undefined,
-      winds: ['1'],
+      winds: [1],
     })
   })
 })
@@ -106,10 +102,10 @@ describe('filters that name types and tags', () => {
 
     expect(
       pruneActivityFilters(
-        { typeIds: ['type-road', 'gone'], tagIds: ['gone'], winds: ['1'] },
+        { typeIds: ['type-road', 'gone'], tagIds: ['gone'], winds: [1] },
         known,
       ),
-    ).toEqual({ typeIds: ['type-road'], tagIds: undefined, winds: ['1'] })
+    ).toEqual({ typeIds: ['type-road'], tagIds: undefined, winds: [1] })
   })
 
   it('returns the same filters when nothing is gone or the list is not complete', () => {

@@ -22,14 +22,15 @@ local stand-in for Wahoo only.
   relative date such as `now-30d/d` (see the glossary), which is resolved
   each time the list is loaded. Column filters
   provide text, date and numeric operators, plus checklists for type, bicycle,
-  tags, wind, mood and gadgets. All filters are applied by the server and
+  tags, effort, mood, wind and gadgets. All filters are applied by the server and
   combine with AND semantics; multiple selected values in a checklist match
   any selected value. The optional elapsed time is a further column, hidden by
   default and neither sortable nor filterable. Filter and sort state is kept in the URL. Sorting is
   server-side across all matching activities, not only the loaded page, and
   supports multiple sort columns; newest first is the default. Type,
-  name, description, bicycle, mood, wind, gadgets and tags are not sortable because
-  their stored values would not sort in their natural order. The number of
+  name, description, bicycle, gadgets and tags are not sortable because
+  their stored values would not sort in their natural order; effort, mood and
+  wind sort by their number. The number of
   matching activities is shown above the grid.
 - Saved views store the URL-backed filters and sort order together with column
   order, visibility, width and pinning on the server, per user, so they are
@@ -139,13 +140,19 @@ stateDiagram-v2
 | `heartRateMax` | maximum heart rate | Yes/imported |
 | `heartRateAverage` | average heart rate | Yes/imported |
 | `mood` | integer from 1 (very bad) to 5 (very good) | Yes |
-| `effort` | subjective effort from 1 to 10; the table shows it as a chip with the emoji of its group (easy, moderate, hard, maximal) and edits it with a slider | Yes |
+| `effort` | subjective effort from 1 to 10 | Yes |
 | `wind` | integer from 1 (calm) to 5 (stormy) | Yes/imported |
 | `source`* | Wahoo, manual or merged | No |
 | `wahooWorkoutId`* | external Wahoo reference | No |
 | `createdAt`* | creation timestamp | No |
 | `modifiedAt`* | modification timestamp | No |
 | `deletedAt`* | soft-delete timestamp | No |
+
+Effort, mood and wind are **rating scales**. Each step has a number, an emoji and a
+translated text, and every place shows all three: table chips, sliders and
+checklist filters. A narrow table column hides the text and keeps it in the
+tooltip and the accessible name. The table and the edit dialog set a rating
+with the same slider.
 
 ## Merging activities
 
@@ -209,11 +216,14 @@ other fields stay as they are.
 
 ## Calendar weekly summary
 
+The Activities navigation entry opens whichever of the two views the user had
+open last in this browser.
+
 The calendar view is its own page, `/activities/calendar`, next to the Activities table. It shows whole weeks (Monday to Sunday) as an endless scrolling list: it opens at the current week (or the first week of the month in `?month=YYYY-MM`), the header names the month of the week in view and offers Today and previous and next week buttons, and opens a month picker when clicked to jump to a month (the calendar scrolls to that month's first week), and earlier or later weeks are loaded while scrolling. Every day is a day bucket with one card per activity; a bucket that is too small scrolls vertically. A week summary column follows the seven days of each week and shows the week's number (CW). The filters (type, bicycle, tag, search) are popovers in the header banner. No month total is shown.
 
 The week summary shows time, distance, TSS and elevation gain of the week's activities, and fitness, fatigue and form. All values respect the active filters: the calendar uses the same type, bicycle, tag, quick and numeric column filters as the table (the calendar has no wind control; a wind filter from the URL still applies); the table's date range does not apply, because the calendar has its own scroll position. Fitness, fatigue and form are computed from the filtered activities only, including the 126 days (three times the fitness time constant) before the loaded weeks for warm-up, and are the values at the end of the week (at today for the current week; none for future weeks). Under a filter they therefore describe the load of the matching activities, not the athlete's overall form.
 
-A card opens an edit dialog with every property the table lets you change (date, name, type, duration, elapsed time, distance, elevation gain, TSS, bicycle, heart rates, effort, mood, wind, gadgets, tags and description; delete included); after a change the calendar and its summaries reload.
+A card opens an edit dialog with every property the table lets you change, grouped into the sections Activity (name first, date and time, type), Performance (duration, elapsed time, distance, elevation gain, TSS), Heart rate, Feeling and conditions (effort, mood, wind), Equipment and tags (bicycle, gadgets, tags) and Notes (description). Header and footer stay visible while the content scrolls, Delete sits in the footer apart from Cancel and Save and asks for confirmation, a failed save focuses the first invalid field, and on a phone the dialog uses the full screen. After a change the calendar and its summaries reload.
 
 ## Open technical learning points
 

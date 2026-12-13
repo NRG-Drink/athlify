@@ -32,17 +32,22 @@ import {
 } from './activityPickerOptions'
 import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { ActivityDurationCellEditor } from './ActivityPickerCellEditors'
-import { moods, winds, type FilterOption } from './activityFilters'
+import type { FilterOption } from './activityFilters'
+import {
+  isRating,
+  ratingControl,
+  ratingEmoji,
+  ratingLabel,
+  ratingOptions,
+  ratingPalette,
+  ratingScales,
+  type RatingKey,
+} from './ratingScales'
 import type { Formatter } from '../../i18n/useFormat'
 import {
-  effortLevel,
-  enumLabel,
-  enumOptions,
   formatDuration,
   formatHeartRate,
   formatOptionalNumber,
-  moodEmojiOf,
-  windEmojiOf,
 } from './activityFormatting'
 import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
@@ -55,6 +60,7 @@ type ActivitiesChecklistFilterParams = {
   bike: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   tags: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
   gadgets: { options: FilterOption[]; label: string; hasMore: boolean; searchable: boolean }
+  effort: { options: FilterOption[]; label: string }
   wind: { options: FilterOption[]; label: string }
   mood: { options: FilterOption[]; label: string }
   merge: { options: FilterOption[]; label: string }
@@ -102,48 +108,22 @@ const entityPickerColumn = {
   singleClickEdit: true,
 } as const
 
-const effortPalettes = ['green', 'yellow', 'orange', 'red'] as const
-const moodPalettes = ['red', 'orange', 'gray', 'teal', 'green'] as const
-const windPalettes = ['gray', 'cyan', 'blue', 'purple', 'red'] as const
-
-/** The effort as a chip with the emoji and the name of its group; the group is also the tooltip. */
-function effortCell(t: TFunction, effort: number | null | undefined) {
-  const level = effortLevel(t, effort)
-  if (!level || effort == null) return '—'
-  return (
-    <ScaleChip
-      value={effort}
-      label={level.label}
-      emoji={level.emoji}
-      colorPalette={effortPalettes[level.index]}
-    />
-  )
-}
-
-/** A mood or wind as a chip with its emoji and number; the word is the tooltip. */
-function scaleCell(
-  t: TFunction,
-  group: 'moods' | 'winds',
-  value: number | null | undefined,
-  emojiOf: (value: number | null | undefined) => string | undefined,
-  palettes: readonly string[],
-) {
-  if (value == null) return '—'
+function ratingCell(t: TFunction, key: RatingKey, value: number | null | undefined) {
+  const scale = ratingScales[key]
+  if (!isRating(scale, value)) return '—'
   return (
     <ScaleChip
       value={value}
-      label={enumLabel(t, group, value)}
-      emoji={emojiOf(value)}
-      colorPalette={palettes[value - 1]}
+      emoji={ratingEmoji(scale, value)}
+      label={ratingLabel(t, scale, value)}
+      colorPalette={ratingPalette(scale, value)}
     />
   )
 }
 
-/** A mood or wind as the text the select editors choose between; empty for none. */
-const scaleText = (value: number | string | null | undefined) =>
-  value == null ? '' : String(value)
+/** A rating as the text the slider editor hands back; empty for none. */
+const ratingText = (value: number | null | undefined) => (value == null ? '' : String(value))
 
-/** Shows the full text in a tooltip once the cell clips it. */
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
 
 /** The hint of a column, which is stored under another key for some columns. */
@@ -186,8 +166,9 @@ export function useActivitiesGridColumns({
       bike: [...bikes],
       tags: [...tags],
       gadgets: [...gadgets],
-      wind: enumOptions(t, 'winds', winds),
-      mood: enumOptions(t, 'moods', moods),
+      effort: ratingOptions(t, ratingScales.effort),
+      wind: ratingOptions(t, ratingScales.wind),
+      mood: ratingOptions(t, ratingScales.mood),
       merge: [
         { id: 'MERGED', label: t('activities.merge.filter.merged') },
         { id: 'PLAIN', label: t('activities.merge.filter.plain') },
@@ -229,6 +210,10 @@ export function useActivitiesGridColumns({
         label: t('activities.columnHints.gadgets'),
         hasMore: hasMoreGadgets,
         searchable: true,
+      },
+      effort: {
+        options: filterOptions.effort,
+        label: t('activities.columns.effort'),
       },
       wind: {
         options: filterOptions.wind,
@@ -625,81 +610,25 @@ export function useActivitiesGridColumns({
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
       },
-      {
-        colId: 'effort',
-        field: 'effort',
-        headerName: `${t('activities.columns.effort')} (${t('activities.units.effort')})`,
-        initialWidth: 145,
-        minWidth: 130,
-        initialHide: !show2xl,
-        sortable: true,
-        filter: 'agNumberColumnFilter',
-        filterParams: numberFilterParams,
-        editable: !isUpdating,
-        cellEditor: ScaleCellEditor,
-        cellEditorParams: {
-          label: t('activities.columns.effort'),
-          min: 1,
-          max: 10,
-          describe: (value: number) => effortLevel(t, value)?.label ?? '',
-          emojiOf: (value: number) => effortLevel(t, value)?.emoji,
-          emptyText: t('activities.notSet'),
-        },
-        cellEditorPopup: true,
-        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? effortCell(t, data.effort) : null,
-        cellStyle: numericCellStyle,
-      },
-      {
-        colId: 'mood',
-        field: 'mood',
-        headerName: t('activities.columns.mood'),
-        initialWidth: 110,
-        minWidth: 100,
-        initialHide: !show2xl,
-        sortable: false,
-        editable: !isUpdating,
-        filter: ActivityGridChecklistFilter,
-        filterParams: checklistFilterParams.mood,
-        valueGetter: ({ data }) => scaleText(data?.mood),
-        cellEditor: ScaleCellEditor,
-        cellEditorParams: {
-          label: t('activities.columns.mood'),
-          min: 1,
-          max: 5,
-          describe: (value: number) => enumLabel(t, 'moods', value),
-          emojiOf: (value: number) => moodEmojiOf(value),
-          emptyText: t('activities.notSet'),
-        },
-        cellEditorPopup: true,
-        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? scaleCell(t, 'moods', data.mood, moodEmojiOf, moodPalettes) : null,
-      },
-      {
-        colId: 'wind',
-        field: 'wind',
-        headerName: t('activities.columns.wind'),
-        initialWidth: 110,
-        minWidth: 100,
-        initialHide: !show2xl,
-        sortable: false,
-        editable: !isUpdating,
-        filter: ActivityGridChecklistFilter,
-        filterParams: checklistFilterParams.wind,
-        valueGetter: ({ data }) => scaleText(data?.wind),
-        cellEditor: ScaleCellEditor,
-        cellEditorParams: {
-          label: t('activities.columns.wind'),
-          min: 1,
-          max: 5,
-          describe: (value: number) => enumLabel(t, 'winds', value),
-          emojiOf: (value: number) => windEmojiOf(value),
-          emptyText: t('activities.notSet'),
-        },
-        cellEditorPopup: true,
-        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data ? scaleCell(t, 'winds', data.wind, windEmojiOf, windPalettes) : null,
-      },
+      ...(['effort', 'mood', 'wind'] as const).map(
+        (key): ColDef<ActivityRow> => ({
+          colId: key,
+          field: key,
+          headerName: t(`activities.columns.${key}`),
+          initialWidth: 165,
+          minWidth: 100,
+          initialHide: !show2xl,
+          editable: !isUpdating,
+          filter: ActivityGridChecklistFilter,
+          filterParams: checklistFilterParams[key],
+          valueGetter: ({ data }) => ratingText(data?.[key]),
+          cellEditor: ScaleCellEditor,
+          cellEditorParams: ratingControl(t, ratingScales[key]),
+          cellEditorPopup: true,
+          cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
+            data ? ratingCell(t, key, data[key]) : null,
+        }),
+      ),
       {
         colId: 'gadgets',
         headerName: t('activities.columns.gadgets'),

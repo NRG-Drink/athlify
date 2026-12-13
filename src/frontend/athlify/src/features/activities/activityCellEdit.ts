@@ -1,5 +1,4 @@
 import type { TFunction } from 'i18next'
-import { asEnum, moods, winds } from './activityFilters'
 import { activityToValues, toInput, validate, type ActivityMutationInput } from './activityInput'
 import type { ActivityInputSource } from './activityInput'
 
@@ -56,20 +55,10 @@ export function activityInputFromCellChange(
       values.heartRateMax = nextText
       break
     case 'effort':
-      values.effort = nextText
+    case 'mood':
+    case 'wind':
+      values[column] = nextText === '' ? null : Number(nextText)
       break
-    case 'mood': {
-      const next = nextText === '' ? '' : asEnum(moods, nextText)
-      if (next === undefined) return { error: t('form.errors.required') }
-      values.mood = next
-      break
-    }
-    case 'wind': {
-      const next = nextText === '' ? '' : asEnum(winds, nextText)
-      if (next === undefined) return { error: t('form.errors.required') }
-      values.wind = next
-      break
-    }
     case 'bike':
       values.bikeId = nextText
       break

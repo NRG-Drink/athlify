@@ -289,7 +289,10 @@
         "integer": "Please enter a whole number.",
         "dateTime": "Please use DD.MM.YYYY, HH:MM."
       },
-      "choose": "Choose one"
+      "choose": "Choose one",
+      "clear": "Clear",
+      "clearValue": "Clear {{field}}",
+      "infoAbout": "About {{field}}"
     },
     "period": {
       "label": "Period",
@@ -612,8 +615,7 @@
         "distance": "km",
         "elevation": "m",
         "speed": "km/h",
-        "heartRate": "bpm",
-        "effort": "/10"
+        "heartRate": "bpm"
       },
       "filters": {
         "type": "Activity type",
@@ -739,26 +741,6 @@
         "filteredTitle": "No matching activities",
         "filteredMessage": "Adjust or reset the filters."
       },
-      "moods": {
-        "1": "Very bad",
-        "2": "Bad",
-        "3": "Neutral",
-        "4": "Good",
-        "5": "Very good"
-      },
-      "winds": {
-        "1": "Calm",
-        "2": "Light",
-        "3": "Moderate",
-        "4": "Strong",
-        "5": "Stormy"
-      },
-      "effortLevels": {
-        "easy": "Easy",
-        "moderate": "Moderate",
-        "hard": "Hard",
-        "max": "Maximal"
-      },
       "add": {
         "open": "Add activity",
         "defaultDescription": "New Activity",
@@ -804,10 +786,18 @@
           "futureDate": "The date must not be in the future.",
           "heartRateRange": "Please enter a value between 20 and 250.",
           "heartRateOrder": "Min ≤ avg ≤ max – please check the values.",
-          "effortRange": "Please choose a value between 1 and 10.",
           "tssRange": "At most {{max}} TSS.",
           "nameLength": "At most {{max}} characters.",
-          "descriptionLength": "At most {{max}} characters."
+          "descriptionLength": "At most {{max}} characters.",
+          "ratingRange": "{{scale}}: please choose a value between {{min}} and {{max}}."
+        },
+        "sections": {
+          "activity": "Activity",
+          "performance": "Performance",
+          "heartRate": "Heart rate",
+          "feeling": "Feeling and conditions",
+          "equipment": "Equipment and tags",
+          "notes": "Notes"
         }
       },
       "view": {
@@ -902,7 +892,35 @@
       },
       "notRecorded": "Not recorded",
       "notSet": "Not set",
-      "untyped": "Activity"
+      "untyped": "Activity",
+      "ratings": {
+        "effort": {
+          "1": "Very easy",
+          "2": "Easy",
+          "3": "Comfortable",
+          "4": "Moderate",
+          "5": "Medium",
+          "6": "Demanding",
+          "7": "Hard",
+          "8": "Very hard",
+          "9": "Extreme",
+          "10": "Maximal"
+        },
+        "mood": {
+          "1": "Very bad",
+          "2": "Bad",
+          "3": "Neutral",
+          "4": "Good",
+          "5": "Very good"
+        },
+        "wind": {
+          "1": "Calm",
+          "2": "Light",
+          "3": "Moderate",
+          "4": "Strong",
+          "5": "Stormy"
+        }
+      }
     },
     "bodyStats": {
       "metrics": {
@@ -1164,7 +1182,9 @@
     },
     "entityPicker": {
       "none": "None",
-      "create": "Create “{{name}}”"
+      "create": "Create “{{name}}”",
+      "add": "Add",
+      "remove": "Remove {{name}}"
     },
     "checklist": {
       "search": "Search …",

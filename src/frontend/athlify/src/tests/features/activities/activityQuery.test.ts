@@ -17,7 +17,7 @@ describe('activity query', () => {
       { colId: 'distance', sort: 'asc' },
       { colId: 'time', sort: 'desc' },
     ])
-    expect(parseActivityQuery(new URLSearchParams('sort=mood')).sort).toEqual(defaultActivitySort)
+    expect(parseActivityQuery(new URLSearchParams('sort=bike')).sort).toEqual(defaultActivitySort)
   })
 
   it('round-trips external filters, column filters, sorting and keeps unrelated parameters', () => {
@@ -160,7 +160,7 @@ describe('activity query', () => {
       typeIds: ['type-road', 'type-indoor'],
       bikeIds: ['bike-1'],
       tagIds: ['tag-1'],
-      winds: ['1'],
+      winds: [1],
     })
     expect(split.gridFilters).toEqual({ description: { type: 'contains', filter: 'ride' } })
     expect(activityFilterModel({ ...split })).toEqual({
@@ -170,6 +170,32 @@ describe('activity query', () => {
       wind: { values: ['1'] },
       description: { type: 'contains', filter: 'ride' },
     })
+  })
+
+  it.each(['effort', 'mood', 'wind'])('sorts by %s', (column) => {
+    const sort = parseActivityQuery(new URLSearchParams(`sort=-${column}`)).sort
+
+    expect(sort).toEqual([{ colId: column, sort: 'desc' }])
+  })
+
+  it.each([
+    [{ type: 'greaterThan', filter: 8 }, ['9', '10']],
+    [{ type: 'inRange', filter: 2, filterTo: 3 }, ['2', '3']],
+    [{ type: 'notBlank' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']],
+  ])('shows a saved effort number filter %o as ticked steps', (effort, values) => {
+    const model = activityFilterModel({ filters: {}, gridFilters: { effort } })
+
+    expect(model.effort).toMatchObject({ values })
+  })
+
+  it('sends ticked efforts as numbers', () => {
+    const query = parseActivityQuery(new URLSearchParams())
+    const variables = activityQueryVariables({
+      ...query,
+      gridFilters: { effort: { values: ['7', '10'] } },
+    })
+
+    expect(variables.where).toEqual({ effort: { in: [7, 10] } })
   })
 
   it('sends mood filters as numbers and reads old names', () => {
