@@ -146,7 +146,8 @@ Playwright suits end-to-end tests of this app.
   unless they wait for the text they expect.
 
 Recommendation: keep a small suite (first-run setup, sign-in, activity editing,
-ownership), outside Vitest's file pattern.
+ownership), outside Vitest's file pattern. The full evaluation and decision are
+in [ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md).
 
 ## Test results
 

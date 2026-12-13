@@ -17,6 +17,7 @@ The application provides a German and English user interface. Project documentat
 | Image decoding | SkiaSharp 4.148.0 | In use for bicycle-photo validation | Decodes JPEG, PNG and WebP uploads server-side with platform-specific Windows and Linux native assets; MIT licensed |
 | External API | Wahoo Cloud API | Integrated, not yet verified against Wahoo | Source for cycling rides; replaces Strava ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)) |
 | Authentication | JWT access tokens and rotating refresh tokens | In use; Wahoo OAuth2 connects a user’s account | User login and owner-scoped API access |
+| End-to-end tests | Playwright | Proposed, not set up | A small suite of user journeys in a real browser against the Compose stack ([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)) |
 
 The repository contains a React/TypeScript frontend under
 `src/frontend/athlify/` and an ASP.NET Core backend under `src/backend/`.
