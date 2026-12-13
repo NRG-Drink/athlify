@@ -1,6 +1,4 @@
-﻿using Athlify.Api.Database;
-using Athlify.Api.Domain.Users;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 
@@ -16,9 +14,10 @@ public class EndpointLogin
         HttpContext httpContext,
         [Service] ITokenService tokenService,
         [Service] ICookieService cookieService,
+        [Service] IIpService ipService,
         [Service] IHashService hashService,
         [Service] PasswordUpgrade passwordUpgrade,
-        [Service] SignInThrottle throttle,
+        [Service] SignInLimiter signInLimiter,
         [Service] AthlifyDbContext db)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
@@ -26,7 +25,8 @@ public class EndpointLogin
             return Results.Unauthorized();
         }
 
-        var signIn = throttle.TryBegin(httpContext.Connection.RemoteIpAddress, input.Username);
+        var rateLimitKey = ipService.ToRateLimitKey(httpContext);
+        var signIn = signInLimiter.ReserveAttempt(rateLimitKey, input.Username);
         if (!signIn.IsAllowed)
         {
             httpContext.Response.Headers.RetryAfter = signIn.RetryAfterHeader;
@@ -35,7 +35,7 @@ public class EndpointLogin
 
         try
         {
-            var ipAddress = cookieService.GetIpAddress(httpContext);
+            var ipAddress = ipService.GetIpAddress(httpContext);
             for (var attempt = 1; attempt <= MaxAttempts; attempt++)
             {
                 var dbUser = await db.Users

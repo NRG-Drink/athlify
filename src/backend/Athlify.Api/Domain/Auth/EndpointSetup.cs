@@ -45,7 +45,8 @@ public sealed class EndpointSetup
         SetupState setupState,
         UserAdminValidation validation,
         FirstAdminCreator creator,
-        SignInThrottle throttle,
+        IIpService ipService,
+        SignInLimiter limiter,
         AthlifyDbContext db)
     {
         var cancellationToken = httpContext.RequestAborted;
@@ -54,7 +55,8 @@ public sealed class EndpointSetup
             return Failure(StatusCodes.Status409Conflict, AlreadyCompleteCode);
         }
 
-        var attempt = throttle.TryBegin(httpContext.Connection.RemoteIpAddress, username: null);
+        var rateLimitKey = ipService.ToRateLimitKey(httpContext);
+        var attempt = limiter.ReserveAttempt(rateLimitKey, username: null);
         if (!attempt.IsAllowed)
         {
             httpContext.Response.Headers.RetryAfter = attempt.RetryAfterHeader;

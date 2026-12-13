@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace Athlify.Api.Tests.AuthEndpoints.Throttle;
+namespace Athlify.Api.Tests.AuthEndpoints.Limiter;
 
 /// <summary>Two users, a clock that only the test moves and a client address taken from <see cref="AddressHeader"/>.</summary>
-public class ThrottleFactory : AuthApiFactory
+public class LimiterFactory : AuthApiFactory
 {
     public const string AddressHeader = "X-Test-Address";
 
@@ -41,28 +41,19 @@ public class ThrottleFactory : AuthApiFactory
 
     private sealed class OutermostClientAddressFilter : IStartupFilter
     {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-        {
-            app.Use((context, following) =>
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next)
+            => app =>
             {
-                if (context.Request.Headers.TryGetValue(AddressHeader, out var address))
+                app.Use((context, following) =>
                 {
-                    context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
-                }
+                    if (context.Request.Headers.TryGetValue(AddressHeader, out var address))
+                    {
+                        context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
+                    }
 
-                return following(context);
-            });
-            next(app);
-        };
-    }
-}
-
-/// <summary>An installation behind a reverse proxy, with forwarded headers switched on.</summary>
-public sealed class ProxiedThrottleFactory : ThrottleFactory
-{
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        base.ConfigureWebHost(builder);
-        builder.UseSetting("FORWARDEDHEADERS_ENABLED", "true");
+                    return following(context);
+                });
+                next(app);
+            };
     }
 }

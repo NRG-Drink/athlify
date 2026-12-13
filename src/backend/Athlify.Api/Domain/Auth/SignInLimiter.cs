@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Sockets;
 using Athlify.Api.Domain.Users;
 using Microsoft.Extensions.Options;
 
@@ -11,27 +9,23 @@ namespace Athlify.Api.Domain.Auth;
 /// password is checked and taken back when it turns out to be right, so that parallel guesses cannot pass the limit.
 /// An attempt without a user name, such as a setup token, counts for the client address only.
 /// </summary>
-public sealed class SignInThrottle(
+public sealed class SignInLimiter(
     IOptions<SignInLimitOptions> options,
     TimeProvider clock,
-    ILogger<SignInThrottle> logger)
+    ILogger<SignInLimiter> logger)
 {
-    /// <summary>Bytes of an IPv6 address that name its /64 network, which one client usually owns as a whole.</summary>
-    private const int IPv6NetworkBytes = 8;
-
     private readonly Lock _gate = new();
     private readonly Dictionary<CounterKey, Counter> _counters = [];
     private DateTimeOffset _nextSweep;
 
-    public SignInAttempt TryBegin(IPAddress? address, string? username)
+    public SignInAttempt ReserveAttempt(string rateLimitKey, string? username)
     {
         var limits = options.Value;
         var window = TimeSpan.FromMinutes(limits.WindowMinutes);
-        var client = NameClient(address);
-        var addressKey = new CounterKey(client, null);
-        CounterKey? accountKey = username is { Length: <= UserAdminValidation.MaxUsernameLength }
-            ? new CounterKey(client, username)
-            : null;
+        var addressKey = new CounterKey(rateLimitKey, null);
+        var accountKey = username?.Length <= UserAdminValidation.MaxUsernameLength 
+            ? new CounterKey(rateLimitKey, username)
+            : (CounterKey?)null;
 
         lock (_gate)
         {
@@ -41,8 +35,8 @@ public sealed class SignInThrottle(
             var fromAddress = FindLive(addressKey, now);
             var fromAccount = accountKey is { } key ? FindLive(key, now) : null;
             var retryAfter = Longest(
-                Block(fromAddress, limits.MaxFailuresPerAddress, "client address", client, now),
-                Block(fromAccount, limits.MaxFailuresPerAccount, "account and client address", client, now));
+                Block(fromAddress, limits.MaxFailuresPerAddress, "client address", rateLimitKey, now),
+                Block(fromAccount, limits.MaxFailuresPerAccount, "account and client address", rateLimitKey, now));
             if (retryAfter > TimeSpan.Zero)
             {
                 return new SignInAttempt(retryAfter);
@@ -75,28 +69,6 @@ public sealed class SignInThrottle(
         }
     }
 
-    private static string NameClient(IPAddress? address)
-    {
-        if (address is null)
-        {
-            return "unknown";
-        }
-
-        if (address.IsIPv4MappedToIPv6)
-        {
-            return address.MapToIPv4().ToString();
-        }
-
-        if (address.AddressFamily != AddressFamily.InterNetworkV6)
-        {
-            return address.ToString();
-        }
-
-        var bytes = address.GetAddressBytes();
-        Array.Clear(bytes, IPv6NetworkBytes, bytes.Length - IPv6NetworkBytes);
-        return $"{new IPAddress(bytes)}/64";
-    }
-
     private static TimeSpan Longest(TimeSpan first, TimeSpan second) => first > second ? first : second;
 
     private TimeSpan Block(Counter? counter, int limit, string kind, string client, DateTimeOffset now)
@@ -119,8 +91,8 @@ public sealed class SignInThrottle(
         return counter.ExpiresAt - now;
     }
 
-    private Counter? FindLive(CounterKey key, DateTimeOffset now) =>
-        _counters.TryGetValue(key, out var counter) && counter.ExpiresAt > now ? counter : null;
+    private Counter? FindLive(CounterKey key, DateTimeOffset now)
+        => _counters.TryGetValue(key, out var counter) && counter.ExpiresAt > now ? counter : null;
 
     private Counter Count(CounterKey key, Counter? live, DateTimeOffset expiresAt)
     {

@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>
-/// One attempt at <see cref="SignInThrottle"/>. It stays counted as a failure unless <see cref="Succeed"/> or
+/// One attempt at <see cref="SignInLimiter"/>. It stays counted as a failure unless <see cref="Succeed"/> or
 /// <see cref="Abandon"/> takes it back.
 /// </summary>
 public sealed class SignInAttempt
