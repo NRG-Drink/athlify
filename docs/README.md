@@ -17,6 +17,7 @@ maintaining project context.
 | [`CONTRIBUTING.md`](CONTRIBUTING.md)                 | Branches, commits, git hooks and documentation rules          |
 | [`CONFIGURATION.md`](CONFIGURATION.md)               | Current backend, frontend and tooling configuration           |
 | [`SEEDING.md`](SEEDING.md)                           | Sample data: the seed tool, areas, safety and Compose            |
+| [`PWA-EVALUATION.md`](PWA-EVALUATION.md)             | PWA suitability, recommended features and required work       |
 
 ## Product and technical documentation
 
