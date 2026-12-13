@@ -97,7 +97,7 @@ src/backend/
   `CurrentUserFromHttpContext`, which reads the user id from the validated
   principal. Development startup provisions local accounts
   ([ADR-009](../adr/ADR-009-ownership-query-filters.md)).
-- Sign-in limit: `SignInThrottle` (singleton, in memory) counts failed
+- Sign-in limit: `SignInLimiter` (singleton, in memory) counts failed
   `POST /auth/login` attempts per account and client address and per client
   address, and wrong setup tokens per address. An attempt is counted before the
   password is verified and taken back when it was right, so parallel guesses
@@ -359,8 +359,30 @@ login ([ADR-023](adr/ADR-023-password-hashing.md)). A login stores its session
 only while the verified password is still current, and `PasswordChangeCommit`
 saves a changed or reset password and revokes sessions in one transaction. A
 user's own change is dropped if the password was changed since it was verified.
-Login is not rate limited yet. The setup token needs no limit: it has 256 bits and
-is compared in constant time.
+The setup token has 256 bits and is compared in constant time; wrong tokens still
+count towards the address limit below.
+
+### Sign-in limit
+
+`SignInLimiter` guards `POST /auth/login` and `POST /auth/setup`. Every allowed
+attempt is counted as a failure **before** the password or token is checked, and
+the count is taken back afterwards if it was not one.
+
+- The limits are 5 failures per account and client address and 30 per client
+  address. Once one is reached, further attempts answer `429` with `Retry-After`
+  and are neither checked nor counted.
+- A right password takes the attempt back from the address and clears the
+  account's failures. A server error during a login takes it back from both.
+- A window starts with the first counted attempt and lasts 15 minutes. A block
+  ends with its window; rejected attempts do not extend it.
+- A setup attempt has no account and counts for the address only. After the setup
+  is complete, `/auth/setup` answers `409` without counting.
+- There is no limit per account alone. An IPv6 `/64` network counts as one
+  address.
+- `IIpService` (`IpService`) reads client addresses: the exact one for the
+  refresh token records, and the key the limiter counts by.
+- The numbers are the defaults; see
+  [Configuration](../../CONFIGURATION.md) to change them.
 
 ## Scalability
 
