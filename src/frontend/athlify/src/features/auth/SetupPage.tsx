@@ -16,6 +16,7 @@ import {
   type SetupErrors,
   type SetupValues,
 } from './setupValues'
+import { tooManyAttemptsText } from './tooManyAttemptsText'
 
 interface SetupFieldProps {
   field: keyof SetupValues
@@ -61,7 +62,7 @@ export function SetupPage() {
   const { t, i18n } = useTranslation()
   const { markInitialized } = useSetupStatus(false)
   const tokenRef = useRef<HTMLInputElement>(null)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { formRef, values, setValues, errors, setErrors, handleSubmit } = useSettingsForm(
     emptySetupValues,
@@ -77,13 +78,17 @@ export function SetupPage() {
     setValues((current) => ({ ...current, [field]: value }))
 
   const submit = handleSubmit(async (draft) => {
-    setFailed(false)
+    setFailure(null)
     setIsSubmitting(true)
     try {
       const language = i18n.language.startsWith('en') ? 'en' : 'de'
       const outcome = await submitSetup(toSetupRequest(draft, language))
       if (outcome.kind === 'created') {
         markInitialized({ notice: 'setupComplete', username: draft.username.trim() })
+        return
+      }
+      if (outcome.kind === 'throttled') {
+        setFailure(tooManyAttemptsText(t, outcome.retryAfterSeconds))
         return
       }
 
@@ -103,7 +108,7 @@ export function SetupPage() {
         }
       }
     } catch {
-      setFailed(true)
+      setFailure(t('auth.setup.failed'))
       setValues((current) => ({ ...current, password: '', confirmation: '' }))
     } finally {
       setIsSubmitting(false)
@@ -119,11 +124,11 @@ export function SetupPage() {
         <Text color="fg.muted">{t('auth.setup.description')}</Text>
       </Grid>
 
-      {failed && (
+      {failure && (
         <Alert.Root status="error" role="alert">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Description>{t('auth.setup.failed')}</Alert.Description>
+            <Alert.Description>{failure}</Alert.Description>
           </Alert.Content>
         </Alert.Root>
       )}

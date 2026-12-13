@@ -1,4 +1,4 @@
-import { authUrl } from './api'
+import { authUrl, readRetryAfterSeconds } from './api'
 /** One error of the setup endpoint's body, `{ code, field, values }`. */
 export interface SetupErrorBody {
   code: string
@@ -7,7 +7,9 @@ export interface SetupErrorBody {
 }
 
 export type SetupOutcome =
-  { kind: 'created' } | { kind: 'rejected'; status: number; errors: SetupErrorBody[] }
+  | { kind: 'created' }
+  | { kind: 'throttled'; retryAfterSeconds: number | null }
+  | { kind: 'rejected'; status: number; errors: SetupErrorBody[] }
 
 /** Sends the setup form; a network failure or an unreadable answer rejects. */
 export async function submitSetup(body: object): Promise<SetupOutcome> {
@@ -17,6 +19,9 @@ export async function submitSetup(body: object): Promise<SetupOutcome> {
     body: JSON.stringify(body),
   })
   if (response.status === 201) return { kind: 'created' }
+  if (response.status === 429) {
+    return { kind: 'throttled', retryAfterSeconds: readRetryAfterSeconds(response) }
+  }
   if (response.status >= 500) throw new Error('The server could not complete the setup.')
 
   const result: unknown = await response.json()

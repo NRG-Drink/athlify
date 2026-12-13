@@ -98,6 +98,7 @@ its own accounts. The Administrator has permission to manage users. The Administ
 opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
 
 - Login and logout. There is no self-registration: accounts are created by an Administrator.
+- After repeated failed sign-ins, further attempts are rejected for a limited time and the login page says when to try again.
 - Assign all personal data to the logged-in user.
 
 ### 3.2 Dashboard

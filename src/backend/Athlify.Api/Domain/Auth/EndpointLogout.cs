@@ -11,6 +11,7 @@ public class EndpointLogout
         HttpContext httpContext,
         [Service] ITokenService tokenService,
         [Service] ICookieService cookieService,
+        [Service] IIpService ipService,
         [Service] IHashService hashService,
         [Service] AthlifyDbContext db)
     {
@@ -19,7 +20,7 @@ public class EndpointLogout
             var refreshToken = cookieService.GetRefreshTokenCookie(httpContext);
             if (refreshToken is not null)
             {
-                var ip = cookieService.GetIpAddress(httpContext);
+                var ip = ipService.GetIpAddress(httpContext);
                 var oldTokenHash = hashService.HashToken(refreshToken);
                 var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == oldTokenHash);
                 if (stored is not null)

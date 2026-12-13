@@ -30,6 +30,7 @@ The backend provides the reliable data and domain-logic contract for the fronten
 ### Must Have
 
 - Login and logout (accounts are created by an Administrator; there is no self-registration);
+- reject repeated failed sign-ins for a limited time and say when to try again;
 - create the first Administrator once through a first-run setup that the setup
   token from the server log protects;
 - manually record, view, edit and delete personal activities;

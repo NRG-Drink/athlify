@@ -30,6 +30,7 @@ public interface ITokenService
 public class TokenService(
     IOptions<JwtOptions> jwtOptions,
     ICookieService cookieService,
+    IIpService ipService,
     IHashService hashService,
     AthlifyDbContext db)
     : ITokenService
@@ -136,7 +137,7 @@ public class TokenService(
 
     public async Task<(TokenResponse Token, User User)> RotateRefreshTokenOrThrow(HttpContext httpContext)
     {
-        var ip = cookieService.GetIpAddress(httpContext);
+        var ip = ipService.GetIpAddress(httpContext);
         var cookieToken = cookieService.GetRefreshTokenCookie(httpContext)
             ?? throw new UnauthorizedAccessException("Refresh token not found.");
         var cookieHash = hashService.HashToken(cookieToken);

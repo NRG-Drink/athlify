@@ -261,6 +261,10 @@ app start, only when the login or setup route needs it. A failed request counts 
 initialized, so the login form stays reachable. After a successful setup the
 login page shows a success message and the new username.
 
+A `429` from `POST /auth/login` or `POST /auth/setup` means too many failed
+attempts. Both pages say in how many minutes to try again, taken from
+`Retry-After` (`features/auth/tooManyAttemptsText.ts`).
+
 The login route and all app routes check the backend session through
 `POST /auth/refresh`. A `401` means the session is absent or expired; other
 failures are surfaced as route errors. The refresh cookie is sent with

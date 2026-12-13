@@ -27,6 +27,25 @@ classes with dependencies receive them through dependency injection.
 HotChocolate split object type classes (`[ObjectType<T>]` with a partial
 `Configure` method) must be static; HotChocolate reports HC0081 otherwise.
 
+In C#, put each class in its own file, named after the class. This also applies
+to test projects, including factories and helpers. A nested private class stays
+inside its owner, and an interface may share the file of its implementation.
+Split older files when you work on them, not as a separate sweep.
+
+In C#, when an expression-bodied member (`=>`) needs a line break, break before
+the arrow: `=>` starts the next line and does not end the declaring line. A
+member that fits on one line stays on one line.
+
+```csharp
+// Good
+public string GetIpAddress(HttpContext? httpContext)
+    => httpContext?.Connection.RemoteIpAddress?.ToString() ?? Unknown;
+
+// Bad
+public string GetIpAddress(HttpContext? httpContext) =>
+    httpContext?.Connection.RemoteIpAddress?.ToString() ?? Unknown;
+```
+
 ## Running tests
 
 The full frontend suite takes about three minutes (it took six with

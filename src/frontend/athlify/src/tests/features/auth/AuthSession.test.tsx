@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { authUrl } from '../../../auth/api'
 import { AuthAndRelayProvider } from '../../../auth/AuthAndRelayProvider'
 import { useAuth } from '../../../auth/context'
+import { SignInThrottledError } from '../../../auth/errors'
 import { invalidateRefreshRequests } from '../../../auth/refresh'
 import { invalidateSessionRequests } from '../../../auth/sessionRequests'
 import { tokenStore } from '../../../auth/tokenStore'
@@ -84,6 +85,10 @@ function AuthProbe({
       <button
         onClick={() => {
           void auth.login('rider', 'correct-password').catch((error: unknown) => {
+            if (error instanceof SignInThrottledError) {
+              setLoginError(`throttled for ${error.retryAfterSeconds} seconds`)
+              return
+            }
             setLoginError(error instanceof Error ? error.message : 'Login failed')
           })
         }}
@@ -173,6 +178,24 @@ describe('AuthAndRelayProvider session', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: 'rider', password: 'correct-password' }),
     })
+  })
+
+  test('reports how long the server rejects further sign-ins', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '840' } }))
+    const user = userEvent.setup()
+
+    render(
+      <AuthAndRelayProvider>
+        <AuthProbe />
+      </AuthAndRelayProvider>,
+      { wrapper: ChakraWrapper },
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('throttled for 840 seconds')
   })
 
   test('applies the language of the account when the session starts', async () => {

@@ -10,6 +10,11 @@ export function graphqlUrl(): string {
   return configuredGraphqlUrl ?? `${apiUrl}/graphql`
 }
 
+export function readRetryAfterSeconds(response: Response): number | null {
+  const seconds = Number(response.headers.get('Retry-After') ?? '')
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null
+}
+
 export interface AccessTokenResponse {
   token: string
   expiresAt: string

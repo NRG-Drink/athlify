@@ -13,6 +13,7 @@ repository. Never commit credentials or tokens.
 | Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
 | Development users | `Athlify:DevelopmentUser` and `Athlify:DevelopmentUser:RegularUser`, each with `FirstName`, `LastName`, `Username` and `Password` (`Domain/Users/DevelopmentUserProvisioner.cs`) | In the `Development` environment, startup creates the accounts if their username is missing: the Administrator (`admin` / `admin`) and a regular user (`user` / `user`). Requests still require authentication and use the signed-in user's owner context. Never run a reachable installation in `Development` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
+| Sign-in limit | `SignInLimit:MaxFailuresPerAccount`, `SignInLimit:MaxFailuresPerAddress` and `SignInLimit:WindowMinutes` (`Domain/Auth/SignInLimiter.cs`) | 5 failures of one account from one client address and 30 failures from one client address (failed sign-ins and wrong setup tokens) within 15 minutes; further attempts answer `429` with `Retry-After` until the window ends. There is no limit per account alone, and an IPv6 `/64` network counts as one address. Counts live in memory, so a restart lifts every block. All values must be greater than 0; environment variables such as `SignInLimit__MaxFailuresPerAccount` override them (Compose: see [Sign-in limit in Compose](#sign-in-limit-in-compose)). Behind a reverse proxy, see [Reverse proxy](#reverse-proxy). For how it works, see [Sign-in limit](copilot/backend/SAD.md#sign-in-limit) |
 | Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/appsettings.json`. See [Sample data](SEEDING.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
 | GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
@@ -208,6 +209,44 @@ PowerShell). With a short or default key the application stops at startup and th
 names the key problem.
 The service sets `Database__AutoMigrate=true`, so pending migrations are
 applied at startup in every environment.
+
+### Sign-in limit in Compose
+
+Set these in `.env` to change the [sign-in limit](#backend-srcbackendathlifyapi),
+then run `docker compose up -d` to recreate the `app` service. This also lifts
+every current block.
+
+| `.env` variable | Setting | Default |
+| --- | --- | --- |
+| `SIGN_IN_MAX_FAILURES_PER_ACCOUNT` | `SignInLimit:MaxFailuresPerAccount` | `5` |
+| `SIGN_IN_MAX_FAILURES_PER_ADDRESS` | `SignInLimit:MaxFailuresPerAddress` | `30` |
+| `SIGN_IN_WINDOW_MINUTES` | `SignInLimit:WindowMinutes` | `15` |
+
+### Reverse proxy
+
+The [sign-in limit](#backend-srcbackendathlifyapi) counts by client address.
+Behind a proxy, the application sees the proxy's address unless
+`TRUST_FORWARDED_HEADERS=true` is set in `.env`; Compose passes it on as
+`ASPNETCORE_FORWARDEDHEADERS_ENABLED`, which makes the application take the
+address from the last entry of `X-Forwarded-For`.
+
+| Setup | `TRUST_FORWARDED_HEADERS` |
+| --- | --- |
+| Application reached directly | `false` (default). With `true`, a client can fake its address and pass the limit |
+| Behind one proxy, application reachable only through it | `true`. With `false`, all clients share one address, and 30 wrong passwords from anyone block every sign-in |
+
+Some Docker setups, such as Docker Desktop and rootless Docker, hide the
+client address even without a proxy, so that all clients share one. The
+warning that the application logs when a limit is reached shows the address it
+counted.
+
+A proxy on the same host reaches the application with
+`WEB_PORT=127.0.0.1:8080`, which keeps the port closed to everyone else. Two
+proxies in a row are not supported: the application would count the inner one.
+
+After deploying, check that a client blocked on one network can still sign in
+from another, and that sending an own `X-Forwarded-For` does not lift the
+block.
 
 ### First start
 

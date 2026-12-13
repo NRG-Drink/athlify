@@ -199,6 +199,9 @@
     "auth": {
       "restoringSession": "Restoring your session …",
       "sessionRefreshFailed": "Your session could not be refreshed. Sign in again to restore access.",
+      "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
+      "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
+      "tooManyAttemptsLater": "Too many attempts. Try again later.",
       "logout": {
         "label": "Sign out",
         "failed": "You were signed out on this device, but your server session may still be active."
