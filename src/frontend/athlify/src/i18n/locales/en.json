@@ -527,7 +527,16 @@
       "form": {
         "purchaseDateRideHint": "Rides of mounted bikes count from this day.",
         "deactivationDateRideHint": "Rides of mounted bikes count up to and including this day.",
-        "moreDetails": "More details",
+        "sections": {
+          "bike": "Bike",
+          "gadget": "Gadget",
+          "photo": "Photo",
+          "assignment": "Assignment",
+          "ownership": "Purchase and use",
+          "interval": "Maintenance",
+          "due": "Due after",
+          "notes": "Notes"
+        },
         "noBicycles": "No bikes to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
       },

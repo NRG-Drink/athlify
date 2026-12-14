@@ -527,7 +527,16 @@
       "form": {
         "purchaseDateRideHint": "Fahrten montierter Fahrräder zählen ab diesem Tag.",
         "deactivationDateRideHint": "Fahrten montierter Fahrräder zählen bis und mit diesem Tag.",
-        "moreDetails": "Weitere Details",
+        "sections": {
+          "bike": "Fahrrad",
+          "gadget": "Gadget",
+          "photo": "Foto",
+          "assignment": "Zuordnung",
+          "ownership": "Kauf und Einsatz",
+          "interval": "Wartung",
+          "due": "Fälligkeit",
+          "notes": "Notizen"
+        },
         "noBicycles": "Noch keine Fahrräder zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
       },

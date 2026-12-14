@@ -1,15 +1,17 @@
-import { Button, Stack, Text } from '@chakra-ui/react'
-import { useRef, useState, type SetStateAction } from 'react'
+import { Box, Button, Text } from '@chakra-ui/react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
+import { FormColumns } from '../../components/FormColumns'
 import { FormDialog } from '../../components/FormDialog'
+import { FormSection } from '../../components/FormSection'
+import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { equipmentOptionLabel, equipmentLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { EquipmentFields } from './EquipmentFields'
 import {
-  DETAIL_FIELDS,
   toEquipmentInput,
   toEquipmentValues,
   validateEquipment,
@@ -18,10 +20,13 @@ import {
   type EquipmentFormValues,
 } from './equipmentValues'
 import { PhotoField, type PhotoChange } from './PhotoField'
-import { TagPicker } from './TagPicker'
 import type { Gadget, Bike } from './garageTypes'
 import { useGarageMutations } from './useGarageMutations'
-import { bikeOption } from '../activities/activityPickerOptions'
+import {
+  bikeOption,
+  createdTagVisual,
+  tagOption,
+} from '../activities/activityPickerOptions'
 import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
 
 export type EquipmentDialog =
@@ -31,6 +36,8 @@ export type SavedEquipment = ({ kind: 'bike'; uid: string } & PhotoChange) | { k
 
 interface EquipmentFormDialogProps {
   dialog: EquipmentDialog
+  /** Hidden while the delete is being confirmed; the input is kept. */
+  hidden: boolean
   bikes: readonly Bike[]
   hasMoreBikes: boolean
   tags: GaragePageQuery$data['tags']
@@ -48,6 +55,7 @@ const titleKeys = {
 
 export function EquipmentFormDialog({
   dialog,
+  hidden,
   bikes,
   hasMoreBikes,
   tags,
@@ -64,28 +72,14 @@ export function EquipmentFormDialog({
   )
   const [photo, setPhoto] = useState<PhotoChange>({ photoFile: null, removePhoto: false })
   const [errors, setErrors] = useState<EquipmentErrors>({})
-  const [details, setDetails] = useState(() => ({
-    open: DETAIL_FIELDS.some((field) => values[field] !== ''),
-    revision: 0,
-  }))
   const [rejected, setRejected] = useState<EquipmentErrors>({})
   const bodyRef = useRef<HTMLDivElement>(null)
   useFocusFirstInvalid(bodyRef, rejected)
 
   const showErrors = (found: EquipmentErrors) => {
-    if (DETAIL_FIELDS.some((field) => found[field]))
-      setDetails((current) =>
-        current.open ? current : { open: true, revision: current.revision + 1 },
-      )
     setErrors(found)
     setRejected(found)
   }
-
-  const setTagIds = (update: SetStateAction<string[]>) =>
-    setValues((current) => ({
-      ...current,
-      tagIds: typeof update === 'function' ? update(current.tagIds) : update,
-    }))
 
   const change = (field: EquipmentField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
@@ -116,37 +110,33 @@ export function EquipmentFormDialog({
 
   return (
     <FormDialog
-      open
+      open={!hidden}
       onOpenChange={(open) => !open && onClose()}
       title={title}
       submitLabel={t('form.save')}
       busy={mutations.isSaving}
       onSubmit={submit}
-      size="lg"
+      size="xl"
+      fullScreenOnPhone
       footerStart={
         dialog.item && (
-          <Button variant="ghost" color="fg.error" disabled={mutations.isSaving} onClick={onDelete}>
+          <Button
+            variant="outline"
+            colorPalette="red"
+            disabled={mutations.isSaving}
+            onClick={onDelete}
+          >
             {t('garage.actions.delete')}
           </Button>
         )
       }
     >
-      <Stack ref={bodyRef} gap="4">
-        {dialog.kind === 'bike' && (
-          <PhotoField
-            value={photo}
-            onChange={setPhoto}
-            hasPhoto={dialog.item?.hasPhoto ?? false}
-            name={dialog.item ? equipmentLabel(dialog.item) : title}
-          />
-        )}
+      <Box ref={bodyRef}>
         <EquipmentFields
+          title={t(`garage.form.sections.${dialog.kind}`)}
           values={values}
           errors={errors}
           onChange={change}
-          detailsOpen={details.open}
-          detailsRevision={details.revision}
-          onDetailsOpenChange={(open) => setDetails((current) => ({ ...current, open }))}
           dateHints={
             dialog.kind === 'gadget'
               ? {
@@ -156,36 +146,55 @@ export function EquipmentFormDialog({
               : undefined
           }
         >
-          {dialog.kind === 'gadget' &&
-            (bikes.length === 0 ? (
-              <Text textStyle="sm" color="fg.muted">
-                {t('garage.form.noBicycles')}
-              </Text>
-            ) : (
+          {dialog.kind === 'bike' && (
+            <FormSection title={t('garage.form.sections.photo')}>
+              <PhotoField
+                value={photo}
+                onChange={setPhoto}
+                hasPhoto={dialog.item?.hasPhoto ?? false}
+                name={dialog.item ? equipmentLabel(dialog.item) : title}
+              />
+            </FormSection>
+          )}
+          <FormSection title={t('garage.form.sections.assignment')}>
+            <FormColumns columns={{ base: 1, md: dialog.kind === 'gadget' ? 2 : 1 }}>
+              {dialog.kind === 'gadget' &&
+                (bikes.length === 0 ? (
+                  <Text textStyle="sm" color="fg.muted">
+                    {t('garage.form.noBicycles')}
+                  </Text>
+                ) : (
+                  <EntityPickerField
+                    multiple
+                    chips
+                    label={t('garage.fields.mountedOn')}
+                    options={bikes.map((bike) => ({
+                      ...bikeOption(bike),
+                      id: bike.id,
+                      label: equipmentOptionLabel(bike, today, t),
+                    }))}
+                    value={bikeIds}
+                    onChange={setBikeIds}
+                    hasMore={hasMoreBikes}
+                  />
+                ))}
               <EntityPickerField
                 multiple
                 chips
-                label={t('garage.fields.mountedOn')}
-                options={bikes.map((bike) => ({
-                  ...bikeOption(bike),
-                  id: bike.id,
-                  label: equipmentOptionLabel(bike, today, t),
-                }))}
-                value={bikeIds}
-                onChange={setBikeIds}
-                hasMore={hasMoreBikes}
+                label={t('garage.fields.tags')}
+                options={(tags?.nodes ?? []).map((tag) => ({ id: tag.id, ...tagOption(tag) }))}
+                value={values.tagIds}
+                onChange={(tagIds) => setValues((current) => ({ ...current, tagIds }))}
+                hasMore={tags?.pageInfo.hasNextPage ?? false}
+                onCreate={createTag}
+                isCreating={isCreating}
+                createdVisual={createdTagVisual}
+                footer={<ManageTagsAndTypesLink />}
               />
-            ))}
-          <TagPicker
-            options={(tags?.nodes ?? []).map((tag) => ({ id: tag.id, label: tag.name }))}
-            value={values.tagIds}
-            hasMore={tags?.pageInfo.hasNextPage ?? false}
-            isCreating={isCreating}
-            onChange={setTagIds}
-            onCreate={createTag}
-          />
+            </FormColumns>
+          </FormSection>
         </EquipmentFields>
-      </Stack>
+      </Box>
     </FormDialog>
   )
 }

@@ -47,8 +47,10 @@ async function fillRequired(page: Page, dialog: HTMLElement) {
 const save = (page: Page, dialog: HTMLElement) =>
   page.user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-const moreDetails = (dialog: HTMLElement) =>
-  within(dialog).getByRole('button', { name: 'Weitere Details' })
+async function openTags(page: Page, dialog: HTMLElement) {
+  await page.user.click(within(dialog).getByRole('button', { name: /^Tags/ }))
+  return within(dialog).findByRole('combobox', { name: 'Tags' })
+}
 
 const textbox = (dialog: HTMLElement, name: string) => within(dialog).getByRole('textbox', { name })
 
@@ -68,8 +70,6 @@ describe('equipment form', () => {
     const page = renderPage()
     const dialog = await open(page, command)
 
-    await page.user.click(moreDetails(dialog))
-
     expect(textbox(dialog, 'Kaufdatum')).toHaveAccessibleDescription(purchase)
     expect(textbox(dialog, 'Ausser Betrieb ab')).toHaveAccessibleDescription(deactivation)
   })
@@ -77,11 +77,9 @@ describe('equipment form', () => {
   it('creates a bicycle with all fields and tags', async () => {
     const page = renderPage({ [CREATE_BICYCLE]: created })
     const dialog = await open(page, 'Fahrrad hinzufügen')
-    expect(moreDetails(dialog)).toHaveAttribute('aria-expanded', 'false')
     await fillRequired(page, dialog)
     await page.user.type(within(dialog).getByLabelText('Name'), 'Renner')
-    await page.user.click(within(dialog).getByRole('checkbox', { name: 'Gravel' }))
-    await page.user.click(moreDetails(dialog))
+    await toggleInPicker(page.user, within(dialog), 'Tags', ['Gravel'])
     await page.user.type(textbox(dialog, 'Kaufdatum'), '1.2.2026')
     await page.user.type(textbox(dialog, 'Preis'), '12,50')
     await page.user.type(textbox(dialog, 'Beschreibung'), 'Schnell')
@@ -106,7 +104,7 @@ describe('equipment form', () => {
     await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
   }, 30_000)
 
-  it('prefills an edit with the fold open and sends the complete input', async () => {
+  it('prefills an edit and sends the complete input', async () => {
     const page = renderPage(
       {
         [UPDATE_BICYCLE]: () => ({ data: { updateBike: { id: bicycle.id, uid: bicycle.uid } } }),
@@ -115,7 +113,6 @@ describe('equipment form', () => {
     )
     const dialog = await open(page, '«Gravi» bearbeiten')
 
-    expect(moreDetails(dialog)).toHaveAttribute('aria-expanded', 'true')
     expect(textbox(dialog, 'Kaufdatum')).toHaveValue('12.09.2026')
     expect(textbox(dialog, 'Preis')).toHaveValue('2400')
     await save(page, dialog)
@@ -157,18 +154,14 @@ describe('equipment form', () => {
     expect(brand).toHaveFocus()
   })
 
-  it('opens the fold for an error inside it and focuses the field', async () => {
+  it('focuses an invalid field further down the form', async () => {
     const page = renderPage()
     const dialog = await open(page, 'Fahrrad hinzufügen')
     await fillRequired(page, dialog)
-    await page.user.click(moreDetails(dialog))
     await page.user.type(textbox(dialog, 'Preis'), 'abc')
-    await page.user.click(moreDetails(dialog))
-    await waitFor(() => expect(moreDetails(dialog)).toHaveAttribute('aria-expanded', 'false'))
 
     await save(page, dialog)
 
-    expect(moreDetails(dialog)).toHaveAttribute('aria-expanded', 'true')
     expect(within(dialog).getByText('Bitte eine Zahl eingeben.')).toBeVisible()
     await waitFor(() => expect(textbox(dialog, 'Preis')).toHaveFocus())
     expect(page.calls(CREATE_BICYCLE)).toHaveLength(0)
@@ -193,7 +186,7 @@ describe('equipment form', () => {
     expect(screen.queryByText('server text')).not.toBeInTheDocument()
   })
 
-  it('translates server errors of a failed update, also inside the fold', async () => {
+  it('translates server errors of a failed update', async () => {
     const page = renderPage({
       [UPDATE_BICYCLE]: () => ({
         data: { updateBike: null },
@@ -233,30 +226,31 @@ describe('equipment form', () => {
     expect(page.calls(CREATE_BICYCLE)).toHaveLength(0)
   })
 
-  it('creates a tag with Enter, ticks it and does not submit the form', async () => {
+  it('creates a tag with Enter, picks it and does not submit the form', async () => {
     const page = renderPage({
       [CREATE_TAG]: () => ({ data: { createTag: { id: 'tag-2', name: 'Winter' } } }),
     })
     const dialog = await open(page, 'Fahrrad hinzufügen')
 
-    await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'Winter{Enter}')
+    await page.user.type(await openTags(page, dialog), 'Winter{Enter}')
 
-    expect(await within(dialog).findByRole('checkbox', { name: 'Winter' })).toBeChecked()
-    expect(within(dialog).getByLabelText('Neuer Tag')).toHaveValue('')
+    expect(await within(dialog).findByRole('option', { name: 'Winter' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(page.calls(CREATE_TAG)).toEqual([{ input: { name: 'Winter' } }])
     expect(page.calls(CREATE_BICYCLE)).toHaveLength(0)
     expect(within(dialog).queryByText('Pflichtfeld.')).not.toBeInTheDocument()
   })
 
-  it('ticks an existing tag instead of creating it twice', async () => {
+  it('offers no new tag for an existing name', async () => {
     const page = renderPage()
     const dialog = await open(page, 'Fahrrad hinzufügen')
 
-    await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'gravel')
-    await page.user.click(within(dialog).getByRole('button', { name: 'Erstellen' }))
+    await page.user.type(await openTags(page, dialog), 'gravel')
 
-    expect(within(dialog).getByRole('checkbox', { name: 'Gravel' })).toBeChecked()
-    expect(page.calls(CREATE_TAG)).toHaveLength(0)
+    expect(within(dialog).getByRole('option', { name: 'Gravel' })).toBeVisible()
+    expect(within(dialog).queryByRole('option', { name: /erstellen/ })).not.toBeInTheDocument()
   })
 
   it('keeps the typed name when the tag cannot be created', async () => {
@@ -264,11 +258,12 @@ describe('equipment form', () => {
       [CREATE_TAG]: () => ({ data: null, errors: [serverError(undefined)] }),
     })
     const dialog = await open(page, 'Fahrrad hinzufügen')
+    const search = await openTags(page, dialog)
 
-    await page.user.type(within(dialog).getByLabelText('Neuer Tag'), 'Winter{Enter}')
+    await page.user.type(search, 'Winter{Enter}')
 
     expect(await screen.findByText(/Der Tag konnte nicht erstellt werden/)).toBeVisible()
-    expect(within(dialog).getByLabelText('Neuer Tag')).toHaveValue('Winter')
+    expect(search).toHaveValue('Winter')
   })
 
   it.each([

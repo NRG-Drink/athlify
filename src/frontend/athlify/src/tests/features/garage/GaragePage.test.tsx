@@ -405,6 +405,36 @@ describe('equipment dialog and delete', () => {
     expect(page.calls('useGarageMutationsDeleteGadgetMutation')).toHaveLength(0)
   })
 
+  it('returns to the form with its input when the delete is cancelled', async () => {
+    const page = renderWith()
+    const dialog = await openEquipment(page.user, 'Gravi')
+    await page.user.type(dialog.getByLabelText('Name'), ' 2')
+    await page.user.click(dialog.getByRole('button', { name: 'Löschen' }))
+
+    await page.user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Abbrechen' }),
+    )
+
+    const form = await screen.findByRole('dialog', { name: 'Fahrrad bearbeiten' })
+    expect(within(form).getByLabelText('Name')).toHaveValue('Gravi 2')
+  })
+
+  it('deletes a cycle from its edit dialog', async () => {
+    const page = renderWith({
+      [DELETE_CYCLE]: () => ({ data: { deleteMaintenanceCycle: 'cycle-1' } }),
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Wartung' })
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Bearbeiten')
+    await page.user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Löschen' }),
+    )
+
+    await confirm(page)
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(page.calls(DELETE_CYCLE)).toEqual([{ id: 'cycle-1' }])
+  })
+
   it('keeps the dialog when the delete fails', async () => {
     const page = renderWith({
       [DELETE_BICYCLE]: () => ({

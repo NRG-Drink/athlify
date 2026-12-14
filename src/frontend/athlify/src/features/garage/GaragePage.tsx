@@ -100,7 +100,6 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
   const addBikeRef = useRef<HTMLButtonElement>(null)
   const addGadgetRef = useRef<HTMLButtonElement>(null)
   const addCycleRef = useRef<HTMLButtonElement>(null)
-  const openerRef = useRef<HTMLElement | null>(null)
   const loadedGadgets = useRef(GADGET_PAGE_SIZE)
   const [gridCount, setGridCount] = useState(GADGET_PAGE_SIZE)
   const focusAfterDeleteRef = useRef<HTMLElement | null>(null)
@@ -198,8 +197,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     })
   }
 
-  const askDelete = (target: DeleteTarget, returnFocus: HTMLElement | null = null) => {
-    focusAfterDeleteRef.current = returnFocus
+  const askDelete = (target: DeleteTarget) => {
+    focusAfterDeleteRef.current = null
     setDeleteTarget(target)
     setDeleteOpen(true)
   }
@@ -210,6 +209,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     const close = () => {
       const addRefOf = { bike: addBikeRef, gadget: addGadgetRef, maintenance: addCycleRef }
       focusAfterDeleteRef.current = addRefOf[kind].current
+      setDialog(null)
       setDeleteOpen(false)
       reload()
     }
@@ -222,19 +222,15 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
     await savePhoto(pendingPhoto)
   }
 
-  const openDialog = (next: GarageDialog) => {
-    openerRef.current = document.activeElement as HTMLElement | null
-    setDialog(next)
-  }
-  const addBicycle = () => openDialog({ kind: 'bike', item: null })
-  const addGadget = () => openDialog({ kind: 'gadget', item: null })
-  const addCycle = () => openDialog({ kind: 'maintenance', item: null })
+  const addBicycle = () => setDialog({ kind: 'bike', item: null })
+  const addGadget = () => setDialog({ kind: 'gadget', item: null })
+  const addCycle = () => setDialog({ kind: 'maintenance', item: null })
   const editEquipment = (item: EquipmentItem) =>
-    openDialog(isGadget(item) ? { kind: 'gadget', item } : { kind: 'bike', item })
-  const deleteEquipment = (item: EquipmentItem) => {
-    setDialog(null)
-    askDelete({ kind: kindOf(item), id: item.id, name: equipmentLabel(item) }, openerRef.current)
-  }
+    setDialog(isGadget(item) ? { kind: 'gadget', item } : { kind: 'bike', item })
+  const deleteEquipment = (item: EquipmentItem) =>
+    askDelete({ kind: kindOf(item), id: item.id, name: equipmentLabel(item) })
+  const deleteCycle = ({ id, name }: MaintenanceCycle) =>
+    askDelete({ kind: 'maintenance', id, name })
 
   return (
     <>
@@ -281,10 +277,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           busy={mutations.isSaving}
           onAdd={addCycle}
           onLogService={logService}
-          onEdit={({ cycle }) => openDialog({ kind: 'maintenance', item: cycle })}
-          onDelete={({ cycle }) =>
-            askDelete({ kind: 'maintenance', id: cycle.id, name: cycle.name })
-          }
+          onEdit={({ cycle }) => setDialog({ kind: 'maintenance', item: cycle })}
+          onDelete={({ cycle }) => deleteCycle(cycle)}
         />
       </Stack>
 
@@ -292,6 +286,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         <EquipmentFormDialog
           key={`${dialog.kind}:${dialog.item?.id ?? 'new'}`}
           dialog={dialog}
+          hidden={deleteOpen}
           bikes={bikes}
           hasMoreBikes={data.bikes.pageInfo.hasNextPage}
           tags={data.tags}
@@ -304,9 +299,11 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
         <MaintenanceFormDialog
           key={dialog.item?.id ?? 'new'}
           cycle={dialog.item}
+          hidden={deleteOpen}
           bikes={bikes}
           gadgets={gadgets}
           onClose={() => setDialog(null)}
+          onDelete={() => dialog.item && deleteCycle(dialog.item)}
           onSaved={finishMaintenance}
         />
       )}
