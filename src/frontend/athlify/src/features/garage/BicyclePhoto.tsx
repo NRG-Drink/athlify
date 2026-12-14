@@ -1,5 +1,4 @@
-import { Box, Image } from '@chakra-ui/react'
-import { LuBike } from 'react-icons/lu'
+import { BicyclePhotoFrame } from './BicyclePhotoFrame'
 import { useBikePhotoUrl } from './useBikePhotoUrl'
 
 interface BicyclePhotoProps {
@@ -11,25 +10,5 @@ interface BicyclePhotoProps {
 export function BicyclePhoto({ uid, hasPhoto, photoVersion }: BicyclePhotoProps) {
   const { url, markFailed } = useBikePhotoUrl(uid, hasPhoto, photoVersion)
 
-  return (
-    <Box
-      as="span"
-      aria-hidden
-      h="32"
-      flexShrink="0"
-      display="grid"
-      placeItems="center"
-      overflow="hidden"
-      bg="bg.subtle"
-      borderRadius="l2"
-    >
-      {url ? (
-        <Image src={url} alt="" objectFit="contain" w="full" h="full" onError={markFailed} />
-      ) : (
-        <Box as="span" color="fg.muted">
-          <LuBike size="3rem" />
-        </Box>
-      )}
-    </Box>
-  )
+  return <BicyclePhotoFrame as="span" aria-hidden url={url} alt="" onError={markFailed} />
 }

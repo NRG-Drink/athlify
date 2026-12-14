@@ -1,7 +1,9 @@
-import { Field, HStack, IconButton, Image, Input, Text } from '@chakra-ui/react'
+import { Field, HStack, IconButton, Input, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuTrash2 } from 'react-icons/lu'
+import { LuPencil, LuTrash2 } from 'react-icons/lu'
+import { BicyclePhotoFrame } from './BicyclePhotoFrame'
+import { useBikePhotoUrl } from './useBikePhotoUrl'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -14,15 +16,23 @@ export interface PhotoChange {
 interface PhotoFieldProps {
   value: PhotoChange
   onChange: (value: PhotoChange) => void
+  /** The stable id of the edited bike; a new bike has none yet. */
+  uid: string | undefined
   hasPhoto: boolean
   name: string
 }
 
-export function PhotoField({ value, onChange, hasPhoto, name }: PhotoFieldProps) {
+export function PhotoField({ value, onChange, uid, hasPhoto, name }: PhotoFieldProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
   const previewUrlRef = useRef<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const saved = useBikePhotoUrl(uid, hasPhoto)
+  const chosen = preview && preview.file === value.photoFile ? preview.url : null
+  const kept = hasPhoto && !value.removePhoto && !value.photoFile
+  const shown = chosen !== null || kept
+  const editLabel = t(shown ? 'garage.photo.change' : 'garage.photo.choose')
 
   useEffect(() => {
     return () => {
@@ -39,48 +49,62 @@ export function PhotoField({ value, onChange, hasPhoto, name }: PhotoFieldProps)
 
   return (
     <Field.Root invalid={!!error}>
-      <Field.Label>{t('garage.photo.choose')}</Field.Label>
-      <HStack width="full">
-        <Input
-          type="file"
-          accept={PHOTO_TYPES.join(',')}
-          aria-label={t('garage.photo.choose')}
-          onChange={(event) => {
-            const file = event.target.files?.[0] ?? null
-            const problem =
-              file && file.size > MAX_PHOTO_BYTES
-                ? 'garage.photo.fileTooLarge'
-                : file && !PHOTO_TYPES.includes(file.type)
-                  ? 'garage.photo.unsupportedType'
-                  : null
-            setError(problem ? t(problem) : null)
-            if (problem) event.currentTarget.value = ''
-            else select(file, false)
-          }}
+      <Input
+        ref={inputRef}
+        type="file"
+        hidden
+        accept={PHOTO_TYPES.join(',')}
+        aria-label={t('garage.photo.choose')}
+        onChange={(event) => {
+          const file = event.target.files?.[0] ?? null
+          event.target.value = ''
+          if (!file) return
+          const problem =
+            file.size > MAX_PHOTO_BYTES
+              ? 'garage.photo.fileTooLarge'
+              : !PHOTO_TYPES.includes(file.type)
+                ? 'garage.photo.unsupportedType'
+                : null
+          setError(problem ? t(problem) : null)
+          if (!problem) select(file, false)
+        }}
+      />
+      <HStack width="full" gap="3" align="start">
+        <BicyclePhotoFrame
+          flex="1"
+          minW="0"
+          maxW="16.5rem"
+          borderWidth="1px"
+          borderColor="border"
+          url={chosen ?? (kept ? saved.url : null)}
+          alt={t('garage.photo.label', { name })}
+          onError={chosen ? undefined : saved.markFailed}
         />
-        {hasPhoto && !value.removePhoto && (
+        <Stack gap="2">
           <IconButton
             type="button"
             variant="outline"
-            colorPalette="red"
-            aria-label={t('garage.photo.remove')}
-            title={t('garage.photo.remove')}
-            onClick={() => select(null, true)}
+            aria-label={editLabel}
+            title={editLabel}
+            onClick={() => inputRef.current?.click()}
           >
-            <LuTrash2 aria-hidden />
+            <LuPencil aria-hidden />
           </IconButton>
-        )}
+          {shown && (
+            <IconButton
+              type="button"
+              variant="outline"
+              colorPalette="red"
+              aria-label={t('garage.photo.remove')}
+              title={t('garage.photo.remove')}
+              onClick={() => select(null, hasPhoto)}
+            >
+              <LuTrash2 aria-hidden />
+            </IconButton>
+          )}
+        </Stack>
       </HStack>
       <Field.ErrorText>{error}</Field.ErrorText>
-      {preview && preview.file === value.photoFile && (
-        <Image
-          src={preview.url}
-          alt={t('garage.photo.label', { name })}
-          maxW="full"
-          maxH="48"
-          objectFit="contain"
-        />
-      )}
       {value.removePhoto && (
         <Text textStyle="sm" color="fg.muted">
           {t('garage.photo.removeSelected')}

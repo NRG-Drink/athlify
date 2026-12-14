@@ -494,6 +494,7 @@
       "photo": {
         "label": "Foto von {{name}}",
         "choose": "Foto auswählen",
+        "change": "Foto ändern",
         "remove": "Foto entfernen",
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
         "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",

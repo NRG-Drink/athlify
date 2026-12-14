@@ -165,6 +165,7 @@ export function EquipmentFormDialog({
               <PhotoField
                 value={photo}
                 onChange={setPhoto}
+                uid={dialog.item?.uid}
                 hasPhoto={dialog.item?.hasPhoto ?? false}
                 name={dialog.item ? equipmentLabel(dialog.item) : title}
               />

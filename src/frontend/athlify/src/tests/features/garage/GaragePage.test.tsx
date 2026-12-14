@@ -326,7 +326,7 @@ describe('GaragePage', () => {
     await user.type(within(dialog).getByLabelText('Marke'), 'Canyon')
     await user.type(within(dialog).getByLabelText('Modell'), 'Endurace')
     await user.upload(
-      within(dialog).getByLabelText('Foto auswählen'),
+      within(dialog).getByLabelText('Foto auswählen', { selector: 'input' }),
       new File(['image'], 'bike.png', { type: 'image/png' }),
     )
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
@@ -634,6 +634,43 @@ describe('bicycle photo', () => {
 
     await waitFor(() => expect(card.querySelector('img')).toHaveAttribute('src', 'blob:photo'))
     createObjectUrl.mockRestore()
+  })
+
+  it('previews the stored photo in the edit dialog', async () => {
+    vi.mocked(getBikePhoto).mockResolvedValue(new Blob(['image']))
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
+    const page = renderWith({}, { bikes: [withPhoto] })
+
+    const dialog = await openEquipment(page.user, 'Gravi')
+
+    expect(await dialog.findByRole('img', { name: 'Foto von Gravi' })).toHaveAttribute(
+      'src',
+      'blob:photo',
+    )
+    expect(dialog.getByRole('button', { name: 'Foto ändern' })).toBeVisible()
+    createObjectUrl.mockRestore()
+  })
+
+  it('previews a chosen photo and drops it again', async () => {
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chosen')
+    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const page = renderWith()
+    const dialog = await openEquipment(page.user, 'Gravi')
+
+    await page.user.upload(
+      dialog.getByLabelText('Foto auswählen', { selector: 'input' }),
+      new File(['image'], 'bike.png', { type: 'image/png' }),
+    )
+    expect(dialog.getByRole('img', { name: 'Foto von Gravi' })).toHaveAttribute(
+      'src',
+      'blob:chosen',
+    )
+    await page.user.click(dialog.getByRole('button', { name: 'Foto entfernen' }))
+
+    expect(dialog.queryByRole('img', { name: 'Foto von Gravi' })).not.toBeInTheDocument()
+    expect(dialog.getByRole('button', { name: 'Foto auswählen' })).toBeVisible()
+    createObjectUrl.mockRestore()
+    revokeObjectUrl.mockRestore()
   })
 
   it('removes the photo after the bicycle was saved', async () => {
