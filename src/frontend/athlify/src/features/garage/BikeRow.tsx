@@ -1,7 +1,5 @@
-import { Box, IconButton, chakra } from '@chakra-ui/react'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { LuChevronRight } from 'react-icons/lu'
+import { Box, chakra } from '@chakra-ui/react'
+import { useDragToScroll } from '../../hooks/useDragToScroll'
 import { BicycleCard } from './BicycleCard'
 import type { Bike, Gadget } from './garageTypes'
 
@@ -24,77 +22,40 @@ export function BikeRow({
   scrollToHighlighted,
   onOpen,
 }: BikeRowProps) {
-  const { t } = useTranslation()
-  const row = useRef<HTMLUListElement>(null)
-  const [hasMore, setHasMore] = useState(false)
-
-  useEffect(() => {
-    const element = row.current
-    if (!element) return
-    const measure = () =>
-      setHasMore(element.scrollLeft + element.clientWidth < element.scrollWidth - 1)
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    element.addEventListener('scroll', measure)
-    measure()
-    return () => {
-      observer.disconnect()
-      element.removeEventListener('scroll', measure)
-    }
-  }, [items.length])
-
-  const showMore = () =>
-    row.current?.scrollBy({ left: row.current.clientWidth * 0.8, behavior: 'smooth' })
+  const { dragging, handlers } = useDragToScroll()
 
   return (
-    <Box position="relative">
-      <chakra.ul
-        ref={row}
-        role="list"
-        display="flex"
-        listStyleType="none"
-        gap="3"
-        overflowX="auto"
-        scrollSnapType="x mandatory"
-        pb="1"
-      >
-        {items.map((bicycle) => (
-          <Box
-            as="li"
-            key={bicycle.id}
-            flex="0 0 auto"
-            w={{ base: '85%', sm: '18rem' }}
-            scrollSnapAlign="start"
-          >
-            <BicycleCard
-              bicycle={bicycle}
-              gadgets={gadgets.filter((gadget) =>
-                gadget.bikes.some((bike) => bike.id === bicycle.id),
-              )}
-              photoVersion={photoVersion}
-              highlighted={bicycle.id === highlightedId}
-              scrollTo={scrollToHighlighted && bicycle.id === highlightedId}
-              onOpen={() => onOpen(bicycle)}
-            />
-          </Box>
-        ))}
-      </chakra.ul>
-      {hasMore && (
-        <IconButton
-          display={{ base: 'none', md: 'inline-flex' }}
-          position="absolute"
-          insetEnd="2"
-          top="50%"
-          transform="translateY(-50%)"
-          borderRadius="full"
-          variant="outline"
-          bg="bg.panel"
-          aria-label={t('garage.bicycles.scrollMore')}
-          onClick={showMore}
-        >
-          <LuChevronRight aria-hidden />
-        </IconButton>
-      )}
-    </Box>
+    <chakra.ul
+      role="list"
+      display="flex"
+      listStyleType="none"
+      gap="3"
+      overflowX="auto"
+      userSelect="none"
+      cursor={dragging ? 'grabbing' : undefined}
+      p="0.5"
+      m="-0.5"
+      css={{
+        scrollbarWidth: 'thin',
+        scrollbarColor: 'var(--chakra-colors-border-emphasized) transparent',
+        ...(dragging && { '& *': { cursor: 'grabbing' } }),
+      }}
+      {...handlers}
+    >
+      {items.map((bicycle) => (
+        <Box as="li" key={bicycle.id} flex="0 0 auto" w={{ base: '85%', sm: '18rem' }}>
+          <BicycleCard
+            bicycle={bicycle}
+            gadgets={gadgets.filter((gadget) =>
+              gadget.bikes.some((bike) => bike.id === bicycle.id),
+            )}
+            photoVersion={photoVersion}
+            highlighted={bicycle.id === highlightedId}
+            scrollTo={scrollToHighlighted && bicycle.id === highlightedId}
+            onOpen={() => onOpen(bicycle)}
+          />
+        </Box>
+      ))}
+    </chakra.ul>
   )
 }

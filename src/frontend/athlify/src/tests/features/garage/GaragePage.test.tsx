@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
@@ -184,6 +184,29 @@ describe('GaragePage', () => {
 
       expect(await screen.findByRole('button', { name: /^Sensor/ })).toBeVisible()
     })
+  })
+
+  it('drags the bike row with the mouse without opening a bike', async () => {
+    renderPage()
+    const card = await screen.findByRole('button', { name: /^Gravi.*km/ })
+    const row = card.closest('ul') as HTMLUListElement
+    Object.defineProperty(row, 'scrollLeft', { value: 100, writable: true })
+    const mouse = { pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1 }
+
+    fireEvent.pointerDown(card, { ...mouse, clientX: 200 })
+    fireEvent.pointerMove(card, { ...mouse, clientX: 140 })
+    fireEvent.pointerUp(card, { ...mouse, clientX: 140 })
+    fireEvent.click(card, { detail: 1 })
+
+    expect(row.scrollLeft).toBe(160)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.pointerDown(card, { ...mouse, clientX: 200 })
+    fireEvent.pointerMove(card, { ...mouse, clientX: 198 })
+    fireEvent.pointerUp(card, { ...mouse, clientX: 198 })
+    fireEvent.click(card, { detail: 1 })
+
+    expect(await screen.findByRole('dialog')).toBeVisible()
   })
 
   describe('out of service', () => {
