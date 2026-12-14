@@ -5,7 +5,7 @@ import { GaragePage } from '../../../features/garage/GaragePage'
 import { deleteBikePhoto, getBikePhoto, putBikePhoto } from '../../../features/garage/bikePhotoApi'
 import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
-import { chooseAction, chooseAdd } from './garageActions'
+import { chooseAction, chooseAdd, pickInField } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
@@ -158,12 +158,13 @@ describe('GaragePage', () => {
     const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' })
     await user.type(within(dialog).getByLabelText(/Name des Intervalls/), 'Service')
     await user.type(within(dialog).getByLabelText('Streckenintervall'), '500')
-    expect(within(dialog).getByLabelText(/Fahrrad oder Gadget/)).toHaveDisplayValue('Bitte wählen')
+    const equipment = within(dialog).getByRole('button', { name: /^Fahrrad oder Gadget/ })
+    expect(equipment).toHaveTextContent('—')
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
     expect(within(dialog).getByText('Wähle ein Fahrrad oder Gadget aus.')).toBeVisible()
 
-    await user.selectOptions(within(dialog).getByLabelText(/Fahrrad oder Gadget/), 'bike:bike-1')
+    await pickInField(user, within(dialog), 'Fahrrad oder Gadget', 'Gravi')
 
     expect(within(dialog).queryByText('Wähle ein Fahrrad oder Gadget aus.')).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
@@ -376,10 +377,10 @@ describe('maintenance cycle form errors', () => {
     return within(screen.getByRole('dialog', { name: 'Wartungsintervall hinzufügen' }))
   }
 
-  const fillCycle = async (page: Page, equipment = 'bike:bike-1') => {
+  const fillCycle = async (page: Page, equipment = 'Gravi') => {
     const dialog = await openNewCycle(page)
     await page.user.type(dialog.getByLabelText(/Name des Intervalls/), 'Service')
-    await page.user.selectOptions(dialog.getByLabelText(/Fahrrad oder Gadget/), equipment)
+    await pickInField(page.user, dialog, 'Fahrrad oder Gadget', equipment)
     return dialog
   }
 
@@ -420,7 +421,7 @@ describe('maintenance cycle form errors', () => {
     const page = renderWith({
       [CREATE_CYCLE]: () => ({ data: { createMaintenanceCycle: { id: 'cycle-created' } } }),
     })
-    const dialog = await fillCycle(page, 'gadget:gadget-1')
+    const dialog = await fillCycle(page, 'Computer')
     await page.user.type(dialog.getByLabelText('Zeitintervall'), '90')
 
     await save(page, dialog)

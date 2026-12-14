@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay, type Handler } from '../../utils/relay'
-import { chooseAction, chooseAdd } from './garageActions'
+import { chooseAction, chooseAdd, toggleInPicker } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
@@ -287,7 +287,7 @@ describe('equipment form', () => {
     const dialog = await open(page, 'Gadget hinzufügen')
     await fillRequired(page, dialog)
     for (const name of names) {
-      await page.user.click(within(dialog).getByRole('checkbox', { name }))
+      await toggleInPicker(page.user, within(dialog), 'Montiert an', [name])
     }
 
     await save(page, dialog)
@@ -301,7 +301,7 @@ describe('equipment form', () => {
     })
     const dialog = await open(page, '«Computer» bearbeiten')
 
-    await page.user.click(within(dialog).getByRole('checkbox', { name: 'Gravi' }))
+    await toggleInPicker(page.user, within(dialog), 'Montiert an', ['Gravi'])
     await save(page, dialog)
 
     expect(page.calls(UPDATE_GADGET)[0]).toMatchObject({ gadget: { bikeIds: [] } })

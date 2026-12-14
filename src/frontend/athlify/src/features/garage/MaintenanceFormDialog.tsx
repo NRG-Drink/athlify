@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
 import { FormDialog } from '../../components/FormDialog'
 import { NumberField } from '../../components/NumberField'
-import { SelectField } from '../../components/SelectField'
+import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { equipmentOptionLabel } from '../../lib/equipment'
 import { inputLimit } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { EquipmentItem, EquipmentKind, Gadget, MaintenanceCycle, Bike } from './garageTypes'
+import type { Gadget, MaintenanceCycle, Bike } from './garageTypes'
 import {
   equipmentValue,
   MAX_CYCLE_DESCRIPTION_LENGTH,
@@ -22,6 +22,7 @@ import {
   type MaintenanceFormValues,
 } from './maintenanceValues'
 import { useGarageMutations } from './useGarageMutations'
+import { bikeOption, gadgetOption } from '../activities/activityPickerOptions'
 
 interface MaintenanceFormDialogProps {
   cycle: MaintenanceCycle | null
@@ -74,11 +75,18 @@ export function MaintenanceFormDialog({
   }
 
   const today = localDateKey(new Date())
-  const options = (kind: EquipmentKind, items: readonly EquipmentItem[]) =>
-    items.map((item) => ({
-      id: equipmentValue(kind, item.id),
-      label: equipmentOptionLabel(item, today, t),
-    }))
+  const options = [
+    ...bikes.map((bike) => ({
+      ...bikeOption(bike),
+      id: equipmentValue('bike', bike.id),
+      label: equipmentOptionLabel(bike, today, t),
+    })),
+    ...gadgets.map((gadget) => ({
+      ...gadgetOption(gadget),
+      id: equipmentValue('gadget', gadget.id),
+      label: equipmentOptionLabel(gadget, today, t),
+    })),
+  ]
 
   return (
     <FormDialog
@@ -100,11 +108,12 @@ export function MaintenanceFormDialog({
           />
           <Field.ErrorText>{errors.name}</Field.ErrorText>
         </Field.Root>
-        <SelectField
+        <EntityPickerField
           label={t('garage.fields.equipment')}
           value={values.equipment}
           onChange={(value) => change('equipment', value)}
-          options={[...options('bike', bikes), ...options('gadget', gadgets)]}
+          options={options}
+          required
           error={errors.equipment}
         />
         <Stack gap="2" role="group" aria-labelledby={intervalHintId}>

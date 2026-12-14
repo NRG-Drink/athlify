@@ -1,7 +1,7 @@
 import { Stack, Text } from '@chakra-ui/react'
 import { useRef, useState, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Checklist } from '../../components/Checklist'
+import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
 import { FormDialog } from '../../components/FormDialog'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
@@ -21,6 +21,7 @@ import { PhotoField, type PhotoChange } from './PhotoField'
 import { TagPicker } from './TagPicker'
 import type { Gadget, Bike } from './garageTypes'
 import { useGarageMutations } from './useGarageMutations'
+import { bikeOption } from '../activities/activityPickerOptions'
 import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
 
 export type EquipmentDialog =
@@ -153,16 +154,17 @@ export function EquipmentFormDialog({
                 {t('garage.form.noBicycles')}
               </Text>
             ) : (
-              <Checklist
+              <EntityPickerField
+                multiple
+                chips
                 label={t('garage.fields.mountedOn')}
-                showLabel
                 options={bikes.map((bike) => ({
+                  ...bikeOption(bike),
                   id: bike.id,
                   label: equipmentOptionLabel(bike, today, t),
                 }))}
                 value={bikeIds}
                 onChange={setBikeIds}
-                searchable={bikes.length > 8}
                 hasMore={hasMoreBikes}
               />
             ))}
