@@ -49,16 +49,30 @@ export const gadget = {
   maintenanceCycles: [],
 }
 
+const inUse = (item: object) => {
+  const { deactivationDate } = item as { deactivationDate?: string | null }
+  return !deactivationDate || deactivationDate > new Date().toISOString().slice(0, 10)
+}
+
+/** One page of the gadget grid, as the `gadgets` connection answers it. */
+export const gadgetPage = (items: readonly object[], endCursor: string | null = null) => ({
+  edges: items.map((node, index) => ({ cursor: `${endCursor ?? 'end'}-${index}`, node })),
+  pageInfo: { hasNextPage: endCursor !== null, endCursor },
+})
+
 export const garage = ({
   bikes = [bicycle],
   gadgets = [gadget],
   tags = [{ id: 'tag-1', name: 'Gravel' }],
+  grid,
 }: {
   bikes?: readonly object[] | null
   gadgets?: readonly object[] | null
   tags?: readonly object[]
+  grid?: ReturnType<typeof gadgetPage>
 } = {}) => ({
   data: {
+    activeGadgets: grid ?? gadgetPage((gadgets ?? []).filter(inUse)),
     tags: { nodes: tags, pageInfo: { hasNextPage: false } },
     bikes: { nodes: bikes, pageInfo: { hasNextPage: false } },
     gadgets: { nodes: gadgets, pageInfo: { hasNextPage: false } },

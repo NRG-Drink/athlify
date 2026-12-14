@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay, type Handler } from '../../utils/relay'
-import { chooseAction, chooseAdd, toggleInPicker } from './garageActions'
+import { chooseAdd, openEquipment, toggleInPicker } from './garageActions'
 import { bicycle, gadget, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
@@ -34,7 +34,7 @@ const created = () => ({ data: { createBike: { id: 'bike-new', uid: 'uid-new' } 
 
 async function open(page: Page, command: string) {
   const edited = /^«(.+)» bearbeiten$/.exec(command)?.[1]
-  if (edited) await chooseAction(page.user, edited, 'Bearbeiten')
+  if (edited) await openEquipment(page.user, edited)
   else await chooseAdd(page.user, command)
   return screen.getByRole('dialog')
 }
@@ -286,8 +286,8 @@ describe('equipment form', () => {
     )
     const dialog = await open(page, 'Gadget hinzufügen')
     await fillRequired(page, dialog)
-    for (const name of names) {
-      await toggleInPicker(page.user, within(dialog), 'Montiert an', [name])
+    if (names.length > 0) {
+      await toggleInPicker(page.user, within(dialog), 'Montiert an', names)
     }
 
     await save(page, dialog)

@@ -1,4 +1,4 @@
-import { Stack, Text } from '@chakra-ui/react'
+import { Button, Stack, Text } from '@chakra-ui/react'
 import { useRef, useState, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
@@ -35,6 +35,8 @@ interface EquipmentFormDialogProps {
   hasMoreBikes: boolean
   tags: GaragePageQuery$data['tags']
   onClose: () => void
+  /** Asks to delete the edited item. */
+  onDelete: () => void
   /** The server confirmed the save. */
   onSaved: (saved: SavedEquipment) => void
 }
@@ -50,6 +52,7 @@ export function EquipmentFormDialog({
   hasMoreBikes,
   tags,
   onClose,
+  onDelete,
   onSaved,
 }: EquipmentFormDialogProps) {
   const { t } = useTranslation()
@@ -102,9 +105,7 @@ export function EquipmentFormDialog({
       { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds },
       {
         onSuccess: (uid) =>
-          onSaved(
-            dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' },
-          ),
+          onSaved(dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' }),
         onFieldErrors: showErrors,
       },
     )
@@ -122,6 +123,13 @@ export function EquipmentFormDialog({
       busy={mutations.isSaving}
       onSubmit={submit}
       size="lg"
+      footerStart={
+        dialog.item && (
+          <Button variant="ghost" color="fg.error" disabled={mutations.isSaving} onClick={onDelete}>
+            {t('garage.actions.delete')}
+          </Button>
+        )
+      }
     >
       <Stack ref={bodyRef} gap="4">
         {dialog.kind === 'bike' && (

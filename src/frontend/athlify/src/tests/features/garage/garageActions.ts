@@ -1,14 +1,26 @@
 import { screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
+import { expect, vi } from 'vitest'
 
 export async function chooseAdd(user: UserEvent, item: string) {
-  await user.click(await screen.findByRole('button', { name: 'Hinzufügen' }))
-  await user.click(await screen.findByRole('menuitem', { name: item }))
+  const [button] = await screen.findAllByRole('button', { name: item })
+  await user.click(button)
 }
 
 export async function chooseAction(user: UserEvent, name: string, action: string) {
   await user.click(await screen.findByRole('button', { name: `Aktionen für «${name}»` }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
+}
+
+/** Opens a bike or gadget from its card or tile, found by the name it starts with. */
+export async function openEquipment(user: UserEvent, name: string) {
+  const card = () =>
+    screen
+      .getAllByRole('button', { name: new RegExp(`^${name}`) })
+      .find((button) => button.hasAttribute('data-equipment-id'))
+  await vi.waitFor(() => expect(card()).toBeDefined())
+  await user.click(card()!)
+  return within(await screen.findByRole('dialog'))
 }
 
 /** Toggles entries of a multiple entity picker field and closes it again. */

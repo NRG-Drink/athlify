@@ -395,7 +395,6 @@
     },
     "garage": {
       "bicycles": {
-        "mountedGadgets": "Gadgets: {{gadgets}}",
         "noMountedGadgets": "Gadgets: none",
         "title": "Bikes",
         "add": "Add bike",
@@ -404,24 +403,31 @@
         "emptyTitle": "No bikes yet",
         "emptyMessage": "Add your first bike to keep its distance and maintenance in view.",
         "saved": "Bike saved.",
-        "deleted": "Bike deleted."
+        "deleted": "Bike deleted.",
+        "showRetired": "Show bikes out of service",
+        "noneRetired": "No bikes out of service.",
+        "scrollMore": "Show more bikes",
+        "statusPrefix": "Bike:"
       },
       "gadgets": {
-        "allRidesWithoutPurchaseDate": "No purchase date: all rides of its bikes",
         "title": "Gadgets",
         "add": "Add gadget",
         "editTitle": "Edit gadget",
         "addTitle": "Add gadget",
         "emptyTitle": "No gadgets yet",
         "emptyMessage": "Add gadgets to link them with your bikes and activities.",
-        "mountedOn": "Mounted on: {{equipment}}",
-        "moreAvailable": "Only {{shown}} gadgets are shown.",
         "saved": "Gadget saved.",
-        "deleted": "Gadget deleted."
+        "deleted": "Gadget deleted.",
+        "showRetired": "Show gadgets out of service",
+        "noneRetired": "No gadgets out of service.",
+        "statusPrefix": "Gadgets:",
+        "onBikes": "On {{bikes}}",
+        "loadingMore": "Loading more gadgets …",
+        "loadMoreFailed": "More gadgets could not be loaded."
       },
       "maintenance": {
         "unknownReason": "Last service: — (no service or purchase date recorded)",
-        "title": "Up next",
+        "title": "Maintenance",
         "add": "Add maintenance interval",
         "editTitle": "Edit maintenance interval",
         "addTitle": "Add maintenance interval",
@@ -438,18 +444,17 @@
         "serviceDate": "Service date",
         "cancelService": "Cancel",
         "daysUnit": "days",
-        "intervalHint": "Fill in at least one of the two intervals."
+        "intervalHint": "Fill in at least one of the two intervals.",
+        "showInactive": "Show inactive intervals",
+        "noneInactive": "No inactive intervals.",
+        "gadgetsLimited": "Maintenance covers only the first {{shown}} gadgets."
       },
       "distance": {
-        "label": "Total",
         "unit": "km"
       },
-      "purchaseDate": "Purchase date: {{date}}",
-      "purchaseDateMissing": "Purchase date: — (not recorded)",
       "deactivatedOn": "Deactivated on {{date}}",
       "moreAvailable": "Only {{shown}} bikes are shown.",
       "loadFailed": "The Garage could not be loaded.",
-      "noEquipment": "Not assigned",
       "actions": {
         "edit": "Edit",
         "delete": "Delete",
@@ -519,27 +524,12 @@
         "saveFailed": "The change could not be saved.",
         "deleteFailed": "The entry could not be deleted."
       },
-      "details": {
-        "toggle": "Details"
-      },
       "form": {
         "purchaseDateRideHint": "Rides of mounted bikes count from this day.",
         "deactivationDateRideHint": "Rides of mounted bikes count up to and including this day.",
         "moreDetails": "More details",
         "noBicycles": "No bikes to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
-      },
-      "add": "Add",
-      "retired": "Out of service ({{count}})",
-      "summary": {
-        "due_one": "{{count}} due",
-        "due_other": "{{count}} due",
-        "dueSoon_one": "{{count}} due soon",
-        "dueSoon_other": "{{count}} due soon",
-        "bicycles_one": "{{count}} bike",
-        "bicycles_other": "{{count}} bikes",
-        "gadgets_one": "{{count}} gadget",
-        "gadgets_other": "{{count}} gadgets"
       },
       "equipmentStatus": {
         "DUE_one": "{{count}} due",
@@ -550,6 +540,9 @@
         "UNKNOWN_other": "{{count}} unknown",
         "OK_one": "All good",
         "OK_other": "All good"
+      },
+      "section": {
+        "withCount": "{{label}} ({{count}})"
       }
     },
     "sources": {
