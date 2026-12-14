@@ -348,8 +348,9 @@ repeat the section's create button.
 - **Section actions.** Outline icon buttons with `aria-label`: add (+) and out
   of service (archive box, `aria-pressed`, a count badge above zero). Pressed,
   the section shows only its retired items or inactive intervals.
-- **Bikes.** One row that scrolls sideways with scroll snap; from `md` a round
-  "›" button while there is more to the right. Each card is one button using
+- **Bikes.** One row that scrolls sideways, freely and without snapping, with a
+  thin scrollbar in `border.emphasized`; the mouse can also drag the row (a drag
+  does not open a card). Each card is one button using
   `bg.panel`, hairline `border`, `l3` and padding `3`, with no shadow or
   coloured left border.
 - **Photo.** A panel of fixed height `32` uses `bg.subtle` and `l2`; contain the

@@ -597,7 +597,7 @@ The calendar view is a separate page next to the Activities table, reachable thr
 │ Garage                                                      │
 ├────┬────────────────────────────────────────────────────────┤
 │ +  │ ┌──────────────────┐ ┌──────────────────┐              │
-│ ▣  │ │  Bicycle photo   │ │  Bicycle photo   │            › │
+│ ▣  │ │  Bicycle photo   │ │  Bicycle photo   │              │
 │ B. │ │ Speedy      tags │ │ Trail            │              │
 │    │ │ 1,240 km Due soon│ │ 580 km      Good │              │
 │    │ └──────────────────┘ └──────────────────┘              │

@@ -109,8 +109,8 @@ empty connections have independent section empty states. Old `?tab=bicycles`
 and `?tab=gadgets` links still render the complete overview and no longer select
 tabs.
 
-- Bikes are one horizontally scrolling row of card buttons (scroll snap, a "›"
-  button on desktop when it overflows) with photo, names, tags, total distance,
+- Bikes are one horizontally scrolling row of card buttons (no snapping, a thin
+  scrollbar, mouse dragging through `useDragToScroll`) with photo, names, tags, total distance,
   the bike's status and the names of the mounted gadgets in use with their worst
   status.
 - Gadgets are tile buttons in a grid (three columns, one on phones) inside a box
