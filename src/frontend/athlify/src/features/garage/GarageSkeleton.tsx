@@ -12,7 +12,12 @@ export function GarageSkeleton() {
   const { t } = useTranslation()
 
   return (
-    <Stack gap="6" role="status" aria-busy="true" aria-label={t('page.loading')}>
+    <Stack
+      gap={{ base: '6', md: '3' }}
+      role="status"
+      aria-busy="true"
+      aria-label={t('page.loading')}
+    >
       {sections.map(({ key, columns, height }) => (
         <GarageSection key={key} id={`garage-${key}-loading`} title={t(`garage.${key}.title`)}>
           <SimpleGrid columns={{ base: 1, md: columns }} gap="3">

@@ -234,7 +234,7 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
 
   return (
     <>
-      <Stack gap="6">
+      <Stack gap={{ base: '6', md: '3' }}>
         {pendingPhoto && (
           <PhotoRetryAlert
             removal={pendingPhoto.removePhoto}
