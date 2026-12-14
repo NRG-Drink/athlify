@@ -96,6 +96,7 @@ describe('equipment form', () => {
           deactivationDate: null,
           price: 12.5,
           description: 'Schnell',
+          gadgetIds: [],
           tagIds: ['tag-1'],
         },
       },
@@ -288,6 +289,29 @@ describe('equipment form', () => {
     await save(page, dialog)
 
     expect(page.calls(CREATE_GADGET)[0]).toMatchObject({ gadget: { bikeIds } })
+  })
+
+  it('mounts gadgets on a new bicycle', async () => {
+    const page = renderPage({ [CREATE_BICYCLE]: created })
+    const dialog = await open(page, 'Fahrrad hinzufügen')
+    await fillRequired(page, dialog)
+    await toggleInPicker(page.user, within(dialog), 'Gadgets', ['Computer'])
+
+    await save(page, dialog)
+
+    expect(page.calls(CREATE_BICYCLE)[0]).toMatchObject({ bike: { gadgetIds: ['gadget-1'] } })
+  })
+
+  it('unmounts the gadgets of a bicycle', async () => {
+    const page = renderPage({
+      [UPDATE_BICYCLE]: () => ({ data: { updateBike: { id: bicycle.id, uid: bicycle.uid } } }),
+    })
+    const dialog = await open(page, '«Gravi» bearbeiten')
+
+    await toggleInPicker(page.user, within(dialog), 'Gadgets', ['Computer'])
+    await save(page, dialog)
+
+    expect(page.calls(UPDATE_BICYCLE)[0]).toMatchObject({ bike: { gadgetIds: [] } })
   })
 
   it('unlinks every bicycle of a gadget', async () => {

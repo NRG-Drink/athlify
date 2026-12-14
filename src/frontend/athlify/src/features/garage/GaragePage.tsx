@@ -289,6 +289,8 @@ function GarageContent({ fetchKey, refresh }: { fetchKey: number; refresh: () =>
           hidden={deleteOpen}
           bikes={bikes}
           hasMoreBikes={data.bikes.pageInfo.hasNextPage}
+          gadgets={gadgets}
+          hasMoreGadgets={data.gadgets.pageInfo.hasNextPage}
           tags={data.tags}
           onClose={() => setDialog(null)}
           onDelete={() => dialog.item && deleteEquipment(dialog.item)}

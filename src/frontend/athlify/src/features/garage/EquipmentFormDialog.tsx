@@ -25,6 +25,8 @@ import { useGarageMutations } from './useGarageMutations'
 import {
   bikeOption,
   createdTagVisual,
+  gadgetOption,
+  selectionOptions,
   tagOption,
 } from '../activities/activityPickerOptions'
 import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graphql'
@@ -40,6 +42,8 @@ interface EquipmentFormDialogProps {
   hidden: boolean
   bikes: readonly Bike[]
   hasMoreBikes: boolean
+  gadgets: readonly Gadget[]
+  hasMoreGadgets: boolean
   tags: GaragePageQuery$data['tags']
   onClose: () => void
   /** Asks to delete the edited item. */
@@ -58,6 +62,8 @@ export function EquipmentFormDialog({
   hidden,
   bikes,
   hasMoreBikes,
+  gadgets,
+  hasMoreGadgets,
   tags,
   onClose,
   onDelete,
@@ -69,6 +75,9 @@ export function EquipmentFormDialog({
   const [values, setValues] = useState<EquipmentFormValues>(() => toEquipmentValues(dialog.item))
   const [bikeIds, setBikeIds] = useState<string[]>(() =>
     dialog.kind === 'gadget' ? (dialog.item?.bikes.map((bike) => bike.id) ?? []) : [],
+  )
+  const [gadgetIds, setGadgetIds] = useState<string[]>(() =>
+    dialog.kind === 'bike' ? (dialog.item?.gadgets?.map((gadget) => gadget.id) ?? []) : [],
   )
   const [photo, setPhoto] = useState<PhotoChange>({ photoFile: null, removePhoto: false })
   const [errors, setErrors] = useState<EquipmentErrors>({})
@@ -96,7 +105,7 @@ export function EquipmentFormDialog({
     if (Object.keys(found).length > 0) return
     const input = toEquipmentInput(values)
     mutations.saveEquipment(
-      { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds },
+      { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds, gadgetIds },
       {
         onSuccess: (uid) =>
           onSaved(dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' }),
@@ -106,6 +115,11 @@ export function EquipmentFormDialog({
   }
 
   const today = localDateKey(new Date())
+  const gadgetOptions = selectionOptions(
+    gadgets,
+    dialog.kind === 'bike' ? (dialog.item?.gadgets ?? []) : [],
+    (gadget) => ({ ...gadgetOption(gadget), label: equipmentOptionLabel(gadget, today, t) }),
+  )
   const title = t(titleKeys[dialog.kind][dialog.item ? 'edit' : 'add'])
 
   return (
@@ -157,7 +171,23 @@ export function EquipmentFormDialog({
             </FormSection>
           )}
           <FormSection title={t('garage.form.sections.assignment')}>
-            <FormColumns columns={{ base: 1, md: dialog.kind === 'gadget' ? 2 : 1 }}>
+            <FormColumns columns={{ base: 1, md: 2 }}>
+              {dialog.kind === 'bike' &&
+                (gadgetOptions.length === 0 ? (
+                  <Text textStyle="sm" color="fg.muted">
+                    {t('garage.form.noGadgets')}
+                  </Text>
+                ) : (
+                  <EntityPickerField
+                    multiple
+                    chips
+                    label={t('garage.fields.gadgets')}
+                    options={gadgetOptions}
+                    value={gadgetIds}
+                    onChange={setGadgetIds}
+                    hasMore={hasMoreGadgets}
+                  />
+                ))}
               {dialog.kind === 'gadget' &&
                 (bikes.length === 0 ? (
                   <Text textStyle="sm" color="fg.muted">

@@ -14,6 +14,15 @@ export const bicycle = {
   source: 'MANUAL',
   totalDistance: 1240.5,
   tags: [{ id: 'tag-1', name: 'Gravel' }],
+  gadgets: [
+    {
+      id: 'gadget-1',
+      brand: 'Garmin',
+      model: 'Edge',
+      nickname: 'Computer',
+      deactivationDate: null,
+    },
+  ],
   maintenanceCycles: [
     {
       id: 'cycle-1',

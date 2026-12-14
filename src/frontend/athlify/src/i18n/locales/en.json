@@ -483,6 +483,7 @@
         "price": "Price",
         "description": "Description",
         "mountedOn": "Mounted on",
+        "gadgets": "Gadgets",
         "name": "Interval name",
         "equipment": "Bike or gadget",
         "intervalDistance": "Distance interval",
@@ -538,6 +539,7 @@
           "notes": "Notes"
         },
         "noBicycles": "No bikes to link yet.",
+        "noGadgets": "No gadgets to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
       },
       "equipmentStatus": {

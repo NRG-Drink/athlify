@@ -483,6 +483,7 @@
         "price": "Preis",
         "description": "Beschreibung",
         "mountedOn": "Montiert an",
+        "gadgets": "Gadgets",
         "name": "Name des Intervalls",
         "equipment": "Fahrrad oder Gadget",
         "intervalDistance": "Streckenintervall",
@@ -538,6 +539,7 @@
           "notes": "Notizen"
         },
         "noBicycles": "Noch keine Fahrräder zum Zuordnen.",
+        "noGadgets": "Noch keine Gadgets zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
       },
       "equipmentStatus": {
