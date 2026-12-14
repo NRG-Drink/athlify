@@ -249,9 +249,11 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
   on phones.
 - Activities and Events choose type, bicycle, gadgets and tags with the entity
   picker (see its row under Components), in the tables and in the edit dialog
-  of the activity calendar. In a form the picker opens in a popover under a
-  button that shows the chosen names (`EntityPickerField`); with `chips` the
-  picks of a multiple field are removable chips beside an add button.
+  of the activity calendar; the Garage forms use it for the equipment of a
+  maintenance cycle and the bicycles of a gadget. In a form the picker opens in
+  a popover under a button that shows the chosen names (`EntityPickerField`,
+  which takes `required` and `error`); with `chips` the picks of a multiple
+  field are removable chips beside an add button.
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the
@@ -335,43 +337,46 @@ from Wahoo, focus moves to the panel heading.
 
 ## Garage equipment
 
-The Garage answers "what needs doing?" first. Its permanent sections, in order,
-are "Als Nächstes" (maintenance), "Fahrräder" and "Gadgets"; they are not tabs.
-Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
-primary action, a "Hinzufügen" menu. Empty states repeat their create button.
+The Garage is a gallery that fits its equipment on one desktop screen. Its
+permanent sections, in order, are "Fahrräder", "Gadgets" and "Wartung"; they
+are not tabs. From `md` each section has a line above it and a narrow left
+column with the actions at the top and the title, rotated 90° to the left,
+centred vertically in the space below them; on
+phones the title is horizontal with the actions to its right. Empty states
+repeat the section's create button.
 
-- **Maintenance.** One panel with a row per cycle, due first: name, equipment,
+- **Section actions.** Outline icon buttons with `aria-label`: add (+) and out
+  of service (archive box, `aria-pressed`, a count badge above zero). Pressed,
+  the section shows only its retired items or inactive intervals.
+- **Bikes.** One row that scrolls sideways with scroll snap; from `md` a round
+  "›" button while there is more to the right. Each card is one button using
+  `bg.panel`, hairline `border`, `l3` and padding `3`, with no shadow or
+  coloured left border.
+- **Photo.** A panel of fixed height `32` uses `bg.subtle` and `l2`; contain the
+  image without cropping, and show a bicycle icon when no photo is available.
+  It is decorative, as the card names the bike.
+- **Card content.** Name with the tags on the right, brand and model, the total
+  distance (`kpi` and unit) beside the bike's status badge with a bike icon, and
+  the mounted gadgets (one truncated line, "Gadgets: keine" without any) beside
+  their worst status with a gadget icon. A screen reader hears which the badge
+  belongs to.
+- **Gadgets.** Tile buttons in three columns (one on phones): icon, name,
+  "model · An <Fahrräder>" and status badge, no distance. The grid scrolls in a
+  box about three rows high and loads more at its end; few gadgets leave no
+  empty space.
+- **Maintenance.** One panel with a row per cycle, none folded away, the
+  closest to expiring first: name, equipment,
   last service, status badge (translated text and icon), used/interval values, a
   decorative progress bar (the further of distance and days) and "Service
-  erfassen". Cycles that are `OK` or `INACTIVE` are folded away.
+  erfassen".
 - **Log service.** An inline form in the row with a `DateField` preset to today;
   no dialog. Inactive cycles do not offer it.
-- **Bicycles.** A `SimpleGrid` at one column on phones, two from `md`, three
-  from `xl`, `gap="4"`. Each card uses `bg.panel`, hairline `border`, `l3` and
-  padding `4`, with no shadow or coloured left border.
-- **Photo.** A 16:9 panel uses `bg.subtle` and `l2`; contain the image without
-  cropping, and show a bicycle icon when no photo is available. The image
-  has an accessible name even though the decorative fallback icon is hidden.
-- **Card content.** Name and actions menu, then the headline distance (`kicker`,
-  `kpi` and unit) beside the bicycle's most urgent maintenance state. Tags,
-  source, mounted gadgets (one muted line, "Gadgets: keine" without any),
-  purchase date and the details fold stay available below.
-- **Gadgets.** A compact list in one panel, not photo cards: name, distance and
-  most urgent maintenance state, then mounted bicycles, tags, source badge and
-  details fold. From `md` the distance and badge sit in fixed columns so rows
-  align; on phones they follow the name. The distance is a lifetime total
-  without a comparison period. A mounted gadget without a purchase date notes
-  under it that all rides of its bicycles count.
-- **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
-  plus the translated source, never a provider's brand colour.
-- **Out of service.** Deactivated bicycles and gadgets are folded under "Ausser
-  Betrieb"; their badge uses `bg.muted`/`fg.muted` and names the date, never red
-  or orange.
-- **Details fold.** Price and description (gadgets also the purchase date) sit
-  in a closed `Collapsible` ("Details"), rendered only when there is something
-  to show. Cards in a row align to the top, so opening one does not stretch the
-  others.
-- **Maintenance status.** Order due items first. Status always has translated
+- **Out of service.** Retired cards and tiles carry a `bg.muted`/`fg.muted`
+  badge naming the date, never red or orange.
+- **Opening an item.** A card or tile opens the edit dialog, with Delete at the
+  start of its footer.
+- **Maintenance status.** Order by the used share of the interval (distance or
+  days, whichever is further), cycles without one last. Status always has translated
   text and an icon; semantic status colors are supplementary, never the only
   signal. An unknown status says why in place of the last service date.
 - **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
@@ -382,7 +387,8 @@ primary action, a "Hinzufügen" menu. Empty states repeat their create button.
 - **Maintenance form.** Name and equipment first, then the distance and time
   intervals side by side from `sm` with "km" and "Tage" as addons and the note
   that one of them is required, then the last service (`DateField`) and the
-  description. Deactivated equipment is marked in the list.
+  description. The equipment field is the entity picker; deactivated equipment
+  is marked in its list.
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").

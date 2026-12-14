@@ -59,12 +59,16 @@ The frontend provides domain functions through an understandable, responsive use
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
-- see inline, without a detail view or filter, each gadget's distance and
-  maintenance state and each bicycle's mounted gadgets;
+- see the Garage as a gallery of three sections (Bikes, Gadgets, Maintenance),
+  each with its own Add and Out-of-service actions: bike cards with distance,
+  status and mounted gadgets, and compact gadget tiles with their bikes and
+  status;
 - open a bicycle or gadget in the Garage from its name in the Activities table
-  (`/garage?equipment=<id>`), where it is scrolled into view and highlighted;
+  (`/garage?equipment=<id>`), where it is scrolled into view and highlighted,
+  also when it is out of service or on a later page of the gadget grid;
 - manage gadgets and maintenance cycles in the Garage, with current
-  server-calculated maintenance status, due maintenance first, one-step service
+  server-calculated maintenance status, every cycle listed with the closest to
+  expiring first, one-step service
   logging and no service-history records;
 - see on every page how many maintenance cycles are due, as a badge on the
   Garage entry and, on small screens, on the menu button;

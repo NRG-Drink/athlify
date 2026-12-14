@@ -100,24 +100,38 @@ src/frontend/athlify/src/
 
 The App Layout and routing are implemented.
 
-The `/garage` view shows Bicycles, Gadgets and Maintenance together. A single
-`network-only` Relay query loads up to 200 bicycles and gadgets with their
-maintenance cycles, distances and server-calculated statuses. A missing
-connection is a page error; successful empty connections have independent
-section empty states. Old `?tab=bicycles` and `?tab=gadgets` links still render
-the complete overview and no longer select tabs.
+The `/garage` view is a gallery of three sections, Bikes, Gadgets and
+Maintenance, each a `GarageSection` with an `h2` and its own Add and
+Out-of-service buttons. A single `network-only` Relay query loads up to 200
+bicycles and gadgets with their maintenance cycles, distances and
+server-calculated statuses. A missing connection is a page error; successful
+empty connections have independent section empty states. Old `?tab=bicycles`
+and `?tab=gadgets` links still render the complete overview and no longer select
+tabs.
 
-- Bicycles use a responsive 1/2/3-column photo-card grid with the server's
-  total distance, tags, source, purchase/deactivation information and mounted
-  gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
-  rows of one list with their distance and most urgent maintenance state.
-  Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color. The page has no detail view or filters. The only URL
-  state is `?equipment=<id>` (with `&section=maintenance` to scroll to the
-  maintenance list), the target of the equipment preview card of the Activities
-  and Events tables: the page scrolls that card or row into view and highlights
-  it (`data-highlighted`), opens the retired items first when the item is
-  retired, and ignores an unknown id.
+- Bikes are one horizontally scrolling row of card buttons (scroll snap, a "›"
+  button on desktop when it overflows) with photo, names, tags, total distance,
+  the bike's status and the names of the mounted gadgets in use with their worst
+  status.
+- Gadgets are tile buttons in a grid (three columns, one on phones) inside a box
+  of about three rows. The grid pages through an aliased `gadgets` connection
+  (`GadgetGrid_query`, `usePaginationFragment`, 12 per page, only gadgets in
+  use) with `useLoadMoreOnScroll`. A reload after a change or on window focus
+  asks for as many gadgets as are loaded, so the grid does not shrink. The full
+  gadget list is still loaded for maintenance, dialogs and the bike cards until
+  the maintenance list has its own query.
+- The Out-of-service button swaps a section between its current and its retired
+  items (inactive intervals for Maintenance).
+- A card or tile opens the edit dialog, which also holds Delete, until the
+  showroom ([#313](https://github.com/NRG-Drink/athlify/issues/313)) replaces
+  it.
+- Maintenance statuses are sorted due-first and shown with translated text, an
+  icon and semantic color. The only URL state is `?equipment=<id>` (with
+  `&section=maintenance` to scroll to the maintenance section), the target of
+  the equipment preview card of the Activities and Events tables: the page
+  scrolls that card or tile into view and highlights it (`data-highlighted`),
+  switches its section to the out-of-service view when the item is retired,
+  loads further grid pages until it shows, and ignores an unknown id.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -133,12 +147,12 @@ the complete overview and no longer select tabs.
 - `MaintenanceFormDialog` does the same for maintenance cycles with
   `maintenanceValues.ts`: it requires a name, a bicycle or gadget and at least
   one positive interval, shows client and server errors under their fields and
-  moves the focus to the first one. "Log service" in a maintenance row reports
+  moves the focus to the first one. Its equipment field, like the bicycles of a
+  gadget in `EquipmentFormDialog`, is an `EntityPickerField`. "Log service" in a maintenance row reports
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
-- Cards and rows show price and description (gadgets also the purchase date)
-  behind a "Details" fold that only exists when there is something to show.
+- Price, description and purchase date show in the edit dialog only.
 - The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
   uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
   bike UID. The client loads binary responses through revocable Blob URLs,
