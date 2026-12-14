@@ -1,6 +1,7 @@
-import { Button, Field, Image, Input, Text } from '@chakra-ui/react'
+import { Field, HStack, IconButton, Image, Input, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LuTrash2 } from 'react-icons/lu'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -39,23 +40,37 @@ export function PhotoField({ value, onChange, hasPhoto, name }: PhotoFieldProps)
   return (
     <Field.Root invalid={!!error}>
       <Field.Label>{t('garage.photo.choose')}</Field.Label>
-      <Input
-        type="file"
-        accept={PHOTO_TYPES.join(',')}
-        aria-label={t('garage.photo.choose')}
-        onChange={(event) => {
-          const file = event.target.files?.[0] ?? null
-          const problem =
-            file && file.size > MAX_PHOTO_BYTES
-              ? 'garage.photo.fileTooLarge'
-              : file && !PHOTO_TYPES.includes(file.type)
-                ? 'garage.photo.unsupportedType'
-                : null
-          setError(problem ? t(problem) : null)
-          if (problem) event.currentTarget.value = ''
-          else select(file, false)
-        }}
-      />
+      <HStack width="full">
+        <Input
+          type="file"
+          accept={PHOTO_TYPES.join(',')}
+          aria-label={t('garage.photo.choose')}
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null
+            const problem =
+              file && file.size > MAX_PHOTO_BYTES
+                ? 'garage.photo.fileTooLarge'
+                : file && !PHOTO_TYPES.includes(file.type)
+                  ? 'garage.photo.unsupportedType'
+                  : null
+            setError(problem ? t(problem) : null)
+            if (problem) event.currentTarget.value = ''
+            else select(file, false)
+          }}
+        />
+        {hasPhoto && !value.removePhoto && (
+          <IconButton
+            type="button"
+            variant="outline"
+            colorPalette="red"
+            aria-label={t('garage.photo.remove')}
+            title={t('garage.photo.remove')}
+            onClick={() => select(null, true)}
+          >
+            <LuTrash2 aria-hidden />
+          </IconButton>
+        )}
+      </HStack>
       <Field.ErrorText>{error}</Field.ErrorText>
       {preview && preview.file === value.photoFile && (
         <Image
@@ -65,11 +80,6 @@ export function PhotoField({ value, onChange, hasPhoto, name }: PhotoFieldProps)
           maxH="48"
           objectFit="contain"
         />
-      )}
-      {hasPhoto && !value.removePhoto && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => select(null, true)}>
-          {t('garage.photo.remove')}
-        </Button>
       )}
       {value.removePhoto && (
         <Text textStyle="sm" color="fg.muted">
