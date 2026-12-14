@@ -45,7 +45,7 @@ export function EntityPickerField(props: FieldProps) {
             {selected.map((option) => (
               <Tag.Root key={option.id} size="lg" variant="outline" rounded="full">
                 {option.visual && (
-                  <Tag.StartElement css={{ '& > div': { boxSize: '5' } }}>
+                  <Tag.StartElement css={{ '& > [data-thumbnail]': { boxSize: '5' } }}>
                     {option.visual}
                   </Tag.StartElement>
                 )}

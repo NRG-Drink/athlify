@@ -11,7 +11,7 @@ interface BikeThumbnailProps {
 export function BikeThumbnail({ uid, hasPhoto }: BikeThumbnailProps) {
   const { url, markFailed } = useBikePhotoUrl(uid, hasPhoto)
   return (
-    <Box boxSize="8" flexShrink={0} display="grid" placeItems="center" aria-hidden>
+    <Box data-thumbnail boxSize="8" flexShrink={0} display="grid" placeItems="center" aria-hidden>
       {url ? (
         <Image src={url} alt="" boxSize="full" objectFit="contain" onError={markFailed} />
       ) : (
