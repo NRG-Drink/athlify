@@ -142,13 +142,17 @@ tabs.
   `equipmentPreview_item` fragment from `lib/equipmentPreview.ts`. `equipmentValues.ts`
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
-  ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
-  sit in a "more details" fold that opens for a value or an error.
+  ([ADR-015](../adr/ADR-015-validation-error-contract.md)). The Garage and
+  activity edit dialogs lay their fields out with `components/FormSection` and
+  `components/FormColumns`.
 - `MaintenanceFormDialog` does the same for maintenance cycles with
   `maintenanceValues.ts`: it requires a name, a bicycle or gadget and at least
   one positive interval, shows client and server errors under their fields and
-  moves the focus to the first one. Its equipment field, like the bicycles of a
-  gadget in `EquipmentFormDialog`, is an `EntityPickerField`. "Log service" in a maintenance row reports
+  moves the focus to the first one. Its equipment field, like the bicycles,
+  gadgets and tags of `EquipmentFormDialog`, is an `EntityPickerField`. A
+  bicycle's mounted gadgets come from `Bike.gadgets` in the page query and are
+  saved as the complete `gadgetIds` list. Both dialogs stay
+  mounted but hidden while `GaragePage` confirms a delete. "Log service" in a maintenance row reports
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.

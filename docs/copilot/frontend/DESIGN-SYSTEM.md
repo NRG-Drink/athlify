@@ -379,16 +379,23 @@ repeat the section's create button.
   days, whichever is further), cycles without one last. Status always has translated
   text and an icon; semantic status colors are supplementary, never the only
   signal. An unknown status says why in place of the last service date.
-- **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
-  (gadgets) and tags come first; purchase date, deactivation date, price and
-  description sit under "Weitere Details", open when one has a value or an
-  error. A price has no currency unit until the currency is decided. For a
-  gadget, helper texts under the two dates say which rides count.
-- **Maintenance form.** Name and equipment first, then the distance and time
-  intervals side by side from `sm` with "km" and "Tage" as addons and the note
-  that one of them is required, then the last service (`DateField`) and the
-  description. The equipment field is the entity picker; deactivated equipment
-  is marked in its list.
+- **Edit dialogs.** Bicycle, gadget and maintenance dialogs follow the activity
+  edit dialog: `xl`, full screen on phones, the fields grouped in `FormSection`s
+  whose titles sit left of them from `md`, fields side by side in `FormColumns`,
+  and Delete (outline red) at the start of the footer. A delete confirmation
+  hides the form; cancelling it returns to the form with its input.
+- **Equipment form.** Sections "Fahrrad" or "Gadget" (brand, model, nickname),
+  "Foto" (bicycles; the file field with a trash icon button
+  beside it that removes the photo), "Zuordnung" (the bicycles of a gadget or the gadgets of a
+  bicycle, and tags, all as entity pickers with chips; the tag picker creates
+  tags), "Kauf und Einsatz"
+  (purchase date, deactivation date, price) and "Notizen". Nothing is folded. A
+  price has no currency unit until the currency is decided. For a gadget, a
+  `FieldInfo` beside each date says which rides count.
+- **Maintenance form.** Sections "Wartung" (name, equipment in the entity
+  picker, deactivated equipment marked), "Fälligkeit" (distance and time
+  intervals side by side from `sm` with "km" and "Tage" as addons, the note that
+  one of them is required, the last service as a `DateField`) and "Notizen".
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
@@ -460,7 +467,7 @@ Before designing something new, check whether one of these already covers it
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
-| Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
+| `FormSection`, `FormColumns` | The titled groups and field columns of the edit dialogs for activities and Garage items. |
 | `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. It wraps `ChipList`, which the Activities table also uses for gadgets. |
 | `ChipList` | Chips of any items (`id`, `label`, optional palette and content). With `limit` it becomes one line that fits its container: a `ResizeObserver` measures the width, the chips that fit are shown and the rest folds into a focusable "+N" chip, which is always inside the column. A single chip that is too wide shrinks with an ellipsis. `limit` is only the count shown where the width cannot be measured. The "+N" is a button: a click, Enter or Space opens a popover of fixed width (17.5rem) that lists the hidden items as chips in a flow layout, and Escape, a second click or a click outside closes it; its `aria-label` names the hidden items. In a grid cell the click is stopped natively so it does not start the cell editor. Every table cell that lists several items uses it: tags in Activities and Events, gadgets in Activities, and the events of a bucket in the dashboard table. Chips take the font size of their cell and are 1.5rem high with a small radius. Events in the dashboard table are plain gray chips. Grid cells that hold it center it vertically (`chipCellStyle`). |
 | `EquipmentPreviewCard` (`features/garage/`) | A bike or gadget name as a button that opens a 13.75rem `Popover` card: photo or placeholder, the nickname (else brand and model) as a link to `/garage?equipment=<id>` with the bike or gadget icon on the right, brand and model below when a nickname exists, and the row "Nächste Wartung" with a status badge that links to `/garage?equipment=<id>&section=maintenance`. No field labels. Data (`useEquipmentPreview`) and the full photo load on the first open and are kept for the life of the cell; a failed photo shows the placeholder. In editable grid cells the click is stopped natively so it does not start the cell editor, and the button is not in the tab order so Enter and F2 still open the editor. Used for the bike and gadget names in Activities and the equipment in Events. |

@@ -253,7 +253,8 @@ monitors or sensors. A gadget contains the same equipment information:
 - a separate maintenance-cycle record.
 
 Gadgets can be assigned to activities and can be managed independently of
-bicycles.
+bicycles. Which gadgets are mounted on which bicycle is edited from either side:
+in the gadget's form or in the bicycle's.
 
 A gadget shows its most urgent maintenance state and all linked bicycles. The
 Maintenance section lists the current cycles
