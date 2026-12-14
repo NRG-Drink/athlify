@@ -161,6 +161,8 @@ tabs.
   uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
   bike UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
+- `BicyclePhotoFrame` draws the photo panel of both the card and the edit
+  dialog, so the dialog previews a photo as the card will show it.
 - A bicycle mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does

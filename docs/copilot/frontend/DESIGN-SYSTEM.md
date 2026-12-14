@@ -385,8 +385,9 @@ repeat the section's create button.
   and Delete (outline red) at the start of the footer. A delete confirmation
   hides the form; cancelling it returns to the form with its input.
 - **Equipment form.** Sections "Fahrrad" or "Gadget" (brand, model, nickname),
-  "Foto" (bicycles; the file field with a trash icon button
-  beside it that removes the photo), "Zuordnung" (the bicycles of a gadget or the gadgets of a
+  "Foto" (bicycles; a frame shaped like the card's photo panel
+  shows the stored or newly chosen photo whole, with icon buttons beside it to
+  choose another one and to remove it), "Zuordnung" (the bicycles of a gadget or the gadgets of a
   bicycle, and tags, all as entity pickers with chips; the tag picker creates
   tags), "Kauf und Einsatz"
   (purchase date, deactivation date, price) and "Notizen". Nothing is folded. A
