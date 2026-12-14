@@ -88,6 +88,22 @@ public class GadgetTests : WebApiTestBase
     }
 
     [Test]
+    public async Task ABicycleMountsAndUnmountsItsGadgets()
+    {
+        var client = await CreateUserClientAsync();
+        var gadget = Id(await CreateGadgetAsync(client));
+        var query = "query($id: ID!) { node(id: $id) { ... on Gadget { bikes { id } } } }";
+
+        var bike = Id(await CreateBikeAsync(client, BikeInput(gadgetIds: [gadget])));
+        var mounted = (await DataAsync(client, query, new { id = gadget })).GetProperty("node");
+        await DataAsync(client, UpdateBikeMutation, new { id = bike, input = BikeInput() });
+        var unmounted = (await DataAsync(client, query, new { id = gadget })).GetProperty("node");
+
+        await Assert.That(Ids(mounted.GetProperty("bikes").EnumerateArray())).IsEquivalentTo(new[] { bike });
+        await Assert.That(unmounted.GetProperty("bikes").GetArrayLength()).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task ForeignGadgetOrBicycleCannotBeLinked()
     {
         var luca = await CreateUserClientAsync();
@@ -97,10 +113,12 @@ public class GadgetTests : WebApiTestBase
 
         var activity = await PostAsync(mia, CreateActivityMutation, new { input = ActivityInput(gadgetIds: [lucasGadget]) });
         var gadget = await PostAsync(mia, CreateGadgetMutation, new { input = GadgetInput(bikeIds: [lucasBike]) });
+        var mount = await PostAsync(mia, CreateBikeMutation, new { input = BikeInput(gadgetIds: [lucasGadget]) });
         var node = (await DataAsync(mia, "query($id: ID!) { node(id: $id) { id } }", new { id = lucasGadget })).GetProperty("node");
 
         await Assert.That(ErrorCodes(activity)).Contains(DomainErrors.ValidationCode);
         await Assert.That(ErrorCodes(gadget)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(ErrorCodes(mount)).Contains(DomainErrors.ValidationCode);
         await Assert.That(IsNull(node)).IsTrue();
     }
 }

@@ -794,6 +794,7 @@ input BikeFilterInput {
 }
 
 input BikeInput {
+  gadgetIds: [ID!]!
   brand: String!
   model: String!
   nickname: String

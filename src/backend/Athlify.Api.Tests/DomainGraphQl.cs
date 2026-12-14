@@ -55,6 +55,7 @@ public static class DomainGraphQl
         string? purchaseDate = null,
         string? deactivationDate = null,
         decimal? price = null,
+        string[]? gadgetIds = null,
         params string[] tagIds) => new
         {
             brand,
@@ -64,6 +65,7 @@ public static class DomainGraphQl
             description = (string?)null,
             deactivationDate,
             price,
+            gadgetIds = gadgetIds ?? [],
             tagIds,
         };
 
