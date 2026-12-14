@@ -437,9 +437,6 @@
         "logServiceNamed": "Log service: {{name}}",
         "serviceDate": "Service date",
         "cancelService": "Cancel",
-        "nothingDue": "Nothing is due right now.",
-        "others_one": "{{count}} more interval",
-        "others_other": "{{count}} more intervals",
         "daysUnit": "days",
         "intervalHint": "Fill in at least one of the two intervals."
       },

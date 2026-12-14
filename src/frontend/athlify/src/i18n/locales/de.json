@@ -437,9 +437,6 @@
         "logServiceNamed": "Service erfassen: {{name}}",
         "serviceDate": "Datum des Service",
         "cancelService": "Abbrechen",
-        "nothingDue": "Zurzeit ist nichts fällig.",
-        "others_one": "{{count}} weiteres Intervall",
-        "others_other": "{{count}} weitere Intervalle",
         "daysUnit": "Tage",
         "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen."
       },

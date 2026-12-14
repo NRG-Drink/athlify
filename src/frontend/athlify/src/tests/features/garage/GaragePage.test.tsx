@@ -570,29 +570,41 @@ describe('logging a service', () => {
   })
 })
 
-describe('folded content', () => {
-  it('hides intervals that need nothing and retired equipment until asked', async () => {
-    const serviced = { ...bicycle.maintenanceCycles[0], status: 'OK' }
-    const retired = {
-      ...bicycle,
-      id: 'bike-2',
-      nickname: 'Oldie',
-      deactivationDate: '2020-01-01',
-      maintenanceCycles: [],
-    }
-    const page = renderWith(
+describe('maintenance list', () => {
+  it('shows every interval, the closest to expiring first', async () => {
+    const cycle = bicycle.maintenanceCycles[0]
+    const interval = (id: string, name: string, distanceSinceService: number) => ({
+      ...cycle,
+      id,
+      name,
+      status: 'OK',
+      intervalDistance: 100,
+      distanceSinceService,
+      intervalDays: null,
+    })
+    renderWith(
       {},
-      { bikes: [{ ...bicycle, maintenanceCycles: [serviced] }, retired], gadgets: [] },
+      {
+        bikes: [
+          {
+            ...bicycle,
+            maintenanceCycles: [
+              interval('new', 'Neu', 5),
+              interval('old', 'Alt', 80),
+              interval('middle', 'Mitte', 40),
+            ],
+          },
+        ],
+        gadgets: [],
+      },
     )
 
-    expect(await screen.findByText('Zurzeit ist nichts fällig.')).toBeVisible()
-    expect(screen.queryByRole('heading', { name: 'Kette reinigen' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Oldie' })).not.toBeInTheDocument()
+    await screen.findByRole('heading', { level: 3, name: 'Alt' })
 
-    await page.user.click(screen.getByRole('button', { name: '1 weiteres Intervall' }))
-    await page.user.click(screen.getByRole('button', { name: 'Ausser Betrieb (1)' }))
-
-    expect(await screen.findByRole('heading', { name: 'Kette reinigen' })).toBeVisible()
-    expect(await screen.findByRole('heading', { name: 'Oldie' })).toBeVisible()
+    expect(screen.getAllByText(/^(Neu|Alt|Mitte)$/).map((heading) => heading.textContent)).toEqual([
+      'Alt',
+      'Mitte',
+      'Neu',
+    ])
   })
 })
