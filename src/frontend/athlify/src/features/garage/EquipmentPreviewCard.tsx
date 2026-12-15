@@ -93,7 +93,6 @@ function CardContent({
   onNavigate: () => void
 }) {
   const { t } = useTranslation()
-  const hasNickname = Boolean(preview?.nickname)
   const title = preview ? (preview.nickname ?? brandAndModel(preview)) : label
 
   return (
@@ -114,9 +113,9 @@ function CardContent({
             <KindIcon kind={kind} />
           </Box>
         </Flex>
-        {preview && hasNickname && (
-          <Text textStyle="sm" color="fg.muted">
-            {brandAndModel(preview)}
+        {preview && (
+          <Text textStyle="sm" color="fg.muted" minH="1lh">
+            {preview.nickname && brandAndModel(preview)}
           </Text>
         )}
         {preview && (
