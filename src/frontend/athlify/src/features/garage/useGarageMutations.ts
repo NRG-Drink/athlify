@@ -283,18 +283,23 @@ export function useGarageMutations() {
       id,
       input,
       bikeIds,
+      gadgetIds,
     }: {
       kind: EquipmentKind
       /** The id of the equipment to update; without it the equipment is created. */
       id: string | null
-      input: useGarageMutationsCreateBikeMutation['variables']['bike']
+      input: Omit<useGarageMutationsCreateBikeMutation['variables']['bike'], 'gadgetIds'>
       /** The bicycles a gadget is mounted on; bicycles have none. */
       bikeIds: string[]
+      /** The gadgets mounted on a bicycle; gadgets have none. */
+      gadgetIds: string[]
     },
     callbacks: SaveCallbacks,
   ) => {
-    if (kind === 'bike')
-      return id ? updateBike(id, input, callbacks) : createBike(input, callbacks)
+    if (kind === 'bike') {
+      const bike = { ...input, gadgetIds }
+      return id ? updateBike(id, bike, callbacks) : createBike(bike, callbacks)
+    }
     const gadget = { ...input, bikeIds }
     return id ? updateGadget(id, gadget, callbacks) : createGadget(gadget, callbacks)
   }

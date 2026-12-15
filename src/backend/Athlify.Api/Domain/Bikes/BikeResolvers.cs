@@ -4,6 +4,7 @@ using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Bikes;
+using Athlify.Model.Common;
 using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Bikes;
@@ -55,13 +56,13 @@ public sealed partial class BikeMutation(BikeCrud crud)
         crud.DeleteAsync(id, db, cancellationToken);
 }
 
-/// <summary>What only bicycles do: they have no links to edit, and deleting one frees its activities and photo.</summary>
+/// <summary>What only bicycles do: they edit the gadgets mounted on them, and deleting one frees its activities and photo.</summary>
 public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bike, BikeInput>(validation)
 {
     protected override DbSet<Bike> Set(AthlifyDbContext db) => db.Bikes;
 
     protected override IQueryable<Bike> WithEditedLinks(IQueryable<Bike> source) =>
-        source.Include(v => v.Tags);
+        source.Include(v => v.Tags).Include(v => v.Gadgets);
 
     protected override IQueryable<Bike> WithDeletedRecords(IQueryable<Bike> source) =>
         source
@@ -71,12 +72,15 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
             .Include(v => v.Events)
             .Include(v => v.MaintenanceCycles);
 
-    protected override Task ApplyLinksAsync(
+    protected override async Task ApplyLinksAsync(
         Bike target,
         BikeInput input,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        Task.CompletedTask;
+        CancellationToken cancellationToken)
+    {
+        var gadgets = await Links.LoadAllAsync(db.Gadgets, input.GadgetIds, "Gadget", cancellationToken);
+        Links.ReplaceWith(target.Gadgets, gadgets);
+    }
 
     protected override async Task RemoveDependentsAsync(
         Bike existing,

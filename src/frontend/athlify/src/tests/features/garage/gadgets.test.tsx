@@ -10,7 +10,6 @@ vi.mock('../../../features/garage/bikePhotoApi', () => ({
   deleteBikePhoto: vi.fn(),
 }))
 
-const NO_PURCHASE_DATE = 'Ohne Kaufdatum: alle Fahrten der Fahrräder'
 const UNKNOWN_REASON = /Letzter Service: — \(kein Service- oder Kaufdatum erfasst\)/
 
 const cycle = (status: string, overrides: object = {}) => ({
@@ -30,26 +29,20 @@ function renderGarage(data: Parameters<typeof garage>[0] = {}) {
   })
 }
 
-const listRow = async (name = 'Computer') =>
+const listRow = async (name: string) =>
   (await screen.findByRole('heading', { level: 3, name })).closest('li')!
 
+const tile = async (name = 'Computer') =>
+  await screen.findByRole('button', { name: new RegExp(`^${name}`) })
+
 const bicycleCard = async (name = 'Gravi') =>
-  (await screen.findByRole('heading', { level: 3, name })).closest('article')!
+  await screen.findByRole('button', { name: new RegExp(`^${name}.*km`) })
 
 afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('gadget row', () => {
-  it.each([
-    [1240.5, /Gesamt\s*1.240[.,]5\s*km/],
-    [0, /Gesamt\s*0[.,]0\s*km/],
-  ])('shows a distance of %s kilometres', async (totalDistance, text) => {
-    renderGarage({ gadgets: [{ ...gadget, totalDistance }] })
-
-    expect(await listRow()).toHaveTextContent(text)
-  })
-
+describe('gadget tile', () => {
   it.each([
     ['DUE', '1 fällig'],
     ['DUE_SOON', '1 bald fällig'],
@@ -57,38 +50,43 @@ describe('gadget row', () => {
   ])('shows the maintenance state %s', async (status, label) => {
     renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [cycle(status)] }] })
 
-    expect(within(await listRow()).getByText(label)).toBeVisible()
+    expect(await tile()).toHaveTextContent(label)
   })
 
   it('shows no maintenance state without cycles', async () => {
     renderGarage()
 
-    expect(await listRow()).not.toHaveTextContent(/fällig|Alles in Ordnung/)
+    expect(await tile()).not.toHaveTextContent(/fällig|Alles in Ordnung/)
   })
 
-  it('says that a mounted gadget without purchase date counts all rides', async () => {
+  it('names the model and the bicycles, and no distance', async () => {
     renderGarage()
 
-    expect(within(await listRow()).getByText(NO_PURCHASE_DATE)).toBeVisible()
+    expect(await tile()).toHaveTextContent('Garmin Edge · An Gravi')
+    expect(await tile()).not.toHaveTextContent(/km/)
   })
 
-  it.each([
-    ['has a purchase date', { purchaseDate: '2026-02-01' }],
-    ['is not mounted', { bikes: [] }],
-  ])('leaves the note out when the gadget %s', async (_, overrides) => {
-    renderGarage({ gadgets: [{ ...gadget, ...overrides }] })
+  it('leaves the bicycles out when it is not mounted', async () => {
+    renderGarage({ gadgets: [{ ...gadget, bikes: [] }] })
 
-    expect(within(await listRow()).queryByText(NO_PURCHASE_DATE)).not.toBeInTheDocument()
+    expect(await tile()).not.toHaveTextContent('An ')
   })
 })
 
 describe('bicycle card', () => {
-  it('names the mounted gadgets', async () => {
+  it('names the mounted gadgets and shows their worst status', async () => {
     renderGarage({
-      gadgets: [gadget, { ...gadget, id: 'gadget-2', nickname: 'Sensor' }],
+      gadgets: [
+        { ...gadget, maintenanceCycles: [cycle('OK')] },
+        { ...gadget, id: 'gadget-2', nickname: 'Sensor', maintenanceCycles: [cycle('DUE_SOON')] },
+      ],
     })
 
-    expect(within(await bicycleCard()).getByText('Gadgets: Computer, Sensor')).toBeVisible()
+    const card = await bicycleCard()
+
+    expect(card).toHaveTextContent('Computer, Sensor')
+    expect(card).toHaveTextContent('Gadgets: 1 bald fällig')
+    expect(card).toHaveTextContent('Fahrrad: 1 fällig')
   })
 
   it('leaves out a gadget that is out of use', async () => {
@@ -99,7 +97,10 @@ describe('bicycle card', () => {
       ],
     })
 
-    expect(within(await bicycleCard()).getByText('Gadgets: Computer')).toBeVisible()
+    const card = await bicycleCard()
+
+    expect(card).toHaveTextContent('Computer')
+    expect(card).not.toHaveTextContent('Sensor')
   })
 
   it('says when no gadget is mounted', async () => {

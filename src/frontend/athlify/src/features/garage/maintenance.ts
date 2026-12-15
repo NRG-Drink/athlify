@@ -33,11 +33,10 @@ export function maintenanceEntries(equipment: readonly EquipmentItem[]): Mainten
     .flatMap((item) =>
       item.maintenanceCycles.map((cycle) => ({ cycle, equipment: equipmentLabel(item) })),
     )
-    .sort((a, b) => statusStyle(a.cycle.status).rank - statusStyle(b.cycle.status).rank)
+    .sort((a, b) => expiry(b.cycle) - expiry(a.cycle))
 }
 
-export const needsAttention = ({ cycle }: MaintenanceEntry) =>
-  cycle.status !== 'OK' && cycle.status !== 'INACTIVE'
+const expiry = (cycle: MaintenanceCycle) => usedShare(cycle) ?? -1
 
 /** The share of the interval used up, by distance or days, whichever is further; null if unknown. */
 export function usedShare(cycle: MaintenanceCycle): number | null {

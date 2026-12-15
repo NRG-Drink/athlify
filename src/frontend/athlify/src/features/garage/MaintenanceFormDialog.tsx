@@ -1,15 +1,17 @@
-import { Field, Input, SimpleGrid, Stack, Text, Textarea } from '@chakra-ui/react'
+import { Box, Button, Field, Input, Stack, Text, Textarea } from '@chakra-ui/react'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DateField } from '../../components/DateField'
+import { FormColumns } from '../../components/FormColumns'
 import { FormDialog } from '../../components/FormDialog'
+import { FormSection } from '../../components/FormSection'
 import { NumberField } from '../../components/NumberField'
-import { SelectField } from '../../components/SelectField'
+import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
 import { useFocusFirstInvalid } from '../../hooks/useFocusFirstInvalid'
 import { equipmentOptionLabel } from '../../lib/equipment'
 import { inputLimit } from '../../lib/formValues'
 import { localDateKey } from '../../lib/period'
-import type { EquipmentItem, EquipmentKind, Gadget, MaintenanceCycle, Bike } from './garageTypes'
+import type { Gadget, MaintenanceCycle, Bike } from './garageTypes'
 import {
   equipmentValue,
   MAX_CYCLE_DESCRIPTION_LENGTH,
@@ -22,21 +24,28 @@ import {
   type MaintenanceFormValues,
 } from './maintenanceValues'
 import { useGarageMutations } from './useGarageMutations'
+import { bikeOption, gadgetOption } from '../activities/activityPickerOptions'
 
 interface MaintenanceFormDialogProps {
   cycle: MaintenanceCycle | null
+  /** Hidden while the delete is being confirmed; the input is kept. */
+  hidden: boolean
   bikes: readonly Bike[]
   gadgets: readonly Gadget[]
   onClose: () => void
+  /** Asks to delete the edited interval. */
+  onDelete: () => void
   /** The server confirmed the save. */
   onSaved: () => void
 }
 
 export function MaintenanceFormDialog({
   cycle,
+  hidden,
   bikes,
   gadgets,
   onClose,
+  onDelete,
   onSaved,
 }: MaintenanceFormDialogProps) {
   const { t } = useTranslation()
@@ -74,83 +83,112 @@ export function MaintenanceFormDialog({
   }
 
   const today = localDateKey(new Date())
-  const options = (kind: EquipmentKind, items: readonly EquipmentItem[]) =>
-    items.map((item) => ({
-      id: equipmentValue(kind, item.id),
-      label: equipmentOptionLabel(item, today, t),
-    }))
+  const options = [
+    ...bikes.map((bike) => ({
+      ...bikeOption(bike),
+      id: equipmentValue('bike', bike.id),
+      label: equipmentOptionLabel(bike, today, t),
+    })),
+    ...gadgets.map((gadget) => ({
+      ...gadgetOption(gadget),
+      id: equipmentValue('gadget', gadget.id),
+      label: equipmentOptionLabel(gadget, today, t),
+    })),
+  ]
 
   return (
     <FormDialog
-      open
+      open={!hidden}
       onOpenChange={(open) => !open && onClose()}
       title={t(cycle ? 'garage.maintenance.editTitle' : 'garage.maintenance.addTitle')}
       submitLabel={t('form.save')}
       busy={mutations.isSaving}
       onSubmit={submit}
-      size="lg"
+      size="xl"
+      fullScreenOnPhone
+      footerStart={
+        cycle && (
+          <Button
+            variant="outline"
+            colorPalette="red"
+            disabled={mutations.isSaving}
+            onClick={onDelete}
+          >
+            {t('garage.actions.delete')}
+          </Button>
+        )
+      }
     >
-      <Stack ref={bodyRef} gap="4">
-        <Field.Root required invalid={!!errors.name}>
-          <Field.Label>{t('garage.fields.name')}</Field.Label>
-          <Input
-            value={values.name}
-            onChange={(event) => change('name', event.target.value)}
-            maxLength={inputLimit(MAX_CYCLE_NAME_LENGTH)}
-          />
-          <Field.ErrorText>{errors.name}</Field.ErrorText>
-        </Field.Root>
-        <SelectField
-          label={t('garage.fields.equipment')}
-          value={values.equipment}
-          onChange={(value) => change('equipment', value)}
-          options={[...options('bike', bikes), ...options('gadget', gadgets)]}
-          error={errors.equipment}
-        />
-        <Stack gap="2" role="group" aria-labelledby={intervalHintId}>
-          <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4" alignItems="start">
-            <NumberField
-              label={t('garage.fields.intervalDistance')}
-              unit={t('garage.distance.unit')}
-              value={values.intervalDistance}
-              onChange={(value) => change('intervalDistance', value)}
-              error={errors.intervalDistance}
+      <Box ref={bodyRef}>
+        <FormSection title={t('garage.form.sections.interval')}>
+          <Field.Root required invalid={!!errors.name}>
+            <Field.Label>{t('garage.fields.name')}</Field.Label>
+            <Input
+              value={values.name}
+              onChange={(event) => change('name', event.target.value)}
+              maxLength={inputLimit(MAX_CYCLE_NAME_LENGTH)}
             />
-            <NumberField
-              label={t('garage.fields.intervalDays')}
-              unit={t('garage.maintenance.daysUnit')}
-              inputMode="numeric"
-              value={values.intervalDays}
-              onChange={(value) => change('intervalDays', value)}
-              error={errors.intervalDays}
+            <Field.ErrorText>{errors.name}</Field.ErrorText>
+          </Field.Root>
+          <EntityPickerField
+            label={t('garage.fields.equipment')}
+            value={values.equipment}
+            onChange={(value) => change('equipment', value)}
+            options={options}
+            required
+            error={errors.equipment}
+          />
+        </FormSection>
+        <FormSection title={t('garage.form.sections.due')}>
+          <Stack gap="2" role="group" aria-labelledby={intervalHintId}>
+            <FormColumns columns={{ base: 1, sm: 2 }}>
+              <NumberField
+                label={t('garage.fields.intervalDistance')}
+                unit={t('garage.distance.unit')}
+                value={values.intervalDistance}
+                onChange={(value) => change('intervalDistance', value)}
+                error={errors.intervalDistance}
+              />
+              <NumberField
+                label={t('garage.fields.intervalDays')}
+                unit={t('garage.maintenance.daysUnit')}
+                inputMode="numeric"
+                value={values.intervalDays}
+                onChange={(value) => change('intervalDays', value)}
+                error={errors.intervalDays}
+              />
+            </FormColumns>
+            <Text id={intervalHintId} textStyle="sm" color="fg.muted">
+              {t('garage.maintenance.intervalHint')}
+            </Text>
+          </Stack>
+          <FormColumns columns={{ base: 1, sm: 2 }}>
+            <Field.Root invalid={!!errors.lastServiceDate}>
+              <Field.Label>{t('garage.fields.lastServiceDate')}</Field.Label>
+              <DateField
+                label={t('garage.fields.lastServiceDate')}
+                value={values.lastServiceDate}
+                onChange={(value) => change('lastServiceDate', value)}
+                invalid={!!errors.lastServiceDate}
+                portalled={false}
+                floating
+              />
+              <Field.ErrorText>{errors.lastServiceDate}</Field.ErrorText>
+            </Field.Root>
+          </FormColumns>
+        </FormSection>
+        <FormSection title={t('garage.form.sections.notes')}>
+          <Field.Root invalid={!!errors.description}>
+            <Field.Label>{t('garage.fields.description')}</Field.Label>
+            <Textarea
+              value={values.description}
+              onChange={(event) => change('description', event.target.value)}
+              maxLength={inputLimit(MAX_CYCLE_DESCRIPTION_LENGTH)}
             />
-          </SimpleGrid>
-          <Text id={intervalHintId} textStyle="sm" color="fg.muted">
-            {t('garage.maintenance.intervalHint')}
-          </Text>
-        </Stack>
-        <Field.Root invalid={!!errors.lastServiceDate}>
-          <Field.Label>{t('garage.fields.lastServiceDate')}</Field.Label>
-          <DateField
-            label={t('garage.fields.lastServiceDate')}
-            value={values.lastServiceDate}
-            onChange={(value) => change('lastServiceDate', value)}
-            invalid={!!errors.lastServiceDate}
-            portalled={false}
-            floating
-          />
-          <Field.ErrorText>{errors.lastServiceDate}</Field.ErrorText>
-        </Field.Root>
-        <Field.Root invalid={!!errors.description}>
-          <Field.Label>{t('garage.fields.description')}</Field.Label>
-          <Textarea
-            value={values.description}
-            onChange={(event) => change('description', event.target.value)}
-            maxLength={inputLimit(MAX_CYCLE_DESCRIPTION_LENGTH)}
-          />
-          <Field.ErrorText>{errors.description}</Field.ErrorText>
-        </Field.Root>
-      </Stack>
+            <Field.ErrorText>{errors.description}</Field.ErrorText>
+          </Field.Root>
+        </FormSection>
+      </Box>
     </FormDialog>
   )
 }
