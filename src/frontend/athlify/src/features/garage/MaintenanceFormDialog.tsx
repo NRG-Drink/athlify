@@ -28,6 +28,8 @@ import { bikeOption, gadgetOption } from '../activities/activityPickerOptions'
 
 interface MaintenanceFormDialogProps {
   cycle: MaintenanceCycle | null
+  /** The equipment a new interval starts with. */
+  equipment?: string
   /** Hidden while the delete is being confirmed; the input is kept. */
   hidden: boolean
   bikes: readonly Bike[]
@@ -41,6 +43,7 @@ interface MaintenanceFormDialogProps {
 
 export function MaintenanceFormDialog({
   cycle,
+  equipment,
   hidden,
   bikes,
   gadgets,
@@ -50,7 +53,10 @@ export function MaintenanceFormDialog({
 }: MaintenanceFormDialogProps) {
   const { t } = useTranslation()
   const mutations = useGarageMutations()
-  const [values, setValues] = useState<MaintenanceFormValues>(() => toMaintenanceValues(cycle))
+  const [values, setValues] = useState<MaintenanceFormValues>(() => {
+    const initial = toMaintenanceValues(cycle)
+    return cycle || !equipment ? initial : { ...initial, equipment }
+  })
   const [errors, setErrors] = useState<MaintenanceErrors>({})
   const [rejected, setRejected] = useState<MaintenanceErrors>({})
   const bodyRef = useRef<HTMLDivElement>(null)

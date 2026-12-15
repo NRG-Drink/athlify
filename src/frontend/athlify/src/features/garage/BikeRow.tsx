@@ -8,20 +8,11 @@ interface BikeRowProps {
   /** The gadgets in use, from which each card picks its mounted ones. */
   gadgets: readonly Gadget[]
   photoVersion: number
-  /** The item a deep link points at. */
-  highlightedId: string | null
-  scrollToHighlighted: boolean
   onOpen: (item: Bike) => void
+  onEdit: (item: Bike) => void
 }
 
-export function BikeRow({
-  items,
-  gadgets,
-  photoVersion,
-  highlightedId,
-  scrollToHighlighted,
-  onOpen,
-}: BikeRowProps) {
+export function BikeRow({ items, gadgets, photoVersion, onOpen, onEdit }: BikeRowProps) {
   const { dragging, handlers } = useDragToScroll()
 
   return (
@@ -50,9 +41,8 @@ export function BikeRow({
               gadget.bikes.some((bike) => bike.id === bicycle.id),
             )}
             photoVersion={photoVersion}
-            highlighted={bicycle.id === highlightedId}
-            scrollTo={scrollToHighlighted && bicycle.id === highlightedId}
             onOpen={() => onOpen(bicycle)}
+            onEdit={() => onEdit(bicycle)}
           />
         </Box>
       ))}

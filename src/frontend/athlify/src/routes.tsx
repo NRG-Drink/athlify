@@ -28,6 +28,7 @@ export const routes: RouteObject[] = [
       { path: paths.activities, element: <ActivitiesPage /> },
       { path: paths.activitiesCalendar, element: <ActivitiesCalendarPage /> },
       { path: paths.garage, element: <GaragePage /> },
+      { path: paths.garageShowroom, element: <GaragePage /> },
       { path: paths.bodyStats, element: <BodyStatsPage /> },
       { path: paths.events, element: <EventsPage /> },
       { path: paths.settings, element: <SettingsPage /> },

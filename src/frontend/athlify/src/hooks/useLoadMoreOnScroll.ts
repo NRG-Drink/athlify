@@ -3,12 +3,7 @@ import { useEffect, useRef } from 'react'
 /** How far below the box the next items are asked for. */
 const LOAD_AHEAD = '0px 0px 32px 0px'
 
-export function useLoadMoreOnScroll(
-  enabled: boolean,
-  loaded: number,
-  loadMore: () => void,
-  eager = false,
-) {
+export function useLoadMoreOnScroll(enabled: boolean, loaded: number, loadMore: () => void) {
   const box = useRef<HTMLDivElement>(null)
   const end = useRef<HTMLDivElement>(null)
   const load = useRef(loadMore)
@@ -18,12 +13,8 @@ export function useLoadMoreOnScroll(
   })
 
   useEffect(() => {
-    if (enabled && eager) load.current()
-  }, [enabled, eager, loaded])
-
-  useEffect(() => {
     const sentinel = end.current
-    if (!enabled || eager || !sentinel || typeof IntersectionObserver === 'undefined') return
+    if (!enabled || !sentinel || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
@@ -34,7 +25,7 @@ export function useLoadMoreOnScroll(
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [enabled, eager, loaded])
+  }, [enabled, loaded])
 
   return { box, end }
 }

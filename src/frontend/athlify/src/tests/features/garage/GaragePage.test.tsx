@@ -5,7 +5,14 @@ import { GaragePage } from '../../../features/garage/GaragePage'
 import { deleteBikePhoto, getBikePhoto, putBikePhoto } from '../../../features/garage/bikePhotoApi'
 import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
-import { chooseAction, chooseAdd, openEquipment, pickInField } from './garageActions'
+import {
+  chooseAction,
+  chooseAdd,
+  openEquipment,
+  openShowroom,
+  pickInField,
+  toggleInPicker,
+} from './garageActions'
 import { bicycle, gadget, gadgetPage, garage } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
@@ -15,7 +22,11 @@ vi.mock('../../../features/garage/bikePhotoApi', () => ({
 }))
 
 function renderPage(handler: Handler = () => garage(), path = '/garage') {
-  return renderWithRelay(<GaragePage />, handler, { path, routePath: '/garage' })
+  return renderWithRelay(<GaragePage />, handler, {
+    path,
+    routePath: '/garage',
+    otherRoutes: [{ path: '/garage/showroom', element: <GaragePage /> }],
+  })
 }
 
 const DELETE_BICYCLE = 'useGarageMutationsDeleteBikeMutation'
@@ -71,64 +82,31 @@ describe('GaragePage', () => {
       nickname: 'Alter Computer',
       deactivationDate: '2020-01-01',
     }
-    const highlighted = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll('[data-highlighted]')).map((element) =>
-        element.getAttribute('data-equipment-id'),
-      )
+    const itemHeading = (name: string) => screen.findByRole('heading', { level: 3, name })
 
-    it('scrolls to and highlights a gadget', async () => {
-      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
-      const { container } = renderPage(() => garage(), '/garage?equipment=gadget-1')
+    it.each([
+      ['gadget-1', 'Computer'],
+      ['bike-1', 'Gravi'],
+    ])('opens the showroom of %s and focuses its heading', async (id, name) => {
+      renderPage(() => garage(), `/garage?equipment=${id}`)
+
+      expect(await itemHeading(name)).toHaveFocus()
+      expect(screen.getByRole('heading', { level: 1, name: 'Showroom' })).toBeVisible()
+    })
+
+    it('opens the showroom of a retired item', async () => {
+      renderPage(() => garage({ gadgets: [gadget, retiredGadget] }), '/garage?equipment=gadget-old')
+
+      expect(await itemHeading('Alter Computer')).toBeVisible()
+      expect(screen.getByText('Deaktiviert am 01.01.2020')).toBeVisible()
+    })
+
+    it('shows the gallery for an unknown id', async () => {
+      renderPage(() => garage(), '/garage?equipment=unknown')
 
       await screen.findByRole('button', { name: /^Computer/ })
 
-      expect(highlighted(container)).toEqual(['gadget-1'])
-      expect(scroll.mock.contexts.at(-1)).toHaveAttribute('data-equipment-id', 'gadget-1')
-    })
-
-    it('highlights a bicycle', async () => {
-      const { container } = renderPage(() => garage(), '/garage?equipment=bike-1')
-
-      await screen.findByRole('button', { name: /^Gravi.*km/ })
-
-      expect(highlighted(container)).toEqual(['bike-1'])
-    })
-
-    it('shows the out-of-service items for a retired target', async () => {
-      const { container } = renderPage(
-        () => garage({ gadgets: [gadget, retiredGadget] }),
-        '/garage?equipment=gadget-old',
-      )
-
-      expect(await screen.findByRole('button', { name: /^Alter Computer/ })).toBeVisible()
-      expect(highlighted(container)).toEqual(['gadget-old'])
-      expect(
-        screen.getByRole('button', { name: 'Gadgets ausser Betrieb anzeigen (1)' }),
-      ).toHaveAttribute('aria-pressed', 'true')
-    })
-
-    it('loads further pages until the linked gadget shows', async () => {
-      const later = { ...gadget, id: 'gadget-2', nickname: 'Sensor' }
-      const { container, calls } = renderPage(
-        (operation) =>
-          operation === 'GaragePageQuery'
-            ? garage({ gadgets: [gadget, later], grid: gadgetPage([gadget], 'page-1') })
-            : { data: { activeGadgets: gadgetPage([later]) } },
-        '/garage?equipment=gadget-2',
-      )
-
-      await waitFor(() => expect(highlighted(container)).toEqual(['gadget-2']))
-      expect(calls('GadgetGridPaginationQuery')).toMatchObject([{ cursor: 'page-1', count: 12 }])
-    })
-
-    it('ignores an unknown id', async () => {
-      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
-      const { container } = renderPage(() => garage(), '/garage?equipment=unknown')
-
-      await screen.findByRole('button', { name: /^Computer/ })
-
-      expect(highlighted(container)).toEqual([])
-      expect(scroll).not.toHaveBeenCalled()
+      expect(screen.getByRole('heading', { level: 1, name: 'Garage' })).toBeVisible()
     })
   })
 
@@ -207,6 +185,17 @@ describe('GaragePage', () => {
     fireEvent.click(card, { detail: 1 })
 
     expect(await screen.findByRole('dialog')).toBeVisible()
+  })
+
+  it.each([
+    ['Ansehen: Gravi', 'Showroom öffnen'],
+    [/^Gravi.*Bearbeiten$/, 'Bearbeiten'],
+  ])('names what the card area %s does in a tooltip', async (name, tooltip) => {
+    const { user } = renderPage()
+
+    await user.hover(await screen.findByRole('button', { name }))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(tooltip)
   })
 
   describe('out of service', () => {
@@ -486,6 +475,183 @@ describe('equipment dialog and delete', () => {
   })
 })
 
+describe('showroom', () => {
+  const second = {
+    ...bicycle,
+    id: 'bike-2',
+    uid: 'b2',
+    nickname: 'Stadtvelo',
+    purchaseDate: null,
+    gadgets: [],
+    maintenanceCycles: [],
+  }
+  const mounted = {
+    ...gadget,
+    maintenanceCycles: [
+      {
+        ...bicycle.maintenanceCycles[0],
+        id: 'cycle-gadget',
+        name: 'Akku laden',
+        bike: null,
+        gadget: { id: 'gadget-1' },
+      },
+    ],
+  }
+  const loose = { ...gadget, id: 'gadget-2', nickname: 'Sensor', bikes: [] }
+  const UPDATE_BICYCLE = 'useGarageMutationsUpdateBikeMutation'
+  const UPDATE_GADGET = 'useGarageMutationsUpdateGadgetMutation'
+  const data = { bikes: [bicycle, second], gadgets: [mounted, loose] }
+  const headings = (level: number) =>
+    screen.getAllByRole('heading', { level }).map((item) => item.textContent)
+  const section = (name: string) => within(screen.getByRole('region', { name }))
+
+  it('shows what belongs to the bike, with its gadgets and both intervals', async () => {
+    const { user } = renderWith({}, data)
+
+    await openShowroom(user, 'Gravi')
+
+    expect(headings(2)).toEqual(['Fahrräder', 'Gadgets', 'Wartung'])
+    expect(section('Gadgets').getByRole('button', { name: /^Computer/ })).toBeVisible()
+    expect(section('Gadgets').queryByRole('button', { name: /^Sensor/ })).not.toBeInTheDocument()
+    expect(section('Wartung').getByRole('heading', { name: 'Kette reinigen' })).toBeVisible()
+    expect(section('Wartung').getByRole('heading', { name: 'Akku laden' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /ausser Betrieb|Inaktive/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Fahrrad hinzufügen' })).toBeNull()
+    expect(screen.getByText('Gekauft am 12.09.2026')).toBeVisible()
+  })
+
+  it('puts a gadget first and shows the bikes it is mounted on', async () => {
+    const { user } = renderWith({}, data)
+
+    await openShowroom(user, 'Computer')
+
+    expect(headings(2)).toEqual(['Gadgets', 'Fahrräder', 'Wartung'])
+    expect(section('Fahrräder').getByRole('button', { name: /^Gravi/ })).toBeVisible()
+    expect(section('Fahrräder').queryByRole('button', { name: /^Stadtvelo/ })).toBeNull()
+    expect(section('Wartung').getByRole('heading', { name: 'Kette reinigen' })).toBeVisible()
+    expect(screen.getByText('Unbekannt')).toBeVisible()
+    expect(
+      screen.getByText('Kein Kaufdatum: Alle Fahrten der zugehörigen Fahrräder zählen.'),
+    ).toBeVisible()
+  })
+
+  it('returns to the gallery from the first section', async () => {
+    const { user } = renderWith({}, data)
+    await openShowroom(user, 'Gravi')
+
+    await user.click(section('Fahrräder').getByRole('button', { name: 'Zurück zur Garage' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Ansehen: Gravi' })).toHaveFocus()
+  })
+
+  it('edits a mounted gadget from its data and opens it from its image', async () => {
+    const { user } = renderWith({}, data)
+    await openShowroom(user, 'Gravi')
+
+    await user.click(section('Gadgets').getByRole('button', { name: /^Computer.*Bearbeiten$/ }))
+    const dialog = within(await screen.findByRole('dialog'))
+
+    expect(dialog.getByRole('heading', { name: 'Gadget bearbeiten' })).toBeVisible()
+
+    await user.click(dialog.getByRole('button', { name: 'Abbrechen' }))
+    await openShowroom(user, 'Computer')
+  })
+
+  it.each([
+    ['Gravi', 'Wartung der montierten Gadgets anzeigen', 'Kette reinigen', 'Akku laden'],
+    ['Computer', 'Wartung der Fahrräder anzeigen', 'Akku laden', 'Kette reinigen'],
+  ])('hides and shows the related maintenance of %s', async (name, label, own, related) => {
+    const { user } = renderWith({}, data)
+    await openShowroom(user, name)
+    const toggle = section('Wartung').getByRole('button', { name: label })
+    const interval = (title: string) => section('Wartung').queryByRole('heading', { name: title })
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(interval(related)).toBeVisible()
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(interval(related)).not.toBeInTheDocument()
+    expect(interval(own)).toBeVisible()
+  })
+
+  it('offers no toggle without related equipment', async () => {
+    const { user } = renderWith({}, data)
+
+    await openShowroom(user, 'Stadtvelo')
+
+    expect(section('Wartung').queryByRole('button', { name: /^Wartung der/ })).toBeNull()
+  })
+
+  it('takes a bike out of service and keeps its gadgets', async () => {
+    const { user, calls } = renderWith(
+      { [UPDATE_BICYCLE]: () => ({ data: { updateBike: { id: 'bike-1', uid: 'u' } } }) },
+      data,
+    )
+    await openShowroom(user, 'Gravi')
+
+    await chooseAction(user, 'Gravi', 'Ausser Betrieb nehmen')
+
+    await waitFor(() =>
+      expect(calls(UPDATE_BICYCLE)).toMatchObject([
+        {
+          id: 'bike-1',
+          bike: { deactivationDate: localDateKey(new Date()), gadgetIds: ['gadget-1'] },
+        },
+      ]),
+    )
+  })
+
+  it('mounts another gadget on the bike', async () => {
+    const { user, calls } = renderWith(
+      { [UPDATE_BICYCLE]: () => ({ data: { updateBike: { id: 'bike-1', uid: 'u' } } }) },
+      data,
+    )
+    await openShowroom(user, 'Gravi')
+    await user.click(screen.getByRole('button', { name: 'Gadget montieren' }))
+    const dialog = within(await screen.findByRole('dialog'))
+
+    await toggleInPicker(user, dialog, 'Gadgets', ['Sensor'])
+    await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() =>
+      expect(calls(UPDATE_BICYCLE)).toMatchObject([
+        { bike: { gadgetIds: ['gadget-1', 'gadget-2'] } },
+      ]),
+    )
+  })
+
+  it('unmounts a gadget from its showroom', async () => {
+    const { user, calls } = renderWith(
+      { [UPDATE_GADGET]: () => ({ data: { updateGadget: { id: 'gadget-1' } } }) },
+      data,
+    )
+    await openShowroom(user, 'Computer')
+    await user.click(screen.getByRole('button', { name: 'An Fahrrad montieren' }))
+    const dialog = within(await screen.findByRole('dialog'))
+
+    await toggleInPicker(user, dialog, 'Montiert an', ['Gravi'])
+    await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(calls(UPDATE_GADGET)).toMatchObject([{ gadget: { bikeIds: [] } }]))
+  })
+
+  it('starts a new interval with the item in focus', async () => {
+    const { user } = renderWith({}, data)
+    await openShowroom(user, 'Computer')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Wartungsintervall für Computer hinzufügen' }),
+    )
+
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByRole('button', { name: /^Fahrrad oder Gadget/ })).toHaveTextContent(
+      'Computer',
+    )
+  })
+})
+
 describe('maintenance cycles', () => {
   it('prefills an edit and sends the changed cycle', async () => {
     const page = renderWith({
@@ -653,7 +819,7 @@ describe('bicycle photo', () => {
     const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
     renderWith({}, { bikes: [withPhoto] })
 
-    const card = await screen.findByRole('button', { name: /^Gravi.*km/ })
+    const card = await screen.findByRole('button', { name: 'Ansehen: Gravi' })
 
     await waitFor(() => expect(card.querySelector('img')).toHaveAttribute('src', 'blob:photo'))
     createObjectUrl.mockRestore()

@@ -1,6 +1,5 @@
 import { screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
-import { expect, vi } from 'vitest'
 
 export async function chooseAdd(user: UserEvent, item: string) {
   const [button] = await screen.findAllByRole('button', { name: item })
@@ -12,14 +11,15 @@ export async function chooseAction(user: UserEvent, name: string, action: string
   await user.click(await screen.findByRole('menuitem', { name: action }))
 }
 
-/** Opens a bike or gadget from its card or tile, found by the name it starts with. */
+/** Opens the showroom of a bike or gadget through its image. */
+export async function openShowroom(user: UserEvent, name: string) {
+  await user.click(await screen.findByRole('button', { name: `Ansehen: ${name}` }))
+  await screen.findByRole('heading', { level: 3, name })
+}
+
+/** Opens the edit dialog of a bike or gadget from the data of its card or tile. */
 export async function openEquipment(user: UserEvent, name: string) {
-  const card = () =>
-    screen
-      .getAllByRole('button', { name: new RegExp(`^${name}`) })
-      .find((button) => button.hasAttribute('data-equipment-id'))
-  await vi.waitFor(() => expect(card()).toBeDefined())
-  await user.click(card()!)
+  await user.click(await screen.findByRole('button', { name: new RegExp(`^${name}.*Bearbeiten$`) }))
   return within(await screen.findByRole('dialog'))
 }
 
