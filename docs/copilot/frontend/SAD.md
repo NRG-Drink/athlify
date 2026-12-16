@@ -132,8 +132,8 @@ tabs.
   it when opening another item from the showroom, so back always returns to the gallery, and restores
   the scroll position and the focused card there. The out-of-service toggles are
   held by the page, so they survive the round trip.
-- In the showroom `Page` hides its header and `EquipmentPanel` brings the `h1`,
-  which takes the focus. The focused section only has the back button, and none has
+- In the showroom the `Page` title is the `h1` and the item name in
+  `EquipmentPanel` is an `h3`, which takes the focus. The focused section only has the back button, and none has
   Out of service. The maintenance list asks the server for the intervals of the item and of
   its related equipment (mounted gadgets or bicycles), inactive ones included; a
   toggle of the section sets `includeRelated`.
