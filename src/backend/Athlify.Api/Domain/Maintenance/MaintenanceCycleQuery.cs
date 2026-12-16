@@ -22,6 +22,7 @@ public sealed partial class MaintenanceCycleQuery(
         PagingArguments pagingArgs,
         QueryContext<MaintenanceCycle> query,
         AthlifyDbContext db,
+        MaintenanceProgressDataLoader progressLoader,
         CancellationToken cancellationToken)
     {
         validation.ThrowIfBothParents(bike, gadget);
@@ -43,6 +44,12 @@ public sealed partial class MaintenanceCycleQuery(
             .With(query.Include(c => c.Id), sort => sort)
             .ToDictionaryAsync(c => c.Id, cancellationToken);
         var urgencyById = page.Items.ToDictionary(u => u.Id);
+        foreach (var id in ids)
+        {
+            // Cached values live only for the duration of this (one) request.
+            // This is to avoid having to load the same progress multiple times in the same request.
+            progressLoader.SetCacheEntry(id, Task.FromResult<MaintenanceProgress?>(progress[id]));
+        }
 
         return new PageConnection<MaintenanceCycle>(Page<MaintenanceCycle>.Create(
             [.. ids.Where(cycles.ContainsKey).Select(id => cycles[id])],

@@ -114,6 +114,20 @@ public class MaintenanceCyclesQueryTests
     }
 
     [Test]
+    public async Task CalculatesTheProgressOfThePageOnlyOnce()
+    {
+        await using var factory = new GarageWebApplicationFactory();
+        var client = await factory.CreateClientForNewUserAsync("luca@example.com");
+        await CyclesOfEveryStatusAsync(client);
+        factory.Batches.Clear();
+
+        var list = await _list.ListAsync(client, new { first = 2 });
+
+        await Assert.That(list.GetProperty("nodes")[0].GetProperty("status").GetString()).IsEqualTo("DUE");
+        await Assert.That(factory.Batches).DoesNotContain(nameof(MaintenanceProgressDataLoader));
+    }
+
+    [Test]
     public async Task FiltersByStatus()
     {
         await using var factory = new GarageWebApplicationFactory();
