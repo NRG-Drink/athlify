@@ -120,19 +120,31 @@ stay in Vitest and TUnit, where they are faster and more reliable.
   validation and locale key parity. Wahoo synchronization calls Wahoo from the
   server, so only the connect and callback UI is a candidate, with a fake
   Wahoo server; the import rules stay in backend tests.
-- Put the specs and `playwright.config.ts` in their own folder, outside
-  Vitest's file pattern (see the `.tsupgrader` exclusion in
-  `vitest.config.ts`).
-- Run against the Compose stack, from the official Playwright Docker image,
-  in Chromium plus one phone-width project at first. Add Firefox, WebKit,
-  screenshot comparison or axe only when needed; compare screenshots only
-  inside the Docker image, because fonts differ between operating systems.
-- Run first-run setup once per database in a global setup. Give every test its
-  own user, created through the API, and sign in through the API with a stored
-  `storageState` instead of the sign-in form, except in the sign-in test.
+- The suite is its own npm package in `src/e2e/`, so the frontend install,
+  Vitest discovery and the application image stay unchanged.
+- [`scripts/test-e2e.sh`](../../../scripts/test-e2e.sh) is the only entry
+  point, locally and in CI. Each run builds a Compose project of its own with an
+  empty database, reads the setup token from the application log and removes the
+  stack afterwards.
+- The browser runs in the official Playwright Docker image and shares the
+  application's network namespace
+  ([`compose.e2e.yaml`](../../../compose.e2e.yaml)), because the refresh cookie
+  is `Secure` and plain HTTP therefore works on `localhost` only.
+- The first journeys run in Chromium at a desktop size. A phone-width project,
+  Firefox, WebKit and screenshot comparison are added only when needed; compare
+  screenshots only inside the Docker image, because fonts differ between
+  operating systems.
+- First-run setup is a journey of its own that the other journeys depend on.
+  Every test signs in itself. Do not share a stored `storageState`: refresh
+  tokens rotate, and replaying a rotated token revokes the whole family.
+- Each journey runs axe (WCAG 2.2 A and AA) on the states it visits, in light
+  and dark mode, and fails on serious or critical violations. Checks that axe
+  cannot decide do not fail, so this is no conformance claim
+  ([#174](https://github.com/NRG-Drink/athlify/issues/174)).
 - Use the `de-DE` locale and take expected texts from `de.json`, as the
   component tests do. Select by role and label.
 - After a mutation, wait for the expected text or state instead of reading
   values at once. Scroll AG Grid rows and columns into view before asserting.
-- Running the suite in CI is decided when the first specs are added; it may
-  start as a manual or nightly workflow.
+- CI runs the suite on pull requests in a workflow of its own
+  (`ci-cd.e2e.yml`), which can also be started by hand. It is not a required
+  check until it has proven stable.

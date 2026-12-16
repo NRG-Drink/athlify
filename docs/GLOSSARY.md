@@ -199,6 +199,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
+**End-to-end test** — A test that drives the built application against its real
+  backend and database in a browser. Each one follows a journey, a path a user
+  takes such as the first-run setup. See
+  [ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
+
 **Effort** — How hard an activity felt to the user, from 1 (very easy) to 10
   (maximal); a rating scale.
   See
