@@ -32,7 +32,6 @@ software, the school documents and the context for AI-assisted work.
 | [`administration/Projekt_2.pdf`](administration/Projekt_2.pdf) | Course assignment and grading schema |
 | [`administration/mail_submit-project.md`](administration/mail_submit-project.md) | Project proposal and its approval |
 | [`administration/AthlifyV2.html`](administration/AthlifyV2.html) | Early UI mockup |
-| [`review/SUBMISSION-TRIAGE.md`](review/SUBMISSION-TRIAGE.md) | Open work ranked before submission, with screenshots |
 
 ## AI documentation
 
