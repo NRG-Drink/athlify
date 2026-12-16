@@ -72,7 +72,7 @@ export function GadgetGrid({ query, onOpen, onEdit, onLoaded }: GadgetGridProps)
   }, [items.length, onLoaded])
 
   return (
-    <Box ref={box} maxH="13.5rem" overflowY="auto">
+    <Box ref={box} position="relative" maxH="13.5rem" overflowY="auto">
       <GadgetTileList items={items} onOpen={onOpen} onEdit={onEdit} />
       <Box ref={end} h="1px" />
       {isLoadingNext && (

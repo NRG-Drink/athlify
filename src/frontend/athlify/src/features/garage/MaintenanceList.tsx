@@ -148,6 +148,7 @@ export function MaintenanceList({
       role="region"
       aria-label={t('garage.maintenance.paneLabel')}
       tabIndex={0}
+      position="relative"
       maxH={{ base: '20rem', md: '25rem' }}
       overflowY="auto"
       bg="bg.panel"

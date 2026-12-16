@@ -22,6 +22,7 @@ export function BikeRow({ items, gadgets, photoVersion, onOpen, onEdit }: BikeRo
       listStyleType="none"
       gap="3"
       overflowX="auto"
+      position="relative"
       userSelect="none"
       cursor={dragging ? 'grabbing' : undefined}
       p="0.5"

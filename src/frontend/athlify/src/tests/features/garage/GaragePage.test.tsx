@@ -257,6 +257,20 @@ describe('GaragePage', () => {
     expect(await within(maintenance).findByText('25 Einträge')).toBeInTheDocument()
   })
 
+  it('keeps hidden texts inside the scrolling bike row and gadget grid', async () => {
+    renderPage()
+    const bikes = await screen.findByRole('region', { name: 'Fahrräder' })
+    const gadgets = screen.getByRole('region', { name: 'Gadgets' })
+    const scrollers = [
+      within(bikes).getByRole('list'),
+      within(gadgets).getByRole('list').parentElement!,
+    ]
+
+    for (const scroller of scrollers) {
+      expect(getComputedStyle(scroller).position).toBe('relative')
+    }
+  })
+
   describe('out of service', () => {
     const retired = {
       ...bicycle,
