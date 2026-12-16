@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
+  // One journey waits for several toasts to disappear, which takes longer than the default.
+  timeout: 90_000,
   workers: 1,
   // The first-run setup works once per database, so a retry could not repeat it.
   retries: 0,
