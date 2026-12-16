@@ -1,27 +1,13 @@
-using Athlify.Model.Common;
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Gadgets;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Bikes;
-using Athlify.Model.Database;
-using Athlify.Model.Gadgets;
 
-namespace Athlify.Api.Domain.Bikes;
-
-[QueryType]
-public sealed partial class MaintenanceCycleQuery
-{
-    public async Task<int> GetDueMaintenanceCycleCount(
-        AthlifyDbContext db,
-        MaintenanceProgressQuery progressQuery,
-        CancellationToken cancellationToken)
-    {
-        var cycles = await progressQuery.LoadAsync(db, db.MaintenanceCycles, cancellationToken);
-        return cycles.Values.Count(c => c.Status == MaintenanceStatus.Due);
-    }
-}
+namespace Athlify.Api.Domain.Maintenance;
 
 [MutationType]
 public sealed partial class MaintenanceCycleMutation(
@@ -29,7 +15,8 @@ public sealed partial class MaintenanceCycleMutation(
     MaintenanceCycleNode maintenanceCycleNode,
     TimeProvider timeProvider)
 {
-    private DateOnly Today => timeProvider.UtcToday();
+    private DateOnly Today
+        => timeProvider.UtcToday();
 
     public async Task<MaintenanceCycle> CreateMaintenanceCycle(
         MaintenanceCycleInput maintenanceCycle,
@@ -100,14 +87,4 @@ public sealed partial class MaintenanceCycleMutation(
         target.LastServiceDate = input.LastServiceDate;
         target.Description = Text.OrNull(input.Description);
     }
-}
-
-public sealed class MaintenanceCycleNode
-{
-    public Task<MaintenanceCycle?> GetAsync(
-        [ID<MaintenanceCycle>] int id,
-        QueryContext<MaintenanceCycle> query,
-        AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        Projection.FirstOrDefaultAsync(db.MaintenanceCycles, id, query, cancellationToken);
 }

@@ -1,6 +1,5 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Bikes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;

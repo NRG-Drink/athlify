@@ -57,6 +57,7 @@ src/backend/
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
+│   │   ├── Maintenance/            # maintenance cycles, due rule, urgency-ordered list
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
@@ -114,8 +115,13 @@ src/backend/
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
     cycles, reading only the rides since their earliest last service (all
-    rides when one was never serviced). The DataLoader and
-    `dueMaintenanceCycleCount` both use it, so the due rule exists once.
+    rides when one was never serviced). The DataLoader,
+    `maintenanceCycles` and `dueMaintenanceCycleCount` use it, so the due rule
+    exists once.
+  - `maintenanceCycles` cannot be ordered by the database: `MaintenancePaging`
+    sorts and pages the calculated values in memory, and only the page's
+    records are then loaded with the GraphQL selection. It puts the page's
+    progress into the DataLoader's cache, so it is not calculated twice.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
     cycle id and registered in `Program.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so

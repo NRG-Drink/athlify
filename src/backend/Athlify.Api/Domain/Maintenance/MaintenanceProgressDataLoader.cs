@@ -1,6 +1,6 @@
 using Athlify.Model.Database;
 
-namespace Athlify.Api.Domain.Bikes;
+namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>
 /// Batches the calculated fields of maintenance cycles by cycle id, so the resolvers need nothing of the parent but

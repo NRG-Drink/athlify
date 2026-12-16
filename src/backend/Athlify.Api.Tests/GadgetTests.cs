@@ -1,5 +1,5 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Maintenance;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
