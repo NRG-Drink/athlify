@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-13
 **Issue**: [#203 Evaluate PWA support for the app](https://github.com/NRG-Drink/athlify/issues/203)
-**Decision record**: [ADR-029](copilot/frontend/adr/ADR-029-installable-app-shell-without-offline-data.md) (Proposed)
+**Decision record**: [ADR-030](copilot/frontend/adr/ADR-030-installable-app-shell-without-offline-data.md) (Proposed)
 
 This document assesses whether Athlify should become a Progressive Web App
 (PWA), which PWA features are worth building and what an implementation
@@ -107,7 +107,7 @@ documentation.
 
 ### Documentation
 
-- Accept or revise [ADR-029](copilot/frontend/adr/ADR-029-installable-app-shell-without-offline-data.md).
+- Accept or revise [ADR-030](copilot/frontend/adr/ADR-030-installable-app-shell-without-offline-data.md).
 - Update the frontend [SAD](copilot/frontend/SAD.md), the quality requirements
   in [CONCEPT.md](concept/CONCEPT.md) and the [glossary](GLOSSARY.md)
   (installable app, service worker, app shell) when the feature is built.
