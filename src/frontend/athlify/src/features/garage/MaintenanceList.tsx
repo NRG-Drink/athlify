@@ -1,25 +1,187 @@
-import { Stack } from '@chakra-ui/react'
-import type { MaintenanceEntry } from './maintenance'
+import { Box, Button, Flex, Spinner, Stack, Text } from '@chakra-ui/react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay'
+import { useLoadMoreOnScroll } from '../../hooks/useLoadMoreOnScroll'
+import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { MaintenanceRow, type MaintenanceActions } from './MaintenanceRow'
+import type { MaintenanceFilter } from './garageTypes'
+import type { MaintenanceListPaginationQuery } from './__generated__/MaintenanceListPaginationQuery.graphql'
+import type { MaintenanceListQuery } from './__generated__/MaintenanceListQuery.graphql'
+import type { MaintenanceList_query$key } from './__generated__/MaintenanceList_query.graphql'
+
+export const MAINTENANCE_PAGE_SIZE = 20
+
+const listQuery = graphql`
+  query MaintenanceListQuery(
+    $count: Int!
+    $status: [MaintenanceStatus!]
+    $bike: ID
+    $gadget: ID
+    $includeRelated: Boolean!
+  ) {
+    ...MaintenanceList_query
+      @arguments(
+        count: $count
+        status: $status
+        bike: $bike
+        gadget: $gadget
+        includeRelated: $includeRelated
+      )
+  }
+`
+
+const listFragment = graphql`
+  fragment MaintenanceList_query on Query
+  @refetchable(queryName: "MaintenanceListPaginationQuery")
+  @argumentDefinitions(
+    count: { type: "Int!" }
+    cursor: { type: "String" }
+    status: { type: "[MaintenanceStatus!]" }
+    bike: { type: "ID" }
+    gadget: { type: "ID" }
+    includeRelated: { type: "Boolean!" }
+  ) {
+    maintenanceCycles(
+      first: $count
+      after: $cursor
+      status: $status
+      bike: $bike
+      gadget: $gadget
+      includeRelated: $includeRelated
+    ) @connection(key: "MaintenanceList_maintenanceCycles") {
+      edges {
+        node {
+          id
+          name
+          intervalDistance
+          intervalDays
+          lastServiceDate
+          description
+          distanceSinceService
+          daysSinceService
+          status
+          bike {
+            id
+            brand
+            model
+            nickname
+            purchaseDate
+          }
+          gadget {
+            id
+            brand
+            model
+            nickname
+            purchaseDate
+          }
+        }
+      }
+    }
+  }
+`
+
+interface MaintenanceListProps extends MaintenanceActions {
+  filter: MaintenanceFilter
+  /** How many intervals to ask for at once, so a reload keeps what was scrolled to. */
+  count: number
+  fetchKey: number
+  /** Shown when no interval matches. */
+  empty: ReactNode
+  onLoaded: (count: number) => void
+}
 
 export function MaintenanceList({
-  entries,
+  filter,
+  count,
+  fetchKey,
+  empty,
+  onLoaded,
   ...actions
-}: MaintenanceActions & { entries: readonly MaintenanceEntry[] }) {
+}: MaintenanceListProps) {
+  const { t } = useTranslation()
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const query = useLazyLoadQuery<MaintenanceListQuery>(
+    listQuery,
+    { ...filter, count },
+    { fetchPolicy: 'network-only', fetchKey },
+  )
+  const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
+    MaintenanceListPaginationQuery,
+    MaintenanceList_query$key
+  >(listFragment, query)
+  const cycles = (data.maintenanceCycles.edges ?? []).map((edge) => edge.node)
+  useRefetchOnFocus(listQuery, () => ({
+    ...filter,
+    count: Math.max(cycles.length, MAINTENANCE_PAGE_SIZE),
+  }))
+
+  const loadMore = () => {
+    if (isLoadingNext) return
+    loadNext(MAINTENANCE_PAGE_SIZE, { onComplete: (error) => setFailed(error !== null) })
+  }
+  const canLoad = hasNext && !isLoadingNext && !failed
+  const { end } = useLoadMoreOnScroll(canLoad, cycles.length, loadMore)
+  const retry = () => {
+    setFailed(false)
+    loadMore()
+  }
+
+  useEffect(() => {
+    onLoaded(cycles.length)
+  }, [cycles.length, onLoaded])
+
+  if (cycles.length === 0) return empty
+
   return (
-    <Stack
-      as="ul"
-      role="list"
-      gap="0"
-      listStyleType="none"
-      bg="bg.panel"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="l3"
-    >
-      {entries.map((entry) => (
-        <MaintenanceRow key={entry.cycle.id} entry={entry} {...actions} />
-      ))}
-    </Stack>
+    <Box>
+      <Stack
+        as="ul"
+        role="list"
+        aria-label={t('garage.maintenance.listLabel')}
+        gap="0"
+        listStyleType="none"
+        bg="bg.panel"
+        borderWidth="1px"
+        borderColor="border"
+        borderRadius="l3"
+        overflow="hidden"
+      >
+        {cycles.map((cycle) => {
+          const owner = cycle.bike
+            ? { ...cycle.bike, kind: 'bike' as const }
+            : cycle.gadget && { ...cycle.gadget, kind: 'gadget' as const }
+          if (!owner) return null
+          return (
+            <MaintenanceRow
+              key={cycle.id}
+              cycle={cycle}
+              owner={owner}
+              open={openId === cycle.id}
+              onToggle={() => setOpenId((current) => (current === cycle.id ? null : cycle.id))}
+              {...actions}
+            />
+          )
+        })}
+      </Stack>
+      <Box ref={end} h="1px" />
+      {isLoadingNext && (
+        <Flex role="status" justify="center" align="center" gap="2" py="2">
+          <Spinner size="sm" />
+          <Text textStyle="sm" color="fg.muted">
+            {t('garage.maintenance.loadingMore')}
+          </Text>
+        </Flex>
+      )}
+      {failed && (
+        <Flex role="alert" justify="center" align="center" gap="3" py="2">
+          <Text textStyle="sm">{t('garage.maintenance.loadMoreFailed')}</Text>
+          <Button size="sm" variant="outline" onClick={retry}>
+            {t('page.retry')}
+          </Button>
+        </Flex>
+      )}
+    </Box>
   )
 }

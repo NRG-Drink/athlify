@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay } from '../../utils/relay'
-import { bicycle, gadget, garage } from './garageFixtures'
+import { bicycle, gadget, garage, withMaintenance } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
   getBikePhoto: vi.fn().mockResolvedValue(null),
@@ -10,7 +10,7 @@ vi.mock('../../../features/garage/bikePhotoApi', () => ({
   deleteBikePhoto: vi.fn(),
 }))
 
-const UNKNOWN_REASON = /Letzter Service: — \(kein Service- oder Kaufdatum erfasst\)/
+const UNKNOWN_REASON = /Kein Service- oder Kaufdatum erfasst/
 
 const cycle = (status: string, overrides: object = {}) => ({
   ...bicycle.maintenanceCycles[0],
@@ -23,17 +23,21 @@ const cycle = (status: string, overrides: object = {}) => ({
 })
 
 function renderGarage(data: Parameters<typeof garage>[0] = {}) {
-  return renderWithRelay(<GaragePage />, () => garage(data), {
-    path: '/garage',
-    routePath: '/garage',
-  })
+  return renderWithRelay(
+    <GaragePage />,
+    withMaintenance(() => garage(data)),
+    {
+      path: '/garage',
+      routePath: '/garage',
+    },
+  )
 }
 
 const listRow = async (name: string) =>
   (await screen.findByRole('heading', { level: 3, name })).closest('li')!
 
 const tile = async (name = 'Computer') =>
-  await screen.findByRole('button', { name: new RegExp(`^${name}`) })
+  await screen.findByRole('button', { name: new RegExp(`^${name}(?!, Details)`) })
 
 const bicycleCard = async (name = 'Gravi') =>
   await screen.findByRole('button', { name: new RegExp(`^${name}.*km`) })
@@ -114,9 +118,11 @@ describe('unknown maintenance status', () => {
   it('says why, and only for the unknown cycle', async () => {
     const unknown = cycle('UNKNOWN', { lastServiceDate: null })
     const due = cycle('DUE')
-    renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [unknown, due] }] })
+    const page = renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [unknown, due] }] })
 
+    await page.user.click(await screen.findByRole('button', { name: 'Intervall UNKNOWN' }))
     expect(await listRow('Intervall UNKNOWN')).toHaveTextContent(UNKNOWN_REASON)
+    await page.user.click(screen.getByRole('button', { name: 'Intervall DUE' }))
     expect(await listRow('Intervall DUE')).not.toHaveTextContent(UNKNOWN_REASON)
   })
 })

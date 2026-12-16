@@ -89,6 +89,8 @@ const deleteCycleMutation = graphql`
 
 interface SaveCallbacks<Field extends string = EquipmentField> {
   onSuccess: (result: string) => void
+  /** Leaves out the success message, where the page itself shows the change. */
+  quiet?: boolean
   /** Receives the translated message of each rejected field; without it a rejection is a toast. */
   onFieldErrors?: (errors: Partial<Record<Field, string>>) => void
 }
@@ -134,7 +136,7 @@ export function useGarageMutations() {
   const saveHandlers = <Response, Field extends string = EquipmentField>(
     resultOf: (response: Response) => string | undefined,
     messageKey: string,
-    { onSuccess, onFieldErrors }: SaveCallbacks<Field>,
+    { onSuccess, onFieldErrors, quiet }: SaveCallbacks<Field>,
     mapErrors: (errors: readonly GraphQLErrorLike[]) => MappedFieldErrors<Field>,
   ) => {
     const reject = (errors: readonly GraphQLErrorLike[]) =>
@@ -143,7 +145,7 @@ export function useGarageMutations() {
       onCompleted: (response: Response, errors: readonly GraphQLErrorLike[] | null) => {
         const result = resultOf(response)
         if (errors?.length || result === undefined) return reject(errors ?? [])
-        succeed(messageKey)
+        if (!quiet) succeed(messageKey)
         onSuccess(result)
       },
       onError: (error: Error) => reject(relayErrorsOf(error)),

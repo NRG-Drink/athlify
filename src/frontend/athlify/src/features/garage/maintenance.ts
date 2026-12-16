@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
 import { LuCircleCheck, LuCircleHelp, LuClock3, LuGauge, LuTriangleAlert } from 'react-icons/lu'
-import { equipmentLabel } from '../../lib/equipment'
-import type { EquipmentItem, MaintenanceCycle } from './garageTypes'
+import { dateFromKey, localDateKey } from '../../lib/period'
+import type { MaintenanceCycle } from './garageTypes'
 
 interface StatusStyle {
   /** Semantic color token with `fg` and `subtle` steps. */
@@ -22,34 +22,6 @@ const statusStyles: Record<string, StatusStyle> = {
 }
 
 export const statusStyle = (status: string) => statusStyles[status] ?? unknownStyle
-
-export interface MaintenanceEntry {
-  cycle: MaintenanceCycle
-  equipment: string
-}
-
-export function maintenanceEntries(equipment: readonly EquipmentItem[]): MaintenanceEntry[] {
-  return equipment
-    .flatMap((item) =>
-      item.maintenanceCycles.map((cycle) => ({ cycle, equipment: equipmentLabel(item) })),
-    )
-    .sort((a, b) => expiry(b.cycle) - expiry(a.cycle))
-}
-
-const expiry = (cycle: MaintenanceCycle) => usedShare(cycle) ?? -1
-
-/** The share of the interval used up, by distance or days, whichever is further; null if unknown. */
-export function usedShare(cycle: MaintenanceCycle): number | null {
-  const shares = [
-    cycle.intervalDistance && cycle.distanceSinceService != null
-      ? cycle.distanceSinceService / cycle.intervalDistance
-      : null,
-    cycle.intervalDays && cycle.daysSinceService != null
-      ? cycle.daysSinceService / cycle.intervalDays
-      : null,
-  ].filter((share) => share !== null)
-  return shares.length === 0 ? null : Math.max(...shares)
-}
 
 export function equipmentStatus(cycles: readonly MaintenanceCycle[]) {
   const count = (status: string) => cycles.filter((cycle) => cycle.status === status).length
@@ -89,4 +61,57 @@ export function nextMaintenance(
         ? null
         : cycle.intervalDays - cycle.daysSinceService,
   }
+}
+
+/** Where the limit line sits on the bar, in percent of the track. */
+export const LIMIT_POSITION = 80
+
+/** The place of one interval on the bar. */
+export interface BarMarker {
+  /** Percent of the track; twice the limit or more sits at the end. */
+  position: number
+  /** What is left up to the limit, or how far it is exceeded; never negative. */
+  amount: number
+  over: boolean
+}
+
+function barMarker(used: number, limit: number): BarMarker {
+  const share = used / limit
+  const position =
+    share <= 1
+      ? share * LIMIT_POSITION
+      : LIMIT_POSITION + Math.min(share - 1, 1) * (100 - LIMIT_POSITION)
+  return { position, amount: Math.abs(limit - used), over: used > limit }
+}
+
+type BarCycle = Pick<
+  MaintenanceCycle,
+  'status' | 'intervalDistance' | 'intervalDays' | 'distanceSinceService' | 'daysSinceService'
+>
+
+export function maintenanceBar(cycle: BarCycle) {
+  const time =
+    cycle.status !== 'INACTIVE' && cycle.intervalDays && cycle.daysSinceService != null
+      ? barMarker(cycle.daysSinceService, cycle.intervalDays)
+      : null
+  const distance =
+    cycle.intervalDistance && cycle.distanceSinceService != null
+      ? barMarker(cycle.distanceSinceService, cycle.intervalDistance)
+      : null
+  return { time, distance, fill: Math.max(time?.position ?? 0, distance?.position ?? 0) }
+}
+
+export function maintenanceDates(
+  cycle: Pick<MaintenanceCycle, 'lastServiceDate' | 'intervalDays'>,
+  purchaseDate: string | null | undefined,
+) {
+  const start = cycle.lastServiceDate ?? purchaseDate ?? null
+  return { start, due: start ? nextDueDate(start, cycle.intervalDays) : null }
+}
+
+export function nextDueDate(start: string, intervalDays: number | null | undefined) {
+  if (!intervalDays) return null
+  const date = dateFromKey(start)
+  date.setDate(date.getDate() + intervalDays)
+  return localDateKey(date)
 }

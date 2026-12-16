@@ -425,19 +425,15 @@
         "loadMoreFailed": "Weitere Gadgets konnten nicht geladen werden."
       },
       "maintenance": {
-        "unknownReason": "Letzter Service: — (kein Service- oder Kaufdatum erfasst)",
+        "unknownReason": "Kein Service- oder Kaufdatum erfasst.",
         "title": "Wartung",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
         "addTitle": "Wartungsintervall hinzufügen",
         "emptyTitle": "Keine Wartungsintervalle",
         "emptyMessage": "Erfasse ein Intervall, damit du den nächsten Service im Blick hast.",
-        "lastServiceDate": "Letzter Service: {{date}}",
-        "lastServiceDateMissing": "Letzter Service: —",
         "saved": "Wartungsintervall gespeichert.",
         "deleted": "Wartungsintervall gelöscht.",
-        "distanceProgress": "{{used}} / {{interval}} km",
-        "daysProgress": "{{used}} / {{interval}} Tage",
         "logService": "Service erfassen",
         "logServiceNamed": "Service erfassen: {{name}}",
         "serviceDate": "Datum des Service",
@@ -446,7 +442,30 @@
         "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen.",
         "showInactive": "Inaktive Intervalle anzeigen",
         "noneInactive": "Keine inaktiven Intervalle.",
-        "gadgetsLimited": "Die Wartung berücksichtigt nur die ersten {{shown}} Gadgets."
+        "listLabel": "Wartungsintervalle, dringendste zuerst",
+        "loadingMore": "Weitere Intervalle werden geladen…",
+        "loadMoreFailed": "Weitere Intervalle konnten nicht geladen werden.",
+        "loadFailed": "Die Wartung konnte nicht geladen werden.",
+        "serviced": "Letzter Service",
+        "bought": "Gekauft",
+        "due": "Fällig",
+        "limit": "Grenze",
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "nextDue": "Nächster Service: {{value}}",
+        "nextDueDate": "bis {{date}}",
+        "nextDueDistance": "nach {{value}} km",
+        "or": "oder",
+        "editInterval": "Intervall bearbeiten",
+        "deleteInterval": "Intervall löschen",
+        "bar": {
+          "daysLeft_one": "noch {{count}} Tag",
+          "daysLeft_other": "noch {{count}} Tage",
+          "daysOver_one": "{{count}} Tag überfällig",
+          "daysOver_other": "{{count}} Tage überfällig",
+          "distanceLeft": "noch {{value}} km",
+          "distanceOver": "{{value}} km überfällig"
+        }
       },
       "distance": {
         "unit": "km"

@@ -118,8 +118,7 @@ tabs.
   (`GadgetGrid_query`, `usePaginationFragment`, 12 per page, only gadgets in
   use) with `useLoadMoreOnScroll`. A reload after a change or on window focus
   asks for as many gadgets as are loaded, so the grid does not shrink. The full
-  gadget list is still loaded for maintenance, dialogs and the bike cards until
-  the maintenance list has its own query.
+  gadget list is still loaded for the dialogs, the bike cards and the badges.
 - The Out-of-service button swaps a section between its current and its retired
   items (inactive intervals for Maintenance).
 - The showroom has its own route, `/garage/showroom`, rendered by `GaragePage`
@@ -135,14 +134,24 @@ tabs.
   held by the page, so they survive the round trip.
 - In the showroom `Page` hides its header and `EquipmentPanel` brings the `h1`,
   which takes the focus. The focused section only has the back button, and none has
-  Out of service. The maintenance list shows the intervals of the item and of its
-  related equipment in use (mounted gadgets or bicycles), inactive ones last; a
-  pressed toggle of the section hides the related ones.
+  Out of service. The maintenance list asks the server for the intervals of the item and of
+  its related equipment (mounted gadgets or bicycles), inactive ones included; a
+  toggle of the section sets `includeRelated`.
 - `MountDialog` edits the mounting of the item in focus and "Take out of service"
   sets today as deactivation date. Both send the complete input of the existing
   update mutations.
-- Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color.
+- The maintenance list (`MaintenanceList`) has its own `network-only` query
+  behind its own `QueryBoundary`: a refetchable fragment on
+  `maintenanceCycles(status, bike, gadget, includeRelated)` with 20 per page,
+  loaded further by `useLoadMoreOnScroll` against the page scroll. The server
+  order is kept. A reload asks for as many intervals as are loaded. The page
+  query only adds the `totalCount` of inactive intervals for the section badge.
+- A `MaintenanceRow` shows the name, the equipment preview card as a chip,
+  `MaintenanceBar` and the actions; one row at a time opens with the dates and
+  the description. The bar draws the limit at 80 % of the track, ends at twice
+  the limit, fills to the further marker and names status and markers for screen
+  readers; the maths are pure functions in `maintenance.ts`. Status is carried
+  by color, marker text and that text alternative.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -163,8 +172,9 @@ tabs.
   gadgets and tags of `EquipmentFormDialog`, is an `EntityPickerField`. A
   bicycle's mounted gadgets come from `Bike.gadgets` in the page query and are
   saved as the complete `gadgetIds` list. Both dialogs stay
-  mounted but hidden while `GaragePage` confirms a delete. "Log service" in a maintenance row reports
-  a rejection as a toast.
+  mounted but hidden while `GaragePage` confirms a delete. "Log service" opens a popover with Today and Yesterday, an inline calendar
+  without future days and the next due values; for an inactive cycle it is an
+  entry of the actions menu. A rejection is a toast and keeps the popover open.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
 - Price, description and purchase date show in the showroom and the edit dialog.

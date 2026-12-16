@@ -294,7 +294,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
 
 **Log service** — Garage action that sets the last service date of one
-  maintenance cycle. No service history is kept. See
+  maintenance cycle, picked in a popover (today unless changed, never in the
+  future). No service history is kept. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Indoor** **(open)** — A ride that did not take place outdoors; "Indoor" is one
@@ -328,6 +329,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   `UNKNOWN` (no interval can be evaluated) or `INACTIVE` (the bicycle or
   gadget is deactivated). The worse interval decides. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
+
+**Time-and-distance bar** — The bar of a maintenance cycle in the Garage: one
+  track with the limit at 80 %, a striped overdue zone after it, a time marker
+  above and a distance marker below. Twice the limit or more sits at the end.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Urgency order** — The order of the maintenance list: by maintenance status
   (`DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`), then the more used interval

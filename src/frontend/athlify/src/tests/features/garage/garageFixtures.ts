@@ -1,3 +1,5 @@
+import type { Handler } from '../../utils/relay'
+
 export const bicycle = {
   __typename: 'Bike',
   __isEquipment: 'Bike',
@@ -85,5 +87,104 @@ export const garage = ({
     tags: { nodes: tags, pageInfo: { hasNextPage: false } },
     bikes: { nodes: bikes, pageInfo: { hasNextPage: false } },
     gadgets: { nodes: gadgets, pageInfo: { hasNextPage: false } },
+    inactiveCycles: {
+      totalCount: [...(bikes ?? []), ...(gadgets ?? [])]
+        .flatMap((item) => (item as Equipment).maintenanceCycles ?? [])
+        .filter((cycle) => cycle.status === 'INACTIVE').length,
+    },
   },
 })
+
+interface Cycle {
+  id: string
+  status: string
+}
+
+interface Equipment {
+  id: string
+  brand: string
+  model: string
+  nickname?: string | null
+  purchaseDate?: string | null
+  maintenanceCycles?: readonly Cycle[]
+  bikes?: readonly { id: string }[]
+}
+
+const URGENCY = ['DUE', 'DUE_SOON', 'UNKNOWN', 'OK', 'INACTIVE']
+
+interface ListVariables {
+  status?: readonly string[] | null
+  bike?: string | null
+  gadget?: string | null
+  includeRelated?: boolean
+  count?: number
+  cursor?: string | null
+}
+
+/** The maintenance list of the given equipment, filtered, ordered and paged like the server does. */
+export function maintenanceList(
+  bikes: readonly object[],
+  gadgets: readonly object[],
+  { status, bike, gadget, includeRelated = true, count = 20, cursor }: ListVariables,
+) {
+  const owners = [
+    ...(bikes as readonly Equipment[]).map((item) => ({ item, kind: 'bike' as const })),
+    ...(gadgets as readonly Equipment[]).map((item) => ({ item, kind: 'gadget' as const })),
+  ]
+  const mountedOn = (gadgetId: string, bikeId: string) =>
+    (gadgets as readonly Equipment[]).some(
+      (item) => item.id === gadgetId && item.bikes?.some(({ id }) => id === bikeId),
+    )
+  const inFocus = (item: Equipment, kind: 'bike' | 'gadget') => {
+    if (bike) {
+      return kind === 'bike' ? item.id === bike : includeRelated && mountedOn(item.id, bike)
+    }
+    if (gadget) {
+      return kind === 'gadget' ? item.id === gadget : includeRelated && mountedOn(gadget, item.id)
+    }
+    return true
+  }
+  const nodes = owners
+    .filter(({ item, kind }) => inFocus(item, kind))
+    .flatMap(({ item, kind }) =>
+      (item.maintenanceCycles ?? []).map((cycle) => {
+        const owner = {
+          id: item.id,
+          brand: item.brand,
+          model: item.model,
+          nickname: item.nickname ?? null,
+          purchaseDate: item.purchaseDate ?? null,
+        }
+        return {
+          ...cycle,
+          __typename: 'MaintenanceCycle',
+          bike: kind === 'bike' ? owner : null,
+          gadget: kind === 'gadget' ? owner : null,
+        }
+      }),
+    )
+    .filter((node) => status?.includes(node.status) ?? node.status !== 'INACTIVE')
+    .sort((a, b) => URGENCY.indexOf(a.status) - URGENCY.indexOf(b.status))
+  const start = cursor ? Number(cursor) : 0
+  const page = nodes.slice(start, start + count)
+  return {
+    data: {
+      maintenanceCycles: {
+        edges: page.map((node, index) => ({ cursor: String(start + index + 1), node })),
+        pageInfo: {
+          hasNextPage: start + count < nodes.length,
+          endCursor: String(start + page.length),
+        },
+      },
+    },
+  }
+}
+
+/** Answers the maintenance list from the equipment the handler gives the page query. */
+export function withMaintenance(handler: Handler): Handler {
+  return (operation, variables) => {
+    if (!operation.startsWith('MaintenanceList')) return handler(operation, variables)
+    const page = handler('GaragePageQuery', variables) as ReturnType<typeof garage>
+    return maintenanceList(page.data.bikes.nodes ?? [], page.data.gadgets.nodes ?? [], variables)
+  }
+}

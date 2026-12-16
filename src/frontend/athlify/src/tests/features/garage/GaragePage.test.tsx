@@ -13,7 +13,7 @@ import {
   pickInField,
   toggleInPicker,
 } from './garageActions'
-import { bicycle, gadget, gadgetPage, garage } from './garageFixtures'
+import { bicycle, gadget, gadgetPage, garage, withMaintenance } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
   getBikePhoto: vi.fn().mockResolvedValue(null),
@@ -22,7 +22,7 @@ vi.mock('../../../features/garage/bikePhotoApi', () => ({
 }))
 
 function renderPage(handler: Handler = () => garage(), path = '/garage') {
-  return renderWithRelay(<GaragePage />, handler, {
+  return renderWithRelay(<GaragePage />, withMaintenance(handler), {
     path,
     routePath: '/garage',
     otherRoutes: [{ path: '/garage/showroom', element: <GaragePage /> }],
@@ -436,7 +436,7 @@ describe('equipment dialog and delete', () => {
       [DELETE_CYCLE]: () => ({ data: { deleteMaintenanceCycle: 'cycle-1' } }),
     })
     await screen.findByRole('heading', { level: 2, name: 'Wartung' })
-    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Bearbeiten')
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Intervall bearbeiten')
     await page.user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Löschen' }),
     )
@@ -658,7 +658,7 @@ describe('maintenance cycles', () => {
       [UPDATE_CYCLE]: () => ({ data: { updateMaintenanceCycle: { id: 'cycle-1' } } }),
     })
     await screen.findByRole('heading', { level: 2, name: 'Wartung' })
-    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Bearbeiten')
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Intervall bearbeiten')
     const dialog = screen.getByRole('dialog', { name: 'Wartungsintervall bearbeiten' })
     const name = within(dialog).getByLabelText(/Name des Intervalls/)
     expect(name).toHaveValue('Kette reinigen')
@@ -689,7 +689,7 @@ describe('maintenance cycles', () => {
     })
     await screen.findByRole('heading', { level: 2, name: 'Wartung' })
 
-    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Löschen')
+    await chooseAction(page.user, 'Kette reinigen · Gravi', 'Intervall löschen')
     expect(page.calls(DELETE_CYCLE)).toHaveLength(0)
     await confirm(page)
 
@@ -894,7 +894,7 @@ describe('logging a service', () => {
     })
 
     await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
-    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+    await page.user.click(await screen.findByRole('button', { name: 'Speichern' }))
 
     expect(page.calls(UPDATE_CYCLE)[0]).toMatchObject({
       id: 'cycle-1',
@@ -908,69 +908,43 @@ describe('logging a service', () => {
       },
     })
     await waitFor(() => expect(page.calls('GaragePageQuery')).toHaveLength(2))
+    expect(screen.queryByText('Wartungsintervall gespeichert.')).not.toBeInTheDocument()
   })
 
-  it('keeps the row form and says so when the server rejects the service', async () => {
+  it('keeps the popover and says so when the server rejects the service', async () => {
     const page = renderWith({
       [UPDATE_CYCLE]: () => ({ data: null, errors: [{ message: 'rejected' }] }),
     })
 
     await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
-    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+    await page.user.click(await screen.findByRole('button', { name: 'Speichern' }))
 
     expect(await screen.findByText('Änderung konnte nicht gespeichert werden.')).toBeVisible()
-    expect(screen.getByRole('textbox', { name: 'Datum des Service' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: LOG_SERVICE })).toBeVisible()
   })
 
-  it('does not save a date in the future', async () => {
-    const page = renderWith()
+  it('saves yesterday and offers no day in the future', async () => {
+    const page = renderWith({
+      [UPDATE_CYCLE]: () => ({ data: { updateMaintenanceCycle: { id: 'cycle-1' } } }),
+    })
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
 
     await page.user.click(await screen.findByRole('button', { name: LOG_SERVICE }))
-    const field = screen.getByRole('textbox', { name: 'Datum des Service' })
-    await page.user.clear(field)
-    await page.user.type(field, '01.01.2999')
-    await page.user.click(screen.getByRole('button', { name: 'Speichern' }))
+    const popover = within(await screen.findByRole('dialog', { name: LOG_SERVICE }))
+    if (tomorrow.getMonth() === new Date().getMonth()) {
+      const cell = popover
+        .getAllByRole('gridcell')
+        .find((item) => item.textContent === String(tomorrow.getDate()))
+      expect(cell).toHaveAttribute('aria-disabled', 'true')
+    }
+    await page.user.click(popover.getByRole('button', { name: 'Gestern' }))
+    await page.user.click(popover.getByRole('button', { name: 'Speichern' }))
 
-    expect(screen.getByText('Das Datum darf nicht in der Zukunft liegen.')).toBeVisible()
-    expect(page.calls(UPDATE_CYCLE)).toHaveLength(0)
-  })
-})
-
-describe('maintenance list', () => {
-  it('shows every interval, the closest to expiring first', async () => {
-    const cycle = bicycle.maintenanceCycles[0]
-    const interval = (id: string, name: string, distanceSinceService: number) => ({
-      ...cycle,
-      id,
-      name,
-      status: 'OK',
-      intervalDistance: 100,
-      distanceSinceService,
-      intervalDays: null,
+    expect(page.calls(UPDATE_CYCLE)[0]).toMatchObject({
+      maintenanceCycle: { lastServiceDate: localDateKey(yesterday) },
     })
-    renderWith(
-      {},
-      {
-        bikes: [
-          {
-            ...bicycle,
-            maintenanceCycles: [
-              interval('new', 'Neu', 5),
-              interval('old', 'Alt', 80),
-              interval('middle', 'Mitte', 40),
-            ],
-          },
-        ],
-        gadgets: [],
-      },
-    )
-
-    await screen.findByRole('heading', { level: 3, name: 'Alt' })
-
-    expect(screen.getAllByText(/^(Neu|Alt|Mitte)$/).map((heading) => heading.textContent)).toEqual([
-      'Alt',
-      'Mitte',
-      'Neu',
-    ])
   })
 })

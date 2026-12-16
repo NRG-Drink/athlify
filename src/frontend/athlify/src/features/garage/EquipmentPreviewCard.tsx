@@ -1,4 +1,15 @@
-import { Badge, Box, Flex, Image, Link, Popover, Portal, Stack, Text, chakra } from '@chakra-ui/react'
+import {
+  Badge,
+  Box,
+  Flex,
+  Image,
+  Link,
+  Popover,
+  Portal,
+  Stack,
+  Text,
+  chakra,
+} from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuWatch } from 'react-icons/lu'
@@ -15,6 +26,10 @@ interface EquipmentPreviewCardProps {
   equipmentId: string
   kind: EquipmentKind
   label: string
+  /** A chip with the icon of the kind instead of an underlined name. */
+  variant?: 'text' | 'chip'
+  /** Dims the chip, for equipment or intervals that are out of service. */
+  muted?: boolean
 }
 
 const CARD_WIDTH = '13.75rem'
@@ -52,7 +67,15 @@ function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind;
   )
 }
 
-function NextMaintenanceBadge({ preview, href, onNavigate }: { preview: EquipmentPreview; href: string; onNavigate: () => void }) {
+function NextMaintenanceBadge({
+  preview,
+  href,
+  onNavigate,
+}: {
+  preview: EquipmentPreview
+  href: string
+  onNavigate: () => void
+}) {
   const { t } = useTranslation()
   const next = preview.nextMaintenance
   if (!next) return null
@@ -72,7 +95,11 @@ function NextMaintenanceBadge({ preview, href, onNavigate }: { preview: Equipmen
         {t('equipmentCard.nextMaintenance')}
       </Text>
       <Badge asChild bg={`${token}.subtle`} color={`${token}.fg`} flexShrink="0">
-        <RouterLink to={href} onClick={onNavigate} aria-label={t('equipmentCard.openMaintenance', { value: text })}>
+        <RouterLink
+          to={href}
+          onClick={onNavigate}
+          aria-label={t('equipmentCard.openMaintenance', { value: text })}
+        >
           {text}
         </RouterLink>
       </Badge>
@@ -140,7 +167,13 @@ const opensElsewhere = (event: MouseEvent) =>
  * from the cell's own listener, which a React handler (delegated at the root) cannot stop. The
  * button stays out of the tab order inside a grid cell so that Enter and F2 keep opening the editor.
  */
-export function EquipmentPreviewCard({ equipmentId, kind, label }: EquipmentPreviewCardProps) {
+export function EquipmentPreviewCard({
+  equipmentId,
+  kind,
+  label,
+  variant = 'text',
+  muted,
+}: EquipmentPreviewCardProps) {
   const { t } = useTranslation()
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -188,13 +221,32 @@ export function EquipmentPreviewCard({ equipmentId, kind, label }: EquipmentPrev
           tabIndex={inGridCell ? -1 : undefined}
           aria-haspopup="dialog"
           aria-label={t('equipmentCard.trigger', { name: label })}
-          color="fg"
           textAlign="start"
           cursor="pointer"
-          textDecoration="underline"
-          textDecorationColor="border.emphasized"
-          _hover={{ textDecorationColor: 'currentColor' }}
+          {...(variant === 'chip'
+            ? {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '1.5',
+                maxW: 'full',
+                px: '2',
+                py: '0.5',
+                borderWidth: '1px',
+                borderColor: 'border',
+                borderRadius: 'full',
+                textStyle: 'xs',
+                color: muted ? 'fg.muted' : 'fg',
+                _hover: { borderColor: 'border.emphasized' },
+              }
+            : {
+                color: 'fg',
+                textDecoration: 'underline',
+                textDecorationColor: 'border.emphasized',
+                _hover: { textDecorationColor: 'currentColor' },
+              })}
         >
+          {variant === 'chip' &&
+            (kind === 'bike' ? <LuBike aria-hidden /> : <LuWatch aria-hidden />)}
           {label}
         </chakra.button>
       </Popover.Trigger>

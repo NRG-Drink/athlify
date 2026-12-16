@@ -21,5 +21,13 @@ export type MaintenanceCycle = NonNullable<Bike['maintenanceCycles'][number]>
 /** Only gadgets select the bicycles they are mounted on. */
 export const isGadget = (item: EquipmentItem): item is Gadget => 'bikes' in item
 
-export const kindOf = (item: EquipmentItem): EquipmentKind =>
-  isGadget(item) ? 'gadget' : 'bike'
+export const kindOf = (item: EquipmentItem): EquipmentKind => (isGadget(item) ? 'gadget' : 'bike')
+
+/** Which maintenance intervals the list asks the server for. */
+export type MaintenanceFilter = {
+  /** Null asks for every interval in service. */
+  status: readonly ('DUE' | 'DUE_SOON' | 'UNKNOWN' | 'OK' | 'INACTIVE')[] | null
+  bike: string | null
+  gadget: string | null
+  includeRelated: boolean
+}

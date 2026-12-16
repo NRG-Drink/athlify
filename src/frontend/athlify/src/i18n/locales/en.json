@@ -425,19 +425,15 @@
         "loadMoreFailed": "More gadgets could not be loaded."
       },
       "maintenance": {
-        "unknownReason": "Last service: — (no service or purchase date recorded)",
+        "unknownReason": "No service or purchase date recorded.",
         "title": "Maintenance",
         "add": "Add maintenance interval",
         "editTitle": "Edit maintenance interval",
         "addTitle": "Add maintenance interval",
         "emptyTitle": "No maintenance intervals",
         "emptyMessage": "Add an interval to keep the next service in view.",
-        "lastServiceDate": "Last service: {{date}}",
-        "lastServiceDateMissing": "Last service: —",
         "saved": "Maintenance interval saved.",
         "deleted": "Maintenance interval deleted.",
-        "distanceProgress": "{{used}} / {{interval}} km",
-        "daysProgress": "{{used}} / {{interval}} days",
         "logService": "Log service",
         "logServiceNamed": "Log service: {{name}}",
         "serviceDate": "Service date",
@@ -446,7 +442,30 @@
         "intervalHint": "Fill in at least one of the two intervals.",
         "showInactive": "Show inactive intervals",
         "noneInactive": "No inactive intervals.",
-        "gadgetsLimited": "Maintenance covers only the first {{shown}} gadgets."
+        "listLabel": "Maintenance intervals, most urgent first",
+        "loadingMore": "Loading more intervals…",
+        "loadMoreFailed": "More intervals could not be loaded.",
+        "loadFailed": "Maintenance could not be loaded.",
+        "serviced": "Last service",
+        "bought": "Bought",
+        "due": "Due",
+        "limit": "Limit",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "nextDue": "Next service: {{value}}",
+        "nextDueDate": "by {{date}}",
+        "nextDueDistance": "after {{value}} km",
+        "or": "or",
+        "editInterval": "Edit interval",
+        "deleteInterval": "Delete interval",
+        "bar": {
+          "daysLeft_one": "{{count}} day left",
+          "daysLeft_other": "{{count}} days left",
+          "daysOver_one": "{{count}} day over",
+          "daysOver_other": "{{count}} days over",
+          "distanceLeft": "{{value}} km left",
+          "distanceOver": "{{value}} km over"
+        }
       },
       "distance": {
         "unit": "km"
