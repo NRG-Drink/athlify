@@ -2,13 +2,7 @@
 
 Technical detail documentation for the functional concept in [`CONCEPT.md`](CONCEPT.md).
 
-The following strategy describes the target product. The backend
-has TUnit endpoint tests (`src/backend/Athlify.Api.Tests/`) against the
-GraphQL endpoint; the seed tool has its own tests
-(`src/backend/Athlify.Seed.Tests/`). The frontend has Vitest + React Testing Library component
-and routing tests (`npm test`), plus type checking and linting. There
-are no git hooks. The repository includes a Docker Compose deployment
-configuration for self-hosting.
+The following strategy describes the target product.
 
 ## Testing strategy
 

@@ -3,12 +3,9 @@
 Technical detail documentation for the functional concept in
 [`CONCEPT.md`](CONCEPT.md).
 
-The backend implements activity management (create, edit, soft delete,
-filters and merges) through the GraphQL API; see
-[`api-design.md`](api-design.md#activities-and-merges). The Activities page
-lists, adds, edits, soft-deletes and merges activities and has a calendar view;
-Rides are imported through the Wahoo synchronization, so far tested against a
-local stand-in for Wahoo only.
+The operations are described in
+[`api-design.md`](api-design.md#activities-and-merges). Wahoo synchronization
+has only been tested against a local stand-in.
 
 ## Views and functions
 
@@ -83,18 +80,9 @@ local stand-in for Wahoo only.
 
 ## Editability
 
-All functional input fields are editable unless they are calculated or system-managed. System and calculated fields are marked with `*` and remain read-only wherever they are displayed.
-
-Non-editable fields:
-
-- `id`
-- `averageSpeed`
-- `source`
-- `wahooWorkoutId`
-- `createdAt`
-- `modifiedAt`
-- `mergeId`
-- `deletedAt`
+All functional input fields are editable unless they are calculated or
+system-managed; those are marked with `*` and are read-only wherever they are
+displayed. The [data model](data-model.md#activity-fields) lists which is which.
 
 ## Soft delete and Wahoo synchronization
 
@@ -118,35 +106,8 @@ stateDiagram-v2
 
 ## Activity fields
 
-| Field | Type/relationship | Editable |
-|---|---|:---:|
-| `id`* | internal ID | No |
-| `userId` | owner | No |
-| `date` | date and start time | Yes |
-| `typeId` | optional activity type, one of the user's own | Yes |
-| `bikeId` | optional bicycle | Yes |
-| `gadgetIds` | n:m to gadgets | Yes |
-| `mergeId`* | optional merge, set by merging | No |
-| `time` | duration (moving time) | Yes |
-| `elapsedTime` | optional elapsed time, stops included; not shorter than `time` | Yes |
-| `distance` | distance | Yes |
-| `averageSpeed`* | calculated value | No |
-| `elevationGain` | elevation gain | Yes/imported |
-| `tss` | optional Training Stress Score, 0 to 10000; a Wahoo synchronization never overwrites an entered value | Yes/imported |
-| `name` | optional short name, at most 150 characters, trimmed | Yes |
-| `description` | description | Yes |
-| `tags` | n:m to the user's tags | Yes |
-| `heartRateMin` | minimum heart rate | Yes/imported |
-| `heartRateMax` | maximum heart rate | Yes/imported |
-| `heartRateAverage` | average heart rate | Yes/imported |
-| `mood` | integer from 1 (very bad) to 5 (very good) | Yes |
-| `effort` | subjective effort from 1 to 10 | Yes |
-| `wind` | integer from 1 (calm) to 5 (stormy) | Yes/imported |
-| `source`* | Wahoo, manual or merged | No |
-| `wahooWorkoutId`* | external Wahoo reference | No |
-| `createdAt`* | creation timestamp | No |
-| `modifiedAt`* | modification timestamp | No |
-| `deletedAt`* | soft-delete timestamp | No |
+The fields, their ranges and whether they can be edited are listed in the
+[data model](data-model.md#activity-fields).
 
 Effort, mood and wind are **rating scales**. Each step has a number, an emoji and a
 translated text, and every place shows all three: table chips, sliders and
@@ -165,25 +126,8 @@ others merges flat: the old merged activity is removed and its originals join
 the new merge. If fewer than two originals remain, the merge is split. See [`data-model.md`](data-model.md#activity-merges) and
 [ADR-020](../copilot/adr/ADR-020-merged-activity-as-activity-row.md).
 
-When merging, the merged activity takes the following values:
-
-- Start: the earliest start of the originals.
-- Name, description, type, bicycle, gadgets, tags, mood, effort and wind: those of
-  the first original (earliest start).
-- Time, distance, elevation gain and TSS: the sums of the originals.
-- Elapsed time: from the first start to the last end, where an original ends
-  after its elapsed time, or after its duration if it has none; never less than
-  the summed time (overlapping originals).
-- Heart rate: the lowest minimum, the highest maximum and the average
-  weighted by time.
-
-The sums are calculated only when originals are merged, added or removed.
-Afterwards the merged activity is edited like any other activity, and its
-values may differ from the sums; nothing recalculates them silently.
-**Reset to originals** calculates time, elapsed time,
-distance, elevation gain, TSS, heart rate and start from the originals again and so
-discards manual edits of these values; name, description, bicycle, tags and the
-other fields stay as they are.
+The values of a merged activity and **Reset to originals** are defined in the
+[data model](data-model.md#activity-merges).
 
 ### Merge in the Activities table
 

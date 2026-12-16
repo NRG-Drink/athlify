@@ -265,7 +265,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   `/garage?equipment=<id>`; with `&section=maintenance` it scrolls to the
   maintenance list instead. The Garage scrolls the item into view and highlights
   it; an unknown id is ignored. In tables it sits in the
-  [equipment preview card](#equipment-preview-card).
+  equipment preview card (next entry).
 
 **Equipment preview card** — The small card that opens when the name of a
   bicycle or gadget is clicked in the Activities or Events table: photo or
