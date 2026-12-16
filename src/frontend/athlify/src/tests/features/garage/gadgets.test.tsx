@@ -49,8 +49,8 @@ afterEach(() => {
 describe('gadget tile', () => {
   it.each([
     ['DUE', '1 fällig'],
-    ['DUE_SOON', '1 bald fällig'],
-    ['OK', 'Alles in Ordnung'],
+    ['DUE_SOON', '1 bald'],
+    ['OK', 'OK'],
   ])('shows the maintenance state %s', async (status, label) => {
     renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [cycle(status)] }] })
 
@@ -60,7 +60,7 @@ describe('gadget tile', () => {
   it('shows no maintenance state without cycles', async () => {
     renderGarage()
 
-    expect(await tile()).not.toHaveTextContent(/fällig|Alles in Ordnung/)
+    expect(await tile()).not.toHaveTextContent(/fällig|bald|OK/)
   })
 
   it('names the model and the bicycles, and no distance', async () => {
@@ -89,7 +89,7 @@ describe('bicycle card', () => {
     const card = await bicycleCard()
 
     expect(card).toHaveTextContent('Computer, Sensor')
-    expect(card).toHaveTextContent('Gadgets: 1 bald fällig')
+    expect(card).toHaveTextContent('Gadgets: 1 bald')
     expect(card).toHaveTextContent('Fahrrad: 1 fällig')
   })
 

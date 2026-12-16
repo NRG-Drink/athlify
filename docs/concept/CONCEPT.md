@@ -578,14 +578,14 @@ The calendar view is a separate page next to the Activities table, reachable thr
 │ +  │ ┌──────────────────┐ ┌──────────────────┐              │
 │ ▣  │ │  Bicycle photo   │ │  Bicycle photo   │              │
 │ B. │ │ Speedy      tags │ │ Trail            │              │
-│    │ │ 1,240 km Due soon│ │ 580 km      Good │              │
+│    │ │ 1,240 km     Soon│ │ 580 km        OK │              │
 │    │ └──────────────────┘ └──────────────────┘              │
 ├────┼────────────────────────────────────────────────────────┤
-│ +  │ [Computer  Good] [Sensor  Good] [Chain  Due]           │
-│ ▣1 │ [Light     Good]                                       │
+│ +  │ [Computer    OK] [Sensor    OK] [Chain  Due]           │
+│ ▣1 │ [Light       OK]                                       │
 │ G. │                                                        │
 ├────┼────────────────────────────────────────────────────────┤
-│ +  │ Brake pads · Speedy    Due soon    [Log service]  […]  │
+│ +  │ Brake pads · Speedy    Soon        [Log service]  […]  │
 │ ▣  │                                                        │
 │ M. │                                                        │
 └────┴────────────────────────────────────────────────────────┘

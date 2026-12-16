@@ -80,9 +80,9 @@ function NextMaintenanceBadge({
   const next = preview.nextMaintenance
   if (!next) return null
   const { token } = statusStyle(next.status)
-  const overdue = next.status === 'DUE'
-  const text = overdue
-    ? t('equipmentCard.overdue')
+  const due = next.status === 'DUE'
+  const text = due
+    ? t('garage.status.DUE')
     : next.status === 'UNKNOWN'
       ? t('garage.status.UNKNOWN')
       : next.distanceLeft !== null
