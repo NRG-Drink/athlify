@@ -1,7 +1,7 @@
 using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
 
-namespace Athlify.Api.Domain.Bikes;
+namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>The GraphQL shape of <see cref="MaintenanceCycle"/>: a Relay node without the internal fields.</summary>
 [ObjectType<MaintenanceCycle>]
@@ -20,18 +20,18 @@ public static partial class MaintenanceCycleObjectType
     public static async Task<double> GetDistanceSinceServiceAsync(
         [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
         MaintenanceProgressDataLoader progress,
-        CancellationToken cancellationToken) =>
-        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DistanceSinceService;
+        CancellationToken cancellationToken)
+        => (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DistanceSinceService;
 
     public static async Task<int?> GetDaysSinceServiceAsync(
         [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
         MaintenanceProgressDataLoader progress,
-        CancellationToken cancellationToken) =>
-        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DaysSinceService;
+        CancellationToken cancellationToken)
+        => (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).DaysSinceService;
 
     public static async Task<MaintenanceStatus> GetStatusAsync(
         [Parent(requires: nameof(MaintenanceCycle.Id))] MaintenanceCycle cycle,
         MaintenanceProgressDataLoader progress,
-        CancellationToken cancellationToken) =>
-        (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).Status;
+        CancellationToken cancellationToken)
+        => (await progress.LoadRequiredAsync(cycle.Id, cancellationToken)).Status;
 }

@@ -102,7 +102,8 @@ ADR was still proposed.
     worst interval wins, `UNKNOWN` and `INACTIVE`, and the service-day
     boundary.
   - `EquipmentUsage` holds the inherited gadget distance.
-  - Both are in `src/backend/Athlify.Api/Domain/`.
+  - Both are in `src/backend/Athlify.Api/Domain/` (`Maintenance/` and
+    `Common/`).
 - **Loading:**
   - `EquipmentUsageQuery` loads projected rows, optionally only from a day
     on.

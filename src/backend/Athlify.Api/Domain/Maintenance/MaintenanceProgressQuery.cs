@@ -4,7 +4,7 @@ using Athlify.Model.Bikes;
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
 
-namespace Athlify.Api.Domain.Bikes;
+namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>
 /// Calculates the progress of the selected maintenance cycles by cycle id. It reads only the rides since the earliest

@@ -3,6 +3,7 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;

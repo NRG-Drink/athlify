@@ -57,6 +57,7 @@ src/backend/
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
+│   │   ├── Maintenance/            # maintenance cycles and due rule
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs

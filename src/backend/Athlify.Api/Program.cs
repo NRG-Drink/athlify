@@ -5,6 +5,7 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;

@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Bikes;
 
-namespace Athlify.Api.Domain.Bikes;
+namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>Server-side validation of <see cref="MaintenanceCycleInput"/>.</summary>
 public sealed class MaintenanceCycleValidation

@@ -3,7 +3,7 @@ using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
 using Athlify.Model.Gadgets;
 
-namespace Athlify.Api.Domain.Bikes;
+namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>Client input for a <see cref="MaintenanceCycle"/>; exactly one of the two parents is set.</summary>
 public record MaintenanceCycleInput
