@@ -29,7 +29,13 @@ export function MobileNav({ dueCount }: MobileNavProps) {
           >
             <LuMenu />
             {!!dueCount && (
-              <DueCountBadge count={dueCount} position="absolute" top="-2" insetEnd="-2" />
+              <DueCountBadge
+                count={dueCount}
+                variant="counter"
+                position="absolute"
+                top="-1.5"
+                insetEnd="-1"
+              />
             )}
           </IconButton>
         </Drawer.Trigger>
