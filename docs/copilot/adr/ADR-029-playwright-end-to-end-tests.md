@@ -1,8 +1,8 @@
 # ADR-029: Playwright runs a small end-to-end suite against the Compose stack
 
 **Date**: 2026-12-13
-**Status**: Proposed
-**Deciders**: Project team (pending review)
+**Status**: Accepted
+**Deciders**: Marco Ebneter
 
 ## Context
 
