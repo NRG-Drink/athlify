@@ -158,6 +158,30 @@ describe('ActivitiesPage', () => {
     await act(async () => releaseLookups?.())
   })
 
+  it('keeps the chosen saved view when the page is opened again', async () => {
+    window.localStorage.setItem('athlify.activities.view.v1', 'view-1')
+    const views = [{ id: 'view-1', name: 'Meine Ansicht', version: 1, data: { query: '' } }]
+    const open = () =>
+      renderWithRelay(
+        <ActivitiesPage />,
+        (operation) =>
+          operation === 'useSavedViewsQuery' ? { data: { savedViews: views } } : response(),
+        { path: '/activities', routePath: '/activities' },
+      )
+
+    const first = open()
+    await findActivitiesGrid()
+    first.unmount()
+    open()
+
+    await findActivitiesGrid()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
+      ).toHaveDisplayValue(/Meine Ansicht/),
+    )
+  })
+
   it('shows the add action for an empty first-use grid', async () => {
     renderWithRelay(<ActivitiesPage />, () => response([]), {
       path: '/activities',

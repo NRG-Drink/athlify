@@ -239,7 +239,7 @@ which the Garage dispatches after every save, delete and logged service. It
 does not suspend or throw: `null` (loading or failed) shows no badge.
 
 The Activities navigation entry opens the view shown last, table or calendar
-(`athlify.activities.view.v1` in the browser; `features/activities/lastActivitiesView.ts`),
+(`athlify.activities.lastView.v1` in the browser; `features/activities/lastActivitiesView.ts`),
 and stays on the current one inside Activities.
 
 | Path          | View                                                                                      | Navigation         |
