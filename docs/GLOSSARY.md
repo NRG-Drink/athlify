@@ -329,6 +329,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   gadget is deactivated). The worse interval decides. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
 
+**Urgency order** — The order of the maintenance list: by maintenance status
+  (`DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`), then the more used interval
+  first, then name. See [`api-design.md`](concept/api-design.md).
+
 **Merge** — Combining at least two activities into one **merged activity**
   (source `Merged`) that is listed and counted instead of the **original
   activities**, which stay stored and hidden. An original belongs to at most
