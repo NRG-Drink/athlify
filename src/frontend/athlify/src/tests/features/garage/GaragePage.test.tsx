@@ -244,6 +244,19 @@ describe('GaragePage', () => {
     expect(await screen.findByRole('dialog', { name: /bearbeiten/i })).toBeVisible()
   })
 
+  it('counts what each section shows', async () => {
+    const chain = bicycle.maintenanceCycles[0]
+    const cycles = Array.from({ length: 25 }, (_, index) => ({ ...chain, id: `cycle-${index}` }))
+    renderPage(() => garage({ bikes: [{ ...bicycle, maintenanceCycles: cycles }] }))
+
+    const bikes = await screen.findByRole('region', { name: 'Fahrräder' })
+    expect(within(bikes).getByText('1 Eintrag')).toBeInTheDocument()
+    const gadgets = screen.getByRole('region', { name: 'Gadgets' })
+    expect(within(gadgets).getByText('1 Eintrag')).toBeInTheDocument()
+    const maintenance = screen.getByRole('region', { name: 'Wartung' })
+    expect(await within(maintenance).findByText('25 Einträge')).toBeInTheDocument()
+  })
+
   describe('out of service', () => {
     const retired = {
       ...bicycle,

@@ -43,6 +43,7 @@ export function GarageBikes({
     <GarageSection
       id="garage-bicycles-heading"
       title={t('garage.bicycles.title')}
+      count={items.length}
       add={{ label: t('garage.bicycles.add'), onClick: onAdd }}
       addRef={addRef}
       outOfService={{

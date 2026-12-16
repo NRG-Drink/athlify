@@ -53,6 +53,7 @@ export function GarageShowroom({
         key="bike"
         id="garage-bicycles-heading"
         title={sectionTitle.bike}
+        count={mounted.length}
         add={{
           label: t('garage.showroom.mount.gadget.add'),
           onClick: onMount,
@@ -84,6 +85,7 @@ export function GarageShowroom({
         key="gadget"
         id="garage-gadgets-heading"
         title={sectionTitle.gadget}
+        count={mounted.length}
         add={{
           label: t('garage.showroom.mount.bike.add'),
           onClick: onMount,

@@ -574,6 +574,8 @@
         "OK_other": "OK"
       },
       "section": {
+        "count_one": "{{count}} Eintrag",
+        "count_other": "{{count}} Einträge",
         "withCount": "{{label}} ({{count}})"
       },
       "showroom": {

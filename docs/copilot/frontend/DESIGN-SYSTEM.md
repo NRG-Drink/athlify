@@ -347,6 +347,10 @@ centred vertically in the space below them; on
 phones the title is horizontal with the actions to its right. Empty states
 repeat the section's create button.
 
+- **Section count.** A neutral `bg.muted` badge above the rotated title (on
+  phones at its top right) counts what the section shows, for maintenance every
+  matching interval, loaded or not. Hidden at zero and while unknown; a screen
+  reader hears "3 Einträge". The showroom's panel of the item in focus has none.
 - **Section actions.** Outline icon buttons with `aria-label`: add (+) and out
   of service (archive box, `aria-pressed`, a count badge above zero). Pressed,
   the section shows only its retired items or inactive intervals.

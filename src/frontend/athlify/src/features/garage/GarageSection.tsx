@@ -1,4 +1,4 @@
-import { Box, Flex, Grid, Heading, IconButton } from '@chakra-ui/react'
+import { Badge, Box, Flex, Grid, Heading, IconButton, VisuallyHidden } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IconType } from 'react-icons'
@@ -8,6 +8,8 @@ interface GarageSectionProps {
   /** The id of the section heading. */
   id: string
   title: string
+  /** How many items the section shows; hidden at zero and while unknown. */
+  count?: number | null
   /** Whether a line separates the section from what is above it. */
   divided?: boolean
   back?: {
@@ -39,6 +41,7 @@ interface GarageSectionProps {
 export function GarageSection({
   id,
   title,
+  count,
   divided = true,
   back,
   toggle,
@@ -69,18 +72,35 @@ export function GarageSection({
         justify={{ base: 'space-between', md: 'flex-end' }}
         gap="3"
       >
-        <Heading
-          id={id}
-          as="h2"
-          size="xl"
-          scrollMarginTop="20"
-          mt={{ md: 'auto' }}
-          mb={{ md: 'auto' }}
-          writingMode={{ md: 'vertical-rl' }}
-          transform={{ md: 'rotate(180deg)' }}
+        <Flex
+          direction={{ base: 'row', md: 'column-reverse' }}
+          align={{ base: 'flex-start', md: 'center' }}
+          gap={{ base: '1.5', md: '2' }}
+          my={{ md: 'auto' }}
         >
-          {title}
-        </Heading>
+          <Heading
+            id={id}
+            as="h2"
+            size="xl"
+            scrollMarginTop="20"
+            writingMode={{ md: 'vertical-rl' }}
+            transform={{ md: 'rotate(180deg)' }}
+          >
+            {title}
+          </Heading>
+          {!!count && (
+            <Badge
+              bg="bg.muted"
+              color="fg.muted"
+              borderRadius="full"
+              justifyContent="center"
+              minW="5"
+            >
+              <span aria-hidden>{count}</span>
+              <VisuallyHidden>{t('garage.section.count', { count })}</VisuallyHidden>
+            </Badge>
+          )}
+        </Flex>
         <Flex direction={{ base: 'row', md: 'column' }} gap="2">
           {back && (
             <IconButton

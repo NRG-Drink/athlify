@@ -50,6 +50,7 @@ const listFragment = graphql`
       gadget: $gadget
       includeRelated: $includeRelated
     ) @connection(key: "MaintenanceList_maintenanceCycles") {
+      totalCount
       edges {
         node {
           id
@@ -89,6 +90,8 @@ interface MaintenanceListProps extends MaintenanceActions {
   /** Shown when no interval matches. */
   empty: ReactNode
   onLoaded: (count: number) => void
+  /** Reports how many intervals match, loaded or not. */
+  onTotal: (total: number) => void
 }
 
 export function MaintenanceList({
@@ -97,6 +100,7 @@ export function MaintenanceList({
   fetchKey,
   empty,
   onLoaded,
+  onTotal,
   ...actions
 }: MaintenanceListProps) {
   const { t } = useTranslation()
@@ -131,6 +135,10 @@ export function MaintenanceList({
   useEffect(() => {
     onLoaded(cycles.length)
   }, [cycles.length, onLoaded])
+  const { totalCount } = data.maintenanceCycles
+  useEffect(() => {
+    onTotal(totalCount)
+  }, [totalCount, onTotal])
 
   if (cycles.length === 0) return empty
 

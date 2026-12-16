@@ -1,5 +1,5 @@
 import { Button, Skeleton, Stack, Text } from '@chakra-ui/react'
-import type { Ref } from 'react'
+import { useCallback, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuGauge, LuPlus, LuWatch } from 'react-icons/lu'
 import { PageEmptyState } from '../../components/Page'
@@ -57,6 +57,13 @@ export function GarageMaintenance({
     includeRelated: related?.shown ?? true,
   }
 
+  const filterKey = JSON.stringify(filter)
+  const [total, setTotal] = useState<{ key: string; value: number } | null>(null)
+  const reportTotal = useCallback(
+    (value: number) => setTotal({ key: filterKey, value }),
+    [filterKey],
+  )
+
   const empty = inactiveOnly ? (
     <Text color="fg.muted">{t('garage.maintenance.noneInactive')}</Text>
   ) : (
@@ -79,6 +86,7 @@ export function GarageMaintenance({
     <GarageSection
       id="garage-maintenance-heading"
       title={t('garage.maintenance.title')}
+      count={total?.key === filterKey ? total.value : null}
       add={{
         label: focus
           ? t('garage.showroom.addInterval', { name: focus.name })
@@ -107,7 +115,7 @@ export function GarageMaintenance({
       }
     >
       <QueryBoundary
-        key={JSON.stringify(filter)}
+        key={filterKey}
         onRetry={onRetry}
         fallback={
           <Stack gap="2" aria-busy="true">
@@ -124,6 +132,7 @@ export function GarageMaintenance({
           fetchKey={fetchKey}
           empty={empty}
           onLoaded={onLoaded}
+          onTotal={reportTotal}
           {...actions}
         />
       </QueryBoundary>
