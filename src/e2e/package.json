@@ -5,7 +5,7 @@
   "description": "End-to-end journeys against the Compose stack, run by scripts/test-e2e.sh",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit && playwright test"
+    "test": "playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

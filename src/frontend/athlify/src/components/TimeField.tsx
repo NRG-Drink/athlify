@@ -1,5 +1,5 @@
 import { IconButton, Input, InputGroup, Popover, Stack } from '@chakra-ui/react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuClock } from 'react-icons/lu'
 import { formatTime, HOUR_STEPS, MINUTE_STEPS, parseTime } from '../lib/dates'
@@ -24,7 +24,6 @@ export function TimeField({ value, onChange, label, invalid }: TimeFieldProps) {
   const [open, setOpen] = useState(false)
   const time = parseTime(value)
   const pick = (next: { hours: number; minutes: number }) => onChange(formatTime(next))
-  const ownInputId = useId()
 
   return (
     <Popover.Root
@@ -45,7 +44,6 @@ export function TimeField({ value, onChange, label, invalid }: TimeFieldProps) {
         }
       >
         <Input
-          id={ownInputId}
           aria-label={label}
           aria-invalid={invalid || undefined}
           placeholder="HH:MM"

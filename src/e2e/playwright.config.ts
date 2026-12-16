@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
-  // One journey waits for several toasts to disappear, which takes longer than the default.
+  // The activity journey waits out a toast and scans several screens, which exceeds the default.
   timeout: 90_000,
   workers: 1,
   // The first-run setup works once per database, so a retry could not repeat it.
@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: process.env.E2E_BASE_URL,
+    baseURL: 'http://localhost:8080',
     viewport: { width: 1440, height: 900 },
     locale: 'de-DE',
     timezoneId: 'Europe/Zurich',
@@ -25,7 +25,7 @@ export default defineConfig({
     { name: 'first-run-setup', testMatch: 'first-run-setup.spec.ts' },
     {
       name: 'journeys',
-      testMatch: 'record-activity.spec.ts',
+      testIgnore: ['accessibility-gate.spec.ts', 'first-run-setup.spec.ts'],
       dependencies: ['first-run-setup'],
     },
   ],

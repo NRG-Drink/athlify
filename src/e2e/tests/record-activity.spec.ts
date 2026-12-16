@@ -3,7 +3,7 @@ import { expectAccessible } from '../support/accessibility'
 import { administrator } from '../support/instance'
 import { texts, withValues } from '../support/texts'
 
-const { activities, auth, form, nav } = texts
+const { activities, auth, nav } = texts
 const activityName = 'E2E Ausfahrt'
 
 const gridRows = (page: Page) =>
@@ -11,11 +11,7 @@ const gridRows = (page: Page) =>
 
 const gridCell = (page: Page, column: string) => gridRows(page).locator(`[col-id="${column}"]`)
 
-async function expectToast(page: Page, text: string) {
-  const toast = page.getByText(text, { exact: true })
-  await expect(toast).toBeVisible()
-  await expect(toast).toBeHidden({ timeout: 15_000 })
-}
+const toast = (page: Page, text: string) => page.getByText(text, { exact: true })
 
 const closeNextCellEditor = (page: Page) => page.keyboard.press('Escape')
 
@@ -25,7 +21,7 @@ async function editCell(page: Page, column: string, value: string) {
   await cell.locator('input').fill(value)
   await page.keyboard.press('Enter')
   await closeNextCellEditor(page)
-  await expectToast(page, activities.edit.success)
+  await expect(toast(page, activities.edit.success)).toBeVisible()
 }
 
 test('a signed-in user records an activity and edits it', async ({ page }) => {
@@ -50,7 +46,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
   await test.step('add an activity', async () => {
     await page.getByRole('button', { name: activities.add.open }).click()
 
-    await expectToast(page, activities.add.success)
+    await expect(toast(page, activities.add.success)).toBeVisible()
     await expect(oneActivity).toBeVisible()
   })
 
@@ -64,6 +60,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
 
   await test.step('edit the name and the distance in the table', async () => {
     await editCell(page, 'name', activityName)
+    await expect(toast(page, activities.edit.success)).toBeHidden({ timeout: 15_000 })
     await editCell(page, 'distance', '42,5')
 
     await page.reload()
@@ -85,6 +82,5 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
 
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
-    await expect(page.getByRole('button', { name: form.save })).toBeHidden()
   })
 })

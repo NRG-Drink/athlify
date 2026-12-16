@@ -7,11 +7,8 @@ services:
     build:
       context: .
       dockerfile: src/e2e/Dockerfile
-    profiles: [e2e]
     # The refresh cookie is Secure, so the browser has to reach the application as localhost.
     network_mode: service:app
-    environment:
-      E2E_BASE_URL: http://localhost:8080
     init: true
     shm_size: 1gb
     depends_on:

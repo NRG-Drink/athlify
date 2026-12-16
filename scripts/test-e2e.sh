@@ -16,18 +16,13 @@ random_hex() { od -An -tx1 -N"$1" /dev/urandom | tr -d ' \n'; }
 POSTGRES_PASSWORD=$(random_hex 24)
 JWT_SIGNING_KEY=$(random_hex 32)
 export POSTGRES_PASSWORD JWT_SIGNING_KEY
-export POSTGRES_DB=athlify
-export POSTGRES_USER=athlify
-export WAHOO_ENCRYPTION_KEY=
-export TRUST_FORWARDED_HEADERS=false
-export SIGN_IN_MAX_FAILURES_PER_ACCOUNT=5
-export SIGN_IN_MAX_FAILURES_PER_ADDRESS=30
-export SIGN_IN_WINDOW_MINUTES=15
+unset POSTGRES_DB POSTGRES_USER WAHOO_ENCRYPTION_KEY TRUST_FORWARDED_HEADERS \
+  SIGN_IN_MAX_FAILURES_PER_ACCOUNT SIGN_IN_MAX_FAILURES_PER_ADDRESS SIGN_IN_WINDOW_MINUTES
 
 # /dev/null keeps the developer's .env out of the run.
 compose() {
   docker compose --project-name "$project" --env-file /dev/null \
-    --file compose.yaml --file compose.e2e.yaml --profile e2e "$@"
+    --file compose.yaml --file compose.e2e.yaml "$@"
 }
 
 remove_stack() {

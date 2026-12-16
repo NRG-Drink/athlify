@@ -11,11 +11,17 @@ on:
       - 'src/**'
       - 'compose*.yaml'
       - 'scripts/test-e2e.sh'
+      - '!src/backend/*.Tests/**'
+      - '!src/frontend/athlify/src/tests/**'
       - '!**.md'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   e2e:

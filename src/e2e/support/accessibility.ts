@@ -28,10 +28,11 @@ export async function findViolations(
 }
 
 export async function expectAccessible(page: Page, state: string) {
-  await page.addStyleTag({ content: withoutTransitions })
+  const transitionsOff = await page.addStyleTag({ content: withoutTransitions })
   for (const colorScheme of ['dark', 'light'] as const) {
     await page.emulateMedia({ colorScheme })
     await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
     expect.soft(await findViolations(page), `${state}, ${colorScheme}`).toEqual([])
   }
+  await transitionsOff.evaluate((style) => style.parentNode?.removeChild(style))
 }
