@@ -9,6 +9,7 @@ import {
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
+import { mockWideViewport } from '../../utils/mockViewport'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -114,20 +115,6 @@ function serve(before: Activity[], after: Activity[] = before, latest?: Activity
       return undefined
     },
   }
-}
-
-function mockWideViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query) =>
-      ({
-        matches: query.includes('min-width'),
-        media: query,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
 }
 
 function showColumns(...columnIds: (typeof activitiesColumnIds)[number][]) {
@@ -563,7 +550,9 @@ describe('ActivitiesPage editing', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
         await user.click(name)
 
-        expect(await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })).toBeVisible()
+        expect(
+          await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
+        ).toBeVisible()
         expect(calls(PREVIEW)).toHaveLength(1)
       })
 

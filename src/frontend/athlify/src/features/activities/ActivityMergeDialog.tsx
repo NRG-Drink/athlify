@@ -246,18 +246,16 @@ function ActivityMergeDialogContent({
         placement={{ base: 'bottom', sm: 'center' }}
         motionPreset="slide-in-bottom"
         scrollBehavior="inside"
-        size={fullscreen ? 'full' : 'cover'}
+        size={fullscreen ? 'full' : { mdDown: 'full', md: 'cover' }}
       >
         <Portal>
           <Dialog.Backdrop />
-          <Dialog.Positioner p={fullscreen ? undefined : { base: '0', md: '10' }}>
+          <Dialog.Positioner>
             <Dialog.Content
               ref={setContent}
               colorPalette="brand"
               height="auto"
-              minH={fullscreen ? undefined : { base: '100dvh', md: 'auto' }}
               maxH={fullscreen ? '100dvh' : { base: '100dvh', md: 'calc(100dvh - 5rem)' }}
-              rounded={fullscreen ? undefined : { base: '0', md: 'l3' }}
             >
               <Dialog.Header
                 display="grid"

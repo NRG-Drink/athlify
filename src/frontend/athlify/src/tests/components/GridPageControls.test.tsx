@@ -14,6 +14,7 @@ function filterControls(): GridPageFilterControls {
     quickFilter: '',
     fromFilter: '',
     toFilter: '',
+    columnFilterCount: 0,
     onQuickFilterChange: vi.fn(),
     onFromFilterChange: vi.fn(),
     onToFilterChange: vi.fn(),
@@ -40,11 +41,9 @@ const views: SavedViewControls<View> = {
 }
 
 function renderControls({
-  columnFilterCount = 0,
   open,
   values = {},
 }: {
-  columnFilterCount?: number
   open?: boolean
   values?: Partial<GridPageFilterControls>
 } = {}) {
@@ -55,13 +54,7 @@ function renderControls({
       path: '/',
       element: (
         <ChakraProviderAthlify>
-          <GridPageControls
-            namespace="events"
-            filters={filters}
-            views={views}
-            columnFilterCount={columnFilterCount}
-            open={open}
-          />
+          <GridPageControls namespace="events" filters={filters} views={views} open={open} />
         </ChakraProviderAthlify>
       ),
     },
@@ -73,7 +66,7 @@ function renderControls({
 
 describe('GridPageControls', () => {
   it('counts the active filters in the heading of the folded panel', () => {
-    renderControls({ open: false, columnFilterCount: 1, values: { quickFilter: 'Tour' } })
+    renderControls({ open: false, values: { columnFilterCount: 1, quickFilter: 'Tour' } })
 
     expect(screen.getByRole('button', { name: /2 Filter aktiv/ })).toBeInTheDocument()
   })

@@ -7,6 +7,7 @@ import {
 } from 'ag-grid-community'
 import { AgGridProvider, AgGridReact, type AgGridReactProps } from 'ag-grid-react'
 import { useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useColorMode } from '../ui/color-mode'
 import { gridKeyboardColDef } from './gridKeyboard'
 import { gridThemeFor } from './gridTheme'
@@ -27,14 +28,20 @@ export function AgGridTable<TData>({
   height,
   busy,
   defaultColDef,
+  localeText,
   ...props
 }: AgGridTableProps<TData>) {
+  const { t } = useTranslation()
   const { colorMode } = useColorMode()
   const region = useRef<HTMLDivElement>(null)
   useRestoreControlFocus(region, props.columnDefs)
   const mergedColDef = useMemo(
     () => ({ ...gridKeyboardColDef, ...defaultColDef }) as ColDef<TData>,
     [defaultColDef],
+  )
+  const mergedLocaleText = useMemo(
+    () => ({ noRowsToShow: t('pageControls.noRows'), ...localeText }),
+    [localeText, t],
   )
   return (
     <AgGridProvider modules={gridModules}>
@@ -47,7 +54,12 @@ export function AgGridTable<TData>({
         opacity={busy ? 0.6 : undefined}
         transition="opacity 0.15s"
       >
-        <AgGridReact<TData> {...props} defaultColDef={mergedColDef} theme={gridThemeFor(colorMode ?? 'light')} />
+        <AgGridReact<TData>
+          {...props}
+          defaultColDef={mergedColDef}
+          localeText={mergedLocaleText}
+          theme={gridThemeFor(colorMode ?? 'light')}
+        />
       </Box>
     </AgGridProvider>
   )

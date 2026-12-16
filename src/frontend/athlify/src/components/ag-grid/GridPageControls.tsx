@@ -46,15 +46,12 @@ interface GridPageControlsProps<TView extends NamedView> extends Pick<
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
   views: SavedViewControls<TView>
-  /** How many columns are filtered; counted in the hint of the folded panel. */
-  columnFilterCount: number
 }
 
 export function GridPageControls<TView extends NamedView>({
   namespace,
   filters,
   views,
-  columnFilterCount,
   ...panelProps
 }: GridPageControlsProps<TView>) {
   const { t } = useTranslation()
@@ -64,7 +61,7 @@ export function GridPageControls<TView extends NamedView>({
     setInvalidFields((current) => ({ ...current, [bound]: invalid }))
 
   const activeFilterCount =
-    columnFilterCount +
+    filters.columnFilterCount +
     (filters.quickFilter.trim() ? 1 : 0) +
     (filters.fromFilter || filters.toFilter ? 1 : 0)
   const summary =

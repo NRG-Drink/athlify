@@ -1,10 +1,10 @@
 import { vi } from 'vitest'
 
-export function mockPhoneViewport() {
+function mockViewport(matchingFeature: 'min-width' | 'max-width') {
   vi.spyOn(window, 'matchMedia').mockImplementation(
     (query) =>
       ({
-        matches: query.includes('max-width'),
+        matches: query.includes(matchingFeature),
         media: query,
         addListener: () => {},
         removeListener: () => {},
@@ -12,4 +12,12 @@ export function mockPhoneViewport() {
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
   )
+}
+
+export function mockPhoneViewport() {
+  mockViewport('max-width')
+}
+
+export function mockWideViewport() {
+  mockViewport('min-width')
 }

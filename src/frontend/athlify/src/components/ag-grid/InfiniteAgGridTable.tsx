@@ -44,7 +44,6 @@ export function InfiniteAgGridTable<TData>({
       ...Object.fromEntries(
         filterOptionKeys.map((key) => [key, t(`${localeNamespace}.gridFilter.options.${key}`)]),
       ),
-      noRowsToShow: t('pageControls.noRows'),
       ...localeText,
     }),
     [localeNamespace, localeText, t],

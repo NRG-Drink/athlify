@@ -166,7 +166,6 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         namespace="activities"
         filters={pageState.filters}
         views={pageState.views}
-        columnFilterCount={Object.keys(pageState.filterModel).length}
       />
       <ActivitiesTable
         query={query}

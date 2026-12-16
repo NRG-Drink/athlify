@@ -181,7 +181,7 @@ export function DashboardFilters({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <Box w={{ base: 'full', md: 'auto' }} minW="0">
+      <Box w={{ base: 'full', md: 'auto' }}>
         <SavedViewPicker views={views} texts={viewTexts} size="sm" />
       </Box>
       <SavedViewsFeedback views={views} texts={viewTexts} />

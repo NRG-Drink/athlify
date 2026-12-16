@@ -11,6 +11,8 @@ import {
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
+import { mockWideViewport } from '../../utils/mockViewport'
+import { createSavedViewsServer } from '../../utils/savedViews'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
@@ -68,20 +70,6 @@ const response = (nodes = [activity]) => ({
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
   },
 })
-
-function mockWideViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query) =>
-      ({
-        matches: query.includes('min-width'),
-        media: query,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
-}
 
 async function findActivitiesGrid() {
   const grid = await screen.findByRole('grid')
@@ -160,12 +148,13 @@ describe('ActivitiesPage', () => {
 
   it('keeps the chosen saved view when the page is opened again', async () => {
     window.localStorage.setItem('athlify.activities.view.v1', 'view-1')
-    const views = [{ id: 'view-1', name: 'Meine Ansicht', version: 1, data: { query: '' } }]
+    const savedViews = createSavedViewsServer([
+      { id: 'view-1', scope: 'ACTIVITIES', name: 'Meine Ansicht', version: 1, data: { query: '' } },
+    ])
     const open = () =>
       renderWithRelay(
         <ActivitiesPage />,
-        (operation) =>
-          operation === 'useSavedViewsQuery' ? { data: { savedViews: views } } : response(),
+        (operation, variables) => savedViews.handle(operation, variables) ?? response(),
         { path: '/activities', routePath: '/activities' },
       )
 

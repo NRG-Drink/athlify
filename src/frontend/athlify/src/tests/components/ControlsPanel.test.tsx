@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ControlsPanel, type ControlsPanelProps } from '../../components/ControlsPanel'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
-import { mockPhoneViewport } from '../utils/mockPhoneViewport'
+import { mockPhoneViewport } from '../utils/mockViewport'
 
 function renderPanel(props: Partial<ControlsPanelProps> = {}) {
   const user = userEvent.setup()
