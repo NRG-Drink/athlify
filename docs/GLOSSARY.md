@@ -216,6 +216,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   delete them with the trash button at the end of a row, after confirming. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
+**Showroom** — The view of the Garage for one bicycle or gadget
+  (`/garage/showroom?equipment=<id>`): the item with its details on top, the other sections
+  limited to what belongs to it. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Garage bike row** — The photo-led bike cards in the Garage's Bikes section,
   in one row that scrolls sideways. Each card identifies one bike and shows its
   total distance, maintenance state and mounted gadgets. See
@@ -261,9 +266,9 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   add and out-of-service actions. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Garage link** — The link to a bicycle or gadget in the Garage,
-  `/garage?equipment=<id>`; with `&section=maintenance` it scrolls to the
-  Maintenance section instead. The Garage scrolls the item into view and
-  highlights it; an unknown id is ignored. In tables it sits in the
+  `/garage/showroom?equipment=<id>`; with `&section=maintenance` it scrolls to the
+  Maintenance section instead. The Garage opens the item in the
+  Showroom; an unknown id shows the overview. In tables it sits in the
   [equipment preview card](#equipment-preview-card).
 
 **Equipment preview card** — The small card that opens when the name of a

@@ -457,7 +457,8 @@
       "actions": {
         "edit": "Edit",
         "delete": "Delete",
-        "menuNamed": "Actions for “{{name}}”"
+        "menuNamed": "Actions for “{{name}}”",
+        "takeOutOfService": "Take out of service"
       },
       "delete": {
         "bike": {
@@ -554,6 +555,44 @@
       },
       "section": {
         "withCount": "{{label}} ({{count}})"
+      },
+      "showroom": {
+        "back": "Back to the Garage",
+        "distance": "Distance",
+        "maintenance": "Maintenance",
+        "age": {
+          "label": "Age",
+          "unknown": "Unknown",
+          "years_one": "{{count}} year",
+          "years_other": "{{count}} years",
+          "months_one": "{{count}} month",
+          "months_other": "{{count}} months"
+        },
+        "purchased": "Purchased {{date}}",
+        "price": "Price {{price}}",
+        "noPurchaseDate": "No purchase date: all rides of its bikes count.",
+        "addInterval": "Add maintenance interval for {{name}}",
+        "mount": {
+          "bike": {
+            "add": "Mount a gadget",
+            "title": "Gadgets on “{{name}}”",
+            "none": "No gadgets mounted on {{name}}."
+          },
+          "gadget": {
+            "add": "Mount on a bike",
+            "title": "Bikes of “{{name}}”",
+            "none": "{{name}} is not mounted on a bike."
+          }
+        },
+        "related": {
+          "gadget": "Show maintenance of the mounted gadgets",
+          "bike": "Show maintenance of the bikes"
+        },
+        "title": "Showroom"
+      },
+      "card": {
+        "view": "View {{name}}",
+        "showroom": "Open showroom"
       }
     },
     "sources": {

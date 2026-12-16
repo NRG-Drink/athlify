@@ -1,12 +1,26 @@
 import { Box, Flex, Grid, Heading, IconButton } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuArchive, LuPlus } from 'react-icons/lu'
+import type { IconType } from 'react-icons'
+import { LuArchive, LuArrowLeft, LuPlus } from 'react-icons/lu'
 
 interface GarageSectionProps {
   /** The id of the section heading. */
   id: string
   title: string
+  /** Whether a line separates the section from what is above it. */
+  divided?: boolean
+  back?: {
+    label: string
+    onClick: () => void
+  }
+  /** A view option of the section, next to its actions. */
+  toggle?: {
+    label: string
+    icon: IconType
+    pressed: boolean
+    onToggle: () => void
+  }
   add?: {
     label: string
     onClick: () => void
@@ -25,6 +39,9 @@ interface GarageSectionProps {
 export function GarageSection({
   id,
   title,
+  divided = true,
+  back,
+  toggle,
   add,
   addRef,
   outOfService,
@@ -42,9 +59,9 @@ export function GarageSection({
       aria-labelledby={id}
       templateColumns={{ base: 'minmax(0, 1fr)', md: '2.5rem minmax(0, 1fr)' }}
       gap={{ base: '3', md: '4' }}
-      borderTopWidth={{ md: '1px' }}
+      borderTopWidth={{ md: divided ? '1px' : '0' }}
       borderColor="border"
-      pt={{ md: '3' }}
+      pt={{ md: divided ? '3' : '0' }}
     >
       <Flex
         direction={{ base: 'row', md: 'column-reverse' }}
@@ -65,6 +82,17 @@ export function GarageSection({
           {title}
         </Heading>
         <Flex direction={{ base: 'row', md: 'column' }} gap="2">
+          {back && (
+            <IconButton
+              variant="outline"
+              size="sm"
+              aria-label={back.label}
+              title={back.label}
+              onClick={back.onClick}
+            >
+              <LuArrowLeft aria-hidden />
+            </IconButton>
+          )}
           {add && (
             <IconButton
               ref={addRef}
@@ -76,6 +104,18 @@ export function GarageSection({
               onClick={add.onClick}
             >
               <LuPlus aria-hidden />
+            </IconButton>
+          )}
+          {toggle && (
+            <IconButton
+              variant={toggle.pressed ? 'solid' : 'outline'}
+              size="sm"
+              aria-label={toggle.label}
+              title={toggle.label}
+              aria-pressed={toggle.pressed}
+              onClick={toggle.onToggle}
+            >
+              <toggle.icon aria-hidden />
             </IconButton>
           )}
           {outOfService && (

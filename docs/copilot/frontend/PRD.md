@@ -63,9 +63,10 @@ The frontend provides domain functions through an understandable, responsive use
   each with its own Add and Out-of-service actions: bike cards with distance,
   status and mounted gadgets, and compact gadget tiles with their bikes and
   status;
-- open a bicycle or gadget in the Garage from its name in the Activities table
-  (`/garage?equipment=<id>`), where it is scrolled into view and highlighted,
-  also when it is out of service or on a later page of the gadget grid;
+- edit a bicycle or gadget by selecting its data; select its picture, or follow its name in the Activities or Events
+  table (`/garage/showroom?equipment=<id>`), to see it in the showroom: its details and
+  actions on top, the mounted gadgets or bicycles and the maintenance below (that
+  of the related equipment can be hidden), with mounting from either side and back to the gallery at the same scroll position;
 - manage gadgets and maintenance cycles in the Garage, with current
   server-calculated maintenance status, every cycle listed with the closest to
   expiring first, one-step service

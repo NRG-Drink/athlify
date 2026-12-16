@@ -7,19 +7,18 @@ import { GadgetGrid } from './GadgetGrid'
 import { GadgetTileList } from './GadgetTileList'
 import { GarageSection } from './GarageSection'
 import type { Gadget } from './garageTypes'
-import { useOutOfServiceView } from './useOutOfServiceView'
 import type { GadgetGrid_query$key } from './__generated__/GadgetGrid_query.graphql'
 
 interface GarageGadgetsProps {
   query: GadgetGrid_query$key
   active: readonly Gadget[]
   retired: readonly Gadget[]
-  /** The item a deep link points at. */
-  linkedId: string | null
-  scrollToLinked: boolean
+  showRetired: boolean
+  onToggleRetired: () => void
   addRef: Ref<HTMLButtonElement>
   onAdd: () => void
   onOpen: (item: Gadget) => void
+  onEdit: (item: Gadget) => void
   /** Reports how many gadgets the grid has loaded. */
   onLoaded: (count: number) => void
 }
@@ -28,27 +27,19 @@ export function GarageGadgets({
   query,
   active,
   retired,
-  linkedId,
-  scrollToLinked,
+  showRetired,
+  onToggleRetired,
   addRef,
   onAdd,
   onOpen,
+  onEdit,
   onLoaded,
 }: GarageGadgetsProps) {
   const { t } = useTranslation()
-  const [showRetired, toggleRetired] = useOutOfServiceView(
-    retired.some((item) => item.id === linkedId) ? linkedId : null,
-  )
-
   const content = () => {
     if (showRetired) {
       return retired.length > 0 ? (
-        <GadgetTileList
-          items={retired}
-          highlightedId={linkedId}
-          scrollToHighlighted={scrollToLinked}
-          onOpen={onOpen}
-        />
+        <GadgetTileList items={retired} onOpen={onOpen} onEdit={onEdit} />
       ) : (
         <Text color="fg.muted">{t('garage.gadgets.noneRetired')}</Text>
       )
@@ -68,16 +59,7 @@ export function GarageGadgets({
         />
       )
     }
-    return (
-      <GadgetGrid
-        query={query}
-        highlightedId={linkedId}
-        seekHighlighted={active.some((item) => item.id === linkedId)}
-        scrollToHighlighted={scrollToLinked}
-        onOpen={onOpen}
-        onLoaded={onLoaded}
-      />
-    )
+    return <GadgetGrid query={query} onOpen={onOpen} onEdit={onEdit} onLoaded={onLoaded} />
   }
 
   return (
@@ -90,7 +72,7 @@ export function GarageGadgets({
         label: t('garage.gadgets.showRetired'),
         count: retired.length,
         pressed: showRetired,
-        onToggle: toggleRetired,
+        onToggle: onToggleRetired,
       }}
     >
       {content()}

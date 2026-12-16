@@ -1,14 +1,22 @@
 import { IconButton, Menu, Portal } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { LuEllipsis, LuPencil, LuTrash2 } from 'react-icons/lu'
+import { LuArchive, LuEllipsis, LuPencil, LuTrash2 } from 'react-icons/lu'
 
 interface ActionsMenuProps {
   name: string
+  disabled?: boolean
   onEdit: () => void
+  onTakeOutOfService?: () => void
   onDelete: () => void
 }
 
-export function ActionsMenu({ name, onEdit, onDelete }: ActionsMenuProps) {
+export function ActionsMenu({
+  name,
+  disabled,
+  onEdit,
+  onTakeOutOfService,
+  onDelete,
+}: ActionsMenuProps) {
   const { t } = useTranslation()
 
   return (
@@ -17,6 +25,7 @@ export function ActionsMenu({ name, onEdit, onDelete }: ActionsMenuProps) {
         <IconButton
           variant="outline"
           flexShrink="0"
+          disabled={disabled}
           aria-label={t('garage.actions.menuNamed', { name })}
         >
           <LuEllipsis aria-hidden />
@@ -29,6 +38,12 @@ export function ActionsMenu({ name, onEdit, onDelete }: ActionsMenuProps) {
               <LuPencil aria-hidden />
               {t('garage.actions.edit')}
             </Menu.Item>
+            {onTakeOutOfService && (
+              <Menu.Item value="retire" onClick={onTakeOutOfService}>
+                <LuArchive aria-hidden />
+                {t('garage.actions.takeOutOfService')}
+              </Menu.Item>
+            )}
             <Menu.Item value="delete" color="fg.error" onClick={onDelete}>
               <LuTrash2 aria-hidden />
               {t('garage.actions.delete')}

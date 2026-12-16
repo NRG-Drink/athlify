@@ -42,23 +42,12 @@ const gridFragment = graphql`
 
 interface GadgetGridProps {
   query: GadgetGrid_query$key
-  /** The item a deep link points at. */
-  highlightedId: string | null
-  /** The linked gadget is in use, so the grid loads pages until it shows it. */
-  seekHighlighted: boolean
-  scrollToHighlighted: boolean
   onOpen: (item: Gadget) => void
+  onEdit: (item: Gadget) => void
   onLoaded: (count: number) => void
 }
 
-export function GadgetGrid({
-  query,
-  highlightedId,
-  seekHighlighted,
-  scrollToHighlighted,
-  onOpen,
-  onLoaded,
-}: GadgetGridProps) {
+export function GadgetGrid({ query, onOpen, onEdit, onLoaded }: GadgetGridProps) {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
@@ -72,8 +61,7 @@ export function GadgetGrid({
     loadNext(GADGET_PAGE_SIZE, { onComplete: (error) => setFailed(error !== null) })
   }
   const canLoad = hasNext && !isLoadingNext && !failed
-  const seeking = seekHighlighted && !items.some((item) => item.id === highlightedId)
-  const { box, end } = useLoadMoreOnScroll(canLoad, items.length, loadMore, seeking)
+  const { box, end } = useLoadMoreOnScroll(canLoad, items.length, loadMore)
   const retry = () => {
     setFailed(false)
     loadMore()
@@ -85,12 +73,7 @@ export function GadgetGrid({
 
   return (
     <Box ref={box} maxH="13.5rem" overflowY="auto">
-      <GadgetTileList
-        items={items}
-        highlightedId={highlightedId}
-        scrollToHighlighted={scrollToHighlighted}
-        onOpen={onOpen}
-      />
+      <GadgetTileList items={items} onOpen={onOpen} onEdit={onEdit} />
       <Box ref={end} h="1px" />
       {isLoadingNext && (
         <Flex role="status" justify="center" align="center" gap="2" py="2">

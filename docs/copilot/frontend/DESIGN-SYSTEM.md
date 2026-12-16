@@ -374,8 +374,16 @@ repeat the section's create button.
   no dialog. Inactive cycles do not offer it.
 - **Out of service.** Retired cards and tiles carry a `bg.muted`/`fg.muted`
   badge naming the date, never red or orange.
-- **Opening an item.** A card or tile opens the edit dialog, with Delete at the
-  start of its footer.
+- **Opening an item.** Cards and tiles hold two buttons: the image (photo or
+  icon) opens the showroom, the data beside or below it opens the edit dialog.
+  Both stay quiet (only a faint hover background) and name their action in a
+  `Tooltip`.
+- **Showroom.** The image of a card or tile swaps the gallery for the item in focus: the
+  section of its kind (a back icon button in the place of the section actions),
+  the related section and Maintenance, whose toggle (watch or bike icon, solid
+  when pressed) shows the related intervals. The panel sets the photo (or a watch icon) beside name (`h1`),
+  the figures Distance, Age and Maintenance, tags and one muted line of facts.
+  Its actions live in one ⋯ menu; the panel has no text buttons.
 - **Maintenance status.** Order by the used share of the interval (distance or
   days, whichever is further), cycles without one last. Status always has translated
   text and an icon; semantic status colors are supplementary, never the only

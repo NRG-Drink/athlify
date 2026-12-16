@@ -457,7 +457,8 @@
       "actions": {
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "menuNamed": "Aktionen für «{{name}}»"
+        "menuNamed": "Aktionen für «{{name}}»",
+        "takeOutOfService": "Ausser Betrieb nehmen"
       },
       "delete": {
         "bike": {
@@ -554,6 +555,44 @@
       },
       "section": {
         "withCount": "{{label}} ({{count}})"
+      },
+      "showroom": {
+        "back": "Zurück zur Garage",
+        "distance": "Distanz",
+        "maintenance": "Wartung",
+        "age": {
+          "label": "Alter",
+          "unknown": "Unbekannt",
+          "years_one": "{{count}} Jahr",
+          "years_other": "{{count}} Jahre",
+          "months_one": "{{count}} Monat",
+          "months_other": "{{count}} Monate"
+        },
+        "purchased": "Gekauft am {{date}}",
+        "price": "Preis {{price}}",
+        "noPurchaseDate": "Kein Kaufdatum: Alle Fahrten der zugehörigen Fahrräder zählen.",
+        "addInterval": "Wartungsintervall für {{name}} hinzufügen",
+        "mount": {
+          "bike": {
+            "add": "Gadget montieren",
+            "title": "Gadgets an «{{name}}»",
+            "none": "An {{name}} sind keine Gadgets montiert."
+          },
+          "gadget": {
+            "add": "An Fahrrad montieren",
+            "title": "Fahrräder von «{{name}}»",
+            "none": "{{name}} ist an keinem Fahrrad montiert."
+          }
+        },
+        "related": {
+          "gadget": "Wartung der montierten Gadgets anzeigen",
+          "bike": "Wartung der Fahrräder anzeigen"
+        },
+        "title": "Showroom"
+      },
+      "card": {
+        "view": "Ansehen: {{name}}",
+        "showroom": "Showroom öffnen"
       }
     },
     "sources": {

@@ -6,7 +6,6 @@ import { PageEmptyState } from '../../components/Page'
 import { BikeRow } from './BikeRow'
 import { GarageSection } from './GarageSection'
 import type { Bike, Gadget } from './garageTypes'
-import { useOutOfServiceView } from './useOutOfServiceView'
 
 interface GarageBikesProps {
   active: readonly Bike[]
@@ -14,14 +13,14 @@ interface GarageBikesProps {
   /** The gadgets in use. */
   gadgets: readonly Gadget[]
   photoVersion: number
-  /** The item a deep link points at. */
-  linkedId: string | null
-  scrollToLinked: boolean
+  showRetired: boolean
+  onToggleRetired: () => void
   /** The server has more bikes than the page loaded. */
   hasMore: boolean
   addRef: Ref<HTMLButtonElement>
   onAdd: () => void
   onOpen: (item: Bike) => void
+  onEdit: (item: Bike) => void
 }
 
 export function GarageBikes({
@@ -29,17 +28,15 @@ export function GarageBikes({
   retired,
   gadgets,
   photoVersion,
-  linkedId,
-  scrollToLinked,
+  showRetired,
+  onToggleRetired,
   hasMore,
   addRef,
   onAdd,
   onOpen,
+  onEdit,
 }: GarageBikesProps) {
   const { t } = useTranslation()
-  const [showRetired, toggleRetired] = useOutOfServiceView(
-    retired.some((item) => item.id === linkedId) ? linkedId : null,
-  )
   const items = showRetired ? retired : active
 
   return (
@@ -52,7 +49,7 @@ export function GarageBikes({
         label: t('garage.bicycles.showRetired'),
         count: retired.length,
         pressed: showRetired,
-        onToggle: toggleRetired,
+        onToggle: onToggleRetired,
       }}
     >
       <Stack gap="3">
@@ -61,9 +58,8 @@ export function GarageBikes({
             items={items}
             gadgets={gadgets}
             photoVersion={photoVersion}
-            highlightedId={linkedId}
-            scrollToHighlighted={scrollToLinked}
             onOpen={onOpen}
+            onEdit={onEdit}
           />
         ) : showRetired ? (
           <Text color="fg.muted">{t('garage.bicycles.noneRetired')}</Text>

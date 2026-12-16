@@ -1,6 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { EquipmentPreviewCard, type EquipmentKind } from '../../../features/garage/EquipmentPreviewCard'
+import {
+  EquipmentPreviewCard,
+  type EquipmentKind,
+} from '../../../features/garage/EquipmentPreviewCard'
 import { renderWithRelay } from '../../utils/relay'
 
 const cycle = (overrides: Record<string, unknown>) => ({
@@ -42,18 +45,16 @@ describe('EquipmentPreviewCard', () => {
   it('shows the nickname as the header with brand and model below', async () => {
     const card = await openCard('bike', node('bike', 'Blitz', []))
 
-    expect(
-      await screen.findByRole('link', { name: 'Blitz in der Garage öffnen' }),
-    ).toHaveAttribute('href', '/garage?equipment=bike-1')
+    expect(await screen.findByRole('link', { name: 'Blitz in der Garage öffnen' })).toHaveAttribute(
+      'href',
+      '/garage/showroom?equipment=bike-1',
+    )
     expect(within(card).getByText('Canyon Grail')).toBeVisible()
     expect(screen.getByRole('img', { name: 'Fahrrad' })).toBeInTheDocument()
   })
 
   it('shows the days left when the interval has no distance', async () => {
-    await openCard(
-      'bike',
-      node('bike', null, [cycle({ intervalDays: 30, daysSinceService: 18 })]),
-    )
+    await openCard('bike', node('bike', null, [cycle({ intervalDays: 30, daysSinceService: 18 })]))
 
     expect(
       await screen.findByRole('link', { name: 'Nächste Wartung in 12 Tagen, Wartung öffnen' }),
@@ -71,7 +72,7 @@ describe('EquipmentPreviewCard', () => {
 
     expect(
       await screen.findByRole('link', { name: 'Nächste Wartung überfällig, Wartung öffnen' }),
-    ).toHaveAttribute('href', '/garage?equipment=bike-1&section=maintenance')
+    ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1&section=maintenance')
   })
 
   it('hides the maintenance row without intervals and marks a gadget with its icon', async () => {

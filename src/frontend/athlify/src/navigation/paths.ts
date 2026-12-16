@@ -6,6 +6,7 @@ export const paths = {
   activities: '/activities',
   activitiesCalendar: '/activities/calendar',
   garage: '/garage',
+  garageShowroom: '/garage/showroom',
   bodyStats: '/body-stats',
   events: '/events',
   settings: '/settings',
@@ -14,7 +15,7 @@ export const paths = {
 } as const
 
 export const garageEquipmentPath = (equipmentId: string) =>
-  `${paths.garage}?equipment=${encodeURIComponent(equipmentId)}`
+  `${paths.garageShowroom}?equipment=${encodeURIComponent(equipmentId)}`
 
 export const garageMaintenancePath = (equipmentId: string) =>
   `${garageEquipmentPath(equipmentId)}&section=maintenance`

@@ -122,16 +122,27 @@ tabs.
   the maintenance list has its own query.
 - The Out-of-service button swaps a section between its current and its retired
   items (inactive intervals for Maintenance).
-- A card or tile opens the edit dialog, which also holds Delete, until the
-  showroom ([#313](https://github.com/NRG-Drink/athlify/issues/313)) replaces
-  it.
+- The showroom has its own route, `/garage/showroom`, rendered by `GaragePage`
+  under the page title "Showroom". The only URL state is `?equipment=<id>` (with `&section=maintenance` to scroll
+  to the maintenance section), the target of the image of a card or tile and of the equipment
+  preview card of the Activities and Events tables. A known id renders
+  `GarageShowroom` from the data already loaded, so it
+  only reaches the items of the page query; an unknown or missing id redirects to
+  `/garage`, and `/garage?equipment=<id>` redirects to the showroom.
+  `useShowroomNavigation` pushes one history entry from the gallery and replaces
+  it when opening another item from the showroom, so back always returns to the gallery, and restores
+  the scroll position and the focused card there. The out-of-service toggles are
+  held by the page, so they survive the round trip.
+- In the showroom `Page` hides its header and `EquipmentPanel` brings the `h1`,
+  which takes the focus. The focused section only has the back button, and none has
+  Out of service. The maintenance list shows the intervals of the item and of its
+  related equipment in use (mounted gadgets or bicycles), inactive ones last; a
+  pressed toggle of the section hides the related ones.
+- `MountDialog` edits the mounting of the item in focus and "Take out of service"
+  sets today as deactivation date. Both send the complete input of the existing
+  update mutations.
 - Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color. The only URL state is `?equipment=<id>` (with
-  `&section=maintenance` to scroll to the maintenance section), the target of
-  the equipment preview card of the Activities and Events tables: the page
-  scrolls that card or tile into view and highlights it (`data-highlighted`),
-  switches its section to the out-of-service view when the item is retired,
-  loads further grid pages until it shows, and ignores an unknown id.
+  icon and semantic color.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -156,7 +167,7 @@ tabs.
   a rejection as a toast.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
-- Price, description and purchase date show in the edit dialog only.
+- Price, description and purchase date show in the showroom and the edit dialog.
 - The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
   uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
   bike UID. The client loads binary responses through revocable Blob URLs,
@@ -269,7 +280,8 @@ and stays on the current one inside Activities.
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
-| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos; `?equipment=` highlights one item) | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos) | Primary Navigation |
+| `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |

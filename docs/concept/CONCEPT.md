@@ -211,7 +211,18 @@ updated and deleted from one responsive overview. It is a gallery of three
 sections: Bikes, Gadgets and Maintenance. Each section has its own action to add
 an entry and one to show what is out of service (deactivated bicycles and
 gadgets, inactive maintenance intervals) instead of the current entries.
-Selecting a bicycle or gadget opens it for editing and deleting.
+
+Selecting the name or data of a bicycle or gadget opens it for editing.
+Selecting its picture switches the Garage into its **showroom**, which
+has its own address, so links and the browser's back button work. The selected
+item comes first, with its photo, names, distance, age since the purchase date,
+maintenance state, tags, purchase date, price and description. From there
+the user edits it (a bicycle's photo included), takes it out of service or deletes it. The other sections show
+only what belongs to the item: for a bicycle the gadgets mounted on it and the
+maintenance intervals of both; for a gadget the bicycles it is mounted on and the
+maintenance intervals of both. The intervals of the related equipment can be
+hidden to see those of the selected item only. Mounting and unmounting work from either side, and a new interval
+starts with the selected item.
 
 **Bicycles** are entered manually. A bicycle contains:
 
@@ -235,7 +246,7 @@ Activities can be assigned to a bicycle so that its usage and mileage can be
 analyzed on the Dashboard. Synchronization never creates or changes
 bicycles.
 
-The Garage has no detail view and no filter. A bicycle shows its distance, most
+The Garage has no filter. In the overview a bicycle shows its distance, most
 urgent maintenance state, and the names of its mounted gadgets that are not
 deactivated with their most urgent state.
 
@@ -254,7 +265,7 @@ monitors or sensors. A gadget contains the same equipment information:
 
 Gadgets can be assigned to activities and can be managed independently of
 bicycles. Which gadgets are mounted on which bicycle is edited from either side:
-in the gadget's form or in the bicycle's.
+in the gadget's form, in the bicycle's or in the showroom.
 
 A gadget shows its most urgent maintenance state and all linked bicycles. The
 Maintenance section lists the current cycles

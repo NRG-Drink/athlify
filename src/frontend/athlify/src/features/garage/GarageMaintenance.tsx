@@ -1,18 +1,26 @@
 import { Button, Stack, Text } from '@chakra-ui/react'
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuGauge, LuPlus } from 'react-icons/lu'
+import { LuBike, LuGauge, LuPlus, LuWatch } from 'react-icons/lu'
 import { PageEmptyState } from '../../components/Page'
 import { GarageSection } from './GarageSection'
 import type { MaintenanceEntry } from './maintenance'
 import { MaintenanceList } from './MaintenanceList'
 import type { MaintenanceActions } from './MaintenanceRow'
-import { useOutOfServiceView } from './useOutOfServiceView'
+import type { EquipmentKind } from './garageTypes'
 
 interface GarageMaintenanceProps extends MaintenanceActions {
   entries: readonly MaintenanceEntry[]
-  /** A deep link to the maintenance of a retired item. */
-  linkedRetiredId: string | null
+  /** The item in focus; the list then holds its intervals, inactive ones included. */
+  focusName?: string
+  /** The intervals of the equipment related to the item in focus, which can be hidden. */
+  related?: {
+    kind: EquipmentKind
+    shown: boolean
+    onToggle: () => void
+  }
+  showInactive: boolean
+  onToggleInactive: () => void
   /** There is equipment an interval can belong to. */
   canAdd: boolean
   /** The server has more gadgets than the page loaded, so their intervals are missing. */
@@ -23,7 +31,10 @@ interface GarageMaintenanceProps extends MaintenanceActions {
 
 export function GarageMaintenance({
   entries,
-  linkedRetiredId,
+  focusName,
+  related,
+  showInactive,
+  onToggleInactive,
   canAdd,
   shownGadgets,
   addRef,
@@ -31,19 +42,21 @@ export function GarageMaintenance({
   ...actions
 }: GarageMaintenanceProps) {
   const { t } = useTranslation()
-  const [showInactive, toggleInactive] = useOutOfServiceView(linkedRetiredId)
   const inactive = entries.filter(({ cycle }) => cycle.status === 'INACTIVE')
   const active = entries.filter(({ cycle }) => cycle.status !== 'INACTIVE')
 
+  const focused = focusName !== undefined
+  const listed = focused ? [...active, ...inactive] : active
+
   const content = () => {
-    if (showInactive) {
+    if (showInactive && !focused) {
       return inactive.length > 0 ? (
         <MaintenanceList entries={inactive} {...actions} />
       ) : (
         <Text color="fg.muted">{t('garage.maintenance.noneInactive')}</Text>
       )
     }
-    if (active.length === 0) {
+    if (listed.length === 0) {
       return (
         <PageEmptyState
           icon={LuGauge}
@@ -60,21 +73,39 @@ export function GarageMaintenance({
         />
       )
     }
-    return <MaintenanceList entries={active} {...actions} />
+    return <MaintenanceList entries={listed} {...actions} />
   }
 
   return (
     <GarageSection
       id="garage-maintenance-heading"
       title={t('garage.maintenance.title')}
-      add={{ label: t('garage.maintenance.add'), onClick: onAdd, disabled: !canAdd }}
-      addRef={addRef}
-      outOfService={{
-        label: t('garage.maintenance.showInactive'),
-        count: inactive.length,
-        pressed: showInactive,
-        onToggle: toggleInactive,
+      add={{
+        label: focused
+          ? t('garage.showroom.addInterval', { name: focusName })
+          : t('garage.maintenance.add'),
+        onClick: onAdd,
+        disabled: !canAdd,
       }}
+      addRef={addRef}
+      toggle={
+        related && {
+          label: t(`garage.showroom.related.${related.kind}`),
+          icon: related.kind === 'gadget' ? LuWatch : LuBike,
+          pressed: related.shown,
+          onToggle: related.onToggle,
+        }
+      }
+      outOfService={
+        focused
+          ? undefined
+          : {
+              label: t('garage.maintenance.showInactive'),
+              count: inactive.length,
+              pressed: showInactive,
+              onToggle: onToggleInactive,
+            }
+      }
     >
       <Stack gap="3">
         {content()}

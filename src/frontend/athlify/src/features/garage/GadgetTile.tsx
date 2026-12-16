@@ -1,22 +1,21 @@
-import { Stack, Text, chakra } from '@chakra-ui/react'
+import { Flex, Stack, Text, VisuallyHidden, chakra } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import { Tooltip } from '../../components/ui/tooltip'
 import { LuWatch } from 'react-icons/lu'
 import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { DeactivatedBadge } from './DeactivatedBadge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import type { Gadget } from './garageTypes'
-import { useScrollIntoViewWhen } from './useScrollIntoViewWhen'
 
 interface GadgetTileProps {
   gadget: Gadget
-  highlighted: boolean
-  scrollTo: boolean
   onOpen: () => void
+  onEdit: () => void
 }
 
-export function GadgetTile({ gadget, highlighted, scrollTo, onOpen }: GadgetTileProps) {
+export function GadgetTile({ gadget, onOpen, onEdit }: GadgetTileProps) {
   const { t } = useTranslation()
-  const ref = useScrollIntoViewWhen<HTMLButtonElement>(scrollTo)
+  const name = equipmentLabel(gadget)
   const subtitle = [
     gadget.nickname ? brandAndModel(gadget) : null,
     gadget.bikes.length > 0
@@ -27,45 +26,64 @@ export function GadgetTile({ gadget, highlighted, scrollTo, onOpen }: GadgetTile
     .join(' · ')
 
   return (
-    <chakra.button
-      ref={ref}
-      type="button"
-      onClick={onOpen}
-      data-equipment-id={gadget.id}
-      data-highlighted={highlighted ? '' : undefined}
-      display="flex"
-      alignItems="center"
-      gap="3"
-      w="full"
+    <Flex
       h="full"
       minH="16"
-      px="3"
-      py="2"
-      textAlign="start"
-      cursor="pointer"
       bg="bg.panel"
       borderWidth="1px"
       borderColor="border"
       borderRadius="l3"
       _hover={{ borderColor: 'border.emphasized' }}
-      _highlighted={{
-        borderColor: 'colorPalette.solid',
-        bg: 'colorPalette.subtle',
-      }}
     >
-      <LuWatch aria-hidden />
-      <Stack as="span" gap="0" flex="1" minW="0">
-        <Text as="span" fontWeight="semibold" truncate>
-          {equipmentLabel(gadget)}
-        </Text>
-        {subtitle && (
-          <Text as="span" textStyle="sm" color="fg.muted" truncate>
-            {subtitle}
-          </Text>
-        )}
-        <DeactivatedBadge date={gadget.deactivationDate} />
-      </Stack>
-      <EquipmentStatusBadge cycles={gadget.maintenanceCycles} />
-    </chakra.button>
+      <Tooltip content={t('garage.card.showroom')} openDelay={300}>
+        <chakra.button
+          type="button"
+          onClick={onOpen}
+          data-equipment-id={gadget.id}
+          aria-label={t('garage.card.view', { name })}
+          display="grid"
+          placeItems="center"
+          flexShrink="0"
+          w="10"
+          m="2"
+          me="0"
+          cursor="pointer"
+          color="fg.muted"
+          borderRadius="l2"
+          _hover={{ bg: 'bg.subtle', color: 'fg' }}
+        >
+          <LuWatch aria-hidden />
+        </chakra.button>
+      </Tooltip>
+      <Tooltip content={t('garage.actions.edit')} openDelay={300}>
+        <chakra.button
+          type="button"
+          onClick={onEdit}
+          display="flex"
+          alignItems="center"
+          gap="3"
+          flex="1"
+          minW="0"
+          px="3"
+          py="2"
+          textAlign="start"
+          cursor="pointer"
+          borderRadius="l3"
+          _hover={{ bg: 'bg.subtle' }}
+        >
+          <Stack as="span" gap="0" flex="1" minW="0">
+            <Text as="span" fontWeight="semibold" truncate>
+              {name}
+            </Text>
+            <Text as="span" textStyle="sm" color="fg.muted" minH="1lh" truncate>
+              {subtitle}
+            </Text>
+            <DeactivatedBadge date={gadget.deactivationDate} />
+          </Stack>
+          <EquipmentStatusBadge cycles={gadget.maintenanceCycles} />
+          <VisuallyHidden>{t('garage.actions.edit')}</VisuallyHidden>
+        </chakra.button>
+      </Tooltip>
+    </Flex>
   )
 }
