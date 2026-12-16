@@ -12,7 +12,7 @@ import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
-import { knownIds, type FilterOption } from './activityFilters'
+import { hasActivityFilters, knownIds, type FilterOption } from './activityFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { useCreateActivityType } from '../../hooks/useCreateActivityType'
@@ -132,7 +132,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
   const latest = queryData.latest?.nodes?.[0]
 
   const filtered =
-    Object.keys(query.filters).length > 0 ||
+    hasActivityFilters(query.filters) ||
     Object.keys(query.gridFilters).length > 0 ||
     Boolean(query.quickFilter || query.fromFilter || query.toFilter)
 

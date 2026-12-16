@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   activityFiltersToWhere,
   applyActivityFilters,
+  hasActivityFilters,
   parseActivityFilters,
   setActivityFilterValues,
   knownIds,
@@ -9,6 +10,18 @@ import {
 } from '../../../features/activities/activityFilters'
 
 describe('activity filters', () => {
+  it('counts no filter while no value is ticked', () => {
+    expect(hasActivityFilters({})).toBe(false)
+    expect(hasActivityFilters(parseActivityFilters(new URLSearchParams()))).toBe(false)
+  })
+
+  it.each(['type=type-indoor', 'bike=bike-1', 'tag=tag-1', 'wind=2'])(
+    'counts %s as a filter',
+    (search) => {
+      expect(hasActivityFilters(parseActivityFilters(new URLSearchParams(search)))).toBe(true)
+    },
+  )
+
   it('parses every repeated value and ignores invalid enum values', () => {
     expect(
       parseActivityFilters(
@@ -54,7 +67,9 @@ describe('activity filters', () => {
     expect(setActivityFilterValues({}, 'type', ['type-road', 'type-gravel'])).toEqual({
       typeIds: ['type-road', 'type-gravel'],
     })
-    expect(setActivityFilterValues({ typeIds: ['type-road'] }, 'type', [])).toEqual({ typeIds: undefined })
+    expect(setActivityFilterValues({ typeIds: ['type-road'] }, 'type', [])).toEqual({
+      typeIds: undefined,
+    })
     expect(setActivityFilterValues({ winds: [1] }, 'tag', ['tag-1'])).toEqual({
       winds: [1],
       tagIds: ['tag-1'],
@@ -62,7 +77,9 @@ describe('activity filters', () => {
   })
 
   it('reads the old wind names from URLs and saved filters as numbers', () => {
-    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual([1, 5, 3])
+    expect(parseActivityFilters(new URLSearchParams('wind=CALM&wind=STORMY&wind=3')).winds).toEqual(
+      [1, 5, 3],
+    )
     expect(setActivityFilterValues({}, 'wind', ['LIGHT', 'bad'])).toEqual({ winds: [2] })
   })
 
@@ -101,10 +118,7 @@ describe('filters that name types and tags', () => {
     const known = { typeIds: new Set(['type-road']), tagIds: new Set<string>() }
 
     expect(
-      pruneActivityFilters(
-        { typeIds: ['type-road', 'gone'], tagIds: ['gone'], winds: [1] },
-        known,
-      ),
+      pruneActivityFilters({ typeIds: ['type-road', 'gone'], tagIds: ['gone'], winds: [1] }, known),
     ).toEqual({ typeIds: ['type-road'], tagIds: undefined, winds: [1] })
   })
 

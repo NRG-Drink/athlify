@@ -192,6 +192,16 @@ describe('ActivitiesPage', () => {
     expect(await screen.findByRole('button', { name: 'Aktivität erfassen' })).toBeInTheDocument()
   })
 
+  it('tells an account without activities that there are none yet', async () => {
+    renderWithRelay(<ActivitiesPage />, () => response([]), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
+    expect(screen.queryByText('Keine passenden Aktivitäten')).not.toBeInTheDocument()
+  })
+
   it('shows the filtered empty state and resets filters without changing the sort', async () => {
     const { calls, router, user } = renderWithRelay(<ActivitiesPage />, () => response([]), {
       path: '/activities?type=type-indoor&sort=-distance',
@@ -207,6 +217,7 @@ describe('ActivitiesPage', () => {
     const resetButtons = await screen.findAllByRole('button', { name: 'Filter zurücksetzen' })
     await user.click(resetButtons[0])
     expect(router.state.location.search).toBe('?sort=-distance')
+    expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
   })
 
   it('shows localized date and start time in the date cell without a source column', async () => {
