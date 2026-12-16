@@ -352,16 +352,20 @@ repeat the section's create button.
   the section shows only its retired items or inactive intervals.
 - **Bikes.** One row that scrolls sideways, freely and without snapping, with a
   thin scrollbar in `border.emphasized`; the mouse can also drag the row (a drag
-  does not open a card). Each card is one button using
+  does not open a card). Each card uses
   `bg.panel`, hairline `border`, `l3` and padding `3`, with no shadow or
   coloured left border.
 - **Photo.** A panel of fixed height `32` uses `bg.subtle` and `l2`; contain the
   image without cropping, and show a bicycle icon when no photo is available.
   It is decorative, as the card names the bike.
-- **Card content.** Name with the tags on the right, brand and model, the total
+- **Card content.** Four rows of one line each, so everything sits at the same
+  place on every card: name with the tags on the right (tags that do not fit
+  fold into "+N"), brand and model (empty without a nickname), the total
   distance (`kpi` and unit) beside the bike's status badge with a bike icon, and
-  the mounted gadgets (one truncated line, "Gadgets: keine" without any) beside
-  their worst status with a gadget icon. A screen reader hears which the badge
+  the mounted gadgets ("Gadgets: keine" without any) beside their worst status
+  with a gadget icon. Long text ends in an ellipsis; the tooltip of the data
+  area shows name, model and gadgets in full above "Bearbeiten". Status words
+  are short ("OK", "2 fällig", "1 bald"). A screen reader hears which the badge
   belongs to.
 - **Gadgets.** Tile buttons in three columns (one on phones): icon, name,
   "model · An <Fahrräder>" and status badge, no distance. The grid scrolls in a

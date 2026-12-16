@@ -20,6 +20,8 @@ interface ChipListProps {
    * measured. Without it every chip flows in the parent's wrapping row.
    */
   limit?: number
+  /** Where the one-line chips sit when they do not fill their container. */
+  align?: 'start' | 'end'
 }
 
 /** The gap between chips in pixels, which is Chakra spacing 1. */
@@ -97,7 +99,7 @@ function measuredFit(width: number, widths: readonly number[], moreWidth: number
 
 const offscreen = { visibility: 'hidden', position: 'absolute', pointerEvents: 'none' } as const
 
-function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: number }) {
+function FittingChips({ items, limit, align = 'start' }: ChipListProps) {
   const { t } = useTranslation()
   const { container, chips, more, fit } = useFittingChips(
     items.map((item) => item.label).join('\n'),
@@ -136,6 +138,7 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
       gap={`${CHIP_GAP}px`}
       wrap="nowrap"
       align="center"
+      justify={align === 'end' ? 'flex-end' : 'flex-start'}
       overflow="hidden"
       position="relative"
       w="full"
@@ -244,9 +247,9 @@ function FittingChips({ items, limit }: { items: readonly ChipItem[]; limit?: nu
   )
 }
 
-export function ChipList({ items, limit }: ChipListProps) {
+export function ChipList({ items, limit, align }: ChipListProps) {
   if (items.length === 0) return null
-  if (limit !== undefined) return <FittingChips items={items} limit={limit} />
+  if (limit !== undefined) return <FittingChips items={items} limit={limit} align={align} />
 
   return items.map((item) => (
     <Tag.Root key={item.id} size="sm" variant="subtle" colorPalette={item.colorPalette} maxW="full">
@@ -260,13 +263,14 @@ export function ChipList({ items, limit }: ChipListProps) {
 interface TagChipsProps {
   tags: readonly { id: string; name: string; color?: string | null }[]
   limit?: number
+  align?: 'start' | 'end'
 }
 
-export function TagChips({ tags, limit }: TagChipsProps) {
+export function TagChips({ tags, limit, align }: TagChipsProps) {
   const items = tags.map((tag) => ({
     id: tag.id,
     label: tag.name,
     colorPalette: tagColorPalette(tag.id, tag.color),
   }))
-  return <ChipList items={items} limit={limit} />
+  return <ChipList items={items} limit={limit} align={align} />
 }
