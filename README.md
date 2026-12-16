@@ -99,8 +99,9 @@ are recorded as ADRs (see [Documentation](#documentation)).
   documentation rules.
 - [PWA evaluation](docs/PWA-EVALUATION.md): whether and how Athlify becomes an
   installable web app.
-- [Submission triage](docs/review/SUBMISSION-TRIAGE.md): open work ranked
-  before submission, with screenshots of the app.
+- School documents: [assignment](docs/administration/Projekt_2.pdf),
+  [project proposal](docs/administration/mail_submit-project.md) and
+  [early UI mockup](docs/administration/AthlifyV2.html).
 
 ## Getting Started & Installation
 

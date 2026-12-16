@@ -46,10 +46,9 @@ backend:
   web app ([#203](https://github.com/NRG-Drink/athlify/issues/203): service
   worker, offline use, installability).
 
-A spike for the submission triage ran Playwright from its official Docker
-image against the Compose stack (see
-[`SUBMISSION-TRIAGE.md`](../../review/SUBMISSION-TRIAGE.md#playwright-evaluation-204)).
-It controlled window size, language and color scheme without installing a
+A spike for [#204](https://github.com/NRG-Drink/athlify/issues/204) ran
+Playwright from its official Docker image against the Compose stack. It
+controlled window size, language and color scheme without installing a
 browser. Role and label selectors worked with the German texts from the
 locale file. Friction: hidden checkbox inputs needed a forced click, AG Grid
 renders only the visible rows and columns, and assertions right after a
