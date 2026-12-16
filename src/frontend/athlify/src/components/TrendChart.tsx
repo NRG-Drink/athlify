@@ -1,4 +1,4 @@
-import { Box, Button, Center, Flex, Grid, Stack, Text, useBreakpointValue } from '@chakra-ui/react'
+import { Box, Button, Center, Flex, Grid, Stack, Text } from '@chakra-ui/react'
 import { memo, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -115,7 +115,6 @@ export const TrendChart = memo(function TrendChart({
   const format = useFormat()
   const [hoveredIndex, setHoveredIndex] = useState<number>()
   const [tooltipLayer, setTooltipLayer] = useState<HTMLDivElement | null>(null)
-  const maxTicks = useBreakpointValue({ base: 4, md: 10 }) ?? 4
   const data = useMemo<Row[]>(
     () =>
       buckets.map((bucket) => {
@@ -165,7 +164,6 @@ export const TrendChart = memo(function TrendChart({
   }
 
   const labelByKey = new Map(buckets.map((bucket) => [bucket.key, bucket.label]))
-  const interval = Math.max(0, Math.ceil(buckets.length / maxTicks) - 1)
   const activeRow = data[activeIndex ?? hoveredIndex ?? -1]
   const changeHoveredIndex = (hovered: number | undefined) => {
     const index =
@@ -199,7 +197,8 @@ export const TrendChart = memo(function TrendChart({
             <XAxis
               dataKey="key"
               tickFormatter={(key: string) => labelByKey.get(key) ?? key}
-              interval={interval}
+              interval="equidistantPreserveStart"
+              minTickGap={24}
               axisLine={false}
               tickLine={false}
               tickMargin={8}

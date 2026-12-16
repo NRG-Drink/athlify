@@ -166,7 +166,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         namespace="activities"
         filters={pageState.filters}
         views={pageState.views}
-        defaultOpen
+        columnFilterCount={Object.keys(pageState.filterModel).length}
       />
       <ActivitiesTable
         query={query}

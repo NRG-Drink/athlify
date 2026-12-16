@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ControlsPanel, type ControlsPanelProps } from '../../components/ControlsPanel'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
+import { mockPhoneViewport } from '../utils/mockPhoneViewport'
 
 function renderPanel(props: Partial<ControlsPanelProps> = {}) {
   const user = userEvent.setup()
@@ -18,7 +19,7 @@ function renderPanel(props: Partial<ControlsPanelProps> = {}) {
 
 describe('ControlsPanel', () => {
   it('opens and closes from its heading', async () => {
-    const { user, toggle } = renderPanel({ defaultOpen: true })
+    const { user, toggle } = renderPanel()
     expect(toggle()).toHaveAttribute('aria-expanded', 'true')
 
     await user.click(toggle())
@@ -36,13 +37,46 @@ describe('ControlsPanel', () => {
     expect(toggle()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('shows the summary only when one is given', () => {
-    renderPanel({ summary: '2 Filter aktiv' })
+  it('starts open on a wide screen while the user has not chosen', () => {
+    const { toggle } = renderPanel({ open: null })
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it.each([{}, { open: null }])('starts folded on a phone without a choice (%o)', (props) => {
+    mockPhoneViewport()
+    const { toggle } = renderPanel(props)
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps the choice of the user on a phone', () => {
+    mockPhoneViewport()
+    const { toggle } = renderPanel({ open: true })
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('reports the opposite of the start state when an unchosen panel is used', async () => {
+    mockPhoneViewport()
+    const onOpenChange = vi.fn()
+    const { user, toggle } = renderPanel({ open: null, onOpenChange })
+
+    await user.click(toggle())
+
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    await waitFor(() => expect(toggle()).toHaveAttribute('aria-expanded', 'true'))
+  })
+
+  it('shows the summary only while folded', async () => {
+    mockPhoneViewport()
+    const { user, toggle } = renderPanel({ summary: '2 Filter aktiv' })
     expect(screen.getByText('2 Filter aktiv')).toBeInTheDocument()
+
+    await user.click(toggle())
+
+    await waitFor(() => expect(screen.queryByText('2 Filter aktiv')).not.toBeInTheDocument())
   })
 
   it('shows no summary by default', () => {
-    renderPanel()
+    renderPanel({ open: false })
     expect(screen.queryByText(/Filter aktiv/)).not.toBeInTheDocument()
   })
 })

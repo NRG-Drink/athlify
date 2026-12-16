@@ -124,7 +124,7 @@ export function BodyStatsChart({
       onRetry={data.retry}
       controls={
         <Flex align="center" wrap="wrap" gap="2">
-          <Flex role="group" aria-label={t('bodyStats.chart.grouping')} gap="1">
+          <Flex role="group" aria-label={t('bodyStats.chart.grouping')} wrap="wrap" gap="1">
             {[null, ...chartGroupings].map((grouping) => {
               const allowed = grouping === null || view.allowedGroupings.includes(grouping)
               const pressed =

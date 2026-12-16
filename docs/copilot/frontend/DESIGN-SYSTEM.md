@@ -178,8 +178,12 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
   "Seit Jahresbeginn" and "Filter zurücksetzen". The labels live under
   `pageControls.*`, not per page.
 - **Dashboard** puts its own preset and filter chips into the panel.
-- **Open state.** Events, Body-Stats and the Dashboard remember whether the
-  panel is open; Activities opens it on every visit.
+- **Open state.** Events, Body-Stats and the Dashboard remember the user's
+  choice to open or fold the panel; Activities does not. Without a choice the
+  panel starts folded below `md` and open from `md`.
+- **Folded hint.** A folded panel says what applies in its heading row: the
+  number of active filters ("2 Filter aktiv"), on the Dashboard the quick
+  period or the dates of the range, plus that number for types and tags.
 - **Below the panel** grid lists show `GridToolbar` (count, add button, column
   picker) and the grid.
 
@@ -438,8 +442,8 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled, with an optional `summary` in its heading row. |
-| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`. |
+| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled. Without a chosen state it starts folded below `md`; an optional `summary` shows in its heading row while it is folded. |
+| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`; builds the folded panel's hint from the quick filter, the date range and the number of filtered columns (`columnFilterCount`). The filters take one column below `md`, two from `md` and one row from `lg`. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |

@@ -39,15 +39,29 @@ const views: SavedViewControls<View> = {
   onRetry: vi.fn(),
 }
 
-function renderControls() {
+function renderControls({
+  columnFilterCount = 0,
+  open,
+  values = {},
+}: {
+  columnFilterCount?: number
+  open?: boolean
+  values?: Partial<GridPageFilterControls>
+} = {}) {
   const user = userEvent.setup()
-  const filters = filterControls()
+  const filters = { ...filterControls(), ...values }
   const router = createMemoryRouter([
     {
       path: '/',
       element: (
         <ChakraProviderAthlify>
-          <GridPageControls namespace="events" filters={filters} views={views} defaultOpen />
+          <GridPageControls
+            namespace="events"
+            filters={filters}
+            views={views}
+            columnFilterCount={columnFilterCount}
+            open={open}
+          />
         </ChakraProviderAthlify>
       ),
     },
@@ -58,6 +72,27 @@ function renderControls() {
 }
 
 describe('GridPageControls', () => {
+  it('counts the active filters in the heading of the folded panel', () => {
+    renderControls({ open: false, columnFilterCount: 1, values: { quickFilter: 'Tour' } })
+
+    expect(screen.getByRole('button', { name: /2 Filter aktiv/ })).toBeInTheDocument()
+  })
+
+  it('counts the date range as one filter', () => {
+    renderControls({
+      open: false,
+      values: { fromFilter: '2026-01-01', toFilter: '2026-12-31' },
+    })
+
+    expect(screen.getByRole('button', { name: /1 Filter aktiv/ })).toBeInTheDocument()
+  })
+
+  it('shows no hint without filters', () => {
+    renderControls({ open: false })
+
+    expect(screen.queryByText(/Filter aktiv/)).not.toBeInTheDocument()
+  })
+
   it('passes the filter input and actions to the page', async () => {
     const { user, filters } = renderControls()
 

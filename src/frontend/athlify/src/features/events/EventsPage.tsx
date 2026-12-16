@@ -86,6 +86,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         namespace="events"
         filters={state.filters}
         views={state.views}
+        columnFilterCount={Object.keys(state.filterModel).length}
         open={preferences.controlsOpen}
         onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
       />

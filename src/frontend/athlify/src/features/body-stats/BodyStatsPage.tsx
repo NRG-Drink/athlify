@@ -114,6 +114,7 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
             namespace="bodyStats"
             filters={state.filters}
             views={state.views}
+            columnFilterCount={Object.keys(state.filterModel).length}
             open={preferences.controlsOpen}
             onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
           />

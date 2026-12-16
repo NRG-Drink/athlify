@@ -4,6 +4,7 @@ import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
 import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
+import { mockPhoneViewport } from '../../utils/mockPhoneViewport'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
@@ -132,6 +133,36 @@ describe('DashboardPage', () => {
     expect(cell(grid, '2026-11-02', 'weight')).toHaveTextContent('72.0')
     expect(cell(grid, '2026-11-02', 'events')).toHaveTextContent('Sturz am Pass')
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
+  })
+
+  it('names the period and the active filters on the folded panel', async () => {
+    mockPhoneViewport()
+    renderWithRelay(<DashboardPage />, handler(), { path: '/?period=ytd&tag=t1' })
+
+    expect(
+      await screen.findByRole('button', { name: /Ansichten & Filter.*YTD · 1 Filter aktiv/ }),
+    ).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('names the dates of a custom range on the folded panel', async () => {
+    mockPhoneViewport()
+    renderWithRelay(<DashboardPage />, handler(), { path })
+
+    expect(
+      await screen.findByRole('button', { name: /01\.11\.2026 – 30\.11\.2026/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the panel unchosen when another choice is remembered', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await user.click(screen.getByRole('button', { name: 'Diagramm hinzufügen' }))
+
+    await waitFor(() => expect(storedCharts()).toHaveLength(2))
+    expect(
+      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
+    ).toMatchObject({ controlsOpen: null })
   })
 
   it('explains the period column in a tooltip on its header', async () => {

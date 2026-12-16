@@ -4,11 +4,11 @@ export const EVENTS_PREFERENCES_STORAGE_KEY = 'athlify.events.preferences.v1'
 
 /** Page choices that the browser remembers; filters stay in the URL so a link reproduces a view. */
 export interface EventsPreferences {
-  /** Whether the filter and view panel above the grid is expanded. */
-  controlsOpen: boolean
+  /** Whether the filter and view panel above the grid is expanded; null while the user has not chosen. */
+  controlsOpen: boolean | null
 }
 
-export const defaultEventsPreferences: EventsPreferences = { controlsOpen: true }
+export const defaultEventsPreferences: EventsPreferences = { controlsOpen: null }
 
 export function parseEventsPreferences(raw: string | null): EventsPreferences {
   if (!raw) return defaultEventsPreferences
@@ -17,8 +17,7 @@ export function parseEventsPreferences(raw: string | null): EventsPreferences {
     if (typeof value !== 'object' || value === null) return defaultEventsPreferences
     const { controlsOpen } = value as Record<string, unknown>
     return {
-      controlsOpen:
-        typeof controlsOpen === 'boolean' ? controlsOpen : defaultEventsPreferences.controlsOpen,
+      controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
     }
   } catch {
     return defaultEventsPreferences

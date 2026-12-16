@@ -1,12 +1,13 @@
 import { Box, Button, Field, Flex, Stack, Text } from '@chakra-ui/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFormat } from '../../i18n/useFormat'
 import { BorderedGroup } from '../../components/BorderedGroup'
 import { ControlsPanel } from '../../components/ControlsPanel'
 import { RelativeDateField } from '../../components/RelativeDateField'
 import { groupings } from '../../lib/aggregate'
 import { compareModes, type CompareMode } from '../../lib/compareRange'
-import { periods } from '../../lib/period'
+import { dateFromKey, periods } from '../../lib/period'
 import { toggleId } from '../../lib/ids'
 import { SavedViewsFeedback } from '../../components/saved-views/SavedViewsFeedback'
 import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
@@ -29,7 +30,7 @@ interface DashboardFiltersProps {
   types: DashboardFilterList
   tags: DashboardFilterList
   views: SavedViewControls<DashboardView>
-  open: boolean
+  open: boolean | null
   onOpenChange: (open: boolean) => void
 }
 
@@ -121,6 +122,7 @@ export function DashboardFilters({
   onOpenChange,
 }: DashboardFiltersProps) {
   const { t } = useTranslation()
+  const format = useFormat()
   const viewTexts: SavedViewTexts = {
     group: t('dashboard.filters.preset'),
     select: t('dashboard.filters.preset'),
@@ -158,10 +160,28 @@ export function DashboardFilters({
   const unbounded = state.range.from === ALL_SINCE
   const compareMode = state.compare?.mode
   const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
+  const periodText = state.period
+    ? t(`dashboard.filters.periods.${state.period}`)
+    : t('dashboard.compare.rangeDates', {
+        fromDate: unbounded ? '…' : format.date(dateFromKey(state.range.from)),
+        toDate: format.date(dateFromKey(state.range.to)),
+      })
+  const activeFilterCount = [state.filters.typeIds, state.filters.tagIds].filter(
+    (ids) => ids?.length,
+  ).length
+  const summary =
+    activeFilterCount > 0
+      ? `${periodText} · ${t('pageControls.activeFilters', { count: activeFilterCount })}`
+      : periodText
 
   return (
-    <ControlsPanel title={t('pageControls.title')} open={open} onOpenChange={onOpenChange}>
-      <Box w={{ base: 'full', md: 'auto' }}>
+    <ControlsPanel
+      title={t('pageControls.title')}
+      summary={summary}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <Box w={{ base: 'full', md: 'auto' }} minW="0">
         <SavedViewPicker views={views} texts={viewTexts} size="sm" />
       </Box>
       <SavedViewsFeedback views={views} texts={viewTexts} />
@@ -182,7 +202,11 @@ export function DashboardFilters({
                 </Button>
               ))}
             </ChipGroup>
-            <Flex gap="2" w={{ base: 'full', sm: 'auto' }}>
+            <Flex
+              direction={{ base: 'column', sm: 'row' }}
+              gap="2"
+              w={{ base: 'full', sm: 'auto' }}
+            >
               <RangeField
                 label={t('dashboard.filters.from')}
                 committed={state.rangeInput.from}
