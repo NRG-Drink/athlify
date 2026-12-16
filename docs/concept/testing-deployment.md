@@ -17,8 +17,18 @@ configuration for self-hosting.
 | Unit tests | Individual services, analyses and UI components |
 | Integration tests | Interaction of API, data access and Wahoo integration (against a scripted client) |
 | API tests | Contract-compliant behavior of domain endpoints |
-| End-to-end tests | Login, synchronization, activity management and dashboard |
+| End-to-end tests | First-run setup, sign-in and session, ownership between users, activity management, Garage photos, layout at phone width |
 | Manual tests | Usability, responsive presentation and visual consistency |
+
+End-to-end tests are not set up yet. They are planned as a small Playwright
+suite that drives the built app against the Compose stack in a real browser
+([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)). It covers
+only what component and endpoint tests cannot: the refresh-token cookie across
+reloads and tabs, the UI against the real backend, two users at the same time,
+real layout and the deployed container. Calculations, validation and component
+behavior stay in Vitest and TUnit. Wahoo synchronization stays in backend
+tests against a local stand-in; at most the connect and callback UI is tested
+end to end.
 
 The most important user flows are login, synchronization, manual activity
 entry, Garage, Body-Stats, Events and Dashboard. Tests must also cover
