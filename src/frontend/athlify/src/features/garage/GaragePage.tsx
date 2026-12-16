@@ -1,5 +1,5 @@
 import { Stack } from '@chakra-ui/react'
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -36,8 +36,8 @@ import {
   type EquipmentKind,
   type MaintenanceCycle,
 } from './garageTypes'
-import { maintenanceEntries, type MaintenanceEntry } from './maintenance'
 import { MaintenanceFormDialog } from './MaintenanceFormDialog'
+import { MAINTENANCE_PAGE_SIZE } from './MaintenanceList'
 import { equipmentValue, serviceInput } from './maintenanceValues'
 import { PhotoRetryAlert } from './PhotoRetryAlert'
 import { deleteBikePhoto, putBikePhoto } from './bikePhotoApi'
@@ -47,6 +47,9 @@ import type { GaragePageQuery as GaragePageQueryType } from './__generated__/Gar
 const pageQuery = graphql`
   query GaragePageQuery($gridCount: Int!, $today: LocalDate!) {
     ...GadgetGrid_query @arguments(count: $gridCount, today: $today)
+    inactiveCycles: maintenanceCycles(first: 1, status: [INACTIVE]) {
+      totalCount
+    }
     tags(first: 200) {
       __id
       nodes {
@@ -114,6 +117,8 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
   const addCycleRef = useRef<HTMLButtonElement>(null)
   const loadedGadgets = useRef(GADGET_PAGE_SIZE)
   const [gridCount, setGridCount] = useState(GADGET_PAGE_SIZE)
+  const loadedCycles = useRef(MAINTENANCE_PAGE_SIZE)
+  const [cycleCount, setCycleCount] = useState(MAINTENANCE_PAGE_SIZE)
   const focusAfterDeleteRef = useRef<RefObject<HTMLElement | null> | null>(null)
   const [retiredBikesShown, setRetiredBikesShown] = useState(false)
   const [retiredGadgetsShown, setRetiredGadgetsShown] = useState(false)
@@ -140,8 +145,12 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
   const reportLoadedGadgets = useCallback((count: number) => {
     loadedGadgets.current = count
   }, [])
+  const reportLoadedCycles = useCallback((count: number) => {
+    loadedCycles.current = count
+  }, [])
   const reload = () => {
     setGridCount(loadedCount())
+    startTransition(() => setCycleCount(Math.max(loadedCycles.current, MAINTENANCE_PAGE_SIZE)))
     refresh()
   }
   const [searchParams] = useSearchParams()
@@ -152,7 +161,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
 
   const bikes = (data.bikes.nodes ?? []).map(withEquipmentFields)
   const gadgets = (data.gadgets.nodes ?? []).map(withEquipmentFields)
-  const cycles = maintenanceEntries([...bikes, ...gadgets])
   const retired = (item: EquipmentItem) => isDeactivated(item, today)
   const activeBikes = bikes.filter((item) => !retired(item))
   const activeGadgets = gadgets.filter((item) => !retired(item))
@@ -212,8 +220,9 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
     reload()
   }
 
-  const logService = ({ cycle }: MaintenanceEntry, date: string, onSaved: () => void) => {
+  const logService = (cycle: MaintenanceCycle, date: string, onSaved: () => void) => {
     mutations.updateCycle(cycle.id, serviceInput(cycle, date), {
+      quiet: true,
       onSuccess: () => {
         onSaved()
         reload()
@@ -278,7 +287,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
 
     return (
       <GarageMaintenance
-        entries={focused ? maintenanceEntries([focused, ...(relatedShown ? related : [])]) : cycles}
         related={
           focused && related.length > 0
             ? {
@@ -288,17 +296,21 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
               }
             : undefined
         }
-        focusName={focused && equipmentLabel(focused)}
+        focus={focused && { kind: kindOf(focused), id: focused.id, name: equipmentLabel(focused) }}
+        inactiveCount={data.inactiveCycles.totalCount}
+        count={cycleCount}
+        fetchKey={fetchKey}
+        onLoaded={reportLoadedCycles}
+        onRetry={refresh}
         showInactive={inactiveShown}
         onToggleInactive={() => setInactiveShown((shown) => !shown)}
         canAdd={hasEquipment}
-        shownGadgets={data.gadgets.pageInfo.hasNextPage ? gadgets.length : null}
         addRef={addCycleRef}
         busy={mutations.isSaving}
         onAdd={addCycle}
         onLogService={logService}
-        onEdit={({ cycle }) => setDialog({ kind: 'maintenance', item: cycle })}
-        onDelete={({ cycle }) => deleteCycle(cycle)}
+        onEdit={(cycle) => setDialog({ kind: 'maintenance', item: cycle })}
+        onDelete={deleteCycle}
       />
     )
   }

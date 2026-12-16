@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { chooseAdd, openEquipment, toggleInPicker } from './garageActions'
-import { bicycle, gadget, garage } from './garageFixtures'
+import { bicycle, gadget, garage, withMaintenance } from './garageFixtures'
 
 vi.mock('../../../features/garage/bikePhotoApi', () => ({
   getBikePhoto: vi.fn().mockResolvedValue(null),
@@ -25,7 +25,10 @@ function renderPage(
 ) {
   const handler: Handler = (operation) =>
     operation === 'GaragePageQuery' ? garage(data) : (mutations[operation]?.() ?? { data: null })
-  return renderWithRelay(<GaragePage />, handler, { path: '/garage', routePath: '/garage' })
+  return renderWithRelay(<GaragePage />, withMaintenance(handler), {
+    path: '/garage',
+    routePath: '/garage',
+  })
 }
 
 type Page = ReturnType<typeof renderPage>

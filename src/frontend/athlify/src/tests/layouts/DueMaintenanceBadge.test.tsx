@@ -3,7 +3,7 @@ import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { paths } from '../../navigation/paths'
 import { chooseAction } from '../features/garage/garageActions'
-import { garage } from '../features/garage/garageFixtures'
+import { garage, withMaintenance } from '../features/garage/garageFixtures'
 import type { Handler } from '../utils/relay'
 import { primaryNav } from '../utils/primaryNav'
 import { graphqlError } from '../utils/relay'
@@ -25,7 +25,7 @@ const answering =
     operation === COUNT_QUERY ? answer() : others(operation, variables)
 
 const render = (handler: Handler, path: string = paths.dashboard) =>
-  renderRoute(path, undefined, {}, handler)
+  renderRoute(path, undefined, {}, withMaintenance(handler))
 
 const garageLink = (name: RegExp | string = /^Garage/) =>
   within(primaryNav()).findByRole('link', { name })
@@ -136,7 +136,7 @@ describe('due maintenance badge', () => {
         await user.click(
           await screen.findByRole('button', { name: 'Service erfassen: Kette reinigen · Gravi' }),
         )
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(await screen.findByRole('button', { name: 'Speichern' }))
       },
     ],
     [
@@ -144,7 +144,7 @@ describe('due maintenance badge', () => {
       'useGarageMutationsDeleteCycleMutation',
       { data: { deleteMaintenanceCycle: 'cycle-1' } },
       async (user: ReturnType<typeof render>['user']) => {
-        await chooseAction(user, 'Kette reinigen · Gravi', 'Löschen')
+        await chooseAction(user, 'Kette reinigen · Gravi', 'Intervall löschen')
         await user.click(
           within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Löschen' }),
         )
