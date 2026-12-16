@@ -5,7 +5,7 @@ import { graphql, useLazyLoadQuery, usePaginationFragment } from 'react-relay'
 import { useLoadMoreOnScroll } from '../../hooks/useLoadMoreOnScroll'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { MaintenanceRow, type MaintenanceActions } from './MaintenanceRow'
-import type { MaintenanceFilter } from './garageTypes'
+import { MAX_PAGE_SIZE, type MaintenanceFilter } from './garageTypes'
 import type { MaintenanceListPaginationQuery } from './__generated__/MaintenanceListPaginationQuery.graphql'
 import type { MaintenanceListQuery } from './__generated__/MaintenanceListQuery.graphql'
 import type { MaintenanceList_query$key } from './__generated__/MaintenanceList_query.graphql'
@@ -114,7 +114,7 @@ export function MaintenanceList({
   const cycles = (data.maintenanceCycles.edges ?? []).map((edge) => edge.node)
   useRefetchOnFocus(listQuery, () => ({
     ...filter,
-    count: Math.max(cycles.length, MAINTENANCE_PAGE_SIZE),
+    count: Math.min(Math.max(cycles.length, MAINTENANCE_PAGE_SIZE), MAX_PAGE_SIZE),
   }))
 
   const loadMore = () => {

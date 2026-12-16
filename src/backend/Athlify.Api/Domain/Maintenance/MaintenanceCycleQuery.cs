@@ -46,8 +46,6 @@ public sealed partial class MaintenanceCycleQuery(
         var urgencyById = page.Items.ToDictionary(u => u.Id);
         foreach (var id in ids)
         {
-            // Cached values live only for the duration of this (one) request.
-            // This is to avoid having to load the same progress multiple times in the same request.
             progressLoader.SetCacheEntry(id, Task.FromResult<MaintenanceProgress?>(progress[id]));
         }
 

@@ -32,6 +32,7 @@ import { GarageSkeleton } from './GarageSkeleton'
 import {
   isGadget,
   kindOf,
+  MAX_PAGE_SIZE,
   type EquipmentItem,
   type EquipmentKind,
   type MaintenanceCycle,
@@ -137,7 +138,10 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
       fetchKey,
     },
   )
-  const loadedCount = () => Math.max(loadedGadgets.current, GADGET_PAGE_SIZE)
+  const loadedCount = () =>
+    Math.min(Math.max(loadedGadgets.current, GADGET_PAGE_SIZE), MAX_PAGE_SIZE)
+  const loadedCycleCount = () =>
+    Math.min(Math.max(loadedCycles.current, MAINTENANCE_PAGE_SIZE), MAX_PAGE_SIZE)
   useRefetchOnFocus(pageQuery, () => ({
     gridCount: loadedCount(),
     today: localDateKey(new Date()),
@@ -149,9 +153,11 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
     loadedCycles.current = count
   }, [])
   const reload = () => {
-    setGridCount(loadedCount())
-    startTransition(() => setCycleCount(Math.max(loadedCycles.current, MAINTENANCE_PAGE_SIZE)))
-    refresh()
+    startTransition(() => {
+      setGridCount(loadedCount())
+      setCycleCount(loadedCycleCount())
+      refresh()
+    })
   }
   const [searchParams] = useSearchParams()
   const { pathname, search } = useLocation()

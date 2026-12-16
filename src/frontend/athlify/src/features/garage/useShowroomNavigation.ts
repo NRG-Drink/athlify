@@ -15,10 +15,8 @@ export function useShowroomNavigation(focusedId: string | null) {
     const gallery = left.current
     if (focusedId !== null || !gallery) return
     left.current = null
+    document.querySelector<HTMLElement>(`[data-equipment-id="${CSS.escape(gallery.id)}"]`)?.focus()
     window.scrollTo(0, gallery.scrollY)
-    document
-      .querySelector<HTMLElement>(`[data-equipment-id="${CSS.escape(gallery.id)}"]`)
-      ?.focus({ preventScroll: true })
   }, [focusedId])
 
   const open = (id: string) => {

@@ -14,7 +14,9 @@ export function MaintenanceDates({ cycle, purchaseDate }: MaintenanceDatesProps)
   const format = useFormat()
   const { start, due } = maintenanceDates(cycle, purchaseDate)
   const distance =
-    cycle.intervalDistance == null ? null : `${format.number(cycle.intervalDistance, 0)} km`
+    cycle.intervalDistance == null
+      ? null
+      : `${format.number(cycle.intervalDistance, 0)} ${t('garage.distance.unit')}`
   const overdue = cycle.status === 'DUE'
   const startNote = cycle.lastServiceDate
     ? t('garage.maintenance.serviced')

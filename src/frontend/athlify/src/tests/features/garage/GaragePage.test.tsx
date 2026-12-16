@@ -142,6 +142,34 @@ describe('GaragePage', () => {
       expect(calls('GadgetGridPaginationQuery')).toHaveLength(1)
     })
 
+    it('keeps the page on screen while a save reloads more than one page', async () => {
+      reachTheEnd()
+      let saved = false
+      const { user } = renderPage((operation) => {
+        if (operation === 'GaragePageQuery') {
+          if (saved) return new Promise(() => {})
+          return garage({ gadgets: [gadget, later], grid: gadgetPage([gadget], 'page-1') })
+        }
+        if (operation === 'GadgetGridPaginationQuery') {
+          const next = Array.from({ length: 12 }, (_, index) => ({
+            ...later,
+            id: `next-${index}`,
+            nickname: `Next ${index}`,
+          }))
+          return { data: { activeGadgets: gadgetPage(next) } }
+        }
+        saved = true
+        return { data: { updateBike: { id: 'bike-1', uid: 'u' } } }
+      })
+
+      await screen.findByRole('button', { name: /^Next 11/ })
+      const dialog = await openEquipment(user, 'Gravi')
+      await user.click(dialog.getByRole('button', { name: 'Speichern' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(screen.getByRole('button', { name: /^Next 11/ })).toBeVisible()
+    })
+
     it('offers to try again when a page fails', async () => {
       reachTheEnd()
       vi.spyOn(console, 'error').mockImplementation(() => {})

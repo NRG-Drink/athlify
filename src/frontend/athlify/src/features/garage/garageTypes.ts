@@ -23,6 +23,9 @@ export const isGadget = (item: EquipmentItem): item is Gadget => 'bikes' in item
 
 export const kindOf = (item: EquipmentItem): EquipmentKind => (isGadget(item) ? 'gadget' : 'bike')
 
+/** Largest page the API answers; a reload never asks for more. */
+export const MAX_PAGE_SIZE = 200
+
 /** Which maintenance intervals the list asks the server for. */
 export type MaintenanceFilter = {
   /** Null asks for every interval in service. */
