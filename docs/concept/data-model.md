@@ -30,7 +30,7 @@ domains).
 
 ## Entities
 
-- **User**: email, password hash, first and last name, language and role,
+- **User**: username, password hash, first and last name, language and role,
   and the measurements the Body-Stats chart shows (`bodyStatsChartMetrics`;
   empty until the user chooses, then the chart shows the weight).
   The role is an enum (`User`, `Administrator`); an Administrator retains all
@@ -232,7 +232,7 @@ erDiagram
     USER {
         int id PK
         uuid uid UK
-        string email UK
+        string username UK
         string passwordHash
         string firstName
         string lastName

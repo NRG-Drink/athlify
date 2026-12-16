@@ -7,8 +7,8 @@
 | Project       | Athlify                                                                                        |
 | Context       | CAS Frontend Engineering, OST – Eastern Switzerland University of Applied Sciences, Rapperswil |
 | Document type | Functional software concept / big picture                                                      |
-| Version       | 1.10                                                                                           |
-| Date          | 7 October 2026                                                                                 |
+| Version       | 1.11                                                                                           |
+| Date          | 16 December 2026                                                                               |
 | Authors       | Beat Zimmermann & Marco Ebneter                                                                |
 
 ---
@@ -91,8 +91,8 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 
 ### 3.1 Login and user account
 
-The login page is the application's entry point. A user can log in with an
-email address and password. The initial Administrator account is created once
+The login page is the application's entry point. A user can log in with a
+username and password. The initial Administrator account is created once
 by the first-run setup (see UC-01a); the `Development` environment provisions
 its own accounts. The Administrator has permission to manage users. The Administrator is also a full User and
 opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
@@ -126,7 +126,7 @@ The filters apply to the displayed metrics, charts, activity trends and Events. 
 
 The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, activity types and tags (the Body Metrics ignore the activity filters), saves filter sets as Presets that belong to the user, can be updated with the current filters or renamed and are available on every device (every new user starts with an initial set of Presets for the former quick periods, which the user may delete or overwrite without affecting other users) and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
 
-In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
+In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same activity type and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
 The Dashboard offers two layouts, chosen in the filters: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the chart stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
 
@@ -518,7 +518,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 │           Athlify         │
 │  Welcome to Athlify       │
 │  ┌─────────────────────┐  │
-│  │ Email               │  │
+│  │ Username            │  │
 │  └─────────────────────┘  │
 │  ┌─────────────────────┐  │
 │  │ Password            │  │
@@ -555,16 +555,13 @@ The wireframes show the domain views of the application. They do not prescribe a
 ### 8.3 Activities
 
 ```text
-┌────────────────────────────────────────────────────┐
-│ Activities                    [+ New] [Sync]        │
-├────────────────────────────────────────────────────┤
-│ Activities [+ New] [Wahoo Sync]  [Merge]           │
-├────────────────────────────────────────────────────┤
-│ [List] [Calendar]                                   │
-│ Date       Type      Distance  Duration  Source     │
-│ 24.07.26   Road bike 42 km     1:15 h    Wahoo      │
-│ 22.07.26   Indoor     8 km     0:40 h    Manual     │
-└────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│ Activities   [Table | Calendar]    [Wahoo sync]  [+]    │
+├─────────────────────────────────────────────────────────┤
+│ Merge  Date       Type     Distance  Duration  Bicycle  │
+│ [ ]    24.07.26   Road     42 km     1:15:00   Speedy   │
+│ [ ]    22.07.26   Indoor    8 km     0:40:00   —        │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ### 8.4 Activity table editing
@@ -675,7 +672,6 @@ functional concept:
 | 3 | Which charts are mandatory for academic assessment? | Helps prioritize Dashboard functions. |
 | 4 | How should TSS be calculated or represented when power or heart-rate data is missing? | Affects activity validation, analytics and transparency. |
 | 5 | How are imported Wahoo rides reliably recognized as indoor? Wahoo workout types name indoor rides; this is not yet verified with real data. | Affects filters, activity type mapping and synchronization. |
-| 6 | Which authentication and deployment choices will replace the planned baseline as implementation begins? | Affects the API contract, security boundaries and operational architecture. |
 
 Decided on 4 October 2026 (see [`data-model.md`](data-model.md)): tags are
 managed per user and shared by Activities, Garage and Events; an activity
@@ -703,6 +699,11 @@ Decided on 8 December 2026: the user can enter, correct and clear the TSS of any
 activity. A synchronization never overwrites an entered value, and Reset to
 originals of a merged activity calculates it from the originals again.
 
+Sign-in uses a username and password with short-lived access tokens and
+rotating refresh tokens, and the application is self-hosted with Docker
+Compose (see [security requirements](security.md) and
+[testing and deployment](testing-deployment.md)).
+
 ---
 
-*End of document – Functional software concept Athlify, version 1.10*
+*End of document – Functional software concept Athlify, version 1.11*

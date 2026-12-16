@@ -150,7 +150,7 @@ weekly summaries from the activity list query.
 | `eventTypes`, `createEventType`, `updateEventType`, `deleteEventType` | Event types with `name`, `color` (one of `TagColor`; gray when omitted on create, unchanged when omitted on update) and `eventCount`, ordered and named like tags. Deleting a type clears it on its Events. |
 | `restoreInitialTagsAndTypes` | Adds the entries of the initial set that are missing; existing ones are not changed. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with an optional `type` (`EventInput.typeId`, a type of the caller; filtered and sorted through the type), an optional `endDate` not before `startDate`, `tags` and an optional `equipment` (the `Equipment` interface: a `Bike` or a `Gadget`) set through `EventInput.bikeId` or `EventInput.gadgetId`, of which at most one may be given and which must belong to the caller. Deleting the equipment clears the link; the Event stays. |
-| `me`, `updateMe` | The signed-in user (email, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
+| `me`, `updateMe` | The signed-in user (username, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
 
 ## Saved views
 

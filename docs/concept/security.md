@@ -15,7 +15,7 @@ connect Wahoo and import their rides.
   stranger who reaches a fresh installation first. The comparison is
   constant-time; the token stops working when setup completes.
   See [ADR-024](../copilot/backend/adr/ADR-024-first-run-setup.md).
-- Login with email and password.
+- Login with username and password.
 - Repeated failed sign-ins are rejected for a limited time: per account and
   client address, and per client address across accounts, never per account
   alone, so that nobody can lock out another user from elsewhere. Unknown
