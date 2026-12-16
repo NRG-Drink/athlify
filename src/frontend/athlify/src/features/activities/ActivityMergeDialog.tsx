@@ -1,10 +1,5 @@
 import { Box, Button, Dialog, Flex, Portal, Stack, Text } from '@chakra-ui/react'
-import type {
-  CellValueChangedEvent,
-  ColDef,
-  GridApi,
-  ICellRendererParams,
-} from 'ag-grid-community'
+import type { CellValueChangedEvent, ColDef, GridApi, ICellRendererParams } from 'ag-grid-community'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -255,21 +250,32 @@ function ActivityMergeDialogContent({
       >
         <Portal>
           <Dialog.Backdrop />
-          <Dialog.Positioner>
+          <Dialog.Positioner p={fullscreen ? undefined : { base: '0', md: '10' }}>
             <Dialog.Content
               ref={setContent}
               colorPalette="brand"
               height="auto"
-              maxH={fullscreen ? '100dvh' : 'calc(100dvh - 5rem)'}
+              minH={fullscreen ? undefined : { base: '100dvh', md: 'auto' }}
+              maxH={fullscreen ? '100dvh' : { base: '100dvh', md: 'calc(100dvh - 5rem)' }}
+              rounded={fullscreen ? undefined : { base: '0', md: 'l3' }}
             >
               <Dialog.Header
                 display="grid"
-                gridTemplateColumns="1fr auto 1fr"
+                gridTemplateColumns={{ base: 'minmax(0, 1fr) auto', md: '1fr auto 1fr' }}
+                gridTemplateAreas={{
+                  base: '"title window" "actions actions"',
+                  md: '"title actions window"',
+                }}
                 alignItems="center"
                 gap="3"
               >
-                <Dialog.Title>{t('activities.merge.detail.title')}</Dialog.Title>
-                <Flex gap="2" wrap="wrap" justifyContent="center">
+                <Dialog.Title gridArea="title">{t('activities.merge.detail.title')}</Dialog.Title>
+                <Flex
+                  gridArea="actions"
+                  gap="2"
+                  wrap="wrap"
+                  justifyContent={{ base: 'flex-start', md: 'center' }}
+                >
                   <Button
                     size="sm"
                     variant="outline"
@@ -304,10 +310,11 @@ function ActivityMergeDialogContent({
                     {t('activities.merge.split.action')}
                   </Button>
                 </Flex>
-                <Flex gap="1" justifyContent="flex-end">
+                <Flex gridArea="window" gap="1" justifyContent="flex-end">
                   <Button
                     size="xs"
                     variant="ghost"
+                    hideBelow="md"
                     aria-pressed={fullscreen}
                     aria-label={t(
                       fullscreen
@@ -330,7 +337,7 @@ function ActivityMergeDialogContent({
                   </Dialog.ActionTrigger>
                 </Flex>
               </Dialog.Header>
-              <Dialog.Body ref={containerRef} overflow="hidden" minH="0">
+              <Dialog.Body ref={containerRef} overflow={{ base: 'auto', md: 'hidden' }} minH="0">
                 <Stack gap="3">
                   <Text textStyle="sm" color="fg.muted">
                     {t('activities.merge.detail.description')}
