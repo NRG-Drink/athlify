@@ -8,10 +8,8 @@ the earlier REST plan). Queries and mutations are organized around the domain
 modules. The Wahoo OAuth callback is a frontend route that completes the
 connection with a mutation ([Wahoo connection](#wahoo-connection)).
 
-The backend implements the domain areas marked as implemented below.
-Authentication is implemented, as are connecting and synchronizing Wahoo, which
-are tested against a local stand-in for Wahoo only. The Dashboard
-analyses are calculated in the frontend from the existing list queries
+Wahoo synchronization is tested against a local stand-in for Wahoo only. The
+Dashboard analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
 those rules.
@@ -142,7 +140,7 @@ weekly summaries from the activity list query.
 | Operation | Behavior |
 |---|---|
 | `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`. Deleting a bicycle clears it on its activities (soft-deleted ones included) and on its Events and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links, clears it on its Events and deletes its maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) is calculated as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). Deleting a gadget removes its links, clears it on its Events and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags in alphabetical order, with an optional `color` (one of `TagColor`; empty means automatic). Names are trimmed, 1–50 characters and unique per user ignoring case (rule `NAME_TAKEN`). `usage` counts the visible activities, bicycles, gadgets and Events that carry the tag. Deleting a tag removes it from every record. |

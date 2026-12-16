@@ -19,11 +19,7 @@ The application provides a German and English user interface. Project documentat
 | Authentication | JWT access tokens and rotating refresh tokens | In use; Wahoo OAuth2 connects a user’s account | User login and owner-scoped API access |
 | End-to-end tests | Playwright | Proposed, not set up | A small suite of user journeys in a real browser against the Compose stack ([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)) |
 
-The repository contains a React/TypeScript frontend under
-`src/frontend/athlify/` and an ASP.NET Core backend under `src/backend/`.
-The backend implements the owner-scoped domain model, authenticated sessions
-and Wahoo synchronization (not yet verified against Wahoo), but no backend
-analytics; the frontend computes the Dashboard.
+There is no backend analytics module; the frontend computes the Dashboard.
 
 ## Rationale
 

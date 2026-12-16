@@ -2,19 +2,17 @@
 
 Technical detail documentation for the functional concept in [`CONCEPT.md`](CONCEPT.md).
 
-The backend implements this model in PostgreSQL with EF Core migrations and
-exposes it through the GraphQL API. Authenticated requests determine the
-owner context. Users can connect Wahoo
-([ADR-022](../copilot/adr/ADR-022-wahoo-integration.md)) and import their
-rides, which fills the Wahoo fields of activities and connections.
-See the [backend SAD](../copilot/backend/SAD.md) for the current state. The
-frontend does not store domain data; it keeps only column layouts and
-last-used page choices in the browser. The modelling decisions are recorded in
+The backend stores this model in PostgreSQL with EF Core migrations and
+exposes it through the GraphQL API ([backend SAD](../copilot/backend/SAD.md)).
+Authenticated requests determine the owner context. The frontend does not store
+domain data; it keeps only column layouts and last-used page choices in the
+browser. The modelling decisions are recorded in
 [ADR-008](../copilot/adr/ADR-008-domain-data-model.md) (tags, merges,
 equipment), [ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)
-(ownership) and
+(ownership),
 [ADR-010](../copilot/adr/ADR-010-activity-and-event-value-domains.md) (value
-domains).
+domains) and [ADR-022](../copilot/adr/ADR-022-wahoo-integration.md) (Wahoo
+connection).
 
 ## Conventions
 
@@ -128,7 +126,7 @@ domains).
 | ------------------ | :----------: | ---------------------------------------------------- |
 | `id`*              |      No      | Unique internal identifier                           |
 | `date`             |     Yes      | Date and start time                                  |
-| `type`             |     Yes      | Activity type, e.g. road bike, MTB, gravel or indoor |
+| `typeId`           |     Yes      | Optional activity type, one of the user's own        |
 | `bikeId`        |     Yes      | Assigned bicycle                                     |
 | `gadgetIds`        |     Yes      | Gadgets used                                         |
 | `mergedIntoId`*    |      No      | Merged activity this original belongs to; set by merging |
@@ -138,7 +136,7 @@ domains).
 | `averageSpeed`*    |      No      | Average speed calculated from time and distance      |
 | `elevationGain`    | Yes/imported | Elevation gain                                       |
 | `tss`              | Yes/imported | Optional Training Stress Score, 0 to 10000           |
-| `name`             |     Yes      | Optional short name, at most 150 characters          |
+| `name`             |     Yes      | Optional short name, at most 150 characters, trimmed |
 | `description`      |     Yes      | Description or note                                  |
 | `tags`             |     Yes      | The user's tags (n:m to Tag)                         |
 | `heartRateMin`     | Yes/imported | Minimum heart rate                                   |
@@ -147,14 +145,15 @@ domains).
 | `mood`             |     Yes      | Integer 1 (very bad) to 5 (very good)                |
 | `effort`           |     Yes      | Subjective effort from 1 to 10                       |
 | `wind`             | Yes/imported | Integer 1 (calm) to 5 (stormy)                       |
-| `source`           |      No      | Activity source: Wahoo, manual or merged             |
-| `wahooWorkoutId`   |      No      | External reference for Wahoo rides                   |
+| `source`*          |      No      | Activity source: Wahoo, manual or merged             |
+| `wahooWorkoutId`*  |      No      | External reference for Wahoo rides                   |
 | `createdAt`*       |      No      | Creation timestamp                                   |
 | `modifiedAt`*      |      No      | Last modification timestamp                          |
 | `deletedAt`*       |      No      | Soft-delete timestamp; empty for active activities   |
 
 An asterisk marks system or calculated data. These fields are displayed but
-cannot be edited directly through the form. `averageSpeed` is distance
+cannot be edited directly through the form. A Wahoo synchronization never
+overwrites an entered TSS. `averageSpeed` is distance
 divided by time in km/h. Athlify's own TSS calculation remains open; until it
 is decided, `tss` holds what the user enters and what imported rides take over
 from Wahoo. A later calculation must not replace a value the user entered;
@@ -182,6 +181,11 @@ are merged, added or removed. An original belongs to at most one merge, a
 merging a merged activity merges flat (its originals join the new merge),
 and a merge with fewer than two originals is split. Splitting removes the merged activity and shows the
 originals again; deleting the merged activity soft-deletes its originals too.
+
+**Reset to originals** calculates time, elapsed time, distance, elevation
+gain, TSS, heart rate and start from the originals again and so discards
+manual edits of these values. Name, description, bicycle, tags and the other
+fields stay as they are.
 
 ## Entity relationship diagram
 

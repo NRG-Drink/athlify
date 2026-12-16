@@ -136,24 +136,7 @@ The Activities page provides complete management of cycling activities. It offer
 
 The Activities page contains a visible **Wahoo sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
 
-An activity contains, from a domain perspective:
-
-- date;
-- optionally an activity type, one of the user's own types;
-- optionally assigned bicycle;
-- assigned gadgets;
-- time or duration (moving time);
-- optionally the elapsed time from start to end, stops included, never shorter than the duration;
-- distance;
-- average speed;
-- elevation gain;
-- TSS (Training Stress Score);
-- description;
-- tag;
-- minimum, maximum and average heart rate;
-- mood, describing how the user felt, from very bad to very good;
-- effort, from 1 to 10; and
-- wind conditions, from calm to stormy.
+An activity records when and how long the user rode, how far, the training load, how the ride felt, the equipment used and a name, description, type and tags. The fields and their ranges are listed in the [data model](data-model.md#activity-fields).
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
@@ -471,20 +454,7 @@ The user enters the type, date, title, description and, optionally, the bicycle 
 
 ## 6. User stories
 
-| # | User story | Priority |
-|---|---|:---:|
-| 1 | As a user, I want to log in so that my data is assigned to me. | Must Have |
-| 2 | As a user, I want to synchronize my Wahoo rides so that my training data is imported automatically. | Must Have |
-| 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Wahoo. | Must Have |
-| 4 | As a user, I want to see a visually appealing Dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Must Have |
-| 5 | As a user, I want to manage bicycles, their primary photos and maintenance in my Garage so that I can identify each bicycle and track its use and service needs. | Must Have |
-| 6 | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Must Have |
-| 7 | As a user, I want to record and edit Body-Stats so that I can track personal development. | Should Have |
-| 8 | As a user, I want to record Events such as accidents or repairs so that they appear in the timeline of my activities. | Should Have |
-| 9 | As a user, I want to switch between German and English so that I can use the application in my preferred language. | Should Have |
-| 10 | As an administrator, I want to manage users while retaining the complete personal-user experience so that the local application can be administered without losing access to my own Dashboard and data. | Must Have |
-
-Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.md).
+The user stories with priorities and acceptance criteria are in [`user_stories.md`](user_stories.md).
 
 ---
 

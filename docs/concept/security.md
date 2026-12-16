@@ -2,10 +2,7 @@
 
 Technical detail documentation for the functional concept in [`CONCEPT.md`](CONCEPT.md).
 
-These are target security requirements. The backend implements authenticated
-sessions and enforces ownership for every personal record
-([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)). Users can
-connect Wahoo and import their rides.
+These are target security requirements.
 
 ## Authentication and authorization
 
@@ -25,7 +22,8 @@ connect Wahoo and import their rides.
 - Role-based permissions for user administration. Administrators retain all
   permissions available to regular users and gain additional user-management
   permissions.
-- Check user ownership for every personal resource.
+- Check user ownership for every personal resource
+  ([ADR-009](../copilot/adr/ADR-009-ownership-query-filters.md)).
 - A signed-in user changes their own name, language and password only through
   the self-service `updateMe` mutation. It takes no user id and cannot change
   role or username. A password change requires the current password and
