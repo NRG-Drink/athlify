@@ -14,10 +14,11 @@ public sealed class MaintenanceDueCalculator
         var daysSinceService = DaysSince(facts.LastServiceDate ?? facts.PurchaseDate, today);
         double? distanceShare = facts.IntervalDistance > 0 ? distanceSinceService / facts.IntervalDistance : null;
         double? daysShare = facts.IntervalDays > 0 ? daysSinceService / (double?)facts.IntervalDays : null;
+        var worstShare = new[] { distanceShare, daysShare }.Max();
         var status = facts.DeactivationDate <= today
             ? MaintenanceStatus.Inactive
-            : StatusOfWorstShare(new[] { distanceShare, daysShare }.Max());
-        return new MaintenanceProgress(distanceSinceService, daysSinceService, status);
+            : StatusOfWorstShare(worstShare);
+        return new MaintenanceProgress(distanceSinceService, daysSinceService, status, worstShare);
     }
 
     private static int? DaysSince(DateOnly? reference, DateOnly today)
