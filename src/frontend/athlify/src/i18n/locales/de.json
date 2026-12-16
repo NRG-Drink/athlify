@@ -442,6 +442,7 @@
         "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen.",
         "showInactive": "Inaktive Intervalle anzeigen",
         "noneInactive": "Keine inaktiven Intervalle.",
+        "paneLabel": "Wartungsintervalle, scrollbar",
         "listLabel": "Wartungsintervalle, dringendste zuerst",
         "loadingMore": "Weitere Intervalle werden geladen…",
         "loadMoreFailed": "Weitere Intervalle konnten nicht geladen werden.",

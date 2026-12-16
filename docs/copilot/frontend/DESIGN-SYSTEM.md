@@ -371,7 +371,8 @@ repeat the section's create button.
   "model · An <Fahrräder>" and status badge, no distance. The grid scrolls in a
   box about three rows high and loads more at its end; few gadgets leave no
   empty space.
-- **Maintenance.** One panel with a row per cycle, none folded away, the
+- **Maintenance.** One panel with a row per cycle, none folded away, at most
+  25rem high (20rem on phones) and scrolling on its own. The
   closest to expiring first: name, equipment,
   last service, status badge (translated text and icon), used/interval values, a
   decorative progress bar (the further of distance and days) and "Service

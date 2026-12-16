@@ -122,7 +122,7 @@ export function MaintenanceList({
     loadNext(MAINTENANCE_PAGE_SIZE, { onComplete: (error) => setFailed(error !== null) })
   }
   const canLoad = hasNext && !isLoadingNext && !failed
-  const { end } = useLoadMoreOnScroll(canLoad, cycles.length, loadMore)
+  const { box, end } = useLoadMoreOnScroll(canLoad, cycles.length, loadMore)
   const retry = () => {
     setFailed(false)
     loadMore()
@@ -135,18 +135,25 @@ export function MaintenanceList({
   if (cycles.length === 0) return empty
 
   return (
-    <Box>
+    <Box
+      ref={box}
+      role="region"
+      aria-label={t('garage.maintenance.paneLabel')}
+      tabIndex={0}
+      maxH={{ base: '20rem', md: '25rem' }}
+      overflowY="auto"
+      bg="bg.panel"
+      borderWidth="1px"
+      borderColor="border"
+      borderRadius="l3"
+      focusVisibleRing="outside"
+    >
       <Stack
         as="ul"
         role="list"
         aria-label={t('garage.maintenance.listLabel')}
         gap="0"
         listStyleType="none"
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="l3"
-        overflow="hidden"
       >
         {cycles.map((cycle) => {
           const owner = cycle.bike
