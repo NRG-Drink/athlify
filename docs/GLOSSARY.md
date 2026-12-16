@@ -199,11 +199,6 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   store after changes instead of refetching. See
   [`ADR-007`](copilot/frontend/adr/ADR-007-domain-page-pattern.md).
 
-**End-to-end test** — A test that drives the built application against its real
-  backend and database in a browser. Each one follows a journey, a path a user
-  takes such as the first-run setup. See
-  [ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
-
 **Effort** — How hard an activity felt to the user, from 1 (very easy) to 10
   (maximal); a rating scale.
   See
@@ -215,6 +210,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   time. It is shown as `h:mm:ss`. Totals and
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
+
+**End-to-end test** — A test that drives the built application against its real
+  backend and database in a browser. Each one follows a journey, a path a user
+  takes such as the first-run setup. See
+  [ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
 
 **Entry** — A single Body-Stats record (one measurement on one date), called
   "measurement" in the UI. Users create and edit entries through a Dialog and
