@@ -1368,7 +1368,8 @@
       "filterActions": "Filteraktionen",
       "filterYtd": "Seit Jahresbeginn",
       "resetFilters": "Filter zurücksetzen",
-      "invalidDate": "Bitte ein gültiges Datum eingeben."
+      "invalidDate": "Bitte ein gültiges Datum eingeben.",
+      "noRows": "Keine Einträge"
     }
   }
 }
