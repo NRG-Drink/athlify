@@ -95,11 +95,15 @@ export function MaintenanceRow({
       }}
     >
       <Stack gridArea="who" gap="1" align="flex-start" minW="0">
-        <Heading as="h3" size="lg" overflowWrap="anywhere">
+        <Heading as="h3" size="lg" maxW="full" overflowWrap="anywhere">
           <chakra.button
             type="button"
+            display="block"
+            maxW="full"
             textAlign="start"
             cursor="pointer"
+            truncate={!open}
+            title={cycle.name}
             aria-expanded={open}
             aria-controls={open ? detailsId : undefined}
             onClick={onToggle}
