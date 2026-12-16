@@ -45,7 +45,7 @@ export function GridColumnPicker({
             _dark={{ shadow: 'none' }}
           >
             <Popover.Header fontWeight="semibold">{dialogLabel}</Popover.Header>
-            <Popover.Body>
+            <Popover.Body overflowY="auto" minH="0">
               <Stack gap="2" role="group" aria-label={dialogLabel}>
                 {columns.map(({ id, label }) => (
                   <Box
