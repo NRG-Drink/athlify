@@ -120,7 +120,8 @@ src/backend/
     exists once.
   - `maintenanceCycles` cannot be ordered by the database: `MaintenancePaging`
     sorts and pages the calculated values in memory, and only the page's
-    records are then loaded with the GraphQL selection.
+    records are then loaded with the GraphQL selection. It puts the page's
+    progress into the DataLoader's cache, so it is not calculated twice.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
     cycle id and registered in `Program.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
