@@ -21,6 +21,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
+    { name: 'accessibility-gate', testMatch: 'accessibility-gate.spec.ts' },
     { name: 'first-run-setup', testMatch: 'first-run-setup.spec.ts' },
     {
       name: 'journeys',

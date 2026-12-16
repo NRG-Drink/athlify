@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectAccessible } from '../support/accessibility'
 import { administrator, requiredVariable } from '../support/instance'
 import { texts } from '../support/texts'
 
@@ -13,6 +14,7 @@ test('the first-run setup creates the administrator once', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveURL('/setup')
     await expect(page.getByRole('heading', { name: setup.title })).toBeVisible()
+    await expectAccessible(page, 'setup')
   })
 
   await test.step('a wrong token is refused', async () => {
@@ -36,6 +38,7 @@ test('the first-run setup creates the administrator once', async ({ page }) => {
     await expect(page.getByLabel(login.username, { exact: true })).toHaveValue(
       administrator.username,
     )
+    await expectAccessible(page, 'login')
   })
 
   await test.step('the setup is closed afterwards', async () => {

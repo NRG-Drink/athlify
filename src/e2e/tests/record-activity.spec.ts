@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectAccessible } from '../support/accessibility'
 import { administrator } from '../support/instance'
 import { texts, withValues } from '../support/texts'
 
 const { activities, auth, form, nav } = texts
 const activityName = 'E2E Ausfahrt'
 
-/** The activity rows of the table. A row has no accessible name, so it is found by the grid's class. */
 const gridRows = (page: Page) =>
   page.getByRole('region', { name: activities.table.caption }).locator('.ag-row[row-id]')
 
@@ -17,13 +17,14 @@ async function expectToast(page: Page, text: string) {
   await expect(toast).toBeHidden({ timeout: 15_000 })
 }
 
+const closeNextCellEditor = (page: Page) => page.keyboard.press('Escape')
+
 async function editCell(page: Page, column: string, value: string) {
   const cell = gridCell(page, column)
   await cell.dblclick()
   await cell.locator('input').fill(value)
   await page.keyboard.press('Enter')
-  // Enter opens the editor of the next cell.
-  await page.keyboard.press('Escape')
+  await closeNextCellEditor(page)
   await expectToast(page, activities.edit.success)
 }
 
@@ -39,6 +40,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
     await expect(
       page.getByText(withValues(activities.resultCount_other, { count: 0 }), { exact: true }),
     ).toBeVisible()
+    await expectAccessible(page, 'empty activity list')
   })
 
   const oneActivity = page.getByText(withValues(activities.resultCount_one, { count: 1 }), {
@@ -57,6 +59,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
 
     await expect(oneActivity).toBeVisible()
     await expect(gridRows(page)).toHaveCount(1)
+    await expectAccessible(page, 'activity list with a row')
   })
 
   await test.step('edit the name and the distance in the table', async () => {
@@ -78,6 +81,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
       activityName,
     )
     await expect(dialog.getByLabel(activities.columns.distance)).toHaveValue('42.5')
+    await expectAccessible(page, 'edit dialog')
 
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
