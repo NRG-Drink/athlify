@@ -68,9 +68,10 @@ The frontend provides domain functions through an understandable, responsive use
   actions on top, the mounted gadgets or bicycles and the maintenance below (that
   of the related equipment can be hidden), with mounting from either side and back to the gallery at the same scroll position;
 - manage gadgets and maintenance cycles in the Garage, with current
-  server-calculated maintenance status, every cycle listed with the closest to
-  expiring first, one-step service
-  logging and no service-history records;
+  server-calculated maintenance status: one list in urgency order that loads
+  more on scroll, one bar per cycle for its time and distance limit, dates and
+  description in the opened row, service logging from a calendar popover and no
+  service-history records;
 - see on every page how many maintenance cycles are due, as a badge on the
   Garage entry and, on small screens, on the menu button;
 - assign personal data unambiguously to the logged-in user.

@@ -269,10 +269,11 @@ in the gadget's form, in the bicycle's or in the showroom.
 
 A gadget shows its most urgent maintenance state and all linked bicycles. The
 Maintenance section lists the current cycles
-with their calculated status, progress and last service date, all of them,
-ordered by how much of the interval is used (the closest to expiring first,
-unknown ones last); inactive cycles are shown by the section's out-of-service
-action. "Log service" sets a cycle's last service
+in urgency order (due, due soon, unknown, OK; within a status the more used
+interval first), each with one bar for the time and the distance limit and what
+is left or exceeded of each; opening a cycle shows its last service or purchase
+date, its due date and its description. Inactive cycles are shown by the
+section's out-of-service action. "Log service" sets a cycle's last service
 date (today unless changed, never in the future). It does not create
 service-history records; the latest service date is part of the current cycle.
 
