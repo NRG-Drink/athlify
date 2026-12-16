@@ -4,9 +4,6 @@ Derived from the functional software concept (`CONCEPT.md`). Prioritized using
 MoSCoW (Must/Should/Could Have); acceptance criteria are the product target
 even when an individual story is not fully implemented yet.
 
-These stories describe planned and active product behavior. See the frontend
-and backend SADs for the implementation status.
-
 | ID | Module | User story | Acceptance criteria | Priority |
 |---|---|---|---|:---:|
 | US-01 | Auth | As a user, I want to log in so that my data is assigned to me. | Login is possible (accounts are created by an Administrator; self-registration is out of scope); after successful login the personal dashboard opens; incorrect input is reported clearly; repeated failed sign-ins are rejected for a limited time with a message that says when to try again, while other users can still sign in. | Must Have |

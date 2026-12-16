@@ -7,8 +7,8 @@
 | Project       | Athlify                                                                                        |
 | Context       | CAS Frontend Engineering, OST – Eastern Switzerland University of Applied Sciences, Rapperswil |
 | Document type | Functional software concept / big picture                                                      |
-| Version       | 1.10                                                                                           |
-| Date          | 7 October 2026                                                                                 |
+| Version       | 1.11                                                                                           |
+| Date          | 16 December 2026                                                                               |
 | Authors       | Beat Zimmermann & Marco Ebneter                                                                |
 
 ---
@@ -91,8 +91,8 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 
 ### 3.1 Login and user account
 
-The login page is the application's entry point. A user can log in with an
-email address and password. The initial Administrator account is created once
+The login page is the application's entry point. A user can log in with a
+username and password. The initial Administrator account is created once
 by the first-run setup (see UC-01a); the `Development` environment provisions
 its own accounts. The Administrator has permission to manage users. The Administrator is also a full User and
 opens the personal Dashboard like any other user after login. Accounts are created only by an Administrator.
@@ -126,7 +126,7 @@ The filters apply to the displayed metrics, charts, activity trends and Events. 
 
 The Dashboard groups its data by day, week, month or year and lists the grouped values in an overview table that matches the charts. Events are marked in every chart at their point in time so that users can relate changes in the data to them. Pointing at a bucket in a chart or a row in the overview table shows that bucket's values in every chart and highlights its row; in Compare mode the matching bucket of the other range is shown as well: the same calendar week, month, day or year for the same period last year, the bucket at the same position for the previous period; a bucket without a match (for example a partial first week or week 53) is shown alone. In Compare mode the two overview tables also scroll, sort and show or hide columns together. The first iteration filters by period, activity types and tags (the Body Metrics ignore the activity filters), saves filter sets as Presets that belong to the user, can be updated with the current filters or renamed and are available on every device (every new user starts with an initial set of Presets for the former quick periods, which the user may delete or overwrite without affecting other users) and calculates Fitness from the TSS of the activities; filtering by bicycle, the distribution charts and the calendar overview follow later.
 
-In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same Indoor/Outdoor and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
+In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same activity type and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
 The Dashboard offers two layouts, chosen in the filters: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the chart stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
 
@@ -136,24 +136,7 @@ The Activities page provides complete management of cycling activities. It offer
 
 The Activities page contains a visible **Wahoo sync button**. The button starts synchronization directly from activity management. The last synchronization time and any error status are displayed alongside it.
 
-An activity contains, from a domain perspective:
-
-- date;
-- optionally an activity type, one of the user's own types;
-- optionally assigned bicycle;
-- assigned gadgets;
-- time or duration (moving time);
-- optionally the elapsed time from start to end, stops included, never shorter than the duration;
-- distance;
-- average speed;
-- elevation gain;
-- TSS (Training Stress Score);
-- description;
-- tag;
-- minimum, maximum and average heart rate;
-- mood, describing how the user felt, from very bad to very good;
-- effort, from 1 to 10; and
-- wind conditions, from calm to stormy.
+An activity records when and how long the user rode, how far, the training load, how the ride felt, the equipment used and a name, description, type and tags. The fields and their ranges are listed in the [data model](data-model.md#activity-fields).
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
@@ -485,20 +468,7 @@ The user enters the type, date, title, description and, optionally, the bicycle 
 
 ## 6. User stories
 
-| # | User story | Priority |
-|---|---|:---:|
-| 1 | As a user, I want to log in so that my data is assigned to me. | Must Have |
-| 2 | As a user, I want to synchronize my Wahoo rides so that my training data is imported automatically. | Must Have |
-| 3 | As a user, I want to create, edit and delete activities manually so that I can manage data without Wahoo. | Must Have |
-| 4 | As a user, I want to see a visually appealing Dashboard with Track, Fitness and Body Metrics so that I can analyze my cycling data, training load and physical development. | Must Have |
-| 5 | As a user, I want to manage bicycles, their primary photos and maintenance in my Garage so that I can identify each bicycle and track its use and service needs. | Must Have |
-| 6 | As a user, I want to manage gadgets in my Garage so that my cycling equipment is fully documented. | Must Have |
-| 7 | As a user, I want to record and edit Body-Stats so that I can track personal development. | Should Have |
-| 8 | As a user, I want to record Events such as accidents or repairs so that they appear in the timeline of my activities. | Should Have |
-| 9 | As a user, I want to switch between German and English so that I can use the application in my preferred language. | Should Have |
-| 10 | As an administrator, I want to manage users while retaining the complete personal-user experience so that the local application can be administered without losing access to my own Dashboard and data. | Must Have |
-
-Detailed acceptance criteria are documented in [`user_stories.md`](user_stories.md).
+The user stories with priorities and acceptance criteria are in [`user_stories.md`](user_stories.md).
 
 ---
 
@@ -532,7 +502,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 │           Athlify         │
 │  Welcome to Athlify       │
 │  ┌─────────────────────┐  │
-│  │ Email               │  │
+│  │ Username            │  │
 │  └─────────────────────┘  │
 │  ┌─────────────────────┐  │
 │  │ Password            │  │
@@ -569,16 +539,13 @@ The wireframes show the domain views of the application. They do not prescribe a
 ### 8.3 Activities
 
 ```text
-┌────────────────────────────────────────────────────┐
-│ Activities                    [+ New] [Sync]        │
-├────────────────────────────────────────────────────┤
-│ Activities [+ New] [Wahoo Sync]  [Merge]           │
-├────────────────────────────────────────────────────┤
-│ [List] [Calendar]                                   │
-│ Date       Type      Distance  Duration  Source     │
-│ 24.07.26   Road bike 42 km     1:15 h    Wahoo      │
-│ 22.07.26   Indoor     8 km     0:40 h    Manual     │
-└────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│ Activities   [Table | Calendar]    [Wahoo sync]  [+]    │
+├─────────────────────────────────────────────────────────┤
+│ Merge  Date       Type     Distance  Duration  Bicycle  │
+│ [ ]    24.07.26   Road     42 km     1:15:00   Speedy   │
+│ [ ]    22.07.26   Indoor    8 km     0:40:00   —        │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ### 8.4 Activity table editing
@@ -689,7 +656,6 @@ functional concept:
 | 3 | Which charts are mandatory for academic assessment? | Helps prioritize Dashboard functions. |
 | 4 | How should TSS be calculated or represented when power or heart-rate data is missing? | Affects activity validation, analytics and transparency. |
 | 5 | How are imported Wahoo rides reliably recognized as indoor? Wahoo workout types name indoor rides; this is not yet verified with real data. | Affects filters, activity type mapping and synchronization. |
-| 6 | Which authentication and deployment choices will replace the planned baseline as implementation begins? | Affects the API contract, security boundaries and operational architecture. |
 
 Decided on 4 October 2026 (see [`data-model.md`](data-model.md)): tags are
 managed per user and shared by Activities, Garage and Events; an activity
@@ -717,6 +683,11 @@ Decided on 8 December 2026: the user can enter, correct and clear the TSS of any
 activity. A synchronization never overwrites an entered value, and Reset to
 originals of a merged activity calculates it from the originals again.
 
+Sign-in uses a username and password with short-lived access tokens and
+rotating refresh tokens, and the application is self-hosted with Docker
+Compose (see [security requirements](security.md) and
+[testing and deployment](testing-deployment.md)).
+
 ---
 
-*End of document – Functional software concept Athlify, version 1.10*
+*End of document – Functional software concept Athlify, version 1.11*

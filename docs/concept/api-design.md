@@ -8,10 +8,8 @@ the earlier REST plan). Queries and mutations are organized around the domain
 modules. The Wahoo OAuth callback is a frontend route that completes the
 connection with a mutation ([Wahoo connection](#wahoo-connection)).
 
-The backend implements the domain areas marked as implemented below.
-Authentication is implemented, as are connecting and synchronizing Wahoo, which
-are tested against a local stand-in for Wahoo only. The Dashboard
-analyses are calculated in the frontend from the existing list queries
+Wahoo synchronization is tested against a local stand-in for Wahoo only. The
+Dashboard analyses are calculated in the frontend from the existing list queries
 ([ADR-014](../copilot/frontend/adr/ADR-014-dashboard-client-side-aggregation.md)). The backend must remain authoritative for validation, calculated
 values, synchronization and ownership; the frontend must not infer or replace
 those rules.
@@ -142,7 +140,7 @@ weekly summaries from the activity list query.
 | Operation | Behavior |
 |---|---|
 | `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`; `gadgetIds` sets the gadgets mounted on the bicycle. Deleting a bicycle clears it on its activities (soft-deleted ones included) and on its Events and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) counts the activities that list the gadget and those of its mounted bicycles from its purchase to its deactivation date, each once. Deleting a gadget removes its links, clears it on its Events and deletes its maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) is calculated as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). Deleting a gadget removes its links, clears it on its Events and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `maintenanceCycles(status, bike, gadget, includeRelated)` | Relay connection of the caller's cycles in **urgency order**: `DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`; within a status the more used interval first, then name and id. `status` defaults to every status except `INACTIVE`. At most one of `bike` and `gadget`; `includeRelated` (default `true`) adds the cycles of the gadgets mounted on the bicycle, or of the bicycles the gadget is mounted on. Default page size 100, at most 200; no `where` or `order`. A cursor holds the sort values, so a change between two pages does not skip other cycles. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
@@ -151,7 +149,7 @@ weekly summaries from the activity list query.
 | `eventTypes`, `createEventType`, `updateEventType`, `deleteEventType` | Event types with `name`, `color` (one of `TagColor`; gray when omitted on create, unchanged when omitted on update) and `eventCount`, ordered and named like tags. Deleting a type clears it on its Events. |
 | `restoreInitialTagsAndTypes` | Adds the entries of the initial set that are missing; existing ones are not changed. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with an optional `type` (`EventInput.typeId`, a type of the caller; filtered and sorted through the type), an optional `endDate` not before `startDate`, `tags` and an optional `equipment` (the `Equipment` interface: a `Bike` or a `Gadget`) set through `EventInput.bikeId` or `EventInput.gadgetId`, of which at most one may be given and which must belong to the caller. Deleting the equipment clears the link; the Event stays. |
-| `me`, `updateMe` | The signed-in user (email, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
+| `me`, `updateMe` | The signed-in user (username, name, language, role, `bodyStatsChartMetrics`). `updateMe` changes name, language, password and the chart measurements; `bodyStatsChartMetrics` must list known body-stats keys (`weight`, `bodyFatPercentage`, `musclePercentage`, `waterPercentage`, `boneMass`) once each and not be empty. A field left out stays unchanged. |
 
 ## Saved views
 

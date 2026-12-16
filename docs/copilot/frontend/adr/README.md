@@ -26,6 +26,7 @@ considered before creating a frontend-specific ADR.
 | [ADR-019](ADR-019-activities-calendar-and-shared-filter-state.md) | The activities calendar shares the table's filter state and loads its weeks outside the Relay store | Proposed |
 | [ADR-024](ADR-024-chakra-only-styling.md) | Chakra UI is the only styling system | Proposed |
 | [ADR-025](ADR-025-grid-keyboard-model.md) | Editable grid cells share one keyboard model and one editor frame | Proposed |
+| [ADR-029](ADR-029-installable-app-shell-without-offline-data.md) | Installable app shell without offline data | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the
