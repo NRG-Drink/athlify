@@ -144,7 +144,8 @@ tabs.
 - The maintenance list (`MaintenanceList`) has its own `network-only` query
   behind its own `QueryBoundary`: a refetchable fragment on
   `maintenanceCycles(status, bike, gadget, includeRelated)` with 20 per page,
-  loaded further by `useLoadMoreOnScroll` against the page scroll. The server
+  loaded further by `useLoadMoreOnScroll` against its own scroll pane (at most
+  25rem high, 20rem on phones, focusable). An opened row scrolls into view. The server
   order is kept. A reload asks for as many intervals as are loaded. The page
   query only adds the `totalCount` of inactive intervals for the section badge.
 - A `MaintenanceRow` shows the name, the equipment preview card as a chip,

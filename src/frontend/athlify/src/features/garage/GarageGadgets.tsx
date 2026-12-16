@@ -66,6 +66,7 @@ export function GarageGadgets({
     <GarageSection
       id="garage-gadgets-heading"
       title={t('garage.gadgets.title')}
+      count={(showRetired ? retired : active).length}
       add={{ label: t('garage.gadgets.add'), onClick: onAdd }}
       addRef={addRef}
       outOfService={{

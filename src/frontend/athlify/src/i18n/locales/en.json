@@ -442,6 +442,7 @@
         "intervalHint": "Fill in at least one of the two intervals.",
         "showInactive": "Show inactive intervals",
         "noneInactive": "No inactive intervals.",
+        "paneLabel": "Maintenance intervals, scrollable",
         "listLabel": "Maintenance intervals, most urgent first",
         "loadingMore": "Loading more intervals…",
         "loadMoreFailed": "More intervals could not be loaded.",
@@ -523,8 +524,8 @@
         "retry": "Retry"
       },
       "status": {
-        "OK": "Good",
-        "DUE_SOON": "Due soon",
+        "OK": "OK",
+        "DUE_SOON": "Soon",
         "DUE": "Due",
         "UNKNOWN": "Unknown",
         "INACTIVE": "Inactive"
@@ -565,14 +566,16 @@
       "equipmentStatus": {
         "DUE_one": "{{count}} due",
         "DUE_other": "{{count}} due",
-        "DUE_SOON_one": "{{count}} due soon",
-        "DUE_SOON_other": "{{count}} due soon",
+        "DUE_SOON_one": "{{count}} soon",
+        "DUE_SOON_other": "{{count}} soon",
         "UNKNOWN_one": "{{count}} unknown",
         "UNKNOWN_other": "{{count}} unknown",
-        "OK_one": "All good",
-        "OK_other": "All good"
+        "OK_one": "OK",
+        "OK_other": "OK"
       },
       "section": {
+        "count_one": "{{count}} item",
+        "count_other": "{{count}} items",
         "withCount": "{{label}} ({{count}})"
       },
       "showroom": {
@@ -627,7 +630,6 @@
       "openInGarage": "Open {{name}} in the Garage",
       "openMaintenance": "Next maintenance {{value}}, open maintenance",
       "nextMaintenance": "Next maintenance",
-      "overdue": "overdue",
       "inDistance": "in {{count}} km",
       "inDays_one": "in {{count}} day",
       "inDays_other": "in {{count}} days"

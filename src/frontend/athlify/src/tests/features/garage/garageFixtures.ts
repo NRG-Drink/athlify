@@ -170,6 +170,7 @@ export function maintenanceList(
   return {
     data: {
       maintenanceCycles: {
+        totalCount: nodes.length,
         edges: page.map((node, index) => ({ cursor: String(start + index + 1), node })),
         pageInfo: {
           hasNextPage: start + count < nodes.length,

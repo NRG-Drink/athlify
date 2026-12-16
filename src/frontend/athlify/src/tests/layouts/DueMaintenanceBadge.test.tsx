@@ -53,6 +53,19 @@ describe('due maintenance badge', () => {
     render(answering(() => count(150)))
 
     expect(await garageLink(dueName(150))).toHaveTextContent('99+')
+    expect(
+      screen.getByRole('button', { name: 'Menü öffnen, 150 Wartungsintervalle fällig' }),
+    ).toHaveTextContent('99+')
+  })
+
+  it('shows a number without an icon that screen readers skip', async () => {
+    render(answering(() => count(3)))
+    await garageLink(dueName(3))
+
+    for (const badge of screen.getAllByText('3', { exact: true })) {
+      expect(badge).toHaveAttribute('aria-hidden', 'true')
+      expect(badge.querySelector('svg')).toBeNull()
+    }
   })
 
   it('adds the count to the Garage entry of the drawer', async () => {

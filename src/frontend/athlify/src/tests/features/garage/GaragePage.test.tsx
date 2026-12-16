@@ -226,6 +226,51 @@ describe('GaragePage', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(tooltip)
   })
 
+  it('keeps long names and many tags readable without opening the editor', async () => {
+    const tags = ['road', 'gravel', 'commuter'].map((name) => ({ id: name, name }))
+    const { user } = renderPage(() => garage({ bikes: [{ ...bicycle, tags }] }))
+
+    await user.click(await screen.findByRole('button', { name: '1 weitere: commuter' }))
+
+    expect(screen.getByText('commuter')).toBeVisible()
+    expect(screen.queryByRole('dialog', { name: /bearbeiten/i })).not.toBeInTheDocument()
+
+    await user.click(
+      within(screen.getByRole('button', { name: 'Ansehen: Gravi' }).closest('li')!).getByTitle(
+        'Gravi',
+      ),
+    )
+
+    expect(await screen.findByRole('dialog', { name: /bearbeiten/i })).toBeVisible()
+  })
+
+  it('counts what each section shows', async () => {
+    const chain = bicycle.maintenanceCycles[0]
+    const cycles = Array.from({ length: 25 }, (_, index) => ({ ...chain, id: `cycle-${index}` }))
+    renderPage(() => garage({ bikes: [{ ...bicycle, maintenanceCycles: cycles }] }))
+
+    const bikes = await screen.findByRole('region', { name: 'Fahrräder' })
+    expect(within(bikes).getByText('1 Eintrag')).toBeInTheDocument()
+    const gadgets = screen.getByRole('region', { name: 'Gadgets' })
+    expect(within(gadgets).getByText('1 Eintrag')).toBeInTheDocument()
+    const maintenance = screen.getByRole('region', { name: 'Wartung' })
+    expect(await within(maintenance).findByText('25 Einträge')).toBeInTheDocument()
+  })
+
+  it('keeps hidden texts inside the scrolling bike row and gadget grid', async () => {
+    renderPage()
+    const bikes = await screen.findByRole('region', { name: 'Fahrräder' })
+    const gadgets = screen.getByRole('region', { name: 'Gadgets' })
+    const scrollers = [
+      within(bikes).getByRole('list'),
+      within(gadgets).getByRole('list').parentElement!,
+    ]
+
+    for (const scroller of scrollers) {
+      expect(getComputedStyle(scroller).position).toBe('relative')
+    }
+  })
+
   describe('out of service', () => {
     const retired = {
       ...bicycle,

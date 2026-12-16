@@ -61,7 +61,7 @@ describe('EquipmentPreviewCard', () => {
     ).toBeVisible()
   })
 
-  it('marks an overdue maintenance and shows the most urgent interval', async () => {
+  it('marks a due maintenance and shows the most urgent interval', async () => {
     await openCard(
       'bike',
       node('bike', null, [
@@ -71,7 +71,7 @@ describe('EquipmentPreviewCard', () => {
     )
 
     expect(
-      await screen.findByRole('link', { name: 'Nächste Wartung überfällig, Wartung öffnen' }),
+      await screen.findByRole('link', { name: 'Nächste Wartung Fällig, Wartung öffnen' }),
     ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1&section=maintenance')
   })
 

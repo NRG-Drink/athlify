@@ -50,6 +50,7 @@ const listFragment = graphql`
       gadget: $gadget
       includeRelated: $includeRelated
     ) @connection(key: "MaintenanceList_maintenanceCycles") {
+      totalCount
       edges {
         node {
           id
@@ -89,6 +90,8 @@ interface MaintenanceListProps extends MaintenanceActions {
   /** Shown when no interval matches. */
   empty: ReactNode
   onLoaded: (count: number) => void
+  /** Reports how many intervals match, loaded or not. */
+  onTotal: (total: number) => void
 }
 
 export function MaintenanceList({
@@ -97,6 +100,7 @@ export function MaintenanceList({
   fetchKey,
   empty,
   onLoaded,
+  onTotal,
   ...actions
 }: MaintenanceListProps) {
   const { t } = useTranslation()
@@ -122,7 +126,7 @@ export function MaintenanceList({
     loadNext(MAINTENANCE_PAGE_SIZE, { onComplete: (error) => setFailed(error !== null) })
   }
   const canLoad = hasNext && !isLoadingNext && !failed
-  const { end } = useLoadMoreOnScroll(canLoad, cycles.length, loadMore)
+  const { box, end } = useLoadMoreOnScroll(canLoad, cycles.length, loadMore)
   const retry = () => {
     setFailed(false)
     loadMore()
@@ -131,22 +135,34 @@ export function MaintenanceList({
   useEffect(() => {
     onLoaded(cycles.length)
   }, [cycles.length, onLoaded])
+  const { totalCount } = data.maintenanceCycles
+  useEffect(() => {
+    onTotal(totalCount)
+  }, [totalCount, onTotal])
 
   if (cycles.length === 0) return empty
 
   return (
-    <Box>
+    <Box
+      ref={box}
+      role="region"
+      aria-label={t('garage.maintenance.paneLabel')}
+      tabIndex={0}
+      position="relative"
+      maxH={{ base: '20rem', md: '25rem' }}
+      overflowY="auto"
+      bg="bg.panel"
+      borderWidth="1px"
+      borderColor="border"
+      borderRadius="l3"
+      focusVisibleRing="outside"
+    >
       <Stack
         as="ul"
         role="list"
         aria-label={t('garage.maintenance.listLabel')}
         gap="0"
         listStyleType="none"
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="border"
-        borderRadius="l3"
-        overflow="hidden"
       >
         {cycles.map((cycle) => {
           const owner = cycle.bike

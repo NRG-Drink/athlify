@@ -141,10 +141,15 @@ describe('maintenance list', () => {
 
   it('loads the next page when its end is reached', async () => {
     let reachEnd = () => {}
+    let observedIn: Element | null | undefined
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        constructor(
+          callback: (entries: { isIntersecting: boolean }[]) => void,
+          options?: { root?: Element | null },
+        ) {
+          observedIn = options?.root
           reachEnd = () => callback([{ isIntersecting: true }])
         }
         observe() {}
@@ -156,6 +161,7 @@ describe('maintenance list', () => {
     )
 
     expect(within(await list()).getAllByRole('listitem')).toHaveLength(20)
+    expect(observedIn).toBe(screen.getByRole('region', { name: 'Wartungsintervalle, scrollbar' }))
     act(() => reachEnd())
 
     await waitFor(async () =>

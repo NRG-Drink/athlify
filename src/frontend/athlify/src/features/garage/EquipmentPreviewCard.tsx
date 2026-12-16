@@ -80,9 +80,9 @@ function NextMaintenanceBadge({
   const next = preview.nextMaintenance
   if (!next) return null
   const { token } = statusStyle(next.status)
-  const overdue = next.status === 'DUE'
-  const text = overdue
-    ? t('equipmentCard.overdue')
+  const due = next.status === 'DUE'
+  const text = due
+    ? t('garage.status.DUE')
     : next.status === 'UNKNOWN'
       ? t('garage.status.UNKNOWN')
       : next.distanceLeft !== null
@@ -221,6 +221,7 @@ export function EquipmentPreviewCard({
           tabIndex={inGridCell ? -1 : undefined}
           aria-haspopup="dialog"
           aria-label={t('equipmentCard.trigger', { name: label })}
+          title={variant === 'chip' ? label : undefined}
           textAlign="start"
           cursor="pointer"
           {...(variant === 'chip'
@@ -245,9 +246,18 @@ export function EquipmentPreviewCard({
                 _hover: { textDecorationColor: 'currentColor' },
               })}
         >
-          {variant === 'chip' &&
-            (kind === 'bike' ? <LuBike aria-hidden /> : <LuWatch aria-hidden />)}
-          {label}
+          {variant === 'chip' && (
+            <Box as="span" display="grid" flexShrink="0">
+              {kind === 'bike' ? <LuBike aria-hidden /> : <LuWatch aria-hidden />}
+            </Box>
+          )}
+          {variant === 'chip' ? (
+            <Box as="span" minW="0" truncate>
+              {label}
+            </Box>
+          ) : (
+            label
+          )}
         </chakra.button>
       </Popover.Trigger>
       <Portal>

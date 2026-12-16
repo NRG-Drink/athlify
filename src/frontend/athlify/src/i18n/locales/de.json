@@ -442,6 +442,7 @@
         "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen.",
         "showInactive": "Inaktive Intervalle anzeigen",
         "noneInactive": "Keine inaktiven Intervalle.",
+        "paneLabel": "Wartungsintervalle, scrollbar",
         "listLabel": "Wartungsintervalle, dringendste zuerst",
         "loadingMore": "Weitere Intervalle werden geladen…",
         "loadMoreFailed": "Weitere Intervalle konnten nicht geladen werden.",
@@ -523,8 +524,8 @@
         "retry": "Erneut versuchen"
       },
       "status": {
-        "OK": "In Ordnung",
-        "DUE_SOON": "Bald fällig",
+        "OK": "OK",
+        "DUE_SOON": "Bald",
         "DUE": "Fällig",
         "UNKNOWN": "Unbekannt",
         "INACTIVE": "Inaktiv"
@@ -565,14 +566,16 @@
       "equipmentStatus": {
         "DUE_one": "{{count}} fällig",
         "DUE_other": "{{count}} fällig",
-        "DUE_SOON_one": "{{count}} bald fällig",
-        "DUE_SOON_other": "{{count}} bald fällig",
+        "DUE_SOON_one": "{{count}} bald",
+        "DUE_SOON_other": "{{count}} bald",
         "UNKNOWN_one": "{{count}} unbekannt",
         "UNKNOWN_other": "{{count}} unbekannt",
-        "OK_one": "Alles in Ordnung",
-        "OK_other": "Alles in Ordnung"
+        "OK_one": "OK",
+        "OK_other": "OK"
       },
       "section": {
+        "count_one": "{{count}} Eintrag",
+        "count_other": "{{count}} Einträge",
         "withCount": "{{label}} ({{count}})"
       },
       "showroom": {
@@ -627,7 +630,6 @@
       "openInGarage": "{{name}} in der Garage öffnen",
       "openMaintenance": "Nächste Wartung {{value}}, Wartung öffnen",
       "nextMaintenance": "Nächste Wartung",
-      "overdue": "überfällig",
       "inDistance": "in {{count}} km",
       "inDays_one": "in {{count}} Tag",
       "inDays_other": "in {{count}} Tagen"

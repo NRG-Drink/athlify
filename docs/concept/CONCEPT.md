@@ -193,7 +193,9 @@ All Garage entries belong to the owning user and can be viewed, created,
 updated and deleted from one responsive overview. It is a gallery of three
 sections: Bikes, Gadgets and Maintenance. Each section has its own action to add
 an entry and one to show what is out of service (deactivated bicycles and
-gadgets, inactive maintenance intervals) instead of the current entries.
+gadgets, inactive maintenance intervals) instead of the current entries. The
+maintenance list has a limited height, scrolls on its own and loads further
+intervals at its end.
 
 Selecting the name or data of a bicycle or gadget opens it for editing.
 Selecting its picture switches the Garage into its **showroom**, which
@@ -578,14 +580,14 @@ The calendar view is a separate page next to the Activities table, reachable thr
 │ +  │ ┌──────────────────┐ ┌──────────────────┐              │
 │ ▣  │ │  Bicycle photo   │ │  Bicycle photo   │              │
 │ B. │ │ Speedy      tags │ │ Trail            │              │
-│    │ │ 1,240 km Due soon│ │ 580 km      Good │              │
+│    │ │ 1,240 km     Soon│ │ 580 km        OK │              │
 │    │ └──────────────────┘ └──────────────────┘              │
 ├────┼────────────────────────────────────────────────────────┤
-│ +  │ [Computer  Good] [Sensor  Good] [Chain  Due]           │
-│ ▣1 │ [Light     Good]                                       │
+│ +  │ [Computer    OK] [Sensor    OK] [Chain  Due]           │
+│ ▣1 │ [Light       OK]                                       │
 │ G. │                                                        │
 ├────┼────────────────────────────────────────────────────────┤
-│ +  │ Brake pads · Speedy    Due soon    [Log service]  […]  │
+│ +  │ Brake pads · Speedy    Soon        [Log service]  […]  │
 │ ▣  │                                                        │
 │ M. │                                                        │
 └────┴────────────────────────────────────────────────────────┘

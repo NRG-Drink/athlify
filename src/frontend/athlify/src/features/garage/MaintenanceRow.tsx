@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
-import { useId, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuChevronUp, LuWrench } from 'react-icons/lu'
 import { equipmentLabel } from '../../lib/equipment'
@@ -59,6 +59,7 @@ export function MaintenanceRow({
   const [logging, setLogging] = useState(false)
   const actions = useRef<HTMLDivElement>(null)
   const detailsId = useId()
+  const row = useRef<HTMLDivElement>(null)
   const equipment = equipmentLabel(owner)
   const name = `${cycle.name} · ${equipment}`
   const inactive = cycle.status === 'INACTIVE'
@@ -69,8 +70,13 @@ export function MaintenanceRow({
     if (!target.closest('button, a, [data-details]')) onToggle()
   }
 
+  useEffect(() => {
+    if (open) row.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [open])
+
   return (
     <Grid
+      ref={row}
       as="li"
       cursor="pointer"
       onClick={toggleFromRow}
@@ -89,11 +95,15 @@ export function MaintenanceRow({
       }}
     >
       <Stack gridArea="who" gap="1" align="flex-start" minW="0">
-        <Heading as="h3" size="lg" overflowWrap="anywhere">
+        <Heading as="h3" size="lg" maxW="full" overflowWrap="anywhere">
           <chakra.button
             type="button"
+            display="block"
+            maxW="full"
             textAlign="start"
             cursor="pointer"
+            truncate={!open}
+            title={cycle.name}
             aria-expanded={open}
             aria-controls={open ? detailsId : undefined}
             onClick={onToggle}
