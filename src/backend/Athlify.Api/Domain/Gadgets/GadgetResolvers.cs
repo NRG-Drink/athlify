@@ -56,7 +56,7 @@ public sealed partial class GadgetMutation(GadgetCrud crud)
         crud.DeleteAsync(id, db, cancellationToken);
 }
 
-/// <summary>What only gadgets do: they edit the bicycles they are mounted on and are listed on activities.</summary>
+/// <summary>What only gadgets do: they edit the bicycles they are mounted on, are listed on activities and delete their photo with them.</summary>
 public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<Gadget, GadgetInput>(validation)
 {
     protected override DbSet<Gadget> Set(AthlifyDbContext db) => db.Gadgets;
@@ -82,7 +82,7 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
         Links.ReplaceWith(target.Bikes, bikes);
     }
 
-    protected override Task RemoveDependentsAsync(
+    protected override async Task RemoveDependentsAsync(
         Gadget existing,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
@@ -94,7 +94,12 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
             @event.GadgetId = null;
         }
 
-        return Task.CompletedTask;
+        var photo = await db.GadgetPhotos
+            .SingleOrDefaultAsync(existingPhoto => existingPhoto.GadgetId == existing.Id, cancellationToken);
+        if (photo is not null)
+        {
+            db.GadgetPhotos.Remove(photo);
+        }
     }
 }
 

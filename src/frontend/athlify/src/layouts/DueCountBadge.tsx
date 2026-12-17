@@ -1,20 +1,45 @@
-import { Box, type BoxProps } from '@chakra-ui/react'
-import { StatusBadge } from '../features/garage/StatusBadge'
+import { Badge, type BadgeProps } from '@chakra-ui/react'
 
-interface DueCountBadgeProps extends BoxProps {
+interface DueCountBadgeProps extends Omit<BadgeProps, 'variant'> {
   count: number
+  /** `pill` sits in a line of text, `counter` on the corner of a button. */
+  variant?: 'pill' | 'counter'
 }
 
-export function DueCountBadge({ count, ...placement }: DueCountBadgeProps) {
+const variantStyles = {
+  pill: {
+    px: '1.5',
+    bg: 'maintenance.due.subtle',
+    color: 'maintenance.due.fg',
+    fontWeight: 'semibold',
+  },
+  counter: {
+    justifyContent: 'center',
+    h: '4',
+    minH: '4',
+    minW: '4',
+    px: '1',
+    borderRadius: 'full',
+    bg: 'maintenance.due.fg',
+    color: 'maintenance.due.contrast',
+    fontSize: '0.6875rem',
+    lineHeight: '1',
+    fontWeight: 'bold',
+    outline: '2px solid',
+    outlineColor: 'bg.panel',
+  },
+} as const
+
+export function DueCountBadge({ count, variant = 'pill', ...placement }: DueCountBadgeProps) {
   return (
-    <Box
-      as="span"
+    <Badge
       aria-hidden
-      display="inline-flex"
+      flexShrink="0"
       fontVariantNumeric="tabular-nums"
+      {...variantStyles[variant]}
       {...placement}
     >
-      <StatusBadge status="DUE">{count > 99 ? '99+' : count}</StatusBadge>
-    </Box>
+      {count > 99 ? '99+' : count}
+    </Badge>
   )
 }

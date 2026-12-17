@@ -190,11 +190,24 @@ are available and bicycles are not imported. See
 
 The Garage is the personal area for managing the user's bicycles and gadgets.
 All Garage entries belong to the owning user and can be viewed, created,
-updated and deleted from one responsive overview. It starts with the
-maintenance that needs attention ("Up next"), followed by Bicycles and Gadgets.
-One "Add" menu creates all three; each section also has its own empty state with
-its create action. Deactivated bicycles and gadgets are folded away under
-"Out of service".
+updated and deleted from one responsive overview. It is a gallery of three
+sections: Bikes, Gadgets and Maintenance. Each section has its own action to add
+an entry and one to show what is out of service (deactivated bicycles and
+gadgets, inactive maintenance intervals) instead of the current entries. The
+maintenance list has a limited height, scrolls on its own and loads further
+intervals at its end.
+
+Selecting the name or data of a bicycle or gadget opens it for editing.
+Selecting its picture switches the Garage into its **showroom**, which
+has its own address, so links and the browser's back button work. The selected
+item comes first, with its photo, names, distance, age since the purchase date,
+maintenance state, tags, purchase date, price and description. From there
+the user edits it (its photo included), takes it out of service or deletes it. The other sections show
+only what belongs to the item: for a bicycle the gadgets mounted on it and the
+maintenance intervals of both; for a gadget the bicycles it is mounted on and the
+maintenance intervals of both. The intervals of the related equipment can be
+hidden to see those of the selected item only. Mounting and unmounting work from either side, and a new interval
+starts with the selected item.
 
 **Bicycles** are entered manually. A bicycle contains:
 
@@ -209,7 +222,7 @@ its create action. Deactivated bicycles and gadgets are folded away under
 - an optional primary photo; and
 - separate maintenance-cycle records.
 
-Each bicycle has at most one replaceable photo. Gadgets do not have photos.
+Each bicycle has at most one replaceable photo.
 The photo is optional, so a bicycle without one remains fully usable. Saving a
 bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
@@ -218,9 +231,9 @@ Activities can be assigned to a bicycle so that its usage and mileage can be
 analyzed on the Dashboard. Synchronization never creates or changes
 bicycles.
 
-The Garage shows everything inline; there is no detail view and no filter. A
-bicycle shows its distance, most urgent maintenance state and the names of its
-mounted gadgets that are not deactivated.
+The Garage has no filter. In the overview a bicycle shows its distance, most
+urgent maintenance state, and the names of its mounted gadgets that are not
+deactivated with their most urgent state.
 
 **Gadgets** are additional equipment such as bike computers, heart-rate
 monitors or sensors. A gadget contains the same equipment information:
@@ -232,17 +245,28 @@ monitors or sensors. A gadget contains the same equipment information:
 - tag;
 - description;
 - deactivation date;
-- price; and
+- price;
+- an optional primary photo; and
 - a separate maintenance-cycle record.
 
-Gadgets can be assigned to activities and can be managed independently of
-bicycles.
+A gadget has at most one replaceable photo, with the same file types, size
+limits, error messages and retry behavior as a bicycle photo. It is private to
+its owner and is deleted with the gadget or the user's data. The gadget tile
+shows it as a small thumbnail instead of the gadget icon, the showroom shows it
+in the same photo panel as a bicycle, and the preview card of the Activities and
+Events tables shows it too. Without a photo the gadget icon stays.
 
-A gadget shows its distance, most urgent maintenance state and all linked
-bicycles. A mounted gadget without a purchase date says that all rides of its
-bicycles count. The "Up next" section lists the current cycles
-with their calculated status, progress and last service date; cycles that are
-fine or inactive are folded away. "Log service" sets a cycle's last service
+Gadgets can be assigned to activities and can be managed independently of
+bicycles. Which gadgets are mounted on which bicycle is edited from either side:
+in the gadget's form, in the bicycle's or in the showroom.
+
+A gadget shows its most urgent maintenance state and all linked bicycles. The
+Maintenance section lists the current cycles
+in urgency order (due, due soon, unknown, OK; within a status the more used
+interval first), each with one bar for the time and the distance limit and what
+is left or exceeded of each; opening a cycle shows its last service or purchase
+date, its due date and its description. Inactive cycles are shown by the
+section's out-of-service action. "Log service" sets a cycle's last service
 date (today unless changed, never in the future). It does not create
 service-history records; the latest service date is part of the current cycle.
 
@@ -277,7 +301,7 @@ values; they are not stored, and the Garage only displays them
 
 **Due badge in the navigation.** The Garage entry of the Primary Navigation
 shows how many of the user's maintenance cycles are `DUE`; `DUE_SOON` is not
-counted, and the number matches the "due" figure of the Garage. On small
+counted, and the number matches the due cycles of the Garage. On small
 screens the menu button shows it too, so it is visible without opening the
 menu. Above 99 it reads "99+". Nothing is shown at zero or while the number is
 unknown (loading or failed). It is updated after a change in the Garage and
@@ -559,22 +583,22 @@ The calendar view is a separate page next to the Activities table, reachable thr
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ Garage                                          [+ Add]     │
-│ 0 due · 1 due soon · 2 bicycles · 1 gadget                  │
-├─────────────────────────────────────────────────────────────┤
-│ Up next                                                     │
-│ Brake pads · Speedy    Due soon    [Log service]  […]       │
-│ Bicycles                                                    │
-│ ┌──────────────────────┐  ┌──────────────────────┐         │
-│ │   Bicycle photo       │  │   Bicycle photo       │         │
-│ │ Speedy          […]   │  │ Trail           […]   │         │
-│ │ 1,240 km   Due soon   │  │ 580 km                │         │
-│ │ Gadgets: Computer     │  │ Gadgets: none         │         │
-│ └──────────────────────┘  └──────────────────────┘         │
-│ Gadgets                                                     │
-│ Computer   320 km     All good                    […]       │
-│ Mounted on: Speedy                                          │
-└─────────────────────────────────────────────────────────────┘
+│ Garage                                                      │
+├────┬────────────────────────────────────────────────────────┤
+│ +  │ ┌──────────────────┐ ┌──────────────────┐              │
+│ ▣  │ │  Bicycle photo   │ │  Bicycle photo   │              │
+│ B. │ │ Speedy      tags │ │ Trail            │              │
+│    │ │ 1,240 km     Soon│ │ 580 km        OK │              │
+│    │ └──────────────────┘ └──────────────────┘              │
+├────┼────────────────────────────────────────────────────────┤
+│ +  │ [◻ Computer  OK] [◻ Sensor  OK] [⌚ Chain  Due]         │
+│ ▣1 │ [⌚ Light     OK]  (◻ = gadget photo, ⌚ = no photo)       │
+│ G. │                                                        │
+├────┼────────────────────────────────────────────────────────┤
+│ +  │ Brake pads · Speedy    Soon        [Log service]  […]  │
+│ ▣  │                                                        │
+│ M. │                                                        │
+└────┴────────────────────────────────────────────────────────┘
 ```
 
 ### 8.7 Body-Stats and Events
@@ -598,7 +622,7 @@ The calendar view is a separate page next to the Activities table, reachable thr
 | 2. Activities | Manual activities and activity-list management |
 | 3. Wahoo | Connecting and synchronizing rides |
 | 4. Dashboard | Metrics, charts and timeline analyses |
-| 5. Garage | Manage bicycles, bicycle photos, gadgets and maintenance |
+| 5. Garage | Manage bicycles, gadgets, their photos and maintenance |
 | 6. Personal data | Integrate Body-Stats and Events |
 | 7. Quality | Check usability, data ownership, multilingual support and error cases |
 

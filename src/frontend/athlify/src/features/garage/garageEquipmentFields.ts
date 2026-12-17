@@ -16,6 +16,15 @@ const garageEquipmentFields = graphql`
     description
     price
     source
+    ... on Bike {
+      gadgets {
+        id
+        brand
+        model
+        nickname
+        deactivationDate
+      }
+    }
     tags {
       id
       name

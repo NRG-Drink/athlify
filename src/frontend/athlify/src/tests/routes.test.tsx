@@ -21,7 +21,7 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Garage' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Fahrräder' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Gadgets' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Wartung' })).toBeInTheDocument()
     expect(await screen.findByText('Noch keine Fahrräder')).toBeInTheDocument()
   })
 

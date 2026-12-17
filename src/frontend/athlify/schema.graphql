@@ -68,7 +68,6 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  dueMaintenanceCycleCount: Int! @cost(weight: "10")
   bodyStatsById(id: ID!): BodyStats @cost(weight: "10")
   bodyStats(
     "Returns the first _n_ elements from the list."
@@ -150,6 +149,29 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
+  maintenanceCycles(
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+    status: [MaintenanceStatus!]
+    bike: ID
+    gadget: ID
+    includeRelated: Boolean! = true
+  ): MaintenanceCycleConnection!
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 100
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  dueMaintenanceCycleCount: Int! @cost(weight: "10")
   savedViews(scope: SavedViewScope!): [SavedView!]! @cost(weight: "10")
   tags(
     "Returns the first _n_ elements from the list."
@@ -196,11 +218,6 @@ type Mutation {
   createBike(bike: BikeInput!): Bike! @cost(weight: "10")
   updateBike(id: ID!, bike: BikeInput!): Bike @cost(weight: "10")
   deleteBike(id: ID!): ID @cost(weight: "10")
-  createMaintenanceCycle(maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle!
-    @cost(weight: "10")
-  updateMaintenanceCycle(id: ID!, maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle
-    @cost(weight: "10")
-  deleteMaintenanceCycle(id: ID!): ID @cost(weight: "10")
   addBodyStats(bodyStats: BodyStatsInput!): BodyStats! @cost(weight: "10")
   updateBodyStats(id: ID!, bodyStats: BodyStatsInput!): BodyStats
     @cost(weight: "10")
@@ -215,6 +232,11 @@ type Mutation {
   createGadget(gadget: GadgetInput!): Gadget! @cost(weight: "10")
   updateGadget(id: ID!, gadget: GadgetInput!): Gadget @cost(weight: "10")
   deleteGadget(id: ID!): ID @cost(weight: "10")
+  createMaintenanceCycle(maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle!
+    @cost(weight: "10")
+  updateMaintenanceCycle(id: ID!, maintenanceCycle: MaintenanceCycleInput!): MaintenanceCycle
+    @cost(weight: "10")
+  deleteMaintenanceCycle(id: ID!): ID @cost(weight: "10")
   saveSavedView(savedView: SavedViewInput!): SavedView! @cost(weight: "10")
   deleteSavedView(id: ID!): ID @cost(weight: "10")
   updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
@@ -454,6 +476,7 @@ type EventTypeEdge {
 
 type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
+  hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   bikes: [Bike!]!
   brand: String!
@@ -505,6 +528,25 @@ type MaintenanceCycle implements Node {
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!
+}
+
+"A connection to a list of items."
+type MaintenanceCycleConnection {
+  "A list of edges."
+  edges: [MaintenanceCycleEdge!]
+  "A flattened list of the nodes"
+  nodes: [MaintenanceCycle!]
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+type MaintenanceCycleEdge {
+  "The item at the end of the edge."
+  node: MaintenanceCycle!
+  "A cursor for use in pagination."
+  cursor: String!
 }
 
 "A cursor that points to a specific page."
@@ -794,6 +836,7 @@ input BikeFilterInput {
 }
 
 input BikeInput {
+  gadgetIds: [ID!]!
   brand: String!
   model: String!
   nickname: String

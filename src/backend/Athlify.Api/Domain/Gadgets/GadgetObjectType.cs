@@ -23,4 +23,10 @@ public static partial class GadgetObjectType
         EquipmentDistanceDataLoader distances,
         CancellationToken cancellationToken) =>
         distances.LoadRequiredAsync(EquipmentKey.Of(gadget), cancellationToken);
+
+    public static Task<bool> GetHasPhotoAsync(
+        [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
+        GadgetPhotoPresenceDataLoader photos,
+        CancellationToken cancellationToken) =>
+        photos.LoadRequiredAsync(gadget.Id, cancellationToken);
 }

@@ -2,9 +2,11 @@ using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -33,6 +35,7 @@ public partial class Program
             .AddDataLoader<EquipmentDistanceDataLoader>()
             .AddDataLoader<EventEquipmentDataLoader>()
             .AddDataLoader<BikePhotoPresenceDataLoader>()
+            .AddDataLoader<GadgetPhotoPresenceDataLoader>()
             .AddDataLoader<MaintenanceProgressDataLoader>()
             .AddGlobalObjectIdentification()
             .AddProjections()
@@ -72,6 +75,7 @@ public partial class Program
         app.UseSearchEngineBlocking();
         app.UseAuth();
         app.MapBikePhotoEndpoints();
+        app.MapGadgetPhotoEndpoints();
 
         var autoMigrate = app.Configuration.GetValue<bool>("Database:AutoMigrate", true);
         if (autoMigrate)

@@ -1,22 +1,31 @@
-import { Heading, SimpleGrid, Skeleton, Stack } from '@chakra-ui/react'
+import { SimpleGrid, Skeleton, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import { GarageSection } from './GarageSection'
+
+const sections = [
+  { key: 'bicycles', columns: 3, height: '64' },
+  { key: 'gadgets', columns: 3, height: '16' },
+  { key: 'maintenance', columns: 1, height: '24' },
+] as const
 
 export function GarageSkeleton() {
   const { t } = useTranslation()
 
   return (
-    <Stack gap="8" role="status" aria-busy="true" aria-label={t('page.loading')}>
-      {['maintenance', 'bicycles', 'gadgets'].map((section) => (
-        <Stack key={section} gap="4">
-          <Heading as="h2" size="xl" srOnly>
-            {t(`garage.${section}.title`)}
-          </Heading>
-          <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap="4">
-            {[0, 1, 2].map((item) => (
-              <Skeleton key={item} h="40" borderRadius="l3" />
+    <Stack
+      gap={{ base: '6', md: '3' }}
+      role="status"
+      aria-busy="true"
+      aria-label={t('page.loading')}
+    >
+      {sections.map(({ key, columns, height }) => (
+        <GarageSection key={key} id={`garage-${key}-loading`} title={t(`garage.${key}.title`)}>
+          <SimpleGrid columns={{ base: 1, md: columns }} gap="3">
+            {Array.from({ length: columns }, (_, item) => (
+              <Skeleton key={item} h={height} borderRadius="l3" />
             ))}
           </SimpleGrid>
-        </Stack>
+        </GarageSection>
       ))}
     </Stack>
   )

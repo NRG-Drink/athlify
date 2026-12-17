@@ -28,9 +28,9 @@ The most important user flows are login, synchronization, manual activity
 entry, Garage, Body-Stats, Events and Dashboard. Tests must also cover
 ownership isolation, idempotent synchronization, soft-delete non-reactivation,
 explicit loading/empty/error states and bilingual central interfaces.
-Garage coverage includes bicycle-photo ownership, validated upload boundaries,
+Garage coverage includes bicycle and gadget photo ownership, validated upload boundaries,
 replacement and removal, photo-only retry after a successful bicycle save,
-and deletion of photos with their bicycle or account. SQLite tests use
+and deletion of photos with their bicycle, gadget or account. SQLite tests use
 `EnsureCreated` from the EF model; `MigrationsMatchModelTests` checks offline
 that migrations cover the model. The regular test suite does not apply
 migrations to a live PostgreSQL database. EF Core InMemory does not enforce
@@ -67,6 +67,6 @@ reverse proxy provides external access and TLS termination. Regular backups
 and a documented recovery process are required; the minimum supported
 procedure is manual `pg_dump` and restore as described in
 [`../CONFIGURATION.md`](../CONFIGURATION.md#docker-compose-deployment).
-The PostgreSQL backup includes bicycle-photo bytes. The photo migration is
-additive; rolling back application code must not drop the table or its stored
+The PostgreSQL backup includes bicycle and gadget photo bytes. The photo migrations are
+additive; rolling back application code must not drop the tables or their stored
 photos.
