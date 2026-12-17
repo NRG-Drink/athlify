@@ -554,8 +554,8 @@
         "deleteFailed": "The entry could not be deleted."
       },
       "form": {
-        "purchaseDateRideHint": "Rides of mounted bikes count from this day.",
-        "deactivationDateRideHint": "Rides of mounted bikes count up to and including this day.",
+        "purchaseDateRideHint": "Mounted gadgets are only suggested on activities from this day.",
+        "deactivationDateRideHint": "After this day, mounted gadgets are no longer suggested.",
         "sections": {
           "bike": "Bike",
           "gadget": "Gadget",
@@ -588,6 +588,7 @@
       "showroom": {
         "back": "Back to the Garage",
         "distance": "Distance",
+        "time": "Moving time",
         "maintenance": "Maintenance",
         "age": {
           "label": "Age",
@@ -599,7 +600,6 @@
         },
         "purchased": "Purchased {{date}}",
         "price": "Price {{price}}",
-        "noPurchaseDate": "No purchase date: all rides of its bikes count.",
         "addInterval": "Add maintenance interval for {{name}}",
         "mount": {
           "bike": {

@@ -30,6 +30,7 @@ const gridFragment = graphql`
           uid
           hasPhoto
           totalDistance
+          totalTime
           bikes {
             id
             nickname

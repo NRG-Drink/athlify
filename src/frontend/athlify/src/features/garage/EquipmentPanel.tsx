@@ -8,9 +8,10 @@ import { localDateKey } from '../../lib/period'
 import { ActionsMenu } from './ActionsMenu'
 import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import { DeactivatedBadge } from './DeactivatedBadge'
+import { formatDuration } from '../activities/activityFormatting'
 import { ageText } from './equipmentAge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
-import { isGadget, kindOf, type EquipmentItem } from './garageTypes'
+import { kindOf, type EquipmentItem } from './garageTypes'
 import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
 interface EquipmentPanelProps {
@@ -125,6 +126,9 @@ export function EquipmentPanel({
               {format.number(item.totalDistance, 1)} {t('garage.distance.unit')}
             </Figure>
           </Stat>
+          <Stat label={t('garage.showroom.time')}>
+            <Figure>{formatDuration(item.totalTime)}</Figure>
+          </Stat>
           <Stat label={t('garage.showroom.age.label')}>
             <Figure>
               {item.purchaseDate
@@ -154,9 +158,6 @@ export function EquipmentPanel({
           <Text textStyle="sm" whiteSpace="pre-line" overflowWrap="anywhere">
             {item.description}
           </Text>
-        )}
-        {isGadget(item) && !item.purchaseDate && (
-          <Text textStyle="sm">{t('garage.showroom.noPurchaseDate')}</Text>
         )}
       </Stack>
     </Grid>

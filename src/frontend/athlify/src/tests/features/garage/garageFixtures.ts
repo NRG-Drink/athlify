@@ -15,6 +15,7 @@ export const bicycle = {
   price: null,
   source: 'MANUAL',
   totalDistance: 1240.5,
+  totalTime: 162000,
   tags: [{ id: 'tag-1', name: 'Gravel' }],
   gadgets: [
     {
@@ -57,6 +58,7 @@ export const gadget = {
   price: null,
   source: 'MANUAL',
   totalDistance: 320,
+  totalTime: 36000,
   tags: [],
   bikes: [{ id: 'bike-1', nickname: 'Gravi', brand: 'Canyon', model: 'Grail' }],
   maintenanceCycles: [],
