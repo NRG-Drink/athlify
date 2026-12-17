@@ -1,24 +1,40 @@
-import { Box, Flex, Grid, Spinner } from '@chakra-ui/react'
+import { Box, chakra, Flex, Grid, Spinner } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { pickAuthBackground } from './authBackground'
 import { Wordmark } from './Wordmark'
+
+const background = pickAuthBackground()
 
 function AuthShell({ children }: { children: ReactNode }) {
   return (
     <Box
       as="main"
+      position="relative"
+      isolation="isolate"
+      overflow="hidden"
       minH="100dvh"
       display="grid"
       placeItems="center"
       bg="bg"
-      bgImage="headlight"
-      bgRepeat="no-repeat"
       colorPalette="brand"
       px="4"
       py="8"
     >
+      <chakra.picture position="absolute" inset="0" zIndex="-2" aria-hidden="true">
+        <source media="(max-width: 767px)" srcSet={background.phone} type="image/webp" />
+        <chakra.img
+          src={background.desktop}
+          alt=""
+          width="full"
+          height="full"
+          objectFit="cover"
+          decoding="async"
+        />
+      </chakra.picture>
+      <Box position="absolute" inset="0" zIndex="-1" bg="blackAlpha.600" data-auth-scrim />
       <Grid width="full" maxW="md" gap="6">
-        <Flex justify="center">
+        <Flex justify="center" color="white">
           <Wordmark />
         </Flex>
         {children}

@@ -437,8 +437,16 @@ repeat the section's create button.
 ## Account entry (Login and first-run setup)
 
 - **Layout.** The pages before sign-in share `AuthLayout`: a centred `maxW="md"`
-  column on `bg` with the `headlight` glow, the brand mark above one `bg.panel`
-  `l3` card with padding `6`. While the first-run status is open, `AuthPending`
+  column on `bg`, the brand mark above one `bg.panel` `l3` card with padding `6`.
+  Behind it sits a full-viewport cycling photo (`object-fit: cover`) under a
+  `blackAlpha.600` scrim in both colour modes, so the white wordmark keeps at
+  least 4.5:1 contrast on the brightest sky. One of two photos is picked at
+  random when the app loads (`authBackground.ts`), so the photo does not change
+  between login and setup. `<picture>` serves a phone WebP below 768 px and a
+  desktop WebP above (budget: under 300 KB desktop, under 120 KB phone); both
+  ship in `src/assets/auth/`, with their source and licence in `SOURCES.md`. The
+  `bg` colour shows until the image has loaded, and the pages after sign-in keep
+  the `headlight` glow. While the first-run status is open, `AuthPending`
   shows the same frame with a spinner (`role="status"`), so no page flashes before
   the right one is known.
 - **First-run status.** A failed status request shows the login form with a
