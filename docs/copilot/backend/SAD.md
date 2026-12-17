@@ -8,7 +8,7 @@
 
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
-provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
+provides owner-scoped GraphQL, authenticated sessions and bicycle and gadget photo HTTP
 endpoints and the Wahoo synchronization. It has no analytics module yet; the
 frontend computes the Dashboard.
 
@@ -141,6 +141,12 @@ src/backend/
   `private, no-store` and `nosniff`. Bike and account deletion explicitly
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
+- `GadgetPhoto` mirrors `BikePhoto` (keyed by `GadgetId`, `Gadget.hasPhoto`,
+  `/api/gadgets/{uid}/photo`, deleted with the gadget and the account).
+  `PhotoUploadReader` (`Domain/Common/`) holds the shared body reading, size,
+  type and image validation and the private image headers, so both endpoint
+  sets give the same errors. Resizing, variants and metadata stripping do not
+  exist for either kind: images are stored as uploaded.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
   first name, last name, language, the Body-Stats chart measurements and
   password. A field left out stays unchanged. `User.BodyStatsChartMetrics` is a
@@ -236,7 +242,7 @@ The application should grow into clearly separated domain areas:
 1. Authentication and user assignment
 2. Activities and Wahoo synchronization
 3. Dashboard and analyses
-4. Garage with bicycles, bicycle photos, gadgets and maintenance
+4. Garage with bicycles, gadgets, their photos and maintenance
 5. Body-Stats
 6. Events
 

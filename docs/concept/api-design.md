@@ -22,7 +22,7 @@ those rules.
 | Wahoo | Credentials, connect, disconnect and status; preview and import | Implemented |
 | Activities | List, view, create, edit, delete and merge; rides are imported through Wahoo | Implemented |
 | Bikes | List, create, edit and delete | Implemented |
-| Bike photos | Authenticated upload, read and removal | Implemented |
+| Bike and gadget photos | Authenticated upload, read and removal | Implemented |
 | Gadgets and maintenance cycles | List, create, edit and delete | Implemented |
 | Tags, activity types and Event types | List, create, change, delete and restore the initial set | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
@@ -140,7 +140,7 @@ weekly summaries from the activity list query.
 | Operation | Behavior |
 |---|---|
 | `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and batched `hasPhoto`; `gadgetIds` sets the gadgets mounted on the bicycle. Deleting a bicycle clears it on its activities (soft-deleted ones included) and on its Events and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) is calculated as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). Deleting a gadget removes its links, clears it on its Events and deletes its maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) is calculated as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). `Gadget.hasPhoto` is batched like `Bike.hasPhoto`. Deleting a gadget removes its links and photo, clears it on its Events and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `maintenanceCycles(status, bike, gadget, includeRelated)` | Relay connection of the caller's cycles in **urgency order**: `DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`; within a status the more used interval first, then name and id. `status` defaults to every status except `INACTIVE`. At most one of `bike` and `gadget`; `includeRelated` (default `true`) adds the cycles of the gadgets mounted on the bicycle, or of the bicycles the gadget is mounted on. Default page size 100, at most 200; no `where` or `order`. A cursor holds the sort values, so a change between two pages does not skip other cycles. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
@@ -206,11 +206,12 @@ The calculated Garage fields are loaded in batches (one batch per field type
 for a whole list, not one query per item). The calculation rules are in
 [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets).
 
-### Bicycle photo HTTP endpoints
+### Photo HTTP endpoints
 
 Photo bytes stay out of GraphQL. An authenticated user transfers them as raw
-HTTP request/response bodies using the bicycle's stable `uid`, not its Relay
-global `id`:
+HTTP request/response bodies using the stable `uid` of the bicycle or gadget,
+not its Relay global `id`. Gadgets use the same routes under `/api/gadgets/{uid}/photo`
+with the same behavior, limits and error codes; the table shows the bicycle routes:
 
 | Request | Behavior |
 |---|---|
@@ -228,8 +229,8 @@ encoded `PHOTO_UNSUPPORTED_TYPE` or `PHOTO_CONTENT_TYPE_MISMATCH` (400).
 The image is stored in a one-to-one PostgreSQL row owned by the same user as
 its bicycle and is included in normal database backups.
 
-The client saves bicycle metadata through GraphQL first and uploads the photo
-second. A photo failure does not roll back the bicycle mutation; the client
+The client saves bicycle or gadget metadata through GraphQL first and uploads the
+photo second. A photo failure does not roll back the mutation; the client
 keeps the selected photo and retries only the HTTP upload.
 
 ## Body-Stats

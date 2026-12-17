@@ -359,9 +359,14 @@ repeat the section's create button.
   does not open a card). Each card uses
   `bg.panel`, hairline `border`, `l3` and padding `3`, with no shadow or
   coloured left border.
-- **Photo.** A panel of fixed height `32` uses `bg.subtle` and `l2`; contain the
-  image without cropping, and show a bicycle icon when no photo is available.
-  It is decorative, as the card names the bike.
+- **Photo.** A panel as wide as its container with a fixed ratio (`PHOTO_RATIOS` in
+  `features/garage/photoRatio.ts`): 16:9 for a bicycle (card, showroom, preview card),
+  4:3 for a gadget and for every thumbnail (gadget tile, pickers). It uses `bg.subtle`
+  and `l2`. The 16:9 panel contains the image without cropping (`photoFitOf` in the same file);
+  the 4:3 panel covers its frame, so a wide photo fills it and loses its left and right edges
+  (the crop is centered). Show the bicycle or watch icon when no photo is available. It is decorative in the card, as the card names the item. The edit
+  dialog previews the photo in both ratios side by side, each captioned, so the user sees
+  how it will be framed.
 - **Card content.** Four rows of one line each, so everything sits at the same
   place on every card: name with the tags on the right (tags that do not fit
   fold into "+N"), brand and model (empty without a nickname), the total
@@ -407,7 +412,7 @@ repeat the section's create button.
   and Delete (outline red) at the start of the footer. A delete confirmation
   hides the form; cancelling it returns to the form with its input.
 - **Equipment form.** Sections "Fahrrad" or "Gadget" (brand, model, nickname),
-  "Foto" (bicycles; a frame shaped like the card's photo panel
+  "Foto" (bicycles and gadgets; a frame shaped like the card's photo panel
   shows the stored or newly chosen photo whole, with icon buttons beside it to
   choose another one and to remove it), "Zuordnung" (the bicycles of a gadget or the gadgets of a
   bicycle, and tags, all as entity pickers with chips; the tag picker creates

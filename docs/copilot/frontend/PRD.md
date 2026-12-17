@@ -51,8 +51,8 @@ The frontend provides domain functions through an understandable, responsive use
   - filters for period, tags, activity types and bicycle;
   - Compare mode that shows a second range (same period last year, previous
     period) side by side with the same filters;
-- manage bicycles in the Garage, including one optional replaceable photo per
-  bicycle;
+- manage bicycles and gadgets in the Garage, including one optional replaceable
+  photo per bicycle or gadget;
 - manage their own activity types, Event types and tags (initial set, create,
   rename, delete with a confirmation that says where a used one is used) and
   give tags and Event types a predefined colour;
@@ -113,7 +113,7 @@ The frontend provides domain functions through an understandable, responsive use
 - Editable table cells can be filled in with the keyboard alone: Enter or Tab confirms and moves to the next editable cell, Shift+Tab goes back, Escape cancels and returns the focus to the cell, and the focus is never trapped in an editor.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
 - After a mutation, affected views visibly update without presenting unconfirmed data as saved.
-- A bicycle remains saved if only its photo upload fails; the photo can be
+- A bicycle or gadget remains saved if only its photo upload fails; the photo can be
   retried without repeating the equipment mutation.
 
 ## Prioritization for Copilot
@@ -134,8 +134,8 @@ mood, effort and wind are decided; see
 ## Constraints
 
 - The frontend is under `src/frontend/athlify/`. The Garage presents bicycles,
-  gadgets and maintenance together; it saves bicycle metadata through GraphQL
-  and optional primary photos through authenticated HTTP.
+  gadgets and maintenance together; it saves bicycle and gadget metadata through
+  GraphQL and optional primary photos through authenticated HTTP.
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

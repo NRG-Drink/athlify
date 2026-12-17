@@ -37,7 +37,7 @@ These are target security requirements.
   accounts only and never grants access to another user's personal records.
 - Administrators can delete a user. This permanently removes the account and
   all of its data (activities including deleted ones, bicycles, gadgets, tags,
-  bicycle photos, maintenance cycles, Events, Body-Stats, Wahoo credentials
+  bicycle and gadget photos, maintenance cycles, Events, Body-Stats, Wahoo credentials
   and connection, and sessions) and cannot be undone.
   Nobody can delete their own account.
 
@@ -76,11 +76,11 @@ These are target security requirements.
   ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)).
 - Communication is encrypted.
 - Inputs are validated server-side.
-- Bicycle photo reads, uploads and removal require authentication and enforce
-  the bicycle owner's context. Unknown and foreign-owned bicycles both return
+- Bicycle and gadget photo reads, uploads and removal require authentication and enforce
+  the owner's context. Unknown and foreign-owned bicycles and gadgets both return
   `404`; uploads accept only decoded JPEG, PNG or WebP content within the
   documented byte and pixel limits.
-- Validated bicycle photos are served with `Cache-Control: private, no-store`
+- Validated bicycle and gadget photos are served with `Cache-Control: private, no-store`
   and `X-Content-Type-Options: nosniff`.
 - Rate limiting protects login and synchronization from abuse. For login, see
   the limit under [Authentication and authorization](#authentication-and-authorization).
