@@ -26,6 +26,19 @@ public partial class Program
         builder.EnrichNpgsqlDbContext<AthlifyDbContext>();
         builder.Services.AddSingleton<DatabaseSchema>();
 
+        var graphQlOptions = builder.Configuration.GetSection(GraphQlOptions.SectionName).Get<GraphQlOptions>()
+            ?? new GraphQlOptions();
+        if (!graphQlOptions.IsValid())
+        {
+            throw new InvalidOperationException(GraphQlOptions.InvalidMessage);
+        }
+
+        builder.Services
+            .AddOptions<GraphQlOptions>()
+            .Bind(builder.Configuration.GetSection(GraphQlOptions.SectionName))
+            .Validate(options => options.IsValid(), GraphQlOptions.InvalidMessage)
+            .ValidateOnStart();
+
         // GraphQL
         builder.Services
             .AddGraphQLServer()
@@ -45,16 +58,16 @@ public partial class Program
             .ModifyRequestOptions(options => options.ExecutionTimeout = TimeSpan.FromMinutes(2))
             .ModifyPagingOptions(options =>
             {
-                options.DefaultPageSize = 100;
-                options.MaxPageSize = 200;
+                options.DefaultPageSize = graphQlOptions.DefaultPageSize;
+                options.MaxPageSize = graphQlOptions.MaxPageSize;
                 options.IncludeTotalCount = true;
             })
             // The defaults (1000) target public APIs: a filtered page of 200 activities passed as a variable,
             // as Relay does, already costs about 6600. Pages are capped at 200 and every request is a user's own.
             .ModifyCostOptions(options =>
             {
-                options.MaxFieldCost = 10_000_000;
-                options.MaxTypeCost = 10_000_000;
+                options.MaxFieldCost = graphQlOptions.MaxFieldCost;
+                options.MaxTypeCost = graphQlOptions.MaxTypeCost;
             });
 
         // Allows the local Vite dev server to call the GraphQL endpoint during development.

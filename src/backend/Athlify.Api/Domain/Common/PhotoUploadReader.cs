@@ -1,12 +1,13 @@
 using System.Net.Http.Headers;
+using Microsoft.Extensions.Options;
 using SkiaSharp;
 
 namespace Athlify.Api.Domain.Common;
 
 /// <summary>Reads and validates the image body of an equipment photo upload.</summary>
-public sealed class PhotoUploadReader
+public sealed class PhotoUploadReader(IOptions<VehiclePhotoOptions> options)
 {
-    private const int MaxFileSizeBytes = 5 * 1024 * 1024;
+    private readonly int _maxFileSizeBytes = options.Value.MaxFileSizeBytes;
     private const long MaxDecodedPixelCount = 16_000_000;
     private const int MaxDimension = 10_000;
 
@@ -14,7 +15,7 @@ public sealed class PhotoUploadReader
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        if (request.ContentLength is > MaxFileSizeBytes)
+        if (request.ContentLength > _maxFileSizeBytes)
         {
             return (null, PhotoError(StatusCodes.Status413PayloadTooLarge, "PHOTO_TOO_LARGE"));
         }
@@ -54,7 +55,7 @@ public sealed class PhotoUploadReader
         return Results.Bytes(data, contentType);
     }
 
-    private static async Task<(byte[] Data, bool TooLarge)> ReadBoundedAsync(
+    private async Task<(byte[] Data, bool TooLarge)> ReadBoundedAsync(
         Stream body,
         CancellationToken cancellationToken)
     {
@@ -68,7 +69,7 @@ public sealed class PhotoUploadReader
                 return (buffer.ToArray(), false);
             }
 
-            if (buffer.Length + read > MaxFileSizeBytes)
+            if (buffer.Length + read > _maxFileSizeBytes)
             {
                 return ([], true);
             }

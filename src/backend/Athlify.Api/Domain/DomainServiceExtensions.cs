@@ -19,6 +19,11 @@ public static class DomainServiceExtensions
     public static WebApplicationBuilder AddDomainServices(this WebApplicationBuilder builder)
     {
         builder.Services
+            .AddOptions<VehiclePhotoOptions>()
+            .Bind(builder.Configuration.GetSection(VehiclePhotoOptions.SectionName))
+            .Validate(options => options.IsValid(), "VehiclePhotos: MaxFileSizeBytes must be greater than 0.")
+            .ValidateOnStart();
+        builder.Services
             .AddSingleton<ActivityValidation>()
             .AddSingleton<ActivityMerging>()
             .AddSingleton<BodyStatsValidation>()

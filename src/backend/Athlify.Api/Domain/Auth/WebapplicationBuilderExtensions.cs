@@ -1,4 +1,4 @@
-﻿using Athlify.Api.Domain.Users;
+using Athlify.Api.Domain.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -32,12 +32,25 @@ public static class WebapplicationBuilderExtensions
                 "Every value in the SignInLimit section must be greater than 0.")
             .ValidateOnStart();
         builder.Services
+            .AddOptions<AuthOptions>()
+            .Bind(builder.Configuration.GetSection(AuthOptions.SectionName))
+            .Validate(
+                options => options.IsValid(),
+                "Auth: RefreshCookieName may contain only letters, digits and the characters !#$%&'*+-.^_`|~.")
+            .ValidateOnStart();
+        builder.Services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((options, jwtOptions) => ConfigureJwtOptions(options, jwtOptions.Value));
 
         builder.Services
             .AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>()
-            .Configure<PasswordPolicyOptions>(builder.Configuration.GetSection(PasswordPolicyOptions.SectionName))
+            .AddOptions<PasswordPolicyOptions>()
+            .Bind(builder.Configuration.GetSection(PasswordPolicyOptions.SectionName))
+            .Validate(
+                policy => policy.MinLength >= 1 && policy.MaxLength >= policy.MinLength,
+                "PasswordPolicy: MinLength must be at least 1 and not exceed MaxLength.")
+            .ValidateOnStart();
+        builder.Services
             .AddSingleton<PasswordPolicy>()
             .AddScoped<ITokenService, TokenService>()
             .AddScoped<ICookieService, CookieService>()
