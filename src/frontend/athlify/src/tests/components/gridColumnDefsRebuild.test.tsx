@@ -142,6 +142,33 @@ const tables: Table[] = [
   },
 ]
 
+describe.each(tables)('$name grid column order', ({ Probe }) => {
+  it('keeps the order the user chose when the column definitions are rebuilt', async () => {
+    let api: GridApi | undefined
+    const renderProbe = (version: number) => (
+      <ChakraProviderAthlify defaultTheme="light" storageKey="theme">
+        <Probe version={version} onApi={(next) => (api = next)} />
+      </ChakraProviderAthlify>
+    )
+    const { rerender } = render(renderProbe(0))
+    await waitFor(() => expect(api).toBeDefined())
+    const grid = api!
+    const order = () => grid.getColumnState().map((column) => column.colId)
+
+    const movable = grid
+      .getColumnState()
+      .find((column) => !column.hide && !column.pinned)!.colId
+    grid.moveColumns([movable], grid.getColumnState().length - 1)
+    const moved = order()
+    expect(moved.at(-1)).toBe(movable)
+
+    rerender(renderProbe(1))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(order()).toEqual(moved)
+  })
+})
+
 describe.each(tables)('$name grid column state', ({ Probe, hiddenColumn, resizedColumn, pinnedColumn }) => {
   it('keeps what the user changed when the column definitions are rebuilt', async () => {
     let api: GridApi | undefined
