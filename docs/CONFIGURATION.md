@@ -10,14 +10,45 @@ repository. Never commit credentials or tokens.
 | Local URL | `Properties/launchSettings.json` (`http` profile) | `http://localhost:5095`, GraphQL IDE at `/graphql` |
 | Environment | `ASPNETCORE_ENVIRONMENT` in `launchSettings.json` | `Development` |
 | Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
-| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
+| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup by default (`Database:AutoMigrate` is `true` in `appsettings.json`; set the environment variable `Database__AutoMigrate=false` to apply them yourself). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Back up the database before you start a new version: the first start changes the schema. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
 | Development users | `Athlify:DevelopmentUser` and `Athlify:DevelopmentUser:RegularUser`, each with `FirstName`, `LastName`, `Username` and `Password` (`Domain/Users/DevelopmentUserProvisioner.cs`) | In the `Development` environment, startup creates the accounts if their username is missing: the Administrator (`admin` / `admin`) and a regular user (`user` / `user`). Requests still require authentication and use the signed-in user's owner context. Never run a reachable installation in `Development` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sign-in limit | `SignInLimit:MaxFailuresPerAccount`, `SignInLimit:MaxFailuresPerAddress` and `SignInLimit:WindowMinutes` (`Domain/Auth/SignInLimiter.cs`) | 5 failures of one account from one client address and 30 failures from one client address (failed sign-ins and wrong setup tokens) within 15 minutes; further attempts answer `429` with `Retry-After` until the window ends. There is no limit per account alone, and an IPv6 `/64` network counts as one address. Counts live in memory, so a restart lifts every block. All values must be greater than 0; environment variables such as `SignInLimit__MaxFailuresPerAccount` override them (Compose: see [Sign-in limit in Compose](#sign-in-limit-in-compose)). Behind a reverse proxy, see [Reverse proxy](#reverse-proxy). For how it works, see [Sign-in limit](copilot/backend/SAD.md#sign-in-limit) |
 | Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/appsettings.json`. See [Sample data](SEEDING.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
-| GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
+| GraphQL limits | `GraphQl:*` (`Domain/Common/GraphQlOptions.cs`, read in `Program.cs`) | Pages of at most 200 (default 100); query cost limits raised to 10,000,000. See [Operational settings](#operational-settings) |
 | Wahoo | `Wahoo:EncryptionKey` | See [Wahoo](#wahoo) |
+
+### Operational settings
+
+Operational values that an operator may tune are bound from configuration, so each is set by an
+environment variable (`Section__Key`) without a rebuild. An unset variable keeps the default, which
+is the value that was hard-coded before, so existing installations behave as before. An invalid
+value (not a number, out of range, or a default page size above the maximum) stops the application
+at startup with a message that names the section. Comment a variable out instead of leaving it
+empty: an empty number is rejected. Compose maps the variables of the second column and falls back
+to the default when they are not set (see [`.env.example`](../.env.example)).
+
+| Setting (environment variable) | `.env` variable | Default | Valid |
+| --- | --- | --- | --- |
+| `GraphQl:DefaultPageSize` | `GRAPHQL_DEFAULT_PAGE_SIZE` | `100` | 1 up to the maximum |
+| `GraphQl:MaxPageSize` | `GRAPHQL_MAX_PAGE_SIZE` | `200` | at least the default page size |
+| `GraphQl:MaxFieldCost`, `GraphQl:MaxTypeCost` | `GRAPHQL_MAX_FIELD_COST`, `GRAPHQL_MAX_TYPE_COST` | `10000000` | greater than 0 |
+| `VehiclePhotos:MaxFileSizeBytes` | `VEHICLE_PHOTO_MAX_BYTES` | `5242880` (5 MiB) | greater than 0 |
+| `Auth:RefreshCookieName` | `REFRESH_COOKIE_NAME` | `refreshToken` | cookie token characters; empty means the default. The cookie path stays `/auth` because it must match the route group |
+| `PasswordPolicy:MinLength`, `PasswordPolicy:MaxLength` | `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH` | `8`, `200` | minimum at least 1 and not above the maximum |
+| `Jwt:Issuer`, `Jwt:Audience` | `JWT_ISSUER`, `JWT_AUDIENCE` | `Athlify.Api`, `Athlify.Webclient` | non-empty; a change signs everyone out |
+| `Jwt:LifetimeMinutes`, `Jwt:RefreshTokenLifetimeDays`, `Jwt:ClockSkewSeconds` | `JWT_LIFETIME_MINUTES`, `JWT_REFRESH_LIFETIME_DAYS`, `JWT_CLOCK_SKEW_SECONDS` | `15`, `7`, `30` | lifetimes greater than 0, clock skew 0 or more |
+| `ConnectionStrings:postgres-db` | `ConnectionStrings__postgres-db` | none; also used by `dotnet ef` when set | PostgreSQL connection string |
+
+The page sizes of the frontend must not exceed `GraphQl:MaxPageSize`, or the API rejects the query.
+`Jwt:SigningKey`, `Database:AutoMigrate`, `SignInLimit:*`, `Wahoo:EncryptionKey` and
+`POSTGRES_PASSWORD` are described above and in [Docker Compose deployment](#docker-compose-deployment).
+
+Some values stay in code on purpose: domain limits shared with the database schema and the
+frontend (field lengths, `HasMaxLength`), `UtcDateTime.FutureToleranceDays`, the decoded photo
+limits, theme and UI timing such as `LONG_PRESS_MS`, and the `first: 200` of lookup queries, which
+follow the default maximum page size.
 
 Standard ASP.NET Core configuration precedence applies. Environment
 variables override `appsettings.{Environment}.json`, which overrides
@@ -71,14 +102,10 @@ run the AppHost with the API's `http-production` launch profile:
 aspire run -- --api-lp http-production
 ```
 
-This environment applies no migrations and has no usable signing key by
-default. Create `src/backend/Athlify.Api/appsettings.Production.json` first:
+This environment has no usable signing key by default. Create `src/backend/Athlify.Api/appsettings.Production.json` first:
 
 ```json
 {
-  "Database": {
-    "AutoMigrate": true
-  },
   "Jwt": {
     "SigningKey": "<at least 32 random bytes>"
   }
@@ -121,7 +148,8 @@ with "relation already exists". Delete the Aspire data volume once:
 
 | Setting | Location | Current value / behavior |
 | --- | --- | --- |
-| Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`) |
+| Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`). The proxy targets the API endpoint that the AppHost injects, then `VITE_DEV_API_ORIGIN`, then `http://localhost:5095` |
+| Build-time values | `src/lib/buildConfig.ts`, `Dockerfile` build arguments | `VITE_REQUEST_TIMEOUT_MS` (15000), `VITE_GRID_PAGE_SIZE` (100), `VITE_CHART_PAGE_SIZE` (200). A missing or invalid value falls back to the default with a console warning. The values are baked into the static build: they apply when you build the image yourself (`compose.yaml` passes `.env` as build arguments) and cannot be changed in the published image |
 | UI language | `src/i18n/index.js` | Starts in `de`, fallback `en`. After sign-in and after a reload the language of the account applies (`src/auth/useAccountLanguage.ts`); it is chosen under Settings. Also sets `html lang` and the meta description (`meta.description`) |
 | Crawler blocking | `public/robots.txt`, `index.html` | `Disallow: /` for every crawler and `noindex, nofollow, noarchive`; not configurable |
 | Color mode | `src/components/ui/color-mode.tsx` | `next-themes`, class-based light/dark; follows the system until the user picks a mode, which is stored in `localStorage` (`theme`) |
@@ -171,6 +199,9 @@ with two services:
 | `db` | PostgreSQL with the `postgres-data` named volume | No |
 | `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations | `WEB_PORT` (default `8080`) |
 
+For a server that should run the published image instead of building, use
+[`docs/examples/docker-compose.yaml`](examples/docker-compose.yaml); see the [setup guide](SETUP.md).
+
 Start a clean stack with:
 
 ```bash
@@ -207,8 +238,9 @@ sign access tokens. Generate one with `openssl rand -base64 48` (or
 `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))` in
 PowerShell). With a short or default key the application stops at startup and the log
 names the key problem.
-The service sets `Database__AutoMigrate=true`, so pending migrations are
-applied at startup in every environment.
+Pending migrations are applied at startup in every environment, because
+`Database:AutoMigrate` is `true` by default; back up the database before you
+start a new version.
 
 ### Sign-in limit in Compose
 

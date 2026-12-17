@@ -20,6 +20,7 @@ software, the school documents and the context for AI-assisted work.
 | [`copilot/adr/README.md`](copilot/adr/README.md) | Cross-cutting architecture decisions |
 | [`copilot/frontend/adr/README.md`](copilot/frontend/adr/README.md) | Frontend architecture decisions |
 | [`copilot/backend/adr/README.md`](copilot/backend/adr/README.md) | Backend architecture decisions |
+| [`SETUP.md`](SETUP.md) | Setup guide: run Athlify on your own machine or server |
 | [`CONFIGURATION.md`](CONFIGURATION.md) | Backend, frontend and tooling configuration |
 | [`SEEDING.md`](SEEDING.md) | Sample data: the seed tool, areas, safety and Compose |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits, git hooks and documentation rules |

@@ -25,7 +25,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The frontend calls this API |
 | Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
-| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
+| Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup by default (`Database:AutoMigrate` is on unless set to `false`) ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
 | Hosting | Docker Compose | Production uses `db` and combined `app` services; the app serves GraphQL and static frontend assets, while Aspire remains the development host |
@@ -140,7 +140,7 @@ src/backend/
   `BikeId`, not a GraphQL node. The bike exposes only batched
   `hasPhoto`; photo bytes use authenticated `GET`, `PUT` and `DELETE`
   `/api/bikes/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
-  or WebP up to 5 MiB and enforce decoded image size limits. Reads return
+  or WebP up to 5 MiB (`VehiclePhotos:MaxFileSizeBytes`) and enforce decoded image size limits. Reads return
   `private, no-store` and `nosniff`. Bike and account deletion explicitly
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
@@ -407,7 +407,7 @@ the count is taken back afterwards if it was not one.
   project for the initial self-hosted deployment; revisit scaling only when
   the product requires it.
 - Known bottlenecks: Nested lists are loaded through projections without
-  DataLoaders; the query cost limits are raised to 10,000 for filtered pages.
+  DataLoaders; the query cost limits are raised (default 10,000,000, `GraphQl:*`) for filtered pages.
   Only the calculated Garage fields use DataLoaders. They sum one user's
   activity rows in memory, which fits a personal history of a few thousand
   activities.
