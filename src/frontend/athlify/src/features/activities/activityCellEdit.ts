@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { activityToValues, toInput, validate, type ActivityMutationInput } from './activityInput'
 import type { ActivityInputSource } from './activityInput'
+import { gadgetIdsAfterBikeChange, type MountableGadget } from './mountedGadgets'
 
 export type ActivityCellEditResult =
   | { input: ActivityMutationInput }
@@ -8,11 +9,18 @@ export type ActivityCellEditResult =
 
 const text = (value: unknown) => (value == null ? '' : String(value))
 
+/** What the bicycle column needs to pre-fill the gadgets mounted on the new bicycle. */
+export interface BikeCellContext {
+  previousValue?: unknown
+  mountable: readonly MountableGadget[]
+}
+
 export function activityInputFromCellChange(
   row: ActivityInputSource,
   column: string,
   value: unknown,
   t: TFunction,
+  bikeContext?: BikeCellContext,
 ): ActivityCellEditResult | null {
   const values = activityToValues(row)
   const nextText = text(value)
@@ -60,6 +68,15 @@ export function activityInputFromCellChange(
       values[column] = nextText === '' ? null : Number(nextText)
       break
     case 'bike':
+      if (bikeContext) {
+        values.gadgetIds = gadgetIdsAfterBikeChange({
+          previousBikeId: text(bikeContext.previousValue),
+          nextBikeId: nextText,
+          gadgetIds: values.gadgetIds,
+          gadgets: bikeContext.mountable,
+          activityDate: new Date(row.date),
+        })
+      }
       values.bikeId = nextText
       break
     case 'gadgets':

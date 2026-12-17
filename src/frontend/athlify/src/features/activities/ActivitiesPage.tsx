@@ -55,6 +55,11 @@ const pageQuery = graphql`
         brand
         model
         nickname
+        purchaseDate
+        deactivationDate
+        bikes {
+          id
+        }
       }
       pageInfo {
         hasNextPage
@@ -180,6 +185,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         bikeRecords={queryData.bikes?.nodes ?? []}
         gadgets={gadgets}
         gadgetRecords={queryData.gadgets?.nodes ?? []}
+        mountable={queryData.gadgets?.nodes ?? NO_ENTRIES}
         tags={tags}
         tagRecords={queryData.tags?.nodes ?? NO_ENTRIES}
         onCreateTag={tagMutation.createTag}

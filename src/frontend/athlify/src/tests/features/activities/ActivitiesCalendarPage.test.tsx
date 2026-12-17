@@ -229,6 +229,63 @@ describe('ActivitiesCalendarPage', () => {
     })
   })
 
+  describe('choosing a bike', () => {
+    const grail = { id: 'bike-1', uid: 'u1', hasPhoto: false, brand: 'Canyon', model: 'Grail', nickname: null }
+    const elemnt = {
+      id: 'gadget-1',
+      uid: 'u2',
+      hasPhoto: false,
+      brand: 'Wahoo',
+      model: 'Elemnt',
+      nickname: null,
+      purchaseDate: null,
+      deactivationDate: null,
+      bikes: [{ id: 'bike-1' }],
+    }
+    const equipped = () => {
+      const base = handler()
+      return (operation: string): unknown => {
+        if (operation === 'ActivitiesCalendarPageQuery') {
+          const data = (base(operation) as { data: Record<string, unknown> }).data
+          return {
+            data: { ...data, bikes: { nodes: [grail] }, gadgets: { nodes: [elemnt] } },
+          }
+        }
+        return operation === 'useActivityMutationsUpdateMutation'
+          ? { data: { updateActivity: { id: 'a1' } } }
+          : base(operation)
+      }
+    }
+
+    it('adds the gadgets mounted on the bike and saves them', async () => {
+      const { user, calls } = render(equipped())
+      const dialog = await openEdit(user)
+
+      await user.click(within(dialog).getByRole('button', { name: /Fahrrad/ }))
+      await user.keyboard('grail{Enter}')
+      expect(await within(dialog).findByText('Wahoo Elemnt')).toBeVisible()
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+      expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+        input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] },
+      })
+    })
+
+    it('keeps a gadget the user removed after the pre-fill', async () => {
+      const { user, calls } = render(equipped())
+      const dialog = await openEdit(user)
+
+      await user.click(within(dialog).getByRole('button', { name: /Fahrrad/ }))
+      await user.keyboard('grail{Enter}')
+      await user.click(await within(dialog).findByRole('button', { name: /Wahoo Elemnt.*entfernen/ }))
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+      expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
+        input: { bikeId: 'bike-1', gadgetIds: [] },
+      })
+    })
+  })
+
   it('groups the fields into sections with the name first', async () => {
     const { user } = render()
     const dialog = await openEdit(user)

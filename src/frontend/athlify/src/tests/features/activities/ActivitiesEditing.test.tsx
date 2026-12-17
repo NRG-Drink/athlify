@@ -89,7 +89,16 @@ const lookups = (latest: Activity | undefined = base) => ({
     bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
-        { __typename: 'Gadget', id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+        {
+          __typename: 'Gadget',
+          id: 'gadget-1',
+          brand: 'Wahoo',
+          model: 'Elemnt',
+          nickname: null,
+          purchaseDate: null,
+          deactivationDate: null,
+          bikes: [{ id: 'bike-1' }],
+        },
       ],
       pageInfo: { hasNextPage: false },
     },
@@ -453,6 +462,16 @@ describe('ActivitiesPage editing', () => {
 
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
       expect(calls(UPDATE)[0]).toMatchObject({ input })
+    })
+
+    it('adds the gadgets mounted on the chosen bike to the saved activity', async () => {
+      showColumns('date', 'bike')
+      const { user, calls } = editing()
+      await openPicker(user, 'bike', 'Fahrrad')
+      await user.keyboard('grail{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] } })
     })
 
     it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
