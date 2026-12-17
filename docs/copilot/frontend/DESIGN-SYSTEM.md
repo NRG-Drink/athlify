@@ -73,7 +73,7 @@ follows the operating system. Every rule below holds in both modes.
 | `brand.emphasized` | Hover outline of an unselected KPI tile. |
 | `brand.focusRing` | Focus rings, drawn outside the element (`focusVisibleRing="outside"`). |
 | `spark.fg`, `spark.solid` | Effort and power data only (TSS, watts). |
-| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon; also the navigation's due badge (count and icon). |
+| `maintenance.ok`, `dueSoon`, `due`, `unknown`, `inactive` (`fg`, `subtle`) | Maintenance status only, always with text and an icon. The navigation's due count is the exception: it is a number only. `due` also has `contrast`, the text on a solid `due.fg` fill. |
 | `chart.primary`, `chart.secondary`, `chart.effort`, `chart.form` | Chart series, in that order; series with a fixed colour (below) do not use up a palette colour. |
 | `chart.ctl`, `chart.atl`, `chart.tsb` | Fitness (blue), Fatigue (pink) and Form (orange): fixed colours that always mark these three values, in every chart and in the activities calendar week summary. They are never used for other series. |
 
@@ -159,12 +159,14 @@ In short:
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
-- **Due badge:** the `DUE` `StatusBadge` with the number of due maintenance
-  cycles ("99+" above 99), hidden at zero or while unknown. It sits above
-  the end of the header's Garage label, never reaching into the next tab, and
-  at the top right of the menu button, taking no width; in the drawer it ends
-  the Garage row. No animation; it is hidden from
-  screen readers, and the link's and button's accessible names say the number.
+- **Due badge:** `DueCountBadge`, the number of due maintenance cycles ("99+"
+  above 99) without an icon, hidden at zero or while unknown. In the header it
+  is a soft `due.subtle` pill after the Garage label, on the same line and
+  vertically centred; in the drawer the same pill ends the Garage row. On the
+  menu button it is a solid round counter at the top right, with a `bg.panel`
+  outline, taking no width and leaving the menu icon free. No animation; it is
+  hidden from screen readers, and the link's and button's accessible names say
+  the number.
 
 ## List pages
 
@@ -255,9 +257,11 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
   on phones.
 - Activities and Events choose type, bicycle, gadgets and tags with the entity
   picker (see its row under Components), in the tables and in the edit dialog
-  of the activity calendar. In a form the picker opens in a popover under a
-  button that shows the chosen names (`EntityPickerField`); with `chips` the
-  picks of a multiple field are removable chips beside an add button.
+  of the activity calendar; the Garage forms use it for the equipment of a
+  maintenance cycle and the bicycles of a gadget. In a form the picker opens in
+  a popover under a button that shows the chosen names (`EntityPickerField`,
+  which takes `required` and `error`); with `chips` the picks of a multiple
+  field are removable chips beside an add button.
 - `FormDialog` scrolls its body inside the dialog; the footer with
   "Speichern" and "Abbrechen" always stays visible. It has no close (X)
   button: "Abbrechen", Escape or a click beside the dialog discard the
@@ -341,54 +345,91 @@ from Wahoo, focus moves to the panel heading.
 
 ## Garage equipment
 
-The Garage answers "what needs doing?" first. Its permanent sections, in order,
-are "Als Nächstes" (maintenance), "Fahrräder" and "Gadgets"; they are not tabs.
-Above them sit a one-line summary (due, due soon, bicycles, gadgets) and the one
-primary action, a "Hinzufügen" menu. Empty states repeat their create button.
+The Garage is a gallery that fits its equipment on one desktop screen. Its
+permanent sections, in order, are "Fahrräder", "Gadgets" and "Wartung"; they
+are not tabs. From `md` each section has a line above it and a narrow left
+column with the actions at the top and the title, rotated 90° to the left,
+centred vertically in the space below them; on
+phones the title is horizontal with the actions to its right. Empty states
+repeat the section's create button.
 
-- **Maintenance.** One panel with a row per cycle, due first: name, equipment,
+- **Section count.** A neutral `bg.muted` badge above the rotated title (on
+  phones at its top right) counts what the section shows, for maintenance every
+  matching interval, loaded or not. Hidden at zero and while unknown; a screen
+  reader hears "3 Einträge". The showroom's panel of the item in focus has none.
+- **Section actions.** Outline icon buttons with `aria-label`: add (+) and out
+  of service (archive box, `aria-pressed`, a count badge above zero). Pressed,
+  the section shows only its retired items or inactive intervals.
+- **Bikes.** One row that scrolls sideways, freely and without snapping, with a
+  thin scrollbar in `border.emphasized`; the mouse can also drag the row (a drag
+  does not open a card). Each card uses
+  `bg.panel`, hairline `border`, `l3` and padding `3`, with no shadow or
+  coloured left border.
+- **Photo.** A panel as wide as its container with a fixed ratio (`PHOTO_RATIOS` in
+  `features/garage/photoRatio.ts`): 16:9 for a bicycle (card, showroom, preview card),
+  4:3 for a gadget and for every thumbnail (gadget tile, pickers). It uses `bg.subtle`
+  and `l2`. The 16:9 panel contains the image without cropping (`photoFitOf` in the same file);
+  the 4:3 panel covers its frame, so a wide photo fills it and loses its left and right edges
+  (the crop is centered). Show the bicycle or watch icon when no photo is available. It is decorative in the card, as the card names the item. The edit
+  dialog previews the photo in both ratios side by side, each captioned, so the user sees
+  how it will be framed.
+- **Card content.** Four rows of one line each, so everything sits at the same
+  place on every card: name with the tags on the right (tags that do not fit
+  fold into "+N"), brand and model (empty without a nickname), the total
+  distance (`kpi` and unit) beside the bike's status badge with a bike icon, and
+  the mounted gadgets ("Gadgets: keine" without any) beside their worst status
+  with a gadget icon. Long text ends in an ellipsis; the tooltip of the data
+  area shows name, model and gadgets in full above "Bearbeiten". Status words
+  are short ("OK", "2 fällig", "1 bald"). A screen reader hears which the badge
+  belongs to.
+- **Gadgets.** Tile buttons in three columns (one on phones): icon, name,
+  "model · An <Fahrräder>" and status badge, no distance. The grid scrolls in a
+  box a little over three rows high (a part of the fourth row shows that there are more) and loads more at its end; few gadgets leave no
+  empty space.
+- **Maintenance.** One panel with a row per cycle, none folded away, at most
+  25rem high (20rem on phones) and scrolling on its own. The interval name
+  (until its row is opened) and the equipment chip keep one line and end in an
+  ellipsis, with the full text as their title. The
+  closest to expiring first: name, equipment,
   last service, status badge (translated text and icon), used/interval values, a
   decorative progress bar (the further of distance and days) and "Service
-  erfassen". Cycles that are `OK` or `INACTIVE` are folded away.
+  erfassen".
 - **Log service.** An inline form in the row with a `DateField` preset to today;
   no dialog. Inactive cycles do not offer it.
-- **Bicycles.** A `SimpleGrid` at one column on phones, two from `md`, three
-  from `xl`, `gap="4"`. Each card uses `bg.panel`, hairline `border`, `l3` and
-  padding `4`, with no shadow or coloured left border.
-- **Photo.** A 16:9 panel uses `bg.subtle` and `l2`; contain the image without
-  cropping, and show a bicycle icon when no photo is available. The image
-  has an accessible name even though the decorative fallback icon is hidden.
-- **Card content.** Name and actions menu, then the headline distance (`kicker`,
-  `kpi` and unit) beside the bicycle's most urgent maintenance state. Tags,
-  source, mounted gadgets (one muted line, "Gadgets: keine" without any),
-  purchase date and the details fold stay available below.
-- **Gadgets.** A compact list in one panel, not photo cards: name, distance and
-  most urgent maintenance state, then mounted bicycles, tags, source badge and
-  details fold. From `md` the distance and badge sit in fixed columns so rows
-  align; on phones they follow the name. The distance is a lifetime total
-  without a comparison period. A mounted gadget without a purchase date notes
-  under it that all rides of its bicycles count.
-- **Source badge.** Transparent with a hairline border and `fg.muted`: an icon
-  plus the translated source, never a provider's brand colour.
-- **Out of service.** Deactivated bicycles and gadgets are folded under "Ausser
-  Betrieb"; their badge uses `bg.muted`/`fg.muted` and names the date, never red
-  or orange.
-- **Details fold.** Price and description (gadgets also the purchase date) sit
-  in a closed `Collapsible` ("Details"), rendered only when there is something
-  to show. Cards in a row align to the top, so opening one does not stretch the
-  others.
-- **Maintenance status.** Order due items first. Status always has translated
+- **Out of service.** Retired cards and tiles carry a `bg.muted`/`fg.muted`
+  badge naming the date, never red or orange.
+- **Opening an item.** Cards and tiles hold two buttons: the image (photo or
+  icon) opens the showroom, the data beside or below it opens the edit dialog.
+  Both stay quiet (only a faint hover background) and name their action in a
+  `Tooltip`.
+- **Showroom.** The image of a card or tile swaps the gallery for the item in focus: the
+  section of its kind (a back icon button in the place of the section actions),
+  the related section and Maintenance, whose toggle (watch or bike icon, solid
+  when pressed) shows the related intervals. The panel sets the photo (or a watch icon) beside name (`h1`),
+  the figures Distance, Age and Maintenance, tags and one muted line of facts.
+  Its actions live in one ⋯ menu; the panel has no text buttons.
+- **Maintenance status.** Order by the used share of the interval (distance or
+  days, whichever is further), cycles without one last. Status always has translated
   text and an icon; semantic status colors are supplementary, never the only
   signal. An unknown status says why in place of the last service date.
-- **Equipment form.** Photo (bicycles), brand, model, nickname, linked bicycles
-  (gadgets) and tags come first; purchase date, deactivation date, price and
-  description sit under "Weitere Details", open when one has a value or an
-  error. A price has no currency unit until the currency is decided. For a
-  gadget, helper texts under the two dates say which rides count.
-- **Maintenance form.** Name and equipment first, then the distance and time
-  intervals side by side from `sm` with "km" and "Tage" as addons and the note
-  that one of them is required, then the last service (`DateField`) and the
-  description. Deactivated equipment is marked in the list.
+- **Edit dialogs.** Bicycle, gadget and maintenance dialogs follow the activity
+  edit dialog: `xl`, full screen on phones, the fields grouped in `FormSection`s
+  whose titles sit left of them from `md`, fields side by side in `FormColumns`,
+  and Delete (outline red) at the start of the footer. A delete confirmation
+  hides the form; cancelling it returns to the form with its input.
+- **Equipment form.** Sections "Fahrrad" or "Gadget" (brand, model, nickname),
+  "Foto" (bicycles and gadgets; a frame shaped like the card's photo panel
+  shows the stored or newly chosen photo whole, with icon buttons beside it to
+  choose another one and to remove it), "Zuordnung" (the bicycles of a gadget or the gadgets of a
+  bicycle, and tags, all as entity pickers with chips; the tag picker creates
+  tags), "Kauf und Einsatz"
+  (purchase date, deactivation date, price) and "Notizen". Nothing is folded. A
+  price has no currency unit until the currency is decided. For a gadget, a
+  `FieldInfo` beside each date says which rides count.
+- **Maintenance form.** Sections "Wartung" (name, equipment in the entity
+  picker, deactivated equipment marked), "Fälligkeit" (distance and time
+  intervals side by side from `sm` with "km" and "Tage" as addons, the note that
+  one of them is required, the last service as a `DateField`) and "Notizen".
 - **Item actions.** Edit and delete sit in a "…" menu named after the item
   ("Aktionen für «Gravi»"); after a delete the focus goes to "Hinzufügen".
 - **Missing values** show "—" and the reason ("Kaufdatum: — (nicht erfasst)").
@@ -460,12 +501,12 @@ Before designing something new, check whether one of these already covers it
 | `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
-| Chakra `Collapsible` | Folds rarely used form fields under "Weitere Details". |
+| `FormSection`, `FormColumns` | The titled groups and field columns of the edit dialogs for activities and Garage items. |
 | `TagChips` | The tags of one item as coloured chips. With `limit` they stay on one line and end in "+N"; without it every chip flows in the surrounding wrapping row. No tags render nothing. It wraps `ChipList`, which the Activities table also uses for gadgets. |
 | `ChipList` | Chips of any items (`id`, `label`, optional palette and content). With `limit` it becomes one line that fits its container: a `ResizeObserver` measures the width, the chips that fit are shown and the rest folds into a focusable "+N" chip, which is always inside the column. A single chip that is too wide shrinks with an ellipsis. `limit` is only the count shown where the width cannot be measured. The "+N" is a button: a click, Enter or Space opens a popover of fixed width (17.5rem) that lists the hidden items as chips in a flow layout, and Escape, a second click or a click outside closes it; its `aria-label` names the hidden items. In a grid cell the click is stopped natively so it does not start the cell editor. Every table cell that lists several items uses it: tags in Activities and Events, gadgets in Activities, and the events of a bucket in the dashboard table. Chips take the font size of their cell and are 1.5rem high with a small radius. Events in the dashboard table are plain gray chips. Grid cells that hold it center it vertically (`chipCellStyle`). |
 | `EquipmentPreviewCard` (`features/garage/`) | A bike or gadget name as a button that opens a 13.75rem `Popover` card: photo or placeholder, the nickname (else brand and model) as a link to `/garage?equipment=<id>` with the bike or gadget icon on the right, brand and model below when a nickname exists, and the row "Nächste Wartung" with a status badge that links to `/garage?equipment=<id>&section=maintenance`. No field labels. Data (`useEquipmentPreview`) and the full photo load on the first open and are kept for the life of the cell; a failed photo shows the placeholder. In editable grid cells the click is stopped natively so it does not start the cell editor, and the button is not in the tab order so Enter and F2 still open the editor. Used for the bike and gadget names in Activities and the equipment in Events. |
 | `PrimaryNav`, `MobileNav`, `UserMenu`, `AppHeader` | Shell navigation with the indicator bar. |
-| `DueCountBadge` (`layouts/`) | The navigation's due maintenance count, placed by its caller. |
+| `DueCountBadge` (`layouts/`) | The navigation's due maintenance count as a `pill` (header, drawer) or a `counter` (menu button), placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `Wordmark` | The brand mark beside "Athlify". |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. It translates the empty text (`pageControls.noRows`). Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |

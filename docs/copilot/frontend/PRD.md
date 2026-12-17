@@ -51,21 +51,27 @@ The frontend provides domain functions through an understandable, responsive use
   - filters for period, tags, activity types and bicycle;
   - Compare mode that shows a second range (same period last year, previous
     period) side by side with the same filters;
-- manage bicycles in the Garage, including one optional replaceable photo per
-  bicycle;
+- manage bicycles and gadgets in the Garage, including one optional replaceable
+  photo per bicycle or gadget;
 - manage their own activity types, Event types and tags (initial set, create,
   rename, delete with a confirmation that says where a used one is used) and
   give tags and Event types a predefined colour;
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;
-- see inline, without a detail view or filter, each gadget's distance and
-  maintenance state and each bicycle's mounted gadgets;
-- open a bicycle or gadget in the Garage from its name in the Activities table
-  (`/garage?equipment=<id>`), where it is scrolled into view and highlighted;
+- see the Garage as a gallery of three sections (Bikes, Gadgets, Maintenance),
+  each with its own Add and Out-of-service actions: bike cards with distance,
+  status and mounted gadgets, and compact gadget tiles with their bikes and
+  status;
+- edit a bicycle or gadget by selecting its data; select its picture, or follow its name in the Activities or Events
+  table (`/garage/showroom?equipment=<id>`), to see it in the showroom: its details and
+  actions on top, the mounted gadgets or bicycles and the maintenance below (that
+  of the related equipment can be hidden), with mounting from either side and back to the gallery at the same scroll position;
 - manage gadgets and maintenance cycles in the Garage, with current
-  server-calculated maintenance status, due maintenance first, one-step service
-  logging and no service-history records;
+  server-calculated maintenance status: one list in urgency order in a pane of
+  limited height that scrolls on its own and loads more at its end, one bar per cycle for its time and distance limit, dates and
+  description in the opened row, service logging from a calendar popover and no
+  service-history records;
 - see on every page how many maintenance cycles are due, as a badge on the
   Garage entry and, on small screens, on the menu button;
 - assign personal data unambiguously to the logged-in user.
@@ -107,7 +113,7 @@ The frontend provides domain functions through an understandable, responsive use
 - Editable table cells can be filled in with the keyboard alone: Enter or Tab confirms and moves to the next editable cell, Shift+Tab goes back, Escape cancels and returns the focus to the cell, and the focus is never trapped in an editor.
 - Every data-dependent view distinguishes loading, empty, error and populated states.
 - After a mutation, affected views visibly update without presenting unconfirmed data as saved.
-- A bicycle remains saved if only its photo upload fails; the photo can be
+- A bicycle or gadget remains saved if only its photo upload fails; the photo can be
   retried without repeating the equipment mutation.
 
 ## Prioritization for Copilot
@@ -128,8 +134,8 @@ mood, effort and wind are decided; see
 ## Constraints
 
 - The frontend is under `src/frontend/athlify/`. The Garage presents bicycles,
-  gadgets and maintenance together; it saves bicycle metadata through GraphQL
-  and optional primary photos through authenticated HTTP.
+  gadgets and maintenance together; it saves bicycle and gadget metadata through
+  GraphQL and optional primary photos through authenticated HTTP.
 - The project remains limited to a realistic scope for a two-person student
   project.
 - Personal data must remain isolated to the logged-in user.

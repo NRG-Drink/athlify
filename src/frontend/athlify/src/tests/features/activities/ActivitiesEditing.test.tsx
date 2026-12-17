@@ -533,10 +533,10 @@ describe('ActivitiesPage editing', () => {
         const card = await screen.findByRole('dialog', { name: 'Canyon Grail' })
         expect(
           await within(card).findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
-        ).toHaveAttribute('href', '/garage?equipment=bike-1')
+        ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1')
         expect(
           within(card).getByRole('link', { name: 'Nächste Wartung in 500 km, Wartung öffnen' }),
-        ).toHaveAttribute('href', '/garage?equipment=bike-1&section=maintenance')
+        ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1&section=maintenance')
         expect(calls(PREVIEW)).toHaveLength(1)
       })
 

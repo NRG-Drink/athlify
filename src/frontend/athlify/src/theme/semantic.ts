@@ -59,6 +59,7 @@ export const semanticColors = {
     due: {
       fg: pair(maintenance.due.foreground.day, maintenance.due.foreground.night),
       subtle: pair(maintenance.due.surface.day, maintenance.due.surface.night),
+      contrast: pair('#FFFFFF', night.canvas),
     },
     unknown: {
       fg: pair(day.fgMuted, night.fgMuted),

@@ -44,7 +44,8 @@ The backend provides the reliable data and domain-logic contract for the fronten
   - filters for period, tags, activity types and bicycle;
 - manage bicycles and gadgets in the Garage, with calculated distance and
   maintenance status and the number of due maintenance cycles; a bicycle may
-  have one optional replaceable photo stored through authenticated HTTP;
+  have one optional replaceable photo stored through authenticated HTTP, and
+  so do gadgets;
 - assign personal data unambiguously to the logged-in user;
 - keep search engines and AI crawlers out: every response carries `X-Robots-Tag: noindex, nofollow, noarchive`, and only extension-less paths outside `/api` and `/graphql` receive the SPA shell.
 - provide Administrator-only user-account management while preserving the
@@ -106,7 +107,7 @@ mood, effort and wind are decided; see
 
 - The backend implements owner-scoped GraphQL CRUD for Activities, merges,
   bicycles, gadgets, maintenance cycles, tags, Body-Stats and Events, plus
-  authenticated sessions, bicycle-photo HTTP endpoints and the Wahoo
+  authenticated sessions, bicycle and gadget photo HTTP endpoints and the Wahoo
   synchronization (not yet verified against Wahoo). There is no backend
   analytics module; the frontend computes the Dashboard.
 - The project remains limited to a realistic scope for a two-person student

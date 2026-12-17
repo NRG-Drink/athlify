@@ -24,6 +24,9 @@ const previewQuery = graphql`
       ... on Bike {
         hasPhoto
       }
+      ... on Gadget {
+        hasPhoto
+      }
     }
   }
 `

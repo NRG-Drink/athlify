@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Maintenance;
 
 namespace Athlify.Api.Tests;
 

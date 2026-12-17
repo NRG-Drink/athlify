@@ -2,16 +2,15 @@ import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay } from '../../utils/relay'
-import { bicycle, gadget, garage } from './garageFixtures'
+import { bicycle, gadget, garage, withMaintenance } from './garageFixtures'
 
-vi.mock('../../../features/garage/bikePhotoApi', () => ({
-  getBikePhoto: vi.fn().mockResolvedValue(null),
-  putBikePhoto: vi.fn(),
-  deleteBikePhoto: vi.fn(),
+vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
+  getEquipmentPhoto: vi.fn().mockResolvedValue(null),
+  putEquipmentPhoto: vi.fn(),
+  deleteEquipmentPhoto: vi.fn(),
 }))
 
-const NO_PURCHASE_DATE = 'Ohne Kaufdatum: alle Fahrten der Fahrräder'
-const UNKNOWN_REASON = /Letzter Service: — \(kein Service- oder Kaufdatum erfasst\)/
+const UNKNOWN_REASON = /Kein Service- oder Kaufdatum erfasst/
 
 const cycle = (status: string, overrides: object = {}) => ({
   ...bicycle.maintenanceCycles[0],
@@ -24,71 +23,74 @@ const cycle = (status: string, overrides: object = {}) => ({
 })
 
 function renderGarage(data: Parameters<typeof garage>[0] = {}) {
-  return renderWithRelay(<GaragePage />, () => garage(data), {
-    path: '/garage',
-    routePath: '/garage',
-  })
+  return renderWithRelay(
+    <GaragePage />,
+    withMaintenance(() => garage(data)),
+    {
+      path: '/garage',
+      routePath: '/garage',
+    },
+  )
 }
 
-const listRow = async (name = 'Computer') =>
+const listRow = async (name: string) =>
   (await screen.findByRole('heading', { level: 3, name })).closest('li')!
 
+const tile = async (name = 'Computer') =>
+  await screen.findByRole('button', { name: new RegExp(`^${name}(?!, Details)`) })
+
 const bicycleCard = async (name = 'Gravi') =>
-  (await screen.findByRole('heading', { level: 3, name })).closest('article')!
+  await screen.findByRole('button', { name: new RegExp(`^${name}.*km`) })
 
 afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('gadget row', () => {
-  it.each([
-    [1240.5, /Gesamt\s*1.240[.,]5\s*km/],
-    [0, /Gesamt\s*0[.,]0\s*km/],
-  ])('shows a distance of %s kilometres', async (totalDistance, text) => {
-    renderGarage({ gadgets: [{ ...gadget, totalDistance }] })
-
-    expect(await listRow()).toHaveTextContent(text)
-  })
-
+describe('gadget tile', () => {
   it.each([
     ['DUE', '1 fällig'],
-    ['DUE_SOON', '1 bald fällig'],
-    ['OK', 'Alles in Ordnung'],
+    ['DUE_SOON', '1 bald'],
+    ['OK', 'OK'],
   ])('shows the maintenance state %s', async (status, label) => {
     renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [cycle(status)] }] })
 
-    expect(within(await listRow()).getByText(label)).toBeVisible()
+    expect(await tile()).toHaveTextContent(label)
   })
 
   it('shows no maintenance state without cycles', async () => {
     renderGarage()
 
-    expect(await listRow()).not.toHaveTextContent(/fällig|Alles in Ordnung/)
+    expect(await tile()).not.toHaveTextContent(/fällig|bald|OK/)
   })
 
-  it('says that a mounted gadget without purchase date counts all rides', async () => {
+  it('names the model and the bicycles, and no distance', async () => {
     renderGarage()
 
-    expect(within(await listRow()).getByText(NO_PURCHASE_DATE)).toBeVisible()
+    expect(await tile()).toHaveTextContent('Garmin Edge · An Gravi')
+    expect(await tile()).not.toHaveTextContent(/km/)
   })
 
-  it.each([
-    ['has a purchase date', { purchaseDate: '2026-02-01' }],
-    ['is not mounted', { bikes: [] }],
-  ])('leaves the note out when the gadget %s', async (_, overrides) => {
-    renderGarage({ gadgets: [{ ...gadget, ...overrides }] })
+  it('leaves the bicycles out when it is not mounted', async () => {
+    renderGarage({ gadgets: [{ ...gadget, bikes: [] }] })
 
-    expect(within(await listRow()).queryByText(NO_PURCHASE_DATE)).not.toBeInTheDocument()
+    expect(await tile()).not.toHaveTextContent('An ')
   })
 })
 
 describe('bicycle card', () => {
-  it('names the mounted gadgets', async () => {
+  it('names the mounted gadgets and shows their worst status', async () => {
     renderGarage({
-      gadgets: [gadget, { ...gadget, id: 'gadget-2', nickname: 'Sensor' }],
+      gadgets: [
+        { ...gadget, maintenanceCycles: [cycle('OK')] },
+        { ...gadget, id: 'gadget-2', nickname: 'Sensor', maintenanceCycles: [cycle('DUE_SOON')] },
+      ],
     })
 
-    expect(within(await bicycleCard()).getByText('Gadgets: Computer, Sensor')).toBeVisible()
+    const card = await bicycleCard()
+
+    expect(card).toHaveTextContent('Computer, Sensor')
+    expect(card).toHaveTextContent('Gadgets: 1 bald')
+    expect(card).toHaveTextContent('Fahrrad: 1 fällig')
   })
 
   it('leaves out a gadget that is out of use', async () => {
@@ -99,7 +101,10 @@ describe('bicycle card', () => {
       ],
     })
 
-    expect(within(await bicycleCard()).getByText('Gadgets: Computer')).toBeVisible()
+    const card = await bicycleCard()
+
+    expect(card).toHaveTextContent('Computer')
+    expect(card).not.toHaveTextContent('Sensor')
   })
 
   it('says when no gadget is mounted', async () => {
@@ -113,9 +118,11 @@ describe('unknown maintenance status', () => {
   it('says why, and only for the unknown cycle', async () => {
     const unknown = cycle('UNKNOWN', { lastServiceDate: null })
     const due = cycle('DUE')
-    renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [unknown, due] }] })
+    const page = renderGarage({ gadgets: [{ ...gadget, maintenanceCycles: [unknown, due] }] })
 
+    await page.user.click(await screen.findByRole('button', { name: 'Intervall UNKNOWN' }))
     expect(await listRow('Intervall UNKNOWN')).toHaveTextContent(UNKNOWN_REASON)
+    await page.user.click(screen.getByRole('button', { name: 'Intervall DUE' }))
     expect(await listRow('Intervall DUE')).not.toHaveTextContent(UNKNOWN_REASON)
   })
 })

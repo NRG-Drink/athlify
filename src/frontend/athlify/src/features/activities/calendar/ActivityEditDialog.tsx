@@ -1,11 +1,13 @@
-import { Box, Button, Field, Grid, Heading, HStack, Input, Stack, Textarea, type GridProps } from '@chakra-ui/react'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Box, Button, Field, HStack, Input, Textarea } from '@chakra-ui/react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFormat } from '../../../i18n/useFormat'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { DateTimeField } from '../../../components/DateTimeField'
 import { FieldInfo } from '../../../components/FieldInfo'
+import { FormColumns } from '../../../components/FormColumns'
 import { FormDialog } from '../../../components/FormDialog'
+import { FormSection } from '../../../components/FormSection'
 import { NumberField } from '../../../components/NumberField'
 import { ScaleField } from '../../../components/ScaleField'
 import { EntityPickerField } from '../../../components/entity-picker/EntityPickerField'
@@ -33,40 +35,6 @@ interface Props {
   /** The activity was saved or deleted: the calendar reloads. */
   onChanged: () => void
 }
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId()
-  return (
-    <Grid
-      as="section"
-      aria-labelledby={id}
-      templateColumns={{ base: 'minmax(0, 1fr)', md: '8rem minmax(0, 1fr)' }}
-      gapX="4"
-      gapY="2"
-      py="4"
-      borderBottomWidth="1px"
-      _first={{ pt: '0' }}
-      _last={{ borderBottomWidth: '0', pb: '0' }}
-    >
-      <Heading id={id} as="h3" textStyle="sm" color="fg.muted">
-        {title}
-      </Heading>
-      <Stack gap="3" minW="0">
-        {children}
-      </Stack>
-    </Grid>
-  )
-}
-
-function Columns({ children, ...props }: GridProps) {
-  return (
-    <Grid gap="3" alignItems="start" {...props}>
-      {children}
-    </Grid>
-  )
-}
-
-const inColumns = (count: number) => `repeat(${count}, minmax(0, 1fr))`
 
 /** Edits every value of an activity that the table lets you change. */
 export function ActivityEditDialog({
@@ -112,7 +80,11 @@ export function ActivityEditDialog({
     })
   }
 
-  const name = activity.name?.trim() || activity.description?.trim() || activity.type?.name || t('activities.untyped')
+  const name =
+    activity.name?.trim() ||
+    activity.description?.trim() ||
+    activity.type?.name ||
+    t('activities.untyped')
 
   return (
     <>
@@ -132,7 +104,7 @@ export function ActivityEditDialog({
         }
       >
         <Box ref={form}>
-          <Section title={t('activities.form.sections.activity')}>
+          <FormSection title={t('activities.form.sections.activity')}>
             <Field.Root invalid={!!errors.name}>
               <Field.Label>{t('activities.columns.name')}</Field.Label>
               <Input
@@ -142,7 +114,10 @@ export function ActivityEditDialog({
               />
               <Field.ErrorText>{errors.name}</Field.ErrorText>
             </Field.Root>
-            <Columns templateColumns={{ base: inColumns(1), md: 'minmax(0, 3fr) minmax(0, 2fr)' }}>
+            <FormColumns
+              columns={1}
+              templateColumns={{ md: 'minmax(0, 3fr) minmax(0, 2fr)', base: 'minmax(0, 1fr)' }}
+            >
               <DateTimeField
                 label={t('activities.form.date')}
                 value={values.date}
@@ -157,10 +132,10 @@ export function ActivityEditDialog({
                 options={types}
                 footer={<ManageTagsAndTypesLink />}
               />
-            </Columns>
-          </Section>
-          <Section title={t('activities.form.sections.performance')}>
-            <Columns templateColumns={{ base: inColumns(2), sm: inColumns(3), lg: inColumns(5) }}>
+            </FormColumns>
+          </FormSection>
+          <FormSection title={t('activities.form.sections.performance')}>
+            <FormColumns columns={{ base: 2, sm: 3, lg: 5 }}>
               <Field.Root required invalid={!!errors.duration}>
                 <Field.Label>{t('activities.columns.duration')}</Field.Label>
                 <DurationField
@@ -209,10 +184,12 @@ export function ActivityEditDialog({
                 onChange={(value) => set('tss', value)}
                 error={errors.tss}
               />
-            </Columns>
-          </Section>
-          <Section title={`${t('activities.form.sections.heartRate')} (${t('activities.units.heartRate')})`}>
-            <Columns templateColumns={inColumns(3)}>
+            </FormColumns>
+          </FormSection>
+          <FormSection
+            title={`${t('activities.form.sections.heartRate')} (${t('activities.units.heartRate')})`}
+          >
+            <FormColumns columns={3}>
               <NumberField
                 label={t('activities.columns.heartRateMin')}
                 value={values.heartRateMin}
@@ -231,10 +208,10 @@ export function ActivityEditDialog({
                 onChange={(value) => set('heartRateMax', value)}
                 error={errors.heartRateMax}
               />
-            </Columns>
-          </Section>
-          <Section title={t('activities.form.sections.feeling')}>
-            <Columns templateColumns={{ base: inColumns(1), md: inColumns(3) }}>
+            </FormColumns>
+          </FormSection>
+          <FormSection title={t('activities.form.sections.feeling')}>
+            <FormColumns columns={{ base: 1, md: 3 }}>
               {(['effort', 'mood', 'wind'] as const).map((key) => (
                 <ScaleField
                   key={key}
@@ -244,10 +221,10 @@ export function ActivityEditDialog({
                   error={errors[key]}
                 />
               ))}
-            </Columns>
-          </Section>
-          <Section title={t('activities.form.sections.equipment')}>
-            <Columns templateColumns={{ base: inColumns(1), md: inColumns(3) }}>
+            </FormColumns>
+          </FormSection>
+          <FormSection title={t('activities.form.sections.equipment')}>
+            <FormColumns columns={{ base: 1, md: 3 }}>
               <EntityPickerField
                 label={t('activities.columns.bike')}
                 value={values.bikeId}
@@ -275,9 +252,9 @@ export function ActivityEditDialog({
                   footer={<ManageTagsAndTypesLink />}
                 />
               )}
-            </Columns>
-          </Section>
-          <Section title={t('activities.form.sections.notes')}>
+            </FormColumns>
+          </FormSection>
+          <FormSection title={t('activities.form.sections.notes')}>
             <Field.Root invalid={!!errors.description}>
               <Field.Label>{t('activities.columns.description')}</Field.Label>
               <Textarea
@@ -286,7 +263,7 @@ export function ActivityEditDialog({
               />
               <Field.ErrorText>{errors.description}</Field.ErrorText>
             </Field.Root>
-          </Section>
+          </FormSection>
         </Box>
       </FormDialog>
       <ConfirmDialog
@@ -294,7 +271,9 @@ export function ActivityEditDialog({
         onOpenChange={(open) => setConfirmingDelete(open)}
         title={t('activities.delete.title')}
         description={t(
-          activity.source === 'MERGED' ? 'activities.delete.description_merged' : 'activities.delete.description',
+          activity.source === 'MERGED'
+            ? 'activities.delete.description_merged'
+            : 'activities.delete.description',
           { date: format.date(new Date(activity.date)), name },
         )}
         confirmLabel={t('activities.delete.confirm')}

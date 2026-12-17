@@ -43,7 +43,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   is ATL, for example "Fatigue: 40 ATL". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
-  Garage. Each bicycle has at most one; gadgets do not have photos. See
+  Garage. Each bicycle has at most one. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
@@ -216,9 +216,23 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   delete them with the trash button at the end of a row, after confirming. See
   [`CONCEPT.md`](concept/CONCEPT.md).
 
-**Garage bicycle card grid** — The responsive photo-led cards in the Garage's
-  Bicycles section. Each card identifies one bicycle and shows its total
-  distance, maintenance state and relevant details. See
+**Showroom** — The view of the Garage for one bicycle or gadget
+  (`/garage/showroom?equipment=<id>`): the item with its details on top, the other sections
+  limited to what belongs to it. See
+  [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Garage bike row** — The photo-led bike cards in the Garage's Bikes section,
+  in one row that scrolls sideways. Each card identifies one bike and shows its
+  total distance, maintenance state and mounted gadgets. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
+
+**Gadget photo** — The optional, replaceable primary image of a gadget, with the
+  same file types, limits and handling as a bicycle photo. It replaces the
+  gadget icon on the tile, in the showroom and in the equipment preview card.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Gadget tile** — The compact card of one gadget in the Garage's Gadgets grid:
+  its photo or gadget icon, name, model, the bikes it is mounted on and maintenance state. See
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
 **Event** — A personal time-based record such as an accident, repair, injury,
@@ -253,13 +267,13 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   or sensor. See [`data-model.md`](concept/data-model.md).
 
 **Garage** — The personal area for managing bicycles, gadgets and maintenance
-  in one responsive overview: the "Up next" maintenance list, then Bicycles and
-  Gadgets. See [`CONCEPT.md`](concept/CONCEPT.md).
+  in one gallery: the Bikes, Gadgets and Maintenance sections, each with its own
+  add and out-of-service actions. See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Garage link** — The link to a bicycle or gadget in the Garage,
-  `/garage?equipment=<id>`; with `&section=maintenance` it scrolls to the
-  maintenance list instead. The Garage scrolls the item into view and highlights
-  it; an unknown id is ignored. In tables it sits in the
+  `/garage/showroom?equipment=<id>`; with `&section=maintenance` it scrolls to the
+  Maintenance section instead. The Garage opens the item in the
+  Showroom; an unknown id shows the overview. In tables it sits in the
   equipment preview card (next entry).
 
 **Equipment preview card** — The small card that opens when the name of a
@@ -285,7 +299,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
 
 **Log service** — Garage action that sets the last service date of one
-  maintenance cycle. No service history is kept. See
+  maintenance cycle, picked in a popover (today unless changed, never in the
+  future). No service history is kept. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Indoor** **(open)** — A ride that did not take place outdoors; "Indoor" is one
@@ -311,7 +326,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Maintenance cycle** — A maintenance schedule of exactly one bicycle or
   gadget, with an interval in kilometers, in days or both. The Garage lists it
-  under "Up next" with its status and progress. See
+  in its Maintenance section with its status and progress. See
   [`data-model.md`](concept/data-model.md).
 
 **Maintenance status** — Calculated state of a maintenance cycle: `OK`,
@@ -319,6 +334,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   `UNKNOWN` (no interval can be evaluated) or `INACTIVE` (the bicycle or
   gadget is deactivated). The worse interval decides. See
   [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
+
+**Time-and-distance bar** — The bar of a maintenance cycle in the Garage: one
+  track with the limit at 80 %, a striped overdue zone after it, a time marker
+  above and a distance marker below. Twice the limit or more sits at the end.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Urgency order** — The order of the maintenance list: by maintenance status
+  (`DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`), then the more used interval
+  first, then name. See [`api-design.md`](concept/api-design.md).
 
 **Merge** — Combining at least two activities into one **merged activity**
   (source `Merged`) that is listed and counted instead of the **original
@@ -440,7 +464,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
 **Entity picker** — The popup that edits a cell of the Activities or Events
-  table, or a field of the activity edit dialog, which points to the user's own
+  table, or a field of the activity edit dialog or a Garage form, which points to the user's own
   entries: type and bicycle (one value or none), gadgets and tags (any number).
   The Events table also picks one piece of Equipment (a bicycle or a gadget)
   in the same picker. It searches as the user types and, for types

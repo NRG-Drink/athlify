@@ -48,8 +48,15 @@ the same not-found response.
 
 The frontend saves bike metadata first. Photo upload or removal is a
 separate operation; if it fails, the saved bike remains and the client
-retries only the photo request. Each bicycle has at most one photo; gadgets
-and service-history records do not gain photos.
+retries only the photo request. Each bicycle has at most one photo;
+service-history records do not gain photos.
+
+Amendment (2026-12-17, issue #317, still Proposed): gadgets get the same
+treatment. A `GadgetPhoto` row per gadget, `Gadget.hasPhoto` and
+`GET`, `PUT` and `DELETE /api/gadgets/{uid}/photo` follow every rule above and
+share one validator (`PhotoUploadReader`) with the bicycle routes. The storage
+decision is unchanged; images are still stored as uploaded, without resizing,
+variants or metadata stripping.
 
 ## Consequences
 

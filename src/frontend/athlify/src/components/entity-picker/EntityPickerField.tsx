@@ -8,6 +8,9 @@ type FieldProps = EntityPickerSettings & {
   disabled?: boolean
   /** Shows several picks as removable chips beside an add button instead of as one line of text. */
   chips?: boolean
+  required?: boolean
+  /** The validation message; the field is marked invalid while it is set. */
+  error?: string
 } & (
     | { multiple?: false; value: string; onChange: (value: string) => void }
     | { multiple: true; value: readonly string[]; onChange: (value: string[]) => void }
@@ -15,19 +18,19 @@ type FieldProps = EntityPickerSettings & {
 
 /** A form field that picks one entry or several in the entity picker, which opens in a popover. */
 export function EntityPickerField(props: FieldProps) {
-  const { label, options, disabled, chips, hasMore, footer, onCreate, isCreating, createdVisual } = props
+  const { label, options, disabled, chips, hasMore, footer, onCreate, isCreating, createdVisual } =
+    props
+  const { required, error } = props
   const { t } = useTranslation()
   const id = useId()
   const content = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const selectedIds = props.multiple ? props.value : props.value ? [props.value] : []
   const selected = options.filter((option) => selectedIds.includes(option.id))
-  const names = selected
-    .map((option) => option.label)
-    .join(', ')
+  const names = selected.map((option) => option.label).join(', ')
 
   return (
-    <Field.Root disabled={disabled}>
+    <Field.Root disabled={disabled} required={required} invalid={!!error}>
       <Field.Label id={`${id}-label`}>{label}</Field.Label>
       <Popover.Root
         open={open}
@@ -41,7 +44,11 @@ export function EntityPickerField(props: FieldProps) {
           <Flex wrap="wrap" gap="2" align="center" width="full">
             {selected.map((option) => (
               <Tag.Root key={option.id} size="lg" variant="outline" rounded="full">
-                {option.visual && <Tag.StartElement>{option.visual}</Tag.StartElement>}
+                {option.visual && (
+                  <Tag.StartElement css={{ '& > [data-thumbnail]': { boxSize: '5' } }}>
+                    {option.visual}
+                  </Tag.StartElement>
+                )}
                 <Tag.Label>{option.label}</Tag.Label>
                 <Tag.EndElement>
                   <Tag.CloseTrigger
@@ -80,6 +87,9 @@ export function EntityPickerField(props: FieldProps) {
               fontWeight="normal"
               disabled={disabled}
               aria-labelledby={`${id}-label ${id}-value`}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${id}-error` : undefined}
+              borderColor={error ? 'border.error' : undefined}
             >
               <Text id={`${id}-value`} as="span" truncate>
                 {names || '—'}
@@ -122,6 +132,7 @@ export function EntityPickerField(props: FieldProps) {
           </Popover.Content>
         </Popover.Positioner>
       </Popover.Root>
+      <Field.ErrorText id={`${id}-error`}>{error}</Field.ErrorText>
     </Field.Root>
   )
 }

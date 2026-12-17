@@ -25,7 +25,7 @@ When statements conflict, use this order:
 
 The concept describes the intended product. Source code describes the current
 implementation. The current repository contains an owner-scoped GraphQL backend under
-`src/backend/` with authenticated sessions, bicycle-photo HTTP endpoints and
+`src/backend/` with authenticated sessions, bicycle and gadget photo HTTP endpoints and
 Wahoo synchronization (not yet verified against Wahoo), but no backend
 analytics module; the frontend computes the Dashboard. It also contains a React/TypeScript frontend under
 `src/frontend/athlify/`. Body-Stats and the Activities list with AG Grid
@@ -113,7 +113,7 @@ src/
 - **Backend**: owner-scoped queries and mutations at `/graphql` for
   Activities with merges, bicycles, gadgets, maintenance cycles, tags,
   Body-Stats and Events, on PostgreSQL with EF Core migrations. Authenticated
-  sessions and bicycle-photo HTTP endpoints are implemented. See
+  sessions and bicycle and gadget photo HTTP endpoints are implemented. See
   [`backend/SAD.md`](backend/SAD.md).
 - **Frontend**: Chakra UI, react-router-dom and i18next application with
   the App Layout, a Body-Stats domain page, and an Activities grid with URL-backed filters and sorting, saved
@@ -121,7 +121,7 @@ src/
   for profile, language and password, a backend-backed Events management page
   and Administrator-only user management, a first Dashboard and the
   responsive Garage overview for bicycles, gadgets, maintenance and optional
-  bicycle photos. See
+  bicycle and gadget photos. See
   [`frontend/SAD.md`](frontend/SAD.md).
 - **Tooling**: the frontend is a standalone npm package with its own
   `package.json` and lockfile; the repository root has none. There are no

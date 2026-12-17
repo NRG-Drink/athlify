@@ -20,10 +20,15 @@ export const defaultAuth: AuthContextValue = {
 const emptyGarage = {
   bikes: { nodes: [], pageInfo: { hasNextPage: false } },
   gadgets: { nodes: [], pageInfo: { hasNextPage: false } },
+  inactiveCycles: { totalCount: 0 },
+}
+const emptyMaintenance = {
+  maintenanceCycles: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
 }
 
 const emptyAnswers: Handler = (operation) => {
   if (operation === 'useDueMaintenanceCountQuery') return { data: { dueMaintenanceCycleCount: 0 } }
+  if (operation === 'MaintenanceListQuery') return { data: emptyMaintenance }
   return { data: operation === 'GaragePageQuery' ? emptyGarage : {} }
 }
 
