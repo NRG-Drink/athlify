@@ -6,7 +6,7 @@ import { LuBike, LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, equipmentLabel } from '../../lib/equipment'
-import { BicyclePhoto } from './BicyclePhoto'
+import { EquipmentPhoto } from './EquipmentPhoto'
 import { DeactivatedBadge } from './DeactivatedBadge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import type { Bike, Gadget } from './garageTypes'
@@ -65,7 +65,12 @@ export function BicycleCard({ bicycle, gadgets, photoVersion, onOpen, onEdit }: 
           borderRadius="l2"
           _hover={{ opacity: 0.9 }}
         >
-          <BicyclePhoto uid={bicycle.uid} hasPhoto={bicycle.hasPhoto} photoVersion={photoVersion} />
+          <EquipmentPhoto
+            kind="bike"
+            uid={bicycle.uid}
+            hasPhoto={bicycle.hasPhoto}
+            photoVersion={photoVersion}
+          />
         </chakra.button>
       </Tooltip>
       <Flex

@@ -1,14 +1,16 @@
 import { Alert, Button } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import type { EquipmentKind } from './garageTypes'
 
 interface PhotoRetryAlertProps {
+  kind: EquipmentKind
   /** The failed change removed the photo instead of uploading one. */
   removal: boolean
   busy: boolean
   onRetry: () => void
 }
 
-export function PhotoRetryAlert({ removal, busy, onRetry }: PhotoRetryAlertProps) {
+export function PhotoRetryAlert({ kind, removal, busy, onRetry }: PhotoRetryAlertProps) {
   const { t } = useTranslation()
 
   return (
@@ -16,7 +18,7 @@ export function PhotoRetryAlert({ removal, busy, onRetry }: PhotoRetryAlertProps
       <Alert.Indicator />
       <Alert.Content>
         <Alert.Description>
-          {t(removal ? 'garage.photo.removeFailed' : 'garage.photo.uploadFailed')}
+          {t(`garage.photo.${removal ? 'removeFailed' : 'uploadFailed'}.${kind}`)}
         </Alert.Description>
       </Alert.Content>
       <Button size="sm" variant="outline" loading={busy} onClick={onRetry}>

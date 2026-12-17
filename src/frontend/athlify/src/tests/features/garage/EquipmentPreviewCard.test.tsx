@@ -1,10 +1,17 @@
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import {
   EquipmentPreviewCard,
   type EquipmentKind,
 } from '../../../features/garage/EquipmentPreviewCard'
+import { getEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 import { renderWithRelay } from '../../utils/relay'
+
+vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
+  getEquipmentPhoto: vi.fn(),
+  putEquipmentPhoto: vi.fn(),
+  deleteEquipmentPhoto: vi.fn(),
+}))
 
 const cycle = (overrides: Record<string, unknown>) => ({
   id: 'cycle-1',
@@ -16,7 +23,12 @@ const cycle = (overrides: Record<string, unknown>) => ({
   ...overrides,
 })
 
-const node = (kind: EquipmentKind, nickname: string | null, maintenanceCycles: unknown[]) => ({
+const node = (
+  kind: EquipmentKind,
+  nickname: string | null,
+  maintenanceCycles: unknown[],
+  hasPhoto = false,
+) => ({
   data: {
     node: {
       __typename: kind === 'bike' ? 'Bike' : 'Gadget',
@@ -27,7 +39,7 @@ const node = (kind: EquipmentKind, nickname: string | null, maintenanceCycles: u
       model: 'Grail',
       nickname,
       maintenanceCycles,
-      ...(kind === 'bike' ? { hasPhoto: false } : {}),
+      hasPhoto,
     },
   },
 })
@@ -81,5 +93,21 @@ describe('EquipmentPreviewCard', () => {
     await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })
     expect(screen.queryByText('Nächste Wartung')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Gadget' })).toBeInTheDocument()
+  })
+
+  it('shows the photo of a gadget', async () => {
+    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
+    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:gadget')
+
+    const card = await openCard('gadget', node('gadget', 'Computer', [], true))
+
+    await waitFor(() =>
+      expect(within(card).getByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
+        'src',
+        'blob:gadget',
+      ),
+    )
+    expect(getEquipmentPhoto).toHaveBeenCalledWith('gadget', 'gadget-uid-1', expect.anything())
+    createObjectUrl.mockRestore()
   })
 })

@@ -14,8 +14,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
+import { photoFitOf, photoRatioOf } from './photoRatio'
 import { statusStyle } from './maintenance'
-import { useBikePhotoUrl } from './useBikePhotoUrl'
+import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 import { garageEquipmentPath, garageMaintenancePath } from '../../navigation/paths'
 import { brandAndModel } from '../../lib/equipment'
 import { useEquipmentPreview, type EquipmentPreview } from './useEquipmentPreview'
@@ -49,13 +50,20 @@ function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind;
   const { t } = useTranslation()
   const { url, markFailed } = photo
   return (
-    <Box h="21" bg="bg.muted" display="grid" placeItems="center" color="fg.muted" overflow="hidden">
+    <Box
+      aspectRatio={photoRatioOf(kind)}
+      bg="bg.muted"
+      display="grid"
+      placeItems="center"
+      color="fg.muted"
+      overflow="hidden"
+    >
       {url ? (
         <Image
           src={url}
           alt={t('garage.photo.label', { name: label })}
           boxSize="full"
-          objectFit="cover"
+          objectFit={photoFitOf(photoRatioOf(kind))}
           onError={markFailed}
         />
       ) : (
@@ -179,7 +187,7 @@ export function EquipmentPreviewCard({
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const preview = useEquipmentPreview(equipmentId, opened)
-  const photo = useBikePhotoUrl(preview?.uid, preview?.hasPhoto ?? false)
+  const photo = useEquipmentPhotoUrl(kind, preview?.uid, preview?.hasPhoto ?? false)
   const [inGridCell, setInGridCell] = useState(false)
 
   useEffect(() => {

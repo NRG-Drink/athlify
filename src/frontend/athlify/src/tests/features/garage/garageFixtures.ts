@@ -46,6 +46,8 @@ export const gadget = {
   __typename: 'Gadget',
   __isEquipment: 'Gadget',
   id: 'gadget-1',
+  uid: '5d0f6c6e-3b7c-4a43-9a3e-0e2f4b8f7a11',
+  hasPhoto: false,
   brand: 'Garmin',
   model: 'Edge',
   nickname: 'Computer',

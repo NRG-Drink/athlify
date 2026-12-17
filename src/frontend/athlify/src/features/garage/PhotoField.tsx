@@ -1,9 +1,11 @@
-import { Field, HStack, IconButton, Input, Stack, Text } from '@chakra-ui/react'
+import { Field, Flex, HStack, IconButton, Input, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPencil, LuTrash2 } from 'react-icons/lu'
-import { BicyclePhotoFrame } from './BicyclePhotoFrame'
-import { useBikePhotoUrl } from './useBikePhotoUrl'
+import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
+import type { EquipmentKind } from './garageTypes'
+import { PHOTO_RATIOS } from './photoRatio'
+import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -14,21 +16,22 @@ export interface PhotoChange {
 }
 
 interface PhotoFieldProps {
+  kind: EquipmentKind
   value: PhotoChange
   onChange: (value: PhotoChange) => void
-  /** The stable id of the edited bike; a new bike has none yet. */
+  /** The stable id of the edited bicycle or gadget; a new bike has none yet. */
   uid: string | undefined
   hasPhoto: boolean
   name: string
 }
 
-export function PhotoField({ value, onChange, uid, hasPhoto, name }: PhotoFieldProps) {
+export function PhotoField({ kind, value, onChange, uid, hasPhoto, name }: PhotoFieldProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
   const previewUrlRef = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const saved = useBikePhotoUrl(uid, hasPhoto)
+  const saved = useEquipmentPhotoUrl(kind, uid, hasPhoto)
   const chosen = preview && preview.file === value.photoFile ? preview.url : null
   const kept = hasPhoto && !value.removePhoto && !value.photoFile
   const shown = chosen !== null || kept
@@ -70,16 +73,29 @@ export function PhotoField({ value, onChange, uid, hasPhoto, name }: PhotoFieldP
         }}
       />
       <HStack width="full" gap="3" align="start">
-        <BicyclePhotoFrame
-          flex="1"
-          minW="0"
-          maxW="16.5rem"
-          borderWidth="1px"
-          borderColor="border"
-          url={chosen ?? (kept ? saved.url : null)}
-          alt={t('garage.photo.label', { name })}
-          onError={chosen ? undefined : saved.markFailed}
-        />
+        <Flex flex="1" minW="0" wrap="wrap" gap="3">
+          {[
+            { ratio: PHOTO_RATIOS.wide, name: '16:9', decorative: false },
+            { ratio: PHOTO_RATIOS.compact, name: '4:3', decorative: true },
+          ].map((frame) => (
+            <Stack key={frame.name} gap="1" align="start">
+              <EquipmentPhotoFrame
+                kind={kind}
+                ratio={frame.ratio}
+                w="auto"
+                h="24"
+                borderWidth="1px"
+                borderColor="border"
+                url={chosen ?? (kept ? saved.url : null)}
+                alt={frame.decorative ? '' : t('garage.photo.label', { name })}
+                onError={chosen ? undefined : saved.markFailed}
+              />
+              <Text textStyle="xs" color="fg.muted">
+                {t('garage.photo.ratioView', { ratio: frame.name })}
+              </Text>
+            </Stack>
+          ))}
+        </Flex>
         <Stack gap="2">
           <IconButton
             type="button"

@@ -3,10 +3,10 @@ import { authEvents } from '../../../auth/events'
 import { refreshAccessToken } from '../../../auth/refresh'
 import { tokenStore } from '../../../auth/tokenStore'
 import {
-  deleteBikePhoto,
-  getBikePhoto,
-  putBikePhoto,
-} from '../../../features/garage/bikePhotoApi'
+  deleteEquipmentPhoto,
+  getEquipmentPhoto,
+  putEquipmentPhoto,
+} from '../../../features/garage/equipmentPhotoApi'
 
 vi.mock('../../../auth/refresh', () => ({
   refreshAccessToken: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('../../../auth/tokenStore', () => ({
   },
 }))
 
-describe('bikePhotoApi', () => {
+describe('equipmentPhotoApi', () => {
   const fetchMock = vi.fn<typeof fetch>()
 
   beforeEach(() => {
@@ -38,7 +38,7 @@ describe('bikePhotoApi', () => {
     fetchMock.mockResolvedValue(new Response(new Blob(['photo']), { status: 200 }))
     const controller = new AbortController()
 
-    const photo = await getBikePhoto('bike uid', controller.signal)
+    const photo = await getEquipmentPhoto('bike', 'bike uid', controller.signal)
 
     expect(photo).toBeInstanceOf(Blob)
     expect(fetchMock).toHaveBeenCalledWith(
@@ -58,7 +58,8 @@ describe('bikePhotoApi', () => {
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
     vi.mocked(refreshAccessToken).mockResolvedValue('refreshed-token')
 
-    await putBikePhoto(
+    await putEquipmentPhoto(
+      'bike',
       'bike-uid',
       new File(['photo'], 'bike.png', { type: 'image/png' }),
     )
@@ -78,7 +79,7 @@ describe('bikePhotoApi', () => {
     vi.mocked(refreshAccessToken).mockResolvedValue(null)
 
     await expect(
-      getBikePhoto('bike-uid', new AbortController().signal),
+      getEquipmentPhoto('bike', 'bike-uid', new AbortController().signal),
     ).rejects.toThrow('The session has expired.')
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -90,8 +91,8 @@ describe('bikePhotoApi', () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }))
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
 
-    expect(await getBikePhoto('bike', new AbortController().signal)).toBeNull()
-    await deleteBikePhoto('bike')
+    expect(await getEquipmentPhoto('bike', 'uid', new AbortController().signal)).toBeNull()
+    await deleteEquipmentPhoto('bike', 'uid')
 
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'DELETE' })
   })
@@ -99,7 +100,25 @@ describe('bikePhotoApi', () => {
   it('rejects a failed request', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 500 }))
 
-    await expect(getBikePhoto('bike', new AbortController().signal)).rejects.toThrow('500')
-    await expect(deleteBikePhoto('bike')).rejects.toThrow('500')
+    await expect(getEquipmentPhoto('bike', 'uid', new AbortController().signal)).rejects.toThrow(
+      '500',
+    )
+    await expect(deleteEquipmentPhoto('bike', 'uid')).rejects.toThrow('500')
+  })
+
+  it('addresses gadget photos under the gadget route', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+
+    await putEquipmentPhoto(
+      'gadget',
+      'gadget uid',
+      new File(['photo'], 'g.png', { type: 'image/png' }),
+    )
+    await deleteEquipmentPhoto('gadget', 'gadget uid')
+
+    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
+      '/api/gadgets/gadget%20uid/photo',
+      '/api/gadgets/gadget%20uid/photo',
+    ])
   })
 })

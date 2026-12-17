@@ -516,11 +516,18 @@
         "choose": "Choose photo",
         "change": "Change photo",
         "remove": "Remove photo",
+        "ratioView": "{{ratio}} view",
         "removeSelected": "The photo will be removed after saving.",
         "fileTooLarge": "The photo must be no larger than 5 MiB.",
         "unsupportedType": "Choose a JPEG, PNG or WebP image.",
-        "uploadFailed": "The bike was saved, but its photo could not be saved.",
-        "removeFailed": "The bike was saved, but its photo could not be removed.",
+        "uploadFailed": {
+          "bike": "The bike was saved, but its photo could not be saved.",
+          "gadget": "The gadget was saved, but its photo could not be saved."
+        },
+        "removeFailed": {
+          "bike": "The bike was saved, but its photo could not be removed.",
+          "gadget": "The gadget was saved, but its photo could not be removed."
+        },
         "retry": "Retry"
       },
       "status": {

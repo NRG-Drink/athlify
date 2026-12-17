@@ -1,19 +1,20 @@
 import { Flex, Stack, Text, VisuallyHidden, chakra } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { Tooltip } from '../../components/ui/tooltip'
-import { LuWatch } from 'react-icons/lu'
 import { brandAndModel, equipmentLabel } from '../../lib/equipment'
 import { DeactivatedBadge } from './DeactivatedBadge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
+import { EquipmentThumbnail } from './EquipmentThumbnail'
 import type { Gadget } from './garageTypes'
 
 interface GadgetTileProps {
   gadget: Gadget
+  photoVersion: number
   onOpen: () => void
   onEdit: () => void
 }
 
-export function GadgetTile({ gadget, onOpen, onEdit }: GadgetTileProps) {
+export function GadgetTile({ gadget, photoVersion, onOpen, onEdit }: GadgetTileProps) {
   const { t } = useTranslation()
   const name = equipmentLabel(gadget)
   const subtitle = [
@@ -44,15 +45,22 @@ export function GadgetTile({ gadget, onOpen, onEdit }: GadgetTileProps) {
           display="grid"
           placeItems="center"
           flexShrink="0"
-          w="10"
-          m="2"
+          w={gadget.hasPhoto ? '4.5rem' : '10'}
+          m={gadget.hasPhoto ? '1.5' : '2'}
+          ms={gadget.hasPhoto ? '2' : undefined}
           me="0"
           cursor="pointer"
           color="fg.muted"
           borderRadius="l2"
           _hover={{ bg: 'bg.subtle', color: 'fg' }}
         >
-          <LuWatch aria-hidden />
+          <EquipmentThumbnail
+            kind="gadget"
+            fill
+            uid={gadget.uid}
+            hasPhoto={gadget.hasPhoto}
+            photoVersion={photoVersion}
+          />
         </chakra.button>
       </Tooltip>
       <Tooltip content={t('garage.actions.edit')} openDelay={300}>
