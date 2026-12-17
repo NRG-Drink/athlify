@@ -19,18 +19,34 @@ services:
     build:
       context: .
       dockerfile: src/backend/Athlify.Api/Dockerfile
+      args:
+        VITE_REQUEST_TIMEOUT_MS: ${VITE_REQUEST_TIMEOUT_MS:-15000}
+        VITE_GRID_PAGE_SIZE: ${VITE_GRID_PAGE_SIZE:-100}
+        VITE_CHART_PAGE_SIZE: ${VITE_CHART_PAGE_SIZE:-200}
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__postgres-db: Host=db;Port=5432;Database=${POSTGRES_DB:-athlify};Username=${POSTGRES_USER:-athlify}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       Wahoo__EncryptionKey: ${WAHOO_ENCRYPTION_KEY:-}
-      Database__AutoMigrate: "true"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${TRUST_FORWARDED_HEADERS:-false}
       SignInLimit__MaxFailuresPerAccount: ${SIGN_IN_MAX_FAILURES_PER_ACCOUNT:-5}
       SignInLimit__MaxFailuresPerAddress: ${SIGN_IN_MAX_FAILURES_PER_ADDRESS:-30}
       SignInLimit__WindowMinutes: ${SIGN_IN_WINDOW_MINUTES:-15}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY must be set (see docs/CONFIGURATION.md)}
+      GraphQl__DefaultPageSize: ${GRAPHQL_DEFAULT_PAGE_SIZE:-100}
+      GraphQl__MaxPageSize: ${GRAPHQL_MAX_PAGE_SIZE:-200}
+      GraphQl__MaxFieldCost: ${GRAPHQL_MAX_FIELD_COST:-10000000}
+      GraphQl__MaxTypeCost: ${GRAPHQL_MAX_TYPE_COST:-10000000}
+      VehiclePhotos__MaxFileSizeBytes: ${VEHICLE_PHOTO_MAX_BYTES:-5242880}
+      Auth__RefreshCookieName: ${REFRESH_COOKIE_NAME:-refreshToken}
+      PasswordPolicy__MinLength: ${PASSWORD_MIN_LENGTH:-8}
+      PasswordPolicy__MaxLength: ${PASSWORD_MAX_LENGTH:-200}
+      Jwt__Issuer: ${JWT_ISSUER:-Athlify.Api}
+      Jwt__Audience: ${JWT_AUDIENCE:-Athlify.Webclient}
+      Jwt__LifetimeMinutes: ${JWT_LIFETIME_MINUTES:-15}
+      Jwt__RefreshTokenLifetimeDays: ${JWT_REFRESH_LIFETIME_DAYS:-7}
+      Jwt__ClockSkewSeconds: ${JWT_CLOCK_SKEW_SECONDS:-30}
     depends_on:
       db:
         condition: service_healthy
