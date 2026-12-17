@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { graphql } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
+import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -370,49 +371,51 @@ export const ActivitiesTable = memo(function ActivitiesTable({
           </>
         }
       />
-      <InfiniteAgGridTable<ActivityRow>
-        ariaLabel={t('activities.table.caption')}
-        localeNamespace="activities"
-        datasource={datasource}
-        getRowId={({ data }) => data?.id}
-        columnDefs={columnDefs}
-        headerHeight={48}
-        defaultColDef={defaultColDef}
-        loading={loading}
-        pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
-        overlayComponentSelector={overlayComponentSelector}
-        localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
-        initialState={initialState}
-        onGridReady={({ api }) => {
-          setGridApi(api)
-          restoreColumnState(api)
-        }}
-        onFilterChanged={({ api }) =>
-          handleGridFilterChanged(
-            api,
-            () => {
-              if (!isApplyingUrlState()) {
-                onGridStateChange(api.getFilterModel() ?? {}, getGridSortModel(api))
-              }
-            },
-            'Could not clear no-op activity filters.',
-          )
-        }
-        onSortChanged={({ api }) => {
-          if (!isApplyingUrlState()) {
-            onGridStateChange(
-              { ...filterModel, ...(api.getFilterModel() ?? {}) },
-              getGridSortModel(api),
+      <FullWidthBleed page="activities">
+        <InfiniteAgGridTable<ActivityRow>
+          ariaLabel={t('activities.table.caption')}
+          localeNamespace="activities"
+          datasource={datasource}
+          getRowId={({ data }) => data?.id}
+          columnDefs={columnDefs}
+          headerHeight={48}
+          defaultColDef={defaultColDef}
+          loading={loading}
+          pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
+          overlayComponentSelector={overlayComponentSelector}
+          localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
+          initialState={initialState}
+          onGridReady={({ api }) => {
+            setGridApi(api)
+            restoreColumnState(api)
+          }}
+          onFilterChanged={({ api }) =>
+            handleGridFilterChanged(
+              api,
+              () => {
+                if (!isApplyingUrlState()) {
+                  onGridStateChange(api.getFilterModel() ?? {}, getGridSortModel(api))
+                }
+              },
+              'Could not clear no-op activity filters.',
             )
           }
-        }}
-        onCellValueChanged={actions.onCellValueChanged}
-        onColumnMoved={({ api }) => persistColumnState(api)}
-        onColumnVisible={({ api }) => persistColumnState(api)}
-        onColumnResized={({ api, finished }) => {
-          if (finished) persistColumnState(api)
-        }}
-      />
+          onSortChanged={({ api }) => {
+            if (!isApplyingUrlState()) {
+              onGridStateChange(
+                { ...filterModel, ...(api.getFilterModel() ?? {}) },
+                getGridSortModel(api),
+              )
+            }
+          }}
+          onCellValueChanged={actions.onCellValueChanged}
+          onColumnMoved={({ api }) => persistColumnState(api)}
+          onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnResized={({ api, finished }) => {
+            if (finished) persistColumnState(api)
+          }}
+        />
+      </FullWidthBleed>
       {creatingMerge && (
         <ActivityMergeCreateDialog
           open
