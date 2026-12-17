@@ -93,7 +93,12 @@ export function GarageShowroom({
         }}
       >
         {mounted.length > 0 ? (
-          <GadgetTileList items={mounted} onOpen={(gadget) => onOpen(gadget.id)} onEdit={onEdit} />
+          <GadgetTileList
+            items={mounted}
+            photoVersion={photoVersion}
+            onOpen={(gadget) => onOpen(gadget.id)}
+            onEdit={onEdit}
+          />
         ) : (
           <Text color="fg.muted">{t('garage.showroom.mount.bike.none', { name })}</Text>
         )}

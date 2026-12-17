@@ -476,6 +476,7 @@ type EventTypeEdge {
 
 type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
+  hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   bikes: [Bike!]!
   brand: String!

@@ -41,7 +41,7 @@ import { MaintenanceFormDialog } from './MaintenanceFormDialog'
 import { MAINTENANCE_PAGE_SIZE } from './MaintenanceList'
 import { equipmentValue, serviceInput } from './maintenanceValues'
 import { PhotoRetryAlert } from './PhotoRetryAlert'
-import { deleteBikePhoto, putBikePhoto } from './bikePhotoApi'
+import { deleteEquipmentPhoto, putEquipmentPhoto } from './equipmentPhotoApi'
 import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
 
@@ -76,6 +76,8 @@ const pageQuery = graphql`
     gadgets(first: 200) {
       nodes {
         ...garageEquipmentFields_item
+        uid
+        hasPhoto
         totalDistance
         bikes {
           id
@@ -101,7 +103,7 @@ interface DeleteTarget {
 type GarageDialog =
   EquipmentDialog | { kind: 'maintenance'; item: MaintenanceCycle | null } | { kind: 'mount' }
 
-type PendingPhoto = { uid: string } & PhotoChange
+type PendingPhoto = { kind: EquipmentKind; uid: string } & PhotoChange
 
 interface GarageContentProps {
   fetchKey: number
@@ -193,7 +195,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
   }
   if (inShowroom && !linkedItem) return <Navigate to={paths.garage} replace />
 
-  const savePhoto = async ({ uid, photoFile, removePhoto }: PendingPhoto) => {
+  const savePhoto = async ({ kind, uid, photoFile, removePhoto }: PendingPhoto) => {
     if (!photoFile && !removePhoto) {
       setPendingPhoto(null)
       reload()
@@ -202,13 +204,13 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
 
     setPhotoBusy(true)
     try {
-      if (photoFile) await putBikePhoto(uid, photoFile)
-      else await deleteBikePhoto(uid)
+      if (photoFile) await putEquipmentPhoto(kind, uid, photoFile)
+      else await deleteEquipmentPhoto(kind, uid)
       setPendingPhoto(null)
       setPhotoVersion((version) => version + 1)
       reload()
     } catch {
-      setPendingPhoto({ uid, photoFile, removePhoto })
+      setPendingPhoto({ kind, uid, photoFile, removePhoto })
       reload()
     } finally {
       setPhotoBusy(false)
@@ -217,8 +219,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
 
   const finishEquipment = (saved: SavedEquipment) => {
     setDialog(null)
-    if (saved.kind === 'bike') void savePhoto(saved)
-    else reload()
+    void savePhoto(saved)
   }
 
   const finishMaintenance = () => {
@@ -326,6 +327,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
       <Stack gap={{ base: '6', md: '3' }}>
         {pendingPhoto && (
           <PhotoRetryAlert
+            kind={pendingPhoto.kind}
             removal={pendingPhoto.removePhoto}
             busy={photoBusy}
             onRetry={() => void retryPhoto()}
@@ -372,6 +374,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
             />
 
             <GarageGadgets
+              photoVersion={photoVersion}
               query={data}
               active={activeGadgets}
               retired={retiredGadgets}

@@ -150,7 +150,7 @@ public static class DomainGraphQl
         Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, bikeId: bikeId, gadgetIds: gadgetIds)));
 
     public const string GadgetFields = """
-        id brand model nickname purchaseDate description deactivationDate price source
+        id uid brand model nickname purchaseDate description deactivationDate price source
         tags { id name } bikes { id model } maintenanceCycles { id name }
         """;
 

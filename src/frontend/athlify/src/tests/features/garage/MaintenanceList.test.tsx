@@ -4,10 +4,10 @@ import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay } from '../../utils/relay'
 import { bicycle, garage, withMaintenance } from './garageFixtures'
 
-vi.mock('../../../features/garage/bikePhotoApi', () => ({
-  getBikePhoto: vi.fn(),
-  putBikePhoto: vi.fn(),
-  deleteBikePhoto: vi.fn(),
+vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
+  getEquipmentPhoto: vi.fn(),
+  putEquipmentPhoto: vi.fn(),
+  deleteEquipmentPhoto: vi.fn(),
 }))
 
 const LIST = 'MaintenanceListQuery'

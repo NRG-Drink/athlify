@@ -1,18 +1,17 @@
 import { Box, Flex, Grid, Heading, Stack, Text, chakra } from '@chakra-ui/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, equipmentLabel, isDeactivated } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import { ActionsMenu } from './ActionsMenu'
-import { BicyclePhotoFrame } from './BicyclePhotoFrame'
+import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import { DeactivatedBadge } from './DeactivatedBadge'
 import { ageText } from './equipmentAge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
-import { isGadget, type Bike, type EquipmentItem } from './garageTypes'
-import { useBikePhotoUrl } from './useBikePhotoUrl'
+import { isGadget, kindOf, type EquipmentItem } from './garageTypes'
+import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
 interface EquipmentPanelProps {
   item: EquipmentItem
@@ -25,15 +24,16 @@ interface EquipmentPanelProps {
   onDelete: () => void
 }
 
-function HeroPhoto({ bike, photoVersion }: { bike: Bike; photoVersion: number }) {
+function HeroPhoto({ item, photoVersion }: { item: EquipmentItem; photoVersion: number }) {
   const { t } = useTranslation()
-  const { url, markFailed } = useBikePhotoUrl(bike.uid, bike.hasPhoto, photoVersion)
+  const kind = kindOf(item)
+  const { url, markFailed } = useEquipmentPhotoUrl(kind, item.uid, item.hasPhoto, photoVersion)
 
   return (
-    <BicyclePhotoFrame
-      h={{ base: '48', md: '64' }}
+    <EquipmentPhotoFrame
+      kind={kind}
       url={url}
-      alt={t('garage.photo.label', { name: equipmentLabel(bike) })}
+      alt={t('garage.photo.label', { name: equipmentLabel(item) })}
       onError={markFailed}
     />
   )
@@ -73,7 +73,6 @@ export function EquipmentPanel({
   const scrollKept = useRef(keepScroll)
   const today = localDateKey(new Date())
   const name = equipmentLabel(item)
-  const bike = isGadget(item) ? null : item
   const facts = [
     item.purchaseDate
       ? t('garage.showroom.purchased', { date: format.date(item.purchaseDate) })
@@ -92,20 +91,7 @@ export function EquipmentPanel({
 
   return (
     <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: '2fr 3fr' }} gap="6" alignItems="start">
-      {bike ? (
-        <HeroPhoto bike={bike} photoVersion={photoVersion} />
-      ) : (
-        <Box
-          h={{ base: '32', md: '64' }}
-          display="grid"
-          placeItems="center"
-          bg="bg.subtle"
-          borderRadius="l2"
-          color="fg.muted"
-        >
-          <LuWatch size="4rem" aria-hidden />
-        </Box>
-      )}
+      <HeroPhoto item={item} photoVersion={photoVersion} />
       <Stack gap="4" minW="0">
         <Flex justify="space-between" align="flex-start" gap="3">
           <Box minW="0">
@@ -169,7 +155,7 @@ export function EquipmentPanel({
             {item.description}
           </Text>
         )}
-        {!bike && !item.purchaseDate && (
+        {isGadget(item) && !item.purchaseDate && (
           <Text textStyle="sm">{t('garage.showroom.noPurchaseDate')}</Text>
         )}
       </Stack>

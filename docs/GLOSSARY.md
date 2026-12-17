@@ -43,7 +43,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   is ATL, for example "Fatigue: 40 ATL". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
-  Garage. Each bicycle has at most one; gadgets do not have photos. See
+  Garage. Each bicycle has at most one. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
@@ -226,8 +226,13 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   total distance, maintenance state and mounted gadgets. See
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
+**Gadget photo** — The optional, replaceable primary image of a gadget, with the
+  same file types, limits and handling as a bicycle photo. It replaces the
+  gadget icon on the tile, in the showroom and in the equipment preview card.
+  See [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
 **Gadget tile** — The compact card of one gadget in the Garage's Gadgets grid:
-  name, model, the bikes it is mounted on and maintenance state. See
+  its photo or gadget icon, name, model, the bikes it is mounted on and maintenance state. See
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md#garage-equipment).
 
 **Event** — A personal time-based record such as an accident, repair, injury,

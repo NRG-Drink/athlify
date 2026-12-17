@@ -44,9 +44,9 @@ sequenceDiagram
     Note over BE,DB: Dashboard analyses are built from activities, Body-Stats and events
 ```
 
-Bicycle-photo bytes use an authenticated HTTP endpoint rather than GraphQL:
+Bicycle and gadget photo bytes use authenticated HTTP endpoints rather than GraphQL:
 the frontend transfers them as binary data, and the backend stores them in the
-same PostgreSQL database as the bicycle. Database backups therefore include
+same PostgreSQL database as the bicycle or gadget. Database backups therefore include
 the photos.
 
 ## Folder structure

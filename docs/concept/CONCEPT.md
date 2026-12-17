@@ -202,7 +202,7 @@ Selecting its picture switches the Garage into its **showroom**, which
 has its own address, so links and the browser's back button work. The selected
 item comes first, with its photo, names, distance, age since the purchase date,
 maintenance state, tags, purchase date, price and description. From there
-the user edits it (a bicycle's photo included), takes it out of service or deletes it. The other sections show
+the user edits it (its photo included), takes it out of service or deletes it. The other sections show
 only what belongs to the item: for a bicycle the gadgets mounted on it and the
 maintenance intervals of both; for a gadget the bicycles it is mounted on and the
 maintenance intervals of both. The intervals of the related equipment can be
@@ -222,7 +222,7 @@ starts with the selected item.
 - an optional primary photo; and
 - separate maintenance-cycle records.
 
-Each bicycle has at most one replaceable photo. Gadgets do not have photos.
+Each bicycle has at most one replaceable photo.
 The photo is optional, so a bicycle without one remains fully usable. Saving a
 bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
@@ -245,8 +245,16 @@ monitors or sensors. A gadget contains the same equipment information:
 - tag;
 - description;
 - deactivation date;
-- price; and
+- price;
+- an optional primary photo; and
 - a separate maintenance-cycle record.
+
+A gadget has at most one replaceable photo, with the same file types, size
+limits, error messages and retry behavior as a bicycle photo. It is private to
+its owner and is deleted with the gadget or the user's data. The gadget tile
+shows it as a small thumbnail instead of the gadget icon, the showroom shows it
+in the same photo panel as a bicycle, and the preview card of the Activities and
+Events tables shows it too. Without a photo the gadget icon stays.
 
 Gadgets can be assigned to activities and can be managed independently of
 bicycles. Which gadgets are mounted on which bicycle is edited from either side:
@@ -583,8 +591,8 @@ The calendar view is a separate page next to the Activities table, reachable thr
 │    │ │ 1,240 km     Soon│ │ 580 km        OK │              │
 │    │ └──────────────────┘ └──────────────────┘              │
 ├────┼────────────────────────────────────────────────────────┤
-│ +  │ [Computer    OK] [Sensor    OK] [Chain  Due]           │
-│ ▣1 │ [Light       OK]                                       │
+│ +  │ [◻ Computer  OK] [◻ Sensor  OK] [⌚ Chain  Due]         │
+│ ▣1 │ [⌚ Light     OK]  (◻ = gadget photo, ⌚ = no photo)       │
 │ G. │                                                        │
 ├────┼────────────────────────────────────────────────────────┤
 │ +  │ Brake pads · Speedy    Soon        [Log service]  […]  │
@@ -614,7 +622,7 @@ The calendar view is a separate page next to the Activities table, reachable thr
 | 2. Activities | Manual activities and activity-list management |
 | 3. Wahoo | Connecting and synchronizing rides |
 | 4. Dashboard | Metrics, charts and timeline analyses |
-| 5. Garage | Manage bicycles, bicycle photos, gadgets and maintenance |
+| 5. Garage | Manage bicycles, gadgets, their photos and maintenance |
 | 6. Personal data | Integrate Body-Stats and Events |
 | 7. Quality | Check usability, data ownership, multilingual support and error cases |
 

@@ -516,11 +516,18 @@
         "choose": "Foto auswählen",
         "change": "Foto ändern",
         "remove": "Foto entfernen",
+        "ratioView": "Ansicht {{ratio}}",
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
         "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",
         "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
-        "uploadFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
-        "removeFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+        "uploadFailed": {
+          "bike": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
+          "gadget": "Das Gadget wurde gespeichert, aber das Foto konnte nicht gespeichert werden."
+        },
+        "removeFailed": {
+          "bike": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+          "gadget": "Das Gadget wurde gespeichert, aber das Foto konnte nicht entfernt werden."
+        },
         "retry": "Erneut versuchen"
       },
       "status": {

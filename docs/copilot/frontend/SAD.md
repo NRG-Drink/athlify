@@ -76,7 +76,7 @@ confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
 creates, edits and deletes personal events, with URL-backed filters, sorting and
 saved views. The Dashboard is a first iteration (see below), and the Garage
-shows bicycles, gadgets and maintenance together, with optional bicycle photos
+shows bicycles, gadgets and maintenance together, with optional bicycle and gadget photos
 (see below).
 
 ```text
@@ -115,7 +115,7 @@ tabs.
   the bike's status and the names of the mounted gadgets in use with their worst
   status.
 - Gadgets are tile buttons in a grid (three columns, one on phones) inside a box
-  of about three rows. The grid pages through an aliased `gadgets` connection
+  of a little over three rows. The grid pages through an aliased `gadgets` connection
   (`GadgetGrid_query`, `usePaginationFragment`, 12 per page, only gadgets in
   use) with `useLoadMoreOnScroll`. A reload after a change or on window focus
   asks for as many gadgets as are loaded, so the grid does not shrink. The full
@@ -180,13 +180,17 @@ tabs.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
 - Price, description and purchase date show in the showroom and the edit dialog.
-- The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
-  uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
-  bike UID. The client loads binary responses through revocable Blob URLs,
+- The query selects `Bike.hasPhoto` and `Gadget.hasPhoto`, never photo bytes.
+  `equipmentPhotoApi` takes the kind (`bike` or `gadget`) and uses authenticated
+  HTTP at `/api/bikes/{uid}/photo` or `/api/gadgets/{uid}/photo`, with the stable
+  UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
-- `BicyclePhotoFrame` draws the photo panel of both the card and the edit
-  dialog, so the dialog previews a photo as the card will show it.
-- A bicycle mutation completes before a photo upload or removal. If the photo
+- `EquipmentPhotoFrame` draws the photo panel of the bicycle card, the showroom
+  and the edit dialog, so the dialog previews a photo as it will be shown; it
+  falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
+  the small photo on a gadget tile and in the bicycle pickers, and
+  `useEquipmentPhotoUrl(kind, uid, hasPhoto, version)` loads either kind.
+- A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does
   not touch an existing photo unless the user chooses a replacement or
@@ -292,7 +296,7 @@ and stays on the current one inside Activities.
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
-| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos) | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
 | `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |

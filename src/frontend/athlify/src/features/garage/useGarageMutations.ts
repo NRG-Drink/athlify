@@ -49,6 +49,7 @@ const createGadgetMutation = graphql`
   mutation useGarageMutationsCreateGadgetMutation($gadget: GadgetInput!) {
     createGadget(gadget: $gadget) {
       id
+      uid
     }
   }
 `
@@ -56,6 +57,7 @@ const updateGadgetMutation = graphql`
   mutation useGarageMutationsUpdateGadgetMutation($id: ID!, $gadget: GadgetInput!) {
     updateGadget(id: $id, gadget: $gadget) {
       id
+      uid
     }
   }
 `
@@ -188,7 +190,7 @@ export function useGarageMutations() {
     commitCreateGadget({
       variables: { gadget },
       ...saveHandlers<useGarageMutationsCreateGadgetMutation['response']>(
-        (response) => response.createGadget?.id,
+        (response) => response.createGadget?.uid,
         'garage.gadgets.saved',
         callbacks,
         mapEquipmentErrors,
@@ -203,7 +205,7 @@ export function useGarageMutations() {
     commitUpdateGadget({
       variables: { id, gadget },
       ...saveHandlers<useGarageMutationsUpdateGadgetMutation['response']>(
-        (response) => response.updateGadget?.id,
+        (response) => response.updateGadget?.uid,
         'garage.gadgets.saved',
         callbacks,
         mapEquipmentErrors,

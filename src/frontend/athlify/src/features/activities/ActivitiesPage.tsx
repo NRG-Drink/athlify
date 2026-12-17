@@ -50,6 +50,8 @@ const pageQuery = graphql`
     gadgets(first: 200) {
       nodes {
         id
+        uid
+        hasPhoto
         brand
         model
         nickname

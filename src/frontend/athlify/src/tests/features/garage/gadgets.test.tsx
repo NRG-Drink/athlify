@@ -4,10 +4,10 @@ import { GaragePage } from '../../../features/garage/GaragePage'
 import { renderWithRelay } from '../../utils/relay'
 import { bicycle, gadget, garage, withMaintenance } from './garageFixtures'
 
-vi.mock('../../../features/garage/bikePhotoApi', () => ({
-  getBikePhoto: vi.fn().mockResolvedValue(null),
-  putBikePhoto: vi.fn(),
-  deleteBikePhoto: vi.fn(),
+vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
+  getEquipmentPhoto: vi.fn().mockResolvedValue(null),
+  putEquipmentPhoto: vi.fn(),
+  deleteEquipmentPhoto: vi.fn(),
 }))
 
 const UNKNOWN_REASON = /Kein Service- oder Kaufdatum erfasst/

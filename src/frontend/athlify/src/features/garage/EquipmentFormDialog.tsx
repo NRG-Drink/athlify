@@ -20,7 +20,7 @@ import {
   type EquipmentFormValues,
 } from './equipmentValues'
 import { PhotoField, type PhotoChange } from './PhotoField'
-import type { Gadget, Bike } from './garageTypes'
+import type { EquipmentKind, Gadget, Bike } from './garageTypes'
 import { useGarageMutations } from './useGarageMutations'
 import {
   bikeOption,
@@ -34,7 +34,7 @@ import type { GaragePageQuery$data } from './__generated__/GaragePageQuery.graph
 export type EquipmentDialog =
   { kind: 'bike'; item: Bike | null } | { kind: 'gadget'; item: Gadget | null }
 
-export type SavedEquipment = ({ kind: 'bike'; uid: string } & PhotoChange) | { kind: 'gadget' }
+export type SavedEquipment = { kind: EquipmentKind; uid: string } & PhotoChange
 
 interface EquipmentFormDialogProps {
   dialog: EquipmentDialog
@@ -107,8 +107,7 @@ export function EquipmentFormDialog({
     mutations.saveEquipment(
       { kind: dialog.kind, id: dialog.item?.id ?? null, input, bikeIds, gadgetIds },
       {
-        onSuccess: (uid) =>
-          onSaved(dialog.kind === 'bike' ? { kind: 'bike', uid, ...photo } : { kind: 'gadget' }),
+        onSuccess: (uid) => onSaved({ kind: dialog.kind, uid, ...photo }),
         onFieldErrors: showErrors,
       },
     )
@@ -160,17 +159,16 @@ export function EquipmentFormDialog({
               : undefined
           }
         >
-          {dialog.kind === 'bike' && (
-            <FormSection title={t('garage.form.sections.photo')}>
-              <PhotoField
-                value={photo}
-                onChange={setPhoto}
-                uid={dialog.item?.uid}
-                hasPhoto={dialog.item?.hasPhoto ?? false}
-                name={dialog.item ? equipmentLabel(dialog.item) : title}
-              />
-            </FormSection>
-          )}
+          <FormSection title={t('garage.form.sections.photo')}>
+            <PhotoField
+              kind={dialog.kind}
+              value={photo}
+              onChange={setPhoto}
+              uid={dialog.item?.uid}
+              hasPhoto={dialog.item?.hasPhoto ?? false}
+              name={dialog.item ? equipmentLabel(dialog.item) : title}
+            />
+          </FormSection>
           <FormSection title={t('garage.form.sections.assignment')}>
             <FormColumns columns={{ base: 1, md: 2 }}>
               {dialog.kind === 'bike' &&
