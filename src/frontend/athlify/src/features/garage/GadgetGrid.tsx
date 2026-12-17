@@ -75,7 +75,7 @@ export function GadgetGrid({ query, photoVersion, onOpen, onEdit, onLoaded }: Ga
   }, [items.length, onLoaded])
 
   return (
-    <Box ref={box} position="relative" maxH="13.5rem" overflowY="auto">
+    <Box ref={box} position="relative" maxH="16.5rem" overflowY="auto">
       <GadgetTileList items={items} photoVersion={photoVersion} onOpen={onOpen} onEdit={onEdit} />
       <Box ref={end} h="1px" />
       {isLoadingNext && (

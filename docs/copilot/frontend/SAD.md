@@ -115,7 +115,7 @@ tabs.
   the bike's status and the names of the mounted gadgets in use with their worst
   status.
 - Gadgets are tile buttons in a grid (three columns, one on phones) inside a box
-  of about three rows. The grid pages through an aliased `gadgets` connection
+  of a little over three rows. The grid pages through an aliased `gadgets` connection
   (`GadgetGrid_query`, `usePaginationFragment`, 12 per page, only gadgets in
   use) with `useLoadMoreOnScroll`. A reload after a change or on window focus
   asks for as many gadgets as are loaded, so the grid does not shrink. The full

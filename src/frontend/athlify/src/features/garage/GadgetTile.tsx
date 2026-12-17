@@ -29,7 +29,7 @@ export function GadgetTile({ gadget, photoVersion, onOpen, onEdit }: GadgetTileP
   return (
     <Flex
       h="full"
-      minH="16"
+      minH="4.25rem"
       bg="bg.panel"
       borderWidth="1px"
       borderColor="border"

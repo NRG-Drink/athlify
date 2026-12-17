@@ -378,7 +378,7 @@ repeat the section's create button.
   belongs to.
 - **Gadgets.** Tile buttons in three columns (one on phones): icon, name,
   "model · An <Fahrräder>" and status badge, no distance. The grid scrolls in a
-  box about three rows high and loads more at its end; few gadgets leave no
+  box a little over three rows high (a part of the fourth row shows that there are more) and loads more at its end; few gadgets leave no
   empty space.
 - **Maintenance.** One panel with a row per cycle, none folded away, at most
   25rem high (20rem on phones) and scrolling on its own. The interval name
