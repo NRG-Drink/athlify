@@ -1436,7 +1436,10 @@
       "filterActions": "Filter actions",
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
-      "invalidDate": "Enter a valid date."
+      "invalidDate": "Enter a valid date.",
+      "noRows": "No entries",
+      "activeFilters_one": "{{count}} active filter",
+      "activeFilters_other": "{{count}} active filters"
     }
   }
 }

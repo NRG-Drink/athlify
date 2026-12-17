@@ -490,7 +490,7 @@ The user stories with priorities and acceptance criteria are in [`user_stories.m
 | Clarity | Activities, equipment, Body-Stats and Events are clearly separated. |
 | Visualization | Track Metrics, Fitness Metrics and Body Metrics are shown in a Dashboard chart (single chart view, trial of issue 134) in which the user selects any metrics from the three topics. The user can add further charts with their own metrics, for example when a chart is crowded or to keep topics apart, and remove them again; each chart can mark the Events of the range directly in the plot (on by default, switchable per chart; the tooltip names the Events of the hovered period); all charts share the hover marker and, in Compare mode, one value scale per unit. The user picks bar, line or area for each metric, with a default per metric. Each unit gets its own labelled value axis, and a legend names and toggles every series. |
 | Filtering | The user can filter Dashboard data by period, tags, activity types and bicycle, and compare two ranges with the same filters. |
-| Responsiveness | The application is practical to use on desktop, tablet and smartphone. |
+| Responsiveness | The application is practical to use on desktop, tablet and smartphone. On a phone the filters of the Dashboard and the list pages start folded, and their heading says which filters apply. |
 | Accessible operation | Contrast, keyboard operation and understandable labels are considered. |
 | Privacy | Personal training, body and Event data remains assigned to the respective user. |
 | Reliability | Input is not discarded without feedback. Failed actions are explained clearly. |

@@ -16,6 +16,8 @@ export type GridPageFilterControls = {
   quickFilter: string
   fromFilter: string
   toFilter: string
+  /** How many grid columns are filtered. */
+  columnFilterCount: number
   onQuickFilterChange: (value: string) => void
   onFromFilterChange: (value: string) => void
   onToFilterChange: (value: string) => void
@@ -299,6 +301,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       quickFilter,
       fromFilter,
       toFilter,
+      columnFilterCount: Object.keys(filterModel).length,
       onQuickFilterChange,
       onFromFilterChange,
       onToFilterChange,

@@ -84,6 +84,10 @@ export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
   }
 }
 
+export function hasActivityFilters(filters: ActivityFilters) {
+  return Object.values(filters).some((values) => values && values.length > 0)
+}
+
 /** OR within a filter (`in`); the filters are combined with AND by the backend. */
 export function activityFiltersToWhere(filters: ActivityFilters) {
   const where: {

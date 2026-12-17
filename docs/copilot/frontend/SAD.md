@@ -285,7 +285,7 @@ which the Garage dispatches after every save, delete and logged service. It
 does not suspend or throw: `null` (loading or failed) shows no badge.
 
 The Activities navigation entry opens the view shown last, table or calendar
-(`athlify.activities.view.v1` in the browser; `features/activities/lastActivitiesView.ts`),
+(`athlify.activities.lastView.v1` in the browser; `features/activities/lastActivitiesView.ts`),
 and stays on the current one inside Activities.
 
 | Path          | View                                                                                      | Navigation         |
@@ -367,7 +367,9 @@ reference is `src/features/body-stats/`.
   (comma-separated measurements). The selected chart measurements are stored
   with the account (`User.bodyStatsChartMetrics`, read and written through
   `useBodyStatsChartMetrics`); the URL wins when it names a measurement. The
-  browser remembers whether the filter panel and the chart are open and the
+  browser remembers whether the chart is open, the user's choice to open or
+  fold the filter panel (`controlsOpen`, `null` until chosen, then the panel
+  starts folded below `md`), and the
   chart type per measurement (`athlify.bodystats.preferences.v1`). A `metric`
   that an older version stored there becomes the selection of an account that
   has not chosen yet.

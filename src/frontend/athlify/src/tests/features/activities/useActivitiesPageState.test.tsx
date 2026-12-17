@@ -39,6 +39,12 @@ describe('Activities page state', () => {
     expect(next.get('sort')).toBe('-distance')
   })
 
+  it('counts the ticked category filters as filtered columns', () => {
+    const { result } = renderState(new URLSearchParams('type=type-road&wind=2'))
+
+    expect(result.current.filters.columnFilterCount).toBe(2)
+  })
+
   it('resets filters without changing the sort or unrelated URL parameters', () => {
     const replaceParams = vi.fn()
     const { result } = renderState(

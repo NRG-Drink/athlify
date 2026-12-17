@@ -77,6 +77,14 @@ const emptyEvents = () => ({
   },
 })
 
+it('says in the interface language that the table has no rows', async () => {
+  mockGridViewport()
+  renderEventsPage(<EventsPage />, emptyEvents)
+
+  expect(await screen.findByText('Keine Einträge')).toBeInTheDocument()
+  expect(screen.queryByText('No Rows To Show')).not.toBeInTheDocument()
+})
+
 it('shows the filter panel open by default', async () => {
   mockGridViewport()
   renderEventsPage(<EventsPage />, emptyEvents)
@@ -687,7 +695,9 @@ describe('entity pickers in the events grid', () => {
   async function eventCell(colId: string) {
     await screen.findByText('Trail')
     return waitFor(() => {
-      const cell = document.querySelector<HTMLElement>(`[role="row"] [role="gridcell"][col-id="${colId}"]`)
+      const cell = document.querySelector<HTMLElement>(
+        `[role="row"] [role="gridcell"][col-id="${colId}"]`,
+      )
       if (!cell) throw new Error(`no ${colId} cell`)
       return cell
     })
@@ -724,7 +734,9 @@ describe('entity pickers in the events grid', () => {
   it('shows the linked equipment', async () => {
     renderWithOneEvent({ ...eventRow, equipment: linkedBike }, withoutTags)
 
-    expect(await within(await eventCell('equipment')).findByText('Canyon Ultimate')).toBeInTheDocument()
+    expect(
+      await within(await eventCell('equipment')).findByText('Canyon Ultimate'),
+    ).toBeInTheDocument()
   })
 
   it('keeps showing deactivated equipment of an event', async () => {
@@ -753,7 +765,10 @@ describe('entity pickers in the events grid', () => {
   })
 
   it('keeps the equipment link when another field is edited', async () => {
-    const { calls, user } = renderWithOneEvent({ ...eventRow, equipment: linkedGadget }, withoutTags)
+    const { calls, user } = renderWithOneEvent(
+      { ...eventRow, equipment: linkedGadget },
+      withoutTags,
+    )
 
     await user.click(await eventCell('type'))
     await screen.findByRole('combobox', { name: 'Typ' })

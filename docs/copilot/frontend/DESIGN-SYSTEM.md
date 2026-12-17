@@ -180,8 +180,12 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
   "Seit Jahresbeginn" and "Filter zurücksetzen". The labels live under
   `pageControls.*`, not per page.
 - **Dashboard** puts its own preset and filter chips into the panel.
-- **Open state.** Events, Body-Stats and the Dashboard remember whether the
-  panel is open; Activities opens it on every visit.
+- **Open state.** Events, Body-Stats and the Dashboard remember the user's
+  choice to open or fold the panel; Activities does not. Without a choice the
+  panel starts folded below `md` and open from `md`.
+- **Folded hint.** A folded panel says what applies in its heading row: the
+  number of active filters ("2 Filter aktiv"), on the Dashboard the quick
+  period or the dates of the range, plus that number for types and tags.
 - **Below the panel** grid lists show `GridToolbar` (count, add button, column
   picker) and the grid.
 
@@ -194,6 +198,8 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
 - Depth of in-page surfaces comes from surface steps and hairline borders, not
   shadows. Only floating layers (popovers, menus, chart hover details, cell
   editors) cast one; popovers and menus drop it in dark mode.
+- A popover taller than the space available scrolls its body; the `popover`
+  slot recipe in `theme/index.ts` does this, so a single popover sets no overflow.
 - Transitions are 150ms on colour, border and opacity only, eased out.
   Every transition turns off under `prefers-reduced-motion`
   (`_motionReduce`). A fold chevron is always `FoldIndicator`.
@@ -479,8 +485,8 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled, with an optional `summary` in its heading row. |
-| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`. |
+| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled. Without a chosen state it starts folded below `md`; an optional `summary` shows in its heading row while it is folded. |
+| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`; builds the folded panel's hint from the quick filter, the date range and the number of filtered columns (`filters.columnFilterCount`). The filters take one column below `md`, two from `md` and one row from `lg`. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
@@ -503,7 +509,7 @@ Before designing something new, check whether one of these already covers it
 | `DueCountBadge` (`layouts/`) | The navigation's due maintenance count as a `pill` (header, drawer) or a `counter` (menu button), placed by its caller. |
 | `BrandMark` | The logo mark with the `volt` gradient. |
 | `Wordmark` | The brand mark beside "Athlify". |
-| `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
+| `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. It translates the empty text (`pageControls.noRows`). Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |
 | `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. The buttons wrap onto further lines when the row is too narrow. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
 

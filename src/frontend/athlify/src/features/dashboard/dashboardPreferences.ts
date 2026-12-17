@@ -49,8 +49,8 @@ export interface DashboardChartConfig {
 }
 
 export interface DashboardPreferences {
-  /** Whether the filter panel above the charts is expanded. */
-  controlsOpen: boolean
+  /** Whether the filter panel above the charts is expanded; null while the user has not chosen. */
+  controlsOpen: boolean | null
   /** Which panels are expanded. */
   cardsOpen: Record<DashboardCard, boolean>
   /** The chart cards in display order; never empty. */
@@ -60,7 +60,7 @@ export interface DashboardPreferences {
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
-  controlsOpen: true,
+  controlsOpen: null,
   cardsOpen: { table: true },
   charts: [
     { id: 'chart-1', open: true, metrics: [...defaultChartMetricIds], kinds: {}, showEvents: true },
@@ -141,8 +141,7 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
       typeof cardsOpen === 'object' && cardsOpen !== null ? cardsOpen : {}
     ) as Record<string, unknown>
     return {
-      controlsOpen:
-        typeof controlsOpen === 'boolean' ? controlsOpen : defaultDashboardPreferences.controlsOpen,
+      controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
       cardsOpen: {
         table: typeof storedCards.table === 'boolean' ? storedCards.table : true,
       },

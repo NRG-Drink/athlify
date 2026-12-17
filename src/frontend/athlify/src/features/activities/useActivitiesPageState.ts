@@ -153,6 +153,7 @@ export function useActivitiesPageState(
       quickFilter,
       fromFilter: query.fromFilter,
       toFilter: query.toFilter,
+      columnFilterCount: Object.keys(filterModel).length,
       activityFilters: currentQuery.filters,
       onQuickFilterChange,
       onFromFilterChange,
