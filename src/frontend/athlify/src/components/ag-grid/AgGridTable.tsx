@@ -55,6 +55,7 @@ export function AgGridTable<TData>({
         transition="opacity 0.15s"
       >
         <AgGridReact<TData>
+          maintainColumnOrder
           {...props}
           defaultColDef={mergedColDef}
           localeText={mergedLocaleText}
