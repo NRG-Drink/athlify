@@ -1,0 +1,456 @@
+import { Box, Button, Flex, Text, useBreakpointValue } from '@chakra-ui/react'
+import { WahooSyncAction } from '../wahoo/WahooSyncAction'
+import type { ColDef, FilterModel, GridApi, GridState, IOverlayParams } from 'ag-grid-community'
+import { LuLink } from 'react-icons/lu'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { graphql } from 'react-relay'
+import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
+import { GridToolbar } from '../../components/ag-grid/GridToolbar'
+import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
+import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
+import { getGridSortModel } from '../../components/ag-grid/gridSortModel'
+import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumnPreferences'
+import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
+import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { useSelectedRows } from '../../components/ag-grid/useSelectedRows'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { useFormat } from '../../i18n/useFormat'
+import type { FilterOption } from './activityFilters'
+import type { ActivityGridFilterModel, ActivityQuery, ActivitySort } from './activityQuery'
+import { useActivitiesGridColumns, type BikeRecord } from './ActivitiesGridColumns'
+import type { ActivityRow } from './ActivitiesGridTypes'
+import {
+  ACTIVITIES_COLUMN_STORAGE_KEY,
+  activitiesColumnIds,
+  parseActivitiesColumnState,
+  serializeActivitiesColumnState,
+  type ActivitiesColumnState,
+} from './ActivitiesGridState'
+import { MERGE_PARAM } from './activityMerge'
+import { ActivityMergeCreateDialog } from './ActivityMergeCreateDialog'
+import { ActivityMergeDialog } from './ActivityMergeDialog'
+import { useActivitiesRows } from './useActivitiesRows'
+import { useActivityMergeMutations } from './useActivityMergeMutations'
+import type { MountableGadget } from './mountedGadgets'
+import { useActivityRowActions } from './useActivityRowActions'
+import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
+
+const pageQuery = graphql`
+  query ActivitiesTablePageQuery(
+    $first: Int!
+    $after: String
+    $where: ActivityFilterInput
+    $order: [ActivitySortInput!]
+  ) {
+    activities(first: $first, after: $after, where: $where, order: $order) {
+      totalCount
+      nodes {
+        id
+        date
+        type {
+          id
+          name
+        }
+        name
+        description
+        time
+        elapsedTime
+        distance
+        averageSpeed
+        elevationGain
+        tss
+        heartRateMin
+        heartRateMax
+        heartRateAverage
+        mood
+        effort
+        wind
+        source
+        bike {
+          id
+          brand
+          model
+          nickname
+        }
+        gadgets {
+          id
+          brand
+          model
+          nickname
+        }
+        tags {
+          id
+          name
+          color
+        }
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+    }
+  }
+`
+
+const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
+
+const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
+
+/** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
+const responsiveColumns = [
+  ['showMd', ['description', 'bike']],
+  ['showLg', ['elevationGain', 'averageSpeed', 'tss']],
+  ['show2xl', ['heartRate', 'effort', 'mood', 'wind', 'gadgets', 'tags']],
+] as const
+
+function ActivityEmptyOverlay({ emptyMessage }: { emptyMessage?: ReactNode }) {
+  return <Box p="4">{emptyMessage}</Box>
+}
+
+interface ActivitiesTableProps {
+  /** The URL-backed query; the grid's own filter and sort model are sent to the server on top of it. */
+  query: ActivityQuery
+  filterModel: ActivityGridFilterModel
+  types: readonly FilterOption[]
+  typeRecords: readonly NonNullable<ActivityRow['type']>[]
+  onCreateType: (name: string, onCreated: (id: string) => void) => void
+  isCreatingType: boolean
+  bikes: readonly FilterOption[]
+  bikeRecords: readonly BikeRecord[]
+  gadgets: readonly FilterOption[]
+  gadgetRecords: readonly ActivityRow['gadgets'][number][]
+  /** The gadgets with the bicycles they are mounted on. */
+  mountable: readonly MountableGadget[]
+  tags: readonly FilterOption[]
+  tagRecords: readonly ActivityRow['tags'][number][]
+  onCreateTag: (name: string, onCreated: (id: string) => void) => void
+  isCreatingTag: boolean
+  hasMoreBikes: boolean
+  hasMoreGadgets: boolean
+  hasMoreTags: boolean
+  onGridStateChange: (model: ActivityGridFilterModel, sort: ActivitySort) => void
+  columnState: ActivitiesColumnState[]
+  resetTableVersion: number
+  onColumnStateChange: (columns: ActivitiesColumnState[]) => void
+  /** The type of the most recent activity: a new one starts with it. */
+  latestTypeId?: string | null
+  /** Shown in the table body when nothing matches; the header and its filters stay. */
+  emptyMessage?: ReactNode
+}
+
+/** Memoized: the page re-renders for its controls, which does not change the rows. */
+export const ActivitiesTable = memo(function ActivitiesTable({
+  query,
+  filterModel,
+  types,
+  typeRecords,
+  onCreateType,
+  isCreatingType,
+  bikes,
+  bikeRecords,
+  gadgets,
+  gadgetRecords,
+  mountable,
+  tags,
+  tagRecords,
+  onCreateTag,
+  isCreatingTag,
+  hasMoreBikes,
+  hasMoreGadgets,
+  hasMoreTags,
+  onGridStateChange,
+  columnState,
+  resetTableVersion,
+  onColumnStateChange,
+  latestTypeId,
+  emptyMessage,
+}: ActivitiesTableProps) {
+  const { t } = useTranslation()
+  const format = useFormat()
+  const showMd = useBreakpointValue({ base: false, md: true }) ?? true
+  const showLg = useBreakpointValue({ base: false, lg: true }) ?? true
+  const show2xl = useBreakpointValue({ base: false, '2xl': true }) ?? true
+  const [gridApi, setGridApi] = useState<GridApi<ActivityRow> | null>(null)
+  const shownByBreakpoint = useRef({ showMd, showLg, show2xl })
+  const countRef = useRef<HTMLParagraphElement>(null)
+  const { sort } = query
+
+  const {
+    rows: pinnedActivities,
+    ids: pinnedActivityIds,
+    toggle: togglePinnedActivity,
+    add: addPinnedActivity,
+    update: updatePinnedActivity,
+    remove: removePinnedActivity,
+  } = usePinnedRows<ActivityRow>()
+
+  const { datasource, loading, loadFailed, result, reloadRows } = useActivitiesRows({
+    pageQuery,
+    query,
+    gridApi,
+  })
+
+  useReloadOnChangedOrRemoved(typeRecords, reloadRows)
+  useReloadOnChangedOrRemoved(tagRecords, reloadRows)
+
+  const actions = useActivityRowActions({
+    latestTypeId,
+    result,
+    reloadRows,
+    pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: removePinnedActivity },
+    mountable,
+  })
+
+  const {
+    rows: selectedRows,
+    ids: selectedIds,
+    toggle: toggleSelected,
+    clear: clearSelection,
+  } = useSelectedRows<ActivityRow>()
+  const [creatingMerge, setCreatingMerge] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const openMergeId = searchParams.get(MERGE_PARAM)
+  const openMerge = useCallback(
+    (id: string) =>
+      setSearchParams((params) => {
+        const next = new URLSearchParams(params)
+        next.set(MERGE_PARAM, id)
+        return next
+      }),
+    [setSearchParams],
+  )
+  const mergeMutations = useActivityMergeMutations()
+  const closeMerge = useCallback(
+    () =>
+      setSearchParams(
+        (params) => {
+          const next = new URLSearchParams(params)
+          next.delete(MERGE_PARAM)
+          return next
+        },
+        { replace: true },
+      ),
+    [setSearchParams],
+  )
+
+  const columnDefs = useActivitiesGridColumns({
+    t,
+    format,
+    showMd,
+    showLg,
+    show2xl,
+    isUpdating: actions.isUpdating,
+    types,
+    typeRecords,
+    onCreateType,
+    isCreatingType,
+    bikes,
+    bikeRecords,
+    gadgets,
+    gadgetRecords,
+    tags,
+    tagRecords,
+    onCreateTag,
+    isCreatingTag,
+    hasMoreBikes,
+    hasMoreGadgets,
+    hasMoreTags,
+    pinnedActivityIds,
+    onTogglePin: togglePinnedActivity,
+    onDelete: actions.requestDelete,
+    onOpenMerge: openMerge,
+    selectedActivityIds: selectedIds,
+    onToggleSelected: toggleSelected,
+  })
+
+  useEffect(() => {
+    if (!gridApi) return
+    const shown = shownByBreakpoint.current
+    const next = { showMd, showLg, show2xl }
+    for (const [flag, columns] of responsiveColumns) {
+      if (shown[flag] !== next[flag]) gridApi.setColumnsVisible([...columns], next[flag])
+    }
+    shownByBreakpoint.current = next
+  }, [gridApi, show2xl, showLg, showMd])
+
+  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
+    useGridColumnPreferences<ActivityRow, ActivitiesColumnState>({
+      gridApi,
+      columnIds: activitiesColumnIds,
+      storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
+      storageLabel: 'Activities',
+      columnState,
+      parse: parseActivitiesColumnState,
+      serialize: serializeActivitiesColumnState,
+      onColumnStateChange,
+    })
+
+  const mergeVisible = visibleColumns.includes('merge')
+
+  useEffect(() => {
+    if (!mergeVisible) clearSelection()
+  }, [mergeVisible, clearSelection])
+
+  const { isApplyingUrlState } = useGridUrlSync<ActivityRow>({
+    gridApi,
+    filterModel,
+    sortModel: sort,
+    resetTableVersion,
+  })
+
+  const [initialState] = useState<GridState>(() => ({
+    sort: { sortModel: sort.map(({ colId, sort: direction }) => ({ colId, sort: direction })) },
+    filter: { filterModel: filterModel as FilterModel },
+    columnVisibility: { hiddenColIds: ['elapsedTime'] },
+  }))
+
+  const overlayComponentSelector = useCallback(
+    ({ overlayType }: IOverlayParams<ActivityRow>) =>
+      overlayType === 'noRows' || overlayType === 'noMatchingRows'
+        ? { component: ActivityEmptyOverlay, params: { emptyMessage } }
+        : undefined,
+    [emptyMessage],
+  )
+
+  const defaultColDef = useMemo<ColDef<ActivityRow>>(
+    () => ({
+      resizable: true,
+      sortable: true,
+      filter: true,
+      suppressHeaderMenuButton: false,
+      minWidth: 100,
+    }),
+    [],
+  )
+
+  const deleteDescription = (row: ActivityRow) =>
+    t('activities.delete.description', {
+      context: row.source === 'MERGED' ? 'merged' : undefined,
+      date: format.date(row.date),
+      name: row.name || row.description || row.type?.name || t('activities.untyped'),
+    })
+
+  return (
+    <Flex direction="column" gap="3">
+      {loadFailed && (
+        <Flex align="center" justify="space-between" gap="3" wrap="wrap">
+          <Text role="alert" color="fg.error">
+            {t('activities.loadFailed')}
+          </Text>
+          <Button size="sm" variant="outline" onClick={reloadRows}>
+            {t('page.retry')}
+          </Button>
+        </Flex>
+      )}
+      <GridToolbar
+        namespace="activities"
+        columnIds={activitiesToolbarColumnIds}
+        columnLabelKeys={activitiesColumnLabelKeys}
+        countRef={countRef}
+        resultCount={result?.count ?? null}
+        isCreating={actions.isCreating}
+        visibleColumns={visibleColumns}
+        onCreate={actions.createActivity}
+        onColumnVisibleChange={setColumnVisible}
+        actions={
+          <>
+            <WahooSyncAction onImported={reloadRows} />
+            {mergeVisible && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={selectedRows.length < 2}
+                onClick={() => setCreatingMerge(true)}
+              >
+                <LuLink aria-hidden />
+                {t('activities.merge.action', { count: selectedRows.length })}
+              </Button>
+            )}
+          </>
+        }
+      />
+      <InfiniteAgGridTable<ActivityRow>
+        ariaLabel={t('activities.table.caption')}
+        localeNamespace="activities"
+        datasource={datasource}
+        getRowId={({ data }) => data?.id}
+        columnDefs={columnDefs}
+        headerHeight={48}
+        defaultColDef={defaultColDef}
+        loading={loading}
+        pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
+        overlayComponentSelector={overlayComponentSelector}
+        localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
+        initialState={initialState}
+        onGridReady={({ api }) => {
+          setGridApi(api)
+          restoreColumnState(api)
+        }}
+        onFilterChanged={({ api }) =>
+          handleGridFilterChanged(
+            api,
+            () => {
+              if (!isApplyingUrlState()) {
+                onGridStateChange(api.getFilterModel() ?? {}, getGridSortModel(api))
+              }
+            },
+            'Could not clear no-op activity filters.',
+          )
+        }
+        onSortChanged={({ api }) => {
+          if (!isApplyingUrlState()) {
+            onGridStateChange(
+              { ...filterModel, ...(api.getFilterModel() ?? {}) },
+              getGridSortModel(api),
+            )
+          }
+        }}
+        onCellValueChanged={actions.onCellValueChanged}
+        onColumnMoved={({ api }) => persistColumnState(api)}
+        onColumnVisible={({ api }) => persistColumnState(api)}
+        onColumnResized={({ api, finished }) => {
+          if (finished) persistColumnState(api)
+        }}
+      />
+      {creatingMerge && (
+        <ActivityMergeCreateDialog
+          open
+          onOpenChange={setCreatingMerge}
+          activities={selectedRows}
+          busy={mergeMutations.isMerging}
+          onSubmit={() =>
+            mergeMutations.merge(
+              selectedRows.map(({ id }) => id),
+              {
+                onSuccess: () => {
+                  setCreatingMerge(false)
+                  clearSelection()
+                  reloadRows()
+                },
+              },
+            )
+          }
+        />
+      )}
+      <ActivityMergeDialog
+        mergedId={openMergeId}
+        selectedRows={selectedRows}
+        columnDefs={columnDefs}
+        onCellValueChanged={actions.onCellValueChanged}
+        onClose={closeMerge}
+        onChanged={reloadRows}
+      />
+      <ConfirmDialog
+        open={actions.deleting !== null}
+        onOpenChange={(open) => !open && actions.cancelDelete()}
+        title={t('activities.delete.title')}
+        description={actions.deleting ? deleteDescription(actions.deleting) : ''}
+        confirmLabel={t('activities.delete.confirm')}
+        busy={actions.isDeleting}
+        onConfirm={actions.confirmDelete}
+        finalFocusEl={() => (actions.wasDeleted() ? countRef.current : null)}
+      />
+    </Flex>
+  )
+})

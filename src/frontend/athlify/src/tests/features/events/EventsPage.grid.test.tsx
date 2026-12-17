@@ -1,0 +1,783 @@
+import { act, screen, waitFor, within } from '@testing-library/react'
+import i18n from 'i18next'
+import type { ReactElement } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { EventsPage } from '../../../features/events/EventsPage'
+import {
+  EVENTS_COLUMN_STORAGE_KEY,
+  parseEventsColumnState,
+  parseEventsFilterModel,
+} from '../../../features/events/EventsGridState'
+import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
+import { mockGridViewport } from '../../utils/gridViewport'
+import type { EventEquipmentRecord } from '../../../features/events/eventEquipment'
+import { eventTypes, otherType } from '../../utils/eventTypes'
+import { renderWithRelay, type Handler } from '../../utils/relay'
+import { createSavedViewsServer } from '../../utils/savedViews'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.removeItem(EVENTS_COLUMN_STORAGE_KEY)
+  localStorage.removeItem(EVENTS_PREFERENCES_STORAGE_KEY)
+})
+
+/** Renders the page with the user's Event types; `handler` answers everything else. */
+function renderEventsPage(
+  ui: ReactElement,
+  handler: Handler,
+  options?: Parameters<typeof renderWithRelay>[2],
+) {
+  return renderWithRelay(
+    ui,
+    (operation, variables) =>
+      operation === 'EventsPageQuery'
+        ? {
+            data: {
+              eventTypes,
+              tags: { __id: 'tags', nodes: eventTags },
+              bikes: { nodes: [roadBike, oldBike] },
+              gadgets: { nodes: [bikeComputer] },
+            },
+          }
+        : handler(operation, variables),
+    options,
+  )
+}
+
+const roadBike = {
+  id: 'Qmlrb==:1',
+  brand: 'Canyon',
+  model: 'Ultimate',
+  nickname: null,
+  deactivationDate: null,
+}
+const oldBike = {
+  id: 'Qmlrb==:2',
+  brand: 'Cube',
+  model: 'Agree',
+  nickname: 'Alter Renner',
+  deactivationDate: '2020-01-01',
+}
+const bikeComputer = {
+  id: 'R2FkZ==:1',
+  brand: 'Garmin',
+  model: 'Edge 840',
+  nickname: null,
+  deactivationDate: null,
+}
+
+const eventTags = [
+  { id: 'tag-1', name: 'Rennen', color: 'RED' },
+  { id: 'tag-2', name: 'Urlaub', color: 'BLUE' },
+]
+
+const emptyEvents = () => ({
+  data: {
+    events: { totalCount: 0, nodes: [], pageInfo: { endCursor: null, hasNextPage: false } },
+  },
+})
+
+it('says in the interface language that the table has no rows', async () => {
+  mockGridViewport()
+  renderEventsPage(<EventsPage />, emptyEvents)
+
+  expect(await screen.findByText('Keine Einträge')).toBeInTheDocument()
+  expect(screen.queryByText('No Rows To Show')).not.toBeInTheDocument()
+})
+
+it('shows the filter panel open by default', async () => {
+  mockGridViewport()
+  renderEventsPage(<EventsPage />, emptyEvents)
+
+  await screen.findByRole('grid')
+  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+})
+
+it('remembers a collapsed filter panel after leaving the page', async () => {
+  mockGridViewport()
+  const first = renderEventsPage(<EventsPage />, emptyEvents)
+  await first.user.click(await screen.findByText('Ansichten & Filter'))
+  await waitFor(() =>
+    expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
+      controlsOpen: false,
+    }),
+  )
+  first.unmount()
+
+  renderEventsPage(<EventsPage />, emptyEvents)
+
+  await screen.findByRole('grid')
+  expect(screen.getByLabelText('Schnellfilter')).not.toBeVisible()
+})
+
+it('ignores damaged remembered panel values', async () => {
+  mockGridViewport()
+  localStorage.setItem(EVENTS_PREFERENCES_STORAGE_KEY, '{"controlsOpen":3}')
+  renderEventsPage(<EventsPage />, emptyEvents)
+
+  await screen.findByRole('grid')
+  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+})
+
+it('restores URL filters and sorting plus locally saved column visibility', async () => {
+  mockGridViewport()
+  localStorage.setItem(
+    EVENTS_COLUMN_STORAGE_KEY,
+    JSON.stringify([
+      { colId: 'id', width: 100, pinned: 'left' },
+      { colId: 'name', width: 300 },
+      { colId: 'startDate', width: 180 },
+      { colId: 'endDate', width: 180 },
+      { colId: 'type', width: 120 },
+      { colId: 'tags', width: 120 },
+      { colId: 'description', width: 400, hide: true },
+    ]),
+  )
+  const query = new URLSearchParams({
+    q: 'journey',
+    from: '2026-01-01',
+    gridFilters: JSON.stringify({
+      name: { filter: 'trail', type: 'contains' },
+      type: { values: ['type-repair'] },
+    }),
+    gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
+  })
+
+  const savedViews = createSavedViewsServer()
+  const { calls, router, user } = renderEventsPage(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+    { path: `/?${query.toString()}` },
+  )
+
+  await screen.findByRole('grid')
+  await waitFor(() => {
+    expect(calls('EventsManagementPageQuery')).toContainEqual(
+      expect.objectContaining({
+        order: [{ name: 'DESC' }, { id: 'ASC' }],
+        where: {
+          and: [
+            {
+              and: [
+                { startDate: { gte: '2026-01-01' } },
+                {
+                  or: [{ name: { contains: 'journey' } }, { description: { contains: 'journey' } }],
+                },
+              ],
+            },
+            { name: { contains: 'trail' } },
+            { type: { id: { in: ['type-repair'] } } },
+          ],
+        },
+      }),
+    )
+  })
+
+  await user.click(screen.getByRole('button', { name: 'Spalten' }))
+  const descriptionColumn = await screen.findByRole('checkbox', { name: 'Beschreibung' })
+  expect(descriptionColumn).not.toBeChecked()
+  await user.click(descriptionColumn)
+  await waitFor(() => {
+    expect(
+      parseEventsColumnState(localStorage.getItem(EVENTS_COLUMN_STORAGE_KEY)).find(
+        ({ colId }) => colId === 'description',
+      )?.hide,
+    ).toBe(false)
+  })
+  await waitFor(() => {
+    expect(router.state.location.search).toContain('filter.name.filter=trail')
+    expect(router.state.location.search).toContain('filter.type.values=type-repair')
+    expect(router.state.location.search).toContain('gridSort=')
+  })
+
+  await user.click(screen.getByRole('button', { name: 'Neu' }))
+  const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+  await user.type(
+    within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
+    'Reiseansicht',
+  )
+  await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+
+  await waitFor(() => expect(savedViews.of('EVENTS')).toHaveLength(1))
+  const savedView = savedViews.of('EVENTS')[0]!
+  const savedData = savedView.data as { columns: { colId: string; hide?: boolean }[] }
+  expect(savedView).toMatchObject({ name: 'Reiseansicht' })
+  expect(savedView.data).toMatchObject({
+    filters: {
+      quick: 'journey',
+      from: '2026-01-01',
+      grid: {
+        name: { filter: 'trail', type: 'contains' },
+        type: { values: ['type-repair'] },
+      },
+    },
+    sort: [{ colId: 'name', sort: 'desc' }],
+  })
+  expect(savedData.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
+
+  await user.click(descriptionColumn)
+  await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
+  await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'different')
+  await waitFor(() => {
+    expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
+  })
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Gespeicherte Ansichten' }),
+    savedView.id,
+  )
+  await waitFor(() => {
+    expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
+    expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
+  })
+  await user.click(screen.getByRole('button', { name: 'Spalten' }))
+  await waitFor(() => {
+    expect(screen.getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
+  })
+  await user.click(screen.getByRole('button', { name: 'Löschen' }))
+  const deleteDialog = await screen.findByRole('alertdialog')
+  await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
+  await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
+}, 20000)
+
+it('deletes a row and reloads with the active filter and sorting intact', async () => {
+  mockGridViewport()
+  let deleted = false
+  const { calls, user } = renderEventsPage(
+    <EventsPage />,
+    (operation) => {
+      if (operation === 'EventsGridDeleteMutation') {
+        deleted = true
+        return { data: { deleteEvent: 'Event:1' } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: deleted ? 0 : 1,
+            nodes: deleted
+              ? []
+              : [
+                  {
+                    id: 'RXZlbnQ6MQ==',
+                    name: 'Deleted event',
+                    startDate: '2026-01-01',
+                    endDate: null,
+                    description: null,
+                    type: otherType,
+                    tags: [],
+                  },
+                ],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    },
+    {
+      path: `/?gridFilters=${encodeURIComponent(JSON.stringify({ name: { filter: 'Deleted event', type: 'contains' } }))}&gridSort=${encodeURIComponent(JSON.stringify([{ colId: 'name', sort: 'desc' }]))}`,
+    },
+  )
+
+  await screen.findByText('Deleted event', {}, { timeout: 5000 })
+  const eventRow = screen.getByText('Deleted event').closest<HTMLElement>('[role="row"]')!
+  await user.click(within(eventRow).getByRole('button', { name: 'Löschen' }))
+  await waitFor(() => expect(screen.queryByText('Deleted event')).not.toBeInTheDocument())
+  expect(calls('EventsGridDeleteMutation')).toEqual([{ id: 'RXZlbnQ6MQ==' }])
+  await waitFor(() => {
+    expect(calls('EventsManagementPageQuery').at(-1)).toMatchObject({
+      order: [{ name: 'DESC' }, { id: 'ASC' }],
+      where: { name: { contains: 'Deleted event' } },
+    })
+  })
+})
+
+it('refreshes server-filtered rows after a successful cell edit', async () => {
+  mockGridViewport()
+  let updated = false
+  const { calls, user } = renderEventsPage(
+    <EventsPage />,
+    (operation) => {
+      if (operation === 'EventsGridUpdateMutation') {
+        updated = true
+        return {
+          data: {
+            updateEvent: {
+              id: 'RXZlbnQ6MQ==',
+              name: 'No longer matching',
+              startDate: '2026-01-01',
+              endDate: null,
+              description: null,
+              type: otherType,
+              tags: [],
+            },
+          },
+        }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: updated ? 0 : 1,
+            nodes: updated
+              ? []
+              : [
+                  {
+                    id: 'RXZlbnQ6MQ==',
+                    name: 'Matching event',
+                    startDate: '2026-01-01',
+                    endDate: null,
+                    description: null,
+                    type: otherType,
+                    tags: [],
+                  },
+                ],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    },
+    {
+      path: '/?filter.name.filter=Matching&filter.name.type=contains',
+    },
+  )
+
+  await screen.findByText('Matching event')
+  await user.dblClick(screen.getByText('Matching event'))
+  const nameEditor = await screen.findByDisplayValue('Matching event')
+  await user.clear(nameEditor)
+  await user.type(nameEditor, 'No longer matching{Enter}')
+
+  await waitFor(() => {
+    expect(calls('EventsGridUpdateMutation')).toHaveLength(1)
+    expect(screen.queryByText('Matching event')).not.toBeInTheDocument()
+  })
+  expect(calls('EventsManagementPageQuery').at(-1)).toMatchObject({
+    where: { name: { contains: 'Matching' } },
+  })
+})
+
+it('accepts localized date filters and writes ISO dates to the URL', async () => {
+  mockGridViewport()
+  const { router, user } = renderEventsPage(
+    <EventsPage />,
+    () => ({
+      data: {
+        events: {
+          totalCount: 0,
+          nodes: [],
+          pageInfo: { endCursor: null, hasNextPage: false },
+        },
+      },
+    }),
+    { path: '/' },
+  )
+
+  await screen.findByRole('grid')
+  const fromFilter = screen.getByRole('textbox', { name: 'Von' })
+  expect(fromFilter).toHaveValue('')
+  await user.type(fromFilter, '12.02.2026')
+
+  await waitFor(() => {
+    expect(new URLSearchParams(router.state.location.search).get('from')).toBe('2026-02-12')
+  })
+})
+
+it('pins a new event through active filters until the user unpins it', async () => {
+  mockGridViewport()
+  const filters = new URLSearchParams({
+    q: 'unmatched',
+    from: '2026-01-01',
+    gridFilters: JSON.stringify({ name: { filter: 'unmatched', type: 'contains' } }),
+    gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
+  })
+  const { calls, user, router } = renderEventsPage(
+    <EventsPage />,
+    (operation) => {
+      if (operation === 'EventsGridCreateMutation') {
+        return {
+          data: {
+            createEvent: {
+              id: 'RXZlbnQ6Mg==',
+              name: 'Neues Event',
+              startDate: new Date().toLocaleDateString('sv-SE'),
+              endDate: null,
+              description: null,
+              type: otherType,
+              tags: [],
+            },
+          },
+        }
+      }
+      if (operation === 'EventsGridUpdateMutation') {
+        return {
+          data: {
+            updateEvent: {
+              id: 'RXZlbnQ6Mg==',
+              name: 'Überarbeitetes Event',
+              startDate: new Date().toLocaleDateString('sv-SE'),
+              endDate: null,
+              description: null,
+              type: otherType,
+              tags: [],
+            },
+          },
+        }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: 0,
+            nodes: [],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    },
+    { path: `/?${filters.toString()}` },
+  )
+
+  await screen.findByRole('grid')
+  await user.click(screen.getByRole('button', { name: 'Event hinzufügen' }))
+
+  await screen.findByText('Neues Event')
+  expect(screen.getByRole('button', { name: 'Anheftung lösen' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Event hinzufügen' })).toBeEnabled()
+  await waitFor(() => {
+    const search = new URLSearchParams(router.state.location.search)
+    expect(search.get('q')).toBe('unmatched')
+    expect(search.get('from')).toBe('2026-01-01')
+    expect(parseEventsFilterModel(search)).toMatchObject({
+      name: { filter: 'unmatched', type: 'contains' },
+    })
+    expect(search.get('gridSort')).toBe(filters.get('gridSort'))
+  })
+  expect(calls('EventsGridCreateMutation')).toEqual([
+    {
+      event: {
+        name: 'Neues Event',
+        startDate: new Date().toLocaleDateString('sv-SE'),
+        typeId: null,
+        bikeId: null,
+        gadgetId: null,
+        description: null,
+        endDate: null,
+        tagIds: [],
+      },
+    },
+  ])
+
+  await user.dblClick(screen.getByText('Neues Event'))
+  const nameEditor = await screen.findByDisplayValue('Neues Event')
+  await user.clear(nameEditor)
+  await user.type(nameEditor, 'Überarbeitetes Event{Enter}')
+  await waitFor(() => {
+    expect(calls('EventsGridUpdateMutation')).toEqual([
+      {
+        id: 'RXZlbnQ6Mg==',
+        event: {
+          name: 'Überarbeitetes Event',
+          startDate: new Date().toLocaleDateString('sv-SE'),
+          endDate: null,
+          description: null,
+          typeId: otherType.id,
+          bikeId: null,
+          gadgetId: null,
+          tagIds: [],
+        },
+      },
+    ])
+  })
+  expect(await screen.findByText('Überarbeitetes Event')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Anheftung lösen' }))
+  await waitFor(() => {
+    expect(screen.queryByText('Überarbeitetes Event')).not.toBeInTheDocument()
+  })
+  expect(screen.getByRole('button', { name: 'Event hinzufügen' })).toBeEnabled()
+})
+
+it('lets the user pin and unpin an existing event row', async () => {
+  mockGridViewport()
+  const { user } = renderEventsPage(<EventsPage />, () => ({
+    data: {
+      events: {
+        totalCount: 1,
+        nodes: [
+          {
+            id: 'RXZlbnQ6Mw==',
+            name: 'Existing event',
+            startDate: '2026-01-01',
+            endDate: null,
+            description: null,
+            type: otherType,
+            tags: [],
+          },
+        ],
+        pageInfo: { endCursor: null, hasNextPage: false },
+      },
+    },
+  }))
+
+  await screen.findByText('Existing event')
+  await user.click(screen.getByRole('button', { name: 'Event anheften' }))
+  await waitFor(() => {
+    expect(screen.getAllByText('Existing event')).toHaveLength(2)
+  })
+
+  await user.click(screen.getAllByRole('button', { name: 'Anheftung lösen' })[0])
+  await waitFor(() => {
+    expect(screen.getAllByText('Existing event')).toHaveLength(1)
+  })
+})
+
+it('explains a column in a tooltip on its header', async () => {
+  mockGridViewport()
+  const savedViews = createSavedViewsServer()
+  const { user } = renderEventsPage(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+
+  await screen.findByRole('option', { name: 'Keine Ansicht' })
+
+  // The grid may render its header again while the page settles, so hover the current header.
+  await waitFor(
+    async () => {
+      const header = screen.getByText('Name', { selector: 'span[tabindex="0"]' })
+      await user.unhover(header)
+      await user.hover(header)
+      expect(
+        await screen.findByText(
+          'Name des Events, z. B. ein Rennen oder eine Trainingsphase.',
+          undefined,
+          { timeout: 1000 },
+        ),
+      ).toBeInTheDocument()
+    },
+    { timeout: 8000 },
+  )
+})
+
+it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
+  mockGridViewport()
+  const emptyFilters = { quick: '', from: '', to: '', grid: {} }
+  const savedViews = createSavedViewsServer([
+    {
+      id: 'SavedView:1',
+      scope: 'EVENTS',
+      name: 'Alle Events',
+      version: 1,
+      data: { filters: emptyFilters, sort: [], columns: [{ colId: 'name', width: 300 }] },
+    },
+    {
+      id: 'SavedView:2',
+      scope: 'EVENTS',
+      name: 'Reparaturen',
+      version: 1,
+      data: {
+        filters: { ...emptyFilters, quick: 'repair' },
+        sort: [],
+        columns: [{ colId: 'name', width: 300 }],
+      },
+    },
+  ])
+  const { router, user } = renderEventsPage(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+  const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
+  await screen.findByRole('option', { name: 'Alle Events' })
+
+  expect(select).toHaveDisplayValue('Keine Ansicht')
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Reparaturen')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
+  )
+  expect(select).toHaveValue('SavedView:2')
+
+  await user.selectOptions(select, 'Keine Ansicht')
+  await user.click(
+    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
+  )
+  await waitFor(() => expect(select).toHaveDisplayValue('Keine Ansicht'))
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+
+  await user.selectOptions(select, 'Alle Events')
+  await waitFor(() =>
+    expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
+  )
+  expect(select).toHaveValue('SavedView:1')
+  expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
+})
+
+it('shows the rows when the language changes while the first page is loading', async () => {
+  mockGridViewport()
+  let releaseFirstPage!: () => void
+  const firstPageGate = new Promise<void>((resolve) => {
+    releaseFirstPage = resolve
+  })
+  let requests = 0
+  const { calls } = renderEventsPage(<EventsPage />, async (operation) => {
+    if (operation !== 'EventsManagementPageQuery') return { data: {} }
+    if (requests++ === 0) await firstPageGate
+    return {
+      data: {
+        events: {
+          totalCount: 1,
+          nodes: [
+            {
+              id: 'RXZlbnQ6MQ==',
+              name: 'Loaded after language change',
+              startDate: '2026-01-01',
+              endDate: null,
+              description: null,
+              type: otherType,
+              tags: [],
+            },
+          ],
+          pageInfo: { endCursor: null, hasNextPage: false },
+        },
+      },
+    }
+  })
+
+  await waitFor(() => expect(calls('EventsManagementPageQuery')).not.toHaveLength(0))
+  await act(() => i18n.changeLanguage('en'))
+  releaseFirstPage()
+
+  await screen.findByText('Loaded after language change', {}, { timeout: 5000 })
+})
+
+describe('entity pickers in the events grid', () => {
+  const eventRow = {
+    id: 'RXZlbnQ6MQ==',
+    name: 'Trail',
+    startDate: '2026-01-01',
+    endDate: null,
+    description: null,
+    type: otherType,
+    tags: [],
+    equipment: null as null | EventEquipmentRecord,
+  }
+  const withoutTags = ['id', 'startDate', 'endDate', 'description', 'delete', 'tags']
+  const linkedBike = { __typename: 'Bike', ...roadBike }
+  const linkedGadget = { __typename: 'Gadget', ...bikeComputer }
+
+  function renderWithOneEvent(
+    row: typeof eventRow = eventRow,
+    hidden: string[] = ['id', 'startDate', 'endDate', 'description', 'delete'],
+  ) {
+    mockGridViewport()
+    localStorage.setItem(
+      EVENTS_COLUMN_STORAGE_KEY,
+      JSON.stringify(
+        hidden.map((colId) => ({
+          colId,
+          hide: true,
+        })),
+      ),
+    )
+    return renderEventsPage(<EventsPage />, (operation) => {
+      if (operation === 'EventsGridUpdateMutation') {
+        return { data: { updateEvent: row } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: 1,
+            nodes: [row],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    })
+  }
+
+  async function eventCell(colId: string) {
+    await screen.findByText('Trail')
+    return waitFor(() => {
+      const cell = document.querySelector<HTMLElement>(
+        `[role="row"] [role="gridcell"][col-id="${colId}"]`,
+      )
+      if (!cell) throw new Error(`no ${colId} cell`)
+      return cell
+    })
+  }
+
+  it('picks the type by searching and confirming with Enter', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await screen.findByText('Trail')
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair' },
+      }),
+    )
+  })
+
+  it('picks several tags and saves them together', async () => {
+    const { calls, user } = renderWithOneEvent()
+
+    await user.click(await eventCell('tags'))
+    await user.keyboard(' {ArrowDown} {Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { tagIds: ['tag-1', 'tag-2'] },
+      }),
+    )
+  })
+
+  it('shows the linked equipment', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: linkedBike }, withoutTags)
+
+    expect(
+      await within(await eventCell('equipment')).findByText('Canyon Ultimate'),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps showing deactivated equipment of an event', async () => {
+    renderWithOneEvent({ ...eventRow, equipment: { __typename: 'Bike', ...oldBike } }, withoutTags)
+
+    expect(
+      await within(await eventCell('equipment')).findByText('Alter Renner (ausser Betrieb)'),
+    ).toBeInTheDocument()
+  })
+
+  it('picks a bicycle and a gadget in the same picker and saves one link', async () => {
+    const { calls, user } = renderWithOneEvent(eventRow, withoutTags)
+
+    await user.click(await eventCell('equipment'))
+    await screen.findByRole('combobox', { name: 'Ausrüstung' })
+    expect(screen.getByText('Canyon Ultimate')).toBeInTheDocument()
+    expect(screen.getByText('Garmin Edge 840')).toBeInTheDocument()
+    expect(screen.getByText(/Alter Renner/)).toBeInTheDocument()
+    await user.keyboard('gar{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { bikeId: null, gadgetId: bikeComputer.id },
+      }),
+    )
+  })
+
+  it('keeps the equipment link when another field is edited', async () => {
+    const { calls, user } = renderWithOneEvent(
+      { ...eventRow, equipment: linkedGadget },
+      withoutTags,
+    )
+
+    await user.click(await eventCell('type'))
+    await screen.findByRole('combobox', { name: 'Typ' })
+    await user.keyboard('rep{Enter}')
+
+    await waitFor(() =>
+      expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+        event: { typeId: 'type-repair', bikeId: null, gadgetId: bikeComputer.id },
+      }),
+    )
+  })
+})

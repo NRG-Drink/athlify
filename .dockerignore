@@ -1,0 +1,17 @@
+.git
+.github
+.idea
+.agents
+.claude
+.devcontainer
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/dist-ssr
+**/.vite
+**/coverage
+*.log
+**/appsettings.Production.json
+**/Athlify.Seed/appsettings.json
+**/seedsettings.json

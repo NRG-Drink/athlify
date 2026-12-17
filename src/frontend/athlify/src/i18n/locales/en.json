@@ -1,0 +1,1445 @@
+{
+  "translation": {
+    "meta": {
+      "description": "Self-hosted training app. Sign-in required."
+    },
+    "nav": {
+      "primaryLabel": "Main navigation",
+      "dashboard": "Dashboard",
+      "activities": "Activities",
+      "garage": "Garage",
+      "bodyStats": "Body-Stats",
+      "events": "Events",
+      "settings": "Settings",
+      "adminUsers": "User management",
+      "dueMaintenance_one": ", {{count}} maintenance interval due",
+      "dueMaintenance_other": ", {{count}} maintenance intervals due"
+    },
+    "dashboard": {
+      "loadFailed": "The dashboard could not be loaded.",
+      "filters": {
+        "preset": "Preset",
+        "presetChoose": "No preset",
+        "presetName": "Preset name",
+        "presetDelete": "Delete",
+        "presetModified": "modified",
+        "presetUpdated": "The preset was saved.",
+        "presetUpdateFailed": "The preset could not be saved.",
+        "presetNameTaken": "A preset with this name already exists.",
+        "presetDuplicate": "A preset with this name already exists.",
+        "presetLoading": "Loading presets …",
+        "presetLoadFailed": "The presets could not be loaded.",
+        "presetSaveFailed": "The preset could not be saved.",
+        "presetDeleteFailed": "The preset could not be deleted.",
+        "presetLimitReached": "You can save at most {{max}} presets.",
+        "reset": "Reset filters",
+        "period": "Period",
+        "periods": {
+          "42d": "42 days",
+          "ytd": "YTD",
+          "firstHalf": "First half",
+          "secondHalf": "Second half",
+          "fullYear": "Full year",
+          "all": "All data"
+        },
+        "from": "From",
+        "to": "To",
+        "invalidDate": "Please enter a valid date.",
+        "type": "Type",
+        "tags": "Tags",
+        "grouping": "Grouping",
+        "compare": "Compare",
+        "compareModes": {
+          "off": "Off",
+          "lastYear": "Same period last year",
+          "previous": "Previous period"
+        },
+        "layout": "Layout",
+        "layouts": {
+          "columns": "Side by side",
+          "rows": "Stacked"
+        },
+        "compareAllHint": "Without a start date, no comparison is possible.",
+        "presetCreate": "New",
+        "presetCreateTitle": "Create a new preset",
+        "presetCreateSubmit": "Create",
+        "presetCopy": "Copy",
+        "presetSave": "Save",
+        "presetSaveDescription": "The current settings replace the saved preset. You can change the name.",
+        "presetSaveSubmit": "Overwrite",
+        "presetDeleteTitle": "Delete preset?",
+        "presetDeleteDescription": "The preset is deleted permanently. The current settings stay as they are.",
+        "presetDiscardTitle": "Unsaved changes",
+        "presetDiscardDescription": "The preset was changed and not saved. The changes will be lost.",
+        "presetDiscardSubmit": "Discard",
+        "presetCreated": "The preset was created.",
+        "presetCopied": "The preset was copied.",
+        "presetDeleted": "The preset was deleted.",
+        "presetReset": "Reset",
+        "presetSaveTitle": "Save preset"
+      },
+      "grouping": {
+        "hour": "Hour",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year",
+        "weekShort": "CW {{week}}",
+        "weekLong": "CW {{week}} · {{year}}",
+        "weekShortYear": "CW {{week}} · {{year}}"
+      },
+      "metrics": {
+        "distance": "Distance",
+        "hours": "Time",
+        "elevationGain": "Elevation gain",
+        "tss": "Training",
+        "speed": "Speed"
+      },
+      "track": {
+        "title": "Track"
+      },
+      "fitness": {
+        "title": "Fitness",
+        "ctl": "Fitness",
+        "atl": "Fatigue",
+        "tsb": "Form"
+      },
+      "body": {
+        "title": "Body"
+      },
+      "chart": {
+        "title": "Chart",
+        "metrics": "Metrics shown in {{title}}",
+        "titleNumbered": "Chart {{number}}",
+        "showEvents": "Events",
+        "add": "Add",
+        "addLabel": "Add chart",
+        "remove": "Remove",
+        "removeLabel": "Remove {{title}}",
+        "kindGroup": "Chart type of {{metric}}",
+        "kind": {
+          "bar": "Bar",
+          "line": "Line",
+          "area": "Area"
+        },
+        "note": "Fitness is calculated from the TSS of the activities: CTL (Chronic Training Load, 42 days), ATL (Acute Training Load, 7 days) and TSB (form = CTL − ATL). Body values are means per period; the type and tag filters do not apply to them.",
+        "empty": "No data for the selected metrics in this period.",
+        "summary": "{{title}}: {{count}} periods from {{fromDate}} to {{toDate}}, {{events}} events marked",
+        "emptySummary": "{{title}}: no data"
+      },
+      "tableWidth": "Table width",
+      "compare": {
+        "rangeA": "Range A",
+        "rangeB": "Range B",
+        "rangeDates": "{{fromDate}} – {{toDate}}",
+        "emptyRange": "There are no activities, measurements or events in this range."
+      },
+      "table": {
+        "title": "Aggregated data",
+        "caption": "Activities, body values, fitness and events per period",
+        "empty": "No periods in the selected range.",
+        "period": "Period",
+        "count": "Trainings",
+        "hours": "Time [h]",
+        "distance": "Distance [km]",
+        "elevationGain": "Elev. gain [m]",
+        "tss": "TSS",
+        "speed": "Avg [km/h]",
+        "weight": "Weight [kg]",
+        "muscle": "Muscle [%]",
+        "events": "Events",
+        "noValue": "—",
+        "bodyFat": "Body fat [%]",
+        "water": "Water [%]",
+        "bone": "Bone [kg]",
+        "ctl": "Fitness (CTL)",
+        "atl": "Fatigue (ATL)",
+        "tsb": "Form (TSB)",
+        "columnPicker": {
+          "open": "Columns",
+          "label": "Overview columns",
+          "reset": "Reset columns"
+        },
+        "columnHints": {
+          "period": "Period the row summarises. It follows the chosen grouping, for example week or month.",
+          "count": "Number of rides in the period.",
+          "hours": "Total riding time in the period in hours.",
+          "distance": "Total distance ridden in the period in kilometres.",
+          "elevationGain": "Total climbing in the period in metres.",
+          "tss": "Training Stress Score: sum of the load of all rides in the period. 100 is about one hour at your threshold power.",
+          "speed": "Average speed in the period in km/h: distance divided by riding time.",
+          "weight": "Average body weight in the period in kilograms.",
+          "bodyFat": "Average body fat share in the period in percent.",
+          "muscle": "Average muscle share in the period in percent.",
+          "water": "Average body water share in the period in percent.",
+          "bone": "Average bone mass in the period in kilograms.",
+          "ctl": "Chronic Training Load: your fitness, a moving average of load over about 42 days. Value at the end of the period.",
+          "atl": "Acute Training Load: your fatigue, a moving average of load over about 7 days. Value at the end of the period.",
+          "tsb": "Training Stress Balance: your form, fitness (CTL) minus fatigue (ATL). Positive means fresh, negative means tired.",
+          "events": "Events within the period. Hover over long lists to see all of them."
+        }
+      }
+    },
+    "layout": {
+      "skipToContent": "Skip to content",
+      "openMenu": "Open menu",
+      "openMenuWithDue_one": "Open menu, {{count}} maintenance interval due",
+      "openMenuWithDue_other": "Open menu, {{count}} maintenance intervals due",
+      "closeMenu": "Close menu",
+      "userMenu": "User menu",
+      "colorMode": "Toggle color mode"
+    },
+    "page": {
+      "loading": "Loading …",
+      "empty": "No data yet.",
+      "error": "The data could not be loaded.",
+      "retry": "Try again",
+      "info": "More information"
+    },
+    "auth": {
+      "restoringSession": "Restoring your session …",
+      "sessionRefreshFailed": "Your session could not be refreshed. Sign in again to restore access.",
+      "tooManyAttempts_one": "Too many attempts. Try again in {{count}} minute.",
+      "tooManyAttempts_other": "Too many attempts. Try again in {{count}} minutes.",
+      "tooManyAttemptsLater": "Too many attempts. Try again later.",
+      "logout": {
+        "label": "Sign out",
+        "failed": "You were signed out on this device, but your server session may still be active."
+      },
+      "login": {
+        "title": "Sign in",
+        "description": "Sign in to Athlify to manage your personal data.",
+        "username": "Username",
+        "password": "Password",
+        "submit": "Sign in",
+        "failed": "Sign-in failed. Check your username and password and try again.",
+        "sessionRestoreFailed": "Your session could not be restored. Please sign in again.",
+        "serverNotReady": "The server is not ready. Signing in might not work at the moment.",
+        "notice": {
+          "setupComplete": "Administrator created. Sign in now.",
+          "alreadyComplete": "Setup is already complete."
+        }
+      },
+      "setup": {
+        "title": "Set up Athlify",
+        "description": "Create the first administrator account. This only works once.",
+        "token": {
+          "label": "Setup token",
+          "help": "You can find it in the server log, for example with docker compose logs.",
+          "invalid": "The token is not correct."
+        },
+        "firstName": "First name",
+        "lastName": "Last name",
+        "username": "Username",
+        "password": "Password",
+        "confirmation": "Confirm password",
+        "mismatch": "The passwords do not match.",
+        "tooLong": "At most {{max}} characters.",
+        "submit": "Create administrator",
+        "failed": "Setup could not be completed. Try again."
+      }
+    },
+    "relativeDate": {
+      "placeholder": "now-7d",
+      "help": {
+        "open": "Help on relative dates",
+        "title": "Relative dates",
+        "shift": "±N unit shifts from the current moment.",
+        "round": "/unit rounds down to the start of that unit.",
+        "units": {
+          "m": "minute",
+          "h": "hour",
+          "d": "day",
+          "w": "week",
+          "M": "month",
+          "y": "year"
+        },
+        "zone": "Local time zone, the week starts on Monday.",
+        "examples": "Examples (today is {{date}}):"
+      },
+      "useRelative": "{{label}}: use a relative date",
+      "useAbsolute": "{{label}}: use a fixed date",
+      "preview": "Today: {{date}}",
+      "invalid": "Invalid expression. Examples: now, now-7d, now-1M/M or now/w.",
+      "date": "Date",
+      "rangeFrom": "From",
+      "rangeTo": "To",
+      "invalidDate": "Invalid date"
+    },
+    "form": {
+      "cancel": "Cancel",
+      "save": "Save",
+      "datePlaceholder": "DD.MM.YYYY",
+      "date": "Date",
+      "time": "Time",
+      "openCalendar": "Open calendar",
+      "openTimePicker": "Pick a time",
+      "openDurationPicker": "Pick a duration",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "errors": {
+        "required": "Required.",
+        "passwordTooShort": "The password needs at least {{min}} characters.",
+        "passwordTooLong": "The password must not be longer than {{max}} characters.",
+        "number": "Please enter a number.",
+        "positive": "Please enter a value greater than 0.",
+        "percentage": "Please enter a value between 0 and 100.",
+        "nonNegative": "Please enter a value of 0 or more.",
+        "integer": "Please enter a whole number.",
+        "dateTime": "Please use DD.MM.YYYY, HH:MM."
+      },
+      "choose": "Choose one",
+      "clear": "Clear",
+      "clearValue": "Clear {{field}}",
+      "infoAbout": "About {{field}}"
+    },
+    "period": {
+      "label": "Period",
+      "short": {
+        "30d": "30 d",
+        "90d": "90 d",
+        "1y": "1 y",
+        "all": "All"
+      },
+      "long": {
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "1y": "Last year",
+        "all": "Whole period"
+      },
+      "in": {
+        "30d": "in 30 days",
+        "90d": "in 90 days",
+        "1y": "in the last year",
+        "all": "since the first measurement"
+      }
+    },
+    "notFound": {
+      "title": "Page not found",
+      "message": "This page does not exist or has been moved.",
+      "backToDashboard": "Back to Dashboard"
+    },
+    "noAccess": {
+      "title": "No access",
+      "message": "This area is for administrators only."
+    },
+    "adminUsers": {
+      "title": "User management",
+      "loadFailed": "The users could not be loaded.",
+      "resultCount_one": "{{count}} user",
+      "resultCount_other": "{{count}} users",
+      "you": "(you)",
+      "columns": {
+        "name": "Name",
+        "username": "Username",
+        "language": "Language",
+        "role": "Role"
+      },
+      "roles": {
+        "USER": "User",
+        "ADMIN": "Administrator"
+      },
+      "fields": {
+        "username": "Username",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "language": "Language",
+        "role": "Role",
+        "password": "Password"
+      },
+      "ownRoleNote": "You cannot change your own role.",
+      "row": {
+        "actionsColumn": "Actions",
+        "edit": "Edit user {{name}}",
+        "actions": "Actions for {{name}}",
+        "resetPassword": "Reset password",
+        "delete": "Delete user"
+      },
+      "create": {
+        "open": "Add user",
+        "title": "Add user",
+        "passwordNote": "You choose the password and pass it on to the person. They can change it in the settings afterwards.",
+        "success": "User added."
+      },
+      "edit": {
+        "title": "Edit user",
+        "roleChangeNote": "After this change the person has to sign in again.",
+        "success": "Changes saved."
+      },
+      "delete": {
+        "title": "Delete user?",
+        "description": "{{name}} ({{username}}) is permanently deleted with all activities, bikes, gadgets, tags, Events and Body-Stats. This cannot be undone.",
+        "confirm": "Delete",
+        "success": "User deleted."
+      },
+      "reset": {
+        "title": "Reset password for {{name}}",
+        "newPassword": "New password",
+        "note": "The person is signed out on all devices. Sessions that are still open end within minutes.",
+        "selfNote": "You are resetting your own password. You are signed out on all devices and sign in again with the new password.",
+        "submit": "Reset",
+        "success": "Password reset."
+      },
+      "errors": {
+        "usernameTaken": "This username is already taken.",
+        "usernameSpaces": "The username must not contain spaces.",
+        "lastAdmin": "At least one administrator must remain.",
+        "ownRole": "You cannot change your own role.",
+        "saveFailed": "Saving failed. Please try again."
+      }
+    },
+    "routeError": {
+      "title": "Something went wrong",
+      "message": "This page could not be displayed. Please try again."
+    },
+    "garage": {
+      "bicycles": {
+        "noMountedGadgets": "Gadgets: none",
+        "title": "Bikes",
+        "add": "Add bike",
+        "editTitle": "Edit bike",
+        "addTitle": "Add bike",
+        "emptyTitle": "No bikes yet",
+        "emptyMessage": "Add your first bike to keep its distance and maintenance in view.",
+        "saved": "Bike saved.",
+        "deleted": "Bike deleted.",
+        "showRetired": "Show bikes out of service",
+        "noneRetired": "No bikes out of service.",
+        "statusPrefix": "Bike:"
+      },
+      "gadgets": {
+        "title": "Gadgets",
+        "add": "Add gadget",
+        "editTitle": "Edit gadget",
+        "addTitle": "Add gadget",
+        "emptyTitle": "No gadgets yet",
+        "emptyMessage": "Add gadgets to link them with your bikes and activities.",
+        "saved": "Gadget saved.",
+        "deleted": "Gadget deleted.",
+        "showRetired": "Show gadgets out of service",
+        "noneRetired": "No gadgets out of service.",
+        "statusPrefix": "Gadgets:",
+        "onBikes": "On {{bikes}}",
+        "loadingMore": "Loading more gadgets …",
+        "loadMoreFailed": "More gadgets could not be loaded."
+      },
+      "maintenance": {
+        "unknownReason": "No service or purchase date recorded.",
+        "title": "Maintenance",
+        "add": "Add maintenance interval",
+        "editTitle": "Edit maintenance interval",
+        "addTitle": "Add maintenance interval",
+        "emptyTitle": "No maintenance intervals",
+        "emptyMessage": "Add an interval to keep the next service in view.",
+        "saved": "Maintenance interval saved.",
+        "deleted": "Maintenance interval deleted.",
+        "logService": "Log service",
+        "logServiceNamed": "Log service: {{name}}",
+        "serviceDate": "Service date",
+        "cancelService": "Cancel",
+        "daysUnit": "days",
+        "intervalHint": "Fill in at least one of the two intervals.",
+        "showInactive": "Show inactive intervals",
+        "noneInactive": "No inactive intervals.",
+        "paneLabel": "Maintenance intervals, scrollable",
+        "listLabel": "Maintenance intervals, most urgent first",
+        "loadingMore": "Loading more intervals…",
+        "loadMoreFailed": "More intervals could not be loaded.",
+        "loadFailed": "Maintenance could not be loaded.",
+        "serviced": "Last service",
+        "bought": "Bought",
+        "due": "Due",
+        "limit": "Limit",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "nextDue": "Next service: {{value}}",
+        "nextDueDate": "by {{date}}",
+        "nextDueDistance": "after {{value}} km",
+        "or": "or",
+        "editInterval": "Edit interval",
+        "deleteInterval": "Delete interval",
+        "bar": {
+          "daysLeft_one": "{{count}} day left",
+          "daysLeft_other": "{{count}} days left",
+          "daysOver_one": "{{count}} day over",
+          "daysOver_other": "{{count}} days over",
+          "distanceLeft": "{{value}} km left",
+          "distanceOver": "{{value}} km over"
+        }
+      },
+      "distance": {
+        "unit": "km"
+      },
+      "deactivatedOn": "Deactivated on {{date}}",
+      "moreAvailable": "Only {{shown}} bikes are shown.",
+      "loadFailed": "The Garage could not be loaded.",
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete",
+        "menuNamed": "Actions for “{{name}}”",
+        "takeOutOfService": "Take out of service"
+      },
+      "delete": {
+        "bike": {
+          "title": "Delete bike?",
+          "description": "“{{name}}” is deleted with its photo and maintenance intervals. Activities and gadgets remain but lose the link."
+        },
+        "gadget": {
+          "title": "Delete gadget?",
+          "description": "“{{name}}” is deleted with its maintenance intervals. Activities and bikes remain but lose the link."
+        },
+        "maintenance": {
+          "title": "Delete maintenance interval?",
+          "description": "Are you sure you want to delete “{{name}}”?"
+        }
+      },
+      "fields": {
+        "brand": "Brand",
+        "model": "Model",
+        "nickname": "Name",
+        "purchaseDate": "Purchase date",
+        "deactivationDate": "Out of use from",
+        "price": "Price",
+        "description": "Description",
+        "mountedOn": "Mounted on",
+        "gadgets": "Gadgets",
+        "name": "Interval name",
+        "equipment": "Bike or gadget",
+        "intervalDistance": "Distance interval",
+        "intervalDays": "Time interval",
+        "lastServiceDate": "Last service",
+        "tags": "Tags"
+      },
+      "photo": {
+        "label": "Photo of {{name}}",
+        "choose": "Choose photo",
+        "change": "Change photo",
+        "remove": "Remove photo",
+        "ratioView": "{{ratio}} view",
+        "removeSelected": "The photo will be removed after saving.",
+        "fileTooLarge": "The photo must be no larger than 5 MiB.",
+        "unsupportedType": "Choose a JPEG, PNG or WebP image.",
+        "uploadFailed": {
+          "bike": "The bike was saved, but its photo could not be saved.",
+          "gadget": "The gadget was saved, but its photo could not be saved."
+        },
+        "removeFailed": {
+          "bike": "The bike was saved, but its photo could not be removed.",
+          "gadget": "The gadget was saved, but its photo could not be removed."
+        },
+        "retry": "Retry"
+      },
+      "status": {
+        "OK": "OK",
+        "DUE_SOON": "Soon",
+        "DUE": "Due",
+        "UNKNOWN": "Unknown",
+        "INACTIVE": "Inactive"
+      },
+      "validation": {
+        "nameRequired": "Enter a name for the interval.",
+        "equipmentRequired": "Choose a bike or gadget.",
+        "tooLong": "At most {{max}} characters.",
+        "invalidDate": "Enter a date as DD.MM.YYYY.",
+        "priceNegative": "The price must not be negative.",
+        "priceTooLarge": "The price is too large.",
+        "deactivationBeforePurchase": "The date must not be before the purchase date.",
+        "serviceDateInFuture": "The date must not be in the future.",
+        "intervalRequired": "Enter an interval in kilometres or days.",
+        "intervalNotPositive": "The interval must be greater than 0."
+      },
+      "errors": {
+        "saveFailed": "The change could not be saved.",
+        "deleteFailed": "The entry could not be deleted."
+      },
+      "form": {
+        "purchaseDateRideHint": "Mounted gadgets are only suggested on activities from this day.",
+        "deactivationDateRideHint": "After this day, mounted gadgets are no longer suggested.",
+        "sections": {
+          "bike": "Bike",
+          "gadget": "Gadget",
+          "photo": "Photo",
+          "assignment": "Assignment",
+          "ownership": "Purchase and use",
+          "interval": "Maintenance",
+          "due": "Due after",
+          "notes": "Notes"
+        },
+        "noBicycles": "No bikes to link yet.",
+        "noGadgets": "No gadgets to link yet.",
+        "deactivatedOption": "{{name}} (out of service)"
+      },
+      "equipmentStatus": {
+        "DUE_one": "{{count}} due",
+        "DUE_other": "{{count}} due",
+        "DUE_SOON_one": "{{count}} soon",
+        "DUE_SOON_other": "{{count}} soon",
+        "UNKNOWN_one": "{{count}} unknown",
+        "UNKNOWN_other": "{{count}} unknown",
+        "OK_one": "OK",
+        "OK_other": "OK"
+      },
+      "section": {
+        "count_one": "{{count}} item",
+        "count_other": "{{count}} items",
+        "withCount": "{{label}} ({{count}})"
+      },
+      "showroom": {
+        "back": "Back to the Garage",
+        "distance": "Distance",
+        "time": "Moving time",
+        "maintenance": "Maintenance",
+        "age": {
+          "label": "Age",
+          "unknown": "Unknown",
+          "years_one": "{{count}} year",
+          "years_other": "{{count}} years",
+          "months_one": "{{count}} month",
+          "months_other": "{{count}} months"
+        },
+        "purchased": "Purchased {{date}}",
+        "price": "Price {{price}}",
+        "addInterval": "Add maintenance interval for {{name}}",
+        "mount": {
+          "bike": {
+            "add": "Mount a gadget",
+            "title": "Gadgets on “{{name}}”",
+            "none": "No gadgets mounted on {{name}}."
+          },
+          "gadget": {
+            "add": "Mount on a bike",
+            "title": "Bikes of “{{name}}”",
+            "none": "{{name}} is not mounted on a bike."
+          }
+        },
+        "related": {
+          "gadget": "Show maintenance of the mounted gadgets",
+          "bike": "Show maintenance of the bikes"
+        },
+        "title": "Showroom"
+      },
+      "card": {
+        "view": "View {{name}}",
+        "showroom": "Open showroom"
+      }
+    },
+    "sources": {
+      "MANUAL": "Manual",
+      "WAHOO": "Wahoo"
+    },
+    "equipmentCard": {
+      "trigger": "{{name}}, show details",
+      "kind": {
+        "bike": "Bike",
+        "gadget": "Gadget"
+      },
+      "openInGarage": "Open {{name}} in the Garage",
+      "openMaintenance": "Next maintenance {{value}}, open maintenance",
+      "nextMaintenance": "Next maintenance",
+      "inDistance": "in {{count}} km",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
+    },
+    "tags": {
+      "more": "+{{count}}",
+      "moreAria": "{{count}} more: {{names}}",
+      "moreTitle": "{{count}} more",
+      "new": "New tag",
+      "create": "Create",
+      "created": "Tag “{{name}}” created.",
+      "createFailed": "The tag could not be created. Does it already exist?"
+    },
+    "settings": {
+      "loadFailed": "The settings could not be loaded.",
+      "profile": {
+        "title": "Profile",
+        "username": "Username",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "language": "Language",
+        "save": "Save",
+        "success": "Profile saved."
+      },
+      "password": {
+        "title": "Password",
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Confirm new password",
+        "note": "After changing it, you sign in again on all devices.",
+        "submit": "Change password",
+        "success": "Password changed. Please sign in again."
+      },
+      "errors": {
+        "tooLong": "At most {{max}} characters.",
+        "currentPasswordIncorrect": "The current password is incorrect.",
+        "confirmationMismatch": "The passwords do not match.",
+        "saveFailed": "Saving failed. Please try again."
+      }
+    },
+    "activities": {
+      "units": {
+        "duration": "h:mm:ss",
+        "distance": "km",
+        "elevation": "m",
+        "speed": "km/h",
+        "heartRate": "bpm"
+      },
+      "filters": {
+        "type": "Activity type",
+        "bike": "Bike",
+        "tag": "Tag",
+        "wind": "Wind",
+        "done": "Done",
+        "reset": "Reset filters"
+      },
+      "views": {
+        "select": "Select saved view",
+        "choose": "No view",
+        "name": "View name",
+        "duplicateName": "A view with this name already exists.",
+        "save": "Save",
+        "delete": "Delete",
+        "modified": "modified",
+        "updated": "The view was saved.",
+        "updateFailed": "The view could not be saved.",
+        "nameTaken": "A view with this name already exists.",
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views.",
+        "create": "New",
+        "createTitle": "Create a new view",
+        "createSubmit": "Create",
+        "copy": "Copy",
+        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
+        "saveSubmit": "Overwrite",
+        "deleteTitle": "Delete view?",
+        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
+        "discardTitle": "Unsaved changes",
+        "discardDescription": "The view was changed and not saved. The changes will be lost.",
+        "discardSubmit": "Discard",
+        "created": "The view was created.",
+        "copied": "The view was copied.",
+        "deleted": "The view was deleted.",
+        "reset": "Reset",
+        "saveTitle": "Save view",
+        "group": "View"
+      },
+      "columnPicker": {
+        "open": "Columns",
+        "label": "Choose columns"
+      },
+      "gridFilter": {
+        "type": "Filter type",
+        "none": "No filter",
+        "options": {
+          "equals": "Equals",
+          "notEqual": "Does not equal",
+          "contains": "Contains",
+          "notContains": "Does not contain",
+          "startsWith": "Starts with",
+          "endsWith": "Ends with",
+          "blank": "Blank",
+          "notBlank": "Not blank",
+          "lessThan": "Less than",
+          "greaterThan": "Greater than",
+          "inRange": "In range",
+          "before": "Before",
+          "after": "After"
+        }
+      },
+      "columnHints": {
+        "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
+        "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
+        "elapsedTime": "From start to end, stops included.",
+        "elevationGain": "Total climbing of the ride in metres.",
+        "speed": "Average speed: distance divided by riding time. Athlify calculates it automatically.",
+        "tss": "Training Stress Score: how much a ride loaded you. 100 is about one hour at your threshold power.",
+        "heartRate": "Average heart rate in beats per minute. Hover over a value to see the lowest and highest heart rate.",
+        "effort": "How hard the ride felt, from 1 (very easy) to 10 (maximal).",
+        "mood": "How you felt during the ride, from “Very bad” to “Very good”.",
+        "wind": "Wind conditions during the ride, from “Calm” to “Stormy”.",
+        "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap.",
+        "actions": "Pin or delete the ride.",
+        "date": "Start of the ride. The list is sorted by this date by default.",
+        "type": "Kind of activity, for example road ride or indoor.",
+        "name": "The title of the ride, like the name Wahoo gives it. Optional.",
+        "description": "A longer note that complements the name. Hover over long text to see all of it.",
+        "bike": "The bike you rode.",
+        "distance": "Distance ridden in kilometres.",
+        "tags": "Your own keywords for grouping and filtering rides.",
+        "heartRateMin": "Lowest heart rate of the ride in beats per minute.",
+        "heartRateMax": "Highest heart rate of the ride in beats per minute.",
+        "select": "Select"
+      },
+      "columns": {
+        "merge": "Merge",
+        "date": "Date",
+        "name": "Name",
+        "type": "Type",
+        "description": "Description",
+        "duration": "Duration",
+        "elapsedTime": "Elapsed time",
+        "distance": "Distance",
+        "bike": "Bike",
+        "elevationGain": "Elevation gain",
+        "speed": "Avg. speed",
+        "tss": "TSS",
+        "heartRate": "Avg. heart rate",
+        "heartRateMin": "Min. heart rate",
+        "heartRateMax": "Max. heart rate",
+        "effort": "Effort",
+        "mood": "Mood",
+        "wind": "Wind",
+        "gadgets": "Gadgets",
+        "tags": "Tags",
+        "select": "Select"
+      },
+      "table": {
+        "caption": "Activities"
+      },
+      "resultCount_one": "{{count}} activity",
+      "resultCount_other": "{{count}} activities",
+      "loadFailed": "Activities could not be loaded.",
+      "empty": {
+        "title": "No activities yet",
+        "message": "Activities you enter or import will appear here.",
+        "filteredTitle": "No matching activities",
+        "filteredMessage": "Adjust or reset the filters."
+      },
+      "add": {
+        "open": "Add activity",
+        "defaultDescription": "New Activity",
+        "success": "Activity saved.",
+        "hiddenByFilters": "Activity saved. The active filters hide it.",
+        "errors": {
+          "saveFailed": "Saving failed. Please try again."
+        }
+      },
+      "edit": {
+        "success": "Activity updated.",
+        "errors": {
+          "notFound": "This activity no longer exists.",
+          "saveFailed": "Could not save this activity. Please try again.",
+          "validationFailed": "This value is not valid for the activity."
+        }
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete activity?",
+        "description": "The activity from {{date}} ({{name}}) is removed from all lists and analyses.",
+        "description_merged": "The activity from {{date}} ({{name}}) is removed from all lists and analyses. It is a merged activity: its original activities are deleted too.",
+        "confirm": "Delete",
+        "success": "Activity deleted.",
+        "errors": {
+          "failed": "Deleting failed. Please try again."
+        }
+      },
+      "row": {
+        "actionsColumn": "Actions"
+      },
+      "pin": {
+        "action": "Pin activity",
+        "unpin": "Unpin activity"
+      },
+      "form": {
+        "date": "Date and start time",
+        "elapsedTimeHint": "Stops included. Empty = same as duration.",
+        "errors": {
+          "duration": "Please use h:mm:ss, h:mm or hours (for example 1.5).",
+          "durationRange": "At most {{max}}.",
+          "elapsedShorter": "Elapsed time must not be shorter than the duration.",
+          "futureDate": "The date must not be in the future.",
+          "heartRateRange": "Please enter a value between 20 and 250.",
+          "heartRateOrder": "Min ≤ avg ≤ max – please check the values.",
+          "tssRange": "At most {{max}} TSS.",
+          "nameLength": "At most {{max}} characters.",
+          "descriptionLength": "At most {{max}} characters.",
+          "ratingRange": "{{scale}}: please choose a value between {{min}} and {{max}}."
+        },
+        "sections": {
+          "activity": "Activity",
+          "performance": "Performance",
+          "heartRate": "Heart rate",
+          "feeling": "Feeling and conditions",
+          "equipment": "Equipment and tags",
+          "notes": "Notes"
+        }
+      },
+      "view": {
+        "label": "View",
+        "table": "Table",
+        "calendar": "Calendar"
+      },
+      "calendar": {
+        "title": "Activities calendar",
+        "editTitle": "Edit activity",
+        "previous": "Previous week",
+        "next": "Next week",
+        "pickMonth": "Choose month, {{month}}",
+        "weekNumber": "CW {{number}}",
+        "today": "Today",
+        "summary": "Week",
+        "time": "Time",
+        "fitness": "Fitness",
+        "fatigue": "Fatigue",
+        "form": "Form",
+        "summaryLabel": "Summary of the week starting {{date}}",
+        "dayLabel": "{{date}}, {{count}} activities",
+        "activitiesOf": "Activities on {{date}}",
+        "cardLabel": "{{date}}, {{type}}, {{description}}",
+        "loadFailed": "The calendar could not be loaded.",
+        "weekdays": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        }
+      },
+      "merge": {
+        "action": "Merge ({{count}})",
+        "select": "Select the activity from {{date}} for a merge",
+        "openOriginals": "Show original activities",
+        "mismatch": {
+          "day": "different days",
+          "type": "different types",
+          "bike": "different bikes"
+        },
+        "create": {
+          "title": "Preview of the merge",
+          "submit": "Save merge",
+          "mismatch": "These activities differ ({{reasons}}). You can still merge them.",
+          "success": "Activities merged.",
+          "flat": "A merged activity among the selected ones is merged flat: its original activities join the new merge, and the old merged activity is removed.",
+          "preview": "The merged activity as it will be saved",
+          "takes": "Start, description, type and bike come from the first of {{count}} activities. Nothing is saved until you save the merge."
+        },
+        "detail": {
+          "title": "Original activities",
+          "description": "The merged activity (top row) replaces its original activities in the list and in all totals. Edit any row; reset the merged activity to calculate its values from the originals again. Unmerging keeps the original activity and shows it in the list again.",
+          "members": "Original activities",
+          "remove": "Unmerge",
+          "removeMember": "Unmerge the activity from {{date}}; it stays in the table",
+          "addSelected_one": "Add selected activity",
+          "addSelected_other": "Add selected activities ({{count}})",
+          "added": "Activity added; the totals were recalculated.",
+          "removed": "Activity unmerged; the totals were recalculated.",
+          "split": "Merge split.",
+          "close": "Close",
+          "removeColumn": "Merge",
+          "fullscreen": "Full screen",
+          "exitFullscreen": "Exit full screen",
+          "parent": "Merged activity"
+        },
+        "split": {
+          "action": "Split merge",
+          "title": "Split merge?",
+          "description": "The merged activity is removed, including your edits to it. The original activities appear in the list again.",
+          "confirm": "Split"
+        },
+        "errors": {
+          "createFailed": "Merging failed. Please try again.",
+          "saveFailed": "Could not change the merge. Please try again."
+        },
+        "filter": {
+          "merged": "Merged",
+          "plain": "Not merged"
+        },
+        "reset": {
+          "action": "Reset to originals",
+          "title": "Reset merged activity",
+          "description": "This replaces the time, distance, elevation gain, TSS, heart rate and start of the merged activity with the values calculated from its original activities. Your manual changes to these values are lost.",
+          "confirm": "Reset",
+          "success": "The merged activity was reset to its originals."
+        }
+      },
+      "notRecorded": "Not recorded",
+      "notSet": "Not set",
+      "untyped": "Activity",
+      "ratings": {
+        "effort": {
+          "1": "Very easy",
+          "2": "Easy",
+          "3": "Comfortable",
+          "4": "Moderate",
+          "5": "Medium",
+          "6": "Demanding",
+          "7": "Hard",
+          "8": "Very hard",
+          "9": "Extreme",
+          "10": "Maximal"
+        },
+        "mood": {
+          "1": "Very bad",
+          "2": "Bad",
+          "3": "Neutral",
+          "4": "Good",
+          "5": "Very good"
+        },
+        "wind": {
+          "1": "Calm",
+          "2": "Light",
+          "3": "Moderate",
+          "4": "Strong",
+          "5": "Stormy"
+        }
+      }
+    },
+    "bodyStats": {
+      "metrics": {
+        "weight": "Weight",
+        "bodyFatPercentage": "Body fat",
+        "musclePercentage": "Muscle",
+        "waterPercentage": "Water",
+        "boneMass": "Bone mass"
+      },
+      "columnHints": {
+        "bodyFatPercentage": "Share of body fat in your weight. Body composition scales estimate it; compare the trend rather than single values.",
+        "musclePercentage": "Share of muscle mass in your weight, estimated by the body composition scale.",
+        "waterPercentage": "Share of body water in your weight. It varies with the time of day and how much you drank.",
+        "boneMass": "Estimated weight of your bones. It barely changes over months.",
+        "actions": "Pin or delete the measurement.",
+        "id": "Sequence number of the measurement.",
+        "date": "When the measurement was taken.",
+        "bucket": "The period of the chart this measurement belongs to. The chart shows the mean of each period.",
+        "weight": "Your body weight in kilograms.",
+        "comment": "Your note on the measurement. Hover over long text to see all of it."
+      },
+      "columns": {
+        "actions": "Actions",
+        "id": "ID",
+        "date": "Date",
+        "bucket": "Period",
+        "weight": "Weight",
+        "bodyFatPercentage": "Body fat",
+        "musclePercentage": "Muscle",
+        "waterPercentage": "Water",
+        "boneMass": "Bone mass",
+        "comment": "Note"
+      },
+      "chart": {
+        "title": "Chart",
+        "metricGroup": "Measurements",
+        "grouping": "Grouping",
+        "groupingAuto": "Auto",
+        "groupingTooLong": "Too many points for this period",
+        "note": "Each point is the mean of its period. The grouping follows the span of the measurements: up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year. Choose a grouping yourself to override this. The filters of the table apply.",
+        "empty": "No measurements match the current filters.",
+        "summary_one": "{{title}}: {{metrics}}, {{count}} measurement from {{fromDate}} to {{toDate}}",
+        "summary_other": "{{title}}: {{metrics}}, {{count}} measurements from {{fromDate}} to {{toDate}}",
+        "emptySummary": "{{title}}: no data",
+        "saveFailed": "The selection could not be saved."
+      },
+      "add": {
+        "open": "Add measurement",
+        "success": "Measurement saved.",
+        "errors": {
+          "saveFailed": "Saving failed. Please try again."
+        }
+      },
+      "edit": {
+        "success": "Measurement updated.",
+        "errors": {
+          "notFound": "This measurement no longer exists.",
+          "saveFailed": "Saving failed. Please try again."
+        }
+      },
+      "delete": {
+        "title": "Delete measurement?",
+        "description": "The measurement from {{date}} ({{weight}}) and its note will be deleted permanently.",
+        "confirm": "Delete",
+        "success": "Measurement deleted.",
+        "errors": {
+          "failed": "Deleting failed. Please try again."
+        },
+        "action": "Delete measurement"
+      },
+      "empty": {
+        "title": "No measurements yet",
+        "message": "Add your first measurement to see weight and body values over time.",
+        "action": "Add first measurement"
+      },
+      "loadFailed": "Body stats could not be loaded.",
+      "resultCount_one": "{{count}} measurement",
+      "resultCount_other": "{{count}} measurements",
+      "views": {
+        "select": "Select saved view",
+        "choose": "No view",
+        "name": "View name",
+        "duplicateName": "A view with this name already exists.",
+        "save": "Save",
+        "delete": "Delete",
+        "modified": "modified",
+        "updated": "The view was saved.",
+        "updateFailed": "The view could not be saved.",
+        "nameTaken": "A view with this name already exists.",
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views.",
+        "create": "New",
+        "createTitle": "Create a new view",
+        "createSubmit": "Create",
+        "copy": "Copy",
+        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
+        "saveSubmit": "Overwrite",
+        "deleteTitle": "Delete view?",
+        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
+        "discardTitle": "Unsaved changes",
+        "discardDescription": "The view was changed and not saved. The changes will be lost.",
+        "discardSubmit": "Discard",
+        "created": "The view was created.",
+        "copied": "The view was copied.",
+        "deleted": "The view was deleted.",
+        "reset": "Reset",
+        "saveTitle": "Save view",
+        "group": "View"
+      },
+      "gridFilter": {
+        "type": "Filter type",
+        "none": "No filter",
+        "options": {
+          "equals": "Equals",
+          "notEqual": "Does not equal",
+          "contains": "Contains",
+          "notContains": "Does not contain",
+          "startsWith": "Starts with",
+          "endsWith": "Ends with",
+          "blank": "Blank",
+          "notBlank": "Not blank",
+          "lessThan": "Less than",
+          "greaterThan": "Greater than",
+          "inRange": "In range",
+          "before": "Before",
+          "after": "After"
+        }
+      },
+      "columnPicker": {
+        "open": "Columns",
+        "label": "Choose columns"
+      },
+      "pin": {
+        "pinRow": "Pin measurement",
+        "unpinRow": "Unpin measurement"
+      },
+      "table": {
+        "caption": "Measurements"
+      },
+      "emptyValue": "—"
+    },
+    "events": {
+      "gridFilter": {
+        "type": "Filter type",
+        "none": "No filter",
+        "options": {
+          "equals": "Equals",
+          "notEqual": "Does not equal",
+          "contains": "Contains",
+          "notContains": "Does not contain",
+          "startsWith": "Begins with",
+          "endsWith": "Ends with",
+          "blank": "Blank",
+          "notBlank": "Not blank",
+          "lessThan": "Less than",
+          "greaterThan": "Greater than",
+          "inRange": "Between",
+          "before": "Before",
+          "after": "After"
+        }
+      },
+      "views": {
+        "select": "Saved views",
+        "choose": "No view",
+        "name": "View name",
+        "duplicateName": "A view with this name already exists.",
+        "save": "Save",
+        "delete": "Delete",
+        "modified": "modified",
+        "updated": "The view was saved.",
+        "updateFailed": "The view could not be saved.",
+        "nameTaken": "A view with this name already exists.",
+        "loading": "Loading views …",
+        "loadFailed": "The saved views could not be loaded.",
+        "saveFailed": "The view could not be saved.",
+        "deleteFailed": "The view could not be deleted.",
+        "limitReached": "You can save at most {{max}} views.",
+        "create": "New",
+        "createTitle": "Create a new view",
+        "createSubmit": "Create",
+        "copy": "Copy",
+        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
+        "saveSubmit": "Overwrite",
+        "deleteTitle": "Delete view?",
+        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
+        "discardTitle": "Unsaved changes",
+        "discardDescription": "The view was changed and not saved. The changes will be lost.",
+        "discardSubmit": "Discard",
+        "created": "The view was created.",
+        "copied": "The view was copied.",
+        "deleted": "The view was deleted.",
+        "reset": "Reset",
+        "saveTitle": "Save view",
+        "group": "View"
+      },
+      "resultCount_one": "{{count}} event",
+      "resultCount_other": "{{count}} events",
+      "add": {
+        "open": "Add event",
+        "defaultName": "New event",
+        "success": "Event added.",
+        "failed": "Could not add event."
+      },
+      "columnPicker": {
+        "open": "Columns",
+        "label": "Choose columns"
+      },
+      "columns": {
+        "actions": "Actions",
+        "id": "ID",
+        "name": "Name",
+        "startDate": "From",
+        "endDate": "To",
+        "type": "Type",
+        "tags": "Tags",
+        "equipment": "Equipment",
+        "description": "Description"
+      },
+      "typeFilter": {
+        "ariaLabel": "Filter by event type",
+        "selectAll": "Select all"
+      },
+      "pin": {
+        "pinRow": "Pin event",
+        "unpinRow": "Unpin event"
+      },
+      "delete": {
+        "action": "Delete",
+        "success": "Event deleted.",
+        "failed": "Could not delete event."
+      },
+      "edit": {
+        "saved": "Event saved.",
+        "saveFailed": "Could not save event."
+      },
+      "emptyValue": "—",
+      "loadFailed": "Events could not be loaded.",
+      "table": {
+        "caption": "Events"
+      },
+      "columnHints": {
+        "actions": "Pin or delete the event.",
+        "id": "Sequence number of the event.",
+        "name": "Name of the event, for example a race or a training block.",
+        "startDate": "First day of the event.",
+        "endDate": "Last day of the event. Empty for a one-day event.",
+        "type": "Your type of event, for example crash or goal.",
+        "tags": "Keywords of the event, separated by commas.",
+        "equipment": "The bike or gadget the event is about, for example a repair or a crash.",
+        "description": "Your note on the event. Hover over long text to see all of it."
+      }
+    },
+    "trend": {
+      "legend": "Legend",
+      "hideSeries": "Hide {{label}}"
+    },
+    "entityPicker": {
+      "none": "None",
+      "create": "Create “{{name}}”",
+      "add": "Add",
+      "remove": "Remove {{name}}"
+    },
+    "checklist": {
+      "search": "Search …",
+      "noMatches": "No matches.",
+      "selectedCount": "{{count}} selected",
+      "clear": "Clear selection",
+      "moreOptions": "Only the first options are shown."
+    },
+    "savedViews": {
+      "copySuffix": "copy",
+      "filterGroup": "Filters"
+    },
+    "wahoo": {
+      "title": "Wahoo",
+      "notConfigured": "Wahoo is not set up on this server.",
+      "keyMissing": {
+        "title": "Wahoo is not enabled yet",
+        "description": "The server needs an encryption key to store your Wahoo credentials. Set the server setting Wahoo:EncryptionKey (environment variable Wahoo__EncryptionKey, in Docker Compose WAHOO_ENCRYPTION_KEY) to a Base64 value of 32 random bytes and restart the server."
+      },
+      "intro": "Imports the rides you recorded with Wahoo. Wahoo does not share rides from other apps.",
+      "setupHelp": "Create a Wahoo developer account, register your own Wahoo app and enter its credentials here.",
+      "registerLink": "Register at the Wahoo developer portal",
+      "redirectHelp": "Enter this redirect URL in your Wahoo app and replace <your-host> with the address you use for Athlify:",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretNote": "The secret is stored encrypted and never shown again.",
+      "save": "Save credentials",
+      "edit": "Change credentials",
+      "remove": {
+        "action": "Delete credentials",
+        "title": "Delete credentials?",
+        "description": "Client ID and secret are deleted. Imported rides are kept.",
+        "confirm": "Delete"
+      },
+      "check": {
+        "action": "Check connection",
+        "OK": "The connection works. Your rides can be imported.",
+        "DISCONNECTED": "Wahoo no longer accepts the connection. Connect again.",
+        "MISSING_PERMISSION": "Wahoo no longer allows reading your rides. Disconnect and connect again, and grant access to your rides.",
+        "RATE_LIMITED": "Wahoo is not accepting requests right now. Try again later.",
+        "UNAVAILABLE": "Wahoo cannot be reached. Try again later."
+      },
+      "storedClientId": "Client ID: {{clientId}}",
+      "connect": "Connect with Wahoo",
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "disconnect": {
+        "action": "Disconnect",
+        "title": "Disconnect Wahoo?",
+        "description": "Imported rides are kept. New rides are no longer imported.",
+        "confirm": "Disconnect",
+        "notDeauthorized": "Disconnected. Wahoo could not be reached – also remove the access in your Wahoo account."
+      },
+      "attribution": "Data from Wahoo",
+      "errors": {
+        "denied": "Wahoo did not grant access.",
+        "stateInvalid": "The connection took too long or is not valid. Try again.",
+        "scopeMissing": "Wahoo did not grant access to your rides.",
+        "accountTaken": "This Wahoo account is already connected to another Athlify account.",
+        "credentialsRejected": "Wahoo rejected the sign-in. Check the client ID and client secret.",
+        "rateLimited": "Wahoo is not accepting requests right now. Try again later.",
+        "unavailable": "Wahoo cannot be reached. Try again later.",
+        "generic": "That did not work. Try again.",
+        "notConnected": "Wahoo is not connected.",
+        "revoked": "The connection to Wahoo has expired. Connect Wahoo again.",
+        "syncConflict": "Another synchronization ran at the same time. Nothing was imported."
+      },
+      "sync": {
+        "action": "Synchronize Wahoo",
+        "shortAction": "Sync",
+        "now": "Synchronize",
+        "connect": "Connect Wahoo",
+        "details": "Details",
+        "last": "Last: {{date}}",
+        "never": "Never synchronized",
+        "title": "Wahoo synchronization",
+        "loading": "Asking Wahoo …",
+        "upToDate": "All up to date. No new rides.",
+        "total_one": "{{count}} new ride · {{distance}}",
+        "total_other": "{{count}} new rides · {{distance}}",
+        "noBicycle": "New rides have no bike yet.",
+        "duplicates_one": "Possible duplicate ({{count}})",
+        "duplicates_other": "Possible duplicates ({{count}})",
+        "linkNote": "Linking keeps your values. It cannot be undone.",
+        "duplicate": "{{date}} · “{{name}}”",
+        "yourRide": "Your ride",
+        "start": "Start",
+        "distance": "Distance",
+        "duration": "Duration",
+        "type": "Type",
+        "choice": {
+          "LINK": "Link",
+          "IMPORT": "Import as new",
+          "SKIP": "Never import",
+          "LATER": "Decide later"
+        },
+        "skipForever": "Will not be offered again.",
+        "import_one": "Import {{count}} ride",
+        "import_other": "Import {{count}} rides",
+        "apply": "Apply choices",
+        "applied": "Choices applied.",
+        "done": "Done",
+        "linked_one": "{{count}} ride linked",
+        "linked_other": "{{count}} rides linked",
+        "waiting_one": "{{count}} ride waits for your decision",
+        "waiting_other": "{{count}} rides wait for your decision",
+        "skipped_one": "{{count}} ride skipped (without duration or dated in the future)",
+        "skipped_other": "{{count}} rides skipped (without duration or dated in the future)",
+        "stale_one": "{{count}} decision no longer applied and was ignored.",
+        "stale_other": "{{count}} decisions no longer applied and were ignored.",
+        "assignBicycle": "Assign a bike to the new rides in the table, so that distance and maintenance are right.",
+        "toActivities": "Go to activities",
+        "discard": {
+          "title": "Discard your choices?",
+          "description": "Nothing will be imported.",
+          "confirm": "Discard"
+        }
+      }
+    },
+    "activityTypes": {
+      "new": "New type",
+      "created": "Type “{{name}}” created.",
+      "createFailed": "The type could not be created. Does it already exist?"
+    },
+    "tagsAndTypes": {
+      "title": "Tags and types",
+      "intro": "Create, rename and delete your own activity types, event types and tags, and give event types and tags a colour.",
+      "manage": "Manage tags and types",
+      "types": "Activity types",
+      "eventTypes": "Event types",
+      "tags": "Tags",
+      "add": "Add",
+      "rename": "Rename {{name}}",
+      "delete": "Delete {{name}}",
+      "confirmDelete": "Delete",
+      "deleteTagTitle": "Delete tag “{{name}}”?",
+      "deleteTagDescription": "Used by {{usage}}. Only the tag is removed, everything else stays.",
+      "deleteTypeTitle": "Delete type “{{name}}”?",
+      "deleteTypeDescription": "Used by {{usage}}. These activities stay and then have no type.",
+      "deleteEventTypeDescription": "Used by {{usage}}. These events stay and then have no type.",
+      "usage": {
+        "activities_one": "{{count}} activity",
+        "activities_other": "{{count}} activities",
+        "bicycles_one": "{{count}} bicycle",
+        "bicycles_other": "{{count}} bicycles",
+        "gadgets_one": "{{count}} gadget",
+        "gadgets_other": "{{count}} gadgets",
+        "events_one": "{{count}} event",
+        "events_other": "{{count}} events"
+      },
+      "restore": "Restore the initial set",
+      "restored": "Missing entries of the initial set were added.",
+      "nameTaken": "This name already exists.",
+      "saveFailed": "The change could not be saved.",
+      "loadFailed": "Tags and types could not be loaded.",
+      "color": {
+        "choose": "Choose the colour of {{name}}",
+        "automatic": "Automatic",
+        "names": {
+          "GRAY": "Gray",
+          "RED": "Red",
+          "ORANGE": "Orange",
+          "YELLOW": "Yellow",
+          "GREEN": "Green",
+          "TEAL": "Teal",
+          "CYAN": "Cyan",
+          "BLUE": "Blue",
+          "PURPLE": "Purple",
+          "PINK": "Pink"
+        }
+      }
+    },
+    "eventTypes": {
+      "new": "New event type"
+    },
+    "pageControls": {
+      "title": "Views & filters",
+      "quickFilter": "Quick filter",
+      "from": "From",
+      "to": "To",
+      "filterActions": "Filter actions",
+      "filterYtd": "Year to date",
+      "resetFilters": "Reset filters",
+      "invalidDate": "Enter a valid date.",
+      "noRows": "No entries",
+      "activeFilters_one": "{{count}} active filter",
+      "activeFilters_other": "{{count}} active filters"
+    }
+  }
+}
