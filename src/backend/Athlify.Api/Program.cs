@@ -32,7 +32,7 @@ public partial class Program
             .AddAuthorization() // HotChocolate auth
             .AddAthlifyTypes()
             .AddErrorFilter<DomainExceptionErrorFilter>()
-            .AddDataLoader<EquipmentDistanceDataLoader>()
+            .AddDataLoader<EquipmentTotalsDataLoader>()
             .AddDataLoader<EventEquipmentDataLoader>()
             .AddDataLoader<BikePhotoPresenceDataLoader>()
             .AddDataLoader<GadgetPhotoPresenceDataLoader>()

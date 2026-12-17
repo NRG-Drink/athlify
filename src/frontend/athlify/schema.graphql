@@ -342,6 +342,7 @@ type ActivityTypeEdge {
 
 type Bike implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
+  totalTime: Int! @cost(weight: "10")
   hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   gadgets: [Gadget!]!
@@ -476,6 +477,7 @@ type EventTypeEdge {
 
 type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
+  totalTime: Int! @cost(weight: "10")
   hasPhoto: Boolean! @cost(weight: "10")
   id: ID!
   bikes: [Bike!]!
@@ -694,6 +696,7 @@ type WahooStatus {
 
 interface Equipment {
   totalDistance: Float!
+  totalTime: Int!
   brand: String!
   model: String!
   nickname: String
