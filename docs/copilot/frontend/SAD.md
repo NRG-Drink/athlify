@@ -446,7 +446,9 @@ reference is `src/features/body-stats/`.
   Its native text/date/number column filters and categorical checklist filters
   are combined with description and date-range controls above the grid. Saved
   views are presets of URL query state and column layout stored per user;
-  column visibility, order, width and pinning are also saved locally. Reset Filters
+  column visibility, order, width and pinning are also saved locally. A saved view
+  also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
+  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the grid toolbar toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
   preserves sort and layout, while Reset Table restores defaults. A newly
   created Activity is temporarily pinned above the server results until
   unpinned. Users can also pin multiple existing rows and unpin them
