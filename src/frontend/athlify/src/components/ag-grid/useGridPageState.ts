@@ -10,6 +10,7 @@ import {
 } from '../saved-views/useSavedViews'
 import type { GridSavedView, GridStateCodec } from './gridStateCodec'
 import type { GridColumnState } from './useGridColumnPreferences'
+import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
 
 export type GridPageFilterControls = {
@@ -56,6 +57,8 @@ export interface GridPageStateConfig<
   savedViewScope: SavedViewScope
   /** Names the grid in the console message when the browser storage fails. */
   storageLabel: string
+  /** Key of the page for its remembered full-width choice; the toolbar's namespace. */
+  widthKey: string
   buildWhere: (filters: { from: string; to: string; term: string }) => TWhere | null
 }
 
@@ -96,8 +99,10 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     savedViewScope,
     storageLabel,
     buildWhere,
+    widthKey,
   } = config
   useRememberedSearch(searchStorageKey)
+  const [fullWidth, setFullWidth] = usePageFullWidth(widthKey)
   const [searchParams, setSearchParams] = useSearchParams()
   const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
   const fromFilter = searchParams.get(urlParams.from) ?? ''
@@ -228,11 +233,13 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
         return codec.applyGridState(params, pruneGridFilters(view.filters.grid), view.sort)
       })
       setColumnState(view.columns)
+      if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
     },
     [
       codec,
       extra,
       pruneGridFilters,
+      setFullWidth,
       showWrittenValue,
       updateSearchParams,
       urlParams.from,
@@ -249,6 +256,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       stableStringify(pruneGridFilters(view.filters.grid)) === stableStringify(filterModel) &&
       stableStringify(view.sort) === stableStringify(sortModel) &&
       codec.columns.serialize(view.columns) === codec.columns.serialize(columnState) &&
+      (view.fullWidth === undefined || view.fullWidth === fullWidth) &&
       (!extra ||
         view.extra === undefined ||
         extra.value === undefined ||
@@ -259,6 +267,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       extra,
       filterModel,
       fromFilter,
+      fullWidth,
       pruneGridFilters,
       quickFilter,
       sortModel,
@@ -275,9 +284,20 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
             sort: sortModel,
             columns: columnState,
             extra: extraValue,
+            fullWidth,
           }
         : undefined,
-    [columnState, extra, extraValue, filterModel, fromFilter, quickFilter, sortModel, toFilter],
+    [
+      columnState,
+      extra,
+      extraValue,
+      filterModel,
+      fromFilter,
+      fullWidth,
+      quickFilter,
+      sortModel,
+      toFilter,
+    ],
   )
 
   const views = useSavedViewControls({

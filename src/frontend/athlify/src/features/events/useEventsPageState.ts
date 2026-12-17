@@ -50,6 +50,7 @@ const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
   viewStorageKey: 'athlify.events.view.v1',
   savedViewScope: 'EVENTS',
   storageLabel: 'My Events',
+  widthKey: 'events',
   buildWhere: buildEventsWhere,
 }
 
