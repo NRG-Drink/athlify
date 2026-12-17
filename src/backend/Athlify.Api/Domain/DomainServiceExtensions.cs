@@ -24,6 +24,7 @@ public static class DomainServiceExtensions
             .AddSingleton<BodyStatsValidation>()
             .AddSingleton<EventValidation>()
             .AddSingleton<EquipmentValidation>()
+            .AddSingleton<PhotoUploadReader>()
             .AddSingleton<TagValidation>()
             .AddSingleton<SavedViewValidation>()
             .AddSingleton<InitialSavedViews>()

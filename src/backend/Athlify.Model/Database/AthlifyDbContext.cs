@@ -40,6 +40,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<Bike> Bikes => Set<Bike>();
     public DbSet<BikePhoto> BikePhotos => Set<BikePhoto>();
     public DbSet<Gadget> Gadgets => Set<Gadget>();
+    public DbSet<GadgetPhoto> GadgetPhotos => Set<GadgetPhoto>();
     public DbSet<MaintenanceCycle> MaintenanceCycles => Set<MaintenanceCycle>();
     public DbSet<Activity> Activities => Set<Activity>();
     public DbSet<Event> Events => Set<Event>();
@@ -79,6 +80,7 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
         modelBuilder.Entity<Bike>().HasQueryFilter(OwnerFilter, v => v.UserId == CurrentUserId);
         modelBuilder.Entity<BikePhoto>().HasQueryFilter(OwnerFilter, p => p.UserId == CurrentUserId);
         modelBuilder.Entity<Gadget>().HasQueryFilter(OwnerFilter, g => g.UserId == CurrentUserId);
+        modelBuilder.Entity<GadgetPhoto>().HasQueryFilter(OwnerFilter, p => p.UserId == CurrentUserId);
         modelBuilder.Entity<MaintenanceCycle>().HasQueryFilter(OwnerFilter, m => m.UserId == CurrentUserId);
         modelBuilder.Entity<Activity>().HasQueryFilter(OwnerFilter, a => a.UserId == CurrentUserId);
         modelBuilder.Entity<Activity>().HasQueryFilter(NotDeletedFilter, a => a.DeletedAt == null);

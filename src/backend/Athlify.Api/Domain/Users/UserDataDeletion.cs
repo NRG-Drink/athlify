@@ -46,6 +46,7 @@ public sealed class UserDataDeletion
         typeof(Tag),
         typeof(BikePhoto),
         typeof(Bike),
+        typeof(GadgetPhoto),
         typeof(Gadget),
         typeof(MaintenanceCycle),
     ];
@@ -65,6 +66,7 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<BikePhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Bike>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<GadgetPhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);
 

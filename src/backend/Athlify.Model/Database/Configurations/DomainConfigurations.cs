@@ -95,6 +95,23 @@ public class BikePhotoConfiguration : IEntityTypeConfiguration<BikePhoto>
     }
 }
 
+public class GadgetPhotoConfiguration : IEntityTypeConfiguration<GadgetPhoto>
+{
+    public void Configure(EntityTypeBuilder<GadgetPhoto> builder)
+    {
+        builder.HasKey(photo => photo.GadgetId);
+        builder.HasOne<Gadget>()
+            .WithOne()
+            .HasForeignKey<GadgetPhoto>(photo => photo.GadgetId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(photo => photo.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Property(photo => photo.ContentType).HasMaxLength(32);
+    }
+}
+
 public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
 {
     public void Configure(EntityTypeBuilder<Activity> builder)

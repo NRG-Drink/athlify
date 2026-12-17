@@ -655,6 +655,30 @@ namespace Athlify.Model.Database.Migrations
                     b.ToTable("Gadgets");
                 });
 
+            modelBuilder.Entity("Athlify.Model.Gadgets.GadgetPhoto", b =>
+                {
+                    b.Property<int>("GadgetId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("GadgetId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("GadgetPhotos");
+                });
+
             modelBuilder.Entity("Athlify.Model.SavedViews.SavedView", b =>
                 {
                     b.Property<int>("Id")
@@ -1180,6 +1204,21 @@ namespace Athlify.Model.Database.Migrations
 
             modelBuilder.Entity("Athlify.Model.Gadgets.Gadget", b =>
                 {
+                    b.HasOne("Athlify.Model.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Athlify.Model.Gadgets.GadgetPhoto", b =>
+                {
+                    b.HasOne("Athlify.Model.Gadgets.Gadget", null)
+                        .WithOne()
+                        .HasForeignKey("Athlify.Model.Gadgets.GadgetPhoto", "GadgetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Athlify.Model.Users.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
