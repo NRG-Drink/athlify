@@ -180,6 +180,16 @@ tabs.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
 - Price, description and purchase date show in the showroom and the edit dialog.
+- The showroom shows `totalDistance` and `totalTime` (moving time, formatted with
+  `formatDuration`) of a bicycle or gadget. Both count only linked activities
+  ([ADR-030](../adr/ADR-030-equipment-totals-from-linked-activities.md)).
+- Mounting is a template for activities. `features/activities/mountedGadgets.ts`
+  holds the pure rule `gadgetIdsAfterBikeChange`: choosing a bicycle adds its
+  mounted gadgets (not those out of service or bought after the activity date),
+  changing or removing it removes the old bicycle's gadgets and keeps the others.
+  `ActivityEditDialog` and the bicycle cell of the Activities table
+  (`activityCellEdit`) apply it. The Activities and calendar page queries load
+  each gadget's `purchaseDate`, `deactivationDate` and `bikes` for it.
 - The query selects `Bike.hasPhoto` and `Gadget.hasPhoto`, never photo bytes.
   `equipmentPhotoApi` takes the kind (`bike` or `gadget`) and uses authenticated
   HTTP at `/api/bikes/{uid}/photo` or `/api/gadgets/{uid}/photo`, with the stable

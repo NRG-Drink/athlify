@@ -498,11 +498,20 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   of a topic that no chart shows yet. **(open)** Trial of issue 134; the fallback
   is a multi-select per chart card.
 
-**Total distance** — Calculated kilometers of a bicycle or gadget over its
-  active activities. A gadget also collects the activities of the bicycles it
-  is mounted on (inherited distance) from its purchase to its deactivation
-  date, each activity once, without a mounting date. See
-  [ADR-016](copilot/adr/ADR-016-equipment-usage-calculated-by-backend.md).
+**Total distance** — Calculated kilometers of a bicycle or gadget over the
+  active activities that link to it. Nothing is inherited from mounted
+  bicycles. See
+  [ADR-030](copilot/adr/ADR-030-equipment-totals-from-linked-activities.md).
+
+**Total time** — Calculated moving time of a bicycle or gadget over the
+  active activities that link to it (`totalTime`, seconds). A merged activity
+  counts once. See
+  [ADR-030](copilot/adr/ADR-030-equipment-totals-from-linked-activities.md).
+
+**Mounted on** — The link between a gadget and a bicycle. It is a template:
+  choosing the bicycle on an activity adds its mounted gadgets to the form.
+  It changes no total. See
+  [ADR-030](copilot/adr/ADR-030-equipment-totals-from-linked-activities.md).
 
 **Track Metrics** — Distance, time, elevation gain and speed. See
   [`CONCEPT.md`](concept/CONCEPT.md).

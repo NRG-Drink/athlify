@@ -16,7 +16,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-010](ADR-010-activity-and-event-value-domains.md) | Fixed value domains for mood, effort, wind and Event type | Proposed |
 | [ADR-026](ADR-026-mood-and-wind-as-integers.md) | Mood and wind are integers from 1 to 5 (supersedes the mood and wind part of ADR-010) | Proposed |
 | [ADR-015](ADR-015-validation-error-contract.md) | Validation errors name the input field and a stable rule; the client translates them | Proposed |
-| [ADR-016](ADR-016-equipment-usage-calculated-by-backend.md) | Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance | Proposed |
+| [ADR-016](ADR-016-equipment-usage-calculated-by-backend.md) | Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance (inheritance superseded by ADR-030) | Proposed |
 | [ADR-017](ADR-017-bicycle-photo-storage-and-transport.md) | Bicycle photos use owner-scoped PostgreSQL storage and authenticated HTTP | Proposed |
 | [ADR-018](ADR-018-saved-views-as-opaque-jsonb.md) | Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb` | Proposed |
 | [ADR-019](ADR-019-initial-presets-seeded-per-user.md) | Initial Dashboard presets are copied once into each user's own Saved views instead of being shared built-ins | Proposed |
@@ -26,6 +26,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-023](ADR-023-equipment-as-shared-abstraction.md) | Bicycles and gadgets are equipment in the API and the app; the tables stay separate (amends ADR-008) | Proposed |
 | [ADR-027](ADR-027-activity-types-as-user-records.md) | Activity and Event types are per-user records and optional (supersedes the type parts of ADR-010) | Proposed |
 | [ADR-029](ADR-029-playwright-end-to-end-tests.md) | Playwright runs a small end-to-end suite against the Compose stack | Proposed |
+| [ADR-030](ADR-030-equipment-totals-from-linked-activities.md) | Equipment totals count only linked activities; mounting pre-fills activities (supersedes the inheritance rule of ADR-016) | Proposed |
 
 ## When to create an ADR
 

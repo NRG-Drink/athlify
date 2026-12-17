@@ -277,14 +277,21 @@ values; they are not stored, and the Garage only displays them
 - The **total distance** of a bicycle is the sum of the distances of its
   active (not deleted) activities. A merged activity counts once, with its
   own distance and bicycle; its hidden originals do not count.
-- The total distance of a gadget counts the activities that list the gadget
-  and the activities of the bicycles it is currently mounted on, each activity
-  once. A ride names only its bicycle, so mounted parts such as a chain
-  still collect distance. A bicycle's activities count only from the gadget's
-  purchase date to its deactivation date, both days included (UTC); a missing
-  date leaves that side open. An activity that lists the gadget always counts.
-  The link has no mounting date: a gadget moved to another bicycle takes on
-  that bicycle's activities of the same period.
+- The total distance of a gadget is the sum of the distances of the active
+  activities that list the gadget. Nothing is inherited from the bicycles it
+  is mounted on, and the purchase and deactivation dates do not limit what
+  counts, so mounting, unmounting or moving a gadget changes no total
+  ([ADR-030](../copilot/adr/ADR-030-equipment-totals-from-linked-activities.md)).
+- The **total time** of a bicycle or gadget is the sum of the moving time of
+  the same activities; a merged activity counts once. The Garage shows it next
+  to the distance.
+- **Mounting is a template.** Choosing a bicycle on an activity (in the
+  activity dialog or by editing the cell in the table) adds the gadgets
+  mounted on it to the activity, where the user can remove them before
+  saving. Gadgets that are out of service, or were bought after the activity
+  date, are not added. Changing or removing the bicycle removes the old
+  bicycle's mounted gadgets and keeps the others; a gadget mounted on both
+  bicycles stays. Saved activities change only when the user edits them.
 - A maintenance cycle shows the **distance since service** (activities after
   the day of the last service, or all activities without one), the **days
   since service** (from the last service date, else from the purchase date,

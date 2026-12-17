@@ -111,7 +111,8 @@ src/backend/
   calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
-  - The fields: `Bike.totalDistance`, `Gadget.totalDistance`, and
+  - The fields: `Bike.totalDistance`, `Bike.totalTime`, `Gadget.totalDistance`,
+    `Gadget.totalTime` and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
     cycles, reading only the rides since their earliest last service (all
@@ -128,10 +129,12 @@ src/backend/
     it never shares the request context with sibling root fields; the owner
     filter still applies through `ICurrentUser`.
   - `EquipmentUsageQuery` loads projected activity rows.
-  - The rules live in the pure classes `EquipmentUsage` (a gadget counts its
-    own activities and those of its mounted bicycles between its purchase and
-    deactivation dates, each once) and
-    `MaintenanceDueCalculator`.
+  - The rules live in the pure classes `EquipmentUsage` (a bicycle or gadget
+    counts exactly the activities that link to it; mounting changes no total,
+    [ADR-030](../adr/ADR-030-equipment-totals-from-linked-activities.md)) and
+    `MaintenanceDueCalculator`. `EquipmentTotalsDataLoader` batches distance
+    and time per list. The migration `LinkMountedGadgetsToActivities` linked
+    each gadget to the activities it had inherited.
   - "Today" comes from `TimeProvider`.
 - `BikePhoto` is an owner-scoped one-to-one persistence record keyed by
   `BikeId`, not a GraphQL node. The bike exposes only batched

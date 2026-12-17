@@ -61,7 +61,7 @@ The frontend provides domain functions through an understandable, responsive use
   see invalid input under its field and learn what a delete removes;
 - see the Garage as a gallery of three sections (Bikes, Gadgets, Maintenance),
   each with its own Add and Out-of-service actions: bike cards with distance,
-  status and mounted gadgets, and compact gadget tiles with their bikes and
+  status and mounted gadgets (the showroom adds the moving time), and compact gadget tiles with their bikes and
   status;
 - edit a bicycle or gadget by selecting its data; select its picture, or follow its name in the Activities or Events
   table (`/garage/showroom?equipment=<id>`), to see it in the showroom: its details and
