@@ -61,7 +61,7 @@ connection).
   gadget with `name`, `intervalDistance` (km), `intervalDays`,
   `lastServiceDate` and `description`. At least one interval is set.
 - **Calculated equipment fields** (not stored, calculated per request):
-  - `totalDistance` of a bike and of a gadget;
+  - `totalDistance` and `totalTime` of a bike and of a gadget;
   - `distanceSinceService`, `daysSinceService` and `status`
     (`MaintenanceStatus`) of a maintenance cycle.
 

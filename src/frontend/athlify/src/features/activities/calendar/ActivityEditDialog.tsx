@@ -21,6 +21,8 @@ import {
   type ActivityInputErrors,
   type ActivityInputValues,
 } from '../activityInput'
+import { gadgetIdsAfterBikeChange, type MountableGadget } from '../mountedGadgets'
+import { parseDateTime } from '../../../lib/dates'
 import { ratingControl, ratingScales } from '../ratingScales'
 import { useActivityMutations } from '../useActivityMutations'
 import type { CalendarNode } from './useCalendarData'
@@ -30,6 +32,8 @@ interface Props {
   types: readonly PickerOption[]
   bikes: readonly PickerOption[]
   gadgets: readonly PickerOption[]
+  /** The gadgets with their bicycles: choosing a bicycle adds the ones mounted on it. */
+  mountable: readonly MountableGadget[]
   tags: readonly PickerOption[]
   onClose: () => void
   /** The activity was saved or deleted: the calendar reloads. */
@@ -42,6 +46,7 @@ export function ActivityEditDialog({
   types,
   bikes,
   gadgets,
+  mountable,
   tags,
   onClose,
   onChanged,
@@ -64,6 +69,19 @@ export function ActivityEditDialog({
 
   const set = <K extends keyof ActivityInputValues>(key: K, value: ActivityInputValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }))
+
+  const changeBike = (bikeId: string) =>
+    setValues((current) => ({
+      ...current,
+      bikeId,
+      gadgetIds: gadgetIdsAfterBikeChange({
+        previousBikeId: current.bikeId,
+        nextBikeId: bikeId,
+        gadgetIds: current.gadgetIds,
+        gadgets: mountable,
+        activityDate: parseDateTime(current.date) ?? new Date(activity.date),
+      }),
+    }))
 
   const submit = () => {
     const found = validate(values, t)
@@ -228,7 +246,7 @@ export function ActivityEditDialog({
               <EntityPickerField
                 label={t('activities.columns.bike')}
                 value={values.bikeId}
-                onChange={(value) => set('bikeId', value)}
+                onChange={changeBike}
                 options={bikes}
               />
               {gadgets.length > 0 && (

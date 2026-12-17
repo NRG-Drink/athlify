@@ -554,8 +554,8 @@
         "deleteFailed": "Eintrag konnte nicht gelöscht werden."
       },
       "form": {
-        "purchaseDateRideHint": "Fahrten montierter Fahrräder zählen ab diesem Tag.",
-        "deactivationDateRideHint": "Fahrten montierter Fahrräder zählen bis und mit diesem Tag.",
+        "purchaseDateRideHint": "Montierte Zubehörteile werden erst bei Aktivitäten ab diesem Tag vorgeschlagen.",
+        "deactivationDateRideHint": "Nach diesem Tag werden montierte Zubehörteile nicht mehr vorgeschlagen.",
         "sections": {
           "bike": "Fahrrad",
           "gadget": "Gadget",
@@ -588,6 +588,7 @@
       "showroom": {
         "back": "Zurück zur Garage",
         "distance": "Distanz",
+        "time": "Fahrzeit",
         "maintenance": "Wartung",
         "age": {
           "label": "Alter",
@@ -599,7 +600,6 @@
         },
         "purchased": "Gekauft am {{date}}",
         "price": "Preis {{price}}",
-        "noPurchaseDate": "Kein Kaufdatum: Alle Fahrten der zugehörigen Fahrräder zählen.",
         "addInterval": "Wartungsintervall für {{name}} hinzufügen",
         "mount": {
           "bike": {

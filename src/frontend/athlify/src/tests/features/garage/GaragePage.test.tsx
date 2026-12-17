@@ -595,6 +595,8 @@ describe('showroom', () => {
     expect(screen.queryByRole('button', { name: /ausser Betrieb|Inaktive/i })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Fahrrad hinzufügen' })).toBeNull()
     expect(screen.getByText('Gekauft am 12.09.2026')).toBeVisible()
+    expect(screen.getByText('Fahrzeit')).toBeVisible()
+    expect(screen.getByText('45:00:00')).toBeVisible()
   })
 
   it('puts a gadget first and shows the bikes it is mounted on', async () => {
@@ -607,9 +609,7 @@ describe('showroom', () => {
     expect(section('Fahrräder').queryByRole('button', { name: /^Stadtvelo/ })).toBeNull()
     expect(section('Wartung').getByRole('heading', { name: 'Kette reinigen' })).toBeVisible()
     expect(screen.getByText('Unbekannt')).toBeVisible()
-    expect(
-      screen.getByText('Kein Kaufdatum: Alle Fahrten der zugehörigen Fahrräder zählen.'),
-    ).toBeVisible()
+    expect(screen.queryByText(/Kein Kaufdatum/)).toBeNull()
   })
 
   it('returns to the gallery from the first section', async () => {

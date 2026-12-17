@@ -65,8 +65,8 @@ describe('equipment form', () => {
   it.each([
     [
       'Gadget hinzufügen',
-      'Fahrten montierter Fahrräder zählen ab diesem Tag.',
-      'Fahrten montierter Fahrräder zählen bis und mit diesem Tag.',
+      'Montierte Zubehörteile werden erst bei Aktivitäten ab diesem Tag vorgeschlagen.',
+      'Nach diesem Tag werden montierte Zubehörteile nicht mehr vorgeschlagen.',
     ],
     ['Fahrrad hinzufügen', '', ''],
   ])('describes the dates after «%s»', async (command, purchase, deactivation) => {

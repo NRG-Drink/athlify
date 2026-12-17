@@ -68,6 +68,7 @@ const pageQuery = graphql`
         uid
         hasPhoto
         totalDistance
+        totalTime
       }
       pageInfo {
         hasNextPage
@@ -79,6 +80,7 @@ const pageQuery = graphql`
         uid
         hasPhoto
         totalDistance
+        totalTime
         bikes {
           id
           nickname

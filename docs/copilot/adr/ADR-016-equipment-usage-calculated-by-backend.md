@@ -1,7 +1,7 @@
 # ADR-016: Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance
 
 **Date**: 2026-11-29
-**Status**: Proposed
+**Status**: Proposed; the inheritance of mounted bicycle activities is superseded by [ADR-030](ADR-030-equipment-totals-from-linked-activities.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context

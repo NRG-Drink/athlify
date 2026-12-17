@@ -10,5 +10,6 @@ public static partial class EquipmentInterfaceType
     {
         descriptor.Ignore(x => x.UserId);
         descriptor.Field("totalDistance").Type<NonNullType<FloatType>>();
+        descriptor.Field("totalTime").Type<NonNullType<IntType>>();
     }
 }

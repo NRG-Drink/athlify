@@ -72,6 +72,11 @@ const pageQuery = graphql`
         brand
         model
         nickname
+        purchaseDate
+        deactivationDate
+        bikes {
+          id
+        }
       }
     }
     tags(first: 200) {
@@ -319,6 +324,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
           types={pickerChoices.types}
           bikes={pickerChoices.bikes}
           gadgets={pickerChoices.gadgets}
+          mountable={options.gadgets?.nodes ?? []}
           tags={pickerChoices.tags}
           onClose={() => setEditing(null)}
           onChanged={reload}

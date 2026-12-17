@@ -32,6 +32,7 @@ import { ActivityMergeCreateDialog } from './ActivityMergeCreateDialog'
 import { ActivityMergeDialog } from './ActivityMergeDialog'
 import { useActivitiesRows } from './useActivitiesRows'
 import { useActivityMergeMutations } from './useActivityMergeMutations'
+import type { MountableGadget } from './mountedGadgets'
 import { useActivityRowActions } from './useActivityRowActions'
 import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
 
@@ -119,6 +120,8 @@ interface ActivitiesTableProps {
   bikeRecords: readonly BikeRecord[]
   gadgets: readonly FilterOption[]
   gadgetRecords: readonly ActivityRow['gadgets'][number][]
+  /** The gadgets with the bicycles they are mounted on. */
+  mountable: readonly MountableGadget[]
   tags: readonly FilterOption[]
   tagRecords: readonly ActivityRow['tags'][number][]
   onCreateTag: (name: string, onCreated: (id: string) => void) => void
@@ -148,6 +151,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   bikeRecords,
   gadgets,
   gadgetRecords,
+  mountable,
   tags,
   tagRecords,
   onCreateTag,
@@ -195,6 +199,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     result,
     reloadRows,
     pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: removePinnedActivity },
+    mountable,
   })
 
   const {
