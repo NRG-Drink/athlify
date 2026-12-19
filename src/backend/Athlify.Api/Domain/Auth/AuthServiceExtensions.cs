@@ -1,6 +1,5 @@
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -14,7 +13,7 @@ public static class AuthServiceExtensions
     {
         services
             .AddHttpContextAccessor()
-            .AddAuthorization(ConfigureAuthorization)
+            .AddAuthorization()
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
 
@@ -77,12 +76,6 @@ public static class AuthServiceExtensions
         builder.MapGet("/setup/status", setup.GetStatusAsync).AllowAnonymous();
         builder.MapPost("/setup", setup.SetupAsync).AllowAnonymous();
         return builder;
-    }
-
-    private static void ConfigureAuthorization(AuthorizationOptions options)
-    {
-        options.AddPolicy("Admin", policy => policy.RequireRole(nameof(UserRole.Admin)));
-        options.AddPolicy("User", policy => policy.RequireRole(nameof(UserRole.User)));
     }
 
     private static void ConfigureJwtBearer(JwtBearerOptions options, JwtOptions jwtOptions)
