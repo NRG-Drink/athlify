@@ -76,11 +76,7 @@ public sealed class SignInLimiter(
         if (!counter.IsReported)
         {
             counter.IsReported = true;
-            logger.LogWarning(
-                "Too many failed sign-ins: the limit per {LimitKind} is reached for {ClientAddress} until {BlockedUntil:u}.",
-                kind,
-                client,
-                counter.ExpiresAt);
+            logger.SignInLimitReached(kind, client, counter.ExpiresAt);
         }
 
         return counter.ExpiresAt - now;

@@ -227,10 +227,7 @@ public sealed class TokenService(
             throw new InvalidOperationException("Active refresh token could not be consumed.");
         }
 
-        logger.LogWarning(
-            "Refresh token reuse detected for user {UserId}; revoking token family {FamilyId}.",
-            currentToken.UserId,
-            currentToken.FamilyId);
+        logger.RefreshTokenReused(currentToken.UserId, currentToken.FamilyId);
         await RevokeTokenFamilyAsync(currentToken.FamilyId, ip, RefreshToken.RevokeReason.ReuseDetected, cancellationToken);
         cookieService.DeleteRefreshTokenCookie(httpContext);
     }

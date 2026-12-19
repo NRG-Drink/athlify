@@ -28,7 +28,7 @@ public static class HealthEndpointExtensions
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(exception, "Readiness check could not read the database.");
+            logger.ReadinessCheckFailed(exception);
             return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
     }

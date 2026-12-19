@@ -28,13 +28,10 @@ public sealed class SetupState(ILogger<SetupState> logger)
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(exception, "The setup state could not be read at startup.");
+            logger.SetupStateUnreadable(exception);
         }
 
-        logger.LogWarning(
-            "Athlify has no Administrator yet. Open the application and enter this setup token to create the first Administrator: {SetupToken} " +
-            "The token changes with every start and stops working once the setup is complete.",
-            _token);
+        logger.SetupTokenIssued(_token);
     }
 
     public async Task<bool> IsInitializedAsync(AthlifyDbContext db, CancellationToken cancellationToken)

@@ -13,7 +13,8 @@ public sealed class WahooConnections(
     WahooTokenCipher cipher,
     WahooStateSigner stateSigner,
     WahooRefreshLocks locks,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<WahooConnections> logger)
 {
     private const int MaxRedirectUriLength = 500;
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromMinutes(1);
@@ -99,6 +100,7 @@ public sealed class WahooConnections(
         }
         catch (WahooApiException exception)
         {
+            logger.RequestFailed(exception, "connecting", userId);
             throw ToError(exception);
         }
 
@@ -155,6 +157,7 @@ public sealed class WahooConnections(
         }
         catch (WahooApiException exception)
         {
+            logger.RequestFailed(exception, "checking the connection", userId);
             if (exception.Failure is WahooFailure.Unauthorized or WahooFailure.TokenUnreadable)
             {
                 await RemoveConnectionAsync(db, userId, cancellationToken);
@@ -198,6 +201,7 @@ public sealed class WahooConnections(
         }
         catch (WahooApiException exception)
         {
+            logger.RequestFailed(exception, "disconnecting", userId);
             return exception.Failure == WahooFailure.Unauthorized;
         }
     }

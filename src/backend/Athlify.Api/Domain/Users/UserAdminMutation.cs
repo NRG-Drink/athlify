@@ -17,7 +17,8 @@ public sealed partial class UserAdminMutation(
     UserAdminRules userAdminRules,
     UserAdminValidation userAdminValidation,
     UserDataDeletion userDataDeletion,
-    NewUserSetup newUserSetup)
+    NewUserSetup newUserSetup,
+    ILogger<UserAdminMutation> logger)
 {
     [Authorize(Roles = [nameof(UserRole.Admin)])]
     public async Task<User> CreateUser(
@@ -27,7 +28,7 @@ public sealed partial class UserAdminMutation(
         IHashService hashService,
         CancellationToken cancellationToken)
     {
-        await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
+        var admin = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
         userAdminValidation.ThrowIfInvalid(input);
 
         var username = input.Username.Trim();
@@ -61,6 +62,7 @@ public sealed partial class UserAdminMutation(
             throw;
         }
 
+        logger.UserCreated(admin.Id, user.Id, user.Role);
         return user;
     }
 
@@ -76,15 +78,18 @@ public sealed partial class UserAdminMutation(
         CancellationToken cancellationToken)
     {
         var clientIp = ipService.GetIpAddress(httpContextAccessor.HttpContext);
+        (int AdminId, UserRole OldRole)? roleChange = null;
 
-        return await InSerializableTransactionAsync(db, async () =>
+        var updated = await InSerializableTransactionAsync(db, async () =>
         {
+            roleChange = null;
             var caller = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
             userAdminValidation.ThrowIfInvalid(input);
             var target = await FindAsync(db, id, cancellationToken);
 
             if (input.Role is { } newRole && newRole != target.Role)
             {
+                roleChange = (caller.Id, target.Role);
                 var adminCount = await adminUsers.All(db).CountAsync(u => u.Role == UserRole.Admin, cancellationToken);
                 userAdminRules.CheckRoleChange(caller.Id, target, newRole, adminCount);
                 target.Role = newRole;
@@ -103,6 +108,13 @@ public sealed partial class UserAdminMutation(
             await db.SaveChangesAsync(cancellationToken);
             return target;
         }, cancellationToken);
+
+        if (roleChange is { } change)
+        {
+            logger.RoleChanged(change.AdminId, updated.Id, change.OldRole, updated.Role);
+        }
+
+        return updated;
     }
 
     [Authorize(Roles = [nameof(UserRole.Admin)])]
@@ -117,7 +129,7 @@ public sealed partial class UserAdminMutation(
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
-        await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
+        var admin = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
         userAdminValidation.ThrowIfInvalid(input);
 
         var target = await FindAsync(db, id, cancellationToken);
@@ -125,6 +137,7 @@ public sealed partial class UserAdminMutation(
 
         await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
             db, target.Id, ipService.GetIpAddress(httpContextAccessor.HttpContext), cancellationToken: cancellationToken);
+        logger.PasswordReset(admin.Id, target.Id);
         return target;
     }
 
@@ -141,7 +154,7 @@ public sealed partial class UserAdminMutation(
         userAdminRules.CheckDelete(admin.Id, id);
         await wahooConnections.TryDeauthorizeAsync(db, id, cancellationToken);
 
-        return await InSerializableTransactionAsync(db, async () =>
+        var deletedId = await InSerializableTransactionAsync(db, async () =>
         {
             var caller = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
             userAdminRules.CheckDelete(caller.Id, id);
@@ -152,6 +165,9 @@ public sealed partial class UserAdminMutation(
             await db.SaveChangesAsync(cancellationToken);
             return id;
         }, cancellationToken);
+
+        logger.UserDeleted(admin.Id, deletedId);
+        return deletedId;
     }
 
     private static Task LockUserRowAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)

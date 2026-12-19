@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>Creates the first Administrator while none exists.</summary>
-public sealed class FirstAdminCreator(SetupState setupState, IHashService hashService, NewUserSetup newUserSetup)
+public sealed class FirstAdminCreator(
+    SetupState setupState,
+    IHashService hashService,
+    NewUserSetup newUserSetup,
+    ILogger<FirstAdminCreator> logger)
 {
     /// <summary>Key of the PostgreSQL advisory lock that serializes the first-run setup.</summary>
     private const long AdvisoryLockKey = 1010101;
@@ -55,7 +59,13 @@ public sealed class FirstAdminCreator(SetupState setupState, IHashService hashSe
                 return true;
             }, cancellationToken);
 
-            return saved ? FirstAdminResult.Created : outcome;
+            if (!saved)
+            {
+                return outcome;
+            }
+
+            logger.FirstAdminCreated(user.Id);
+            return FirstAdminResult.Created;
         }
         catch (DbUpdateException)
         {

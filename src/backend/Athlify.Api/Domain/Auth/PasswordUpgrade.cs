@@ -31,7 +31,7 @@ public sealed class PasswordUpgrade(IHashService hashService, ILogger<PasswordUp
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Could not upgrade the password hash of user {UserId}.", user.Id);
+            logger.PasswordUpgradeFailed(exception, user.Id);
             return null;
         }
     }

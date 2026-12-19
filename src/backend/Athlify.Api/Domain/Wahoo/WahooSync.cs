@@ -13,13 +13,14 @@ public sealed class WahooSync(
     IWahooApi api,
     WahooConnections connections,
     WahooImportPlanner planner,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<WahooSync> logger)
 {
     private const int PageSize = 100;
     private const int MaxPages = 200;
 
     public Task<WahooImportPlan> PreviewAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
-        => RecordFailureAsync(db, async () =>
+        => RecordFailureAsync(db, userId, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             if (plan.IsEmpty)
@@ -36,7 +37,7 @@ public sealed class WahooSync(
         int userId,
         IReadOnlyList<WahooDecision> decisions,
         CancellationToken cancellationToken)
-        => RecordFailureAsync(db, async () =>
+        => RecordFailureAsync(db, userId, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             var outcome = await ApplyAsync(db, plan, decisions, cancellationToken);
@@ -227,6 +228,7 @@ public sealed class WahooSync(
 
     private async Task<T> RecordFailureAsync<T>(
         AthlifyDbContext db,
+        int userId,
         Func<Task<T>> synchronize,
         CancellationToken cancellationToken)
     {
@@ -236,6 +238,7 @@ public sealed class WahooSync(
         }
         catch (WahooApiException exception)
         {
+            logger.RequestFailed(exception, "synchronizing", userId);
             var code = connections.ErrorCode(exception.Failure, DomainGraphQLException.WahooAuthorizationRevokedCode);
             await SaveFailureAsync(db, code, cancellationToken);
             throw DomainGraphQLException.Wahoo(code);

@@ -19,14 +19,11 @@ public class DatabaseSchemaTests
         private readonly string _connectionString = $"Data Source=schema-tests-{Guid.NewGuid()};Mode=Memory;Cache=Shared";
         private SqliteConnection? _keepAlive;
 
-        public CollectingLoggerProvider Log { get; } = new();
-
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Database:AutoMigrate"] = "false" }));
-            builder.ConfigureServices(services => services.AddSingleton<ILoggerProvider>(Log));
         }
 
         protected override void ConfigureDatabase(IServiceCollection services)

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Domain.Users;
 
 [MutationType]
-public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
+public sealed partial class UserMutation(UpdateMeValidation updateMeValidation, ILogger<UserMutation> logger)
 {
     public async Task<User> UpdateMe(
         UpdateMeInput input,
@@ -54,6 +54,12 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         user.PasswordHash = hashService.HashPassword(change.NewPassword);
         var saved = await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
             db, userId, ipService.GetIpAddress(httpContextAccessor.HttpContext), verifiedHash, cancellationToken);
-        return saved ? user : throw DomainGraphQLException.CurrentPasswordIncorrect();
+        if (!saved)
+        {
+            throw DomainGraphQLException.CurrentPasswordIncorrect();
+        }
+
+        logger.PasswordChanged(userId);
+        return user;
     }
 }

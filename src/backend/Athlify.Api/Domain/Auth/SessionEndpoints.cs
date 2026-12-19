@@ -1,5 +1,6 @@
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,7 @@ public sealed class SessionEndpoints
         [FromServices] PasswordUpgrade passwordUpgrade,
         [FromServices] SignInLimiter signInLimiter,
         [FromServices] AthlifyDbContext db,
+        [FromServices] ILogger<SessionEndpoints> logger,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
@@ -50,6 +52,7 @@ public sealed class SessionEndpoints
                 var verification = hashService.VerifyPassword(input.Password, dbUser?.PasswordHash);
                 if (verification == PasswordVerificationResult.Failed)
                 {
+                    LogFailedSignIn(logger, dbUser, ipAddress);
                     return Results.Unauthorized();
                 }
 
@@ -65,6 +68,7 @@ public sealed class SessionEndpoints
                 if (refreshToken is not null)
                 {
                     cookieService.SetRefreshTokenCookie(httpContext, refreshToken);
+                    logger.SignedIn(dbUser.Id);
                     return Results.Ok(tokenService.GenerateAccessToken(dbUser));
                 }
             }
@@ -101,6 +105,7 @@ public sealed class SessionEndpoints
         [FromServices] IpService ipService,
         [FromServices] IHashService hashService,
         [FromServices] AthlifyDbContext db,
+        [FromServices] ILogger<SessionEndpoints> logger,
         CancellationToken cancellationToken)
     {
         var refreshToken = cookieService.GetRefreshTokenCookie(httpContext);
@@ -112,10 +117,23 @@ public sealed class SessionEndpoints
             {
                 var ip = ipService.GetIpAddress(httpContext);
                 await tokenService.RevokeTokenFamilyAsync(stored.FamilyId, ip, RefreshToken.RevokeReason.Logout, cancellationToken);
+                logger.SignedOut(stored.UserId, stored.FamilyId);
             }
         }
 
         cookieService.DeleteRefreshTokenCookie(httpContext);
         return Results.Ok();
+    }
+
+    private static void LogFailedSignIn(ILogger logger, User? user, string clientAddress)
+    {
+        if (user is null)
+        {
+            logger.SignInFailedForUnknownUser(clientAddress);
+        }
+        else
+        {
+            logger.SignInFailed(user.Id, clientAddress);
+        }
     }
 }

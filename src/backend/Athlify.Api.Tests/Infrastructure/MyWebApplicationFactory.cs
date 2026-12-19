@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests.Infrastructure;
@@ -15,6 +16,8 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
 {
     /// <summary>Satisfies Aspire's startup check; the test host replaces the provider.</summary>
     private const string UnusedConnectionString = "Host=localhost;Database=unused";
+
+    public CollectingLoggerProvider Log { get; } = new();
 
     protected override void ConfigureStartupConfiguration(IConfigurationBuilder configurationBuilder)
     {
@@ -35,6 +38,7 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         builder.ConfigureServices(services =>
         {
             ConfigureDatabase(services);
+            services.AddSingleton<ILoggerProvider>(Log);
             services.RemoveAll<ICurrentUser>();
             services.AddScoped<ICurrentUser, TestCurrentUser>();
             services.AddAuthentication(options =>
