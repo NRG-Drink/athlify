@@ -50,10 +50,12 @@ src/backend/
 ├── Athlify.slnx                    # solution (model, API, seed tool, tests)
 ├── dotnet-tools.json               # pinned dotnet-ef tool
 ├── Athlify.Api/
-│   ├── Program.cs                  # DI, DbContext (not pooled), GraphQL, cost limits, migrate/provision
-│   ├── Database/                   # DatabaseSchema: whether the database matches the migrations
+│   ├── Program.cs                  # only calls the Add…/Use…/Map… extension methods below
+│   ├── Database/                   # DbContext (not pooled), DatabaseOptions, startup migration, DatabaseSchema
+│   ├── Hosting/                    # GraphQL server and limits, frontend dev CORS, health endpoints
 │   ├── Domain/
-│   │   ├── Common/                 # DomainErrors, the DomainException error filter, ValidationErrors, Projection
+│   │   ├── DomainServiceExtensions.cs  # calls each area's <X>ServiceExtensions
+│   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, extensions
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
@@ -69,6 +71,14 @@ src/backend/
 
 - Target framework: `net10.0`, with nullable reference types and implicit
   usings enabled.
+- Configuration: every section has an options class with a `SectionName`
+  constant (`DatabaseOptions`, `JwtOptions`, `SignInLimitOptions`,
+  `PasswordPolicyOptions`, `WahooOptions`, `DevelopmentUserOptions`),
+  registered with `AddOptions<T>().BindConfiguration(T.SectionName)`,
+  validated at start where it has rules, and read through `IOptions<T>`. The
+  only value read directly is the `POSTGRES_PASSWORD` environment variable,
+  which Docker Compose shares with the database container
+  (`Database/DatabaseServiceExtensions.cs`).
 - Hot Chocolate source generation: `[QueryType]` / `[MutationType]` static
   partial classes are registered through `AddTypes()`, which is generated
   from `[assembly: Module("Types")]`.
@@ -85,12 +95,13 @@ src/backend/
   attributes except `[ID]` on `Entity.Id`. The **input** (`XInput`) is the only write model. How the API
   shows an entity (Relay node, hidden fields, filters) is configured in its
   `XObjectType` class. Output DTOs are only added where the data is not an
-  entity, such as the future Dashboard results. One file per task:
-  `X.cs` (entity, in `Athlify.Model`), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
-  resolvers (`XQueries.cs`, `XMutations.cs`, `XNode.cs`, or one `XResolvers.cs`
-  while it stays short). Bicycles and gadgets share the unmapped `Equipment`
+  entity, such as the future Dashboard results. Every file holds one type, and
+  each area uses the same names: `X.cs` (entity, in `Athlify.Model`),
+  `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, `XQuery.cs`,
+  `XMutation.cs`, `XNode.cs`, `XCrud.cs`, `XDataLoader.cs`, `XEndpoints.cs`
+  (REST) and `XServiceExtensions.cs` (DI registration and endpoint mapping). Bicycles and gadgets share the unmapped `Equipment`
   base, the GraphQL interface `Equipment`, `EquipmentCrud` and
-  `EquipmentDistanceDataLoader`
+  `EquipmentTotalsDataLoader`
   ([ADR-023](../adr/ADR-023-equipment-as-shared-abstraction.md)).
 - Ownership: `AthlifyDbContext` hides other users' records with the named
   query filter `Owner` and assigns new records to the signed-in user. The user
@@ -124,7 +135,7 @@ src/backend/
     records are then loaded with the GraphQL selection. It puts the page's
     progress into the DataLoader's cache, so it is not calculated twice.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
-    cycle id and registered in `Program.cs`, batch each field type for a
+    cycle id and registered in `Hosting/GraphQLServiceExtensions.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
     it never shares the request context with sibling root fields; the owner
     filter still applies through `ICurrentUser`.
@@ -184,7 +195,7 @@ src/backend/
 - Validation rejects invalid input with `VALIDATION_ERROR`, with the input
   field in `extensions.field` where one applies, a stable `extensions.rule`
   for every rule other than "required" and the limit as a further extension
-  (for example `maxLength`); `ValidationErrors` (`Domain/Common/DomainErrors.cs`)
+  (for example `maxLength`); `ValidationErrors` (`Domain/Common/ValidationErrors.cs`)
   builds these errors and validators keep their rule ids as public constants
   ([ADR-015](../adr/ADR-015-validation-error-contract.md),
   [API errors](../../concept/api-design.md)); a missing user
@@ -266,7 +277,7 @@ Each area should separate domain logic, data access and presentation so that per
 - **Responsibility**: Enforce ownership, calculations, synchronization and
   domain invariants for Activities, Dashboard, Garage, Body-Stats and Events.
 - **Interfaces**: Resolvers per area plus small domain modules where rules
-  span records (for example `ActivityMerging`, `Links`).
+  span records (for example `ActivityMerging`, `LinkExtensions`).
 - **Data ownership**: Personal domain records belong to one user context.
 
 ### Persistence

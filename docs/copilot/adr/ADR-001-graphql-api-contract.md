@@ -58,7 +58,7 @@ and its tests already use this contract, so continuing avoids rework.
 
 ## Implementation Notes
 
-- The endpoint is mapped at `/graphql` in `src/backend/Athlify.Api/Program.cs`.
+- The endpoint is mapped at `/graphql` in `src/backend/Athlify.Api/Hosting/GraphQLServiceExtensions.cs` (called from `Program.cs`).
 - Queries and mutations are declared with `[QueryType]` / `[MutationType]`
   static partial classes and registered through the generated `AddTypes()`.
 - The frontend GraphQL client library is not yet chosen.
