@@ -8,7 +8,7 @@ internal sealed class TestRuntimeConfiguration(
     string? environmentName,
     string? defaultConnectionName = null) : ISeedRuntimeConfiguration
 {
-    public Dictionary<string, string> Connections { get; } = [];
+    public Dictionary<string, string> Connections { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? ConnectionString { get; } = connectionString;
     public string? EnvironmentName { get; } = environmentName;
     public string? DefaultConnectionName { get; } = defaultConnectionName;
