@@ -1,7 +1,7 @@
-using System.Net;
 using Athlify.Api.Domain.Auth;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 

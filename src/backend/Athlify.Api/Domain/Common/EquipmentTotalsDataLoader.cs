@@ -29,5 +29,5 @@ public sealed class EquipmentTotalsDataLoader(
     }
 
     private static List<int> IdsOf(IReadOnlyList<EquipmentKey> keys, EquipmentKind kind)
-        => keys.Where(key => key.Kind == kind).Select(key => key.Id).Distinct().ToList();
+        => [.. keys.Where(key => key.Kind == kind).Select(key => key.Id).Distinct()];
 }

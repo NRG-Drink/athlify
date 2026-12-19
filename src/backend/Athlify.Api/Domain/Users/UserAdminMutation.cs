@@ -1,14 +1,14 @@
-using System.Data;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Wahoo;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using HotChocolate.Authorization;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Athlify.Model.Auth;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
+using System.Data;
 
 namespace Athlify.Api.Domain.Users;
 
@@ -166,8 +166,8 @@ public sealed partial class UserAdminMutation(
     private static Task<T> InSerializableTransactionAsync<T>(
         AthlifyDbContext db,
         Func<Task<T>> work,
-        CancellationToken cancellationToken) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        CancellationToken cancellationToken)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             for (var attempt = 1; ; attempt++)
             {
@@ -186,14 +186,14 @@ public sealed partial class UserAdminMutation(
             }
         });
 
-    private static bool IsSerializationFailure(Exception exception) =>
-        (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState
+    private static bool IsSerializationFailure(Exception exception)
+        => (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState
             == PostgresErrorCodes.SerializationFailure;
 
-    private Task<bool> UsernameTakenAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken) =>
-        adminUsers.All(db).AnyAsync(u => u.Username == username, cancellationToken);
+    private Task<bool> UsernameTakenAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken)
+        => adminUsers.All(db).AnyAsync(u => u.Username == username, cancellationToken);
 
-    private async Task<User> FindAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken) =>
-        await adminUsers.All(db).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
+    private async Task<User> FindAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken)
+        => await adminUsers.All(db).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
             ?? throw DomainErrors.Validation("The user was not found.");
 }

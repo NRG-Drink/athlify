@@ -8,8 +8,8 @@ public class DueMaintenanceCountTests
 {
     private const string CountQuery = "query { dueMaintenanceCycleCount }";
 
-    private static async Task<int> CountAsync(HttpClient client) =>
-        (await DataAsync(client, CountQuery)).GetProperty("dueMaintenanceCycleCount").GetInt32();
+    private static async Task<int> CountAsync(HttpClient client)
+        => (await DataAsync(client, CountQuery)).GetProperty("dueMaintenanceCycleCount").GetInt32();
 
     private static async Task DueCycleAsync(HttpClient client)
     {
@@ -50,7 +50,7 @@ public class DueMaintenanceCountTests
             .Select(cycle => cycle.GetProperty("status").GetString())
             .ToList();
 
-        await Assert.That(statuses).IsEquivalentTo(new[] { "DUE", "DUE", "DUE_SOON", "OK", "UNKNOWN", "INACTIVE" });
+        await Assert.That(statuses).IsEquivalentTo(["DUE", "DUE", "DUE_SOON", "OK", "UNKNOWN", "INACTIVE"]);
         await Assert.That(await CountAsync(client)).IsEqualTo(2);
     }
 

@@ -26,38 +26,38 @@ public static class DomainErrors
     public const string WahooAuthorizationRevokedCode = "WAHOO_AUTHORIZATION_REVOKED";
     public const string WahooSyncConflictCode = "WAHOO_SYNC_CONFLICT";
 
-    public static GraphQLException Validation(string message) =>
-        new(ErrorBuilder.New().SetMessage(message).SetCode(ValidationCode).Build());
+    public static GraphQLException Validation(string message)
+        => new(ErrorBuilder.New().SetMessage(message).SetCode(ValidationCode).Build());
 
-    public static GraphQLException CurrentPasswordIncorrect() =>
-        WithField("The current password is incorrect.", CurrentPasswordIncorrectCode, "currentPassword");
+    public static GraphQLException CurrentPasswordIncorrect()
+        => WithField("The current password is incorrect.", CurrentPasswordIncorrectCode, "currentPassword");
 
-    public static GraphQLException Forbidden() =>
-        new(ErrorBuilder.New().SetMessage("Only administrators may do this.").SetCode(ForbiddenCode).Build());
+    public static GraphQLException Forbidden()
+        => new(ErrorBuilder.New().SetMessage("Only administrators may do this.").SetCode(ForbiddenCode).Build());
 
-    public static GraphQLException UsernameTaken() =>
-        WithField("This username is already taken.", UsernameTakenCode, "username");
+    public static GraphQLException UsernameTaken()
+        => WithField("This username is already taken.", UsernameTakenCode, "username");
 
-    public static GraphQLException LastAdmin() =>
-        WithField("At least one administrator must remain.", LastAdminCode, "role");
+    public static GraphQLException LastAdmin()
+        => WithField("At least one administrator must remain.", LastAdminCode, "role");
 
-    public static GraphQLException CannotChangeOwnRole() =>
-        WithField("You cannot change your own role.", CannotChangeOwnRoleCode, "role");
+    public static GraphQLException CannotChangeOwnRole()
+        => WithField("You cannot change your own role.", CannotChangeOwnRoleCode, "role");
 
-    public static GraphQLException CannotDeleteSelf() =>
-        new(ErrorBuilder.New()
+    public static GraphQLException CannotDeleteSelf()
+        => new(ErrorBuilder.New()
             .SetMessage("You cannot delete your own account.")
             .SetCode(CannotDeleteSelfCode)
             .Build());
 
-    public static GraphQLException NotAuthenticated() =>
-        new(ErrorBuilder.New().SetMessage("No user is signed in.").SetCode(NotAuthenticatedCode).Build());
+    public static GraphQLException NotAuthenticated()
+        => new(ErrorBuilder.New().SetMessage("No user is signed in.").SetCode(NotAuthenticatedCode).Build());
 
-    public static GraphQLException Wahoo(string code) =>
-        new(ErrorBuilder.New().SetMessage("The Wahoo connection failed.").SetCode(code).Build());
+    public static GraphQLException Wahoo(string code)
+        => new(ErrorBuilder.New().SetMessage("The Wahoo connection failed.").SetCode(code).Build());
 
-    private static GraphQLException WithField(string message, string code, string field) =>
-        new(ErrorBuilder.New().SetMessage(message).SetCode(code).SetExtension("field", field).Build());
+    private static GraphQLException WithField(string message, string code, string field)
+        => new(ErrorBuilder.New().SetMessage(message).SetCode(code).SetExtension("field", field).Build());
 }
 
 /// <summary>Collects validation messages so that a client sees every problem of an input at once.</summary>
@@ -68,8 +68,8 @@ public sealed class ValidationErrors
 
     private readonly List<IError> _errors = [];
 
-    public void Add(string message) =>
-        _errors.Add(ErrorBuilder.New().SetMessage(message).SetCode(DomainErrors.ValidationCode).Build());
+    public void Add(string message)
+        => _errors.Add(ErrorBuilder.New().SetMessage(message).SetCode(DomainErrors.ValidationCode).Build());
 
     public void Add(string message, string field, string? rule = null, params (string Name, object Value)[] extensions)
     {
@@ -77,26 +77,43 @@ public sealed class ValidationErrors
             .SetMessage(message)
             .SetCode(DomainErrors.ValidationCode)
             .SetExtension("field", field);
-        if (rule is not null) error.SetExtension("rule", rule);
-        foreach (var (name, value) in extensions) error.SetExtension(name, value);
+        if (rule is not null)
+        {
+            error.SetExtension("rule", rule);
+        }
+
+        foreach (var (name, value) in extensions)
+        {
+            error.SetExtension(name, value);
+        }
+
         _errors.Add(error.Build());
     }
 
     public void AddIf(bool condition, string message)
     {
-        if (condition) Add(message);
+        if (condition)
+        {
+            Add(message);
+        }
     }
 
     public void AddIf(bool condition, string message, string field, string rule)
     {
-        if (condition) Add(message, field, rule);
+        if (condition)
+        {
+            Add(message, field, rule);
+        }
     }
 
     public void Text(string? value, string field, int maxLength, bool required)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            if (required) Add($"{field} is required.", field);
+            if (required)
+            {
+                Add($"{field} is required.", field);
+            }
         }
         else if (value.Length > maxLength)
         {
@@ -108,7 +125,10 @@ public sealed class ValidationErrors
 
     public void ThrowIfAny()
     {
-        if (_errors.Count > 0) throw ToException();
+        if (_errors.Count > 0)
+        {
+            throw ToException();
+        }
     }
 }
 

@@ -1,12 +1,12 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Tags;
+using Athlify.Model.Database;
+using Athlify.Model.Events;
+using Athlify.Model.Tags;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Database;
-using Athlify.Model.Events;
-using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Events;
 
@@ -95,6 +95,6 @@ public sealed class EventTypeNode
     public async Task<EventType?> GetAsync(
         [ID<EventType>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        await db.EventTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await db.EventTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 }

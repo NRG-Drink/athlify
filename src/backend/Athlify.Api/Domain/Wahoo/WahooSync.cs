@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Athlify.Model.Activities;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -41,8 +41,8 @@ public sealed class WahooSync(
     private const int PageSize = 100;
     private const int MaxPages = 200;
 
-    public Task<WahooImportPlan> PreviewAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken) =>
-        RecordFailureAsync(db, async () =>
+    public Task<WahooImportPlan> PreviewAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
+        => RecordFailureAsync(db, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             if (plan.IsEmpty)
@@ -58,8 +58,8 @@ public sealed class WahooSync(
         AthlifyDbContext db,
         int userId,
         IReadOnlyList<WahooDecision> decisions,
-        CancellationToken cancellationToken) =>
-        RecordFailureAsync(db, async () =>
+        CancellationToken cancellationToken)
+        => RecordFailureAsync(db, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             var outcome = await ApplyAsync(db, plan, decisions, cancellationToken);
@@ -183,8 +183,8 @@ public sealed class WahooSync(
         return new WahooImportOutcome(imported, links.Count, waiting, plan.SkippedCount, stale);
     }
 
-    private ActivityType? TypeFor(IReadOnlyList<ActivityType> types, WahooRide ride, int? chosenId) =>
-        chosenId is null
+    private ActivityType? TypeFor(IReadOnlyList<ActivityType> types, WahooRide ride, int? chosenId)
+        => chosenId is null
             ? types.FirstOrDefault(t => t.SystemKey == ride.TypeKey)
             : types.FirstOrDefault(t => t.Id == chosenId)
                 ?? throw DomainErrors.Validation("Activity type not found.");
@@ -210,8 +210,8 @@ public sealed class WahooSync(
         imported.Add(ride);
     }
 
-    private void Skip(AthlifyDbContext db, WahooRide ride) =>
-        db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { WorkoutId = ride.WorkoutId });
+    private void Skip(AthlifyDbContext db, WahooRide ride)
+        => db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { WorkoutId = ride.WorkoutId });
 
     private async Task LinkAsync(
         AthlifyDbContext db,

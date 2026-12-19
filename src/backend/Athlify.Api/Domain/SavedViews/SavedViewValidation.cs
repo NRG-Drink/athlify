@@ -1,7 +1,7 @@
-using System.Text;
-using System.Text.Json;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.SavedViews;
+using System.Text;
+using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;
 
@@ -56,8 +56,8 @@ public sealed class SavedViewValidation
         errors.ThrowIfAny();
     }
 
-    private static void AddNameErrors(ValidationErrors errors, string name) =>
-        errors.Text(name, "name", SavedView.MaxNameLength, required: true);
+    private static void AddNameErrors(ValidationErrors errors, string name)
+        => errors.Text(name, "name", SavedView.MaxNameLength, required: true);
 
     private static void AddDataErrors(ValidationErrors errors, int version, JsonElement data)
     {

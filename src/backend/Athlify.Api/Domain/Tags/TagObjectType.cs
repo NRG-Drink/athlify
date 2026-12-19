@@ -1,5 +1,5 @@
-using HotChocolate.Types.Relay;
 using Athlify.Model.Tags;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Tags;
 
@@ -24,6 +24,6 @@ public static partial class TagObjectType
     public static async Task<TagUsage> GetUsageAsync(
         [Parent(requires: nameof(Tag.Id))] Tag tag,
         TagUsageDataLoader usage,
-        CancellationToken cancellationToken) =>
-        await usage.LoadRequiredAsync(tag.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await usage.LoadRequiredAsync(tag.Id, cancellationToken);
 }

@@ -1,9 +1,9 @@
-using System.Security.Cryptography;
-using System.Text;
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -63,8 +63,8 @@ public sealed class SetupState(ILogger<SetupState> logger)
         return _initialized;
     }
 
-    public Task<bool> AdminExistsAsync(AthlifyDbContext db, CancellationToken cancellationToken) =>
-        db.Users
+    public Task<bool> AdminExistsAsync(AthlifyDbContext db, CancellationToken cancellationToken)
+        => db.Users
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .AnyAsync(u => u.Role == UserRole.Admin, cancellationToken);
 
@@ -77,18 +77,15 @@ public sealed class SetupState(ILogger<SetupState> logger)
     public bool MatchesToken(string? candidate)
     {
         var expected = _token;
-        if (expected is null || string.IsNullOrEmpty(candidate))
-        {
-            return false;
-        }
-
-        return CryptographicOperations.FixedTimeEquals(
+        return expected is null || string.IsNullOrEmpty(candidate)
+            ? false
+            : CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(expected),
             Encoding.UTF8.GetBytes(candidate.Trim()));
     }
 
-    private static string NewToken() =>
-        Convert.ToBase64String(RandomNumberGenerator.GetBytes(TokenBytes))
+    private static string NewToken()
+        => Convert.ToBase64String(RandomNumberGenerator.GetBytes(TokenBytes))
             .TrimEnd('=')
             .Replace('+', '-')
             .Replace('/', '_');

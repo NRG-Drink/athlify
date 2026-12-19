@@ -1,12 +1,12 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Api.Domain.Auth;
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Expired;
 
 public class ExpiredTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "Expired");
+    public override string ContentRootPath => Path.Combine(RootPath, "Expired");
 }
 
 [Category("Auth")]

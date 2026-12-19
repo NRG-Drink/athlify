@@ -1,5 +1,5 @@
-using TUnit.Assertions.Enums;
 using System.Text.Json;
+using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.BodyStatsGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -53,7 +53,7 @@ public class BodyStatsQueryTests : WebApiTestBase
         var weights = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes")
             .EnumerateArray().Select(e => e.GetProperty("weight").GetDouble()).ToList();
 
-        await Assert.That(weights).IsEquivalentTo(new[] { 70.0, 71.0, 72.0 }, CollectionOrdering.Matching);
+        await Assert.That(weights).IsEquivalentTo([70.0, 71.0, 72.0], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -62,7 +62,9 @@ public class BodyStatsQueryTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var sameDay = DateTime.UtcNow.Date;
         foreach (var weight in new[] { 70.0, 71.0, 72.0 })
+        {
             await AddAsync(client, Input(date: sameDay, weight: weight));
+        }
 
         const string page = """
             query($after: String) {
@@ -92,7 +94,9 @@ public class BodyStatsQueryTests : WebApiTestBase
         const int totalEntries = 205;
 
         foreach (var weight in Enumerable.Range(0, totalEntries))
+        {
             await AddAsync(client, Input(date: sameDay, weight: weight + 50));
+        }
 
         const string page = """
             query($after: String) {

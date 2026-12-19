@@ -19,10 +19,7 @@ public class WahooWebApplicationFactory(bool configured = true) : MyWebApplicati
         base.ConfigureWebHost(builder);
         builder.ConfigureServices(services =>
         {
-            services.Configure<WahooOptions>(options =>
-            {
-                options.EncryptionKey = configured ? EncryptionKey : null;
-            });
+            services.Configure<WahooOptions>(options => options.EncryptionKey = configured ? EncryptionKey : null);
             services.RemoveAll<IWahooApi>();
             services.AddSingleton<IWahooApi>(Wahoo);
             services.RemoveAll<TimeProvider>();
@@ -54,8 +51,8 @@ public sealed class ScriptedWahooApi : IWahooApi
     public WahooApp? ExchangedWith { get; private set; }
     public string? ExchangedRedirectUri { get; private set; }
 
-    public Uri AuthorizeUrl(string clientId, string redirectUri, string state) =>
-        new($"https://wahoo.test/authorize?client_id={clientId}&state={Uri.EscapeDataString(state)}");
+    public Uri AuthorizeUrl(string clientId, string redirectUri, string state)
+        => new($"https://wahoo.test/authorize?client_id={clientId}&state={Uri.EscapeDataString(state)}");
 
     public Task<WahooTokens> ExchangeCodeAsync(
         WahooApp app,
@@ -82,11 +79,11 @@ public sealed class ScriptedWahooApi : IWahooApi
         return new WahooTokens($"access-{number}", $"refresh-{number}", TimeSpan.FromHours(2));
     }
 
-    public Task<long> GetUserIdAsync(string accessToken, CancellationToken cancellationToken) =>
-        UserFailure is { } failure ? throw new WahooApiException(failure) : Task.FromResult(UserId);
+    public Task<long> GetUserIdAsync(string accessToken, CancellationToken cancellationToken)
+        => UserFailure is { } failure ? throw new WahooApiException(failure) : Task.FromResult(UserId);
 
-    public Task EnsureWorkoutsReadableAsync(string accessToken, CancellationToken cancellationToken) =>
-        CanReadWorkouts ? Task.CompletedTask : throw new WahooApiException(WahooFailure.Forbidden);
+    public Task EnsureWorkoutsReadableAsync(string accessToken, CancellationToken cancellationToken)
+        => CanReadWorkouts ? Task.CompletedTask : throw new WahooApiException(WahooFailure.Forbidden);
 
     public Task<WahooWorkoutPage> GetWorkoutsAsync(
         string accessToken,

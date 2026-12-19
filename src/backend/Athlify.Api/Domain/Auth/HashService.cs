@@ -1,8 +1,8 @@
-﻿using System.Security.Cryptography;
-using System.Text;
-using Athlify.Api.Domain.Users;
-using Microsoft.AspNetCore.Identity;
+﻿using Athlify.Api.Domain.Users;
 using Athlify.Model.Users;
+using Microsoft.AspNetCore.Identity;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -71,6 +71,6 @@ public class HashService(IPasswordHasher<User> passwordHasher) : IHashService
             : null;
     }
 
-    private bool MatchesLegacyDigest(string password, byte[] digest) =>
-        CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(password)), digest);
+    private bool MatchesLegacyDigest(string password, byte[] digest)
+        => CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(password)), digest);
 }

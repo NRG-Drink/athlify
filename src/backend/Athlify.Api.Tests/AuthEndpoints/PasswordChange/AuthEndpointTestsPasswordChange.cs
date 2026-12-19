@@ -1,16 +1,13 @@
+using Athlify.Model.Database;
 using System.Net;
 using System.Text.Json;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Tests.AuthEndpoints.PasswordChange;
 
 public class PasswordChangeTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "PasswordChange");
-    override protected Action<Athlify.Model.Database.AthlifyDbContext> SeedDbFunc { get; set; } = db =>
-    {
-        AddTestUser(db, "test", "old-secret");
-    };
+    public override string ContentRootPath => Path.Combine(RootPath, "PasswordChange");
+    protected override Action<Athlify.Model.Database.AthlifyDbContext> SeedDbFunc { get; set; } = db => AddTestUser(db, "test", "old-secret");
 }
 
 [Category("Auth")]

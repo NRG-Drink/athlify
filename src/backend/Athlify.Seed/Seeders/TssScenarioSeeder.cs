@@ -44,12 +44,12 @@ public sealed class TssScenarioSeeder(TssActivities tssActivities, SampleTypes s
         return activities.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        tssActivities.WithDescription(context, Description).ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => tssActivities.WithDescription(context, Description).ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        tssActivities.WithDescription(context, Description).CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => tssActivities.WithDescription(context, Description).CountAsync(cancellationToken);
 
-    private Activity Create(SeedContext context, ActivityType road, DateTime date, double? tss) =>
-        tssActivities.Create(context, road, date, tss, Description);
+    private Activity Create(SeedContext context, ActivityType road, DateTime date, double? tss)
+        => tssActivities.Create(context, road, date, tss, Description);
 }

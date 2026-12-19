@@ -73,12 +73,9 @@ public sealed partial class MaintenanceCycleQuery(
         int? bikeId,
         bool includeRelated)
     {
-        if (bikeId is null)
-        {
-            return cycles;
-        }
-
-        return includeRelated
+        return bikeId is null
+            ? cycles
+            : includeRelated
             ? cycles.Where(c => c.BikeId == bikeId || c.Gadget!.Bikes.Any(v => v.Id == bikeId))
             : cycles.Where(c => c.BikeId == bikeId);
     }
@@ -88,12 +85,9 @@ public sealed partial class MaintenanceCycleQuery(
         int? gadgetId,
         bool includeRelated)
     {
-        if (gadgetId is null)
-        {
-            return cycles;
-        }
-
-        return includeRelated
+        return gadgetId is null
+            ? cycles
+            : includeRelated
             ? cycles.Where(c => c.GadgetId == gadgetId || c.Bike!.Gadgets.Any(g => g.Id == gadgetId))
             : cycles.Where(c => c.GadgetId == gadgetId);
     }

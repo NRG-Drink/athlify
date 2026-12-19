@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Auth;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Athlify.Model.Auth;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 
@@ -56,15 +56,9 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
         var contexts = TestContext.Current!.Dependencies.GetTests(contextName);
         var context = contexts.FirstOrDefault();
         await Assert.That(context).IsNotNull().Because($"Context {contextName} not found.");
-        var rtToken = context.StateBag.Items[$"RefreshToken"] as string;
-        var rtCookie = context.StateBag.Items[$"RefreshCookie"] as string;
-        var atToken = context.StateBag.Items[$"AccessToken"] as string;
-        if (rtToken is null || rtCookie is null || atToken is null)
-        {
-            throw new InvalidOperationException($"Refresh token, refresh cookie, or access token not found in state bag for context {contextName}.");
-        }
-
-        return (rtToken, rtCookie, atToken);
+        return context.StateBag.Items[$"RefreshToken"] is not string rtToken || context.StateBag.Items[$"RefreshCookie"] is not string rtCookie || context.StateBag.Items[$"AccessToken"] is not string atToken
+            ? throw new InvalidOperationException($"Refresh token, refresh cookie, or access token not found in state bag for context {contextName}.")
+            : ((string RtToken, string RtCookie, string AtToken))(rtToken, rtCookie, atToken);
     }
 
     protected async Task TestRefreshReject(

@@ -51,8 +51,8 @@ public class MaintenanceCyclesQueryTests
         var first = await _list.ListAsync(client, new { first = 1 });
         var second = await _list.ListAsync(client, new { first = 1, after = _list.Cursor(first, "endCursor") });
 
-        await Assert.That(Ids(first.GetProperty("nodes").EnumerateArray())).IsEquivalentTo(new[] { older });
-        await Assert.That(Ids(second.GetProperty("nodes").EnumerateArray())).IsEquivalentTo(new[] { newer });
+        await Assert.That(Ids(first.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([older]);
+        await Assert.That(Ids(second.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([newer]);
     }
 
     [Test]

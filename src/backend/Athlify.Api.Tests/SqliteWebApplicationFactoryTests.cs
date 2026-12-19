@@ -1,8 +1,8 @@
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;

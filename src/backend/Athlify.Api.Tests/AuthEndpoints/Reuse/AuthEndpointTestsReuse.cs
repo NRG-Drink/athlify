@@ -5,7 +5,7 @@ namespace Athlify.Api.Tests.AuthEndpoints.Reuse;
 
 public class ReuseTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "Reuse");
+    public override string ContentRootPath => Path.Combine(RootPath, "Reuse");
 }
 
 [Category("Auth")]

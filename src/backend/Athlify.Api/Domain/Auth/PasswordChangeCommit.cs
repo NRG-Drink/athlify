@@ -1,7 +1,7 @@
-using System.Data;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -17,8 +17,8 @@ public class PasswordChangeCommit(ITokenService tokenService)
         int userId,
         string ip,
         string? verifiedHash = null,
-        CancellationToken cancellationToken = default) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        CancellationToken cancellationToken = default)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             var isolation = verifiedHash is null ? IsolationLevel.ReadCommitted : IsolationLevel.Serializable;
             await using var transaction = await db.Database.BeginTransactionAsync(isolation, cancellationToken);

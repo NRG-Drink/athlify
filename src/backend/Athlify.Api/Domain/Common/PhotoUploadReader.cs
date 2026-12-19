@@ -1,5 +1,5 @@
-using System.Net.Http.Headers;
 using SkiaSharp;
+using System.Net.Http.Headers;
 
 namespace Athlify.Api.Domain.Common;
 
@@ -29,6 +29,7 @@ public sealed class PhotoUploadReader
         {
             return (null, PhotoError(StatusCodes.Status413PayloadTooLarge, "PHOTO_TOO_LARGE"));
         }
+
         if (data.Length == 0)
         {
             return (null, PhotoError(StatusCodes.Status400BadRequest, "PHOTO_EMPTY"));
@@ -109,6 +110,7 @@ public sealed class PhotoUploadReader
         {
             return "PHOTO_UNSUPPORTED_TYPE";
         }
+
         if (!string.Equals(declaredContentType, detectedContentType, StringComparison.Ordinal))
         {
             return "PHOTO_CONTENT_TYPE_MISMATCH";

@@ -1,8 +1,8 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests;
 
@@ -41,18 +41,12 @@ public class HashServiceTests
     }
 
     [Test]
-    public async Task VerifyPasswordAsksToRehashALegacyHash()
-    {
-        await Assert.That(_hashService.VerifyPassword("secret", LegacyHashOfSecret))
+    public async Task VerifyPasswordAsksToRehashALegacyHash() => await Assert.That(_hashService.VerifyPassword("secret", LegacyHashOfSecret))
             .IsEqualTo(PasswordVerificationResult.SuccessRehashNeeded);
-    }
 
     [Test]
-    public async Task VerifyPasswordRejectsAnotherPasswordForALegacyHash()
-    {
-        await Assert.That(_hashService.VerifyPassword("Secret", LegacyHashOfSecret))
+    public async Task VerifyPasswordRejectsAnotherPasswordForALegacyHash() => await Assert.That(_hashService.VerifyPassword("Secret", LegacyHashOfSecret))
             .IsEqualTo(PasswordVerificationResult.Failed);
-    }
 
     [Test]
     public async Task VerifyPasswordAsksToRehashALowerWorkFactor()
@@ -69,10 +63,7 @@ public class HashServiceTests
     [Arguments("x")]
     [Arguments("not Base64 !!")]
     [Arguments("AQ==")]
-    public async Task VerifyPasswordRejectsAMissingOrMalformedHash(string? storedHash)
-    {
-        await Assert.That(_hashService.VerifyPassword("secret", storedHash)).IsEqualTo(PasswordVerificationResult.Failed);
-    }
+    public async Task VerifyPasswordRejectsAMissingOrMalformedHash(string? storedHash) => await Assert.That(_hashService.VerifyPassword("secret", storedHash)).IsEqualTo(PasswordVerificationResult.Failed);
 
     [Test]
     [Arguments(null)]
@@ -112,8 +103,8 @@ public class HashServiceTests
         await Assert.That(hasher.Hashes).IsEqualTo(1);
     }
 
-    private PasswordHasher<User> CreateWeakHasher() =>
-        new(Options.Create(new PasswordHasherOptions { IterationCount = 1_000 }));
+    private PasswordHasher<User> CreateWeakHasher()
+        => new(Options.Create(new PasswordHasherOptions { IterationCount = 1_000 }));
 
     private sealed class CountingPasswordHasher(PasswordHasher<User> inner) : IPasswordHasher<User>
     {

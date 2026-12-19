@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Athlify.Model.Activities;
 using Athlify.Model.Bikes;
+using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -24,18 +24,18 @@ public static class DomainGraphQl
         tags { id name }
         """;
 
-    public static async Task<string> CreateActivityTypeAsync(HttpClient client, string name) =>
-        Id((await DataAsync(client,
+    public static async Task<string> CreateActivityTypeAsync(HttpClient client, string name)
+        => Id((await DataAsync(client,
             "mutation($input: ActivityTypeInput!) { createActivityType(activityType: $input) { id } }",
             new { input = new { name } })).GetProperty("createActivityType"));
 
-    public static async Task<string> CreateEventTypeAsync(HttpClient client, string name) =>
-        Id((await DataAsync(client,
+    public static async Task<string> CreateEventTypeAsync(HttpClient client, string name)
+        => Id((await DataAsync(client,
             "mutation($input: EventTypeInput!) { createEventType(eventType: $input) { id } }",
             new { input = new { name } })).GetProperty("createEventType"));
 
-    public static string? TypeName(JsonElement record) =>
-        IsNull(record.GetProperty("type")) ? null : record.GetProperty("type").GetProperty("name").GetString();
+    public static string? TypeName(JsonElement record)
+        => IsNull(record.GetProperty("type")) ? null : record.GetProperty("type").GetProperty("name").GetString();
 
     public static Dictionary<string, object?> With(object input, string field, object? value)
     {
@@ -44,8 +44,8 @@ public static class DomainGraphQl
         return fields;
     }
 
-    public static async Task<JsonElement> CreateTagAsync(HttpClient client, string name) =>
-        (await DataAsync(client, $$"""
+    public static async Task<JsonElement> CreateTagAsync(HttpClient client, string name)
+        => (await DataAsync(client, $$"""
             mutation($input: TagInput!) { createTag(tag: $input) { {{TagFields}} } }
             """, new { input = new { name } })).GetProperty("createTag");
 
@@ -79,8 +79,8 @@ public static class DomainGraphQl
 
     public const string DeleteBikeMutation = "mutation($id: ID!) { deleteBike(id: $id) }";
 
-    public static async Task<JsonElement> CreateBikeAsync(HttpClient client, object? input = null) =>
-        (await DataAsync(client, CreateBikeMutation, new { input = input ?? BikeInput() })).GetProperty("createBike");
+    public static async Task<JsonElement> CreateBikeAsync(HttpClient client, object? input = null)
+        => (await DataAsync(client, CreateBikeMutation, new { input = input ?? BikeInput() })).GetProperty("createBike");
 
     public static object ActivityInput(
         DateTime? date = null,
@@ -139,19 +139,19 @@ public static class DomainGraphQl
         query($id: ID!) { node(id: $id) { ... on Activity { {{ActivityFields}} } } }
         """;
 
-    public static async Task<JsonElement> CreateActivityAsync(HttpClient client, object? input = null) =>
-        (await DataAsync(client, CreateActivityMutation, new { input = input ?? ActivityInput() })).GetProperty("createActivity");
+    public static async Task<JsonElement> CreateActivityAsync(HttpClient client, object? input = null)
+        => (await DataAsync(client, CreateActivityMutation, new { input = input ?? ActivityInput() })).GetProperty("createActivity");
 
     /// <summary>A UTC time in June 2025, the month of the test rides.</summary>
     public static DateTime Day(int day, int hour = 8) => new(2025, 6, day, hour, 0, 0, DateTimeKind.Utc);
 
     public static async Task<string> RideAsync(
-        HttpClient client, DateTime date, double distance, string? bikeId = null, params string[] gadgetIds) =>
-        Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, bikeId: bikeId, gadgetIds: gadgetIds)));
+        HttpClient client, DateTime date, double distance, string? bikeId = null, params string[] gadgetIds)
+        => Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, bikeId: bikeId, gadgetIds: gadgetIds)));
 
     public static async Task<string> RideForAsync(
-        HttpClient client, DateTime date, int time, string? bikeId = null, params string[] gadgetIds) =>
-        Id(await CreateActivityAsync(client, ActivityInput(date: date, time: time, bikeId: bikeId, gadgetIds: gadgetIds)));
+        HttpClient client, DateTime date, int time, string? bikeId = null, params string[] gadgetIds)
+        => Id(await CreateActivityAsync(client, ActivityInput(date: date, time: time, bikeId: bikeId, gadgetIds: gadgetIds)));
 
     public const string GadgetFields = """
         id uid brand model nickname purchaseDate description deactivationDate price source
@@ -189,8 +189,8 @@ public static class DomainGraphQl
 
     public const string DeleteGadgetMutation = "mutation($id: ID!) { deleteGadget(id: $id) }";
 
-    public static async Task<JsonElement> CreateGadgetAsync(HttpClient client, object? input = null) =>
-        (await DataAsync(client, CreateGadgetMutation, new { input = input ?? GadgetInput() })).GetProperty("createGadget");
+    public static async Task<JsonElement> CreateGadgetAsync(HttpClient client, object? input = null)
+        => (await DataAsync(client, CreateGadgetMutation, new { input = input ?? GadgetInput() })).GetProperty("createGadget");
 
     public const string CycleFields = "id name intervalDistance intervalDays lastServiceDate description bike { id } gadget { id }";
 
@@ -221,17 +221,17 @@ public static class DomainGraphQl
         }
         """;
 
-    public static JsonElement GarageItem(JsonElement garage, string list, string id) =>
-        Nodes(garage, list).Single(n => Id(n) == id);
+    public static JsonElement GarageItem(JsonElement garage, string list, string id)
+        => Nodes(garage, list).Single(n => Id(n) == id);
 
-    public static double TotalDistance(JsonElement garage, string list, string id) =>
-        GarageItem(garage, list, id).GetProperty("totalDistance").GetDouble();
+    public static double TotalDistance(JsonElement garage, string list, string id)
+        => GarageItem(garage, list, id).GetProperty("totalDistance").GetDouble();
 
-    public static int TotalTime(JsonElement garage, string list, string id) =>
-        GarageItem(garage, list, id).GetProperty("totalTime").GetInt32();
+    public static int TotalTime(JsonElement garage, string list, string id)
+        => GarageItem(garage, list, id).GetProperty("totalTime").GetInt32();
 
-    public static JsonElement GarageCycle(JsonElement garage, string list, string parentId, string cycleId) =>
-        GarageItem(garage, list, parentId).GetProperty("maintenanceCycles").EnumerateArray().Single(c => Id(c) == cycleId);
+    public static JsonElement GarageCycle(JsonElement garage, string list, string parentId, string cycleId)
+        => GarageItem(garage, list, parentId).GetProperty("maintenanceCycles").EnumerateArray().Single(c => Id(c) == cycleId);
 
     public static readonly string CreateCycleMutation = $$"""
         mutation($input: MaintenanceCycleInput!) { createMaintenanceCycle(maintenanceCycle: $input) { {{CycleFields}} } }
@@ -245,13 +245,13 @@ public static class DomainGraphQl
         query($id: ID!) { node(id: $id) { ... on MaintenanceCycle { {{CycleFields}} } } }
         """;
 
-    public static async Task<JsonElement> CreateCycleAsync(HttpClient client, object input) =>
-        (await DataAsync(client, CreateCycleMutation, new { input })).GetProperty("createMaintenanceCycle");
+    public static async Task<JsonElement> CreateCycleAsync(HttpClient client, object input)
+        => (await DataAsync(client, CreateCycleMutation, new { input })).GetProperty("createMaintenanceCycle");
 
     public static string Id(JsonElement element) => element.GetProperty("id").GetString()!;
 
     public static IReadOnlyList<string> Ids(IEnumerable<JsonElement> elements) => elements.Select(Id).ToList();
 
-    public static IReadOnlyList<string> TagNames(JsonElement element) =>
-        element.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("name").GetString()!).ToList();
+    public static IReadOnlyList<string> TagNames(JsonElement element)
+        => element.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("name").GetString()!).ToList();
 }

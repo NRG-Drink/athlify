@@ -1,11 +1,11 @@
-using Athlify.Model.Common;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Database;
-using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Gadgets;
 
@@ -37,23 +37,23 @@ public sealed partial class GadgetMutation(GadgetCrud crud)
         GadgetInput gadget,
         QueryContext<Gadget> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.CreateAsync(gadget, query, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.CreateAsync(gadget, query, db, cancellationToken);
 
     public Task<Gadget?> UpdateGadget(
         [ID<Gadget>] int id,
         GadgetInput gadget,
         QueryContext<Gadget> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.UpdateAsync(id, gadget, query, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.UpdateAsync(id, gadget, query, db, cancellationToken);
 
     [ID<Gadget>]
     public Task<int?> DeleteGadget(
         [ID<Gadget>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.DeleteAsync(id, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.DeleteAsync(id, db, cancellationToken);
 }
 
 /// <summary>What only gadgets do: they edit the bicycles they are mounted on, are listed on activities and delete their photo with them.</summary>
@@ -61,11 +61,11 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
 {
     protected override DbSet<Gadget> Set(AthlifyDbContext db) => db.Gadgets;
 
-    protected override IQueryable<Gadget> WithEditedLinks(IQueryable<Gadget> source) =>
-        source.Include(g => g.Tags).Include(g => g.Bikes);
+    protected override IQueryable<Gadget> WithEditedLinks(IQueryable<Gadget> source)
+        => source.Include(g => g.Tags).Include(g => g.Bikes);
 
-    protected override IQueryable<Gadget> WithDeletedRecords(IQueryable<Gadget> source) =>
-        source
+    protected override IQueryable<Gadget> WithDeletedRecords(IQueryable<Gadget> source)
+        => source
             .Include(g => g.Tags)
             .Include(g => g.Bikes)
             .Include(g => g.Activities)
@@ -109,6 +109,6 @@ public sealed class GadgetNode
         [ID<Gadget>] int id,
         QueryContext<Gadget> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        Projection.FirstOrDefaultAsync(db.Gadgets, id, query, cancellationToken);
+        CancellationToken cancellationToken)
+        => Projection.FirstOrDefaultAsync(db.Gadgets, id, query, cancellationToken);
 }

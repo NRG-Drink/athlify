@@ -55,9 +55,9 @@ public sealed class AssignmentSeeder : ISeeder
         return activities.Count;
     }
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        Assigned(context).CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => Assigned(context).CountAsync(cancellationToken);
 
-    private static IQueryable<Activity> Assigned(SeedContext context) =>
-        context.Db.Activities.Where(activity => activity.BikeId != null || activity.Gadgets.Any());
+    private static IQueryable<Activity> Assigned(SeedContext context)
+        => context.Db.Activities.Where(activity => activity.BikeId != null || activity.Gadgets.Any());
 }

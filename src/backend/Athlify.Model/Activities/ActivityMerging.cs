@@ -1,5 +1,5 @@
-using Athlify.Model.Database;
 using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Model.Activities;
@@ -16,8 +16,8 @@ public sealed class ActivityMerging
     public const int MinimumMembers = 2;
 
     /// <summary>Loads the originals of a merge, whatever the user's query filters hide.</summary>
-    public Task<Activity?> LoadMergedAsync(AthlifyDbContext db, int mergedId, CancellationToken cancellationToken) =>
-        WithoutMemberFilter(db)
+    public Task<Activity?> LoadMergedAsync(AthlifyDbContext db, int mergedId, CancellationToken cancellationToken)
+        => WithoutMemberFilter(db)
             .Include(a => a.MergedActivities)
             .Include(a => a.Tags)
             .Include(a => a.Gadgets)
@@ -116,8 +116,8 @@ public sealed class ActivityMerging
     /// <summary>Calculates the values again from the originals, discarding manual edits of the merged activity.</summary>
     public void Reset(Activity merged) => Recalculate(merged);
 
-    public static IQueryable<Activity> WithoutMemberFilter(AthlifyDbContext db) =>
-        db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter]);
+    public static IQueryable<Activity> WithoutMemberFilter(AthlifyDbContext db)
+        => db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter]);
 
     private static void Recalculate(Activity merged)
     {
@@ -134,8 +134,8 @@ public sealed class ActivityMerging
         merged.Recalculate();
     }
 
-    private static IEnumerable<Activity> Ordered(IEnumerable<Activity> originals) =>
-        originals.OrderBy(a => a.Date).ThenBy(a => a.Id);
+    private static IEnumerable<Activity> Ordered(IEnumerable<Activity> originals)
+        => originals.OrderBy(a => a.Date).ThenBy(a => a.Id);
 
     private static int SpanOrSummedTime(IEnumerable<Activity> originals, DateTime start, int summedTime)
     {

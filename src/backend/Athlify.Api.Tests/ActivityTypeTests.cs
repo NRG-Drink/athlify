@@ -99,7 +99,7 @@ public class ActivityTypeTests : WebApiTestBase
         var names = Nodes(await DataAsync(client, TypesQuery), "activityTypes")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
 
-        await Assert.That(names).IsEquivalentTo(new[] { "gravel", "Road", "Track" }, CollectionOrdering.Matching);
+        await Assert.That(names).IsEquivalentTo(["gravel", "Road", "Track"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -118,9 +118,9 @@ public class ActivityTypeTests : WebApiTestBase
             .Select(t => t.GetProperty("name").GetString()!).ToList();
         var tags = Nodes(await DataAsync(client, tagsQuery), "tags")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
-        await Assert.That(types).IsEquivalentTo(new[] { "gravel", "Indoor", "Mountainbike", "Strasse" }, CollectionOrdering.Matching);
+        await Assert.That(types).IsEquivalentTo(["gravel", "Indoor", "Mountainbike", "Strasse"], CollectionOrdering.Matching);
         await Assert.That(tags).IsEquivalentTo(
-            new[] { "Erholung", "Gruppenausfahrt", "Pendeln", "Rennen", "Training", "Urlaub" }, CollectionOrdering.Matching);
+            ["Erholung", "Gruppenausfahrt", "Pendeln", "Rennen", "Training", "Urlaub"], CollectionOrdering.Matching);
     }
 
     [Test]

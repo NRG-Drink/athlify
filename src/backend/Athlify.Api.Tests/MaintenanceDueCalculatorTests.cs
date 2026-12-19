@@ -12,8 +12,8 @@ public class MaintenanceDueCalculatorTests
         int? intervalDays = null,
         DateOnly? lastServiceDate = null,
         DateOnly? purchaseDate = null,
-        DateOnly? deactivationDate = null) =>
-        new(intervalDistance, intervalDays, lastServiceDate, purchaseDate, deactivationDate);
+        DateOnly? deactivationDate = null)
+        => new(intervalDistance, intervalDays, lastServiceDate, purchaseDate, deactivationDate);
 
     [Test]
     public async Task BelowDueSoonShareIsOk()

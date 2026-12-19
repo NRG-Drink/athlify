@@ -27,8 +27,8 @@ public static class GraphQl
 
     private static readonly JsonElement NoExtensions = JsonDocument.Parse("{}").RootElement;
 
-    public static IReadOnlyList<JsonElement> ErrorExtensions(JsonElement root) =>
-        root.TryGetProperty("errors", out var errors)
+    public static IReadOnlyList<JsonElement> ErrorExtensions(JsonElement root)
+        => root.TryGetProperty("errors", out var errors)
             ? errors.EnumerateArray().Select(e => e.TryGetProperty("extensions", out var ext) ? ext : NoExtensions).ToList()
             : [];
 
@@ -36,8 +36,8 @@ public static class GraphQl
 
     public static IReadOnlyList<string> ErrorFields(JsonElement root) => ExtensionValues(root, "field");
 
-    private static IReadOnlyList<string> ExtensionValues(JsonElement root, string name) =>
-        ErrorExtensions(root).Select(e => e.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "").ToList();
+    private static IReadOnlyList<string> ExtensionValues(JsonElement root, string name)
+        => ErrorExtensions(root).Select(e => e.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "").ToList();
 
     public static async Task<string> GlobalIdAsync(HttpClient admin, string username)
     {
@@ -64,8 +64,8 @@ public static class GraphQl
         }
     }
 
-    public static IReadOnlyList<JsonElement> Nodes(JsonElement data, string field) =>
-        data.GetProperty(field).GetProperty("nodes").EnumerateArray().ToList();
+    public static IReadOnlyList<JsonElement> Nodes(JsonElement data, string field)
+        => data.GetProperty(field).GetProperty("nodes").EnumerateArray().ToList();
 
     public static bool IsNull(JsonElement element) => element.ValueKind == JsonValueKind.Null;
 }

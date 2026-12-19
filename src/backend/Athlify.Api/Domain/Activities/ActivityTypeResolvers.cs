@@ -1,10 +1,10 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Activities;
+using Athlify.Model.Database;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Activities;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -86,7 +86,6 @@ public sealed partial class ActivityTypeMutation(ActivityTypeValidation activity
         await db.SaveChangesAsync(cancellationToken);
         return id;
     }
-
 }
 
 public sealed class ActivityTypeNode
@@ -94,6 +93,6 @@ public sealed class ActivityTypeNode
     public async Task<ActivityType?> GetAsync(
         [ID<ActivityType>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        await db.ActivityTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await db.ActivityTypes.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 }

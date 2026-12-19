@@ -1,3 +1,4 @@
+using Athlify.Model.Auth;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Globalization;
 using System.Net;
@@ -5,7 +6,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Athlify.Model.Auth;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -30,14 +30,14 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
         WahooApp app,
         string redirectUri,
         string code,
-        CancellationToken cancellationToken) =>
-        RequestTokensAsync(
+        CancellationToken cancellationToken)
+        => RequestTokensAsync(
             app,
             new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = redirectUri },
             cancellationToken);
 
-    public Task<WahooTokens> RefreshAsync(WahooApp app, string refreshToken, CancellationToken cancellationToken) =>
-        RequestTokensAsync(
+    public Task<WahooTokens> RefreshAsync(WahooApp app, string refreshToken, CancellationToken cancellationToken)
+        => RequestTokensAsync(
             app,
             new() { ["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken },
             cancellationToken);
@@ -90,8 +90,8 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
                 summary.TimeZone)
             : null);
 
-    private double? Number(string? text) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+    private double? Number(string? text)
+        => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
             ? value
             : null;
 
@@ -160,8 +160,8 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
         }
     }
 
-    private HttpRequestMessage Authorized(HttpMethod method, string path, string accessToken) =>
-        new(method, path) { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", accessToken) } };
+    private HttpRequestMessage Authorized(HttpMethod method, string path, string accessToken)
+        => new(method, path) { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", accessToken) } };
 
     private sealed record UserResponse([property: JsonPropertyName("id")] long Id);
 

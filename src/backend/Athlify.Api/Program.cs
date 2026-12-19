@@ -1,16 +1,16 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain;
 using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Events;
-using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Bikes;
+using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Events;
+using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Maintenance;
+using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Wahoo;
+using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Athlify.Model.Database;
 
 /* Created using the following sources
  * YouTube: https://www.youtube.com/watch?v=YL07NyBXC7M
@@ -58,14 +58,11 @@ public partial class Program
             });
 
         // Allows the local Vite dev server to call the GraphQL endpoint during development.
-        builder.Services.AddCors(options =>
-        {
-            options.AddPolicy("FrontendDev", policy =>
+        builder.Services.AddCors(options => options.AddPolicy("FrontendDev", policy =>
                 policy
                     .AllowAnyOrigin()
                     .AllowAnyHeader()
-                    .AllowAnyMethod());
-        });
+                    .AllowAnyMethod()));
 
         builder.AddAuth();
         builder.AddUserManagement();

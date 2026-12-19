@@ -120,8 +120,8 @@ public sealed class EndpointSetup
         return parsed;
     }
 
-    private static IResult Failure(int statusCode, string code, string? field = null) =>
-        Results.Json(new SetupErrorResponse([new SetupError(code, field)]), statusCode: statusCode);
+    private static IResult Failure(int statusCode, string code, string? field = null)
+        => Results.Json(new SetupErrorResponse([new SetupError(code, field)]), statusCode: statusCode);
 
     private static SetupError ToSetupError(IError error)
     {

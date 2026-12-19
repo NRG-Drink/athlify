@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Database;
 
@@ -40,8 +40,8 @@ public sealed class DatabaseSchema(ILogger<DatabaseSchema> logger)
 
     private static async Task<IReadOnlyList<string>> ListPendingMigrationsAsync(
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        db.Database.IsRelational()
+        CancellationToken cancellationToken)
+        => db.Database.IsRelational()
             ? [.. await db.Database.GetPendingMigrationsAsync(cancellationToken)]
             : [];
 }

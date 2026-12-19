@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
-using System.Globalization;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
+using System.Globalization;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -30,7 +30,7 @@ public class BikeTests : WebApiTestBase
         await Assert.That(created.GetProperty("purchaseDate").GetString()).IsEqualTo("2024-03-01");
         await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(2499.90m);
         await Assert.That(created.GetProperty("source").GetString()).IsEqualTo("MANUAL");
-        await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "race" });
+        await Assert.That(TagNames(created)).IsEquivalentTo(["race"]);
         await Assert.That(updated.GetProperty("model").GetString()).IsEqualTo("Grail CF");
         await Assert.That(updated.GetProperty("deactivationDate").GetString()).IsEqualTo("2026-01-31");
         await Assert.That(TagNames(updated)).IsEmpty();
@@ -112,7 +112,7 @@ public class BikeTests : WebApiTestBase
         });
 
         await Assert.That(ErrorCodes(root)).IsEquivalentTo(Enumerable.Repeat(DomainErrors.ValidationCode, 3));
-        await Assert.That(ErrorFields(root)).IsEquivalentTo(new[] { "brand", "price", "deactivationDate" });
+        await Assert.That(ErrorFields(root)).IsEquivalentTo(["brand", "price", "deactivationDate"]);
         await AssertNoBikesAsync(client);
     }
 
@@ -181,9 +181,9 @@ public class BikeTests : WebApiTestBase
 
         var models = Nodes(await DataAsync(client, BikesQuery), "bikes").Select(v => v.GetProperty("model").GetString()!).ToList();
 
-        await Assert.That(models).IsEquivalentTo(new[] { "Grail", "Ultimate", "Tarmac" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(models).IsEquivalentTo(["Grail", "Ultimate", "Tarmac"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
-    private static async Task AssertNoBikesAsync(HttpClient client) =>
-        await Assert.That(Nodes(await DataAsync(client, BikesQuery), "bikes").Count).IsEqualTo(0);
+    private static async Task AssertNoBikesAsync(HttpClient client)
+        => await Assert.That(Nodes(await DataAsync(client, BikesQuery), "bikes").Count).IsEqualTo(0);
 }

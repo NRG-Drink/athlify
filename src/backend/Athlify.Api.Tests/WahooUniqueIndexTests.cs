@@ -1,8 +1,8 @@
 using Athlify.Api.Domain.Wahoo;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests;
 

@@ -1,9 +1,9 @@
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -287,20 +287,20 @@ public sealed class WahooConnections(
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    private Task<bool> IsConnectedAsync(AthlifyDbContext db, CancellationToken cancellationToken) =>
-        db.WahooConnections.AnyAsync(cancellationToken);
+    private Task<bool> IsConnectedAsync(AthlifyDbContext db, CancellationToken cancellationToken)
+        => db.WahooConnections.AnyAsync(cancellationToken);
 
     private async Task<WahooCredentials> RequireCredentialsAsync(
         AthlifyDbContext db,
         int userId,
-        CancellationToken cancellationToken) =>
-        await db.WahooCredentials
+        CancellationToken cancellationToken)
+        => await db.WahooCredentials
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken)
         ?? throw DomainErrors.Wahoo(DomainErrors.WahooCredentialsMissingCode);
 
-    private WahooApp Decrypt(WahooCredentials credentials) =>
-        new(credentials.ClientId, cipher.Decrypt(credentials.ClientSecret));
+    private WahooApp Decrypt(WahooCredentials credentials)
+        => new(credentials.ClientId, cipher.Decrypt(credentials.ClientSecret));
 
     private async Task ThrowIfConnectedAsync(AthlifyDbContext db, CancellationToken cancellationToken)
     {
@@ -323,8 +323,8 @@ public sealed class WahooConnections(
         errors.ThrowIfAny();
     }
 
-    private IQueryable<WahooConnection> Owned(AthlifyDbContext db, int userId) =>
-        db.WahooConnections.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter]).Where(c => c.UserId == userId);
+    private IQueryable<WahooConnection> Owned(AthlifyDbContext db, int userId)
+        => db.WahooConnections.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter]).Where(c => c.UserId == userId);
 
     private void Store(WahooConnection connection, WahooTokens tokens)
     {
@@ -343,6 +343,6 @@ public sealed class WahooConnections(
         }
     }
 
-    private GraphQLException ToError(WahooApiException exception) =>
-        DomainErrors.Wahoo(ErrorCode(exception.Failure, DomainErrors.WahooCredentialsRejectedCode));
+    private GraphQLException ToError(WahooApiException exception)
+        => DomainErrors.Wahoo(ErrorCode(exception.Failure, DomainErrors.WahooCredentialsRejectedCode));
 }

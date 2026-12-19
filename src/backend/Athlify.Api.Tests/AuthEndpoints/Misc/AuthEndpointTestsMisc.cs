@@ -5,7 +5,7 @@ namespace Athlify.Api.Tests.AuthEndpoints.Misc;
 
 public class MiscTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "Misc");
+    public override string ContentRootPath => Path.Combine(RootPath, "Misc");
 }
 
 [Category("Auth")]

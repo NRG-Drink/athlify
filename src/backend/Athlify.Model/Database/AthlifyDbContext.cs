@@ -1,5 +1,6 @@
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;
+using Athlify.Model.Bikes;
 using Athlify.Model.Body;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
@@ -7,7 +8,6 @@ using Athlify.Model.Gadgets;
 using Athlify.Model.SavedViews;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;
-using Athlify.Model.Bikes;
 using Athlify.Model.Wahoo;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,10 +58,8 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     private int CurrentUserId => currentUser.UserId ?? throw DomainException.NotAuthenticated();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
-    {
         // Strings keep the stored values readable and allow new enum members without rewriting data.
-        configurationBuilder.Properties<Enum>().HaveConversion<string>();
-    }
+        => configurationBuilder.Properties<Enum>().HaveConversion<string>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

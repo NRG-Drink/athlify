@@ -1,5 +1,5 @@
-using Athlify.Model.Database;
 using Athlify.Model.Activities;
+using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Core;
@@ -20,8 +20,8 @@ public sealed record SeedContext(
     public DateTime ReferenceDateTime => ReferenceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
     /// <summary>The activities of the target user including soft-deleted ones and the originals of merges.</summary>
-    public IQueryable<Activity> AllActivities =>
-        Db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter]);
+    public IQueryable<Activity> AllActivities
+        => Db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter]);
 
     /// <summary>A seed per area, so adding or removing an area does not change the rows of the others.</summary>
     public int SubSeed(string name)

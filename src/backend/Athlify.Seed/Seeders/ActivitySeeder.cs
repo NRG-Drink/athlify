@@ -25,9 +25,9 @@ public sealed class ActivitySeeder(SampleTags sampleTags, SampleTypes sampleType
         return activities.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.AllActivities.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.AllActivities.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.AllActivities.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.AllActivities.CountAsync(cancellationToken);
 }

@@ -1,7 +1,7 @@
-using Athlify.Model.Tags;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
+using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Events;
 

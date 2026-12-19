@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Wahoo;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -196,7 +196,7 @@ public class WahooSyncTests
 
         await Assert.That(empty.GetProperty("lastSyncStatus").GetString()).IsEqualTo("SUCCESS");
         await Assert.That(preview.GetProperty("newRideCount").GetInt32()).IsEqualTo(5);
-        await Assert.That(factory.Wahoo.RequestedPages).IsEquivalentTo(new[] { 1, 2, 3 });
+        await Assert.That(factory.Wahoo.RequestedPages).IsEquivalentTo([1, 2, 3]);
     }
 
     [Test]
@@ -261,11 +261,11 @@ public class WahooSyncTests
         await Assert.That(await SkippedAsync(factory)).IsEmpty();
     }
 
-    private static WahooWorkout Workout(long id, DateTime start, double meters = 40000) =>
-        new(id, start, 0, $"Ride {id}", new(3600, 4000, meters, 300, 140, 55, "Europe/Zurich"));
+    private static WahooWorkout Workout(long id, DateTime start, double meters = 40000)
+        => new(id, start, 0, $"Ride {id}", new(3600, 4000, meters, 300, 140, 55, "Europe/Zurich"));
 
-    private static object Decision(long workoutId, string action, string? activityId = null, string? typeId = null) =>
-        new { wahooWorkoutId = workoutId.ToString(), action, activityId, typeId };
+    private static object Decision(long workoutId, string action, string? activityId = null, string? typeId = null)
+        => new { wahooWorkoutId = workoutId.ToString(), action, activityId, typeId };
 
     private static async Task<HttpClient> ConnectedClientAsync(WahooWebApplicationFactory factory)
     {
@@ -283,14 +283,14 @@ public class WahooSyncTests
         return client;
     }
 
-    private static async Task<JsonElement> PreviewAsync(HttpClient client) =>
-        (await DataAsync(client, Preview)).GetProperty("previewWahooSync");
+    private static async Task<JsonElement> PreviewAsync(HttpClient client)
+        => (await DataAsync(client, Preview)).GetProperty("previewWahooSync");
 
-    private static async Task<JsonElement> ImportAsync(HttpClient client, params object[] decisions) =>
-        (await DataAsync(client, Import, new { decisions })).GetProperty("importWahooSync");
+    private static async Task<JsonElement> ImportAsync(HttpClient client, params object[] decisions)
+        => (await DataAsync(client, Import, new { decisions })).GetProperty("importWahooSync");
 
-    private static async Task<List<JsonElement>> ActivitiesAsync(HttpClient client) =>
-        (await DataAsync(client, Activities)).GetProperty("activities").GetProperty("nodes").EnumerateArray().ToList();
+    private static async Task<List<JsonElement>> ActivitiesAsync(HttpClient client)
+        => [.. (await DataAsync(client, Activities)).GetProperty("activities").GetProperty("nodes").EnumerateArray()];
 
     private static async Task<List<long>> SkippedAsync(WahooWebApplicationFactory factory)
     {

@@ -1,13 +1,13 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Athlify.Api.Tests;
 

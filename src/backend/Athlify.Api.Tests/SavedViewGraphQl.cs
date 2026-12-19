@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Athlify.Model.SavedViews;
+using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -52,9 +52,9 @@ public static class SavedViewGraphQl
             data = data ?? new { query = "type=RIDE", columns = new[] { new { colId = "date", width = 120 } } },
         };
 
-    public static async Task<JsonElement> SaveAsync(HttpClient client, object input) =>
-        (await DataAsync(client, SaveMutation, new { input })).GetProperty("saveSavedView");
+    public static async Task<JsonElement> SaveAsync(HttpClient client, object input)
+        => (await DataAsync(client, SaveMutation, new { input })).GetProperty("saveSavedView");
 
-    public static async Task<IReadOnlyList<JsonElement>> ListAsync(HttpClient client, string scope = "ACTIVITIES") =>
-        (await DataAsync(client, ListQuery, new { scope })).GetProperty("savedViews").EnumerateArray().ToList();
+    public static async Task<IReadOnlyList<JsonElement>> ListAsync(HttpClient client, string scope = "ACTIVITIES")
+        => (await DataAsync(client, ListQuery, new { scope })).GetProperty("savedViews").EnumerateArray().ToList();
 }

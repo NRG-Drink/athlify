@@ -1,8 +1,8 @@
+using Athlify.Model.Database;
+using Athlify.Model.SavedViews;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Athlify.Model.Database;
-using Athlify.Model.SavedViews;
 
 namespace Athlify.Api.Domain.SavedViews;
 
@@ -12,14 +12,11 @@ public sealed partial class SavedViewQuery
     public async Task<IReadOnlyList<SavedView>> GetSavedViews(
         SavedViewScope scope,
         AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        return await db.SavedViews
+        CancellationToken cancellationToken) => await db.SavedViews
             .Where(v => v.Scope == scope)
             .OrderBy(v => v.CreatedAt)
             .ThenBy(v => v.Id)
             .ToListAsync(cancellationToken);
-    }
 }
 
 [MutationType]
@@ -125,8 +122,8 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
     }
 
     private static Task<SavedView?> FindAsync(
-        AthlifyDbContext db, SavedViewScope scope, string name, CancellationToken cancellationToken) =>
-        db.SavedViews.FirstOrDefaultAsync(v => v.Scope == scope && v.Name == name, cancellationToken);
+        AthlifyDbContext db, SavedViewScope scope, string name, CancellationToken cancellationToken)
+        => db.SavedViews.FirstOrDefaultAsync(v => v.Scope == scope && v.Name == name, cancellationToken);
 
     private static void Apply(SavedView target, SavedViewInput input)
     {
@@ -137,6 +134,6 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
 
 public sealed class SavedViewNode
 {
-    public async Task<SavedView?> GetAsync([ID<SavedView>] int id, AthlifyDbContext db, CancellationToken cancellationToken) =>
-        await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+    public async Task<SavedView?> GetAsync([ID<SavedView>] int id, AthlifyDbContext db, CancellationToken cancellationToken)
+        => await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
 }

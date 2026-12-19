@@ -1,7 +1,7 @@
 ﻿using Athlify.Api.Database;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 

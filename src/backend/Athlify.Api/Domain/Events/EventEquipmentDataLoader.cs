@@ -1,9 +1,9 @@
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Events;
 
@@ -32,6 +32,6 @@ public sealed class EventEquipmentDataLoader(
             .ToDictionary(EquipmentKey.Of);
     }
 
-    private static List<int> IdsOf(IReadOnlyList<EquipmentKey> keys, EquipmentKind kind) =>
-        keys.Where(key => key.Kind == kind).Select(key => key.Id).Distinct().ToList();
+    private static List<int> IdsOf(IReadOnlyList<EquipmentKey> keys, EquipmentKind kind)
+        => [.. keys.Where(key => key.Kind == kind).Select(key => key.Id).Distinct()];
 }

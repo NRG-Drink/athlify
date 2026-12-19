@@ -1,8 +1,8 @@
+using Athlify.Model.Activities;
+using Athlify.Model.Database;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Activities;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Activities;
 

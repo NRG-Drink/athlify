@@ -28,10 +28,7 @@ public class WahooImportPlannerTests
     [Arguments(12, ActivityType.IndoorKey)]
     [Arguments(61, ActivityType.IndoorKey)]
     [Arguments(70, ActivityType.RoadKey)]
-    public async Task CyclingTypesAreMapped(int typeId, string typeKey)
-    {
-        await Assert.That(Plan([Workout(1, typeId: typeId)]).NewRides.Single().TypeKey).IsEqualTo(typeKey);
-    }
+    public async Task CyclingTypesAreMapped(int typeId, string typeKey) => await Assert.That(Plan([Workout(1, typeId: typeId)]).NewRides.Single().TypeKey).IsEqualTo(typeKey);
 
     [Test]
     public async Task InvalidOptionalValuesAreEmptied()
@@ -138,12 +135,12 @@ public class WahooImportPlannerTests
         int typeId = 0,
         double moving = 3600,
         double meters = 40000,
-        string? zone = null) =>
-        new(id, start ?? Start, typeId, null, new(moving, null, meters, null, null, null, zone));
+        string? zone = null)
+        => new(id, start ?? Start, typeId, null, new(moving, null, meters, null, null, null, zone));
 
     private static WahooImportPlan Plan(
         IReadOnlyList<WahooWorkout> workouts,
         long[]? known = null,
-        WahooCandidate[]? candidates = null) =>
-        new WahooImportPlanner().Plan(workouts, (known ?? []).ToHashSet(), candidates ?? [], Now);
+        WahooCandidate[]? candidates = null)
+        => new WahooImportPlanner().Plan(workouts, (known ?? []).ToHashSet(), candidates ?? [], Now);
 }

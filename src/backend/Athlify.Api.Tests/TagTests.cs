@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
-using TUnit.Assertions.Enums;
 using Athlify.Model.Bikes;
 using Athlify.Model.Tags;
+using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -49,11 +49,13 @@ public class TagTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         foreach (var name in new[] { "winter", "  alps ", "race" })
+        {
             await CreateTagAsync(client, name);
+        }
 
         var names = Nodes(await DataAsync(client, TagsQuery), "tags").Select(t => t.GetProperty("name").GetString()!).ToList();
 
-        await Assert.That(names).IsEquivalentTo(new[] { "alps", "race", "winter" }, CollectionOrdering.Matching);
+        await Assert.That(names).IsEquivalentTo(["alps", "race", "winter"], CollectionOrdering.Matching);
     }
 
     [Test]

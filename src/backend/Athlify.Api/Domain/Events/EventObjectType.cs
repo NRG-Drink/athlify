@@ -1,9 +1,9 @@
 using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Events;
 
@@ -30,12 +30,9 @@ public static partial class EventObjectType
         EventEquipmentDataLoader equipment,
         CancellationToken cancellationToken)
     {
-        if (@event.BikeId is { } bikeId)
-        {
-            return await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Bike, bikeId), cancellationToken);
-        }
-
-        return @event.GadgetId is { } gadgetId
+        return @event.BikeId is { } bikeId
+            ? await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Bike, bikeId), cancellationToken)
+            : @event.GadgetId is { } gadgetId
             ? await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Gadget, gadgetId), cancellationToken)
             : null;
     }

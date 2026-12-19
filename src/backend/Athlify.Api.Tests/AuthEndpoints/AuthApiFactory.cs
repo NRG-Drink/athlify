@@ -1,5 +1,8 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +11,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TUnit.AspNetCore;
-using Athlify.Model.Common;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 
@@ -25,10 +25,7 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((context, config) =>
-        {
-            config.AddJsonFile(Path.Combine(ContentRootPath, "appsettings.json"), optional: false);
-        });
+        builder.ConfigureAppConfiguration((context, config) => config.AddJsonFile(Path.Combine(ContentRootPath, "appsettings.json"), optional: false));
 
         var connectionString = $"Data Source=auth-tests-{Guid.NewGuid()};Mode=Memory;Cache=Shared";
         keepAliveConnection = new SqliteConnection(connectionString);

@@ -1,7 +1,7 @@
+using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Gadgets;
 using Athlify.Model.Tags;
-using Athlify.Model.Bikes;
 
 namespace Athlify.Model.Activities;
 
@@ -82,8 +82,5 @@ public class Activity : Entity, IOwned
 
     public ICollection<Gadget> Gadgets { get; set; } = [];
 
-    public void Recalculate()
-    {
-        AverageSpeed = Time > 0 ? Distance / (Time / 3600.0) : null;
-    }
+    public void Recalculate() => AverageSpeed = Time > 0 ? Distance / (Time / 3600.0) : null;
 }

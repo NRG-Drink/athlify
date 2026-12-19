@@ -1,7 +1,7 @@
+using Athlify.Model.Users;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
 using Athlify.Seed.Tui;
-using Athlify.Model.Users;
 
 namespace Athlify.Seed.Tests;
 
@@ -24,7 +24,7 @@ public class SeedCommandLineTests
 
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(request!.Verb).IsEqualTo(SeedVerb.Clear);
-        await Assert.That(request.Areas).IsEquivalentTo(new[] { "all" });
+        await Assert.That(request.Areas).IsEquivalentTo(["all"]);
         await Assert.That(request.Yes).IsTrue();
     }
 

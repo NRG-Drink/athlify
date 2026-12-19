@@ -1,11 +1,11 @@
-using System.Text.Json;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.Database;
 using Athlify.Model.SavedViews;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
 
@@ -52,15 +52,15 @@ public class InitialSavedViewTests : WebApiTestBase
         await Assert.That(names).IsEquivalentTo(language == "EN" ? EnglishNames : GermanNames);
         await Assert.That(views.All(v => v.GetProperty("version").GetInt32() == InitialSavedViews.PayloadVersion)).IsTrue();
         await Assert.That(views.Select(v => v.GetProperty("data").GetProperty("search").GetString()!))
-            .IsEquivalentTo(new[]
-            {
+            .IsEquivalentTo(
+            [
                 "period=42d&group=day",
                 "period=ytd&group=week",
                 "period=firstHalf&group=week",
                 "period=secondHalf&group=week",
                 "period=fullYear&group=month",
                 "period=all&group=year",
-            });
+            ]);
     }
 
     [Test]
@@ -131,7 +131,7 @@ public class InitialSavedViewTests : WebApiTestBase
         await SaveAsync(mia, Input(name: "Mine", scope: "DASHBOARD"));
 
         var names = (await ListAsync(mia, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()!).ToList();
-        await Assert.That(names).IsEquivalentTo(new[] { "Mine" });
+        await Assert.That(names).IsEquivalentTo(["Mine"]);
     }
 
     [Test]
@@ -158,6 +158,7 @@ public class InitialSavedViewTests : WebApiTestBase
             await Assert.That(views.All(v => v.Scope == SavedViewScope.Dashboard)).IsTrue();
             await Assert.That(views.Select(v => v.Name)).IsEquivalentTo(EnglishNames);
         }
+
         await Assert.That(users.Count).IsEqualTo(2);
     }
 

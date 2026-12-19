@@ -1,5 +1,5 @@
-using System.Net;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Limiter;
 

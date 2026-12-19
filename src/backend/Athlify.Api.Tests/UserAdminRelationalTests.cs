@@ -6,8 +6,6 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;
 using Athlify.Model.Bikes;
@@ -18,6 +16,8 @@ using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -43,8 +43,12 @@ public class UserAdminRelationalTests
         {
             input = new
             {
-                username = "mia@example.com", firstName = "Mia", lastName = "Meier",
-                language = "EN", role = "USER", password = "secret-pass",
+                username = "mia@example.com",
+                firstName = "Mia",
+                lastName = "Meier",
+                language = "EN",
+                role = "USER",
+                password = "secret-pass",
             },
         });
 
@@ -54,7 +58,7 @@ public class UserAdminRelationalTests
             .SingleAsync(u => u.Username == "mia@example.com");
         var names = await db.SavedViews.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .Where(v => v.UserId == mia.Id).Select(v => v.Name).ToListAsync();
-        await Assert.That(names).IsEquivalentTo(new[] { "42 days", "YTD", "First half", "Second half", "Full year", "All data" });
+        await Assert.That(names).IsEquivalentTo(["42 days", "YTD", "First half", "Second half", "Full year", "All data"]);
     }
 
     [Test]
@@ -92,7 +96,7 @@ public class UserAdminRelationalTests
         await Assert.That(await CountOwnedRowsAsync(factory, survivorId)).IsGreaterThan(0);
         var addedByUsers = joinRowsBefore - baselineJoinRows;
         await Assert.That(addedByUsers).IsGreaterThan(0);
-        await Assert.That(await CountJoinRowsAsync(factory)).IsEqualTo(baselineJoinRows + addedByUsers / 2);
+        await Assert.That(await CountJoinRowsAsync(factory)).IsEqualTo(baselineJoinRows + (addedByUsers / 2));
     }
 
     private static async Task<int> SeedLinkedDataAsync(MyWebApplicationFactory factory, string username)
@@ -110,27 +114,46 @@ public class UserAdminRelationalTests
         var crash = new EventType { UserId = user.Id, Name = "Crash", NormalizedName = "CRASH" };
         var merged = new Activity
         {
-            UserId = user.Id, Date = DateTime.UtcNow, Type = road, Time = 3600, Distance = 30,
-            Source = Source.Merged, Bike = bike,
+            UserId = user.Id,
+            Date = DateTime.UtcNow,
+            Type = road,
+            Time = 3600,
+            Distance = 30,
+            Source = Source.Merged,
+            Bike = bike,
         };
         db.AddRange(
             tag, bike, gadget, merged,
             new Activity
             {
-                UserId = user.Id, Date = DateTime.UtcNow, Type = road, Time = 3600, Distance = 30,
-                Bike = bike, MergedInto = merged, Tags = { tag }, Gadgets = { gadget },
+                UserId = user.Id,
+                Date = DateTime.UtcNow,
+                Type = road,
+                Time = 3600,
+                Distance = 30,
+                Bike = bike,
+                MergedInto = merged,
+                Tags = { tag },
+                Gadgets = { gadget },
             },
             new Event
             {
-                UserId = user.Id, Name = "Crash", Type = crash,
-                StartDate = DateOnly.FromDateTime(DateTime.UtcNow), Tags = { tag },
+                UserId = user.Id,
+                Name = "Crash",
+                Type = crash,
+                StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                Tags = { tag },
             },
             new MaintenanceCycle { UserId = user.Id, Bike = bike },
             new BodyStats { UserId = user.Id, Date = DateTime.UtcNow, Weight = 70 },
             new RefreshToken
             {
-                UserId = user.Id, TokenHash = Guid.NewGuid().ToString("N"), FamilyId = Guid.NewGuid(),
-                Created = DateTime.UtcNow, CreatedByIp = "127.0.0.1", ExpiresAt = DateTime.UtcNow.AddDays(7),
+                UserId = user.Id,
+                TokenHash = Guid.NewGuid().ToString("N"),
+                FamilyId = Guid.NewGuid(),
+                Created = DateTime.UtcNow,
+                CreatedByIp = "127.0.0.1",
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
             });
         await db.SaveChangesAsync();
         return user.Id;

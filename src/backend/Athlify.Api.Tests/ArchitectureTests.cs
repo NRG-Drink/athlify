@@ -1,7 +1,7 @@
-using System.Reflection;
 using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Common;
+using HotChocolate.Types.Relay;
+using System.Reflection;
 
 namespace Athlify.Api.Tests;
 
@@ -11,11 +11,15 @@ namespace Athlify.Api.Tests;
 /// </summary>
 public class ArchitectureTests
 {
-    private static readonly Type[] EntityTypes = typeof(Entity).Assembly
-        .GetTypes()
-        .Where(t => typeof(Entity).IsAssignableFrom(t) && !t.IsAbstract)
-        .Concat([typeof(Entity), typeof(Equipment)])
-        .ToArray();
+    private static readonly Type[] EntityTypes =
+    [
+        .. typeof(Entity).Assembly
+                .GetTypes()
+                .Where(t => typeof(Entity).IsAssignableFrom(t) && !t.IsAbstract)
+,
+        typeof(Entity),
+        typeof(Equipment),
+    ];
 
     [Test]
     public async Task EntitiesCarryNoApiAttributes()
@@ -37,10 +41,7 @@ public class ArchitectureTests
     }
 
     [Test]
-    public async Task EntityTypesAreFound()
-    {
-        await Assert.That(EntityTypes.Length).IsGreaterThan(10);
-    }
+    public async Task EntityTypesAreFound() => await Assert.That(EntityTypes.Length).IsGreaterThan(10);
 
     private static void Collect(Type type, IEnumerable<object> attributes, List<string> offenders, string? member = null)
     {

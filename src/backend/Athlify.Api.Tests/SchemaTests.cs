@@ -107,8 +107,8 @@ public class SchemaTests : WebApiTestBase
         await Assert.That(sdl).DoesNotContain("tokenHash");
     }
 
-    private async Task<string> FetchSdl() =>
-        (await Factory.CreateClient().GetStringAsync("/graphql?sdl")).Replace("\r\n", "\n");
+    private async Task<string> FetchSdl()
+        => (await Factory.CreateClient().GetStringAsync("/graphql?sdl")).Replace("\r\n", "\n");
 
     private static string Block(string sdl, string header)
     {

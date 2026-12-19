@@ -1,17 +1,17 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 using Athlify.Model.Activities;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace Athlify.Api.Tests.AuthEndpoints.UserScope;
 
 public class UserScopeTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "UserScope");
-    override protected Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
+    public override string ContentRootPath => Path.Combine(RootPath, "UserScope");
+    protected override Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
     {
         var user1 = AddTestUser(db);
         var user2 = AddTestUser(db, "other", "other", UserRole.User);

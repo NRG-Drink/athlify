@@ -1,6 +1,6 @@
 using Athlify.Model.Activities;
-using Athlify.Model.Common;
 using Athlify.Model.Bikes;
+using Athlify.Model.Common;
 using Athlify.Model.Events;
 
 namespace Athlify.Model.Gadgets;

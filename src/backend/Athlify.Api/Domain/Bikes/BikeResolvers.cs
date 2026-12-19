@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Bikes;
-using Athlify.Model.Common;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Bikes;
 
@@ -37,23 +37,23 @@ public sealed partial class BikeMutation(BikeCrud crud)
         BikeInput bike,
         QueryContext<Bike> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.CreateAsync(bike, query, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.CreateAsync(bike, query, db, cancellationToken);
 
     public Task<Bike?> UpdateBike(
         [ID<Bike>] int id,
         BikeInput bike,
         QueryContext<Bike> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.UpdateAsync(id, bike, query, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.UpdateAsync(id, bike, query, db, cancellationToken);
 
     [ID<Bike>]
     public Task<int?> DeleteBike(
         [ID<Bike>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        crud.DeleteAsync(id, db, cancellationToken);
+        CancellationToken cancellationToken)
+        => crud.DeleteAsync(id, db, cancellationToken);
 }
 
 /// <summary>What only bicycles do: they edit the gadgets mounted on them, and deleting one frees its activities and photo.</summary>
@@ -61,11 +61,11 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
 {
     protected override DbSet<Bike> Set(AthlifyDbContext db) => db.Bikes;
 
-    protected override IQueryable<Bike> WithEditedLinks(IQueryable<Bike> source) =>
-        source.Include(v => v.Tags).Include(v => v.Gadgets);
+    protected override IQueryable<Bike> WithEditedLinks(IQueryable<Bike> source)
+        => source.Include(v => v.Tags).Include(v => v.Gadgets);
 
-    protected override IQueryable<Bike> WithDeletedRecords(IQueryable<Bike> source) =>
-        source
+    protected override IQueryable<Bike> WithDeletedRecords(IQueryable<Bike> source)
+        => source
             .Include(v => v.Tags)
             .Include(v => v.Gadgets)
             .Include(v => v.Activities)
@@ -113,6 +113,6 @@ public sealed class BikeNode
         [ID<Bike>] int id,
         QueryContext<Bike> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        Projection.FirstOrDefaultAsync(db.Bikes, id, query, cancellationToken);
+        CancellationToken cancellationToken)
+        => Projection.FirstOrDefaultAsync(db.Bikes, id, query, cancellationToken);
 }

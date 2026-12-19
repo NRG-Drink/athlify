@@ -1,4 +1,6 @@
 using Athlify.Api.Database;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -9,8 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Net;
-using Athlify.Model.Common;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Tests;
 

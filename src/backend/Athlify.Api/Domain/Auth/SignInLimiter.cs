@@ -23,7 +23,7 @@ public sealed class SignInLimiter(
         var limits = options.Value;
         var window = TimeSpan.FromMinutes(limits.WindowMinutes);
         var addressKey = new CounterKey(rateLimitKey, null);
-        var accountKey = username?.Length <= UserAdminValidation.MaxUsernameLength 
+        var accountKey = username?.Length <= UserAdminValidation.MaxUsernameLength
             ? new CounterKey(rateLimitKey, username)
             : (CounterKey?)null;
 

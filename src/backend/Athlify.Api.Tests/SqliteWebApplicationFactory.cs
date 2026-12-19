@@ -1,12 +1,12 @@
+using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
-using Athlify.Model.Common;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Tests;
 

@@ -1,16 +1,16 @@
-﻿using System.Linq.Expressions;
-using Athlify.Api.Domain.Common;
+﻿using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using Athlify.Model.Auth;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -103,8 +103,8 @@ public class TokenService(
     public Task RevokeTokenFamily(
         Guid familyId,
         string ip,
-        RefreshToken.RevokeReason reason = RefreshToken.RevokeReason.ReuseDetected) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        RefreshToken.RevokeReason reason = RefreshToken.RevokeReason.ReuseDetected)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync();
             await LockUserRowsAsync(u => u.RefreshTokens.Any(t => t.FamilyId == familyId));
@@ -160,8 +160,8 @@ public class TokenService(
         return (new(newRawToken, newRefreshToken.ExpiresAt), user);
     }
 
-    private Task<int> LockUserRowsAsync(Expression<Func<User, bool>> match) =>
-        db.Users
+    private Task<int> LockUserRowsAsync(Expression<Func<User, bool>> match)
+        => db.Users
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .Where(match)
             .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.ModifiedAt, u => u.ModifiedAt));

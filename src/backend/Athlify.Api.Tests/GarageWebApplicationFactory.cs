@@ -1,8 +1,8 @@
-using System.Collections.Concurrent;
 using GreenDonut;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Collections.Concurrent;
 
 namespace Athlify.Api.Tests;
 

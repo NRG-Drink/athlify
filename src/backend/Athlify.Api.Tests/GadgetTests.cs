@@ -29,12 +29,12 @@ public class GadgetTests : WebApiTestBase
             .GetProperty("node");
 
         await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(449m);
-        await Assert.That(Ids(created.GetProperty("bikes").EnumerateArray())).IsEquivalentTo(new[] { road, gravel });
-        await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "electronics" });
+        await Assert.That(Ids(created.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([road, gravel]);
+        await Assert.That(TagNames(created)).IsEquivalentTo(["electronics"]);
         await Assert.That(updated.GetProperty("model").GetString()).IsEqualTo("Edge 1050");
-        await Assert.That(Ids(updated.GetProperty("bikes").EnumerateArray())).IsEquivalentTo(new[] { gravel });
+        await Assert.That(Ids(updated.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([gravel]);
         await Assert.That(TagNames(updated)).IsEmpty();
-        await Assert.That(Ids(bike.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo(new[] { Id(created) });
+        await Assert.That(Ids(bike.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([Id(created)]);
 
         var deleted = (await DataAsync(client, DeleteGadgetMutation, new { id = Id(created) })).GetProperty("deleteGadget");
         await Assert.That(deleted.GetString()).IsEqualTo(Id(created));
@@ -82,7 +82,7 @@ public class GadgetTests : WebApiTestBase
         var bikeAfter = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { gadgets { id } } } }", new { id = bike }))
             .GetProperty("node");
 
-        await Assert.That(Ids(before.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo(new[] { gadget });
+        await Assert.That(Ids(before.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([gadget]);
         await Assert.That(after.GetProperty("gadgets").GetArrayLength()).IsEqualTo(0);
         await Assert.That(bikeAfter.GetProperty("gadgets").GetArrayLength()).IsEqualTo(0);
     }
@@ -99,7 +99,7 @@ public class GadgetTests : WebApiTestBase
         await DataAsync(client, UpdateBikeMutation, new { id = bike, input = BikeInput() });
         var unmounted = (await DataAsync(client, query, new { id = gadget })).GetProperty("node");
 
-        await Assert.That(Ids(mounted.GetProperty("bikes").EnumerateArray())).IsEquivalentTo(new[] { bike });
+        await Assert.That(Ids(mounted.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([bike]);
         await Assert.That(unmounted.GetProperty("bikes").GetArrayLength()).IsEqualTo(0);
     }
 
@@ -151,7 +151,7 @@ public class MaintenanceCycleTests : WebApiTestBase
         await AssertValidationRuleAsync(rejected, "name", null);
         await AssertValidationRuleAsync(updated, "lastServiceDate", MaintenanceCycleValidation.DateInFutureRule);
         await Assert.That(Nodes(stored, "bikes").Single().GetProperty("maintenanceCycles").EnumerateArray()
-            .Select(c => c.GetProperty("lastServiceDate").GetString()!)).IsEquivalentTo(new[] { tomorrow });
+            .Select(c => c.GetProperty("lastServiceDate").GetString()!)).IsEquivalentTo([tomorrow]);
     }
 
     [Test]
@@ -235,7 +235,7 @@ public class MaintenanceCycleTests : WebApiTestBase
 
         await Assert.That(ErrorCodes(missingInterval).Count).IsEqualTo(1);
         await Assert.That(ErrorFields(several)).IsEquivalentTo(
-            new[] { "bikeId", "name", "intervalDistance" });
+            ["bikeId", "name", "intervalDistance"]);
         await Assert.That(ErrorCodes(several)).IsEquivalentTo(Enumerable.Repeat(DomainErrors.ValidationCode, 3));
     }
 

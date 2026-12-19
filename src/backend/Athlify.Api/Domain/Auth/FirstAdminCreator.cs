@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -83,8 +83,8 @@ public sealed class FirstAdminCreator(SetupState setupState, IHashService hashSe
         }
     }
 
-    private static Task<bool> UsernameExistsAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken) =>
-        db.Users
+    private static Task<bool> UsernameExistsAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken)
+        => db.Users
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .AnyAsync(u => u.Username == username, cancellationToken);
 }

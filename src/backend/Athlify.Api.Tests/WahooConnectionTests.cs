@@ -1,13 +1,13 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Wahoo;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System.Text.Json;
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -86,7 +86,7 @@ public class WahooConnectionTests
         var script = await PostAsync(client, Start, new { redirectUri = "javascript:alert(1)" });
 
         await Assert.That(ErrorCodes(withoutCredentials)).Contains(DomainErrors.WahooCredentialsMissingCode);
-        await Assert.That(ErrorFields(blank)).IsEquivalentTo(new[] { "clientId", "clientSecret" });
+        await Assert.That(ErrorFields(blank)).IsEquivalentTo(["clientId", "clientSecret"]);
         await AssertValidationErrorAsync(script, "redirectUri");
     }
 
@@ -194,7 +194,7 @@ public class WahooConnectionTests
 
         await Assert.That(result.GetProperty("deauthorized").GetBoolean()).IsTrue();
         await Assert.That(result.GetProperty("status").GetProperty("connected").GetBoolean()).IsFalse();
-        await Assert.That(factory.Wahoo.Deauthorized).IsEquivalentTo(new[] { "access-code" });
+        await Assert.That(factory.Wahoo.Deauthorized).IsEquivalentTo(["access-code"]);
         await Assert.That(await ConnectionAsync(factory)).IsNull();
         await Assert.That(ErrorCodes(again)).Contains(DomainErrors.WahooNotConnectedCode);
     }
@@ -379,7 +379,7 @@ public class WahooConnectionTests
         var tokens = await Task.WhenAll(AccessTokenAsync(factory, userId), AccessTokenAsync(factory, userId));
 
         await Assert.That(factory.Wahoo.Refreshes).IsEqualTo(1);
-        await Assert.That(tokens).IsEquivalentTo(new[] { "access-1", "access-1" });
+        await Assert.That(tokens).IsEquivalentTo(["access-1", "access-1"]);
         await Assert.That(await AccessTokenAsync(factory, userId)).IsEqualTo("access-1");
     }
 
@@ -432,8 +432,8 @@ public class WahooConnectionTests
         await Assert.That(sdl).DoesNotContain("wahooUserId");
     }
 
-    private static Task<JsonElement> SaveAsync(HttpClient client, string clientId = "client", string clientSecret = "secret") =>
-        PostAsync(client, Save, new { clientId, clientSecret });
+    private static Task<JsonElement> SaveAsync(HttpClient client, string clientId = "client", string clientSecret = "secret")
+        => PostAsync(client, Save, new { clientId, clientSecret });
 
     private static async Task<string> StateAsync(HttpClient client)
     {
@@ -442,11 +442,11 @@ public class WahooConnectionTests
         return Uri.UnescapeDataString(url.Query.Split("state=")[1]);
     }
 
-    private static Task<JsonElement> CompleteAsync(HttpClient client, string state) =>
-        PostAsync(client, Complete, new { code = "code", state });
+    private static Task<JsonElement> CompleteAsync(HttpClient client, string state)
+        => PostAsync(client, Complete, new { code = "code", state });
 
-    private static async Task<JsonElement> CheckAsync(HttpClient client) =>
-        (await DataAsync(client, Check)).GetProperty("checkWahooConnection");
+    private static async Task<JsonElement> CheckAsync(HttpClient client)
+        => (await DataAsync(client, Check)).GetProperty("checkWahooConnection");
 
     private static async Task<JsonElement> ConnectAsync(HttpClient client)
     {

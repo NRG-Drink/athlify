@@ -1,6 +1,6 @@
 using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Gadgets;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Gadgets;
 
@@ -34,6 +34,6 @@ public static partial class GadgetObjectType
     public static Task<bool> GetHasPhotoAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
         GadgetPhotoPresenceDataLoader photos,
-        CancellationToken cancellationToken) =>
-        photos.LoadRequiredAsync(gadget.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => photos.LoadRequiredAsync(gadget.Id, cancellationToken);
 }

@@ -1,9 +1,9 @@
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
@@ -14,8 +14,8 @@ public sealed class NewUserSetup(InitialSavedViews initialSavedViews, InitialTag
     /// Saves a new user and their initial data in one transaction. It runs inside the execution strategy, so a
     /// transient failure repeats the whole unit.
     /// </summary>
-    public Task SaveNewUserAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken) =>
-        TrySaveNewUserAsync(db, user, null, cancellationToken);
+    public Task SaveNewUserAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)
+        => TrySaveNewUserAsync(db, user, null, cancellationToken);
 
     /// <summary>
     /// Like <see cref="SaveNewUserAsync"/>, but runs <paramref name="precondition"/> first inside the same
@@ -25,8 +25,8 @@ public sealed class NewUserSetup(InitialSavedViews initialSavedViews, InitialTag
         AthlifyDbContext db,
         User user,
         Func<AthlifyDbContext, CancellationToken, Task<bool>>? precondition,
-        CancellationToken cancellationToken) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        CancellationToken cancellationToken)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
             user.Id = 0;

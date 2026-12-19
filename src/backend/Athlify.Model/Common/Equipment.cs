@@ -1,5 +1,5 @@
-using Athlify.Model.Tags;
 using Athlify.Model.Bikes;
+using Athlify.Model.Tags;
 
 namespace Athlify.Model.Common;
 

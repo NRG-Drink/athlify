@@ -1,5 +1,5 @@
-using HotChocolate.Types.Relay;
 using Athlify.Model.Activities;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -25,6 +25,6 @@ public static partial class ActivityObjectType
     public static async Task<IReadOnlyList<Activity>> GetMergedActivitiesAsync(
         [Parent(requires: nameof(Activity.Id))] Activity activity,
         MergedActivitiesDataLoader originals,
-        CancellationToken cancellationToken) =>
-        await originals.LoadRequiredAsync(activity.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await originals.LoadRequiredAsync(activity.Id, cancellationToken);
 }

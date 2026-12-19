@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 
 namespace Athlify.Api.Domain.Auth;
+
 public interface IIpService
 {
     string GetIpAddress(HttpContext? httpContext);

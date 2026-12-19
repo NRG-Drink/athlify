@@ -129,8 +129,8 @@ public sealed class WahooImportPlanner
             summary.TimeZone);
     }
 
-    private int? RoundedPositive(double? value) =>
-        value is >= 0.5 and <= int.MaxValue ? (int)Math.Round(value.Value, MidpointRounding.AwayFromZero) : null;
+    private int? RoundedPositive(double? value)
+        => value is >= 0.5 and <= int.MaxValue ? (int)Math.Round(value.Value, MidpointRounding.AwayFromZero) : null;
 
     private List<WahooDuplicate> Match(IReadOnlyList<WahooRide> rides, IReadOnlyList<WahooCandidate> candidates)
     {
@@ -168,13 +168,13 @@ public sealed class WahooImportPlanner
         return duplicates;
     }
 
-    private bool IsPossibleMatch(WahooRide ride, WahooCandidate candidate) =>
-        (ride.Date - candidate.Date).Duration() <= MatchWindow
+    private bool IsPossibleMatch(WahooRide ride, WahooCandidate candidate)
+        => (ride.Date - candidate.Date).Duration() <= MatchWindow
         && (Math.Abs(ride.Distance - candidate.Distance) <= Math.Max(ride.Distance * MatchShare, MatchMinimumKilometers)
             || Math.Abs(ride.Time - candidate.Time) <= Math.Max(ride.Time * MatchShare, MatchMinimumSeconds));
 
-    private bool IsCloseMatch(WahooRide ride, WahooCandidate candidate) =>
-        LocalDay(ride.Date, ride.TimeZone) == LocalDay(candidate.Date, ride.TimeZone)
+    private bool IsCloseMatch(WahooRide ride, WahooCandidate candidate)
+        => LocalDay(ride.Date, ride.TimeZone) == LocalDay(candidate.Date, ride.TimeZone)
         && Math.Abs(ride.Distance - candidate.Distance) <= ride.Distance * PreselectDistanceShare
         && Math.Abs(ride.Time - candidate.Time) <= ride.Time * PreselectTimeShare;
 

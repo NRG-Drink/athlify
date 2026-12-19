@@ -1,6 +1,6 @@
 using Athlify.Api.Domain.Common;
-using TUnit.Assertions.Enums;
 using Athlify.Model.Events;
+using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -95,6 +95,6 @@ public class EventTypeTests : WebApiTestBase
         var names = Nodes(await DataAsync(client, TypesQuery), "eventTypes")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
         await Assert.That(names).IsEquivalentTo(
-            new[] { "Krankheit", "Pause", "Reparatur", "Sonstiges", "Sturz", "Verletzung", "ziel" }, CollectionOrdering.Matching);
+            ["Krankheit", "Pause", "Reparatur", "Sonstiges", "Sturz", "Verletzung", "ziel"], CollectionOrdering.Matching);
     }
 }

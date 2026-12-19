@@ -27,10 +27,7 @@ public class CookieService : ICookieService
         http.Response.Cookies.Append(RefreshTokenCookieName, tokenResponse.Token, options);
     }
 
-    public void DeleteRefreshTokenCookie(HttpContext http)
-    {
-        http.Response.Cookies.Delete(RefreshTokenCookieName, new CookieOptions { Path = CookiePath });
-    }
+    public void DeleteRefreshTokenCookie(HttpContext http) => http.Response.Cookies.Delete(RefreshTokenCookieName, new CookieOptions { Path = CookiePath });
 
     public CookieOptions GetRefreshTokenCookieOptions(DateTime expiresAt)
         => new()

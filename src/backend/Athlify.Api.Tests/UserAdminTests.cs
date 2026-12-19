@@ -4,10 +4,6 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using HotChocolate;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;
 using Athlify.Model.Bikes;
@@ -15,6 +11,10 @@ using Athlify.Model.Body;
 using Athlify.Model.Database;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;
+using HotChocolate;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -60,7 +60,6 @@ public class UserAdminTests : WebApiTestBase
         password,
     };
 
-
     [Test]
     public async Task UsersReturnsAllUsersForAdmin()
     {
@@ -104,7 +103,6 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(hash.TryGetProperty("errors", out _)).IsTrue();
         await Assert.That(activities.TryGetProperty("errors", out _)).IsTrue();
     }
-
 
     [Test]
     public async Task CreateUserStoresTheAccountAndTheUserCanBeFoundByPassword()
@@ -203,7 +201,6 @@ public class UserAdminTests : WebApiTestBase
 
         await AssertValidationRuleAsync(root, "password", PasswordPolicy.TooLongRule);
     }
-
 
     [Test]
     public async Task UpdateUserChangesNameLanguageAndRole()
@@ -340,7 +337,6 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
     }
 
-
     [Test]
     public async Task ResetPasswordReplacesTheHashAndRevokesTokens()
     {
@@ -382,7 +378,6 @@ public class UserAdminTests : WebApiTestBase
         var stored = await GetUserAsync(Luca);
         await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
-
 
     private const string DeleteUser = "mutation($id: ID!) { deleteUser(id: $id) }";
 
@@ -471,7 +466,6 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
     }
 
-
     [Test]
     public async Task RegularUserCannotCreateUpdateOrResetUsers()
     {
@@ -522,7 +516,6 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(Nodes(data, "bodyStats").Count).IsEqualTo(0);
     }
 
-
     [Test]
     public async Task RulesAllowUnchangedRoleAndOtherUsersDemotionWithSeveralAdmins()
     {
@@ -548,7 +541,6 @@ public class UserAdminTests : WebApiTestBase
         await Assert.That(own.Errors[0].Code).IsEqualTo(DomainErrors.CannotChangeOwnRoleCode);
         await Assert.That(lastAdmin.Errors[0].Code).IsEqualTo(DomainErrors.LastAdminCode);
     }
-
 
     private async Task<int> CountUsersAsync(string username)
     {

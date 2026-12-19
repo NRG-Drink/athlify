@@ -50,11 +50,11 @@ public sealed class BodyStatsSeeder : ISeeder
         return entries.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.BodyStats.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.BodyStats.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.BodyStats.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.BodyStats.CountAsync(cancellationToken);
 
     private static List<DateTime> CreateMeasurementTimes(Randomizer random, DateTime today, int numberOfEntries)
     {

@@ -1,5 +1,7 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,16 +9,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using System.Net;
 using System.Text.Json;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints.HashUpgrade;
 
 public class HashUpgradeTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "HashUpgrade");
+    public override string ContentRootPath => Path.Combine(RootPath, "HashUpgrade");
 
-    override protected Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
+    protected override Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
     {
         foreach (var username in new[] { "legacy", "wrong", "current", "stale", "broken", "sessions", "settings" })
         {
@@ -157,8 +157,8 @@ public sealed class AuthEndpointTestsHashUpgrade(AuthApiTestFixture<HashUpgradeT
             .IsEqualTo(PasswordVerificationResult.Success);
     }
 
-    private IQueryable<User> Users(AthlifyDbContext db) =>
-        fixture.Factory.Services.GetRequiredService<AdminUsers>().All(db);
+    private IQueryable<User> Users(AthlifyDbContext db)
+        => fixture.Factory.Services.GetRequiredService<AdminUsers>().All(db);
 
     private async Task<User> GetUserAsync(string username)
     {

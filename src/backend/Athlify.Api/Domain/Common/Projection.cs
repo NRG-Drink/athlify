@@ -1,6 +1,6 @@
+using Athlify.Model.Common;
 using GreenDonut.Data;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Common;
 
@@ -12,11 +12,8 @@ public static class Projection
         int id,
         QueryContext<T> query,
         CancellationToken cancellationToken)
-        where T : Entity
-    {
-        return await source
+        where T : Entity => await source
             .Where(e => e.Id == id)
             .With(query, sort => sort)
             .FirstOrDefaultAsync(cancellationToken);
-    }
 }

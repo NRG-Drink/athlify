@@ -12,10 +12,7 @@ public class TargetGuardTests
     [Arguments("Host=localhost;Port=5094;Database=athlify;Username=postgres", "Development")]
     [Arguments("Host=127.0.0.1;Database=athlify", null)]
     [Arguments("Host=dev.localhost;Database=athlify", "Development")]
-    public async Task ALocalDatabaseIsAccepted(string connection, string? environment)
-    {
-        await Assert.That(() => guard.EnsureWritable(DatabaseTarget.From(connection), environment, force: false)).ThrowsNothing();
-    }
+    public async Task ALocalDatabaseIsAccepted(string connection, string? environment) => await Assert.That(() => guard.EnsureWritable(DatabaseTarget.From(connection), environment, force: false)).ThrowsNothing();
 
     [Test]
     public async Task ARemoteHostIsRefusedWithoutForce()
@@ -36,12 +33,9 @@ public class TargetGuardTests
     }
 
     [Test]
-    public async Task ForceAllowsRemoteHostsAndProduction()
-    {
-        await Assert.That(
+    public async Task ForceAllowsRemoteHostsAndProduction() => await Assert.That(
             () => guard.EnsureWritable(DatabaseTarget.From("Host=db.example.com;Database=athlify"), "Production", force: true))
             .ThrowsNothing();
-    }
 
     [Test]
     public async Task AnInvalidConnectionStringIsRefusedWithAMessage()

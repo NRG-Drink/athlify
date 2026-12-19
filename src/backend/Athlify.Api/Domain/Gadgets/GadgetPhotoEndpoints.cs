@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Api.Domain.Common;
-using Athlify.Model.Gadgets;
 using Athlify.Model.Database;
+using Athlify.Model.Gadgets;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Gadgets;
 

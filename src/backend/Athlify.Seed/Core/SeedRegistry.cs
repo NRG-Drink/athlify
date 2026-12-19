@@ -31,8 +31,8 @@ public sealed class SeedRegistry
     public IReadOnlyList<ISeeder> All => ordered;
 
     /// <summary>The names that a command accepts: the aliases, the profiles and the areas.</summary>
-    public IReadOnlyList<string> KnownNames =>
-    [
+    public IReadOnlyList<string> KnownNames
+    => [
         AllAlias,
         .. ordered.Select(seeder => seeder.Profile).OfType<string>().Distinct(),
         .. ordered.Select(seeder => seeder.Name),
@@ -79,10 +79,10 @@ public sealed class SeedRegistry
 
     private static string Names(IEnumerable<ISeeder> seeders) => string.Join(", ", seeders.Select(seeder => seeder.Name));
 
-    private List<ISeeder> Expand(string name) =>
-        name == AllAlias
-            ? ordered.Where(seeder => seeder.Profile is null).ToList()
-            : ordered.Where(seeder => seeder.Name == name || seeder.Profile == name).ToList();
+    private List<ISeeder> Expand(string name)
+        => name == AllAlias
+            ? [.. ordered.Where(seeder => seeder.Profile is null)]
+            : [.. ordered.Where(seeder => seeder.Name == name || seeder.Profile == name)];
 
     private void Add(ISeeder seeder, HashSet<string> selected, bool includePrerequisites)
     {

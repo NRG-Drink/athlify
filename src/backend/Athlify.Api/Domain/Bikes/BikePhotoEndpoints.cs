@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Bikes;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Bikes;
 

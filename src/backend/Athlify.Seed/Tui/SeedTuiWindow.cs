@@ -1,7 +1,7 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
+using System.Collections.ObjectModel;
+using System.Globalization;
 using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
@@ -51,7 +51,7 @@ public sealed class SeedTuiWindow : Runnable
         this.cancellationToken = cancellationToken;
         Title = "Athlify Sample Data";
 
-        areaNames = registry.KnownNames.ToArray();
+        areaNames = [.. registry.KnownNames];
 
         userField = new TextField
         {
@@ -87,8 +87,8 @@ public sealed class SeedTuiWindow : Runnable
             MarkMultiple = true,
             ShowMarks = true,
             Source = new ListWrapper<string>(new ObservableCollection<string>(areaNames)),
+            SelectedItem = 0
         };
-        areasList.SelectedItem = 0;
         areasList.ValueChanged += (_, _) => ShowDescription();
 
         sizeSelector = new OptionSelector
@@ -101,8 +101,8 @@ public sealed class SeedTuiWindow : Runnable
             Orientation = Orientation.Horizontal,
             Values = Enum.GetValues<SeedSize>().Select(size => (int)size).ToArray(),
             Labels = Enum.GetNames<SeedSize>().Select(name => name.ToLowerInvariant()).ToArray(),
+            Value = (int)SeedSize.Default
         };
-        sizeSelector.Value = (int)SeedSize.Default;
         sizeSelector.ValueChanged += (_, _) => ShowDescription();
         seedField = new TextField
         {
@@ -473,8 +473,8 @@ public sealed class SeedTuiWindow : Runnable
 
     private string CurrentUser() => userField.Text?.ToString() ?? string.Empty;
 
-    private string? CurrentConnectionName() =>
-        connections.All.FirstOrDefault(choice => choice.Label == connectionList?.Text)?.Name;
+    private string? CurrentConnectionName()
+        => connections.All.FirstOrDefault(choice => choice.Label == connectionList?.Text)?.Name;
 
     private SeedSize SelectedSize() => (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default);
 

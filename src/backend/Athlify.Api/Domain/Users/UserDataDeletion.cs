@@ -7,7 +7,6 @@ using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Wahoo;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;
 using Athlify.Model.Bikes;
@@ -20,6 +19,7 @@ using Athlify.Model.SavedViews;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 

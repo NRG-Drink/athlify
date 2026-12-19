@@ -1,6 +1,6 @@
 using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Bikes;
 
@@ -34,6 +34,6 @@ public static partial class BikeObjectType
     public static Task<bool> GetHasPhotoAsync(
         [Parent(requires: nameof(Bike.Id))] Bike bike,
         BikePhotoPresenceDataLoader photos,
-        CancellationToken cancellationToken) =>
-        photos.LoadRequiredAsync(bike.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => photos.LoadRequiredAsync(bike.Id, cancellationToken);
 }

@@ -24,7 +24,7 @@ public sealed class TssActivities
         return activity;
     }
 
-    public IQueryable<Activity> WithDescription(SeedContext context, string description) =>
-        context.AllActivities
+    public IQueryable<Activity> WithDescription(SeedContext context, string description)
+        => context.AllActivities
             .Where(activity => activity.Description == description);
 }

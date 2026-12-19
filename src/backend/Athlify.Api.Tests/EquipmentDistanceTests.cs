@@ -1,10 +1,10 @@
-using System.Net.Http.Json;
-using System.Text.Json;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Maintenance;
 using Athlify.Model.Bikes;
 using Athlify.Model.Gadgets;
+using System.Net.Http.Json;
+using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -145,7 +145,7 @@ public class EquipmentDistanceTests
         var lucasGarage = await GarageAsync(luca);
         var othersGarage = await GarageAsync(other);
 
-        await Assert.That(Ids(Nodes(lucasGarage, "bikes"))).IsEquivalentTo(new[] { lucasBike });
+        await Assert.That(Ids(Nodes(lucasGarage, "bikes"))).IsEquivalentTo([lucasBike]);
         await Assert.That(TotalDistance(lucasGarage, "bikes", lucasBike)).IsEqualTo(30);
         await Assert.That(TotalDistance(lucasGarage, "gadgets", lucasGadget)).IsEqualTo(0);
         await Assert.That(TotalDistance(othersGarage, "bikes", othersBike)).IsEqualTo(100);

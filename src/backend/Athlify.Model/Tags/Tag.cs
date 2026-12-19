@@ -1,8 +1,8 @@
 using Athlify.Model.Activities;
+using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
-using Athlify.Model.Bikes;
 
 namespace Athlify.Model.Tags;
 

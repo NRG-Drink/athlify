@@ -143,8 +143,8 @@ public class HttpWahooApiTests
         await Assert.That(unreadable!.Failure).IsEqualTo(WahooFailure.Unavailable);
     }
 
-    private static HttpWahooApi Api(StubHandler handler) =>
-        new(new HttpClient(handler) { BaseAddress = new Uri(HttpWahooApi.BaseAddress) });
+    private static HttpWahooApi Api(StubHandler handler)
+        => new(new HttpClient(handler) { BaseAddress = new Uri(HttpWahooApi.BaseAddress) });
 
     private sealed class StubHandler(
         HttpStatusCode status = HttpStatusCode.OK,
@@ -177,7 +177,11 @@ public class HttpWahooApiTests
     {
         protected override void Dispose(bool disposing)
         {
-            if (disposing) onDispose();
+            if (disposing)
+            {
+                onDispose();
+            }
+
             base.Dispose(disposing);
         }
     }

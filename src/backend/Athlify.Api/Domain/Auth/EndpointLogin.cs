@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Athlify.Model.Database;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Auth;
 

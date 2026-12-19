@@ -1,11 +1,11 @@
 using Athlify.Api.Domain.Common;
-using GreenDonut.Data;
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Activities;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
+using GreenDonut.Data;
+using HotChocolate.Types.Relay;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -79,8 +79,8 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         AthlifyDbContext db,
         int id,
         bool includeOriginals,
-        CancellationToken cancellationToken) =>
-        db.Activities
+        CancellationToken cancellationToken)
+        => db.Activities
             .IgnoreQueryFilters(includeOriginals
                 ? [AthlifyDbContext.NotDeletedFilter, AthlifyDbContext.NotMergeMemberFilter]
                 : [AthlifyDbContext.NotDeletedFilter])

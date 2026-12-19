@@ -1,13 +1,13 @@
-using Athlify.Model.Common;
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Bikes;
+using Athlify.Model.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Events;
+using Athlify.Model.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Bikes;
-using Athlify.Model.Database;
-using Athlify.Model.Events;
-using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Events;
 
@@ -114,6 +114,6 @@ public sealed class EventNode
         [ID<Event>] int id,
         QueryContext<Event> query,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        Projection.FirstOrDefaultAsync(db.Events, id, query, cancellationToken);
+        CancellationToken cancellationToken)
+        => Projection.FirstOrDefaultAsync(db.Events, id, query, cancellationToken);
 }

@@ -12,7 +12,7 @@ public class SeedRegistryTests
         return host.Services.GetRequiredService<SeedRegistry>();
     }
 
-    private static string[] Names(IEnumerable<ISeeder> seeders) => seeders.Select(seeder => seeder.Name).ToArray();
+    private static string[] Names(IEnumerable<ISeeder> seeders) => [.. seeders.Select(seeder => seeder.Name)];
 
     [Test]
     public async Task EveryAreaComesAfterItsPrerequisites()

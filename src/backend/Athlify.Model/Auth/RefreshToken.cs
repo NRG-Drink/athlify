@@ -18,7 +18,7 @@ public class RefreshToken : Entity, IOwned
 
     public DateTime? Revoked { get; set; }
     public string? RevokedByIp { get; set; }
-    public RevokeReason? ReasonRevoked { get; set; } 
+    public RevokeReason? ReasonRevoked { get; set; }
 
     public int? ParentTokenId { get; set; }
     public RefreshToken? ParentToken { get; set; }

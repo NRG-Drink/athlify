@@ -14,7 +14,7 @@ public class AuthUtilTests
     {
         using var client = new HttpClient();
 
-        using var response = await client.PostAsJsonAsync(url, new { username = username, password = password });
+        using var response = await client.PostAsJsonAsync(url, new { username, password });
         var responseText = await response.Content.ReadAsStringAsync();
         if (!response.IsOk())
         {

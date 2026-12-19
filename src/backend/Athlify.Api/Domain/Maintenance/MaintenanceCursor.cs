@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Athlify.Api.Domain.Common;
+using System.Text.Json;
 
 namespace Athlify.Api.Domain.Maintenance;
 

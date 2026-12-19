@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Activities;
+using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
@@ -7,10 +8,9 @@ using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Bikes;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Athlify.Model.Activities;
 using Athlify.Model.Tags;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Athlify.Api.Domain;
 

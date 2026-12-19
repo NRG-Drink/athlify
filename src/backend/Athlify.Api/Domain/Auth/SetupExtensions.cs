@@ -2,8 +2,8 @@ namespace Athlify.Api.Domain.Auth;
 
 public static class SetupExtensions
 {
-    public static IServiceCollection AddSetup(this IServiceCollection services) =>
-        services
+    public static IServiceCollection AddSetup(this IServiceCollection services)
+        => services
             .AddSingleton<SetupState>()
             .AddSingleton<FirstAdminCreator>();
 

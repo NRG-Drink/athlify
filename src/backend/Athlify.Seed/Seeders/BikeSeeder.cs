@@ -34,7 +34,7 @@ public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
                     : null)
             .RuleFor(bike => bike.Description, faker => faker.Lorem.Sentence(4))
             .RuleFor(bike => bike.Price, faker => Math.Round(faker.Random.Decimal(500, 6000), 2))
-            .RuleFor(bike => bike.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
+            .RuleFor(bike => bike.Tags, faker => [.. faker.PickRandom(tags, faker.Random.Int(1, 3))])
             .Generate(context.Volumes.Bikes);
         bikes[^1].DeactivationDate = today.AddDays(-30);
 
@@ -43,9 +43,9 @@ public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
         return bikes.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Bikes.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Bikes.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Bikes.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Bikes.CountAsync(cancellationToken);
 }

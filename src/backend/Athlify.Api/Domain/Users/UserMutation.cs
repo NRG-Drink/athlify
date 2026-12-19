@@ -1,9 +1,9 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 

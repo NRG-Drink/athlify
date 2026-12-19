@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Athlify.Api.Domain.Common;
-using TUnit.Assertions.Enums;
 using Athlify.Model.Events;
+using System.Text.Json;
+using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -41,8 +41,8 @@ public class EventTests : WebApiTestBase
             tagIds,
         };
 
-    private static async Task<JsonElement> CreateAsync(HttpClient client, object input) =>
-        (await DataAsync(client, Create, new { input })).GetProperty("createEvent");
+    private static async Task<JsonElement> CreateAsync(HttpClient client, object input)
+        => (await DataAsync(client, Create, new { input })).GetProperty("createEvent");
 
     [Test]
     public async Task CreateUpdateAndDeleteKeepTypeDatesAndTags()
@@ -64,7 +64,7 @@ public class EventTests : WebApiTestBase
         await Assert.That(TypeName(created)).IsEqualTo("Crash");
         await Assert.That(created.GetProperty("startDate").GetString()).IsEqualTo("2026-09-12");
         await Assert.That(IsNull(created.GetProperty("endDate"))).IsTrue();
-        await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "injury" });
+        await Assert.That(TagNames(created)).IsEquivalentTo(["injury"]);
         await Assert.That(TypeName(updated)).IsEqualTo("Injury");
         await Assert.That(updated.GetProperty("endDate").GetString()).IsEqualTo("2026-10-20");
         await Assert.That(TagNames(updated)).IsEmpty();
@@ -83,7 +83,7 @@ public class EventTests : WebApiTestBase
 
         var names = Nodes(await DataAsync(client, EventsQuery), "events").Select(e => e.GetProperty("name").GetString()!).ToList();
 
-        await Assert.That(names).IsEquivalentTo(new[] { "Race goal", "New chain", "Spring break" }, CollectionOrdering.Matching);
+        await Assert.That(names).IsEquivalentTo(["Race goal", "New chain", "Spring break"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -211,7 +211,7 @@ public class EventTests : WebApiTestBase
         var events = Nodes(await DataAsync(client, "query { events { nodes { id name equipment { id } } } }"), "events");
         await Assert.That(events.Count).IsEqualTo(2);
         await Assert.That(events.All(e => IsNull(e.GetProperty("equipment")))).IsTrue();
-        await Assert.That(events.Select(e => e.GetProperty("id").GetString()!)).IsEquivalentTo(new[] { onBike, onGadget });
+        await Assert.That(events.Select(e => e.GetProperty("id").GetString()!)).IsEquivalentTo([onBike, onGadget]);
     }
 
     [Test]

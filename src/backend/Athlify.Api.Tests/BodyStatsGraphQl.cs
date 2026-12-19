@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Athlify.Model.Body;
+using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -58,6 +58,6 @@ public static class BodyStatsGraphQl
             comment,
         };
 
-    public static async Task<JsonElement> AddAsync(HttpClient client, object input) =>
-        (await DataAsync(client, AddMutation, new { input })).GetProperty("addBodyStats");
+    public static async Task<JsonElement> AddAsync(HttpClient client, object input)
+        => (await DataAsync(client, AddMutation, new { input })).GetProperty("addBodyStats");
 }

@@ -27,7 +27,7 @@ public sealed class TargetGuard
         }
     }
 
-    private static bool IsLocal(string host) =>
-        LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase)
+    private static bool IsLocal(string host)
+        => LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase)
         || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase);
 }

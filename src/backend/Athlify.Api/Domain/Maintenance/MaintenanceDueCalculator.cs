@@ -12,8 +12,8 @@ public sealed class MaintenanceDueCalculator
     public MaintenanceProgress Evaluate(MaintenanceFacts facts, double distanceSinceService, DateOnly today)
     {
         var daysSinceService = DaysSince(facts.LastServiceDate ?? facts.PurchaseDate, today);
-        double? distanceShare = facts.IntervalDistance > 0 ? distanceSinceService / facts.IntervalDistance : null;
-        double? daysShare = facts.IntervalDays > 0 ? daysSinceService / (double?)facts.IntervalDays : null;
+        var distanceShare = facts.IntervalDistance > 0 ? distanceSinceService / facts.IntervalDistance : null;
+        var daysShare = facts.IntervalDays > 0 ? daysSinceService / (double?)facts.IntervalDays : null;
         var worstShare = new[] { distanceShare, daysShare }.Max();
         var status = facts.DeactivationDate <= today
             ? MaintenanceStatus.Inactive

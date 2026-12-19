@@ -19,12 +19,7 @@ public static class Links
         }
 
         var found = await source.Where(e => distinct.Contains(e.Id)).ToListAsync(cancellationToken);
-        if (found.Count != distinct.Count)
-        {
-            throw DomainException.Validation($"{label} not found.");
-        }
-
-        return found;
+        return found.Count != distinct.Count ? throw DomainException.Validation($"{label} not found.") : found;
     }
 
     public static async Task<T?> LoadOptionalAsync<T>(
@@ -34,12 +29,9 @@ public static class Links
         CancellationToken cancellationToken)
         where T : Entity
     {
-        if (id is null)
-        {
-            return null;
-        }
-
-        return await source.FirstOrDefaultAsync(e => e.Id == id, cancellationToken)
+        return id is null
+            ? null
+            : await source.FirstOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw DomainException.Validation($"{label} not found.");
     }
 

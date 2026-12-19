@@ -1,10 +1,10 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Model.Database;
+using Athlify.Model.Tags;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
 using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Database;
-using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Tags;
 
@@ -93,11 +93,10 @@ public sealed partial class TagMutation(TagValidation tagValidation, UserLists u
         await db.SaveChangesAsync(cancellationToken);
         return id;
     }
-
 }
 
 public sealed class TagNode
 {
-    public async Task<Tag?> GetAsync([ID<Tag>] int id, AthlifyDbContext db, CancellationToken cancellationToken) =>
-        await db.Tags.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+    public async Task<Tag?> GetAsync([ID<Tag>] int id, AthlifyDbContext db, CancellationToken cancellationToken)
+        => await db.Tags.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 }

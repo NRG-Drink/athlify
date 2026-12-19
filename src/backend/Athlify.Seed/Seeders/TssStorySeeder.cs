@@ -57,11 +57,11 @@ public sealed class TssStorySeeder(TssActivities tssActivities, SampleTypes samp
         return activities.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        tssActivities.WithDescription(context, Description).ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => tssActivities.WithDescription(context, Description).ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        tssActivities.WithDescription(context, Description).CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => tssActivities.WithDescription(context, Description).CountAsync(cancellationToken);
 
     /// <summary>The daily TSS by day index (0 is the oldest): twelve base weeks with every fourth easy, a ten day block, a ten day break, five restart weeks, six build weeks and a taper week.</summary>
     public int DailyTss(int day)
@@ -69,8 +69,8 @@ public sealed class TssStorySeeder(TssActivities tssActivities, SampleTypes samp
         if (day < 84)
         {
             var week = day / 7;
-            var percent = week % 4 == 3 ? 60 : 80 + 2 * week;
-            return (BaseWeek[day % 7] * percent + 50) / 100;
+            var percent = week % 4 == 3 ? 60 : 80 + (2 * week);
+            return ((BaseWeek[day % 7] * percent) + 50) / 100;
         }
 
         return day switch
@@ -83,6 +83,6 @@ public sealed class TssStorySeeder(TssActivities tssActivities, SampleTypes samp
         };
     }
 
-    private Activity Create(SeedContext context, ActivityType road, DateTime date, double? tss) =>
-        tssActivities.Create(context, road, date, tss, Description);
+    private Activity Create(SeedContext context, ActivityType road, DateTime date, double? tss)
+        => tssActivities.Create(context, road, date, tss, Description);
 }

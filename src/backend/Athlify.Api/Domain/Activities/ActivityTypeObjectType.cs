@@ -1,5 +1,5 @@
-using HotChocolate.Types.Relay;
 using Athlify.Model.Activities;
+using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Activities;
 
@@ -22,6 +22,6 @@ public static partial class ActivityTypeObjectType
     public static async Task<int> GetActivityCountAsync(
         [Parent(requires: nameof(ActivityType.Id))] ActivityType type,
         ActivityCountByTypeDataLoader counts,
-        CancellationToken cancellationToken) =>
-        await counts.LoadRequiredAsync(type.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await counts.LoadRequiredAsync(type.Id, cancellationToken);
 }

@@ -1,13 +1,13 @@
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 using Athlify.Model.Activities;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;
+using HotChocolate.Types.Relay;
+using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -104,8 +104,8 @@ public sealed partial class WahooQuery
     public Task<WahooStatus> GetWahooStatus(
         AthlifyDbContext db,
         WahooConnections connections,
-        CancellationToken cancellationToken) =>
-        connections.GetStatusAsync(db, cancellationToken);
+        CancellationToken cancellationToken)
+        => connections.GetStatusAsync(db, cancellationToken);
 }
 
 [MutationType]
@@ -136,8 +136,8 @@ public sealed partial class WahooMutation
         ICurrentUser currentUser,
         AthlifyDbContext db,
         WahooConnections connections,
-        CancellationToken cancellationToken) =>
-        (await connections.StartAsync(db, RequireUser(currentUser), redirectUri, cancellationToken)).AbsoluteUri;
+        CancellationToken cancellationToken)
+        => (await connections.StartAsync(db, RequireUser(currentUser), redirectUri, cancellationToken)).AbsoluteUri;
 
     public async Task<WahooStatus> CompleteWahooConnection(
         string code,
@@ -223,8 +223,8 @@ public sealed partial class WahooMutation
 
     private static Task<Dictionary<string, ActivityType>> TypesByKeyAsync(
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        db.ActivityTypes
+        CancellationToken cancellationToken)
+        => db.ActivityTypes
             .AsNoTracking()
             .Where(t => t.SystemKey != null)
             .ToDictionaryAsync(t => t.SystemKey!, cancellationToken);
@@ -238,6 +238,6 @@ public sealed partial class WahooMutation
         ride.ElevationGain,
         ride.Name);
 
-    private static int RequireUser(ICurrentUser currentUser) =>
-        currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
+    private static int RequireUser(ICurrentUser currentUser)
+        => currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
 }

@@ -1,6 +1,6 @@
-using Athlify.Model.Database;
 using Athlify.Model.Activities;
 using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Athlify.Model.Events;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
@@ -115,6 +115,6 @@ public sealed class InitialTagsAndTypes
         }
     }
 
-    private string Name(Language language, string german, string english) =>
-        language == Language.En ? english : german;
+    private string Name(Language language, string german, string english)
+        => language == Language.En ? english : german;
 }

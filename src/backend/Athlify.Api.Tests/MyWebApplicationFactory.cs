@@ -1,6 +1,9 @@
 ﻿using Athlify.Api.Database;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Auth;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -15,9 +18,6 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using TUnit.AspNetCore;
 using TUnit.AspNetCore.Extensions;
-using Athlify.Model.Auth;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests;
 
@@ -28,8 +28,8 @@ public abstract class WebApiTestBase : WebApplicationTest<MyWebApplicationFactor
     /// Creates a user in this test's database and returns a client that acts as that user.
     /// <c>Factory.CreateClient()</c> without this helper acts as nobody (<c>NOT_AUTHENTICATED</c>).
     /// </summary>
-    protected Task<HttpClient> CreateUserClientAsync(string username = "luca@example.com", UserRole role = UserRole.User) =>
-        Factory.Services.CreateClientForNewUserAsync(Factory.CreateClient, username, role);
+    protected Task<HttpClient> CreateUserClientAsync(string username = "luca@example.com", UserRole role = UserRole.User)
+        => Factory.Services.CreateClientForNewUserAsync(Factory.CreateClient, username, role);
 
     /// <summary>A user by username, read around the owner filter.</summary>
     protected async Task<User> GetUserAsync(string username)
@@ -119,8 +119,8 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
         base.ConfigureWebHost(builder);
     }
 
-    public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User) =>
-        Services.CreateClientForNewUserAsync(CreateClient, username, role);
+    public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User)
+        => Services.CreateClientForNewUserAsync(CreateClient, username, role);
 
     /// <summary>
     /// Replaces the production database provider. The default is EF Core InMemory, which needs no server but ignores
@@ -180,8 +180,8 @@ public class TestCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurren
 {
     public const string Header = "X-Test-User-Id";
 
-    public int? UserId =>
-        httpContextAccessor.HttpContext?.Request.Headers[Header] is { Count: 1 } value
+    public int? UserId
+        => httpContextAccessor.HttpContext?.Request.Headers[Header] is { Count: 1 } value
         && int.TryParse(value[0], out var id)
             ? id
             : throw Athlify.Api.Domain.Common.DomainErrors.NotAuthenticated();

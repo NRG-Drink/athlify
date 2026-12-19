@@ -1,7 +1,7 @@
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
@@ -9,8 +9,8 @@ namespace Athlify.Api.Domain.Users;
 // It reads the role from the database, not the token, so a demoted administrator loses access at once.
 public sealed class AdminUsers
 {
-    public IQueryable<User> All(AthlifyDbContext db) =>
-        db.Users.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter]);
+    public IQueryable<User> All(AthlifyDbContext db)
+        => db.Users.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter]);
 
     public async Task<User> RequireAdminAsync(
         ICurrentUser currentUser,

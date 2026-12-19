@@ -1,13 +1,13 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Misc;
 
@@ -170,7 +170,12 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
     {
         using var response = await PostSetupAsync(new
         {
-            token = Token, username = "ada", firstName = "Ada", lastName = "Lovelace", password = Password, language = "xx",
+            token = Token,
+            username = "ada",
+            firstName = "Ada",
+            lastName = "Lovelace",
+            password = Password,
+            language = "xx",
         });
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
@@ -284,7 +289,11 @@ public sealed class SetupEndpointInitializedTests(AuthApiTestFixture<Initialized
     {
         using var response = await fixture.Client.PostAsJsonAsync("/auth/setup", new
         {
-            token = "anything", username = "ada", firstName = "Ada", lastName = "Lovelace", password = "a-long-enough-password",
+            token = "anything",
+            username = "ada",
+            firstName = "Ada",
+            lastName = "Lovelace",
+            password = "a-long-enough-password",
         });
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Conflict);

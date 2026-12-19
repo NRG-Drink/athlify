@@ -1,4 +1,3 @@
-using System.Net;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Builder;
@@ -6,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Limiter;
 

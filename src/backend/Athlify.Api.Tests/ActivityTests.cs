@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Activities;
+using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -19,9 +19,9 @@ public class ActivityTests : WebApiTestBase
 
         var created = await CreateActivityAsync(client, ActivityInput(bikeId: bike, tagIds: [gravel]));
 
-        await Assert.That(TagNames(created)).IsEquivalentTo(new[] { "gravel" });
+        await Assert.That(TagNames(created)).IsEquivalentTo(["gravel"]);
         await Assert.That(Id(created.GetProperty("bike"))).IsEqualTo(bike);
-        await Assert.That(TagNames(created.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
+        await Assert.That(TagNames(created.GetProperty("bike"))).IsEquivalentTo(["race"]);
         await Assert.That(created.GetProperty("source").GetString()).IsEqualTo("MANUAL");
         await Assert.That(IsNull(created.GetProperty("wahooWorkoutId"))).IsTrue();
     }
@@ -39,8 +39,8 @@ public class ActivityTests : WebApiTestBase
 
         foreach (var activity in new[] { listed, node })
         {
-            await Assert.That(TagNames(activity)).IsEquivalentTo(new[] { "race" });
-            await Assert.That(TagNames(activity.GetProperty("bike"))).IsEquivalentTo(new[] { "race" });
+            await Assert.That(TagNames(activity)).IsEquivalentTo(["race"]);
+            await Assert.That(TagNames(activity.GetProperty("bike"))).IsEquivalentTo(["race"]);
         }
     }
 
@@ -119,7 +119,7 @@ public class ActivityTests : WebApiTestBase
         await Assert.That(updated.GetProperty("wind").GetInt32()).IsEqualTo(4);
         await Assert.That(updated.GetProperty("elevationGain").GetDouble()).IsEqualTo(450.0);
         await Assert.That(IsNull(updated.GetProperty("bike"))).IsTrue();
-        await Assert.That(TagNames(updated)).IsEquivalentTo(new[] { "rain" });
+        await Assert.That(TagNames(updated)).IsEquivalentTo(["rain"]);
         await Assert.That(updated.GetProperty("modifiedAt").GetDateTime()).IsGreaterThan(created.GetProperty("modifiedAt").GetDateTime());
     }
 
@@ -178,7 +178,7 @@ public class ActivityTests : WebApiTestBase
 
         await Assert.That(Nodes(filtered, "activities").Count).IsEqualTo(1);
         await Assert.That(Nodes(filtered, "activities")[0].GetProperty("mood").GetInt32()).IsEqualTo(2);
-        await Assert.That(Nodes(sorted, "activities").Select(n => n.GetProperty("mood").GetInt32())).IsEquivalentTo(new[] { 4, 2 });
+        await Assert.That(Nodes(sorted, "activities").Select(n => n.GetProperty("mood").GetInt32())).IsEquivalentTo([4, 2]);
     }
 
     [Test]
@@ -319,7 +319,7 @@ public class ActivityTests : WebApiTestBase
         };
         var found = Nodes(await DataAsync(client, ActivitiesQuery, new { where }), "activities");
 
-        await Assert.That(Ids(found)).IsEquivalentTo(new[] { match });
+        await Assert.That(Ids(found)).IsEquivalentTo([match]);
     }
 
     [Test]
@@ -329,7 +329,9 @@ public class ActivityTests : WebApiTestBase
         var sameDay = DateTime.UtcNow.Date.AddDays(-1);
         var older = Id(await CreateActivityAsync(client, ActivityInput(date: sameDay.AddDays(-1))));
         foreach (var _ in Enumerable.Range(0, 3))
+        {
             await CreateActivityAsync(client, ActivityInput(date: sameDay));
+        }
 
         const string page = """
             query($after: String) {
@@ -352,7 +354,10 @@ public class ActivityTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var longest = Id(await CreateActivityAsync(client, ActivityInput(distance: 120)));
         foreach (var _ in Enumerable.Range(0, 3))
+        {
             await CreateActivityAsync(client, ActivityInput(distance: 40));
+        }
+
         var shortest = Id(await CreateActivityAsync(client, ActivityInput(distance: 10)));
 
         const string page = """

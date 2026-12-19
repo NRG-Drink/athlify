@@ -46,9 +46,9 @@ public class EnumStringResolverTests
         var nullValue = EnumStringResolver.TryParse<UserRole>(null, out var nullRole);
 
         await Assert.That(unknown).IsFalse();
-        await Assert.That(unknownRole).IsEqualTo(default(UserRole));
+        await Assert.That(unknownRole).IsEqualTo(default);
         await Assert.That(nullValue).IsFalse();
-        await Assert.That(nullRole).IsEqualTo(default(UserRole));
+        await Assert.That(nullRole).IsEqualTo(default);
     }
 
     private static async Task<Exception> CaptureExceptionAsync(Action action)

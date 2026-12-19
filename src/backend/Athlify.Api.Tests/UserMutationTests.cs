@@ -1,12 +1,12 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Auth;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
-using Athlify.Model.Auth;
-using Athlify.Model.Users;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
@@ -76,8 +76,8 @@ public class UserMutationTests : WebApiTestBase
         })).GetProperty("updateMe");
 
         await Assert.That(me.GetProperty("bodyStatsChartMetrics").EnumerateArray().Select(m => m.GetString()!).ToArray())
-            .IsEquivalentTo(new[] { "weight", "boneMass" });
-        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(new[] { "weight", "boneMass" });
+            .IsEquivalentTo(["weight", "boneMass"]);
+        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(["weight", "boneMass"]);
     }
 
     [Test]
@@ -88,7 +88,7 @@ public class UserMutationTests : WebApiTestBase
 
         await DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } });
 
-        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(new[] { "boneMass" });
+        await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(["boneMass"]);
     }
 
     [Test]

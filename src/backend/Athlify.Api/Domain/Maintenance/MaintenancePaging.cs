@@ -22,13 +22,13 @@ public sealed class MaintenancePaging(MaintenanceUrgencyComparer comparer, Maint
 
         if (arguments.First is { } first && items.Count > first)
         {
-            items = items.Take(first).ToList();
+            items = [.. items.Take(first)];
             hasNextPage = true;
         }
 
         if (arguments.Last is { } last && items.Count > last)
         {
-            items = items.TakeLast(last).ToList();
+            items = [.. items.TakeLast(last)];
             hasPreviousPage = true;
         }
 

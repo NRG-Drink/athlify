@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Activities;
+using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;
 
@@ -33,11 +33,11 @@ public class MergeTests : WebApiTestBase
         query($id: ID!) { node(id: $id) { ... on Activity { {{MergedFields}} } } }
         """;
 
-    private static async Task<JsonElement> MergeAsync(HttpClient client, params string[] ids) =>
-        (await DataAsync(client, Merge, new { ids })).GetProperty("mergeActivities");
+    private static async Task<JsonElement> MergeAsync(HttpClient client, params string[] ids)
+        => (await DataAsync(client, Merge, new { ids })).GetProperty("mergeActivities");
 
-    private static async Task<IReadOnlyList<string>> ListedIdsAsync(HttpClient client) =>
-        Ids(Nodes(await DataAsync(client, ActivitiesQuery), "activities"));
+    private static async Task<IReadOnlyList<string>> ListedIdsAsync(HttpClient client)
+        => Ids(Nodes(await DataAsync(client, ActivitiesQuery), "activities"));
 
     [Test]
     public async Task MergingCreatesOneListedActivityWithTheSumsAndHidesTheOriginals()
@@ -58,8 +58,8 @@ public class MergeTests : WebApiTestBase
         await Assert.That(merged.GetProperty("heartRateMin").GetInt32()).IsEqualTo(85);
         await Assert.That(merged.GetProperty("heartRateMax").GetInt32()).IsEqualTo(170);
         await Assert.That(merged.GetProperty("heartRateAverage").GetInt32()).IsEqualTo(130);
-        await Assert.That(Ids(merged.GetProperty("mergedActivities").EnumerateArray())).IsEquivalentTo(new[] { first, second });
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { Id(merged) });
+        await Assert.That(Ids(merged.GetProperty("mergedActivities").EnumerateArray())).IsEquivalentTo([first, second]);
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([Id(merged)]);
         await Assert.That(IsNull((await DataAsync(client, Node, new { id = first })).GetProperty("node"))).IsTrue();
     }
 
@@ -81,7 +81,7 @@ public class MergeTests : WebApiTestBase
         await Assert.That(TypeName(node)).IsEqualTo("Gravel");
         await Assert.That(node.GetProperty("name").GetString()).IsEqualTo("Alpine tour");
         await Assert.That(Id(node.GetProperty("bike"))).IsEqualTo(bike);
-        await Assert.That(Ids(node.GetProperty("tags").EnumerateArray())).IsEquivalentTo(new[] { tag });
+        await Assert.That(Ids(node.GetProperty("tags").EnumerateArray())).IsEquivalentTo([tag]);
     }
 
     [Test]
@@ -97,13 +97,13 @@ public class MergeTests : WebApiTestBase
         await DataAsync(client, DeleteActivityMutation, new { id = deleted });
         var merged = Id(await MergeAsync(client, a, b));
 
-        foreach (var ids in new[] { new[] { c }, new[] { c, c }, new[] { c, deleted }, new[] { c, foreign }, new[] { c, a } })
+        foreach (var ids in new[] { new[] { c }, [c, c], [c, deleted], [c, foreign], [c, a] })
         {
             var root = await PostAsync(client, Merge, new { ids });
             await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
         }
 
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { c, merged });
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([c, merged]);
     }
 
     [Test]
@@ -122,8 +122,8 @@ public class MergeTests : WebApiTestBase
 
         await Assert.That(flat.GetProperty("time").GetInt32()).IsEqualTo(2400);
         await Assert.That(flat.GetProperty("distance").GetDouble()).IsEqualTo(20.0);
-        await Assert.That(Ids(flat.GetProperty("mergedActivities").EnumerateArray())).IsEquivalentTo(new[] { a, b, c, d });
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { Id(flat) });
+        await Assert.That(Ids(flat.GetProperty("mergedActivities").EnumerateArray())).IsEquivalentTo([a, b, c, d]);
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([Id(flat)]);
     }
 
     [Test]
@@ -132,7 +132,10 @@ public class MergeTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var ids = new List<string>();
         for (var i = 0; i < 5; i++)
+        {
             ids.Add(Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5))));
+        }
+
         var first = Id(await MergeAsync(client, ids[0], ids[1]));
         var second = Id(await MergeAsync(client, ids[2], ids[3]));
 
@@ -144,7 +147,7 @@ public class MergeTests : WebApiTestBase
         await Assert.That(added.GetProperty("mergedActivities").GetArrayLength()).IsEqualTo(5);
         await Assert.That(added.GetProperty("time").GetInt32()).IsEqualTo(3000);
         await Assert.That(ErrorCodes(self)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { Id(withPlain) });
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([Id(withPlain)]);
     }
 
     [Test]
@@ -226,7 +229,7 @@ public class MergeTests : WebApiTestBase
 
         await Assert.That(updated.GetProperty("distance").GetDouble()).IsEqualTo(8.0);
         await Assert.That(node.GetProperty("distance").GetDouble()).IsEqualTo(20.0);
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { merged });
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([merged]);
     }
 
     [Test]
@@ -235,7 +238,10 @@ public class MergeTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var ids = new List<string>();
         for (var i = 0; i < 5; i++)
+        {
             ids.Add(Id(await CreateActivityAsync(client, ActivityInput(time: 600, distance: 5))));
+        }
+
         var first = Id(await MergeAsync(client, ids[0], ids[1]));
         await MergeAsync(client, ids[2], ids[3]);
 
@@ -280,7 +286,7 @@ public class MergeTests : WebApiTestBase
         await Assert.That(kept.GetProperty("mergedActivities").GetArrayLength()).IsEqualTo(2);
         await Assert.That(IsNull(dissolved)).IsTrue();
         await Assert.That(IsNull((await DataAsync(client, Node, new { id = merged })).GetProperty("node"))).IsTrue();
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { a, b, c });
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([a, b, c]);
     }
 
     [Test]
@@ -294,7 +300,7 @@ public class MergeTests : WebApiTestBase
         var result = (await DataAsync(client, Split, new { id = merged })).GetProperty("splitActivity");
 
         await Assert.That(result.GetString()).IsEqualTo(merged);
-        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo(new[] { a, b });
+        await Assert.That(await ListedIdsAsync(client)).IsEquivalentTo([a, b]);
         var again = await MergeAsync(client, a, b);
         await Assert.That(again.GetProperty("mergedActivities").GetArrayLength()).IsEqualTo(2);
     }

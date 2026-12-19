@@ -9,8 +9,5 @@ public class DestructiveConfirmationTests
     [Arguments("  CLEAR ", true)]
     [Arguments("clear", false)]
     [Arguments("RESET", false)]
-    public async Task OnlyTheExactPhraseIsAccepted(string? input, bool expected)
-    {
-        await Assert.That(new DestructiveConfirmation("CLEAR").Accepts(input)).IsEqualTo(expected);
-    }
+    public async Task OnlyTheExactPhraseIsAccepted(string? input, bool expected) => await Assert.That(new DestructiveConfirmation("CLEAR").Accepts(input)).IsEqualTo(expected);
 }

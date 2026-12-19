@@ -1,20 +1,20 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Users;
+using Athlify.Model.Database;
+using Athlify.Model.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.AuthEndpoints.PasswordChange;
 
 public class PasswordChangeRaceTestFactory : AuthApiFactory
 {
-    override public string ContentRootPath => Path.Combine(RootPath, "PasswordChange");
+    public override string ContentRootPath => Path.Combine(RootPath, "PasswordChange");
 
-    override protected Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
+    protected override Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
     {
         AddTestUser(db, "reset", "old-secret");
         AddTestUser(db, "changing", "old-secret");
