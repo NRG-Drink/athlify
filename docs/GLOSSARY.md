@@ -211,6 +211,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
 
+**End-to-end test** — A test that drives the built application against its real
+  backend and database in a browser. Each one follows a journey, a path a user
+  takes such as the first-run setup. See
+  [ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
+
 **Entry** — A single Body-Stats record (one measurement on one date), called
   "measurement" in the UI. Users create and edit entries through a Dialog and
   delete them with the trash button at the end of a row, after confirming. See

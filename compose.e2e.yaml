@@ -1,0 +1,16 @@
+# Adds the Playwright runner to the stack. Used by scripts/test-e2e.sh only.
+services:
+  app:
+    ports: !reset []
+
+  e2e:
+    build:
+      context: .
+      dockerfile: src/e2e/Dockerfile
+    # The refresh cookie is Secure, so the browser has to reach the application as localhost.
+    network_mode: service:app
+    init: true
+    shm_size: 1gb
+    depends_on:
+      app:
+        condition: service_healthy

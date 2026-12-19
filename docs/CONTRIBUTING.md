@@ -37,7 +37,15 @@ npm run build
 cd ../../..
 dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no PostgreSQL server required)
 dotnet run --project src/backend/Athlify.Seed.Tests  # tests of the seed tool
+scripts/test-e2e.sh   # end-to-end journeys; needs only Bash and Docker with Compose
 ```
+
+The end-to-end script starts a throwaway Compose stack with an empty database,
+apart from your own stack and `.env`, and writes reports and traces to
+`artifacts/e2e/`. Arguments go to `playwright test`. The specs are in
+`src/e2e/`; keep the `@playwright/test` version and the image tag in
+`src/e2e/Dockerfile` equal. See
+[ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
 
 ## Documentation
 

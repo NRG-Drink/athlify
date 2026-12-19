@@ -57,6 +57,8 @@ activity types complete the modules.
 - Wahoo import that shows likely duplicates before it writes anything.
 - One Docker Compose stack for the frontend, the API and the database.
 - Automated frontend and backend tests, run by GitHub Actions.
+- End-to-end tests of the first-run setup and of recording an activity in a real
+  browser, with automated accessibility checks on those screens.
 - A [sample-data tool](docs/SEEDING.md) for years of test data.
 
 **Why Wahoo instead of Strava:** the project first planned a Strava
@@ -71,7 +73,7 @@ Wahoo itself**.
 | -------- | ------------------------------------------------------------------------------------------- |
 | Frontend | React 19, TypeScript, Vite, Relay, Chakra UI v3 (custom theme), AG Grid, react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
 | Backend  | .NET 10, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
-| Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend)      |
+| Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend); Playwright + axe (end to end) |
 
 ```text
 src/
@@ -205,6 +207,8 @@ npm test
 npm run typecheck
 npm run lint
 npm run build
+cd ../../..
+scripts/test-e2e.sh   # end-to-end tests; needs only Bash and Docker
 ```
 
 ## Contributing

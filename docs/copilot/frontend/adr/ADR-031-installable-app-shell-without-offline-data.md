@@ -1,4 +1,4 @@
-# ADR-029: Installable app shell without offline data
+# ADR-031: Installable app shell without offline data
 
 **Date**: 2026-12-13
 **Status**: Proposed
