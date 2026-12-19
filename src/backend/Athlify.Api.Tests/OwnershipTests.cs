@@ -1,5 +1,5 @@
 using Athlify.Api.Domain.Common;
-using static Athlify.Api.Tests.BodyStatsGraphQl;
+using static Athlify.Api.Tests.Infrastructure.BodyStatsGraphQl;
 
 namespace Athlify.Api.Tests;
 

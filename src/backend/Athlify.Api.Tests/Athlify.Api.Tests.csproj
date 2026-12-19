@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
@@ -15,29 +15,33 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Using Include="Athlify.Api.Tests.Infrastructure" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Athlify.Api\Athlify.Api.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		  <None Update="AuthEndpoints\HashUpgrade\appsettings.json">
+		  <None Update="Auth\HashUpgrade\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Expired\appsettings.json">
+	  <None Update="Auth\Expired\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Logout\appsettings.json">
+	  <None Update="Auth\Logout\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\UserScope\appsettings.json">
+	  <None Update="Auth\UserScope\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Misc\appsettings.json">
+	  <None Update="Auth\Misc\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Reuse\appsettings.json">
+	  <None Update="Auth\Reuse\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\PasswordChange\appsettings.json">
+	  <None Update="Auth\PasswordChange\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

@@ -213,3 +213,20 @@ When an area grows past about 20 files, split it by sub-feature, not by kind,
 for example `Wahoo/Import/` and `Wahoo/Connection/`. Each sub-folder then
 holds its own queries, inputs and records. `Wahoo/` (37 files) and `Auth/`
 (32 files) are past that size and not split yet.
+
+## Test folders
+
+`Athlify.Api.Tests` mirrors the areas: the tests of `Domain/Bikes/` live in
+`Bikes/`, those of `Hosting/` in `Hosting/`, and the namespace follows the
+folder (`Athlify.Api.Tests.Bikes`).
+
+- Shared test hosts and GraphQL helpers (`MyWebApplicationFactory`,
+  `SqliteWebApplicationFactory`, `GraphQl`, `DomainGraphQl`, …) live in
+  `Infrastructure/`. The project imports that namespace globally, so tests
+  need no `using` for it.
+- A helper that one area uses stays in that area (`SavedViewGraphQl`,
+  `WahooWebApplicationFactory`).
+- Tests that span several areas (`OwnershipTests`, `DomainOwnershipTests`,
+  `NodeLookupTests`, `ArchitectureTests`) stay at the project root.
+- `Auth/` has one sub-folder per test host (`Expired/`, `Limiter/`, …),
+  because each one starts the API with its own `appsettings.json`.

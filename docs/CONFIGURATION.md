@@ -24,7 +24,7 @@ variables override `appsettings.{Environment}.json`, which overrides
 `appsettings.json`.
 
 Most endpoint tests replace the current user with `TestCurrentUser`, which
-reads the user id from `X-Test-User-Id` (`Athlify.Api.Tests/MyWebApplicationFactory.cs`).
+reads the user id from `X-Test-User-Id` (`Athlify.Api.Tests/Infrastructure/MyWebApplicationFactory.cs`).
 The default InMemory host also provisions the Development Administrator;
 `SqliteWebApplicationFactory` disables that startup provisioning and creates
 its own schema. Authentication tests use their own SQLite fixtures.

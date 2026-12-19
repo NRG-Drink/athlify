@@ -14,7 +14,7 @@ public class ArchitectureTests
                 .Where(t => typeof(Entity).IsAssignableFrom(t) && !t.IsAbstract)
 ,
         typeof(Entity),
-        typeof(Equipment),
+        typeof(Athlify.Model.Common.Equipment),
     ];
 
     [Test]
