@@ -1,4 +1,3 @@
-using Athlify.Model.Users;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
 using Athlify.Seed.Safety;

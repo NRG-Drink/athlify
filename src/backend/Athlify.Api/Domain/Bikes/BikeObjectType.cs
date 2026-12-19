@@ -1,6 +1,5 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Bikes;
-using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Bikes;
 

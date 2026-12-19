@@ -1,7 +1,4 @@
-using Athlify.Model.Common;
 using Athlify.Model.Database;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 using Athlify.Model.Users;
 using Athlify.Seed.Core;
 using Athlify.Seed.Database;

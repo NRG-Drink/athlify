@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Common;
 using Athlify.Model.Common;
 using HotChocolate.Types.Relay;
 using System.Reflection;

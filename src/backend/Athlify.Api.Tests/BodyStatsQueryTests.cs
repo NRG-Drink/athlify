@@ -1,4 +1,3 @@
-using System.Text.Json;
 using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.BodyStatsGraphQl;
 using static Athlify.Api.Tests.GraphQl;

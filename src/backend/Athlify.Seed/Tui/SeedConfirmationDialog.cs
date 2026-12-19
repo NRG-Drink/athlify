@@ -1,6 +1,5 @@
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
-using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 

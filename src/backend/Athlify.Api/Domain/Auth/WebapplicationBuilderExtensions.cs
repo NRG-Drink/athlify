@@ -1,5 +1,4 @@
-﻿using Athlify.Api.Domain.Users;
-using Athlify.Model.Users;
+﻿using Athlify.Model.Users;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;

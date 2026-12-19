@@ -1,5 +1,3 @@
-using Athlify.Model.Activities;
-using Athlify.Model.Bikes;
 using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 

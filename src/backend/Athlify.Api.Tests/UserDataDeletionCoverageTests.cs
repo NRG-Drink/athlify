@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Model.Common;
 

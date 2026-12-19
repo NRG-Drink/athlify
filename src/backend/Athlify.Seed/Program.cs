@@ -8,7 +8,6 @@ using Athlify.Seed.Tui;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.CommandLine;
 
 namespace Athlify.Seed;
 

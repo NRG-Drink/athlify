@@ -1,7 +1,5 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Users;
 using Athlify.Api.Domain.Wahoo;
-using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;

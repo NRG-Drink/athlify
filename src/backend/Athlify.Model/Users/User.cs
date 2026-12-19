@@ -3,18 +3,6 @@ using Athlify.Model.Common;
 
 namespace Athlify.Model.Users;
 
-public enum Language
-{
-    De,
-    En,
-}
-
-public enum UserRole
-{
-    User,
-    Admin,
-}
-
 /// <summary>An account. An Administrator keeps every regular-user permission and can also manage users.</summary>
 public class User : Entity
 {

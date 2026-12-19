@@ -1,5 +1,4 @@
 using Athlify.Model.Activities;
-using Athlify.Model.Bikes;
 using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 

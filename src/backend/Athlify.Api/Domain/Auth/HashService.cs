@@ -1,19 +1,9 @@
-﻿using Athlify.Api.Domain.Users;
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
-
-public interface IHashService
-{
-    string HashPassword(string password);
-
-    PasswordVerificationResult VerifyPassword(string password, string? storedHash);
-
-    string HashToken(string token);
-}
 
 public class HashService(IPasswordHasher<User> passwordHasher) : IHashService
 {

@@ -1,4 +1,3 @@
-using GreenDonut;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -28,24 +27,5 @@ public class GarageWebApplicationFactory : MyWebApplicationFactory
                 new FixedTimeProvider(new DateTimeOffset(Today.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero)));
             services.AddGraphQLServer().AddDiagnosticEventListener(_ => new BatchRecorder(Batches));
         });
-    }
-}
-
-/// <summary>A clock that always returns the same instant.</summary>
-public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
-{
-    /// <summary>The instant the clock stands at until a test moves it.</summary>
-    public DateTimeOffset Now { get; set; } = utcNow;
-
-    public override DateTimeOffset GetUtcNow() => Now;
-}
-
-/// <summary>Records the DataLoader type of each executed batch.</summary>
-public sealed class BatchRecorder(ConcurrentQueue<string> batches) : DataLoaderDiagnosticEventListener
-{
-    public override IDisposable ExecuteBatch<TKey>(IDataLoader dataLoader, IReadOnlyList<TKey> keys)
-    {
-        batches.Enqueue(dataLoader.GetType().Name);
-        return EmptyScope;
     }
 }

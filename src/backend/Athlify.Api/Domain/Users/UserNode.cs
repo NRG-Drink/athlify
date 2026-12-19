@@ -1,6 +1,5 @@
 using Athlify.Model.Database;
 using Athlify.Model.Users;
-using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;

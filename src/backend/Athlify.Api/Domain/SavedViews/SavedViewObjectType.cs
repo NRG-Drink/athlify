@@ -1,5 +1,4 @@
 using Athlify.Model.SavedViews;
-using HotChocolate.Types.Relay;
 using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;

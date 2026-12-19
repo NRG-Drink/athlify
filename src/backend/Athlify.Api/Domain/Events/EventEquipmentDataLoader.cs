@@ -1,8 +1,6 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
-using Athlify.Model.Gadgets;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Events;

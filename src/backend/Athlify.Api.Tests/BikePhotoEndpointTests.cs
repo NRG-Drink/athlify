@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Users;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;

@@ -1,5 +1,4 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Model.Events;
 using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.DomainGraphQl;
 using static Athlify.Api.Tests.GraphQl;

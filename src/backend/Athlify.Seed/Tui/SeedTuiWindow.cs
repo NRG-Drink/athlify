@@ -2,7 +2,6 @@ using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 

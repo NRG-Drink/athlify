@@ -1,6 +1,5 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Common;
-using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Tags;
 
@@ -14,13 +13,3 @@ public sealed class TagValidation
         errors.ThrowIfAny();
     }
 }
-
-/// <summary>Client input for a <see cref="Tag"/>.</summary>
-public record TagInput
-{
-    public string Name { get; set; } = string.Empty;
-    public TagColor? Color { get; set; }
-}
-
-/// <summary>How many visible records carry a tag.</summary>
-public sealed record TagUsage(int ActivityCount, int BicycleCount, int GadgetCount, int EventCount);

@@ -1,10 +1,3 @@
-using Athlify.Api.Domain.Activities;
-using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Body;
-using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Events;
-using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;

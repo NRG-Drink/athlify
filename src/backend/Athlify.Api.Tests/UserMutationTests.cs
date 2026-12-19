@@ -1,12 +1,8 @@
-using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Model.Auth;
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System.Text.Json;
 using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;

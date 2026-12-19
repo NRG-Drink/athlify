@@ -2,7 +2,6 @@ using Athlify.Model.Activities;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
-using Athlify.Model.Tags;
 
 namespace Athlify.Model.Bikes;
 

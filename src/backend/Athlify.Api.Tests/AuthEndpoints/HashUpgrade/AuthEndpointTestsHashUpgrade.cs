@@ -12,19 +12,6 @@ using System.Text.Json;
 
 namespace Athlify.Api.Tests.AuthEndpoints.HashUpgrade;
 
-public class HashUpgradeTestFactory : AuthApiFactory
-{
-    public override string ContentRootPath => Path.Combine(RootPath, "HashUpgrade");
-
-    protected override Action<AthlifyDbContext> SeedDbFunc { get; set; } = db =>
-    {
-        foreach (var username in new[] { "legacy", "wrong", "current", "stale", "broken", "sessions", "settings" })
-        {
-            AddTestUser(db, username, "secret");
-        }
-    };
-}
-
 [Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<HashUpgradeTestFactory>>(Shared = SharedType.PerClass)]
 public sealed class AuthEndpointTestsHashUpgrade(AuthApiTestFixture<HashUpgradeTestFactory> fixture)

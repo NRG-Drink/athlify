@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Wahoo;
 using Athlify.Model.Activities;
 

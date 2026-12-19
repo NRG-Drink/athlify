@@ -2,12 +2,6 @@ using TUnit.Core.Interfaces;
 
 namespace Athlify.Api.Tests.AuthEndpoints;
 
-public interface ITestFixture<T> where T : AuthApiFactory, new()
-{
-    HttpClient Client { get; }
-    T Factory { get; }
-}
-
 public class AuthApiTestFixture<T> : IAsyncInitializer, IAsyncDisposable, ITestFixture<T> where T : AuthApiFactory, new()
 {
     public T Factory { get; } = new();

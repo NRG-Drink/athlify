@@ -1,5 +1,4 @@
 using Athlify.Api.Domain.SavedViews;
-using Athlify.Api.Domain.Tags;
 using Athlify.Model.Database;
 using Athlify.Model.Tags;
 using Athlify.Model.Users;

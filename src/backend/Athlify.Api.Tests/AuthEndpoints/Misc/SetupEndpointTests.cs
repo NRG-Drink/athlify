@@ -1,28 +1,13 @@
 using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Users;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Misc;
-
-/// <summary>A database without any user: a fresh installation.</summary>
-public class FreshInstanceFactory : AuthApiFactory
-{
-    public override string ContentRootPath => Path.Combine(RootPath, "Misc");
-    protected override Action<AthlifyDbContext> SeedDbFunc { get; set; } = _ => { };
-}
-
-/// <summary>A database that already has an Administrator.</summary>
-public class InitializedInstanceFactory : AuthApiFactory
-{
-    public override string ContentRootPath => Path.Combine(RootPath, "Misc");
-}
 
 [Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<FreshInstanceFactory>>(Shared = SharedType.None)]
@@ -254,132 +239,5 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
             using var invalid = await PostSetupAsync(ValidBody(password: "short"));
             await Assert.That(invalid.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
         }
-    }
-}
-
-[Category("Auth")]
-[ClassDataSource<AuthApiTestFixture<InitializedInstanceFactory>>(Shared = SharedType.None)]
-public sealed class SetupEndpointInitializedTests(AuthApiTestFixture<InitializedInstanceFactory> fixture)
-{
-    [Test]
-    public async Task Status_OnAnInitializedInstance_ReportsInitializedAndHasNoToken()
-    {
-        var status = await fixture.Client.GetFromJsonAsync<SetupStatusResponse>("/auth/setup/status");
-
-        await Assert.That(status!.Initialized).IsTrue();
-        await Assert.That(fixture.Factory.Services.GetRequiredService<SetupState>().Token).IsNull();
-    }
-
-    [Test]
-    public async Task Status_OnceInitialized_DoesNotAskTheDatabaseAgain()
-    {
-        await fixture.Client.GetAsync("/auth/setup/status");
-        await using (var db = fixture.Factory.DbFactory())
-        {
-            await db.Users.IgnoreQueryFilters([AthlifyDbContext.OwnerFilter]).ExecuteDeleteAsync();
-        }
-
-        var status = await fixture.Client.GetFromJsonAsync<SetupStatusResponse>("/auth/setup/status");
-
-        await Assert.That(status!.Initialized).IsTrue();
-    }
-
-    [Test]
-    public async Task Setup_OnAnInitializedInstance_IsRejectedWhateverTheToken()
-    {
-        using var response = await fixture.Client.PostAsJsonAsync("/auth/setup", new
-        {
-            token = "anything",
-            username = "ada",
-            firstName = "Ada",
-            lastName = "Lovelace",
-            password = "a-long-enough-password",
-        });
-
-        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
-    }
-}
-
-public sealed class SetupStateTests
-{
-    private static AthlifyDbContext NewDb() => new(
-        new DbContextOptionsBuilder<AthlifyDbContext>().UseInMemoryDatabase($"setup-state-{Guid.NewGuid()}").Options,
-        new AuthApiFactory.TestCurrentUser());
-
-    [Test]
-    public async Task InitializeAsync_WithoutAdministrator_LogsTheTokenOnceAsAWarning()
-    {
-        var logger = new CollectingLogger<SetupState>();
-        var state = new SetupState(logger);
-        await using var db = NewDb();
-
-        await state.InitializeAsync(db, CancellationToken.None);
-
-        await Assert.That(logger.Messages).Count().IsEqualTo(1);
-        await Assert.That(logger.Messages[0]).StartsWith("Warning:").And.Contains(state.Token!);
-        await Assert.That(state.Token!.Length).IsGreaterThanOrEqualTo(43);
-    }
-
-    [Test]
-    public async Task InitializeAsync_WithAnAdministrator_LogsNothingAndDropsTheToken()
-    {
-        var logger = new CollectingLogger<SetupState>();
-        var state = new SetupState(logger);
-        await using var db = NewDb();
-        db.Users.Add(new User { Username = "root", Role = UserRole.Admin });
-        await db.SaveChangesAsync();
-
-        await state.InitializeAsync(db, CancellationToken.None);
-
-        await Assert.That(logger.Messages).IsEmpty();
-        await Assert.That(state.Token).IsNull();
-    }
-
-    [Test]
-    public async Task InitializeAsync_WhenTheDatabaseCannotBeRead_StillLogsTheToken()
-    {
-        var logger = new CollectingLogger<SetupState>();
-        var state = new SetupState(logger);
-        var db = NewDb();
-        await db.DisposeAsync();
-
-        await state.InitializeAsync(db, CancellationToken.None);
-
-        await Assert.That(logger.Messages.Count(m => m.Contains(state.Token!))).IsEqualTo(1);
-        await Assert.That(logger.Messages.Count).IsEqualTo(2);
-    }
-
-    [Test]
-    public async Task EveryStartGetsADifferentToken()
-    {
-        var first = new SetupState(NullLogger<SetupState>.Instance);
-        var second = new SetupState(NullLogger<SetupState>.Instance);
-
-        await Assert.That(first.Token).IsNotEqualTo(second.Token);
-    }
-
-    [Test]
-    public async Task MatchesToken_AcceptsOnlyTheTokenIgnoringSurroundingWhitespace()
-    {
-        var state = new SetupState(NullLogger<SetupState>.Instance);
-        var token = state.Token!;
-
-        await Assert.That(state.MatchesToken(token)).IsTrue();
-        await Assert.That(state.MatchesToken($"  {token}\n")).IsTrue();
-        await Assert.That(state.MatchesToken(null)).IsFalse();
-        await Assert.That(state.MatchesToken(string.Empty)).IsFalse();
-        await Assert.That(state.MatchesToken(token[..^1])).IsFalse();
-        await Assert.That(state.MatchesToken(token + "x")).IsFalse();
-    }
-
-    [Test]
-    public async Task MatchesToken_AfterTheSetup_IsAlwaysFalse()
-    {
-        var state = new SetupState(NullLogger<SetupState>.Instance);
-        var token = state.Token!;
-
-        state.MarkInitialized();
-
-        await Assert.That(state.MatchesToken(token)).IsFalse();
     }
 }

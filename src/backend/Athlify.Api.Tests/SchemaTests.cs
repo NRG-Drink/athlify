@@ -1,9 +1,3 @@
-using Athlify.Model.Bikes;
-using Athlify.Model.Common;
-using Athlify.Model.Gadgets;
-using Athlify.Model.SavedViews;
-using Athlify.Model.Users;
-
 namespace Athlify.Api.Tests;
 
 /// <summary>The API contract: domain types are exposed, server-owned and secret fields are not.</summary>

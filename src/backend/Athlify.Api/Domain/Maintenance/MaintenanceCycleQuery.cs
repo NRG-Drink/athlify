@@ -3,7 +3,6 @@ using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
-using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Maintenance;

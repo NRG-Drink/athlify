@@ -3,12 +3,6 @@ using System.Net.Sockets;
 
 namespace Athlify.Api.Domain.Auth;
 
-public interface IIpService
-{
-    string GetIpAddress(HttpContext? httpContext);
-    string ToRateLimitKey(HttpContext? httpContext);
-}
-
 /// <summary>Names the client a request comes from, by its exact address or by the key of the sign-in limit.</summary>
 public class IpService : IIpService
 {

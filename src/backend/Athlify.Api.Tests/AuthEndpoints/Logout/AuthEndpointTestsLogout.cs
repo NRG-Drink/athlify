@@ -1,13 +1,7 @@
-using Athlify.Api.Domain.Auth;
 using Athlify.Model.Auth;
 using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Logout;
-
-public class LogoutTestFactory : AuthApiFactory
-{
-    public override string ContentRootPath => Path.Combine(RootPath, "Logout");
-}
 
 [Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<LogoutTestFactory>>(Shared = SharedType.PerClass)]

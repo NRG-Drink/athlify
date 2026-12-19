@@ -3,11 +3,6 @@ using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Reuse;
 
-public class ReuseTestFactory : AuthApiFactory
-{
-    public override string ContentRootPath => Path.Combine(RootPath, "Reuse");
-}
-
 [Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<ReuseTestFactory>>(Shared = SharedType.PerClass)]
 public class AuthEndpointTestsReuse(AuthApiTestFixture<ReuseTestFactory> fixture) : AuthEndpointsTestsBase<ReuseTestFactory>(fixture)

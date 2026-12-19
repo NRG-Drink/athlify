@@ -2,7 +2,6 @@ using Athlify.Api.Domain.Common;
 using Athlify.Model.Bikes;
 using Athlify.Model.Database;
 using GreenDonut.Data;
-using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Maintenance;
 

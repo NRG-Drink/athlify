@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Wahoo;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
 using Microsoft.EntityFrameworkCore;

@@ -1,8 +1,5 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.Maintenance;
-using Athlify.Model.Bikes;
-using Athlify.Model.Gadgets;
 using System.Net.Http.Json;
 using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;

@@ -1,27 +1,8 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using System.Net;
 using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests;
-
-public class ProductionWebApplicationFactory : MyWebApplicationFactory
-{
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Production");
-        builder.UseSigningKey("production-test-signing-key-of-at-least-32-bytes");
-        base.ConfigureWebHost(builder);
-    }
-}
-
-public static class SigningKeyWebHostBuilderExtensions
-{
-    public static IWebHostBuilder UseSigningKey(this IWebHostBuilder builder, string signingKey)
-        => builder.ConfigureAppConfiguration((_, config) =>
-            config.AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:SigningKey"] = signingKey }));
-}
 
 public class ProductionStartupTests : WebApplicationTest<ProductionWebApplicationFactory, Program>
 {

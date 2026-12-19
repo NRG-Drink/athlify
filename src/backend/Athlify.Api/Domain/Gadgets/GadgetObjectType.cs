@@ -1,6 +1,5 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Gadgets;
-using HotChocolate.Types.Relay;
 
 namespace Athlify.Api.Domain.Gadgets;
 

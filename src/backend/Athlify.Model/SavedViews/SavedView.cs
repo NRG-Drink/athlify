@@ -20,12 +20,3 @@ public class SavedView : Entity, IOwned
     /// <summary>The view as a JSON object, stored as <c>jsonb</c>; the backend does not read its fields.</summary>
     public string Data { get; set; } = "{}";
 }
-
-/// <summary>The page a <see cref="SavedView"/> belongs to.</summary>
-public enum SavedViewScope
-{
-    Activities,
-    Events,
-    BodyStats,
-    Dashboard,
-}

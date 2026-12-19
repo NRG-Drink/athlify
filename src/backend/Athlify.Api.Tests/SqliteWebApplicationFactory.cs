@@ -1,4 +1,3 @@
-using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Data.Sqlite;

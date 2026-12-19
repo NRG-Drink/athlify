@@ -5,23 +5,6 @@ using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>Request body of <c>POST /auth/setup</c>.</summary>
-public record SetupInput(
-    string? Token,
-    string? Username,
-    string? FirstName,
-    string? LastName,
-    string? Password,
-    string? Language);
-
-/// <summary>Response of <c>GET /auth/setup/status</c>.</summary>
-public record SetupStatusResponse(bool Initialized);
-
-/// <summary>One problem of a setup request; the frontend picks its text by <see cref="Field"/> and <see cref="Code"/>.</summary>
-public record SetupError(string Code, string? Field, IReadOnlyDictionary<string, object?>? Values = null);
-
-public record SetupErrorResponse(IReadOnlyList<SetupError> Errors);
-
 /// <summary>The anonymous first-run setup endpoints.</summary>
 public sealed class EndpointSetup
 {

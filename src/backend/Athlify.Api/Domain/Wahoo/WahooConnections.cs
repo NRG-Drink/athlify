@@ -1,5 +1,4 @@
 using Athlify.Api.Domain.Common;
-using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
 using Microsoft.EntityFrameworkCore;

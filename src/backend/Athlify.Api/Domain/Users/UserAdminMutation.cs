@@ -5,7 +5,6 @@ using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using HotChocolate.Authorization;
-using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using System.Data;

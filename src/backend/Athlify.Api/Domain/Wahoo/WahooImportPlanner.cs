@@ -4,40 +4,6 @@ using Athlify.Model.Activities;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>A Wahoo ride translated into the values of an activity.</summary>
-public sealed record WahooRide(
-    long WorkoutId,
-    DateTime Date,
-    string TypeKey,
-    int Time,
-    int? ElapsedTime,
-    double Distance,
-    double? ElevationGain,
-    int? HeartRateAverage,
-    double? Tss,
-    string? Name,
-    string? TimeZone);
-
-/// <summary>A manual activity a Wahoo ride may be the same as.</summary>
-public sealed record WahooCandidate(int ActivityId, DateTime Date, int Time, double Distance);
-
-/// <summary>
-/// A ride that looks like a manual activity. <c>Preselected</c> is true when the match is close enough to suggest
-/// linking.
-/// </summary>
-public sealed record WahooDuplicate(WahooRide Ride, WahooCandidate Activity, bool Preselected);
-
-/// <summary>
-/// What a synchronization would do: rides to import, rides to decide and the number of unusable ones.
-/// </summary>
-public sealed record WahooImportPlan(
-    IReadOnlyList<WahooRide> NewRides,
-    IReadOnlyList<WahooDuplicate> Duplicates,
-    int SkippedCount)
-{
-    public bool IsEmpty => NewRides.Count == 0 && Duplicates.Count == 0;
-}
-
 /// <summary>Translates Wahoo workouts into activity values and finds likely duplicates. Reads and writes nothing.</summary>
 public sealed class WahooImportPlanner
 {

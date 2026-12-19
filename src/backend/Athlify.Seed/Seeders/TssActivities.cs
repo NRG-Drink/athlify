@@ -1,6 +1,5 @@
 using Athlify.Model.Activities;
 using Athlify.Seed.Core;
-using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 

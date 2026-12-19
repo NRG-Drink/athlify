@@ -1,6 +1,3 @@
-using Athlify.Model.Tags;
-using HotChocolate.Types.Relay;
-
 namespace Athlify.Api.Domain.Tags;
 
 /// <summary>The GraphQL shape of <see cref="Tag"/>: a Relay node without the internal fields.</summary>

@@ -1,6 +1,4 @@
 using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Users;
-using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Hosting;

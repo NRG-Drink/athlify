@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Activities;
 using Athlify.Model.Common;
@@ -8,28 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Athlify.Api.Domain.Wahoo;
-
-/// <summary>What the user chose for a possible duplicate.</summary>
-public enum WahooDecisionAction
-{
-    Link,
-    Import,
-    Skip,
-}
-
-/// <summary>
-/// The user's choice for one ride. <c>ActivityId</c> names the activity to link, <c>TypeId</c> overrides the type of
-/// an imported ride.
-/// </summary>
-public sealed record WahooDecision(long WorkoutId, WahooDecisionAction Action, int? ActivityId, int? TypeId);
-
-/// <summary>What an import did.</summary>
-public sealed record WahooImportOutcome(
-    IReadOnlyList<WahooRide> Imported,
-    int LinkedCount,
-    int WaitingCount,
-    int SkippedCount,
-    int StaleCount);
 
 /// <summary>Previews and imports the rides of the signed-in user. Nothing about a preview is stored.</summary>
 public sealed class WahooSync(
