@@ -227,6 +227,21 @@ folder (`Athlify.Api.Tests.Bikes`).
 - A helper that one area uses stays in that area (`SavedViewGraphQl`,
   `WahooWebApplicationFactory`).
 - Tests that span several areas (`OwnershipTests`, `DomainOwnershipTests`,
-  `NodeLookupTests`, `ArchitectureTests`) stay at the project root.
+  `NodeLookupTests`, `ArchitectureTests`, `ConventionTests`) stay at the
+  project root.
 - `Auth/` has one sub-folder per test host (`Expired/`, `Limiter/`, …),
   because each one starts the API with its own `appsettings.json`.
+
+## Checked conventions
+
+`ConventionTests` checks the rules of this document and of `AGENTS.md` on
+the compiled `Athlify.Api` and `Athlify.Model` types and on the source files
+of every backend project:
+
+- concrete classes are sealed unless a class derives from them;
+- static classes hold only extension methods or Hot Chocolate types;
+- awaitable methods end in `Async`, except GraphQL resolvers;
+- each file holds one top-level type named like the file;
+- the file-scoped namespace follows the folder.
+
+EF Core migrations are generated and are not checked.

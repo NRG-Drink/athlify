@@ -51,6 +51,14 @@ In C#, put each type (class, record, struct, enum, interface) in its own
 file, named after the type. This also applies to test projects, including
 factories and helpers. A nested private class stays inside its owner.
 
+Seal every concrete class and record that no other class derives from,
+including inputs, options and entities. Name every method that returns a
+`Task` or `ValueTask` with the `Async` suffix; GraphQL resolvers are the
+exception, because they are named after their field.
+`Athlify.Api.Tests/ConventionTests.cs` checks these rules, the static class
+rule, one type per file and that namespaces follow the folders, so a broken
+convention fails the test run in CI.
+
 Each backend area under `src/backend/Athlify.Api/Domain/<Area>/` uses the
 same file names, as far as the area needs them: `<X>Query`, `<X>Mutation`,
 `<X>Node`, `<X>Crud`, `<X>Input`, `<X>Validation`, `<X>ObjectType`,
