@@ -25,7 +25,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-022](ADR-022-wahoo-integration.md) | Each user connects Wahoo with their own app credentials; frontend callback route, server encryption key | Proposed |
 | [ADR-023](ADR-023-equipment-as-shared-abstraction.md) | Bicycles and gadgets are equipment in the API and the app; the tables stay separate (amends ADR-008) | Proposed |
 | [ADR-027](ADR-027-activity-types-as-user-records.md) | Activity and Event types are per-user records and optional (supersedes the type parts of ADR-010) | Proposed |
-| [ADR-029](ADR-029-playwright-end-to-end-tests.md) | Playwright runs a small end-to-end suite against the Compose stack | Proposed |
+| [ADR-029](ADR-029-playwright-end-to-end-tests.md) | Playwright runs a small end-to-end suite against the Compose stack | Accepted |
 | [ADR-030](ADR-030-equipment-totals-from-linked-activities.md) | Equipment totals count only linked activities; mounting pre-fills activities (supersedes the inheritance rule of ADR-016) | Proposed |
 
 ## When to create an ADR
