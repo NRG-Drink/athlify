@@ -60,7 +60,7 @@ owner-scoped GraphQL API. Development startup provisions the development
 Administrator and a regular user; sample Activities, Garage and Body-Stats
 are inserted only on demand by the seed tool (`Athlify.Seed`, see
 [`../../SEEDING.md`](../../SEEDING.md), including its interactive terminal screen). Authenticated sessions and
-bicycle-photo HTTP endpoints are implemented; Wahoo synchronization is
+bicycle and gadget photo HTTP endpoints are implemented; Wahoo synchronization is
 implemented but not yet verified against Wahoo; backend analytics are not (the
 frontend computes the Dashboard).
 Copilot must not present those missing parts as implemented.

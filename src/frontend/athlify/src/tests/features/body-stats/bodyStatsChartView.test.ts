@@ -46,7 +46,7 @@ describe('preferences', () => {
     expect(
       parseBodyStatsPreferences('{"controlsOpen":3,"chartOpen":"yes","chartKinds":7}'),
     ).toEqual({
-      controlsOpen: true,
+      controlsOpen: null,
       chartOpen: true,
       chartKinds: {},
       chartGrouping: null,

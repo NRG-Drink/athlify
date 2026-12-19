@@ -1,44 +1,38 @@
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>The fields of an active activity that count towards the distance of a bicycle or gadget.</summary>
+/// <summary>The fields of an active activity that count towards the totals of a bicycle or gadget.</summary>
 /// <param name="Date">Start in UTC.</param>
 /// <param name="Distance">Kilometers.</param>
-public sealed record ActivityUsage(DateTime Date, double Distance, int? BikeId, IReadOnlyList<int> GadgetIds);
+/// <param name="Time">Moving time in seconds.</param>
+public sealed record ActivityUsage(DateTime Date, double Distance, int Time, int? BikeId, IReadOnlyList<int> GadgetIds);
 
-/// <summary>The bicycles a gadget is mounted on and the days their rides count for it; a missing day is open.</summary>
-public sealed record GadgetMounting(IReadOnlyList<int> BikeIds, DateOnly? PurchaseDate, DateOnly? DeactivationDate);
+/// <summary>The distance and moving time collected by a piece of equipment.</summary>
+/// <param name="Distance">Kilometers.</param>
+/// <param name="Time">Moving time in seconds.</param>
+public readonly record struct EquipmentTotals(double Distance, long Time);
 
 /// <summary>
-/// The ridden distance of bicycles and gadgets. A gadget collects the activities that list it and the activities
-/// of the bicycles it is mounted on from its purchase to its deactivation day, each activity once. The link has no
-/// mounting date, so a moved gadget takes on the other bicycle's rides of that period.
+/// The totals of bicycles and gadgets. A bicycle or gadget collects exactly the activities that link to it; mounting
+/// a gadget on a bicycle changes no total.
 /// </summary>
-public sealed class EquipmentUsage(
-    IReadOnlyList<ActivityUsage> activities,
-    IReadOnlyDictionary<int, GadgetMounting> mountingsByGadget)
+public sealed class EquipmentUsage(IReadOnlyList<ActivityUsage> activities)
 {
-    public double DistanceOfBike(int bikeId, DateOnly? from = null) =>
-        activities
-            .Where(a => a.BikeId == bikeId && IsWithin(a, from, null))
-            .Sum(a => a.Distance);
+    public double DistanceOfBike(int bikeId, DateOnly? from = null) => TotalsOfBike(bikeId, from).Distance;
 
-    public double DistanceOfGadget(int gadgetId, DateOnly? from = null)
+    public double DistanceOfGadget(int gadgetId, DateOnly? from = null) => TotalsOfGadget(gadgetId, from).Distance;
+
+    public EquipmentTotals TotalsOfBike(int bikeId, DateOnly? from = null)
+        => Sum(activities.Where(a => a.BikeId == bikeId && IsFrom(a, from)));
+
+    public EquipmentTotals TotalsOfGadget(int gadgetId, DateOnly? from = null)
+        => Sum(activities.Where(a => a.GadgetIds.Contains(gadgetId) && IsFrom(a, from)));
+
+    private static EquipmentTotals Sum(IEnumerable<ActivityUsage> counted)
     {
-        var mounting = mountingsByGadget.GetValueOrDefault(gadgetId);
-        return activities
-            .Where(a => (a.GadgetIds.Contains(gadgetId) || RiddenWhileMounted(a, mounting)) && IsWithin(a, from, null))
-            .Sum(a => a.Distance);
+        var list = counted.ToList();
+        return new EquipmentTotals(list.Sum(a => a.Distance), list.Sum(a => (long)a.Time));
     }
 
-    private static bool RiddenWhileMounted(ActivityUsage activity, GadgetMounting? mounting) =>
-        mounting is not null
-        && activity.BikeId is { } bikeId
-        && mounting.BikeIds.Contains(bikeId)
-        && IsWithin(activity, mounting.PurchaseDate, mounting.DeactivationDate);
-
-    private static bool IsWithin(ActivityUsage activity, DateOnly? first, DateOnly? last)
-    {
-        var day = DateOnly.FromDateTime(activity.Date);
-        return (first is not { } firstDay || day >= firstDay) && (last is not { } lastDay || day <= lastDay);
-    }
+    private static bool IsFrom(ActivityUsage activity, DateOnly? first)
+        => first is not { } firstDay || DateOnly.FromDateTime(activity.Date) >= firstDay;
 }

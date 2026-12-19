@@ -6,7 +6,6 @@ using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Activities;
@@ -47,6 +46,7 @@ public sealed class UserDataDeletion
         typeof(Tag),
         typeof(BikePhoto),
         typeof(Bike),
+        typeof(GadgetPhoto),
         typeof(Gadget),
         typeof(MaintenanceCycle),
     ];
@@ -66,6 +66,7 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<BikePhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Bike>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<GadgetPhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);
 

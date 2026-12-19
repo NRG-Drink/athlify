@@ -9,6 +9,7 @@ import {
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
+import { mockWideViewport } from '../../utils/mockViewport'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -88,7 +89,16 @@ const lookups = (latest: Activity | undefined = base) => ({
     bikes: { nodes: [canyon], pageInfo: { hasNextPage: false } },
     gadgets: {
       nodes: [
-        { __typename: 'Gadget', id: 'gadget-1', brand: 'Wahoo', model: 'Elemnt', nickname: null },
+        {
+          __typename: 'Gadget',
+          id: 'gadget-1',
+          brand: 'Wahoo',
+          model: 'Elemnt',
+          nickname: null,
+          purchaseDate: null,
+          deactivationDate: null,
+          bikes: [{ id: 'bike-1' }],
+        },
       ],
       pageInfo: { hasNextPage: false },
     },
@@ -114,20 +124,6 @@ function serve(before: Activity[], after: Activity[] = before, latest?: Activity
       return undefined
     },
   }
-}
-
-function mockWideViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query) =>
-      ({
-        matches: query.includes('min-width'),
-        media: query,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
 }
 
 function showColumns(...columnIds: (typeof activitiesColumnIds)[number][]) {
@@ -468,6 +464,16 @@ describe('ActivitiesPage editing', () => {
       expect(calls(UPDATE)[0]).toMatchObject({ input })
     })
 
+    it('adds the gadgets mounted on the chosen bike to the saved activity', async () => {
+      showColumns('date', 'bike')
+      const { user, calls } = editing()
+      await openPicker(user, 'bike', 'Fahrrad')
+      await user.keyboard('grail{Enter}')
+
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+      expect(calls(UPDATE)[0]).toMatchObject({ input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] } })
+    })
+
     it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
       showColumns('date', 'gadgets')
       const withGadgets = {
@@ -546,10 +552,10 @@ describe('ActivitiesPage editing', () => {
         const card = await screen.findByRole('dialog', { name: 'Canyon Grail' })
         expect(
           await within(card).findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
-        ).toHaveAttribute('href', '/garage?equipment=bike-1')
+        ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1')
         expect(
           within(card).getByRole('link', { name: 'Nächste Wartung in 500 km, Wartung öffnen' }),
-        ).toHaveAttribute('href', '/garage?equipment=bike-1&section=maintenance')
+        ).toHaveAttribute('href', '/garage/showroom?equipment=bike-1&section=maintenance')
         expect(calls(PREVIEW)).toHaveLength(1)
       })
 
@@ -563,7 +569,9 @@ describe('ActivitiesPage editing', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
         await user.click(name)
 
-        expect(await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' })).toBeVisible()
+        expect(
+          await screen.findByRole('link', { name: 'Canyon Grail in der Garage öffnen' }),
+        ).toBeVisible()
         expect(calls(PREVIEW)).toHaveLength(1)
       })
 

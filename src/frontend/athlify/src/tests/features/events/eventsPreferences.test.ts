@@ -9,7 +9,7 @@ describe('parseEventsPreferences', () => {
   it.each([null, '', 'not json', 'null', '"text"', '{"controlsOpen":3}', '{}'])(
     'falls back to an open panel for %j',
     (raw) => {
-      expect(parseEventsPreferences(raw).controlsOpen).toBe(true)
+      expect(parseEventsPreferences(raw).controlsOpen).toBeNull()
     },
   )
 })

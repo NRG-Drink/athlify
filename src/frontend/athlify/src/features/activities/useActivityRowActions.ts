@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toaster } from '../../components/ui/toaster'
 import type { ActivityRow } from './ActivitiesGridTypes'
 import { activityInputFromCellChange } from './activityCellEdit'
+import type { MountableGadget } from './mountedGadgets'
 import { newActivityValues, toInput, validate, type ActivityInputValues } from './activityInput'
 import { useActivityMutations } from './useActivityMutations'
 
@@ -23,6 +24,8 @@ interface UseActivityRowActionsOptions {
   result: { count: number } | null
   reloadRows: () => void
   pinned: PinnedActivities
+  /** The gadgets with their bicycles: choosing a bicycle adds the ones mounted on it. */
+  mountable: readonly MountableGadget[]
 }
 
 /** Create, edit and delete of activities in the grid, with the toasts and the pinned rows they change. */
@@ -31,6 +34,7 @@ export function useActivityRowActions({
   result,
   reloadRows,
   pinned,
+  mountable,
 }: UseActivityRowActionsOptions) {
   const { t } = useTranslation()
   const mutations = useActivityMutations()
@@ -82,7 +86,13 @@ export function useActivityRowActions({
 
       const field = column.getColId()
       const restoreCell = () => node.setDataValue(field, oldValue, RESTORE_SOURCE)
-      const change = activityInputFromCellChange(row, field, newValue, t)
+      const change = activityInputFromCellChange(
+        row,
+        field,
+        newValue,
+        t,
+        field === 'bike' ? { previousValue: oldValue, mountable } : undefined,
+      )
       if (!change || 'error' in change) {
         restoreCell()
         toaster.create({
@@ -109,7 +119,7 @@ export function useActivityRowActions({
         onFailure: restoreCell,
       })
     },
-    [mutations, reloadRows, removePinned, t, updatePinned],
+    [mountable, mutations, reloadRows, removePinned, t, updatePinned],
   )
 
   const requestDelete = useCallback((row: ActivityRow) => {

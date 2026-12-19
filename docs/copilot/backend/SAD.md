@@ -8,7 +8,7 @@
 
 Athlify's backend is the authoritative service for personal cycling data,
 domain calculations, synchronization and the frontend API contract. It
-provides owner-scoped GraphQL, authenticated sessions and bicycle-photo HTTP
+provides owner-scoped GraphQL, authenticated sessions and bicycle and gadget photo HTTP
 endpoints and the Wahoo synchronization. It has no analytics module yet; the
 frontend computes the Dashboard.
 
@@ -57,6 +57,7 @@ src/backend/
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
+│   │   ├── Maintenance/            # maintenance cycles, due rule, urgency-ordered list
 │   │   ├── SavedViews/             # Saved views and Presets with an opaque jsonb payload
 │   │   └── Wahoo/                  # credentials, OAuth connection, encryption, ride sync/import, Wahoo client (ADR-022)
 │   └── Properties/                 # launchSettings.json (http://localhost:5095), ModuleInfo.cs
@@ -110,22 +111,30 @@ src/backend/
   calculated by the domain code and stored.
 - Garage distances and maintenance status are calculated on read and never
   stored ([ADR-016](../adr/ADR-016-equipment-usage-calculated-by-backend.md)).
-  - The fields: `Bike.totalDistance`, `Gadget.totalDistance`, and
+  - The fields: `Bike.totalDistance`, `Bike.totalTime`, `Gadget.totalDistance`,
+    `Gadget.totalTime` and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
     cycles, reading only the rides since their earliest last service (all
-    rides when one was never serviced). The DataLoader and
-    `dueMaintenanceCycleCount` both use it, so the due rule exists once.
+    rides when one was never serviced). The DataLoader,
+    `maintenanceCycles` and `dueMaintenanceCycleCount` use it, so the due rule
+    exists once.
+  - `maintenanceCycles` cannot be ordered by the database: `MaintenancePaging`
+    sorts and pages the calculated values in memory, and only the page's
+    records are then loaded with the GraphQL selection. It puts the page's
+    progress into the DataLoader's cache, so it is not calculated twice.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
     cycle id and registered in `Program.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
     it never shares the request context with sibling root fields; the owner
     filter still applies through `ICurrentUser`.
   - `EquipmentUsageQuery` loads projected activity rows.
-  - The rules live in the pure classes `EquipmentUsage` (a gadget counts its
-    own activities and those of its mounted bicycles between its purchase and
-    deactivation dates, each once) and
-    `MaintenanceDueCalculator`.
+  - The rules live in the pure classes `EquipmentUsage` (a bicycle or gadget
+    counts exactly the activities that link to it; mounting changes no total,
+    [ADR-030](../adr/ADR-030-equipment-totals-from-linked-activities.md)) and
+    `MaintenanceDueCalculator`. `EquipmentTotalsDataLoader` batches distance
+    and time per list. The migration `LinkMountedGadgetsToActivities` linked
+    each gadget to the activities it had inherited.
   - "Today" comes from `TimeProvider`.
 - `BikePhoto` is an owner-scoped one-to-one persistence record keyed by
   `BikeId`, not a GraphQL node. The bike exposes only batched
@@ -135,6 +144,12 @@ src/backend/
   `private, no-store` and `nosniff`. Bike and account deletion explicitly
   remove the photo row for InMemory test parity; PostgreSQL also has a
   cascading foreign key.
+- `GadgetPhoto` mirrors `BikePhoto` (keyed by `GadgetId`, `Gadget.hasPhoto`,
+  `/api/gadgets/{uid}/photo`, deleted with the gadget and the account).
+  `PhotoUploadReader` (`Domain/Common/`) holds the shared body reading, size,
+  type and image validation and the private image headers, so both endpoint
+  sets give the same errors. Resizing, variants and metadata stripping do not
+  exist for either kind: images are stored as uploaded.
 - `updateMe` (`Domain/Users/UserMutation.cs`) is the self-service mutation for
   first name, last name, language, the Body-Stats chart measurements and
   password. A field left out stays unchanged. `User.BodyStatsChartMetrics` is a
@@ -230,7 +245,7 @@ The application should grow into clearly separated domain areas:
 1. Authentication and user assignment
 2. Activities and Wahoo synchronization
 3. Dashboard and analyses
-4. Garage with bicycles, bicycle photos, gadgets and maintenance
+4. Garage with bicycles, gadgets, their photos and maintenance
 5. Body-Stats
 6. Events
 

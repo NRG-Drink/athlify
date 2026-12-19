@@ -43,6 +43,13 @@ describe('useGridPageState', () => {
     await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
   })
 
+  it('counts the filtered columns', () => {
+    const gridFilters = JSON.stringify({ name: { filter: 'Lauf', type: 'contains' } })
+    const { result } = renderState(`/?${new URLSearchParams({ gridFilters })}`)
+
+    expect(result.current.state.filters.columnFilterCount).toBe(1)
+  })
+
   it('resets the filters but keeps the sort', async () => {
     const { result } = renderState(
       `/?${new URLSearchParams({ q: 'run', from: '2026-01-01', gridSort: sort })}`,

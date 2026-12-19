@@ -12,7 +12,7 @@ import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
-import { knownIds, type FilterOption } from './activityFilters'
+import { hasActivityFilters, knownIds, type FilterOption } from './activityFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { useCreateActivityType } from '../../hooks/useCreateActivityType'
@@ -50,9 +50,16 @@ const pageQuery = graphql`
     gadgets(first: 200) {
       nodes {
         id
+        uid
+        hasPhoto
         brand
         model
         nickname
+        purchaseDate
+        deactivationDate
+        bikes {
+          id
+        }
       }
       pageInfo {
         hasNextPage
@@ -132,7 +139,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
   const latest = queryData.latest?.nodes?.[0]
 
   const filtered =
-    Object.keys(query.filters).length > 0 ||
+    hasActivityFilters(query.filters) ||
     Object.keys(query.gridFilters).length > 0 ||
     Boolean(query.quickFilter || query.fromFilter || query.toFilter)
 
@@ -166,7 +173,6 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         namespace="activities"
         filters={pageState.filters}
         views={pageState.views}
-        defaultOpen
       />
       <ActivitiesTable
         query={query}
@@ -179,6 +185,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         bikeRecords={queryData.bikes?.nodes ?? []}
         gadgets={gadgets}
         gadgetRecords={queryData.gadgets?.nodes ?? []}
+        mountable={queryData.gadgets?.nodes ?? NO_ENTRIES}
         tags={tags}
         tagRecords={queryData.tags?.nodes ?? NO_ENTRIES}
         onCreateTag={tagMutation.createTag}

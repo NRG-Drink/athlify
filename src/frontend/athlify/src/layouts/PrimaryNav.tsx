@@ -99,18 +99,8 @@ export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksPr
                 >
                   <item.icon aria-hidden />
                 </Box>
-                <Box as="span" position="relative">
-                  {t(item.labelKey)}
-                  {due && isRow && (
-                    <DueCountBadge
-                      count={due}
-                      position="absolute"
-                      bottom="100%"
-                      insetEnd="-3"
-                    />
-                  )}
-                </Box>
-                {due && !isRow && <DueCountBadge count={due} ms="auto" />}
+                <span>{t(item.labelKey)}</span>
+                {due && <DueCountBadge count={due} ms={isRow ? undefined : 'auto'} />}
                 {due && <VisuallyHidden>{t('nav.dueMaintenance', { count: due })}</VisuallyHidden>}
               </EntryLink>
             </Link>

@@ -28,6 +28,10 @@ describe('theme contrast', () => {
     })
   }
 
+  it('maintenance.due.contrast on maintenance.due.fg reaches 4.5:1 in both modes', () => {
+    expectContrast(c.maintenance.due.contrast, c.maintenance.due.fg, 4.5)
+  })
+
   const textTokens = {
     fg: c.fg.DEFAULT,
     'fg.muted': c.fg.muted,

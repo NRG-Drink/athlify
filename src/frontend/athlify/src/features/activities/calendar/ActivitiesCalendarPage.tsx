@@ -12,7 +12,7 @@ import { equipmentLabel } from '../../../lib/equipment'
 import { dateFromKey, localDateKey } from '../../../lib/period'
 import { useFetchKey } from '../../../relay/useFetchKey'
 import { useRefetchOnFocus } from '../../../relay/useRefetchOnFocus'
-import { knownIds } from '../activityFilters'
+import { hasActivityFilters, knownIds } from '../activityFilters'
 import { ActivitiesViewToggle } from '../ActivitiesViewToggle'
 import { ActivityCategoryFilters } from '../ActivityCategoryFilters'
 import { defaultActivitySort } from '../activityQuery'
@@ -67,9 +67,16 @@ const pageQuery = graphql`
     gadgets(first: 200) {
       nodes {
         id
+        uid
+        hasPhoto
         brand
         model
         nickname
+        purchaseDate
+        deactivationDate
+        bikes {
+          id
+        }
       }
     }
     tags(first: 200) {
@@ -122,8 +129,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
     [options.activityTypes],
   )
   const bikes = useMemo(
-    () =>
-      options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
+    () => options.bikes?.nodes?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? [],
     [options.bikes],
   )
   const tags = useMemo(
@@ -208,7 +214,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
   }).format(thursday)
 
   const filtered =
-    Object.values(query.filters).some((values) => values && values.length > 0) ||
+    hasActivityFilters(query.filters) ||
     Object.keys(query.gridFilters).length > 0 ||
     Boolean(query.quickFilter)
 
@@ -318,6 +324,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
           types={pickerChoices.types}
           bikes={pickerChoices.bikes}
           gadgets={pickerChoices.gadgets}
+          mountable={options.gadgets?.nodes ?? []}
           tags={pickerChoices.tags}
           onClose={() => setEditing(null)}
           onChanged={reload}

@@ -72,7 +72,7 @@ Priorities (Must/Should/Could Have) are in the
 ## Constraints
 
 - The backend under `src/backend/` implements the owner-scoped GraphQL
-  domain model, authenticated sessions and bicycle-photo HTTP endpoints;
+  domain model, authenticated sessions and bicycle and gadget photo HTTP endpoints;
   Wahoo synchronization is implemented but not yet verified against Wahoo.
   The Dashboard analyses are computed in the frontend; there is no backend
   analytics module.
@@ -81,7 +81,7 @@ Priorities (Must/Should/Could Have) are in the
   page (profile, language and password), the Events management page and the
   Administrator-only user management are implemented and talk to the backend,
   as do a first Dashboard and the responsive Garage overview for bicycles,
-  gadgets, maintenance and optional bicycle photos.
+  gadgets, maintenance and optional bicycle and gadget photos.
 - Personal data must remain isolated to the logged-in user.
 - The user interface is bilingual in German and English; documentation is
   English-only.

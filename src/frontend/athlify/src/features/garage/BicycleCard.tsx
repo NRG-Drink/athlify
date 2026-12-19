@@ -1,103 +1,149 @@
-import { Flex, Grid, Heading, Stack, Text } from '@chakra-ui/react'
+import { Box, Flex, Stack, Text, VisuallyHidden, chakra } from '@chakra-ui/react'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Tooltip } from '../../components/ui/tooltip'
+import { LuBike, LuWatch } from 'react-icons/lu'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, equipmentLabel } from '../../lib/equipment'
-import { ActionsMenu } from './ActionsMenu'
-import { BicyclePhoto } from './BicyclePhoto'
+import { EquipmentPhoto } from './EquipmentPhoto'
+import { DeactivatedBadge } from './DeactivatedBadge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
-import { DeactivatedBadge, EquipmentDetails, SourceBadge } from './EquipmentSummary'
-import type { Gadget, Bike } from './garageTypes'
+import type { Bike, Gadget } from './garageTypes'
 
 interface BicycleCardProps {
   bicycle: Bike
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
   photoVersion: number
-  highlighted?: boolean
+  onOpen: () => void
   onEdit: () => void
-  onDelete: () => void
 }
 
-export function BicycleCard({
-  bicycle,
-  gadgets,
-  photoVersion,
-  highlighted,
-  onEdit,
-  onDelete,
-}: BicycleCardProps) {
+export function BicycleCard({ bicycle, gadgets, photoVersion, onOpen, onEdit }: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const name = equipmentLabel(bicycle)
+  const model = bicycle.nickname ? brandAndModel(bicycle) : ''
+  const gadgetNames =
+    gadgets.length > 0
+      ? gadgets.map(equipmentLabel).join(', ')
+      : t('garage.bicycles.noMountedGadgets')
+  const details = (
+    <Stack gap="0">
+      <Text>{name}</Text>
+      {model && <Text>{model}</Text>}
+      <Text>{gadgetNames}</Text>
+      <Text fontWeight="semibold">{t('garage.actions.edit')}</Text>
+    </Stack>
+  )
+  const editFromTitle = (event: MouseEvent<HTMLElement>) => {
+    const target = event.target as Element
+    if (event.currentTarget.contains(target) && !target.closest('button')) onEdit()
+  }
 
   return (
-    <Grid
-      as="article"
-      data-equipment-id={bicycle.id}
-      data-highlighted={highlighted ? '' : undefined}
-      gap="4"
-      p="4"
+    <Flex
+      direction="column"
+      h="full"
       bg="bg.panel"
       borderWidth="1px"
       borderColor="border"
       borderRadius="l3"
-      _highlighted={{
-        borderColor: 'colorPalette.solid',
-        boxShadow: '0 0 0 2px var(--chakra-colors-color-palette-solid)',
-      }}
+      _hover={{ borderColor: 'border.emphasized' }}
     >
-      <BicyclePhoto
-        uid={bicycle.uid}
-        hasPhoto={bicycle.hasPhoto}
-        name={name}
-        photoVersion={photoVersion}
-      />
-      <Flex justify="space-between" align="flex-start" gap="2">
-        <Stack gap="1" minW="0">
-          <Heading as="h3" size="lg" overflowWrap="anywhere">
+      <Tooltip content={t('garage.card.showroom')} openDelay={300}>
+        <chakra.button
+          type="button"
+          onClick={onOpen}
+          data-equipment-id={bicycle.id}
+          aria-label={t('garage.card.view', { name })}
+          display="block"
+          m="3"
+          mb="0"
+          cursor="pointer"
+          borderRadius="l2"
+          _hover={{ opacity: 0.9 }}
+        >
+          <EquipmentPhoto
+            kind="bike"
+            uid={bicycle.uid}
+            hasPhoto={bicycle.hasPhoto}
+            photoVersion={photoVersion}
+          />
+        </chakra.button>
+      </Tooltip>
+      <Flex
+        direction="column"
+        flex="1"
+        borderRadius="l3"
+        cursor="pointer"
+        _hover={{ bg: 'bg.subtle' }}
+      >
+        <Flex
+          align="center"
+          gap="2"
+          h="10"
+          px="3"
+          pt="3"
+          boxSizing="content-box"
+          onClick={editFromTitle}
+        >
+          <Text fontWeight="semibold" fontSize="lg" title={name} maxW="60%" truncate>
             {name}
-          </Heading>
-          {bicycle.nickname && (
-            <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
-              {brandAndModel(bicycle)}
-            </Text>
-          )}
-        </Stack>
-        <ActionsMenu name={name} onEdit={onEdit} onDelete={onDelete} />
-      </Flex>
-      <Flex justify="space-between" align="flex-end" gap="4" wrap="wrap">
-        <Stack gap="1">
-          <Text textStyle="kicker" color="fg.muted">
-            {t('garage.distance.label')}
           </Text>
-          <Flex align="baseline" gap="1" whiteSpace="nowrap">
-            <Text as="span" textStyle="kpi" fontSize={{ base: '1.5rem', md: '2rem' }}>
-              {format.number(bicycle.totalDistance, 1)}
+          <Box flex="1" minW="0">
+            <TagChips tags={bicycle.tags} limit={2} align="end" />
+          </Box>
+        </Flex>
+        <Tooltip content={details} openDelay={300}>
+          <chakra.button
+            type="button"
+            onClick={onEdit}
+            display="flex"
+            flexDirection="column"
+            flex="1"
+            gap="2"
+            px="3"
+            pb="3"
+            textAlign="start"
+            cursor="pointer"
+            borderRadius="l3"
+          >
+            <VisuallyHidden>{name}</VisuallyHidden>
+            <Text as="span" textStyle="sm" color="fg.muted" h="1lh" truncate>
+              {model}
             </Text>
-            <Text as="span" color="fg.muted">
-              {t('garage.distance.unit')}
-            </Text>
-          </Flex>
-        </Stack>
-        <EquipmentStatusBadge cycles={bicycle.maintenanceCycles} />
+            <Flex as="span" justify="space-between" align="center" gap="2">
+              <Flex as="span" align="baseline" gap="1" whiteSpace="nowrap" minW="0">
+                <Text as="span" textStyle="kpi" fontSize="1.5rem" truncate>
+                  {format.number(bicycle.totalDistance, 1)}
+                </Text>
+                <Text as="span" color="fg.muted">
+                  {t('garage.distance.unit')}
+                </Text>
+              </Flex>
+              <EquipmentStatusBadge
+                cycles={bicycle.maintenanceCycles}
+                icon={LuBike}
+                prefix={t('garage.bicycles.statusPrefix')}
+              />
+            </Flex>
+            <Flex as="span" justify="space-between" align="center" gap="2" h="5">
+              <Text as="span" textStyle="sm" color="fg.muted" minW="0" truncate>
+                {gadgetNames}
+              </Text>
+              <EquipmentStatusBadge
+                cycles={gadgets.flatMap((gadget) => gadget.maintenanceCycles)}
+                icon={LuWatch}
+                prefix={t('garage.gadgets.statusPrefix')}
+              />
+            </Flex>
+            <DeactivatedBadge date={bicycle.deactivationDate} />
+            <VisuallyHidden>{t('garage.actions.edit')}</VisuallyHidden>
+          </chakra.button>
+        </Tooltip>
       </Flex>
-      <Flex wrap="wrap" align="center" gap="2">
-        <DeactivatedBadge date={bicycle.deactivationDate} />
-        <TagChips tags={bicycle.tags} />
-        <SourceBadge source={bicycle.source} />
-      </Flex>
-      <Text textStyle="sm" color="fg.muted" overflowWrap="anywhere">
-        {gadgets.length > 0
-          ? t('garage.bicycles.mountedGadgets', { gadgets: gadgets.map(equipmentLabel).join(', ') })
-          : t('garage.bicycles.noMountedGadgets')}
-      </Text>
-      <Text textStyle="sm" color="fg.muted">
-        {bicycle.purchaseDate
-          ? t('garage.purchaseDate', { date: format.date(bicycle.purchaseDate) })
-          : t('garage.purchaseDateMissing')}
-      </Text>
-      <EquipmentDetails price={bicycle.price} description={bicycle.description} />
-    </Grid>
+    </Flex>
   )
 }

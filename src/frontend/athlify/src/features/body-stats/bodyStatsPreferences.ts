@@ -13,8 +13,8 @@ export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodystats.preferences
  * `useBodyStatsChartMetrics`).
  */
 export interface BodyStatsPreferences {
-  /** Whether the filter and view panel above the chart is expanded. */
-  controlsOpen: boolean
+  /** Whether the filter and view panel above the chart is expanded; null while the user has not chosen. */
+  controlsOpen: boolean | null
   /** Whether the chart panel is expanded. */
   chartOpen: boolean
   /** Chart type the user picked per metric id (`body.<key>`); metrics without an entry use their default. */
@@ -24,7 +24,7 @@ export interface BodyStatsPreferences {
 }
 
 export const defaultBodyStatsPreferences: BodyStatsPreferences = {
-  controlsOpen: true,
+  controlsOpen: null,
   chartOpen: true,
   chartKinds: {},
   chartGrouping: null,
@@ -37,8 +37,7 @@ export function parseBodyStatsPreferences(raw: string | null): BodyStatsPreferen
     if (typeof value !== 'object' || value === null) return defaultBodyStatsPreferences
     const { controlsOpen, chartOpen, chartKinds, chartGrouping } = value as Record<string, unknown>
     return {
-      controlsOpen:
-        typeof controlsOpen === 'boolean' ? controlsOpen : defaultBodyStatsPreferences.controlsOpen,
+      controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
       chartOpen: typeof chartOpen === 'boolean' ? chartOpen : defaultBodyStatsPreferences.chartOpen,
       chartKinds: parseChartKinds(chartKinds),
       chartGrouping: chartGroupings.find((grouping) => grouping === chartGrouping) ?? null,

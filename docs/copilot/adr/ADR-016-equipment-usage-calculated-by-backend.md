@@ -1,7 +1,7 @@
 # ADR-016: Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance
 
 **Date**: 2026-11-29
-**Status**: Proposed
+**Status**: Proposed; the inheritance of mounted bicycle activities is superseded by [ADR-030](ADR-030-equipment-totals-from-linked-activities.md)
 **Deciders**: Beat Zimmermann, Marco Ebneter (pending team review)
 
 ## Context
@@ -61,7 +61,21 @@ The GraphQL fields are:
 - `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`;
 - `dueMaintenanceCycleCount` on the query root, the number of the caller's
   cycles with status `DUE`, for the navigation badge (added with #166, while
-  the ADR was still proposed).
+  the ADR was still proposed);
+- `maintenanceCycles` on the query root, a connection of the caller's cycles
+  in urgency order (`DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`, then the
+  more used interval, name and id), filtered by status and by bicycle or
+  gadget with or without the related equipment (added with #234, while the ADR
+  was still proposed).
+
+Status, order and therefore paging of `maintenanceCycles` cannot come from the
+database, because nothing of them is stored. The query loads the caller's
+cycles with their progress, filters, sorts and pages them in memory, and then
+loads only the page's records. A user has tens to a few hundred cycles. The
+cursor holds the sort values rather than a position, so a cycle serviced or
+deleted between two pages does not make the next page skip another one. A
+later service history (#200) records past services; this list keeps returning
+the current state of each cycle.
 
 The status values are `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` and `INACTIVE`.
 
@@ -102,10 +116,12 @@ ADR was still proposed.
     worst interval wins, `UNKNOWN` and `INACTIVE`, and the service-day
     boundary.
   - `EquipmentUsage` holds the inherited gadget distance.
-  - Both are in `src/backend/Athlify.Api/Domain/`.
+  - Both are in `src/backend/Athlify.Api/Domain/` (`Maintenance/` and
+    `Common/`).
 - **Loading:**
   - `EquipmentUsageQuery` loads projected rows, optionally only from a day
     on.
+  - `MaintenancePaging` orders and pages the maintenance list.
   - `MaintenanceProgressQuery` calculates cycle progress from the rides since
     the earliest last service of the selected cycles.
   - Class-based GreenDonut DataLoaders (`BikeDistanceDataLoader`,

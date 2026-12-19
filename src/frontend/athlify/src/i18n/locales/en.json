@@ -395,7 +395,6 @@
     },
     "garage": {
       "bicycles": {
-        "mountedGadgets": "Gadgets: {{gadgets}}",
         "noMountedGadgets": "Gadgets: none",
         "title": "Bikes",
         "add": "Add bike",
@@ -404,59 +403,82 @@
         "emptyTitle": "No bikes yet",
         "emptyMessage": "Add your first bike to keep its distance and maintenance in view.",
         "saved": "Bike saved.",
-        "deleted": "Bike deleted."
+        "deleted": "Bike deleted.",
+        "showRetired": "Show bikes out of service",
+        "noneRetired": "No bikes out of service.",
+        "statusPrefix": "Bike:"
       },
       "gadgets": {
-        "allRidesWithoutPurchaseDate": "No purchase date: all rides of its bikes",
         "title": "Gadgets",
         "add": "Add gadget",
         "editTitle": "Edit gadget",
         "addTitle": "Add gadget",
         "emptyTitle": "No gadgets yet",
         "emptyMessage": "Add gadgets to link them with your bikes and activities.",
-        "mountedOn": "Mounted on: {{equipment}}",
-        "moreAvailable": "Only {{shown}} gadgets are shown.",
         "saved": "Gadget saved.",
-        "deleted": "Gadget deleted."
+        "deleted": "Gadget deleted.",
+        "showRetired": "Show gadgets out of service",
+        "noneRetired": "No gadgets out of service.",
+        "statusPrefix": "Gadgets:",
+        "onBikes": "On {{bikes}}",
+        "loadingMore": "Loading more gadgets …",
+        "loadMoreFailed": "More gadgets could not be loaded."
       },
       "maintenance": {
-        "unknownReason": "Last service: — (no service or purchase date recorded)",
-        "title": "Up next",
+        "unknownReason": "No service or purchase date recorded.",
+        "title": "Maintenance",
         "add": "Add maintenance interval",
         "editTitle": "Edit maintenance interval",
         "addTitle": "Add maintenance interval",
         "emptyTitle": "No maintenance intervals",
         "emptyMessage": "Add an interval to keep the next service in view.",
-        "lastServiceDate": "Last service: {{date}}",
-        "lastServiceDateMissing": "Last service: —",
         "saved": "Maintenance interval saved.",
         "deleted": "Maintenance interval deleted.",
-        "distanceProgress": "{{used}} / {{interval}} km",
-        "daysProgress": "{{used}} / {{interval}} days",
         "logService": "Log service",
         "logServiceNamed": "Log service: {{name}}",
         "serviceDate": "Service date",
         "cancelService": "Cancel",
-        "nothingDue": "Nothing is due right now.",
-        "others_one": "{{count}} more interval",
-        "others_other": "{{count}} more intervals",
         "daysUnit": "days",
-        "intervalHint": "Fill in at least one of the two intervals."
+        "intervalHint": "Fill in at least one of the two intervals.",
+        "showInactive": "Show inactive intervals",
+        "noneInactive": "No inactive intervals.",
+        "paneLabel": "Maintenance intervals, scrollable",
+        "listLabel": "Maintenance intervals, most urgent first",
+        "loadingMore": "Loading more intervals…",
+        "loadMoreFailed": "More intervals could not be loaded.",
+        "loadFailed": "Maintenance could not be loaded.",
+        "serviced": "Last service",
+        "bought": "Bought",
+        "due": "Due",
+        "limit": "Limit",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "nextDue": "Next service: {{value}}",
+        "nextDueDate": "by {{date}}",
+        "nextDueDistance": "after {{value}} km",
+        "or": "or",
+        "editInterval": "Edit interval",
+        "deleteInterval": "Delete interval",
+        "bar": {
+          "daysLeft_one": "{{count}} day left",
+          "daysLeft_other": "{{count}} days left",
+          "daysOver_one": "{{count}} day over",
+          "daysOver_other": "{{count}} days over",
+          "distanceLeft": "{{value}} km left",
+          "distanceOver": "{{value}} km over"
+        }
       },
       "distance": {
-        "label": "Total",
         "unit": "km"
       },
-      "purchaseDate": "Purchase date: {{date}}",
-      "purchaseDateMissing": "Purchase date: — (not recorded)",
       "deactivatedOn": "Deactivated on {{date}}",
       "moreAvailable": "Only {{shown}} bikes are shown.",
       "loadFailed": "The Garage could not be loaded.",
-      "noEquipment": "Not assigned",
       "actions": {
         "edit": "Edit",
         "delete": "Delete",
-        "menuNamed": "Actions for “{{name}}”"
+        "menuNamed": "Actions for “{{name}}”",
+        "takeOutOfService": "Take out of service"
       },
       "delete": {
         "bike": {
@@ -481,6 +503,7 @@
         "price": "Price",
         "description": "Description",
         "mountedOn": "Mounted on",
+        "gadgets": "Gadgets",
         "name": "Interval name",
         "equipment": "Bike or gadget",
         "intervalDistance": "Distance interval",
@@ -491,17 +514,25 @@
       "photo": {
         "label": "Photo of {{name}}",
         "choose": "Choose photo",
+        "change": "Change photo",
         "remove": "Remove photo",
+        "ratioView": "{{ratio}} view",
         "removeSelected": "The photo will be removed after saving.",
         "fileTooLarge": "The photo must be no larger than 5 MiB.",
         "unsupportedType": "Choose a JPEG, PNG or WebP image.",
-        "uploadFailed": "The bike was saved, but its photo could not be saved.",
-        "removeFailed": "The bike was saved, but its photo could not be removed.",
+        "uploadFailed": {
+          "bike": "The bike was saved, but its photo could not be saved.",
+          "gadget": "The gadget was saved, but its photo could not be saved."
+        },
+        "removeFailed": {
+          "bike": "The bike was saved, but its photo could not be removed.",
+          "gadget": "The gadget was saved, but its photo could not be removed."
+        },
         "retry": "Retry"
       },
       "status": {
-        "OK": "Good",
-        "DUE_SOON": "Due soon",
+        "OK": "OK",
+        "DUE_SOON": "Soon",
         "DUE": "Due",
         "UNKNOWN": "Unknown",
         "INACTIVE": "Inactive"
@@ -522,37 +553,75 @@
         "saveFailed": "The change could not be saved.",
         "deleteFailed": "The entry could not be deleted."
       },
-      "details": {
-        "toggle": "Details"
-      },
       "form": {
-        "purchaseDateRideHint": "Rides of mounted bikes count from this day.",
-        "deactivationDateRideHint": "Rides of mounted bikes count up to and including this day.",
-        "moreDetails": "More details",
+        "purchaseDateRideHint": "Mounted gadgets are only suggested on activities from this day.",
+        "deactivationDateRideHint": "After this day, mounted gadgets are no longer suggested.",
+        "sections": {
+          "bike": "Bike",
+          "gadget": "Gadget",
+          "photo": "Photo",
+          "assignment": "Assignment",
+          "ownership": "Purchase and use",
+          "interval": "Maintenance",
+          "due": "Due after",
+          "notes": "Notes"
+        },
         "noBicycles": "No bikes to link yet.",
+        "noGadgets": "No gadgets to link yet.",
         "deactivatedOption": "{{name}} (out of service)"
-      },
-      "add": "Add",
-      "retired": "Out of service ({{count}})",
-      "summary": {
-        "due_one": "{{count}} due",
-        "due_other": "{{count}} due",
-        "dueSoon_one": "{{count}} due soon",
-        "dueSoon_other": "{{count}} due soon",
-        "bicycles_one": "{{count}} bike",
-        "bicycles_other": "{{count}} bikes",
-        "gadgets_one": "{{count}} gadget",
-        "gadgets_other": "{{count}} gadgets"
       },
       "equipmentStatus": {
         "DUE_one": "{{count}} due",
         "DUE_other": "{{count}} due",
-        "DUE_SOON_one": "{{count}} due soon",
-        "DUE_SOON_other": "{{count}} due soon",
+        "DUE_SOON_one": "{{count}} soon",
+        "DUE_SOON_other": "{{count}} soon",
         "UNKNOWN_one": "{{count}} unknown",
         "UNKNOWN_other": "{{count}} unknown",
-        "OK_one": "All good",
-        "OK_other": "All good"
+        "OK_one": "OK",
+        "OK_other": "OK"
+      },
+      "section": {
+        "count_one": "{{count}} item",
+        "count_other": "{{count}} items",
+        "withCount": "{{label}} ({{count}})"
+      },
+      "showroom": {
+        "back": "Back to the Garage",
+        "distance": "Distance",
+        "time": "Moving time",
+        "maintenance": "Maintenance",
+        "age": {
+          "label": "Age",
+          "unknown": "Unknown",
+          "years_one": "{{count}} year",
+          "years_other": "{{count}} years",
+          "months_one": "{{count}} month",
+          "months_other": "{{count}} months"
+        },
+        "purchased": "Purchased {{date}}",
+        "price": "Price {{price}}",
+        "addInterval": "Add maintenance interval for {{name}}",
+        "mount": {
+          "bike": {
+            "add": "Mount a gadget",
+            "title": "Gadgets on “{{name}}”",
+            "none": "No gadgets mounted on {{name}}."
+          },
+          "gadget": {
+            "add": "Mount on a bike",
+            "title": "Bikes of “{{name}}”",
+            "none": "{{name}} is not mounted on a bike."
+          }
+        },
+        "related": {
+          "gadget": "Show maintenance of the mounted gadgets",
+          "bike": "Show maintenance of the bikes"
+        },
+        "title": "Showroom"
+      },
+      "card": {
+        "view": "View {{name}}",
+        "showroom": "Open showroom"
       }
     },
     "sources": {
@@ -568,7 +637,6 @@
       "openInGarage": "Open {{name}} in the Garage",
       "openMaintenance": "Next maintenance {{value}}, open maintenance",
       "nextMaintenance": "Next maintenance",
-      "overdue": "overdue",
       "inDistance": "in {{count}} km",
       "inDays_one": "in {{count}} day",
       "inDays_other": "in {{count}} days"
@@ -1368,7 +1436,10 @@
       "filterActions": "Filter actions",
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
-      "invalidDate": "Enter a valid date."
+      "invalidDate": "Enter a valid date.",
+      "noRows": "No entries",
+      "activeFilters_one": "{{count}} active filter",
+      "activeFilters_other": "{{count}} active filters"
     }
   }
 }

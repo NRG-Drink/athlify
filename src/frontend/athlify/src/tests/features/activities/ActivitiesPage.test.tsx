@@ -11,6 +11,8 @@ import {
 import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
+import { mockWideViewport } from '../../utils/mockViewport'
+import { createSavedViewsServer } from '../../utils/savedViews'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
@@ -68,20 +70,6 @@ const response = (nodes = [activity]) => ({
     tags: { nodes: [], pageInfo: { hasNextPage: false } },
   },
 })
-
-function mockWideViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query) =>
-      ({
-        matches: query.includes('min-width'),
-        media: query,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
-}
 
 async function findActivitiesGrid() {
   const grid = await screen.findByRole('grid')
@@ -158,6 +146,31 @@ describe('ActivitiesPage', () => {
     await act(async () => releaseLookups?.())
   })
 
+  it('keeps the chosen saved view when the page is opened again', async () => {
+    window.localStorage.setItem('athlify.activities.view.v1', 'view-1')
+    const savedViews = createSavedViewsServer([
+      { id: 'view-1', scope: 'ACTIVITIES', name: 'Meine Ansicht', version: 1, data: { query: '' } },
+    ])
+    const open = () =>
+      renderWithRelay(
+        <ActivitiesPage />,
+        (operation, variables) => savedViews.handle(operation, variables) ?? response(),
+        { path: '/activities', routePath: '/activities' },
+      )
+
+    const first = open()
+    await findActivitiesGrid()
+    first.unmount()
+    open()
+
+    await findActivitiesGrid()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
+      ).toHaveDisplayValue(/Meine Ansicht/),
+    )
+  })
+
   it('shows the add action for an empty first-use grid', async () => {
     renderWithRelay(<ActivitiesPage />, () => response([]), {
       path: '/activities',
@@ -166,6 +179,16 @@ describe('ActivitiesPage', () => {
 
     await findActivitiesGrid()
     expect(await screen.findByRole('button', { name: 'Aktivität erfassen' })).toBeInTheDocument()
+  })
+
+  it('tells an account without activities that there are none yet', async () => {
+    renderWithRelay(<ActivitiesPage />, () => response([]), {
+      path: '/activities',
+      routePath: '/activities',
+    })
+
+    expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
+    expect(screen.queryByText('Keine passenden Aktivitäten')).not.toBeInTheDocument()
   })
 
   it('shows the filtered empty state and resets filters without changing the sort', async () => {
@@ -183,6 +206,7 @@ describe('ActivitiesPage', () => {
     const resetButtons = await screen.findAllByRole('button', { name: 'Filter zurücksetzen' })
     await user.click(resetButtons[0])
     expect(router.state.location.search).toBe('?sort=-distance')
+    expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
   })
 
   it('shows localized date and start time in the date cell without a source column', async () => {

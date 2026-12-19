@@ -14,6 +14,7 @@ function filterControls(): GridPageFilterControls {
     quickFilter: '',
     fromFilter: '',
     toFilter: '',
+    columnFilterCount: 0,
     onQuickFilterChange: vi.fn(),
     onFromFilterChange: vi.fn(),
     onToFilterChange: vi.fn(),
@@ -39,15 +40,21 @@ const views: SavedViewControls<View> = {
   onRetry: vi.fn(),
 }
 
-function renderControls() {
+function renderControls({
+  open,
+  values = {},
+}: {
+  open?: boolean
+  values?: Partial<GridPageFilterControls>
+} = {}) {
   const user = userEvent.setup()
-  const filters = filterControls()
+  const filters = { ...filterControls(), ...values }
   const router = createMemoryRouter([
     {
       path: '/',
       element: (
         <ChakraProviderAthlify>
-          <GridPageControls namespace="events" filters={filters} views={views} defaultOpen />
+          <GridPageControls namespace="events" filters={filters} views={views} open={open} />
         </ChakraProviderAthlify>
       ),
     },
@@ -58,6 +65,27 @@ function renderControls() {
 }
 
 describe('GridPageControls', () => {
+  it('counts the active filters in the heading of the folded panel', () => {
+    renderControls({ open: false, values: { columnFilterCount: 1, quickFilter: 'Tour' } })
+
+    expect(screen.getByRole('button', { name: /2 Filter aktiv/ })).toBeInTheDocument()
+  })
+
+  it('counts the date range as one filter', () => {
+    renderControls({
+      open: false,
+      values: { fromFilter: '2026-01-01', toFilter: '2026-12-31' },
+    })
+
+    expect(screen.getByRole('button', { name: /1 Filter aktiv/ })).toBeInTheDocument()
+  })
+
+  it('shows no hint without filters', () => {
+    renderControls({ open: false })
+
+    expect(screen.queryByText(/Filter aktiv/)).not.toBeInTheDocument()
+  })
+
   it('passes the filter input and actions to the page', async () => {
     const { user, filters } = renderControls()
 

@@ -68,13 +68,17 @@ public sealed class EquipmentValidation
     }
 }
 
-/// <summary>Client input for a <see cref="Bike"/>; the fields are those every piece of equipment has.</summary>
-public record BikeInput : EquipmentInput;
-
 /// <summary>
-/// Client input for a <see cref="Gadget"/>. <c>tagIds</c> and <c>bikeIds</c> are complete sets; the link
-/// between gadgets and bicycles is edited from the gadget.
+/// Client input for a <see cref="Bike"/>. <c>tagIds</c> and <c>gadgetIds</c> are complete sets; the link
+/// between gadgets and bicycles is edited from either side.
 /// </summary>
+public record BikeInput : EquipmentInput
+{
+    [ID<Gadget>]
+    public IReadOnlyList<int> GadgetIds { get; set; } = [];
+}
+
+/// <summary>Client input for a <see cref="Gadget"/>. <c>tagIds</c> and <c>bikeIds</c> are complete sets.</summary>
 public record GadgetInput : EquipmentInput
 {
     [ID<Bike>]

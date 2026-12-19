@@ -49,6 +49,7 @@ const createGadgetMutation = graphql`
   mutation useGarageMutationsCreateGadgetMutation($gadget: GadgetInput!) {
     createGadget(gadget: $gadget) {
       id
+      uid
     }
   }
 `
@@ -56,6 +57,7 @@ const updateGadgetMutation = graphql`
   mutation useGarageMutationsUpdateGadgetMutation($id: ID!, $gadget: GadgetInput!) {
     updateGadget(id: $id, gadget: $gadget) {
       id
+      uid
     }
   }
 `
@@ -89,6 +91,8 @@ const deleteCycleMutation = graphql`
 
 interface SaveCallbacks<Field extends string = EquipmentField> {
   onSuccess: (result: string) => void
+  /** Leaves out the success message, where the page itself shows the change. */
+  quiet?: boolean
   /** Receives the translated message of each rejected field; without it a rejection is a toast. */
   onFieldErrors?: (errors: Partial<Record<Field, string>>) => void
 }
@@ -134,7 +138,7 @@ export function useGarageMutations() {
   const saveHandlers = <Response, Field extends string = EquipmentField>(
     resultOf: (response: Response) => string | undefined,
     messageKey: string,
-    { onSuccess, onFieldErrors }: SaveCallbacks<Field>,
+    { onSuccess, onFieldErrors, quiet }: SaveCallbacks<Field>,
     mapErrors: (errors: readonly GraphQLErrorLike[]) => MappedFieldErrors<Field>,
   ) => {
     const reject = (errors: readonly GraphQLErrorLike[]) =>
@@ -143,7 +147,7 @@ export function useGarageMutations() {
       onCompleted: (response: Response, errors: readonly GraphQLErrorLike[] | null) => {
         const result = resultOf(response)
         if (errors?.length || result === undefined) return reject(errors ?? [])
-        succeed(messageKey)
+        if (!quiet) succeed(messageKey)
         onSuccess(result)
       },
       onError: (error: Error) => reject(relayErrorsOf(error)),
@@ -186,7 +190,7 @@ export function useGarageMutations() {
     commitCreateGadget({
       variables: { gadget },
       ...saveHandlers<useGarageMutationsCreateGadgetMutation['response']>(
-        (response) => response.createGadget?.id,
+        (response) => response.createGadget?.uid,
         'garage.gadgets.saved',
         callbacks,
         mapEquipmentErrors,
@@ -201,7 +205,7 @@ export function useGarageMutations() {
     commitUpdateGadget({
       variables: { id, gadget },
       ...saveHandlers<useGarageMutationsUpdateGadgetMutation['response']>(
-        (response) => response.updateGadget?.id,
+        (response) => response.updateGadget?.uid,
         'garage.gadgets.saved',
         callbacks,
         mapEquipmentErrors,
@@ -283,18 +287,23 @@ export function useGarageMutations() {
       id,
       input,
       bikeIds,
+      gadgetIds,
     }: {
       kind: EquipmentKind
       /** The id of the equipment to update; without it the equipment is created. */
       id: string | null
-      input: useGarageMutationsCreateBikeMutation['variables']['bike']
+      input: Omit<useGarageMutationsCreateBikeMutation['variables']['bike'], 'gadgetIds'>
       /** The bicycles a gadget is mounted on; bicycles have none. */
       bikeIds: string[]
+      /** The gadgets mounted on a bicycle; gadgets have none. */
+      gadgetIds: string[]
     },
     callbacks: SaveCallbacks,
   ) => {
-    if (kind === 'bike')
-      return id ? updateBike(id, input, callbacks) : createBike(input, callbacks)
+    if (kind === 'bike') {
+      const bike = { ...input, gadgetIds }
+      return id ? updateBike(id, bike, callbacks) : createBike(bike, callbacks)
+    }
     const gadget = { ...input, bikeIds }
     return id ? updateGadget(id, gadget, callbacks) : createGadget(gadget, callbacks)
   }

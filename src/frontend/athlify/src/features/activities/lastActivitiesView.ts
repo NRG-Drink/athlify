@@ -8,7 +8,7 @@ export const activitiesViewPaths: Record<ActivitiesView, string> = {
   calendar: paths.activitiesCalendar,
 }
 
-const STORAGE_KEY = 'athlify.activities.view.v1'
+const STORAGE_KEY = 'athlify.activities.lastView.v1'
 
 export function rememberActivitiesView(view: ActivitiesView) {
   try {

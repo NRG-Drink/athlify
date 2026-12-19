@@ -395,7 +395,6 @@
     },
     "garage": {
       "bicycles": {
-        "mountedGadgets": "Gadgets: {{gadgets}}",
         "noMountedGadgets": "Gadgets: keine",
         "title": "Fahrräder",
         "add": "Fahrrad hinzufügen",
@@ -404,59 +403,82 @@
         "emptyTitle": "Noch keine Fahrräder",
         "emptyMessage": "Erfasse dein erstes Fahrrad, damit du Kilometer und Wartung hier im Blick hast.",
         "saved": "Fahrrad gespeichert.",
-        "deleted": "Fahrrad gelöscht."
+        "deleted": "Fahrrad gelöscht.",
+        "showRetired": "Fahrräder ausser Betrieb anzeigen",
+        "noneRetired": "Keine Fahrräder ausser Betrieb.",
+        "statusPrefix": "Fahrrad:"
       },
       "gadgets": {
-        "allRidesWithoutPurchaseDate": "Ohne Kaufdatum: alle Fahrten der Fahrräder",
         "title": "Gadgets",
         "add": "Gadget hinzufügen",
         "editTitle": "Gadget bearbeiten",
         "addTitle": "Gadget hinzufügen",
         "emptyTitle": "Noch keine Gadgets",
         "emptyMessage": "Füge Gadgets hinzu, um sie mit deinen Fahrräder und Aktivitäten zu verknüpfen.",
-        "mountedOn": "Montiert an: {{equipment}}",
-        "moreAvailable": "Angezeigt werden nur {{shown}} Gadgets.",
         "saved": "Gadget gespeichert.",
-        "deleted": "Gadget gelöscht."
+        "deleted": "Gadget gelöscht.",
+        "showRetired": "Gadgets ausser Betrieb anzeigen",
+        "noneRetired": "Keine Gadgets ausser Betrieb.",
+        "statusPrefix": "Gadgets:",
+        "onBikes": "An {{bikes}}",
+        "loadingMore": "Weitere Gadgets werden geladen …",
+        "loadMoreFailed": "Weitere Gadgets konnten nicht geladen werden."
       },
       "maintenance": {
-        "unknownReason": "Letzter Service: — (kein Service- oder Kaufdatum erfasst)",
-        "title": "Als Nächstes",
+        "unknownReason": "Kein Service- oder Kaufdatum erfasst.",
+        "title": "Wartung",
         "add": "Wartungsintervall hinzufügen",
         "editTitle": "Wartungsintervall bearbeiten",
         "addTitle": "Wartungsintervall hinzufügen",
         "emptyTitle": "Keine Wartungsintervalle",
         "emptyMessage": "Erfasse ein Intervall, damit du den nächsten Service im Blick hast.",
-        "lastServiceDate": "Letzter Service: {{date}}",
-        "lastServiceDateMissing": "Letzter Service: —",
         "saved": "Wartungsintervall gespeichert.",
         "deleted": "Wartungsintervall gelöscht.",
-        "distanceProgress": "{{used}} / {{interval}} km",
-        "daysProgress": "{{used}} / {{interval}} Tage",
         "logService": "Service erfassen",
         "logServiceNamed": "Service erfassen: {{name}}",
         "serviceDate": "Datum des Service",
         "cancelService": "Abbrechen",
-        "nothingDue": "Zurzeit ist nichts fällig.",
-        "others_one": "{{count}} weiteres Intervall",
-        "others_other": "{{count}} weitere Intervalle",
         "daysUnit": "Tage",
-        "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen."
+        "intervalHint": "Mindestens eines der beiden Intervalle ausfüllen.",
+        "showInactive": "Inaktive Intervalle anzeigen",
+        "noneInactive": "Keine inaktiven Intervalle.",
+        "paneLabel": "Wartungsintervalle, scrollbar",
+        "listLabel": "Wartungsintervalle, dringendste zuerst",
+        "loadingMore": "Weitere Intervalle werden geladen…",
+        "loadMoreFailed": "Weitere Intervalle konnten nicht geladen werden.",
+        "loadFailed": "Die Wartung konnte nicht geladen werden.",
+        "serviced": "Letzter Service",
+        "bought": "Gekauft",
+        "due": "Fällig",
+        "limit": "Grenze",
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "nextDue": "Nächster Service: {{value}}",
+        "nextDueDate": "bis {{date}}",
+        "nextDueDistance": "nach {{value}} km",
+        "or": "oder",
+        "editInterval": "Intervall bearbeiten",
+        "deleteInterval": "Intervall löschen",
+        "bar": {
+          "daysLeft_one": "noch {{count}} Tag",
+          "daysLeft_other": "noch {{count}} Tage",
+          "daysOver_one": "{{count}} Tag überfällig",
+          "daysOver_other": "{{count}} Tage überfällig",
+          "distanceLeft": "noch {{value}} km",
+          "distanceOver": "{{value}} km überfällig"
+        }
       },
       "distance": {
-        "label": "Gesamt",
         "unit": "km"
       },
-      "purchaseDate": "Kaufdatum: {{date}}",
-      "purchaseDateMissing": "Kaufdatum: — (nicht erfasst)",
       "deactivatedOn": "Deaktiviert am {{date}}",
       "moreAvailable": "Angezeigt werden nur {{shown}} Fahrräder.",
       "loadFailed": "Die Garage konnte nicht geladen werden.",
-      "noEquipment": "Nicht zugewiesen",
       "actions": {
         "edit": "Bearbeiten",
         "delete": "Löschen",
-        "menuNamed": "Aktionen für «{{name}}»"
+        "menuNamed": "Aktionen für «{{name}}»",
+        "takeOutOfService": "Ausser Betrieb nehmen"
       },
       "delete": {
         "bike": {
@@ -481,6 +503,7 @@
         "price": "Preis",
         "description": "Beschreibung",
         "mountedOn": "Montiert an",
+        "gadgets": "Gadgets",
         "name": "Name des Intervalls",
         "equipment": "Fahrrad oder Gadget",
         "intervalDistance": "Streckenintervall",
@@ -491,17 +514,25 @@
       "photo": {
         "label": "Foto von {{name}}",
         "choose": "Foto auswählen",
+        "change": "Foto ändern",
         "remove": "Foto entfernen",
+        "ratioView": "Ansicht {{ratio}}",
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
         "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",
         "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
-        "uploadFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
-        "removeFailed": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+        "uploadFailed": {
+          "bike": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
+          "gadget": "Das Gadget wurde gespeichert, aber das Foto konnte nicht gespeichert werden."
+        },
+        "removeFailed": {
+          "bike": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht entfernt werden.",
+          "gadget": "Das Gadget wurde gespeichert, aber das Foto konnte nicht entfernt werden."
+        },
         "retry": "Erneut versuchen"
       },
       "status": {
-        "OK": "In Ordnung",
-        "DUE_SOON": "Bald fällig",
+        "OK": "OK",
+        "DUE_SOON": "Bald",
         "DUE": "Fällig",
         "UNKNOWN": "Unbekannt",
         "INACTIVE": "Inaktiv"
@@ -522,37 +553,75 @@
         "saveFailed": "Änderung konnte nicht gespeichert werden.",
         "deleteFailed": "Eintrag konnte nicht gelöscht werden."
       },
-      "details": {
-        "toggle": "Details"
-      },
       "form": {
-        "purchaseDateRideHint": "Fahrten montierter Fahrräder zählen ab diesem Tag.",
-        "deactivationDateRideHint": "Fahrten montierter Fahrräder zählen bis und mit diesem Tag.",
-        "moreDetails": "Weitere Details",
+        "purchaseDateRideHint": "Montierte Zubehörteile werden erst bei Aktivitäten ab diesem Tag vorgeschlagen.",
+        "deactivationDateRideHint": "Nach diesem Tag werden montierte Zubehörteile nicht mehr vorgeschlagen.",
+        "sections": {
+          "bike": "Fahrrad",
+          "gadget": "Gadget",
+          "photo": "Foto",
+          "assignment": "Zuordnung",
+          "ownership": "Kauf und Einsatz",
+          "interval": "Wartung",
+          "due": "Fälligkeit",
+          "notes": "Notizen"
+        },
         "noBicycles": "Noch keine Fahrräder zum Zuordnen.",
+        "noGadgets": "Noch keine Gadgets zum Zuordnen.",
         "deactivatedOption": "{{name}} (ausser Betrieb)"
-      },
-      "add": "Hinzufügen",
-      "retired": "Ausser Betrieb ({{count}})",
-      "summary": {
-        "due_one": "{{count}} fällig",
-        "due_other": "{{count}} fällig",
-        "dueSoon_one": "{{count}} bald fällig",
-        "dueSoon_other": "{{count}} bald fällig",
-        "bicycles_one": "{{count}} Fahrrad",
-        "bicycles_other": "{{count}} Fahrräder",
-        "gadgets_one": "{{count}} Gadget",
-        "gadgets_other": "{{count}} Gadgets"
       },
       "equipmentStatus": {
         "DUE_one": "{{count}} fällig",
         "DUE_other": "{{count}} fällig",
-        "DUE_SOON_one": "{{count}} bald fällig",
-        "DUE_SOON_other": "{{count}} bald fällig",
+        "DUE_SOON_one": "{{count}} bald",
+        "DUE_SOON_other": "{{count}} bald",
         "UNKNOWN_one": "{{count}} unbekannt",
         "UNKNOWN_other": "{{count}} unbekannt",
-        "OK_one": "Alles in Ordnung",
-        "OK_other": "Alles in Ordnung"
+        "OK_one": "OK",
+        "OK_other": "OK"
+      },
+      "section": {
+        "count_one": "{{count}} Eintrag",
+        "count_other": "{{count}} Einträge",
+        "withCount": "{{label}} ({{count}})"
+      },
+      "showroom": {
+        "back": "Zurück zur Garage",
+        "distance": "Distanz",
+        "time": "Fahrzeit",
+        "maintenance": "Wartung",
+        "age": {
+          "label": "Alter",
+          "unknown": "Unbekannt",
+          "years_one": "{{count}} Jahr",
+          "years_other": "{{count}} Jahre",
+          "months_one": "{{count}} Monat",
+          "months_other": "{{count}} Monate"
+        },
+        "purchased": "Gekauft am {{date}}",
+        "price": "Preis {{price}}",
+        "addInterval": "Wartungsintervall für {{name}} hinzufügen",
+        "mount": {
+          "bike": {
+            "add": "Gadget montieren",
+            "title": "Gadgets an «{{name}}»",
+            "none": "An {{name}} sind keine Gadgets montiert."
+          },
+          "gadget": {
+            "add": "An Fahrrad montieren",
+            "title": "Fahrräder von «{{name}}»",
+            "none": "{{name}} ist an keinem Fahrrad montiert."
+          }
+        },
+        "related": {
+          "gadget": "Wartung der montierten Gadgets anzeigen",
+          "bike": "Wartung der Fahrräder anzeigen"
+        },
+        "title": "Showroom"
+      },
+      "card": {
+        "view": "Ansehen: {{name}}",
+        "showroom": "Showroom öffnen"
       }
     },
     "sources": {
@@ -568,7 +637,6 @@
       "openInGarage": "{{name}} in der Garage öffnen",
       "openMaintenance": "Nächste Wartung {{value}}, Wartung öffnen",
       "nextMaintenance": "Nächste Wartung",
-      "overdue": "überfällig",
       "inDistance": "in {{count}} km",
       "inDays_one": "in {{count}} Tag",
       "inDays_other": "in {{count}} Tagen"
@@ -1368,7 +1436,10 @@
       "filterActions": "Filteraktionen",
       "filterYtd": "Seit Jahresbeginn",
       "resetFilters": "Filter zurücksetzen",
-      "invalidDate": "Bitte ein gültiges Datum eingeben."
+      "invalidDate": "Bitte ein gültiges Datum eingeben.",
+      "noRows": "Keine Einträge",
+      "activeFilters_one": "{{count}} Filter aktiv",
+      "activeFilters_other": "{{count}} Filter aktiv"
     }
   }
 }

@@ -55,6 +55,7 @@ public static class DomainGraphQl
         string? purchaseDate = null,
         string? deactivationDate = null,
         decimal? price = null,
+        string[]? gadgetIds = null,
         params string[] tagIds) => new
         {
             brand,
@@ -64,6 +65,7 @@ public static class DomainGraphQl
             description = (string?)null,
             deactivationDate,
             price,
+            gadgetIds = gadgetIds ?? [],
             tagIds,
         };
 
@@ -147,8 +149,12 @@ public static class DomainGraphQl
         HttpClient client, DateTime date, double distance, string? bikeId = null, params string[] gadgetIds) =>
         Id(await CreateActivityAsync(client, ActivityInput(date: date, distance: distance, bikeId: bikeId, gadgetIds: gadgetIds)));
 
+    public static async Task<string> RideForAsync(
+        HttpClient client, DateTime date, int time, string? bikeId = null, params string[] gadgetIds) =>
+        Id(await CreateActivityAsync(client, ActivityInput(date: date, time: time, bikeId: bikeId, gadgetIds: gadgetIds)));
+
     public const string GadgetFields = """
-        id brand model nickname purchaseDate description deactivationDate price source
+        id uid brand model nickname purchaseDate description deactivationDate price source
         tags { id name } bikes { id model } maintenanceCycles { id name }
         """;
 
@@ -210,8 +216,8 @@ public static class DomainGraphQl
 
     public const string GarageQuery = $$"""
         query {
-          bikes(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
-          gadgets(first: 200) { nodes { id totalDistance maintenanceCycles { {{CycleProgressFields}} } } }
+          bikes(first: 200) { nodes { id totalDistance totalTime maintenanceCycles { {{CycleProgressFields}} } } }
+          gadgets(first: 200) { nodes { id totalDistance totalTime maintenanceCycles { {{CycleProgressFields}} } } }
         }
         """;
 
@@ -220,6 +226,9 @@ public static class DomainGraphQl
 
     public static double TotalDistance(JsonElement garage, string list, string id) =>
         GarageItem(garage, list, id).GetProperty("totalDistance").GetDouble();
+
+    public static int TotalTime(JsonElement garage, string list, string id) =>
+        GarageItem(garage, list, id).GetProperty("totalTime").GetInt32();
 
     public static JsonElement GarageCycle(JsonElement garage, string list, string parentId, string cycleId) =>
         GarageItem(garage, list, parentId).GetProperty("maintenanceCycles").EnumerateArray().Single(c => Id(c) == cycleId);

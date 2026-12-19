@@ -1,4 +1,5 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react'
+import { popoverAnatomy } from '@chakra-ui/react/anatomy'
 import { brand, gradientStops, lavender, spark } from './palette'
 import { semanticColors, type ModePair } from './semantic'
 
@@ -104,6 +105,12 @@ const config = defineConfig({
     recipes: {
       button: {
         base: { fontWeight: 'semibold' },
+      },
+    },
+    slotRecipes: {
+      popover: {
+        slots: popoverAnatomy.keys(),
+        base: { body: { overflowY: 'auto', minH: '0' } },
       },
     },
   },

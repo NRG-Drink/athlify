@@ -35,7 +35,7 @@ public class DueMaintenanceCountTests
         var bike = Id(await CreateBikeAsync(client));
         var retired = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
         var computer = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
-        await RideAsync(client, Day(2), 95, bike);
+        await RideAsync(client, Day(2), 95, bike, computer);
         await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 90, lastServiceDate: null));
         await CreateCycleAsync(client, CycleInput(gadgetId: computer, intervalDistance: 50, lastServiceDate: null));
         await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));

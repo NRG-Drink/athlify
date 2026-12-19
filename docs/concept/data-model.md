@@ -49,6 +49,8 @@ connection).
 - **BikePhoto**: optional primary image for one bike. This owner-scoped
   persistence record contains the image bytes and content type; it is not a
   GraphQL entity.
+- **GadgetPhoto**: optional primary image for one gadget, stored like a
+  BikePhoto (owner-scoped, image bytes and content type, not a GraphQL entity).
 - **Gadget**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
 - **Equipment**: the API treats bikes and gadgets alike through the GraphQL
@@ -59,7 +61,7 @@ connection).
   gadget with `name`, `intervalDistance` (km), `intervalDays`,
   `lastServiceDate` and `description`. At least one interval is set.
 - **Calculated equipment fields** (not stored, calculated per request):
-  - `totalDistance` of a bike and of a gadget;
+  - `totalDistance` and `totalTime` of a bike and of a gadget;
   - `distanceSinceService`, `daysSinceService` and `status`
     (`MaintenanceStatus`) of a maintenance cycle.
 
@@ -99,8 +101,8 @@ connection).
 - A user owns any number of activities, bikes, gadgets, Body-Stats,
   Events, tags and Saved views, and has at most one Wahoo connection
   and one set of Wahoo credentials.
-- A bike has at most one optional primary photo. The photo and bike
-  always have the same owner.
+- A bike or gadget has at most one optional primary photo. The photo and its
+  bike or gadget always have the same owner.
 - An activity can optionally be assigned to a bike.
 - An activity has at most one activity type.
 - An activity can be assigned to multiple gadgets, and a gadget to multiple
@@ -198,6 +200,7 @@ erDiagram
     USER ||--o{ ACTIVITY : owns
     USER ||--o{ BIKE : owns
     USER ||--o{ BIKE_PHOTO : owns
+    USER ||--o{ GADGET_PHOTO : owns
     USER ||--o{ GADGET : owns
     USER ||--o{ BODY_STATS : records
     USER ||--o{ EVENT : records
@@ -214,6 +217,7 @@ erDiagram
 
     BIKE |o--o{ ACTIVITY : "used for"
     BIKE ||--o| BIKE_PHOTO : "has primary photo"
+    GADGET ||--o| GADGET_PHOTO : "has primary photo"
     ACTIVITY |o--o{ ACTIVITY : "merges originals"
     ACTIVITY ||--o{ ACTIVITY_GADGET : uses
     GADGET ||--o{ ACTIVITY_GADGET : "used in"
@@ -323,6 +327,12 @@ erDiagram
     }
     BIKE_PHOTO {
         int bikeId PK, FK
+        int userId FK
+        string contentType
+        bytes data
+    }
+    GADGET_PHOTO {
+        int gadgetId PK, FK
         int userId FK
         string contentType
         bytes data
@@ -474,15 +484,15 @@ Rules that the diagram cannot express:
     100 views of a user, and `data` is a JSON object of at most 32 KB. A
     save or rename through an update changes a view by id and never creates
     another one; a name another view of the page has is refused (`NAME_TAKEN`).
-12. A bike photo is unique per bike and has the same owner as that
-    bike.
+12. A bike photo is unique per bike and a gadget photo unique per gadget; each
+    has the same owner as its bike or gadget.
 
 ## Delete behavior
 
 | Deleted record | Effect |
 |---|---|
 | Bike | `bikeId` of its activities (soft-deleted ones included) and of its Events is cleared; its photo, links to gadgets and tags, and maintenance cycles are deleted |
-| Gadget | Links to activities (soft-deleted ones included), bikes and tags and its maintenance cycles are deleted; `gadgetId` of its Events is cleared |
+| Gadget | Links to activities (soft-deleted ones included), bikes and tags, its photo and its maintenance cycles are deleted; `gadgetId` of its Events is cleared |
 | Tag | Its links are deleted; tagged records remain |
 | Activity type | `typeId` of its activities (hidden ones included) is cleared |
 | Activity | Soft delete only (`deletedAt`); deleting a merged activity soft-deletes its originals too |
@@ -490,7 +500,7 @@ Rules that the diagram cannot express:
 | Body-Stats entry | Its note is deleted |
 | Event | Its tag links are deleted |
 | Wahoo connection | Imported activities remain with source `Wahoo` |
-| User | All records owned by the user, including bicycle photos, are deleted |
+| User | All records owned by the user, including bicycle and gadget photos, are deleted |
 
 ## Open points
 

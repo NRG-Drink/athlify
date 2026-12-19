@@ -131,4 +131,30 @@ describe('activityInputFromCellChange', () => {
       error: expect.any(String),
     })
   })
+
+  describe('choosing a bike', () => {
+    const mountable = [
+      { id: 'gadget-1', bikes: [{ id: 'bike-1' }] },
+      { id: 'gadget-2', bikes: [{ id: 'bike-2' }] },
+      { id: 'gadget-3', bikes: [{ id: 'bike-1' }, { id: 'bike-2' }] },
+    ]
+    const bikeRow = { ...row, gadgets: [{ id: 'gadget-1' }, { id: 'gadget-9' }] }
+
+    it('swaps the gadgets mounted on the old bike for those mounted on the new one', () => {
+      const result = activityInputFromCellChange(bikeRow, 'bike', 'bike-2', t, {
+        previousValue: 'bike-1',
+        mountable,
+      })
+
+      expect(result).toMatchObject({
+        input: { bikeId: 'bike-2', gadgetIds: ['gadget-9', 'gadget-2', 'gadget-3'] },
+      })
+    })
+
+    it('leaves the gadgets alone without the mounting data', () => {
+      expect(activityInputFromCellChange(bikeRow, 'bike', 'bike-2', t)).toMatchObject({
+        input: { bikeId: 'bike-2', gadgetIds: ['gadget-1', 'gadget-9'] },
+      })
+    })
+  })
 })

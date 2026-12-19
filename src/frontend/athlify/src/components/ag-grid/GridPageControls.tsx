@@ -1,4 +1,4 @@
-import { Button, Field, Grid, Input } from '@chakra-ui/react'
+import { Button, Field, Flex, Grid, Input } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BorderedGroup } from '../BorderedGroup'
@@ -40,7 +40,7 @@ type NamedView = { id: string; name: string }
 
 interface GridPageControlsProps<TView extends NamedView> extends Pick<
   ControlsPanelProps,
-  'summary' | 'open' | 'defaultOpen' | 'onOpenChange'
+  'open' | 'onOpenChange'
 > {
   /** Page whose saved-view texts the panel shows. */
   namespace: 'activities' | 'events' | 'bodyStats'
@@ -60,8 +60,17 @@ export function GridPageControls<TView extends NamedView>({
   const setInvalid = (bound: 'from' | 'to') => (invalid: boolean) =>
     setInvalidFields((current) => ({ ...current, [bound]: invalid }))
 
+  const activeFilterCount =
+    filters.columnFilterCount +
+    (filters.quickFilter.trim() ? 1 : 0) +
+    (filters.fromFilter || filters.toFilter ? 1 : 0)
+  const summary =
+    activeFilterCount > 0
+      ? t('pageControls.activeFilters', { count: activeFilterCount })
+      : undefined
+
   return (
-    <ControlsPanel title={t('pageControls.title')} {...panelProps}>
+    <ControlsPanel title={t('pageControls.title')} summary={summary} {...panelProps}>
       <SavedViewPicker
         views={views}
         texts={viewTexts}
@@ -74,12 +83,13 @@ export function GridPageControls<TView extends NamedView>({
         <Grid
           templateColumns={{
             base: 'minmax(0, 1fr)',
-            md: 'minmax(12rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) max-content',
+            md: 'repeat(2, minmax(0, 1fr))',
+            lg: 'minmax(12rem, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr) max-content',
           }}
           alignItems="center"
           gap="4"
         >
-          <Field.Root>
+          <Field.Root gridColumn={{ md: '1 / -1', lg: 'auto' }}>
             <Field.Label>{t('pageControls.quickFilter')}</Field.Label>
             <Input
               aria-label={t('pageControls.quickFilter')}
@@ -101,16 +111,16 @@ export function GridPageControls<TView extends NamedView>({
             onInvalidChange={setInvalid('to')}
             onCommit={filters.onToFilterChange}
           />
-          <Field.Root>
+          <Field.Root gridColumn={{ md: '1 / -1', lg: 'auto' }}>
             <Field.Label>{t('pageControls.filterActions')}</Field.Label>
-            <Grid templateColumns="repeat(2, max-content)" gap="2">
+            <Flex wrap="wrap" gap="2">
               <Button size="sm" onClick={filters.onFilterYearToDate}>
                 {t('pageControls.filterYtd')}
               </Button>
               <Button size="sm" variant="outline" onClick={filters.onResetFilters}>
                 {t('pageControls.resetFilters')}
               </Button>
-            </Grid>
+            </Flex>
           </Field.Root>
         </Grid>
       </BorderedGroup>

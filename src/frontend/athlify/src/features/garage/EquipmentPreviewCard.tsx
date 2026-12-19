@@ -1,10 +1,22 @@
-import { Badge, Box, Flex, Image, Link, Popover, Portal, Stack, Text, chakra } from '@chakra-ui/react'
+import {
+  Badge,
+  Box,
+  Flex,
+  Image,
+  Link,
+  Popover,
+  Portal,
+  Stack,
+  Text,
+  chakra,
+} from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
+import { photoFitOf, photoRatioOf } from './photoRatio'
 import { statusStyle } from './maintenance'
-import { useBikePhotoUrl } from './useBikePhotoUrl'
+import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 import { garageEquipmentPath, garageMaintenancePath } from '../../navigation/paths'
 import { brandAndModel } from '../../lib/equipment'
 import { useEquipmentPreview, type EquipmentPreview } from './useEquipmentPreview'
@@ -15,6 +27,10 @@ interface EquipmentPreviewCardProps {
   equipmentId: string
   kind: EquipmentKind
   label: string
+  /** A chip with the icon of the kind instead of an underlined name. */
+  variant?: 'text' | 'chip'
+  /** Dims the chip, for equipment or intervals that are out of service. */
+  muted?: boolean
 }
 
 const CARD_WIDTH = '13.75rem'
@@ -34,13 +50,20 @@ function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind;
   const { t } = useTranslation()
   const { url, markFailed } = photo
   return (
-    <Box h="21" bg="bg.muted" display="grid" placeItems="center" color="fg.muted" overflow="hidden">
+    <Box
+      aspectRatio={photoRatioOf(kind)}
+      bg="bg.muted"
+      display="grid"
+      placeItems="center"
+      color="fg.muted"
+      overflow="hidden"
+    >
       {url ? (
         <Image
           src={url}
           alt={t('garage.photo.label', { name: label })}
           boxSize="full"
-          objectFit="cover"
+          objectFit={photoFitOf(photoRatioOf(kind))}
           onError={markFailed}
         />
       ) : (
@@ -52,14 +75,22 @@ function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind;
   )
 }
 
-function NextMaintenanceBadge({ preview, href, onNavigate }: { preview: EquipmentPreview; href: string; onNavigate: () => void }) {
+function NextMaintenanceBadge({
+  preview,
+  href,
+  onNavigate,
+}: {
+  preview: EquipmentPreview
+  href: string
+  onNavigate: () => void
+}) {
   const { t } = useTranslation()
   const next = preview.nextMaintenance
   if (!next) return null
   const { token } = statusStyle(next.status)
-  const overdue = next.status === 'DUE'
-  const text = overdue
-    ? t('equipmentCard.overdue')
+  const due = next.status === 'DUE'
+  const text = due
+    ? t('garage.status.DUE')
     : next.status === 'UNKNOWN'
       ? t('garage.status.UNKNOWN')
       : next.distanceLeft !== null
@@ -72,7 +103,11 @@ function NextMaintenanceBadge({ preview, href, onNavigate }: { preview: Equipmen
         {t('equipmentCard.nextMaintenance')}
       </Text>
       <Badge asChild bg={`${token}.subtle`} color={`${token}.fg`} flexShrink="0">
-        <RouterLink to={href} onClick={onNavigate} aria-label={t('equipmentCard.openMaintenance', { value: text })}>
+        <RouterLink
+          to={href}
+          onClick={onNavigate}
+          aria-label={t('equipmentCard.openMaintenance', { value: text })}
+        >
           {text}
         </RouterLink>
       </Badge>
@@ -93,7 +128,6 @@ function CardContent({
   onNavigate: () => void
 }) {
   const { t } = useTranslation()
-  const hasNickname = Boolean(preview?.nickname)
   const title = preview ? (preview.nickname ?? brandAndModel(preview)) : label
 
   return (
@@ -114,9 +148,9 @@ function CardContent({
             <KindIcon kind={kind} />
           </Box>
         </Flex>
-        {preview && hasNickname && (
-          <Text textStyle="sm" color="fg.muted">
-            {brandAndModel(preview)}
+        {preview && (
+          <Text textStyle="sm" color="fg.muted" minH="1lh">
+            {preview.nickname && brandAndModel(preview)}
           </Text>
         )}
         {preview && (
@@ -141,13 +175,19 @@ const opensElsewhere = (event: MouseEvent) =>
  * from the cell's own listener, which a React handler (delegated at the root) cannot stop. The
  * button stays out of the tab order inside a grid cell so that Enter and F2 keep opening the editor.
  */
-export function EquipmentPreviewCard({ equipmentId, kind, label }: EquipmentPreviewCardProps) {
+export function EquipmentPreviewCard({
+  equipmentId,
+  kind,
+  label,
+  variant = 'text',
+  muted,
+}: EquipmentPreviewCardProps) {
   const { t } = useTranslation()
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const preview = useEquipmentPreview(equipmentId, opened)
-  const photo = useBikePhotoUrl(preview?.uid, preview?.hasPhoto ?? false)
+  const photo = useEquipmentPhotoUrl(kind, preview?.uid, preview?.hasPhoto ?? false)
   const [inGridCell, setInGridCell] = useState(false)
 
   useEffect(() => {
@@ -189,14 +229,43 @@ export function EquipmentPreviewCard({ equipmentId, kind, label }: EquipmentPrev
           tabIndex={inGridCell ? -1 : undefined}
           aria-haspopup="dialog"
           aria-label={t('equipmentCard.trigger', { name: label })}
-          color="fg"
+          title={variant === 'chip' ? label : undefined}
           textAlign="start"
           cursor="pointer"
-          textDecoration="underline"
-          textDecorationColor="border.emphasized"
-          _hover={{ textDecorationColor: 'currentColor' }}
+          {...(variant === 'chip'
+            ? {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '1.5',
+                maxW: 'full',
+                px: '2',
+                py: '0.5',
+                borderWidth: '1px',
+                borderColor: 'border',
+                borderRadius: 'full',
+                textStyle: 'xs',
+                color: muted ? 'fg.muted' : 'fg',
+                _hover: { borderColor: 'border.emphasized' },
+              }
+            : {
+                color: 'fg',
+                textDecoration: 'underline',
+                textDecorationColor: 'border.emphasized',
+                _hover: { textDecorationColor: 'currentColor' },
+              })}
         >
-          {label}
+          {variant === 'chip' && (
+            <Box as="span" display="grid" flexShrink="0">
+              {kind === 'bike' ? <LuBike aria-hidden /> : <LuWatch aria-hidden />}
+            </Box>
+          )}
+          {variant === 'chip' ? (
+            <Box as="span" minW="0" truncate>
+              {label}
+            </Box>
+          ) : (
+            label
+          )}
         </chakra.button>
       </Popover.Trigger>
       <Portal>

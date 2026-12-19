@@ -76,7 +76,7 @@ confirmation) on `/admin/users`, reached from the User Menu; other users see a
 "no access" page ([design system](DESIGN-SYSTEM.md)). The Events page lists,
 creates, edits and deletes personal events, with URL-backed filters, sorting and
 saved views. The Dashboard is a first iteration (see below), and the Garage
-shows bicycles, gadgets and maintenance together, with optional bicycle photos
+shows bicycles, gadgets and maintenance together, with optional bicycle and gadget photos
 (see below).
 
 ```text
@@ -101,24 +101,59 @@ src/frontend/athlify/src/
 
 The App Layout and routing are implemented.
 
-The `/garage` view shows Bicycles, Gadgets and Maintenance together. A single
-`network-only` Relay query loads up to 200 bicycles and gadgets with their
-maintenance cycles, distances and server-calculated statuses. A missing
-connection is a page error; successful empty connections have independent
-section empty states. Old `?tab=bicycles` and `?tab=gadgets` links still render
-the complete overview and no longer select tabs.
+The `/garage` view is a gallery of three sections, Bikes, Gadgets and
+Maintenance, each a `GarageSection` with an `h2` and its own Add and
+Out-of-service buttons. A single `network-only` Relay query loads up to 200
+bicycles and gadgets with their maintenance cycles, distances and
+server-calculated statuses. A missing connection is a page error; successful
+empty connections have independent section empty states. Old `?tab=bicycles`
+and `?tab=gadgets` links still render the complete overview and no longer select
+tabs.
 
-- Bicycles use a responsive 1/2/3-column photo-card grid with the server's
-  total distance, tags, source, purchase/deactivation information and mounted
-  gadgets (the gadgets in use whose `bikes` include the bicycle). Gadgets are
-  rows of one list with their distance and most urgent maintenance state.
-  Maintenance statuses are sorted due-first and shown with translated text, an
-  icon and semantic color. The page has no detail view or filters. The only URL
-  state is `?equipment=<id>` (with `&section=maintenance` to scroll to the
-  maintenance list), the target of the equipment preview card of the Activities
-  and Events tables: the page scrolls that card or row into view and highlights
-  it (`data-highlighted`), opens the retired items first when the item is
-  retired, and ignores an unknown id.
+- Bikes are one horizontally scrolling row of card buttons (no snapping, a thin
+  scrollbar, mouse dragging through `useDragToScroll`) with photo, names, tags, total distance,
+  the bike's status and the names of the mounted gadgets in use with their worst
+  status.
+- Gadgets are tile buttons in a grid (three columns, one on phones) inside a box
+  of a little over three rows. The grid pages through an aliased `gadgets` connection
+  (`GadgetGrid_query`, `usePaginationFragment`, 12 per page, only gadgets in
+  use) with `useLoadMoreOnScroll`. A reload after a change or on window focus
+  asks for as many gadgets as are loaded, so the grid does not shrink. The full
+  gadget list is still loaded for the dialogs, the bike cards and the badges.
+- The Out-of-service button swaps a section between its current and its retired
+  items (inactive intervals for Maintenance).
+- The showroom has its own route, `/garage/showroom`, rendered by `GaragePage`
+  under the page title "Showroom". The only URL state is `?equipment=<id>` (with `&section=maintenance` to scroll
+  to the maintenance section), the target of the image of a card or tile and of the equipment
+  preview card of the Activities and Events tables. A known id renders
+  `GarageShowroom` from the data already loaded, so it
+  only reaches the items of the page query; an unknown or missing id redirects to
+  `/garage`, and `/garage?equipment=<id>` redirects to the showroom.
+  `useShowroomNavigation` pushes one history entry from the gallery and replaces
+  it when opening another item from the showroom, so back always returns to the gallery, and restores
+  the scroll position and the focused card there. The out-of-service toggles are
+  held by the page, so they survive the round trip.
+- In the showroom the `Page` title is the `h1` and the item name in
+  `EquipmentPanel` is an `h3`, which takes the focus. The focused section only has the back button, and none has
+  Out of service. The maintenance list asks the server for the intervals of the item and of
+  its related equipment (mounted gadgets or bicycles), inactive ones included; a
+  toggle of the section sets `includeRelated`.
+- `MountDialog` edits the mounting of the item in focus and "Take out of service"
+  sets today as deactivation date. Both send the complete input of the existing
+  update mutations.
+- The maintenance list (`MaintenanceList`) has its own `network-only` query
+  behind its own `QueryBoundary`: a refetchable fragment on
+  `maintenanceCycles(status, bike, gadget, includeRelated)` with 20 per page,
+  loaded further by `useLoadMoreOnScroll` against its own scroll pane (at most
+  25rem high, 20rem on phones, focusable). An opened row scrolls into view. The server
+  order is kept. A reload asks for as many intervals as are loaded. The page
+  query only adds the `totalCount` of inactive intervals for the section badge.
+- A `MaintenanceRow` shows the name, the equipment preview card as a chip,
+  `MaintenanceBar` and the actions; one row at a time opens with the dates and
+  the description. The bar draws the limit at 80 % of the track, ends at twice
+  the limit, fills to the further marker and names status and markers for screen
+  readers; the maths are pure functions in `maintenance.ts`. Status is carried
+  by color, marker text and that text alternative.
 - Create, edit and delete use the existing GraphQL equipment and maintenance
   mutations, `FormDialog` and `ConfirmDialog`; successful mutations refresh the
   network-only query. No service-history records are created.
@@ -129,22 +164,43 @@ the complete overview and no longer select tabs.
   `equipmentPreview_item` fragment from `lib/equipmentPreview.ts`. `equipmentValues.ts`
   holds the pure conversion and the client copy of the server rules; server
   errors reach the same fields through `lib/fieldErrors.ts`
-  ([ADR-015](../adr/ADR-015-validation-error-contract.md)). Less frequent fields
-  sit in a "more details" fold that opens for a value or an error.
+  ([ADR-015](../adr/ADR-015-validation-error-contract.md)). The Garage and
+  activity edit dialogs lay their fields out with `components/FormSection` and
+  `components/FormColumns`.
 - `MaintenanceFormDialog` does the same for maintenance cycles with
   `maintenanceValues.ts`: it requires a name, a bicycle or gadget and at least
   one positive interval, shows client and server errors under their fields and
-  moves the focus to the first one. "Log service" in a maintenance row reports
-  a rejection as a toast.
+  moves the focus to the first one. Its equipment field, like the bicycles,
+  gadgets and tags of `EquipmentFormDialog`, is an `EntityPickerField`. A
+  bicycle's mounted gadgets come from `Bike.gadgets` in the page query and are
+  saved as the complete `gadgetIds` list. Both dialogs stay
+  mounted but hidden while `GaragePage` confirms a delete. "Log service" opens a popover with Today and Yesterday, an inline calendar
+  without future days and the next due values; for an inactive cycle it is an
+  entry of the actions menu. A rejection is a toast and keeps the popover open.
 - The page query also loads up to 200 tags. `hooks/useCreateTag`, shared with
   Activities, inserts a new tag into that list alphabetically without a refetch.
-- Cards and rows show price and description (gadgets also the purchase date)
-  behind a "Details" fold that only exists when there is something to show.
-- The query selects `Bike.hasPhoto`, never photo bytes. `bikePhotoApi`
-  uses authenticated HTTP at `/api/bikes/{uid}/photo`, with the stable
-  bike UID. The client loads binary responses through revocable Blob URLs,
+- Price, description and purchase date show in the showroom and the edit dialog.
+- The showroom shows `totalDistance` and `totalTime` (moving time, formatted with
+  `formatDuration`) of a bicycle or gadget. Both count only linked activities
+  ([ADR-030](../adr/ADR-030-equipment-totals-from-linked-activities.md)).
+- Mounting is a template for activities. `features/activities/mountedGadgets.ts`
+  holds the pure rule `gadgetIdsAfterBikeChange`: choosing a bicycle adds its
+  mounted gadgets (not those out of service or bought after the activity date),
+  changing or removing it removes the old bicycle's gadgets and keeps the others.
+  `ActivityEditDialog` and the bicycle cell of the Activities table
+  (`activityCellEdit`) apply it. The Activities and calendar page queries load
+  each gadget's `purchaseDate`, `deactivationDate` and `bikes` for it.
+- The query selects `Bike.hasPhoto` and `Gadget.hasPhoto`, never photo bytes.
+  `equipmentPhotoApi` takes the kind (`bike` or `gadget`) and uses authenticated
+  HTTP at `/api/bikes/{uid}/photo` or `/api/gadgets/{uid}/photo`, with the stable
+  UID. The client loads binary responses through revocable Blob URLs,
   aborts stale reads and uses a fallback when a photo is absent or unavailable.
-- A bicycle mutation completes before a photo upload or removal. If the photo
+- `EquipmentPhotoFrame` draws the photo panel of the bicycle card, the showroom
+  and the edit dialog, so the dialog previews a photo as it will be shown; it
+  falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
+  the small photo on a gadget tile and in the bicycle pickers, and
+  `useEquipmentPhotoUrl(kind, uid, hasPhoto, version)` loads either kind.
+- A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does
   not touch an existing photo unless the user chooses a replacement or
@@ -239,7 +295,7 @@ which the Garage dispatches after every save, delete and logged service. It
 does not suspend or throw: `null` (loading or failed) shows no badge.
 
 The Activities navigation entry opens the view shown last, table or calendar
-(`athlify.activities.view.v1` in the browser; `features/activities/lastActivitiesView.ts`),
+(`athlify.activities.lastView.v1` in the browser; `features/activities/lastActivitiesView.ts`),
 and stays on the current one inside Activities.
 
 | Path          | View                                                                                      | Navigation         |
@@ -250,7 +306,8 @@ and stays on the current one inside Activities.
 | `/dashboard`  | Dashboard                                                                                 | Primary Navigation |
 | `/activities` | Activities (filterable, server-sorted grid with saved views and cursor scrolling; add, edit, delete) | Primary Navigation |
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
-| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle photos; `?equipment=` highlights one item) | Primary Navigation |
+| `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
+| `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
@@ -320,7 +377,9 @@ reference is `src/features/body-stats/`.
   (comma-separated measurements). The selected chart measurements are stored
   with the account (`User.bodyStatsChartMetrics`, read and written through
   `useBodyStatsChartMetrics`); the URL wins when it names a measurement. The
-  browser remembers whether the filter panel and the chart are open and the
+  browser remembers whether the chart is open, the user's choice to open or
+  fold the filter panel (`controlsOpen`, `null` until chosen, then the panel
+  starts folded below `md`), and the
   chart type per measurement (`athlify.bodystats.preferences.v1`). A `metric`
   that an older version stored there becomes the selection of an account that
   has not chosen yet.

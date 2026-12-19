@@ -4,7 +4,6 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
-using Athlify.Api.Domain.Bikes;
 using HotChocolate;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

@@ -28,15 +28,15 @@ export type EquipmentField = Exclude<keyof EquipmentFormValues, 'tagIds'>
 
 export type EquipmentErrors = Partial<Record<EquipmentField, string>>
 
-/** Fields inside the "more details" fold of the form. */
-export const DETAIL_FIELDS: readonly EquipmentField[] = [
+const EQUIPMENT_FIELDS: readonly EquipmentField[] = [
+  'brand',
+  'model',
+  'nickname',
   'purchaseDate',
   'deactivationDate',
   'price',
   'description',
 ]
-
-const EQUIPMENT_FIELDS: readonly EquipmentField[] = ['brand', 'model', 'nickname', ...DETAIL_FIELDS]
 
 /** i18n key per server validation rule. */
 const RULE_KEYS = {

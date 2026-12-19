@@ -3,6 +3,7 @@ using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
 using Athlify.Api.Domain.Users;
@@ -23,6 +24,7 @@ public static class DomainServiceExtensions
             .AddSingleton<BodyStatsValidation>()
             .AddSingleton<EventValidation>()
             .AddSingleton<EquipmentValidation>()
+            .AddSingleton<PhotoUploadReader>()
             .AddSingleton<TagValidation>()
             .AddSingleton<SavedViewValidation>()
             .AddSingleton<InitialSavedViews>()
@@ -35,6 +37,9 @@ public static class DomainServiceExtensions
             .AddSingleton<MaintenanceDueCalculator>()
             .AddSingleton<EquipmentUsageQuery>()
             .AddSingleton<MaintenanceProgressQuery>()
+            .AddSingleton<MaintenanceUrgencyComparer>()
+            .AddSingleton<MaintenanceCursor>()
+            .AddSingleton<MaintenancePaging>()
             .AddScoped<ActivityNode>()
             .AddScoped<ActivityMutation>()
             .AddScoped<ActivityQuery>()
@@ -64,6 +69,7 @@ public static class DomainServiceExtensions
             .AddScoped<TagMutation>()
             .AddScoped<MaintenanceCycleNode>()
             .AddScoped<MaintenanceCycleMutation>()
+            .AddScoped<MaintenanceCycleQuery>()
             .AddScoped<BikeNode>()
             .AddScoped<BikeQuery>()
             .AddScoped<BikeCrud>()
