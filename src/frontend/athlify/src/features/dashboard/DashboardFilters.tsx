@@ -16,14 +16,10 @@ import {
   maxSavedViewsPerScope,
   type SavedViewControls,
 } from '../../components/saved-views/useSavedViews'
-import type { DashboardView } from './dashboardPreferences'
+import { dashboardLayouts } from './dashboardUrlFormat'
+import type { DashboardView } from './dashboardViewCodec'
 import type { DashboardFilterList } from './useDashboardFilterOptions'
-import {
-  ALL_SINCE,
-  dashboardLayouts,
-  type DashboardState,
-  type DashboardStateActions,
-} from './useDashboardPageState'
+import { ALL_SINCE, type DashboardState, type DashboardStateActions } from './useDashboardPageState'
 
 interface DashboardFiltersProps {
   state: DashboardState & DashboardStateActions
@@ -218,7 +214,7 @@ export function DashboardFilters({
                 onCommit={state.setTo}
               />
             </Flex>
-            <Button size="sm" variant="outline" onClick={state.reset}>
+            <Button size="sm" variant="outline" onClick={state.resetFilters}>
               {t('dashboard.filters.reset')}
             </Button>
           </Flex>

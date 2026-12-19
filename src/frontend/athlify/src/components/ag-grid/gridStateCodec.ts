@@ -1,4 +1,5 @@
 import type { SortModelItem } from 'ag-grid-community'
+import { parseSortListValue } from '../../lib/sort'
 import { createPageViewCodec } from '../saved-views/createPageViewCodec'
 import type { PageViewData, ValueCodec } from '../saved-views/pageView'
 import type { StoredSavedView } from '../saved-views/useSavedViews'
@@ -174,15 +175,8 @@ export function createGridStateCodec<
     return parseFilterModelValue(normalizeFilterModel(result))
   }
 
-  const parseSortModelValue = (parsed: unknown): GridSortModel => {
-    if (!Array.isArray(parsed)) return []
-    return parsed.flatMap((item): SortModelItem[] => {
-      if (!isRecord(item) || typeof item.colId !== 'string') return []
-      if (!sortableColumnIds.includes(item.colId)) return []
-      if (item.sort !== 'asc' && item.sort !== 'desc') return []
-      return [{ colId: item.colId, sort: item.sort }]
-    })
-  }
+  const parseSortModelValue = (parsed: unknown): GridSortModel =>
+    parseSortListValue(parsed, sortableColumnIds)
 
   const parseSortModel = (params: URLSearchParams): GridSortModel =>
     parseSortModelValue(parseJson(params.get(sortParam)))

@@ -130,12 +130,18 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
-**Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
-  activity types, tags,
-  Grouping, the Compare mode with its Comparison range and the
-  Dashboard layout),
-  saved like a Saved view and managed the same way (New, Copy, Save with an
-  optional new name, Delete, "no preset"). A new account starts with the **Initial presets**.
+**Preset** — A saved view of the Dashboard, stored per user on the server: the filters
+  (period or date range, activity types, tags, Grouping, the Compare mode with its
+  Comparison range and the Dashboard layout), the sort of the overview table and the
+  **Display settings**. It is managed like every saved view (New, Copy, Save with an
+  optional new name, Delete, "no preset"); choosing "no preset" returns all of it to the
+  defaults. A preset saved before it held more than filters applies those and leaves the
+  rest as it is. A new account starts with the **Initial presets**.
+
+**Display settings** — How a page shows its data, as opposed to which data it shows: on the
+  Dashboard the table columns (order, width, hidden, pinned), the charts with their metrics
+  and chart types, and the table width. The browser remembers them and a saved view stores
+  them; they are not part of the URL, so a shared link leaves the reader's own in place.
 
 **Initial presets** — The six Dashboard Presets, each with a Grouping that suits its period
   (42 days by day; YTD, first half and second half by week; full year by month; all data by

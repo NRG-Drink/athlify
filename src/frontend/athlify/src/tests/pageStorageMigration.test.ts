@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { migratePageStorage } from '../../components/pageStorageMigration'
+import { migratePageStorage } from '../pageStorageMigration'
 
 const oldKey = 'athlify.bodystats.columns.v1'
 const newKey = 'athlify.bodyStats.columns.v1'
@@ -22,6 +22,32 @@ describe('migratePageStorage', () => {
     migratePageStorage()
 
     expect(localStorage.getItem(newKey)).toBe('new')
+  })
+
+  it('moves the Dashboard charts and table width out of the preferences, once', () => {
+    const preferencesKey = 'athlify.dashboard.preferences.v1'
+    const extraKey = 'athlify.dashboard.extra.v1'
+    localStorage.setItem(
+      preferencesKey,
+      JSON.stringify({
+        controlsOpen: true,
+        cardsOpen: { table: false, chart: false },
+        chartMetrics: ['body.weight'],
+        tableWidth: 55,
+      }),
+    )
+
+    migratePageStorage()
+    migratePageStorage()
+
+    expect(JSON.parse(localStorage.getItem(extraKey) ?? '')).toMatchObject({
+      charts: [{ open: false, metrics: ['body.weight'] }],
+      tableWidth: 55,
+    })
+    expect(JSON.parse(localStorage.getItem(preferencesKey) ?? '')).toEqual({
+      controlsOpen: true,
+      cardsOpen: { table: false },
+    })
   })
 
   it('does not stop the app when the storage fails', () => {

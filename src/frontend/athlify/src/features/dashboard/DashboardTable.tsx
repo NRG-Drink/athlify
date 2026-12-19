@@ -12,21 +12,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
+import {
+  useGridColumnPreferences,
+  type GridColumnState,
+} from '../../components/ag-grid/useGridColumnPreferences'
 import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { ChipList } from '../../components/TagChips'
 import { FoldIndicator } from '../../components/FoldIndicator'
 import { useFormat } from '../../i18n/useFormat'
+import type { SortList } from '../../lib/sort'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
   dashboardColumnIds,
+  dashboardColumnWidths,
   optionalColumnIds,
   parseDashboardColumnState,
   serializeDashboardColumnState,
   type DashboardColumnId,
 } from './dashboardTableColumns'
 import type { DashboardTableRow } from './dashboardTableRows'
-import type { TableColumns, TableScroll, TableSort, TableSync } from './useTableSync'
+import { defaultDashboardSort } from './dashboardUrlFormat'
+import type { TableScroll, TableSync } from './useTableSync'
 
 export interface DashboardTableProps {
   rows: DashboardTableRow[]
@@ -36,7 +43,12 @@ export interface DashboardTableProps {
   activeKey?: string
   /** Called with the hovered or focused row's key, and with undefined when the pointer leaves. */
   onActiveKeyChange?: (key: string | undefined) => void
-  /** Keeps this table's scroll position and sort in step with the other compared table. */
+  columns: GridColumnState[]
+  onColumnsChange: (columns: GridColumnState[]) => void
+  /** Sorted columns; empty for the default order. */
+  sort: SortList
+  onSortChange: (sort: SortList) => void
+  /** Keeps this table's scroll position in step with the other compared table. */
   sync?: { tableId: string; channel: TableSync }
   /** Stretches the table to the height of its row, for the stacked layout. */
   fill?: boolean
@@ -52,29 +64,28 @@ export const ACTIVE_ROW_CLASS = 'dashboard-row-active'
 type NumericColumn = {
   id: Exclude<DashboardColumnId, 'period' | 'events'>
   decimals: number
-  width: number
 }
 
 const numericColumns: readonly NumericColumn[] = [
-  { id: 'count', decimals: 0, width: 110 },
-  { id: 'hours', decimals: 1, width: 100 },
-  { id: 'distance', decimals: 1, width: 120 },
-  { id: 'elevationGain', decimals: 0, width: 120 },
-  { id: 'tss', decimals: 0, width: 90 },
-  { id: 'speed', decimals: 1, width: 110 },
-  { id: 'weight', decimals: 1, width: 120 },
-  { id: 'bodyFat', decimals: 1, width: 120 },
-  { id: 'muscle', decimals: 1, width: 120 },
-  { id: 'water', decimals: 1, width: 120 },
-  { id: 'bone', decimals: 1, width: 120 },
-  { id: 'ctl', decimals: 0, width: 120 },
-  { id: 'atl', decimals: 0, width: 100 },
-  { id: 'tsb', decimals: 0, width: 100 },
+  { id: 'count', decimals: 0 },
+  { id: 'hours', decimals: 1 },
+  { id: 'distance', decimals: 1 },
+  { id: 'elevationGain', decimals: 0 },
+  { id: 'tss', decimals: 0 },
+  { id: 'speed', decimals: 1 },
+  { id: 'weight', decimals: 1 },
+  { id: 'bodyFat', decimals: 1 },
+  { id: 'muscle', decimals: 1 },
+  { id: 'water', decimals: 1 },
+  { id: 'bone', decimals: 1 },
+  { id: 'ctl', decimals: 0 },
+  { id: 'atl', decimals: 0 },
+  { id: 'tsb', decimals: 0 },
 ]
 
 const defaultColDef: ColDef<DashboardTableRow> = { resizable: true, sortable: true }
 
-function readSort(api: GridApi<DashboardTableRow>): TableSort {
+function readSort(api: GridApi<DashboardTableRow>): SortList {
   return api
     .getColumnState()
     .filter((column) => column.sort)
@@ -84,14 +95,6 @@ function readSort(api: GridApi<DashboardTableRow>): TableSort {
 
 /** The element that scrolls an AG Grid body in both directions (AG Grid 36). */
 const GRID_VIEWPORT_SELECTOR = '.ag-grid-viewport'
-
-function readColumns(api: GridApi<DashboardTableRow>): TableColumns {
-  return api.getColumnState().map(({ colId, width, hide }) => ({
-    colId,
-    width: width ?? undefined,
-    hide: !!hide,
-  }))
-}
 
 function applyScroll(root: HTMLElement | null, { top, left }: TableScroll) {
   const viewport = root?.querySelector<HTMLElement>(GRID_VIEWPORT_SELECTOR)
@@ -108,15 +111,6 @@ const FILL_CONTENT_STYLE = {
   minHeight: 0,
 } as const
 
-function readStoredColumnState() {
-  try {
-    return parseDashboardColumnState(window.localStorage.getItem(DASHBOARD_COLUMN_STORAGE_KEY))
-  } catch (error) {
-    console.error('Could not restore the dashboard column preferences.', error)
-    return []
-  }
-}
-
 /** One row per bucket with activities, body values, fitness and events; columns can be hidden and resized. */
 export function DashboardTable({
   rows,
@@ -124,6 +118,10 @@ export function DashboardTable({
   onOpenChange,
   activeKey,
   onActiveKeyChange,
+  columns,
+  onColumnsChange,
+  sort,
+  onSortChange,
   sync,
   fill = false,
   title,
@@ -131,9 +129,16 @@ export function DashboardTable({
   const { t, i18n } = useTranslation()
   const format = useFormat()
   const [gridApi, setGridApi] = useState<GridApi<DashboardTableRow> | null>(null)
-  const [visibleColumns, setVisibleColumns] = useState<string[]>(
-    dashboardColumnIds.filter((id) => !optionalColumnIds.includes(id)),
-  )
+  const { persistColumnState, restoreColumnState, setColumnVisible } = useGridColumnPreferences({
+    gridApi,
+    columnIds: dashboardColumnIds,
+    storageKey: DASHBOARD_COLUMN_STORAGE_KEY,
+    storageLabel: 'dashboard',
+    columnState: columns,
+    parse: parseDashboardColumnState,
+    serialize: serializeDashboardColumnState,
+    onColumnStateChange: onColumnsChange,
+  })
   const label = useCallback((id: DashboardColumnId) => t(`dashboard.table.${id}`), [t])
   const activeKeyRef = useRef(activeKey)
   const rowClassRules = useMemo<RowClassRules<DashboardTableRow>>(
@@ -154,24 +159,29 @@ export function DashboardTable({
   const gridRootRef = useRef<HTMLDivElement>(null)
   const tableId = sync?.tableId
   const channel = sync?.channel
-  const sharedSort = channel?.sort
   const follow = channel?.follow
   const lead = channel ? () => tableId && channel.lead(tableId) : undefined
 
   useEffect(() => {
-    if (!gridApi || !sharedSort || gridApi.isDestroyed()) return
-    if (JSON.stringify(readSort(gridApi)) === JSON.stringify(sharedSort)) return
+    if (!gridApi || gridApi.isDestroyed()) return
+    const shown = sort.length > 0 ? sort : defaultDashboardSort
+    if (JSON.stringify(readSort(gridApi)) === JSON.stringify(shown)) return
     gridApi.applyColumnState({
-      state: sharedSort.map(({ colId, sort }, sortIndex) => ({ colId, sort, sortIndex })),
+      state: shown.map((item, sortIndex) => ({ ...item, sortIndex })),
       defaultState: { sort: null },
     })
-  }, [gridApi, sharedSort])
+  }, [gridApi, sort])
+
+  useEffect(() => {
+    if (!follow || !tableId) return
+    return follow(tableId, (scroll) => applyScroll(gridRootRef.current, scroll))
+  }, [follow, tableId])
 
   const onSortChanged = useCallback(
     ({ api, source }: SortChangedEvent<DashboardTableRow>) => {
-      if (source === 'uiColumnSorted') channel?.setSort(readSort(api))
+      if (source === 'uiColumnSorted') onSortChange(readSort(api))
     },
-    [channel],
+    [onSortChange],
   )
 
   const columnDefs = useMemo<ColDef<DashboardTableRow>[]>(() => {
@@ -181,17 +191,18 @@ export function DashboardTable({
         field: 'key',
         headerName: label('period'),
         valueFormatter: ({ data }) => data?.period ?? '',
-        width: 150,
+        width: dashboardColumnWidths.period,
         pinned: 'left',
         sort: 'desc',
+        sortingOrder: ['desc', 'asc'],
         lockVisible: true,
       },
-      ...numericColumns.map(({ id, decimals, width }): ColDef<DashboardTableRow> => ({
+      ...numericColumns.map(({ id, decimals }): ColDef<DashboardTableRow> => ({
         colId: id,
         field: id,
         headerName: label(id),
         type: 'rightAligned',
-        width,
+        width: dashboardColumnWidths[id],
         hide: optionalColumnIds.includes(id),
         valueFormatter: ({ value }) =>
           typeof value === 'number' ? format.number(value, decimals) : t('dashboard.table.noValue'),
@@ -200,7 +211,7 @@ export function DashboardTable({
         colId: 'events',
         field: 'events',
         headerName: label('events'),
-        width: 240,
+        width: dashboardColumnWidths.events,
         cellStyle: chipCellStyle,
         cellRenderer: ({ data }: ICellRendererParams<DashboardTableRow>) =>
           data && data.eventChips.length > 0 ? (
@@ -211,63 +222,19 @@ export function DashboardTable({
     return withHeaderHints(columns, (columnId) => t(`dashboard.table.columnHints.${columnId}`))
   }, [format, label, t])
 
-  const readColumnState = useCallback((api: GridApi<DashboardTableRow>) => {
-    const state = api.getColumnState()
-    setVisibleColumns(state.filter(({ hide }) => !hide).map(({ colId }) => colId))
-    return state
-  }, [])
-
-  const persistColumnState = useCallback(
-    (api: GridApi<DashboardTableRow>) => {
-      const state = readColumnState(api)
-      try {
-        window.localStorage.setItem(
-          DASHBOARD_COLUMN_STORAGE_KEY,
-          serializeDashboardColumnState(state),
-        )
-      } catch (error) {
-        console.error('Could not save the dashboard column preferences.', error)
-      }
-    },
-    [readColumnState],
-  )
-
-  useEffect(() => {
-    if (!follow || !tableId) return
-    return follow(tableId, {
-      scroll: (scroll) => applyScroll(gridRootRef.current, scroll),
-      columns: (columns) => {
-        if (!gridApi || gridApi.isDestroyed()) return
-        gridApi.applyColumnState({ state: [...columns], applyOrder: true })
-        persistColumnState(gridApi)
-      },
-    })
-  }, [follow, tableId, gridApi, persistColumnState])
-
-  const publishColumns = channel?.publishColumns
-  const shareColumns = useCallback(
-    (api: GridApi<DashboardTableRow>) => {
-      persistColumnState(api)
-      if (tableId) publishColumns?.(tableId, readColumns(api))
-    },
-    [persistColumnState, publishColumns, tableId],
-  )
-
   const onGridReady = useCallback(
     ({ api }: GridReadyEvent<DashboardTableRow>) => {
-      const stored = readStoredColumnState()
-      if (stored.length > 0) api.applyColumnState({ state: stored, applyOrder: true })
-      readColumnState(api)
+      restoreColumnState(api)
       setGridApi(api)
     },
-    [readColumnState],
+    [restoreColumnState],
   )
 
   const resetColumns = () => {
     if (!gridApi) return
     gridApi.resetColumnState()
-    shareColumns(gridApi)
-    channel?.setSort(readSort(gridApi))
+    persistColumnState(gridApi)
+    onSortChange([])
   }
 
   return (
@@ -296,17 +263,13 @@ export function DashboardTable({
           {open && (
             <Flex gap="2" wrap="wrap">
               <GridColumnPicker
-                visibleColumns={visibleColumns}
+                visibleColumns={columns.filter(({ hide }) => !hide).map(({ colId }) => colId)}
                 columns={dashboardColumnIds
                   .filter((id) => id !== 'period')
                   .map((id) => ({ id, label: label(id) }))}
                 openLabel={t('dashboard.table.columnPicker.open')}
                 dialogLabel={t('dashboard.table.columnPicker.label')}
-                onColumnVisibleChange={(column, visible) => {
-                  if (!gridApi) return
-                  gridApi.setColumnsVisible([column], visible)
-                  shareColumns(gridApi)
-                }}
+                onColumnVisibleChange={setColumnVisible}
               />
               <Button size="sm" variant="outline" onClick={resetColumns}>
                 {t('dashboard.table.columnPicker.reset')}
@@ -358,14 +321,10 @@ export function DashboardTable({
                     suppressColumnVirtualisation
                     overlayNoRowsTemplate={t('dashboard.table.empty')}
                     onGridReady={onGridReady}
-                    onColumnResized={({ finished, api, source }) =>
-                      finished &&
-                      (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
-                    }
-                    onColumnMoved={({ finished, api, source }) =>
-                      finished &&
-                      (source.startsWith('ui') ? shareColumns(api) : persistColumnState(api))
-                    }
+                    onColumnResized={({ finished, api }) => finished && persistColumnState(api)}
+                    onColumnMoved={({ finished, api }) => finished && persistColumnState(api)}
+                    onColumnVisible={({ api }) => persistColumnState(api)}
+                    onColumnPinned={({ api }) => persistColumnState(api)}
                     onSortChanged={onSortChanged}
                     onBodyScroll={({ top, left }) =>
                       tableId && channel?.publishScroll(tableId, { top, left })

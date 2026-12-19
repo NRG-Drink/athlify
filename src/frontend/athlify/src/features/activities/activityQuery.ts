@@ -7,6 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
+import { appendSortList, parseSortList, parseSortListValue, type SortList } from '../../lib/sort'
 import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
 
 export const activitySortColumns = [
@@ -84,17 +85,8 @@ function parseGridFilters(raw: string | null): ActivityGridFilterModel {
 }
 
 function parseSortModel(params: URLSearchParams): ActivitySort {
-  const items = params.getAll('sort').flatMap((raw): ActivitySort => {
-    const desc = raw.startsWith('-')
-    const colId = desc ? raw.slice(1) : raw
-    return activitySortColumns.includes(colId as ActivitySortColumn)
-      ? [{ colId, sort: desc ? 'desc' : 'asc' }]
-      : []
-  })
-  const unique = items.filter(
-    (item, index) => items.findIndex((other) => other.colId === item.colId) === index,
-  )
-  return unique.length > 0 ? unique : defaultActivitySort
+  const items = parseSortList(params, activitySortColumns)
+  return items.length > 0 ? items : defaultActivitySort
 }
 
 /** Reads legacy single-column and repeated multi-column sort parameters. */
@@ -125,7 +117,7 @@ export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery
     sort[0]?.colId !== defaultActivitySort[0]?.colId ||
     sort[0]?.sort !== defaultActivitySort[0]?.sort
   ) {
-    for (const item of sort) next.append('sort', `${item.sort === 'desc' ? '-' : ''}${item.colId}`)
+    appendSortList(next, sort as SortList)
   }
   return next
 }
@@ -244,7 +236,11 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
       else if (plain && !merged) clauses.push({ source: { neq: 'MERGED' } })
     } else if (column === 'gadgets' && Array.isArray(raw.values)) {
       clauses.push({
-        gadgets: { some: { id: { in: raw.values.filter((value): value is string => typeof value === 'string') } } },
+        gadgets: {
+          some: {
+            id: { in: raw.values.filter((value): value is string => typeof value === 'string') },
+          },
+        },
       })
     } else if (column === 'time' || column === 'effort') {
       const filter = numberFilter(column, raw)
@@ -304,7 +300,9 @@ export function activityQueryVariables(query: ActivityQuery) {
 
   const quickFilter = query.quickFilter.trim()
   if (quickFilter) {
-    clauses.push({ or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }] })
+    clauses.push({
+      or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }],
+    })
   }
   const from = localDayBounds(query.fromFilter)
   const to = localDayBounds(query.toFilter)
@@ -342,14 +340,11 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 } {
   let filters: ActivityFilters = {}
   for (const column of activityFilterColumns) {
-    const values = isRecord(model[column]) && Array.isArray(model[column].values)
-      ? model[column].values.filter((value): value is string => typeof value === 'string')
-      : []
-    filters = setActivityFilterValues(
-      filters,
-      column === 'tags' ? 'tag' : column,
-      values,
-    )
+    const values =
+      isRecord(model[column]) && Array.isArray(model[column].values)
+        ? model[column].values.filter((value): value is string => typeof value === 'string')
+        : []
+    filters = setActivityFilterValues(filters, column === 'tags' ? 'tag' : column, values)
   }
   return {
     filters,
@@ -386,11 +381,6 @@ export function parseActivityFilterModelValue(raw: unknown): ActivityGridFilterM
 
 /** A stored sort model; without a usable entry it is the default sort. */
 export function parseActivitySortValue(raw: unknown): ActivitySort {
-  const items = (Array.isArray(raw) ? raw : []).flatMap((item: unknown): ActivitySort => {
-    if (!isRecord(item) || typeof item.colId !== 'string') return []
-    if (!activitySortColumns.includes(item.colId as ActivitySortColumn)) return []
-    if (item.sort !== 'asc' && item.sort !== 'desc') return []
-    return [{ colId: item.colId, sort: item.sort }]
-  })
+  const items = parseSortListValue(raw, activitySortColumns)
   return items.length > 0 ? items : defaultActivitySort
 }

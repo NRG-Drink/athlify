@@ -2,7 +2,11 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
-import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
+import {
+  DASHBOARD_EXTRA_STORAGE_KEY,
+  DASHBOARD_PREFERENCES_STORAGE_KEY,
+} from '../../../features/dashboard/dashboardPreferences'
+import initialPresets from './initialPresets.fixture.json'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
 import { mockPhoneViewport } from '../../utils/mockViewport'
 import { mockGridViewport } from '../../utils/gridViewport'
@@ -104,7 +108,10 @@ const cell = (grid: HTMLElement, rowId: string, column: string) =>
 const path = '/?from=2026-11-01&to=2026-11-30&group=week'
 
 const storedCharts = () =>
-  JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').charts
+  JSON.parse(window.localStorage.getItem(DASHBOARD_EXTRA_STORAGE_KEY) ?? '{}').charts
+
+const savedFilters = () =>
+  (savedViews.of('DASHBOARD')[0]?.data as { filters: Record<string, unknown> }).filters
 
 const twoCharts = JSON.stringify({
   charts: [
@@ -157,12 +164,13 @@ describe('DashboardPage', () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(screen.getByRole('button', { name: 'Diagramm hinzufügen' }))
+    await user.click(screen.getByRole('button', { name: 'Aggregierte Daten' }))
 
-    await waitFor(() => expect(storedCharts()).toHaveLength(2))
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ controlsOpen: null })
+    await waitFor(() =>
+      expect(
+        JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
+      ).toMatchObject({ controlsOpen: null, cardsOpen: { table: false } }),
+    )
   })
 
   it('explains the period column in a tooltip on its header', async () => {
@@ -409,7 +417,7 @@ describe('DashboardPage', () => {
   })
 
   it('offers adding only on the last chart and removing on every chart', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
     renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
@@ -418,7 +426,7 @@ describe('DashboardPage', () => {
   })
 
   it('selects the metrics of each chart independently', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
@@ -456,7 +464,7 @@ describe('DashboardPage', () => {
 
   it('hides a metric through its legend entry', async () => {
     window.localStorage.setItem(
-      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      DASHBOARD_EXTRA_STORAGE_KEY,
       JSON.stringify({ charts: [{ id: 'a', metrics: ['track.distance', 'track.hours'] }] }),
     )
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
@@ -654,9 +662,7 @@ describe('DashboardPage compare mode', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
-      'compare=lastYear',
-    )
+    expect(savedFilters()).toMatchObject({ compare: 'lastYear' })
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr'),
     )
@@ -951,7 +957,7 @@ describe('DashboardPage layouts', () => {
   })
 
   it('stacks Range A above Range B, each with its table left of its charts', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
     renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
     const rangeA = await screen.findByRole('region', { name: /Zeitraum A/ })
     const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
@@ -982,9 +988,7 @@ describe('DashboardPage layouts', () => {
     await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
-      'layout=rows',
-    )
+    expect(savedFilters()).toMatchObject({ layout: 'rows' })
 
     await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
@@ -1029,9 +1033,7 @@ describe('DashboardPage layouts', () => {
     await user.click(within(saveDialog).getByRole('button', { name: 'Überschreiben' }))
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).not.toContain(
-      'layout=rows',
-    )
+    expect(savedFilters()).toMatchObject({ layout: 'columns' })
     await waitFor(() => expect(select).toHaveDisplayValue('Spalten'))
     expect(screen.getByRole('status')).toHaveTextContent('Das Preset wurde gespeichert.')
   })
@@ -1125,7 +1127,7 @@ describe('DashboardPage layouts', () => {
       ]),
     )
     expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
+      JSON.parse(window.localStorage.getItem(DASHBOARD_EXTRA_STORAGE_KEY) ?? '{}'),
     ).toMatchObject({ tableWidth: 45 })
 
     fireEvent.keyDown(splittersOf()[1], { key: 'End' })
@@ -1153,5 +1155,132 @@ describe('DashboardPage layouts', () => {
 
     await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(true))
     expect(isActive(gridA, '2026-11-02')).toBe(true)
+  })
+})
+
+const presetColumn = (colId: string, hide = false) => ({
+  colId,
+  width: 120,
+  hide,
+  pinned: colId === 'period' ? 'left' : null,
+})
+
+/** A preset that changes every part of the page. */
+const workspaceView = {
+  id: 'workspace',
+  scope: 'DASHBOARD' as const,
+  name: 'Arbeitsplatz',
+  version: 2,
+  data: {
+    filters: {
+      from: '2026-11-01',
+      to: '2026-11-30',
+      grouping: 'week',
+      typeIds: [],
+      tagIds: [],
+      layout: 'rows',
+    },
+    sort: [{ colId: 'distance', sort: 'asc' }],
+    columns: [presetColumn('period'), presetColumn('distance'), presetColumn('count', true)],
+    extra: {
+      charts: [
+        { id: 'x', open: true, metrics: ['track.distance'], kinds: {}, showEvents: true },
+        { id: 'y', open: true, metrics: ['fitness.tss'], kinds: {}, showEvents: true },
+      ],
+      tableWidth: 55,
+    },
+  },
+}
+
+const columnIds = (grid: HTMLElement) =>
+  [...grid.querySelectorAll('.ag-header-cell[col-id]')].map((header) =>
+    header.getAttribute('col-id'),
+  )
+
+describe('DashboardPage presets', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  const choose = async (
+    user: { selectOptions: (select: Element, value: string) => unknown },
+    name: string,
+  ) => {
+    const select = await screen.findByRole('combobox', { name: 'Preset' })
+    await within(select).findByRole('option', { name })
+    await user.selectOptions(select, name)
+    return select
+  }
+
+  it('restores sort, columns, charts and table width, and resets them with no preset', async () => {
+    savedViews = createSavedViewsServer([workspaceView])
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const grid = await screen.findByRole('grid')
+
+    const select = await choose(user, 'Arbeitsplatz')
+
+    await waitFor(() => expect(router.state.location.search).toContain('sort=distance'))
+    await waitFor(() => expect(splittersOf()[0]).toHaveAttribute('aria-valuenow', '55'))
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 2' })).toBeInTheDocument()
+    const restored = screen.getByRole('grid')
+    await waitFor(() => expect(columnIds(restored).slice(0, 2)).toEqual(['period', 'distance']))
+    expect(columnIds(restored)).not.toContain('count')
+    await waitFor(() => expect(headerSort(restored, 'distance')).toBe('ascending'))
+    expect(select).toHaveDisplayValue('Arbeitsplatz')
+
+    await user.selectOptions(select, 'Kein Preset')
+
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(screen.queryByRole('heading', { level: 2, name: 'Diagramm 2' })).not.toBeInTheDocument()
+    await waitFor(() => expect(columnIds(screen.getByRole('grid'))).toContain('count'))
+    expect(headerSort(screen.getByRole('grid'), 'period')).toBe('descending')
+    expect(grid).toBeDefined()
+  })
+
+  it.each(initialPresets)(
+    'does not show the freshly chosen preset $germanName as changed',
+    async ({ germanName, data }) => {
+      savedViews = createSavedViewsServer([
+        { id: 'initial', scope: 'DASHBOARD', name: germanName, version: 2, data },
+      ])
+      const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+      await screen.findByRole('grid')
+
+      const select = await choose(user, germanName)
+
+      await waitFor(() =>
+        expect(router.state.location.search).toContain(`period=${data.filters.period}`),
+      )
+      await screen.findByRole('grid')
+      expect(select).toHaveDisplayValue(germanName)
+      expect(screen.queryByRole('option', { name: `${germanName} (geändert)` })).toBeNull()
+    },
+  )
+
+  it('applies the filters of a version 1 preset and keeps sort, columns and charts', async () => {
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
+    savedViews = createSavedViewsServer([
+      {
+        id: 'old',
+        scope: 'DASHBOARD',
+        name: 'Alt',
+        version: 1,
+        data: { search: 'period=all&group=year' },
+      },
+    ])
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `${path}&sort=-distance`,
+    })
+    await screen.findByRole('grid')
+
+    const select = await choose(user, 'Alt')
+
+    await waitFor(() => expect(router.state.location.search).toContain('period=all'))
+    expect(router.state.location.search).toContain('sort=-distance')
+    expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 2' })).toBeInTheDocument()
+    expect(select).toHaveDisplayValue('Alt')
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { activitiesSavedViewCodec } from '../../features/activities/ActivitiesGridState'
 import { bodyStatsGridStateCodec } from '../../features/body-stats/BodyStatsGridState'
-import { dashboardViewCodec } from '../../features/dashboard/dashboardPreferences'
+import { dashboardViewCodec } from '../../features/dashboard/dashboardViewCodec'
 import { eventsGridStateCodec } from '../../features/events/EventsGridState'
 
 // Payloads as stored on servers today. A codec that no longer reads or writes one of them breaks the
@@ -40,7 +40,17 @@ const activitiesVersion1Payload = {
   columns: activitiesPayload.columns,
 }
 
-const dashboardPayload = { search: 'period=42d&group=day' }
+const dashboardPayload = {
+  filters: { period: '42d', grouping: 'day', typeIds: ['1'], tagIds: [], layout: 'columns' },
+  sort: [{ colId: 'distance', sort: 'desc' }],
+  columns: [{ colId: 'weight', width: 120, hide: true, pinned: null }],
+  extra: {
+    charts: [{ id: 'a', open: true, metrics: ['track.distance'], kinds: {}, showEvents: false }],
+    tableWidth: 55,
+  },
+}
+
+const dashboardVersion1Payload = { search: 'period=42d&group=day&type=1' }
 
 const stored = [
   { scope: 'events', codec: eventsGridStateCodec.savedView, version: 1, payload: eventsPayload },
@@ -51,7 +61,7 @@ const stored = [
     payload: bodyStatsPayload,
   },
   { scope: 'activities', codec: activitiesSavedViewCodec, version: 2, payload: activitiesPayload },
-  { scope: 'dashboard', codec: dashboardViewCodec, version: 1, payload: dashboardPayload },
+  { scope: 'dashboard', codec: dashboardViewCodec, version: 2, payload: dashboardPayload },
 ]
 
 describe('saved view payloads stored today', () => {
@@ -74,6 +84,12 @@ describe('saved view payloads stored today', () => {
 
       expect(parsed).toEqual(activitiesSavedViewCodec.parse({ ...activitiesPayload, fullWidth }, 2))
     }
+  })
+
+  it('reads version 1 of the dashboard payload as its filters alone', () => {
+    expect(dashboardViewCodec.parse(dashboardVersion1Payload, 1)).toEqual({
+      filters: dashboardPayload.filters,
+    })
   })
 
   it('reads no payload of a version a page does not know', () => {

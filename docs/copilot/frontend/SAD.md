@@ -224,9 +224,12 @@ Recharts `cursorLine` z-index layer and the tooltip is HTML in a layer above the
 line or dot covers it) and reports pointer moves,
 and each table highlights that bucket's row (AG Grid row class) and reports hovered or focused
 rows.
-The two compared tables share their sort, scroll position and column layout (shown, hidden,
-resized, moved or reset columns) through `useTableSync`: the table the user works in leads, and
-the other one follows. Both panels lay their date header, three
+The two compared tables share their sort (the `sort` URL parameter, omitted for the default
+period order) and their columns (`useDashboardDisplay`, which also holds the chart cards and the
+table width); `useTableSync` keeps only their scroll position in step: the table the user works
+in leads, and the other one follows. A Preset (`dashboardViewCodec`, version 2) stores
+`{filters, sort, columns, extra: {charts, tableWidth}}`; version 1 held only the URL parameters
+of the filters and is still read. Both panels lay their date header, three
 charts and table on the rows of one shared CSS grid (`grid-template-rows: subgrid`), and each
 card fills its row, so matching parts have the same height even when only one side shows an
 empty-state hint. A card's content above its chart must not depend on the range, so that the
