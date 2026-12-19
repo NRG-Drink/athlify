@@ -4,10 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>
-/// Batches <c>Activity.mergedActivities</c>. The originals are hidden by a query filter, so a projection cannot
-/// reach them; each batch uses its own scope and context, because the request's context may be in use elsewhere.
-/// </summary>
+/// <summary>Batches <c>Activity.mergedActivities</c> in its own scope.</summary>
 public sealed class MergedActivitiesDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,

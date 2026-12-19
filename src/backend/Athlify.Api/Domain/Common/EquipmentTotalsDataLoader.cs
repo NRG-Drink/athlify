@@ -2,11 +2,7 @@ using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>
-/// Batches <c>totalDistance</c> and <c>totalTime</c> of bicycles and gadgets as <see cref="EquipmentUsage"/> counts
-/// them. Each batch uses its own scope and context, because the request's context may be in use by other resolvers
-/// or batches.
-/// </summary>
+/// <summary>Batches <c>totalDistance</c> and <c>totalTime</c> of equipment.</summary>
 public sealed class EquipmentTotalsDataLoader(
     IServiceScopeFactory scopes,
     EquipmentUsageQuery usageQuery,

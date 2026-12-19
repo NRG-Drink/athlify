@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;
 
-/// <summary>The GraphQL shape of <see cref="SavedView"/>: a Relay node whose payload is an <c>Any</c> (JSON) scalar.</summary>
+/// <summary>GraphQL shape of <see cref="SavedView"/>.</summary>
 [ObjectType<SavedView>]
 public static partial class SavedViewObjectType
 {

@@ -14,7 +14,7 @@ public class SavedView : Entity, IOwned
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The version of the <see cref="Data"/> format; the frontend owns the format and its versions.</summary>
+    /// <summary>Version of the <see cref="Data"/> format.</summary>
     public int Version { get; set; }
 
     /// <summary>The view as a JSON object, stored as <c>jsonb</c>; the backend does not read its fields.</summary>

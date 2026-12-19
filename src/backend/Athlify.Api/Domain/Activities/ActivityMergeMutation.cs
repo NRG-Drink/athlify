@@ -44,7 +44,6 @@ public sealed partial class ActivityMergeMutation(ActivityMerging merging, Activ
         return await activityNode.GetAsync(mergeId, query, db, cancellationToken);
     }
 
-    /// <summary>Returns null when fewer than two originals remain and the merge dissolved.</summary>
     public async Task<Activity?> RemoveActivityFromMerge(
         [ID<Activity>] int mergeId,
         [ID<Activity>] int activityId,
@@ -65,7 +64,6 @@ public sealed partial class ActivityMergeMutation(ActivityMerging merging, Activ
         return kept ? await activityNode.GetAsync(mergeId, query, db, cancellationToken) : null;
     }
 
-    /// <summary>Calculates the merged activity's values from its originals again.</summary>
     public async Task<Activity?> ResetMergedActivity(
         [ID<Activity>] int id,
         QueryContext<Activity> query,
@@ -83,7 +81,6 @@ public sealed partial class ActivityMergeMutation(ActivityMerging merging, Activ
         return await activityNode.GetAsync(id, query, db, cancellationToken);
     }
 
-    /// <summary>Removes the merged activity and shows its originals again.</summary>
     [ID<Activity>]
     public async Task<int?> SplitActivity(
         [ID<Activity>] int id,

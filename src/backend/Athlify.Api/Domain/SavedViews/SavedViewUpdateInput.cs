@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;
 
-/// <summary>Client input for replacing the payload, and optionally the name, of an existing <see cref="SavedView"/>.</summary>
+/// <summary>Client input for updating a <see cref="SavedView"/>.</summary>
 public record SavedViewUpdateInput
 {
     /// <summary>The new name; the view keeps its name when it is <c>null</c>.</summary>

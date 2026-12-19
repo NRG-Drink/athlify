@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>Batches <c>ActivityType.activityCount</c>; the query filters leave out deleted and merged-away activities.</summary>
+/// <summary>Batches <c>ActivityType.activityCount</c>.</summary>
 public sealed class ActivityCountByTypeDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,

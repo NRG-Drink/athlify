@@ -6,7 +6,7 @@ public enum WahooCheckOutcome
     /// <summary>Wahoo accepts the connection and Athlify may read the workouts.</summary>
     Ok,
 
-    /// <summary>The grant was revoked or does not belong to the stored account; the connection was removed.</summary>
+    /// <summary>The grant was revoked, so the connection was removed.</summary>
     Disconnected,
 
     /// <summary>The connection works but no longer allows reading workouts.</summary>

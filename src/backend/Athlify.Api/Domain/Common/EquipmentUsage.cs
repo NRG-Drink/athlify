@@ -1,9 +1,6 @@
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>
-/// The totals of bicycles and gadgets. A bicycle or gadget collects exactly the activities that link to it; mounting
-/// a gadget on a bicycle changes no total.
-/// </summary>
+/// <summary>Totals of the activities linked to each bicycle and gadget.</summary>
 public sealed class EquipmentUsage(IReadOnlyList<ActivityUsage> activities)
 {
     public double DistanceOfBike(int bikeId, DateOnly? from = null) => TotalsOfBike(bikeId, from).Distance;

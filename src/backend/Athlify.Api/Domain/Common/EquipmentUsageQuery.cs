@@ -3,10 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>
-/// Loads the activities that link to the given bicycles and gadgets. It reads only the filtered sets, so
-/// soft-deleted activities and other users' data never count.
-/// </summary>
+/// <summary>Loads the activities linked to the given equipment.</summary>
 public sealed class EquipmentUsageQuery
 {
     public async Task<EquipmentUsage> LoadAsync(

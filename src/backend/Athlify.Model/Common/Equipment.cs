@@ -3,10 +3,7 @@ using Athlify.Model.Tags;
 
 namespace Athlify.Model.Common;
 
-/// <summary>
-/// What a bicycle and a gadget have in common. It is not an entity of its own: each subclass keeps its own
-/// table, so there is no shared table and no inheritance mapping.
-/// </summary>
+/// <summary>What bicycles and gadgets share; not mapped as its own table.</summary>
 public abstract class Equipment : Entity, IOwned
 {
     public const int MaxNameLength = 100;

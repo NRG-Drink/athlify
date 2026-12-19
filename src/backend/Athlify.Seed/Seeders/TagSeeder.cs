@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>The tags that the sample activities, bicycles and gadgets carry; clearing removes every tag of the user.</summary>
+/// <summary>Tags used by the sample data.</summary>
 public sealed class TagSeeder(SampleTags sampleTags) : ISeeder
 {
     public string Name => "tags";

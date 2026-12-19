@@ -3,10 +3,7 @@ using System.Text.Json;
 
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>
-/// The cursor of a cycle in the urgency order. It holds the sort values and not a position, so a cycle that is
-/// serviced or deleted between two pages does not make the next page skip another one.
-/// </summary>
+/// <summary>Cursor of a cycle in the urgency order, built from its sort values.</summary>
 public sealed class MaintenanceCursor
 {
     /// <summary>Rule of a cursor that this list did not create.</summary>

@@ -4,10 +4,7 @@ using System.CommandLine;
 
 namespace Athlify.Seed.Cli;
 
-/// <summary>
-/// Defines the verbs <c>seed</c>, <c>clear</c>, <c>status</c> and <c>tui</c> and hands each parsed command to the handler.
-/// Without a verb it opens the interactive tool.
-/// </summary>
+/// <summary>Defines the seed tool verbs.</summary>
 public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tuiHost)
 {
     public const int DefaultSeed = 20261126;

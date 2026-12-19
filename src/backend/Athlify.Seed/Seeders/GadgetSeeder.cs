@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Gadgets with tags, each used on one or two of the user's bicycles. Clearing also removes their maintenance cycles.</summary>
+/// <summary>Gadgets with tags.</summary>
 public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
 {
     private static readonly string[] Brands = ["Garmin", "Wahoo", "Giro", "KMC", "Continental"];

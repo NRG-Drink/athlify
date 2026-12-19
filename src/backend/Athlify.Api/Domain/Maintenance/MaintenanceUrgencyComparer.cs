@@ -1,6 +1,6 @@
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>Orders by status, then the more advanced interval, then name and id; the most urgent comes first.</summary>
+/// <summary>Orders maintenance cycles by urgency.</summary>
 public sealed class MaintenanceUrgencyComparer : IComparer<MaintenanceUrgency>
 {
     public int Compare(MaintenanceUrgency? x, MaintenanceUrgency? y)

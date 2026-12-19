@@ -1,9 +1,6 @@
 namespace Athlify.Seed.Core;
 
-/// <summary>
-/// Knows every seeder, orders them by their prerequisites and turns the names from the command line into an
-/// ordered list. Adding an area is one class plus one registration.
-/// </summary>
+/// <summary>All seeders, ordered by their prerequisites.</summary>
 public sealed class SeedRegistry
 {
     public const string AllAlias = "all";
@@ -38,7 +35,6 @@ public sealed class SeedRegistry
         .. ordered.Select(seeder => seeder.Name),
     ];
 
-    /// <summary>The seeders for the names, prerequisites first, with the prerequisites of each area added when asked.</summary>
     public IReadOnlyList<ISeeder> Resolve(IReadOnlyCollection<string> names, bool includePrerequisites)
     {
         var selected = new HashSet<string>();

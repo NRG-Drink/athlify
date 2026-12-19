@@ -6,12 +6,7 @@ using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Whether the first Administrator exists and the one-time setup token that protects the first-run setup. The
-/// state is derived from the data: an instance is initialized once an Administrator exists, and that answer is kept
-/// in memory because it can only change from <c>false</c> to <c>true</c>. The token lives in memory only and is
-/// generated again on every start while the instance is not initialized.
-/// </summary>
+/// <summary>Whether the first Administrator exists, and the one-time setup token.</summary>
 public sealed class SetupState(ILogger<SetupState> logger)
 {
     private const int TokenBytes = 32;
@@ -22,10 +17,6 @@ public sealed class SetupState(ILogger<SetupState> logger)
     /// <summary>The current setup token, or <c>null</c> once the instance is initialized.</summary>
     public string? Token => _token;
 
-    /// <summary>
-    /// Reads the state at startup. When the database cannot be read yet, the token is logged anyway: the setup
-    /// opens as soon as the database answers, and the token is useless once an Administrator exists.
-    /// </summary>
     public async Task InitializeAsync(AthlifyDbContext db, CancellationToken cancellationToken)
     {
         try
@@ -46,7 +37,6 @@ public sealed class SetupState(ILogger<SetupState> logger)
             _token);
     }
 
-    /// <summary>Answers from memory once initialized; before that it asks the database every time.</summary>
     public async Task<bool> IsInitializedAsync(AthlifyDbContext db, CancellationToken cancellationToken)
     {
         if (_initialized)

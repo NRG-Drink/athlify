@@ -2,10 +2,7 @@ using Athlify.Model.Wahoo;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>
-/// The signed-in user's Wahoo setup as the API shows it: whether the server allows it, the client ID they entered
-/// whether their account is connected and how the latest synchronization went.
-/// </summary>
+/// <summary>The signed-in user's Wahoo setup and latest synchronization.</summary>
 public sealed record WahooStatus(
     bool Configured,
     string? ClientId,

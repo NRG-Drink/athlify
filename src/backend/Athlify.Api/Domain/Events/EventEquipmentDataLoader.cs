@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Events;
 
-/// <summary>
-/// Batches the equipment of the Events of a page across both tables. Each batch uses its own scope and context,
-/// because the request's context may be in use by other resolvers or batches.
-/// </summary>
+/// <summary>Batches the equipment of Events across both tables.</summary>
 public sealed class EventEquipmentDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,

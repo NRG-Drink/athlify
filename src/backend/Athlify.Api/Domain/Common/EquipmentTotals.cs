@@ -1,6 +1,4 @@
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>The distance and moving time collected by a piece of equipment.</summary>
-/// <param name="Distance">Kilometers.</param>
-/// <param name="Time">Moving time in seconds.</param>
+/// <summary>Distance (kilometers) and moving time (seconds) of a piece of equipment.</summary>
 public readonly record struct EquipmentTotals(double Distance, long Time);

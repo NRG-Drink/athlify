@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>
-/// Create, update and delete of equipment. A subclass names its table and states what differs between bicycles
-/// and gadgets: the links it edits and the records it leaves behind when it is deleted.
-/// </summary>
+/// <summary>Create, update and delete shared by bicycles and gadgets.</summary>
 public abstract class EquipmentCrud<TEquipment, TInput>(EquipmentValidation validation)
     where TEquipment : Equipment, new()
     where TInput : EquipmentInput

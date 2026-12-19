@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Eleven days of activities with known TSS (same day, no TSS, merged) for the TSS manual test.</summary>
+/// <summary>Eleven days of activities with known TSS.</summary>
 public sealed class TssScenarioSeeder(TssActivities tssActivities, SampleTypes sampleTypes) : ISeeder
 {
     /// <summary>Description of the activities of the scenario, to find them again.</summary>

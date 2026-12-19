@@ -23,7 +23,6 @@ public static partial class BikeObjectType
         CancellationToken cancellationToken)
         => (await totals.LoadRequiredAsync(EquipmentKey.Of(bike), cancellationToken)).Distance;
 
-    /// <summary>The moving time of the linked activities in seconds.</summary>
     public static async Task<int> GetTotalTimeAsync(
         [Parent(requires: nameof(Bike.Id))] Bike bike,
         EquipmentTotalsDataLoader totals,

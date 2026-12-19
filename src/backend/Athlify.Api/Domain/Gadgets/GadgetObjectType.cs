@@ -23,7 +23,6 @@ public static partial class GadgetObjectType
         CancellationToken cancellationToken)
         => (await totals.LoadRequiredAsync(EquipmentKey.Of(gadget), cancellationToken)).Distance;
 
-    /// <summary>The moving time of the linked activities in seconds.</summary>
     public static async Task<int> GetTotalTimeAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
         EquipmentTotalsDataLoader totals,

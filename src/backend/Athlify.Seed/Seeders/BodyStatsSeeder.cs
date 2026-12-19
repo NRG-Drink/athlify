@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>A realistic series of body measurements that walks back from yesterday, with gaps and evening measurements.</summary>
+/// <summary>A realistic series of body measurements.</summary>
 public sealed class BodyStatsSeeder : ISeeder
 {
     public string Name => "body-stats";

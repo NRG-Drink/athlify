@@ -17,20 +17,16 @@ namespace Athlify.Model.Database;
 // dotnet ef migrations add Init --output-dir Database\Migrations
 // dotnet ef database update --connection "Data Source=C:\path\to\Athlify.db"
 
-/// <summary>
-/// The single place that enforces ownership: every owned entity has the named query filter
-/// <see cref="OwnerFilter"/>, and <see cref="SaveChangesAsync(CancellationToken)"/> assigns new records to the
-/// signed-in user. Resolvers therefore never filter by user themselves.
-/// </summary>
+/// <summary>Database context that enforces ownership for every owned entity.</summary>
 public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurrentUser currentUser)
     : DbContext(options)
 {
     public const string OwnerFilter = "Owner";
 
-    /// <summary>Hides soft-deleted activities; Wahoo synchronization and deletes that must see them ignore it.</summary>
+    /// <summary>Hides soft-deleted activities.</summary>
     public const string NotDeletedFilter = "NotDeleted";
 
-    /// <summary>Hides the originals of a merged activity; the merge mutations and the originals list ignore it.</summary>
+    /// <summary>Hides the originals of merged activities.</summary>
     public const string NotMergeMemberFilter = "NotMergeMember";
 
     public DbSet<User> Users => Set<User>();
@@ -51,14 +47,10 @@ public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurre
     public DbSet<WahooSkippedWorkout> WahooSkippedWorkouts => Set<WahooSkippedWorkout>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
-    /// <summary>
-    /// Read by the query filters each time a query runs (EF Core parameterizes context members), so one
-    /// model serves every user. Throws <c>NOT_AUTHENTICATED</c> when nobody is signed in.
-    /// </summary>
+    /// <summary>The signed-in user id read by the query filters.</summary>
     private int CurrentUserId => currentUser.UserId ?? throw DomainException.NotAuthenticated();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
-        // Strings keep the stored values readable and allow new enum members without rewriting data.
         => configurationBuilder.Properties<Enum>().HaveConversion<string>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

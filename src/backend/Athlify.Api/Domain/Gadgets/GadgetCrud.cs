@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Gadgets;
 
-/// <summary>What only gadgets do: they edit the bicycles they are mounted on, are listed on activities and delete their photo with them.</summary>
+/// <summary>Gadget-specific create, update and delete.</summary>
 public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<Gadget, GadgetInput>(validation)
 {
     protected override DbSet<Gadget> Set(AthlifyDbContext db) => db.Gadgets;

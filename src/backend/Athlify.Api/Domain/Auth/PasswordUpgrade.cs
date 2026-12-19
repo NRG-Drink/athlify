@@ -4,10 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Stores an outdated password hash again in the current format, once the password is known to be right.
-/// Returns the new hash, or nothing when the stored value was left as it was.
-/// </summary>
+/// <summary>Rehashes an outdated password hash after a successful sign-in.</summary>
 public class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> logger)
 {
     public async Task<string?> TryUpgradeAsync(

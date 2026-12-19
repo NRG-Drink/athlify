@@ -11,7 +11,7 @@ public class ActivityType : UserListEntry
     public const string IndoorKey = "indoor";
     public const int MaxSystemKeyLength = 20;
 
-    /// <summary>Stable key of a type from the initial set; it survives a rename. Empty for the user's own types.</summary>
+    /// <summary>Stable key of an initial type; empty for the user's own types.</summary>
     public string? SystemKey { get; set; }
 
     public ICollection<Activity> Activities { get; set; } = [];

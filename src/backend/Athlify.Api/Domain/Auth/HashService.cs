@@ -10,7 +10,7 @@ public class HashService(IPasswordHasher<User> passwordHasher) : IHashService
     /// <summary>PBKDF2-HMAC-SHA512 work factor of a password hash, fixed so no deployment can weaken it.</summary>
     public const int PasswordIterationCount = 220_000;
 
-    /// <summary>Verified against when the stored value cannot be checked, so a missing or legacy hash fails no faster than a wrong password.</summary>
+    /// <summary>Checked when the stored value cannot be, so timing reveals nothing.</summary>
     private readonly Lazy<string> _dummyHash = new(() => passwordHasher.HashPassword(new User(), Guid.NewGuid().ToString()));
 
     public string HashPassword(string password) => passwordHasher.HashPassword(new User(), password);

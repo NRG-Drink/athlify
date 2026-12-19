@@ -17,7 +17,6 @@ public static partial class ActivityTypeObjectType
         descriptor.Ignore(x => x.Activities);
     }
 
-    /// <summary>How many activities have this type.</summary>
     public static async Task<int> GetActivityCountAsync(
         [Parent(requires: nameof(ActivityType.Id))] ActivityType type,
         ActivityCountByTypeDataLoader counts,

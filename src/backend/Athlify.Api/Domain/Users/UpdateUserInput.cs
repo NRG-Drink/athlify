@@ -2,7 +2,7 @@ using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Users;
 
-// A field that is left out stays unchanged. The username is the login key and cannot be changed.
+/// <summary>Changes to a user by an administrator; omitted fields stay unchanged.</summary>
 public record UpdateUserInput(
     string? FirstName,
     string? LastName,

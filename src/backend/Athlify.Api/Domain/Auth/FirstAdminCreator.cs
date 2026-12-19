@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Creates the first Administrator only while none exists. Requests in this process wait for each other; across
-/// processes a PostgreSQL advisory lock inside the saving transaction does the same.
-/// </summary>
+/// <summary>Creates the first Administrator while none exists.</summary>
 public sealed class FirstAdminCreator(SetupState setupState, IHashService hashService, NewUserSetup newUserSetup)
 {
     /// <summary>Key of the PostgreSQL advisory lock that serializes the first-run setup.</summary>

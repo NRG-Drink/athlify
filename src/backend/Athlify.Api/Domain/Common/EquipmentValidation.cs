@@ -5,7 +5,7 @@ namespace Athlify.Api.Domain.Common;
 /// <summary>Server-side validation of <see cref="EquipmentInput"/>.</summary>
 public sealed class EquipmentValidation
 {
-    /// <summary>Largest price that fits <see cref="PricePrecision"/> and <see cref="PriceScale"/> (99,999,999.99).</summary>
+    /// <summary>Largest price that fits the column (99,999,999.99).</summary>
     public static readonly decimal MaxPrice =
         (decimal)(Math.Pow(10, Equipment.PricePrecision) - 1) / (decimal)Math.Pow(10, Equipment.PriceScale);
 

@@ -2,10 +2,7 @@ using HotChocolate.Types.Relay;
 
 namespace Athlify.Model.Common;
 
-/// <summary>
-/// Identity and system timestamps shared by every domain entity. <see cref="AthlifyDbContext"/> sets
-/// the timestamps when it saves; clients never send them.
-/// </summary>
+/// <summary>Identity and system timestamps of every domain entity.</summary>
 public abstract class Entity
 {
     // Has to be an attribute on the property: the generated filter inputs only treat the id as a Relay global ID then.

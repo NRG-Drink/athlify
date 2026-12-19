@@ -4,10 +4,7 @@ using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Events;
 
-/// <summary>
-/// Client input for an <see cref="Event"/>; <c>tagIds</c> is the complete set of tags. <c>bikeId</c> and
-/// <c>gadgetId</c> are the optional equipment link: at most one of them may be set.
-/// </summary>
+/// <summary>Client input for an <see cref="Event"/>; at most one of bike and gadget.</summary>
 public record EventInput
 {
     public string Name { get; set; } = string.Empty;

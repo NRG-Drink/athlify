@@ -1,8 +1,6 @@
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>
-/// What a synchronization would do: rides to import, rides to decide and the number of unusable ones.
-/// </summary>
+/// <summary>What a Wahoo synchronization would import, ask about or skip.</summary>
 public sealed record WahooImportPlan(
     IReadOnlyList<WahooRide> NewRides,
     IReadOnlyList<WahooDuplicate> Duplicates,

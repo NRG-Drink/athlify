@@ -5,9 +5,7 @@ public static class SearchEngineBlocking
     /// <summary>The value of the <c>X-Robots-Tag</c> header on every response.</summary>
     public const string RobotsTagValue = "noindex, nofollow, noarchive";
 
-    /// <summary>
-    /// Matches extension-less paths outside <c>/api</c> and <c>/graphql</c>: only those receive the SPA shell.
-    /// </summary>
+    /// <summary>Extension-less paths outside <c>/api</c> and <c>/graphql</c>.</summary>
     public const string SpaFallbackPattern = "{*path:regex(^(?!(api|graphql)(/|$))(.*/)?[^/.]*$)}";
 
     public static WebApplication UseSearchEngineBlocking(this WebApplication app)

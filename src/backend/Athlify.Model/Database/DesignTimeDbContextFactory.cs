@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Athlify.Model.Database;
 
-/// <summary>
-/// Used by <c>dotnet ef</c> only. The connection string is never opened to create a migration; the
-/// Aspire connection string exists only when the AppHost runs the API.
-/// </summary>
+/// <summary>Context factory for <c>dotnet ef</c>.</summary>
 public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AthlifyDbContext>
 {
     public AthlifyDbContext CreateDbContext(string[] args)

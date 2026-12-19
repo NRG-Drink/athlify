@@ -2,7 +2,7 @@ using Athlify.Model.Common;
 
 namespace Athlify.Model.Wahoo;
 
-/// <summary>A user's Wahoo connection. Never exposed through the API: the tokens never leave the backend.</summary>
+/// <summary>A user's Wahoo connection; never exposed through the API.</summary>
 public class WahooConnection : Entity, IOwned
 {
     public int UserId { get; set; }

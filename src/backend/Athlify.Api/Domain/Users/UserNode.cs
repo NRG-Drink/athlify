@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
-/// <summary>Resolves <see cref="User"/> for <c>node(id:)</c>; the owner filter only finds the signed-in user.</summary>
+/// <summary>Resolves <see cref="User"/> for <c>node(id:)</c>.</summary>
 public sealed class UserNode
 {
     public async Task<User?> GetAsync(

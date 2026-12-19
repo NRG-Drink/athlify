@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>Credentials, connecting, refreshing and disconnecting; the only module that sees secrets and tokens.</summary>
+/// <summary>Manages Wahoo credentials and tokens.</summary>
 public sealed class WahooConnections(
     IWahooApi api,
     WahooSettings settings,
@@ -130,10 +130,6 @@ public sealed class WahooConnections(
         }
     }
 
-    /// <summary>
-    /// Asks Wahoo whether the stored grant still works. A revoked grant or a grant of another Wahoo account removes the
-    /// connection; every other problem leaves it as it is.
-    /// </summary>
     public async Task<WahooCheckOutcome> CheckAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         ThrowIfNotConfigured();
@@ -174,7 +170,6 @@ public sealed class WahooConnections(
         }
     }
 
-    /// <summary>Removes the signed-in user's connection and returns whether Wahoo was deauthorized.</summary>
     public async Task<bool> DisconnectAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         var deauthorized = await TryDeauthorizeAsync(db, userId, cancellationToken)
@@ -183,9 +178,6 @@ public sealed class WahooConnections(
         return deauthorized;
     }
 
-    /// <summary>
-    /// Best effort: null without a connection, false when Wahoo may still hold a grant for this user.
-    /// </summary>
     public async Task<bool?> TryDeauthorizeAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         if (!await Owned(db, userId).AnyAsync(cancellationToken))
@@ -210,10 +202,6 @@ public sealed class WahooConnections(
         }
     }
 
-    /// <summary>
-    /// A usable access token, refreshed right before use when expired. A revoked or unreadable grant removes the
-    /// connection.
-    /// </summary>
     public async Task<string> GetAccessTokenAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         var gate = locks.For(userId);
@@ -250,9 +238,6 @@ public sealed class WahooConnections(
         }
     }
 
-    /// <summary>
-    /// Runs a Wahoo request with the user's access token; a rejected token removes the connection.
-    /// </summary>
     public async Task<T> CallAsync<T>(
         AthlifyDbContext db,
         int userId,

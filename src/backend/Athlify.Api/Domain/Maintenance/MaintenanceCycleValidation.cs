@@ -6,7 +6,7 @@ namespace Athlify.Api.Domain.Maintenance;
 /// <summary>Server-side validation of <see cref="MaintenanceCycleInput"/>.</summary>
 public sealed class MaintenanceCycleValidation
 {
-    /// <summary>Rule of a cycle without a parent or with both a bicycle and a gadget; reported on <c>bikeId</c>.</summary>
+    /// <summary>Rule: a cycle needs exactly one parent.</summary>
     public const string ExactlyOneParentRule = "EXACTLY_ONE_PARENT";
 
     /// <summary>Rule of a cycle without any interval; reported on <c>intervalDistance</c>.</summary>
@@ -15,7 +15,7 @@ public sealed class MaintenanceCycleValidation
     /// <summary>Rule of an interval of 0 or less.</summary>
     public const string IntervalNotPositiveRule = "INTERVAL_NOT_POSITIVE";
 
-    /// <summary>Rule of a last service date more than <see cref="UtcDateTime.FutureToleranceDays"/> after today (UTC).</summary>
+    /// <summary>Rule: the last service date lies too far in the future.</summary>
     public const string DateInFutureRule = "DATE_IN_FUTURE";
 
     /// <summary>Rule of a list filtered to a bicycle and a gadget at once; reported on <c>gadget</c>.</summary>

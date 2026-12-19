@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Bikes;
 
-/// <summary>What only bicycles do: they edit the gadgets mounted on them, and deleting one frees its activities and photo.</summary>
+/// <summary>Bicycle-specific create, update and delete.</summary>
 public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bike, BikeInput>(validation)
 {
     protected override DbSet<Bike> Set(AthlifyDbContext db) => db.Bikes;

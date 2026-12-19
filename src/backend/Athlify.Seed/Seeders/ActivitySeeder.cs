@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Random activities over several years; clearing removes every activity of the user, including merged and deleted ones.</summary>
+/// <summary>Random activities over several years.</summary>
 public sealed class ActivitySeeder(SampleTags sampleTags, SampleTypes sampleTypes, ActivityFaker activityFaker) : ISeeder
 {
     public string Name => "activities";

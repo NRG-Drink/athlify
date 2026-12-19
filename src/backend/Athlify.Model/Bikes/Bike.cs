@@ -11,9 +11,9 @@ public class Bike : Equipment
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>
     public ICollection<Gadget> Gadgets { get; set; } = [];
 
-    // Only used to clear the bicycle on its activities when it is deleted.
+    /// <summary>Used to clear the bicycle on its activities when it is deleted.</summary>
     public ICollection<Activity> Activities { get; set; } = [];
 
-    // Only used to clear the bicycle on its events when it is deleted.
+    /// <summary>Used to clear the bicycle on its Events when it is deleted.</summary>
     public ICollection<Event> Events { get; set; } = [];
 }

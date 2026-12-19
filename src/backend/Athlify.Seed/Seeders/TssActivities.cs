@@ -3,7 +3,7 @@ using Athlify.Seed.Core;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Creates and finds the activities of the TSS profile, which carry a known description and TSS.</summary>
+/// <summary>Activities of the TSS profile.</summary>
 public sealed class TssActivities
 {
     public Activity Create(SeedContext context, ActivityType type, DateTime date, double? tss, string description)

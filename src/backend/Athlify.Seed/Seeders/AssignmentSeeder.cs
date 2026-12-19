@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Assigns an active bicycle and a gadget to the newest activities that have no bicycle; clearing detaches them from every activity.</summary>
+/// <summary>Assigns equipment to the newest activities.</summary>
 public sealed class AssignmentSeeder : ISeeder
 {
     public string Name => "assignments";

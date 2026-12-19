@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Merged activities whose originals follow each other on one day; the originals stay hidden behind the merge.</summary>
+/// <summary>Merged activities from originals on one day.</summary>
 public sealed class MergedActivitySeeder(SampleTags sampleTags, SampleTypes sampleTypes, ActivityFaker activityFaker) : ISeeder
 {
     public string Name => "merged-activities";

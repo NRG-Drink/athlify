@@ -45,8 +45,6 @@ public sealed partial class MaintenanceCycleQuery(
         var urgencyById = page.Items.ToDictionary(u => u.Id);
         foreach (var id in ids)
         {
-            // Cached values live only for the duration of this (one) request.
-            // This is to avoid having to load the same progress multiple times in the same request.
             progressLoader.SetCacheEntry(id, Task.FromResult<MaintenanceProgress?>(progress[id]));
         }
 
@@ -70,24 +68,18 @@ public sealed partial class MaintenanceCycleQuery(
     private static IQueryable<MaintenanceCycle> OfBike(
         IQueryable<MaintenanceCycle> cycles,
         int? bikeId,
-        bool includeRelated)
-    {
-        return bikeId is null
+        bool includeRelated) => bikeId is null
             ? cycles
             : includeRelated
             ? cycles.Where(c => c.BikeId == bikeId || c.Gadget!.Bikes.Any(v => v.Id == bikeId))
             : cycles.Where(c => c.BikeId == bikeId);
-    }
 
     private static IQueryable<MaintenanceCycle> OfGadget(
         IQueryable<MaintenanceCycle> cycles,
         int? gadgetId,
-        bool includeRelated)
-    {
-        return gadgetId is null
+        bool includeRelated) => gadgetId is null
             ? cycles
             : includeRelated
             ? cycles.Where(c => c.GadgetId == gadgetId || c.Bike!.Gadgets.Any(g => g.Id == gadgetId))
             : cycles.Where(c => c.GadgetId == gadgetId);
-    }
 }

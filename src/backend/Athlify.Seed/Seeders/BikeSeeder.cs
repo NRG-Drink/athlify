@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Bicycles with tags; the last one is deactivated. Clearing also removes their maintenance cycles.</summary>
+/// <summary>Bicycles with tags.</summary>
 public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
 {
     private static readonly string[] Brands = ["Canyon", "Specialized", "Gazelle", "Trek", "Scott"];

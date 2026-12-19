@@ -1,7 +1,6 @@
 namespace Athlify.Seed.Tui;
 
-/// <summary>One connection that the interactive tool offers.</summary>
-/// <param name="Name">The name in the settings file, or <c>null</c> for the environment variable.</param>
+/// <summary>A connection offered by the interactive tool; <c>null</c> means the environment variable.</summary>
 public sealed record ConnectionChoice(string? Name)
 {
     /// <summary>The label of the connection from the environment variable.</summary>

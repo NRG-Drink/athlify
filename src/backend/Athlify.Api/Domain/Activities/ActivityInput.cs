@@ -4,10 +4,7 @@ using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>
-/// Client input for an <see cref="Activity"/>. Calculated and system fields are not part of it;
-/// <c>gadgetIds</c> and <c>tagIds</c> are complete sets.
-/// </summary>
+/// <summary>Client input for an <see cref="Activity"/>; gadget and tag ids are complete sets.</summary>
 public record ActivityInput
 {
     public DateTime Date { get; set; }

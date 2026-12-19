@@ -5,11 +5,7 @@ using System.Data;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Saves a changed password and revokes the user's sessions in one transaction. The user row is written first, so a
-/// login that is storing a session has either committed it, and it is revoked here, or waits and then sees the new hash.
-/// Given a verified hash, it saves nothing unless that hash is still the stored one.
-/// </summary>
+/// <summary>Saves a changed password and revokes the user's sessions in one transaction.</summary>
 public class PasswordChangeCommit(ITokenService tokenService)
 {
     public Task<bool> TrySaveAndRevokeSessionsAsync(

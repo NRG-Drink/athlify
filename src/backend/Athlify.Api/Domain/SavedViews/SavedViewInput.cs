@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;
 
-/// <summary>Client input for saving a <see cref="SavedView"/>; an existing view with the same scope and name is replaced.</summary>
+/// <summary>Client input for saving a <see cref="SavedView"/>.</summary>
 public record SavedViewInput
 {
     public SavedViewScope Scope { get; set; }

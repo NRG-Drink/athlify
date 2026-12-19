@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>Server-side validation of <see cref="ActivityTypeInput"/>; uniqueness per user is checked against the database.</summary>
+/// <summary>Validates <see cref="ActivityTypeInput"/>.</summary>
 public sealed class ActivityTypeValidation
 {
     public void ThrowIfInvalid(ActivityTypeInput input)

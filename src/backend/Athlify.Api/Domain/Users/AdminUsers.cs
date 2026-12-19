@@ -5,8 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
-// The only place where user management looks at other users. It opts out of the owner filter (ADR-009) for User only.
-// It reads the role from the database, not the token, so a demoted administrator loses access at once.
+/// <summary>Reads other users, bypassing the owner filter (ADR-009); roles come from the database.</summary>
 public sealed class AdminUsers
 {
     public IQueryable<User> All(AthlifyDbContext db)

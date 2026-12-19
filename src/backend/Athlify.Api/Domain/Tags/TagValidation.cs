@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Tags;
 
-/// <summary>Server-side validation of <see cref="TagInput"/>; uniqueness per user is checked against the database.</summary>
+/// <summary>Validates <see cref="TagInput"/>.</summary>
 public sealed class TagValidation
 {
     public void ThrowIfInvalid(TagInput input)

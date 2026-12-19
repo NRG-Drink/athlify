@@ -3,12 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Counts failed sign-ins in memory, per account and client address and per client address, never per account alone,
-/// so that nobody can lock out the owner of an account from another address. An attempt is counted before the
-/// password is checked and taken back when it turns out to be right, so that parallel guesses cannot pass the limit.
-/// An attempt without a user name, such as a setup token, counts for the client address only.
-/// </summary>
+/// <summary>Counts failed sign-ins per account and address, and per address.</summary>
 public sealed class SignInLimiter(
     IOptions<SignInLimitOptions> options,
     TimeProvider clock,

@@ -4,7 +4,7 @@ using Athlify.Model.Activities;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>Translates Wahoo workouts into activity values and finds likely duplicates. Reads and writes nothing.</summary>
+/// <summary>Maps Wahoo workouts to activities and finds duplicates.</summary>
 public sealed class WahooImportPlanner
 {
     private static readonly IReadOnlyDictionary<int, string> TypeKeys = new Dictionary<int, string>
