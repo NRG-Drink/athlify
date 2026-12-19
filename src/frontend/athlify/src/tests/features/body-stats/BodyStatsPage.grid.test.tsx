@@ -194,7 +194,6 @@ describe('BodyStatsPage grid', () => {
   it('stores the chart selection in a saved view and shows it again when the view is applied', async () => {
     const { user, router, savedViews } = page()
     await waitForRows()
-    const chartMetrics = () => new URLSearchParams(router.state.location.search).get('metric')
 
     await user.click(await screen.findByRole('button', { name: 'Messwerte (1)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
@@ -204,10 +203,10 @@ describe('BodyStatsPage grid', () => {
       }),
     )
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
+    await screen.findByRole('button', { name: 'Messwerte (2)' })
     const grouping = within(screen.getByRole('group', { name: 'Gruppierung' }))
     await user.click(grouping.getByRole('button', { name: 'Monat' }))
-    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+    expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Neu' }))
     const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
@@ -230,7 +229,7 @@ describe('BodyStatsPage grid', () => {
     await user.click(await screen.findByRole('button', { name: 'Messwerte (2)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(chartMetrics()).toBe('weight'))
+    await screen.findByRole('button', { name: 'Messwerte (1)' })
     await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
 
     await user.selectOptions(
@@ -238,13 +237,24 @@ describe('BodyStatsPage grid', () => {
       saved.id,
     )
 
-    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
     expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
     expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
-    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+    expect(router.state.location.search).not.toContain('metric')
+    expect(router.state.location.search).not.toContain('chartGrouping')
     expect(
       await screen.findByRole('img', { name: /^Diagramm: Gewicht, Körperfett, / }),
     ).toBeInTheDocument()
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
+      '',
+    )
+
+    expect(await screen.findByRole('button', { name: 'Messwerte (1)' })).toBeInTheDocument()
+    expect(grouping.getByRole('button', { name: 'Automatisch' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   }, 30000)
 
   it('still applies a view that was saved without chart selection', async () => {

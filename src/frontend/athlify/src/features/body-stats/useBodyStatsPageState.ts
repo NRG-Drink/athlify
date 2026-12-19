@@ -17,6 +17,8 @@ import {
   type BodyStatsChartSelection,
   type BodyStatsColumnState,
 } from './BodyStatsGridState'
+import { BODY_STATS_GROUPING_PARAM } from './useBodyStatsChartGrouping'
+import { BODY_STATS_METRIC_PARAM } from './useBodyStatsChartMetrics'
 
 export type BodyStatsPageFilterControls = GridPageFilterControls
 export type BodyStatsSavedViewControls = GridSavedViewControls<
@@ -55,6 +57,7 @@ const config: GridPageStateConfig<
   savedView: bodyStatsGridStateCodec.savedView,
   columnStorageKey: BODY_STATS_COLUMN_STORAGE_KEY,
   searchStorageKey: 'athlify.bodyStats.search.v1',
+  ignoredSearchParams: [BODY_STATS_METRIC_PARAM, BODY_STATS_GROUPING_PARAM],
   viewStorageKey: 'athlify.bodyStats.view.v1',
   savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',

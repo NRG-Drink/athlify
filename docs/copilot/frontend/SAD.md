@@ -312,7 +312,7 @@ and stays on the current one inside Activities.
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
 | `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
-| `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
+| `/body-stats` | Body-Stats (domain page; `?q=`, `?tableFrom=`, `?tableTo=`, `?filter.*` and `?gridSort=` select the view)                        | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |
 | `/admin/users` | User management (Administrators only; others see the "no access" page)                  | User Menu (Admin)  |
@@ -389,14 +389,15 @@ reference is `src/features/body-stats/`.
   fragment on the page) with cursor paging from the API. A page that only needs
   the newest entries stops after the first page. Body-Stats reads its history
   chart and its grid rows outside the Relay store (see below).
-- **View state:** filters live in the URL, and so does the `metric` parameter
-  (comma-separated measurements). The selected chart measurements are stored
-  with the account (`User.bodyStatsChartMetrics`, read and written through
-  `useBodyStatsChartMetrics`); the URL wins when it names a measurement. The
+- **View state:** filters and sort live in the URL. The selected chart
+  measurements are stored with the account (`User.bodyStatsChartMetrics`, read
+  and written through `useBodyStatsChartMetrics`); chart types and grouping are
+  in `athlify.bodyStats.extra.v1`. The older `metric` and `chartGrouping` URL
+  parameters are only read: they win for that link, are never remembered, and
+  choosing in the UI removes them. The
   browser remembers whether the chart is open, the user's choice to open or
   fold the filter panel (`controlsOpen`, `null` until chosen, then the panel
-  starts folded below `md`), and the
-  chart type per measurement (`athlify.bodyStats.preferences.v1`). A `metric`
+  starts folded below `md`). A `metric`
   that an older version stored there becomes the selection of an account that
   has not chosen yet.
 - **Formatting:** numbers, units and dates come from `useFormat()` in the active
@@ -407,7 +408,7 @@ reference is `src/features/body-stats/`.
   `TrendChart` with series from `buildChartSeries`, so legend, tooltip, axes
   per unit and colours are the same code. The measurements are bucketed by
   `buildBodyStatsChartView` (hour up to 30 days, day up to 90 days, week up to two years, month up
-  to ten years, else year; mean per bucket; `hour` is a `ChartGrouping`, not a Dashboard grouping, so it is not offered in the Dashboard picker; the user may overrule the automatic grouping with the chart's grouping buttons (a `chartGrouping` URL parameter, `auto` for the automatic one, wins over the choice remembered in the browser as `chartGrouping`, and a saved view stores it in `extra.grouping`; only groupings with at most `MAX_CHART_BUCKETS` buckets for the span are offered, else the automatic one is used); `TrendChart` `snapToValues` snaps the hover to the nearest bucket with a value); the card title names the grouping in use ("Chart (Week)") and the explanation sits in an info popover next to it (`DashboardMetricCard` `note`, also used by the Dashboard), and the grid's `bucket` column (`BodyStatsGridColumns.tsx`, client-side `valueGetter`, not sortable or filterable) shows each row's bucket label via `useBucketLabels().full`. The chart and the grid are linked by the key of the hovered bucket (page state `activeKey`, as in the Dashboard): the chart's tooltip follows the hovered or focused row, and the grid marks the rows of the hovered bucket with `ACTIVE_ROW_CLASS` by toggling the class on the row elements (a redraw would close an open cell editor). A saved view stores the chart selection as `extra` in its payload (`BodyStatsChartSelection`, read by a `ValueCodec`; views without it leave the chart unchanged); applying a view writes the `metric` parameter in the same URL update as the filters. The chart has no date range of its own: it loads every measurement that
+  to ten years, else year; mean per bucket; `hour` is a `ChartGrouping`, not a Dashboard grouping, so it is not offered in the Dashboard picker; the user may overrule the automatic grouping with the chart's grouping buttons (the choice is remembered in the browser and a saved view stores it in `extra.grouping`; an older link's `chartGrouping` parameter, `auto` for the automatic one, still wins; only groupings with at most `MAX_CHART_BUCKETS` buckets for the span are offered, else the automatic one is used); `TrendChart` `snapToValues` snaps the hover to the nearest bucket with a value); the card title names the grouping in use ("Chart (Week)") and the explanation sits in an info popover next to it (`DashboardMetricCard` `note`, also used by the Dashboard), and the grid's `bucket` column (`BodyStatsGridColumns.tsx`, client-side `valueGetter`, not sortable or filterable) shows each row's bucket label via `useBucketLabels().full`. The chart and the grid are linked by the key of the hovered bucket (page state `activeKey`, as in the Dashboard): the chart's tooltip follows the hovered or focused row, and the grid marks the rows of the hovered bucket with `ACTIVE_ROW_CLASS` by toggling the class on the row elements (a redraw would close an open cell editor). A saved view stores the chart selection as `extra` in its payload (`BodyStatsChartSelection`, read by a `ValueCodec`; views without it leave the chart unchanged); applying a view writes the `metric` parameter in the same URL update as the filters. The chart has no date range of its own: it loads every measurement that
   matches the grid's filters (page filters and column filters, no sort) through
   `useBodyStatsChartRows`, pages of 200 with `fetchQuery` and `network-only`, oldest
   first. The page renders filters, chart and grid at once, without a page

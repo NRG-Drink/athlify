@@ -199,7 +199,7 @@ describe('BodyStatsPage', () => {
       expect(calls(CHART)).toHaveLength(2)
     })
 
-    it('shows several measurements in one diagram and keeps them in the URL and the account', async () => {
+    it('shows several measurements in one diagram and keeps them in the account', async () => {
       const { user, router } = page(() => okQuery())
       await chart(/^Diagramm: Gewicht, /)
 
@@ -208,7 +208,7 @@ describe('BodyStatsPage', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
 
       expect(await chart(/^Diagramm: Gewicht, Körperfett, Knochenmasse, /)).toBeInTheDocument()
-      expect(router.state.location.search).toContain('metric=weight%2CbodyFatPercentage%2CboneMass')
+      expect(router.state.location.search).not.toContain('metric')
       expect(storedMetrics).toEqual(['weight', 'bodyFatPercentage', 'boneMass'])
     })
 
@@ -232,14 +232,29 @@ describe('BodyStatsPage', () => {
       ).toBeInTheDocument()
     })
 
-    it('keeps the chosen grouping in the URL and lets the URL choose it', async () => {
-      const { user, router } = page(() => okQuery())
-      await chart(/^Diagramm: Gewicht, /)
+    it('removes the measurement and grouping of a link once the user chooses others', async () => {
+      const { user, router } = page(
+        () => okQuery(),
+        '/body-stats?metric=boneMass&chartGrouping=day',
+      )
+      await chart(/^Diagramm: Knochenmasse, /)
       const group = await screen.findByRole('group', { name: 'Gruppierung' })
 
       await user.click(within(group).getByRole('button', { name: 'Jahr' }))
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Gewicht' }))
 
-      expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('year')
+      expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Diagramm (Jahr)' })).toBeInTheDocument()
+      expect(router.state.location.search).toBe('')
+    })
+
+    it('does not bring back the measurement of an earlier link from the remembered filters', async () => {
+      localStorage.setItem('athlify.bodyStats.search.v1', 'metric=boneMass&q=easy')
+      const { router } = page(() => okQuery())
+
+      expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
+      expect(router.state.location.search).toBe('?q=easy')
     })
 
     it('restores the grouping from the URL', async () => {

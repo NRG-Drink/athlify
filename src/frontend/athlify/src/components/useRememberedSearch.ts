@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+const NO_PARAMS: readonly string[] = []
+
 function readSearch(storageKey: string): string {
   try {
     return window.localStorage.getItem(storageKey) ?? ''
@@ -33,23 +35,26 @@ function withoutParams(params: URLSearchParams, ignored: readonly string[]): str
  */
 export function useRememberedSearch(
   storageKey: string,
-  ignoredParams: readonly string[] = [],
+  ignoredParams: readonly string[] = NO_PARAMS,
 ): boolean {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.toString()
   const remembered = withoutParams(searchParams, ignoredParams)
-  const [restoring, setRestoring] = useState(() => search === '' && readSearch(storageKey) !== '')
+  const readRemembered = () =>
+    withoutParams(new URLSearchParams(readSearch(storageKey)), ignoredParams)
+  const [restoring, setRestoring] = useState(() => search === '' && readRemembered() !== '')
+  const toRestore = restoring ? readRemembered() : ''
 
   const restored = restoring && search !== ''
   if (restored) setRestoring(false)
 
   useEffect(() => {
     if (restoring && !restored) {
-      setSearchParams(new URLSearchParams(readSearch(storageKey)), { replace: true })
+      setSearchParams(new URLSearchParams(toRestore), { replace: true })
     } else if (!restoring) {
       writeSearch(storageKey, remembered)
     }
-  }, [restoring, restored, remembered, storageKey, setSearchParams])
+  }, [restoring, restored, remembered, toRestore, storageKey, setSearchParams])
 
   return !restoring
 }

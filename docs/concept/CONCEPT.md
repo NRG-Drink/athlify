@@ -344,11 +344,12 @@ legend, tooltip, axes and colours; each measurement can be drawn as bars, a
 line or an area. Measurements with different units get their own axes. The
 chart draws exactly the measurements the history grid lists, so it follows the
 grid's filters, and groups them by day, week, month or year depending on
-the span, showing the mean of each period; the chart title names the grouping in use (for example "Chart (Week)"), an info popover explains it together with the rule (up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year; the user can choose another grouping for the chart, which the browser remembers; a link and a saved view carry it, too), and the history grid has a Period column that shows the period each
+the span, showing the mean of each period; the chart title names the grouping in use (for example "Chart (Week)"), an info popover explains it together with the rule (up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year; the user can choose another grouping for the chart, which the browser remembers and a saved view stores), and the history grid has a Period column that shows the period each
 measurement belongs to. The selected measurements belong to
-the account and follow the user to every browser; a `metric` URL parameter
-(one measurement or a comma-separated list) shows a chosen selection for that
-link only. A saved view also stores the chart selection (measurements and
+the account and follow the user to every browser. A link does not carry the
+chart selection; links made earlier with a `metric` or `chartGrouping`
+parameter still show that selection until the user chooses another. A saved
+view also stores the chart selection (measurements and
 chart types), so applying a view restores filters and chart together; views
 saved earlier leave the chart as it is. The chart and the history grid are
 linked like on the Dashboard: pointing at a period in the chart highlights the

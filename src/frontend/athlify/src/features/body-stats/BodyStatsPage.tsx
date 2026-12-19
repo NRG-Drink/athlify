@@ -9,15 +9,15 @@ import { GridPageControls } from '../../components/ag-grid/GridPageControls'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
 import { buildBodyStatsChartView } from './bodyStatsChartView'
-import { chartMetricIdOf } from './bodyStatsMetrics'
+import { chartMetricIdOf, defaultMetricKeys } from './bodyStatsMetrics'
 import type { BodyStatsChartSelection } from './BodyStatsGridState'
 import { newMeasurementInput } from './bodyStatsForm'
 import { BodyStatsGrid } from './BodyStatsGrid'
 import { getGridQuery } from './BodyStatsGridQuery'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
-import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
-import { useBodyStatsChartGrouping, writeGroupingParam } from './useBodyStatsChartGrouping'
+import { BODY_STATS_METRIC_PARAM, useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
+import { BODY_STATS_GROUPING_PARAM, useBodyStatsChartGrouping } from './useBodyStatsChartGrouping'
 import { useBodyStatsOverview } from './useBodyStatsOverview'
 import { useBodyStatsPreferences } from './bodyStatsPreferences'
 import { useBodyStatsMutations } from './useBodyStatsMutations'
@@ -65,7 +65,13 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
       apply: (saved, params) => {
         setMetrics(saved.metrics, params)
         updatePreferences({ chartKinds: saved.kinds, chartGrouping: saved.grouping })
-        writeGroupingParam(params, saved.grouping)
+        params.delete(BODY_STATS_GROUPING_PARAM)
+      },
+      reset: (params) => {
+        setMetrics(defaultMetricKeys, params)
+        updatePreferences({ chartKinds: {}, chartGrouping: null })
+        params.delete(BODY_STATS_METRIC_PARAM)
+        params.delete(BODY_STATS_GROUPING_PARAM)
       },
     }),
     [metrics, chartKinds, grouping.chosen, setMetrics, updatePreferences],

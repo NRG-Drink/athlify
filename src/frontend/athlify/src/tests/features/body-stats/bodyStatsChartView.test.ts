@@ -9,6 +9,7 @@ import {
   parseMetricParam,
 } from '../../../features/body-stats/bodyStatsMetrics'
 import {
+  parseBodyStatsExtra,
   parseBodyStatsPreferences,
   parseLegacyMetric,
 } from '../../../features/body-stats/bodyStatsPreferences'
@@ -43,26 +44,27 @@ describe('chart metrics', () => {
 
 describe('preferences', () => {
   it('falls back for damaged values', () => {
-    expect(
-      parseBodyStatsPreferences('{"controlsOpen":3,"chartOpen":"yes","chartKinds":7}'),
-    ).toEqual({
+    expect(parseBodyStatsPreferences('{"controlsOpen":3,"chartOpen":"yes"}')).toEqual({
       controlsOpen: null,
       chartOpen: true,
+    })
+    expect(parseBodyStatsPreferences('not json').chartOpen).toBe(true)
+    expect(parseBodyStatsExtra('{"chartKinds":7}')).toEqual({
       chartKinds: {},
       chartGrouping: null,
     })
-    expect(parseBodyStatsPreferences('not json').chartOpen).toBe(true)
   })
 
   it('reads the chart state and the chart types', () => {
+    expect(parseBodyStatsPreferences('{"chartOpen":false}').chartOpen).toBe(false)
     expect(
-      parseBodyStatsPreferences('{"chartOpen":false,"chartKinds":{"body.weight":"bar","x":"bar"}}'),
-    ).toMatchObject({ chartOpen: false, chartKinds: { 'body.weight': 'bar' } })
+      parseBodyStatsExtra('{"chartKinds":{"body.weight":"bar","x":"bar"}}').chartKinds,
+    ).toEqual({ 'body.weight': 'bar' })
   })
 
   it('reads the chosen grouping and ignores an unknown one', () => {
-    expect(parseBodyStatsPreferences('{"chartGrouping":"week"}').chartGrouping).toBe('week')
-    expect(parseBodyStatsPreferences('{"chartGrouping":"decade"}').chartGrouping).toBeNull()
+    expect(parseBodyStatsExtra('{"chartGrouping":"week"}').chartGrouping).toBe('week')
+    expect(parseBodyStatsExtra('{"chartGrouping":"decade"}').chartGrouping).toBeNull()
   })
 
   it('finds the single metric of an older version', () => {

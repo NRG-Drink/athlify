@@ -50,6 +50,30 @@ describe('migratePageStorage', () => {
     })
   })
 
+  it('moves the Body-Stats chart settings into their own key and keeps the old metric', () => {
+    localStorage.setItem(
+      'athlify.bodystats.preferences.v1',
+      JSON.stringify({
+        chartOpen: false,
+        metric: 'boneMass',
+        chartKinds: { 'body.weight': 'bar' },
+        chartGrouping: 'week',
+      }),
+    )
+
+    migratePageStorage()
+    migratePageStorage()
+
+    expect(JSON.parse(localStorage.getItem('athlify.bodyStats.extra.v1') ?? '')).toEqual({
+      chartKinds: { 'body.weight': 'bar' },
+      chartGrouping: 'week',
+    })
+    expect(JSON.parse(localStorage.getItem('athlify.bodyStats.preferences.v1') ?? '')).toEqual({
+      chartOpen: false,
+      metric: 'boneMass',
+    })
+  })
+
   it('does not stop the app when the storage fails', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')

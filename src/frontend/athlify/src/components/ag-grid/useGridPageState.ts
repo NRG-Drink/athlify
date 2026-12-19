@@ -9,12 +9,7 @@ import type {
   SavedViewControls,
   SavedViewScope,
 } from '../saved-views/useSavedViews'
-import type {
-  GridFilters,
-  GridSavedView,
-  GridSavedViewData,
-  GridSortModel,
-} from './gridStateCodec'
+import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
 import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
 import type { GridColumnState } from './useGridColumnPreferences'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
@@ -46,6 +41,8 @@ export interface GridPageExtra<TExtra> {
   matches: (saved: TExtra, current: TExtra) => boolean
   /** Shows the extra state of an applied view; it writes its URL parameters into `params`. */
   apply: (saved: TExtra, params: URLSearchParams) => void
+  /** Returns the extra state to its defaults; it may remove its URL parameters from `params`. */
+  reset: (params: URLSearchParams) => void
 }
 
 export interface GridPageStateConfig<
@@ -137,8 +134,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   )
 
   const where = useMemo(
-    () =>
-      buildWhere?.({ from: fromFilter, to: toFilter, term: urlQuickFilter.trim() }) ?? null,
+    () => buildWhere?.({ from: fromFilter, to: toFilter, term: urlQuickFilter.trim() }) ?? null,
     [buildWhere, fromFilter, toFilter, urlQuickFilter],
   )
 
@@ -163,8 +159,11 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     } catch (error) {
       console.error(`Could not reset ${storageLabel} column preferences.`, error)
     }
-    writeUrl({ quick: '', from: '', to: '', grid: {}, sort: [] })
-  }, [columnStorageKey, showWrittenValue, storageLabel, writeUrl])
+    updateSearchParams((params) => {
+      extra?.reset(params)
+      return url.write(params, { quick: '', from: '', to: '', grid: {}, sort: [] })
+    })
+  }, [columnStorageKey, extra, showWrittenValue, storageLabel, updateSearchParams, url])
 
   const onGridStateChange = useCallback(
     (grid: Record<string, unknown>, sort: GridSortModel) => writeUrl({ grid, sort }),

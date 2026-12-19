@@ -5,6 +5,12 @@ import {
   parseDashboardPreferences,
 } from './features/dashboard/dashboardPreferences'
 
+import {
+  BODY_STATS_EXTRA_STORAGE_KEY,
+  BODY_STATS_PREFERENCES_STORAGE_KEY,
+  parseBodyStatsExtra,
+} from './features/body-stats/bodyStatsPreferences'
+
 /** Browser keys that were renamed, from old to new. */
 const renamedKeys = [
   ['athlify.bodystats.columns.v1', 'athlify.bodyStats.columns.v1'],
@@ -17,6 +23,19 @@ function splitDashboardPreferences(storage: Storage) {
   if (raw === null || storage.getItem(DASHBOARD_EXTRA_STORAGE_KEY) !== null) return
   storage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, JSON.stringify(parseDashboardExtra(raw)))
   storage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, JSON.stringify(parseDashboardPreferences(raw)))
+}
+
+/**
+ * The Body-Stats chart types and grouping move into a key of their own. The other preferences stay,
+ * including the single metric that an older version stored there.
+ */
+function splitBodyStatsPreferences(storage: Storage) {
+  const raw = storage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY)
+  if (raw === null || storage.getItem(BODY_STATS_EXTRA_STORAGE_KEY) !== null) return
+  const { chartKinds, chartGrouping, ...others } = JSON.parse(raw) as Record<string, unknown>
+  if (chartKinds === undefined && chartGrouping === undefined) return
+  storage.setItem(BODY_STATS_EXTRA_STORAGE_KEY, JSON.stringify(parseBodyStatsExtra(raw)))
+  storage.setItem(BODY_STATS_PREFERENCES_STORAGE_KEY, JSON.stringify(others))
 }
 
 /**
@@ -33,6 +52,7 @@ export function migratePageStorage() {
       storage.removeItem(oldKey)
     }
     splitDashboardPreferences(storage)
+    splitBodyStatsPreferences(storage)
   } catch (error) {
     console.error('Could not move the remembered page settings.', error)
   }
