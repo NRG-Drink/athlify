@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class ActivityConfiguration : IEntityTypeConfiguration<Activity>
+public sealed class ActivityConfiguration : IEntityTypeConfiguration<Activity>
 {
     public void Configure(EntityTypeBuilder<Activity> builder)
     {

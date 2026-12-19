@@ -4,7 +4,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Api.Domain.Maintenance;
 
 /// <summary>Client input for a <see cref="MaintenanceCycle"/>; exactly one of the two parents is set.</summary>
-public record MaintenanceCycleInput
+public sealed record MaintenanceCycleInput
 {
     [ID<Bike>]
     public int? BikeId { get; set; }

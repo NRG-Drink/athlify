@@ -1,3 +1,3 @@
 namespace Athlify.Api.Domain.Auth;
 
-public record SetupErrorResponse(IReadOnlyList<SetupError> Errors);
+public sealed record SetupErrorResponse(IReadOnlyList<SetupError> Errors);

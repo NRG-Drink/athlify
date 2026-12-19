@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class WahooConnectionConfiguration : IEntityTypeConfiguration<WahooConnection>
+public sealed class WahooConnectionConfiguration : IEntityTypeConfiguration<WahooConnection>
 {
     public void Configure(EntityTypeBuilder<WahooConnection> builder)
     {

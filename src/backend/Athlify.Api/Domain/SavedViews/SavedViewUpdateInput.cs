@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Athlify.Api.Domain.SavedViews;
 
 /// <summary>Client input for updating a <see cref="SavedView"/>.</summary>
-public record SavedViewUpdateInput
+public sealed record SavedViewUpdateInput
 {
     /// <summary>The new name; the view keeps its name when it is <c>null</c>.</summary>
     public string? Name { get; set; }

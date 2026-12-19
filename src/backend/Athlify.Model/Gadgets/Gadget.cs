@@ -6,7 +6,7 @@ using Athlify.Model.Events;
 namespace Athlify.Model.Gadgets;
 
 /// <summary>Additional equipment such as a bike computer or a heart-rate monitor.</summary>
-public class Gadget : Equipment
+public sealed class Gadget : Equipment
 {
     /// <summary>The bicycles this gadget is mounted on.</summary>
     public ICollection<Bike> Bikes { get; set; } = [];

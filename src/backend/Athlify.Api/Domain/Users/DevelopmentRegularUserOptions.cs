@@ -1,7 +1,7 @@
 namespace Athlify.Api.Domain.Users;
 
 /// <summary>Settings of the regular development account.</summary>
-public record DevelopmentRegularUserOptions
+public sealed record DevelopmentRegularUserOptions
 {
     public string FirstName { get; set; } = "Athlify";
     public string LastName { get; set; } = "User";

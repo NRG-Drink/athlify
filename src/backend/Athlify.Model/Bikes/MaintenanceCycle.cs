@@ -4,7 +4,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Model.Bikes;
 
 /// <summary>A maintenance schedule of exactly one bicycle or one gadget.</summary>
-public class MaintenanceCycle : Entity, IOwned
+public sealed class MaintenanceCycle : Entity, IOwned
 {
     public const int MaxNameLength = 100;
     public const int MaxDescriptionLength = 2000;

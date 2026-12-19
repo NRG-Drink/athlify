@@ -1,7 +1,7 @@
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>Request body of <c>POST /auth/setup</c>.</summary>
-public record SetupInput(
+public sealed record SetupInput(
     string? Token,
     string? Username,
     string? FirstName,

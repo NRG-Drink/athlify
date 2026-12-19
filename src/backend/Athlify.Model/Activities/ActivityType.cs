@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.Activities;
 
 /// <summary>A kind of ride each user defines for themselves; an activity may have none.</summary>
-public class ActivityType : UserListEntry
+public sealed class ActivityType : UserListEntry
 {
     public const string RoadKey = "road";
     public const string MountainKey = "mountain";

@@ -5,7 +5,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Api.Domain.Events;
 
 /// <summary>Client input for an <see cref="Event"/>; at most one of bike and gadget.</summary>
-public record EventInput
+public sealed record EventInput
 {
     public string Name { get; set; } = string.Empty;
 

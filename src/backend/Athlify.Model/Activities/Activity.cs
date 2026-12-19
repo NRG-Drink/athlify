@@ -6,7 +6,7 @@ using Athlify.Model.Tags;
 namespace Athlify.Model.Activities;
 
 /// <summary>One cycling session, or a merge of several; deleting is a soft delete.</summary>
-public class Activity : Entity, IOwned
+public sealed class Activity : Entity, IOwned
 {
     public const int MaxNameLength = 150;
     public const int MaxDescriptionLength = 2000;

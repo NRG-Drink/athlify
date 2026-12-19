@@ -1,9 +1,9 @@
-﻿using Athlify.Model.Users;
+using Athlify.Model.Users;
 using System.Security.Claims;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class CurrentUserFromHttpContext(IHttpContextAccessor httpContextAccessor) : ICurrentUser
+public sealed class CurrentUserFromHttpContext(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
     public int? UserId => GetUserIdFromHttpContext();
 

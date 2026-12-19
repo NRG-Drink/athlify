@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.Wahoo;
 
 /// <summary>A user's Wahoo connection; never exposed through the API.</summary>
-public class WahooConnection : Entity, IOwned
+public sealed class WahooConnection : Entity, IOwned
 {
     public int UserId { get; set; }
 

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace Athlify.Model.Database;
 
 /// <summary>Context factory for <c>dotnet ef</c>.</summary>
-public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AthlifyDbContext>
+public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AthlifyDbContext>
 {
     public AthlifyDbContext CreateDbContext(string[] args)
     {

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class BikeConfiguration : IEntityTypeConfiguration<Bike>
+public sealed class BikeConfiguration : IEntityTypeConfiguration<Bike>
 {
     public void Configure(EntityTypeBuilder<Bike> builder)
     {

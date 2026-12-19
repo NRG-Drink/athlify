@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
+public sealed class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
 {
     /// <summary>Longest stored <see cref="SavedView.Scope"/> name.</summary>
     private const int MaxScopeLength = 20;

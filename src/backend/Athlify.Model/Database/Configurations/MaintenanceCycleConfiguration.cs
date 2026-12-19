@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class MaintenanceCycleConfiguration : IEntityTypeConfiguration<MaintenanceCycle>
+public sealed class MaintenanceCycleConfiguration : IEntityTypeConfiguration<MaintenanceCycle>
 {
     public void Configure(EntityTypeBuilder<MaintenanceCycle> builder)
     {

@@ -18,7 +18,7 @@ namespace Athlify.Model.Database;
 // dotnet ef database update --connection "Data Source=C:\path\to\Athlify.db"
 
 /// <summary>Database context that enforces ownership for every owned entity.</summary>
-public class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurrentUser currentUser)
+public sealed class AthlifyDbContext(DbContextOptions<AthlifyDbContext> options, ICurrentUser currentUser)
     : DbContext(options)
 {
     public const string OwnerFilter = "Owner";

@@ -6,7 +6,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Model.Bikes;
 
 /// <summary>A bicycle in the Garage.</summary>
-public class Bike : Equipment
+public sealed class Bike : Equipment
 {
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>
     public ICollection<Gadget> Gadgets { get; set; } = [];

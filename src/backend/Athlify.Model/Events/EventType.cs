@@ -4,7 +4,7 @@ using Athlify.Model.Tags;
 namespace Athlify.Model.Events;
 
 /// <summary>A kind of Event each user defines for themselves; an Event may have none.</summary>
-public class EventType : UserListEntry
+public sealed class EventType : UserListEntry
 {
     public const string CrashKey = "crash";
     public const string InjuryKey = "injury";

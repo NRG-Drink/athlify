@@ -6,7 +6,7 @@ using Athlify.Model.Tags;
 namespace Athlify.Model.Events;
 
 /// <summary>A dated personal record such as a crash, an injury or a goal.</summary>
-public class Event : Entity, IOwned
+public sealed class Event : Entity, IOwned
 {
     public const int MaxNameLength = 100;
     public const int MaxDescriptionLength = 2000;

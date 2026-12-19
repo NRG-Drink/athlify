@@ -3,7 +3,7 @@ using Athlify.Model.Activities;
 namespace Athlify.Api.Domain.Wahoo;
 
 /// <summary>The user's choice for a possible duplicate; a ride without one stays for later.</summary>
-public record WahooRideDecisionInput
+public sealed record WahooRideDecisionInput
 {
     public string WahooWorkoutId { get; set; } = string.Empty;
     public WahooDecisionAction Action { get; set; }

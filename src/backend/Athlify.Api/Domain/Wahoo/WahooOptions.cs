@@ -1,7 +1,7 @@
 namespace Athlify.Api.Domain.Wahoo;
 
 /// <summary>Server settings of the Wahoo connection.</summary>
-public class WahooOptions
+public sealed class WahooOptions
 {
     public const string SectionName = "Wahoo";
 

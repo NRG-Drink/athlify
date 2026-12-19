@@ -7,7 +7,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Model.Tags;
 
 /// <summary>A label defined per user and shared by activities, bicycles, gadgets and Events.</summary>
-public class Tag : UserListEntry
+public sealed class Tag : UserListEntry
 {
     /// <summary>The colour the user chose; empty for an automatic one.</summary>
     public TagColor? Color { get; set; }

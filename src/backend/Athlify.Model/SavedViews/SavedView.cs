@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.SavedViews;
 
 /// <summary>A named saved view of a table or a Dashboard preset, stored per user.</summary>
-public class SavedView : Entity, IOwned
+public sealed class SavedView : Entity, IOwned
 {
     public const int MaxNameLength = 80;
 

@@ -1,7 +1,7 @@
 namespace Athlify.Api.Domain.Users;
 
 /// <summary>Configuration section <c>Athlify:DevelopmentUser</c>.</summary>
-public record DevelopmentUserOptions
+public sealed record DevelopmentUserOptions
 {
     public const string SectionName = "Athlify:DevelopmentUser";
 

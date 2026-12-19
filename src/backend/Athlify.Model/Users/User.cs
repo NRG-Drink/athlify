@@ -4,7 +4,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.Users;
 
 /// <summary>A user account.</summary>
-public class User : Entity
+public sealed class User : Entity
 {
     public string Username { get; set; } = string.Empty;
 

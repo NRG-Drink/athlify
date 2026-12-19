@@ -2,7 +2,7 @@ using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Users;
 
-public record CreateUserInput(
+public sealed record CreateUserInput(
     string Username,
     string FirstName,
     string LastName,

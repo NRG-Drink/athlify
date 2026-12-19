@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class HashService(IPasswordHasher<User> passwordHasher) : IHashService
+public sealed class HashService(IPasswordHasher<User> passwordHasher) : IHashService
 {
     /// <summary>PBKDF2-HMAC-SHA512 work factor of a password hash, fixed so no deployment can weaken it.</summary>
     public const int PasswordIterationCount = 220_000;

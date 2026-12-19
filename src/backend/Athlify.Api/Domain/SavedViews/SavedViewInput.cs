@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Athlify.Api.Domain.SavedViews;
 
 /// <summary>Client input for saving a <see cref="SavedView"/>.</summary>
-public record SavedViewInput
+public sealed record SavedViewInput
 {
     public SavedViewScope Scope { get; set; }
 

@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.Wahoo;
 
 /// <summary>A Wahoo ride the user chose never to import. Kept when Wahoo is disconnected.</summary>
-public class WahooSkippedWorkout : Entity, IOwned
+public sealed class WahooSkippedWorkout : Entity, IOwned
 {
     public int UserId { get; set; }
 

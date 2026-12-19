@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>Rehashes an outdated password hash after a successful sign-in.</summary>
-public class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> logger)
+public sealed class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> logger)
 {
     public async Task<string?> TryUpgradeAsync(
         AthlifyDbContext db,

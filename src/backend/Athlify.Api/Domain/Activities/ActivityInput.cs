@@ -5,7 +5,7 @@ using Athlify.Model.Gadgets;
 namespace Athlify.Api.Domain.Activities;
 
 /// <summary>Client input for an <see cref="Activity"/>; gadget and tag ids are complete sets.</summary>
-public record ActivityInput
+public sealed record ActivityInput
 {
     public DateTime Date { get; set; }
 

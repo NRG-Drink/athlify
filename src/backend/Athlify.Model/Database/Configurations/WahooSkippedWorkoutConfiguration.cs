@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class WahooSkippedWorkoutConfiguration : IEntityTypeConfiguration<WahooSkippedWorkout>
+public sealed class WahooSkippedWorkoutConfiguration : IEntityTypeConfiguration<WahooSkippedWorkout>
 {
     public void Configure(EntityTypeBuilder<WahooSkippedWorkout> builder)
     {

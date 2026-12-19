@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class GadgetConfiguration : IEntityTypeConfiguration<Gadget>
+public sealed class GadgetConfiguration : IEntityTypeConfiguration<Gadget>
 {
     public void Configure(EntityTypeBuilder<Gadget> builder)
     {
