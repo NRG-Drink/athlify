@@ -21,7 +21,7 @@ behind it (one type per file, comments, static classes, `=>` breaks) are in
 Athlify.Api/
 ├── Program.cs        # only Add…/Use…/Map… calls
 ├── Database/         # database registration, DatabaseOptions, startup migration
-├── Hosting/          # error handling, GraphQL server, frontend dev CORS, health endpoints, search engine blocking
+├── Hosting/          # error handling, GraphQL server and its error logger, telemetry, frontend dev CORS, health endpoints, search engine blocking
 └── Domain/
     ├── DomainServiceExtensions.cs   # calls every area's <X>ServiceExtensions
     ├── Common/       # used by most areas: errors, validation, user lists, extensions
@@ -120,6 +120,7 @@ has only the files it needs.
 | `XOptions` | class with `SectionName` | One configuration section, bound with `AddOptions<T>().BindConfiguration(T.SectionName)`. |
 | `XOptionsValidator` | `IValidateOptions<T>` | Option rules that data annotations cannot express. |
 | `XExtensions` | static extension class | Extension methods on a framework or model type. The only other static classes allowed. |
+| `XLog` | static partial extension class | The area's `[LoggerMessage]` log lines (`logger.SignedIn(userId)`), one per event, with an event id from the area's range. See [Logging](#logging). |
 
 ### Data shapes
 
@@ -196,6 +197,17 @@ Everything outside GraphQL is a minimal API endpoint:
   answers `500` with a problem details body without internal details. Catch
   only to undo something and rethrow, as the login does for its sign-in
   attempt.
+
+## Logging
+
+- A class that logs takes `ILogger<Self>` and calls the methods of its area's
+  `<Area>Log` class; no `logger.LogX("…")` calls with inline templates.
+- Event ids are grouped per area: Auth 1000s, Users 2000s, Wahoo 3000s,
+  GraphQL (`Hosting/GraphQLLog`) 4000s, Database 5000s.
+- Log where the outcome is decided, once: Wahoo failures at the catch that
+  turns them into the user's error code, admin events after the commit.
+- Levels belong in `appsettings.json` per category, not in code. Telemetry is
+  set up in `Hosting/TelemetryExtensions.cs`.
 
 ## Folders inside an area
 

@@ -410,6 +410,43 @@ the count is taken back afterwards if it was not one.
 - The numbers are the defaults; see
   [Configuration](../../CONFIGURATION.md) to change them.
 
+## Logging and telemetry
+
+The API logs each event once, as a `[LoggerMessage]` method of the area's
+`<Area>Log` class, with named values. It never logs passwords, hashes, JWTs,
+refresh tokens, Wahoo tokens, client secrets or connection strings; the only
+secret in a log line is the one-time setup token, which is how the operator
+receives it.
+
+| Event | Level | Values | Logged by |
+|---|---|---|---|
+| Unexpected GraphQL resolver error (no domain code) | Error | exception, operation, path | `GraphQLErrorLogger` |
+| Unexpected REST error | Error | exception | `UseExceptionHandler` |
+| Wahoo request failed | Warning | action, user, failure kind | `WahooConnections`, `WahooSync` |
+| Sign-in succeeded / signed out | Information | user (and token family) | `SessionEndpoints` |
+| Sign-in failed | Warning | user and client address; for an unknown username only the address | `SessionEndpoints` |
+| Refresh token reuse, token family revoked | Warning | user, token family | `TokenService` |
+| Sign-in limit reached | Warning | limit kind, client address | `SignInLimiter` |
+| Password changed, first Administrator created | Information | user | `UserMutation`, `FirstAdminCreator` |
+| User created or deleted, password reset, role changed | Information | acting Administrator, target user (and roles) | `UserAdminMutation` |
+| Startup checks, readiness failures | Warning / Error | migrations, exception | `DatabaseSchema`, `SetupState`, health endpoint |
+
+Domain errors (validation, not found, ownership) are expected and not logged. A
+password change, reset or role change revokes the user's sessions inside the
+same event; a logout or a detected reuse is the token family event, so there is
+no separate revocation line. Admin and password events are written after the
+transaction commits.
+
+Levels are set per category in `appsettings.json`: `Information` by default,
+`Warning` for `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore` (no SQL
+command lines) and `HotChocolate`.
+
+OpenTelemetry ([ADR-032](adr/ADR-032-opentelemetry-and-json-logs.md)) adds
+traces and metrics for ASP.NET Core, Hot Chocolate, Npgsql and the Wahoo
+`HttpClient`, exported over OTLP to the Aspire dashboard when the AppHost sets
+`OTEL_EXPORTER_OTLP_ENDPOINT`. The container images write JSON console lines
+(`Logging__Console__FormatterName=json`).
+
 ## Scalability
 
 - Current capacity: One PostgreSQL instance; lists are paged with at most 200
