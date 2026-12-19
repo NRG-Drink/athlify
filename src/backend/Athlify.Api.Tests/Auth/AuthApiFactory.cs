@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests.Auth;
@@ -19,6 +20,7 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
     public static readonly string RootPath = Path.Combine(Directory.GetCurrentDirectory(), "Auth");
     public virtual string ContentRootPath => RootPath;
     public Func<AthlifyDbContext> DbFactory { get; private set; } = () => throw new InvalidOperationException("DbFactory is not initialized.");
+    public CollectingLoggerProvider Log { get; } = new();
     protected virtual Action<AthlifyDbContext> SeedDbFunc { get; set; } = db => AddTestUser(db);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -43,6 +45,7 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
             services.RemoveAll<AthlifyDbContext>();
             services.RemoveAll<DbContext>();
             services
+                .AddSingleton<ILoggerProvider>(Log)
                 .Configure<JwtOptions>(context.Configuration.GetRequiredSection(JwtOptions.SectionName))
                 .AddScoped<TokenService>()
                 .AddScoped<CookieService>()

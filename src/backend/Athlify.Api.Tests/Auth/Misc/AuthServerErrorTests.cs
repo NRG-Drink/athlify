@@ -1,5 +1,6 @@
 using Athlify.Api.Domain.Auth;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Misc;
@@ -8,6 +9,8 @@ namespace Athlify.Api.Tests.Auth.Misc;
 [ClassDataSource<AuthApiTestFixture<MiscTestFactory>>(Shared = SharedType.None)]
 public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fixture)
 {
+    /// <summary>The logger category of the exception handler that <c>UseErrorHandling</c> adds.</summary>
+    private const string ExceptionHandlerCategory = "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware";
     private const string ProblemContentType = "application/problem+json";
     private const string HideUsers = "ALTER TABLE Users RENAME TO UsersUnavailable";
     private const string HideRefreshTokens = "ALTER TABLE RefreshTokens RENAME TO RefreshTokensUnavailable";
@@ -22,6 +25,7 @@ public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fix
         using var response = await fixture.Client.PostAsync("/auth/login", JsonContent.Create(new { username = "test", password = "test" }));
 
         await AssertProblemWithoutDetailsAsync(response);
+        await AssertExceptionLoggedAsync();
     }
 
     [Test]
@@ -32,6 +36,7 @@ public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fix
         using var response = await PostWithCookieAsync("/auth/refresh");
 
         await AssertProblemWithoutDetailsAsync(response);
+        await AssertExceptionLoggedAsync();
     }
 
     [Test]
@@ -42,6 +47,7 @@ public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fix
         using var response = await PostWithCookieAsync("/auth/logout");
 
         await AssertProblemWithoutDetailsAsync(response);
+        await AssertExceptionLoggedAsync();
     }
 
     private async Task BreakDatabaseAsync(string sql)
@@ -56,6 +62,10 @@ public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fix
         request.Headers.Add("Cookie", RefreshCookie);
         return await fixture.Client.SendAsync(request);
     }
+
+    private async Task AssertExceptionLoggedAsync()
+        => await Assert.That(fixture.Factory.Log.Entries)
+            .Contains(entry => entry.Category == ExceptionHandlerCategory && entry.Level == LogLevel.Error && entry.Exception is not null);
 
     private static async Task AssertProblemWithoutDetailsAsync(HttpResponseMessage response)
     {

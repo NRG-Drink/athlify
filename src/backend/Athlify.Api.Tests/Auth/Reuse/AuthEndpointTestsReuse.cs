@@ -1,4 +1,6 @@
+using Athlify.Api.Domain.Auth;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Reuse;
@@ -48,6 +50,10 @@ public class AuthEndpointTestsReuse(AuthApiTestFixture<ReuseTestFactory> fixture
         var (loginRT, loginRC, _) = await GetRtAndAtFromStateBag(nameof(Login_WithCorrectCredentials_ShouldGenerateAccessTokenAndSetRefreshTokenCookie));
         using var loginResponse = await RefreshTokenAsync(loginRC);
         await TestRefreshReject(loginResponse, loginRT);
+        await Assert.That(fixture.Factory.Log.Entries).Contains(entry =>
+            entry.Level == LogLevel.Warning
+            && entry.Category == typeof(TokenService).FullName
+            && entry.Message.StartsWith("Refresh token reuse detected for user ", StringComparison.Ordinal));
 
         var (refresh1RT, refresh1RC, _) = await GetRtAndAtFromStateBag(nameof(Refresh_WithValidRT_ShouldGenerateAccessTokenAndSetRefreshTokenCookie));
         using var refresh1Response = await RefreshTokenAsync(refresh1RC);
