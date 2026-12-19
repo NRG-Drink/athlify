@@ -29,11 +29,13 @@ export function ViewBarChipButton({
       bg={isSet ? 'colorPalette.subtle' : 'bg.panel'}
       borderColor={isSet ? 'colorPalette.emphasized' : 'border.emphasized'}
       rounded={docked ? 'l2' : 'full'}
+      minW="0"
+      flexShrink="1"
       {...(docked && {
         h: '11',
         w: 'full',
         minW: '0',
-        px: '1.5',
+        px: '1',
         flexDirection: 'column',
         alignItems: 'flex-start',
         gap: '0',
@@ -41,10 +43,22 @@ export function ViewBarChipButton({
       })}
       {...rest}
     >
-      <Text as="span" color="fg.muted" fontWeight="normal" fontSize={docked ? 'xs' : 'sm'}>
+      <Text
+        as="span"
+        color="fg.muted"
+        fontWeight="normal"
+        fontSize={docked ? 'xs' : 'sm'}
+        flexShrink="0"
+      >
         {label}
       </Text>{' '}
-      <Text as="span" fontWeight="semibold" truncate maxW={docked ? 'full' : '14rem'}>
+      <Text
+        as="span"
+        fontSize={docked ? 'xs' : 'sm'}
+        fontWeight="semibold"
+        truncate
+        maxW={docked ? 'full' : '14rem'}
+      >
         {value}
       </Text>
       {changed && (

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
+import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 import { PageActions } from '../../layouts/PageActions'
 import { PageActionsProvider } from '../../layouts/PageActionsProvider'
 import { PageActionsTarget } from '../../layouts/PageActionsTarget'
@@ -49,7 +50,11 @@ describe('PageActions', () => {
 
   it('moves to the target of its slot and keeps its state on the way', async () => {
     const user = userEvent.setup()
-    render(<Layout />)
+    render(
+      <ChakraProviderAthlify>
+        <Layout />
+      </ChakraProviderAthlify>,
+    )
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Gedrückt 0' }))
 
     for (const place of ['header', 'bar']) {

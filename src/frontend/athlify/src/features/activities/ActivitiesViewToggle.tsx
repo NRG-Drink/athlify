@@ -1,6 +1,7 @@
 import { Button, Flex } from '@chakra-ui/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LuCalendarDays, LuTable } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ACTIVITY_GRID_FILTERS_PARAM } from './activityQuery'
 import { activityFilterFields } from './activityFilters'
@@ -11,11 +12,9 @@ import {
 } from './lastActivitiesView'
 
 /** The URL parameters both views understand; the others (dates, sort, month) belong to one view. */
-const sharedFilterParams = [
-  ...Object.keys(activityFilterFields),
-  'q',
-  ACTIVITY_GRID_FILTERS_PARAM,
-]
+const sharedFilterParams = [...Object.keys(activityFilterFields), 'q', ACTIVITY_GRID_FILTERS_PARAM]
+
+const viewIcons = { table: LuTable, calendar: LuCalendarDays }
 
 export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
   const { t } = useTranslation()
@@ -37,17 +36,25 @@ export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
 
   return (
     <Flex role="group" aria-label={t('activities.view.label')} gap="1">
-      {(['table', 'calendar'] as const).map((view) => (
-        <Button
-          key={view}
-          size="xs"
-          variant={view === current ? 'solid' : 'outline'}
-          aria-pressed={view === current}
-          onClick={() => open(view)}
-        >
-          {t(`activities.view.${view}`)}
-        </Button>
-      ))}
+      {(['table', 'calendar'] as const).map((view) => {
+        const label = t(`activities.view.${view}`)
+        const ViewIcon = viewIcons[view]
+        return (
+          <Button
+            key={view}
+            size="xs"
+            h={{ base: '9', sm: '8' }}
+            minW="8"
+            variant={view === current ? 'solid' : 'outline'}
+            aria-pressed={view === current}
+            aria-label={label}
+            title={label}
+            onClick={() => open(view)}
+          >
+            <ViewIcon aria-hidden />
+          </Button>
+        )
+      })}
     </Flex>
   )
 }

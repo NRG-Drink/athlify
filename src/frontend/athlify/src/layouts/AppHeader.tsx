@@ -48,7 +48,7 @@ export function AppHeader() {
             </Text>
           )}
           <PrimaryNav dueCount={dueCount} />
-          <Flex ms="auto" align="center" gap="2">
+          <Flex ms="auto" align="center" gap={{ base: '1', sm: '2' }}>
             {docked && <PageActionsTarget slot="header" />}
             <UserMenu />
           </Flex>

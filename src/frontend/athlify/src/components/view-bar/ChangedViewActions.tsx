@@ -1,4 +1,4 @@
-import { Button, IconButton } from '@chakra-ui/react'
+import { Box, Button, IconButton } from '@chakra-ui/react'
 import { LuRotateCcw, LuSave } from 'react-icons/lu'
 import type { SavedViewTexts } from '../saved-views/savedViewTexts'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
@@ -7,7 +7,7 @@ interface ChangedViewActionsProps {
   views: SavedViewControls<{ id: string; name: string }>
   texts: SavedViewTexts
   onSave: () => void
-  /** Shows "reset" as an icon only, where space is short. */
+  /** Beside the chips: icons only below `xl`, and "reset" always, so the row stays one line. */
   compact: boolean
 }
 
@@ -17,9 +17,17 @@ export function ChangedViewActions({ views, texts, onSave, compact }: ChangedVie
 
   return (
     <>
-      <Button size="sm" onClick={onSave} disabled={!views.canSave || views.isSaving}>
+      <Button
+        size="sm"
+        aria-label={texts.save}
+        title={texts.save}
+        onClick={onSave}
+        disabled={!views.canSave || views.isSaving}
+      >
         <LuSave aria-hidden />
-        {texts.save}
+        <Box as="span" hideBelow={compact ? 'xl' : undefined}>
+          {texts.save}
+        </Box>
       </Button>
       {compact ? (
         <IconButton

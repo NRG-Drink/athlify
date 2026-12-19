@@ -1,3 +1,4 @@
+import { Flex } from '@chakra-ui/react'
 import { useCallback, useContext } from 'react'
 import { PageActionsContext, type PageActionSlot } from './PageActionsContext'
 
@@ -9,5 +10,15 @@ export function PageActionsTarget({ slot }: { slot: PageActionSlot }) {
     [register, slot],
   )
 
-  return <div ref={ref} style={{ display: 'contents' }} />
+  return (
+    <Flex
+      ref={ref}
+      align="center"
+      justify="flex-end"
+      wrap="wrap"
+      gap="2"
+      _empty={{ display: 'none' }}
+      css={{ '& > :empty': { display: 'none' } }}
+    />
+  )
 }

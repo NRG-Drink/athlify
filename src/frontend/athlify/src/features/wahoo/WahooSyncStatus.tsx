@@ -7,10 +7,16 @@ import { wahooErrorKeyForCode } from './wahooErrors'
 interface WahooSyncStatusProps {
   lastSyncAt: string | null | undefined
   lastSyncError: string | null | undefined
+  /** Keeps the text for screen readers only, where there is no room to show it. */
+  compact?: boolean
 }
 
 /** When the latest synchronization ran, or why it failed. */
-export function WahooSyncStatus({ lastSyncAt, lastSyncError }: WahooSyncStatusProps) {
+export function WahooSyncStatus({
+  lastSyncAt,
+  lastSyncError,
+  compact = false,
+}: WahooSyncStatusProps) {
   const { t } = useTranslation()
   const format = useFormat()
 
@@ -18,13 +24,13 @@ export function WahooSyncStatus({ lastSyncAt, lastSyncError }: WahooSyncStatusPr
     return (
       <Flex align="center" gap="1" textStyle="sm" color="fg.error">
         <LuTriangleAlert aria-hidden />
-        <Text>{t(wahooErrorKeyForCode(lastSyncError))}</Text>
+        <Text srOnly={compact}>{t(wahooErrorKeyForCode(lastSyncError))}</Text>
       </Flex>
     )
   }
 
   return (
-    <Text textStyle="sm" color="fg.muted">
+    <Text textStyle="sm" color="fg.muted" srOnly={compact}>
       {lastSyncAt
         ? t('wahoo.sync.last', { date: format.dateTime(lastSyncAt) })
         : t('wahoo.sync.never')}

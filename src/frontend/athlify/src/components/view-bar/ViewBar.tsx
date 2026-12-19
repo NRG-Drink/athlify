@@ -56,6 +56,7 @@ export function ViewBar<TItem extends { id: string; name: string }>({
             changed={changed}
             docked={docked}
             disabled={!ready}
+            {...(!docked && { flex: '1 1 6rem', maxW: 'max-content' })}
           />
         }
         content={(close) => (
@@ -100,7 +101,7 @@ export function ViewBar<TItem extends { id: string; name: string }>({
   )
 
   return (
-    <Box display={docked ? 'contents' : 'grid'} gap="2">
+    <Box display={docked ? 'contents' : 'grid'} gridTemplateColumns="minmax(0, 1fr)" gap="2">
       {docked ? (
         <ViewBarDock>
           {changed && (
@@ -116,7 +117,7 @@ export function ViewBar<TItem extends { id: string; name: string }>({
               flex="1"
               minW="0"
               gap="1.5"
-              templateColumns="minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.15fr)"
+              templateColumns="minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.2fr)"
             >
               {chips}
             </Grid>
@@ -124,10 +125,10 @@ export function ViewBar<TItem extends { id: string; name: string }>({
           </Flex>
         </ViewBarDock>
       ) : (
-        <Flex align="center" wrap="wrap" gap="2">
+        <Flex align="center" wrap={{ base: 'wrap', lg: 'nowrap' }} gap="2">
           {chips}
           {changedActions}
-          <Flex align="center" justify="flex-end" wrap="wrap" gap="2" ms="auto">
+          <Flex align="center" justify="flex-end" gap="2" ms="auto" flexShrink="0">
             <PageActionsTarget slot="header" />
             <PageActionsTarget slot="primary" />
           </Flex>

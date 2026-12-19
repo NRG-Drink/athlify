@@ -8,6 +8,8 @@ import { useRememberedSearch } from '../../../components/useRememberedSearch'
 import { Page, PageErrorState } from '../../../components/Page'
 import { QueryBoundary } from '../../../components/QueryBoundary'
 import { localeFor } from '../../../i18n/useFormat'
+import { PageActions } from '../../../layouts/PageActions'
+import { useDockedLayout } from '../../../layouts/useDockedLayout'
 import { equipmentLabel } from '../../../lib/equipment'
 import { dateFromKey, localDateKey } from '../../../lib/period'
 import { useFetchKey } from '../../../relay/useFetchKey'
@@ -338,12 +340,11 @@ export function ActivitiesCalendarPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
   const restored = useRememberedSearch(ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY)
+  const docked = useDockedLayout()
+  const viewToggle = <ActivitiesViewToggle current="calendar" />
   return (
-    <Page
-      title={t('nav.activities')}
-      hideTitle
-      actions={<ActivitiesViewToggle current="calendar" />}
-    >
+    <Page title={t('nav.activities')} hideTitle actions={docked ? undefined : viewToggle}>
+      {docked && <PageActions slot="header">{viewToggle}</PageActions>}
       <QueryBoundary
         onRetry={retry}
         fallback={

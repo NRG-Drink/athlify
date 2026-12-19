@@ -47,11 +47,12 @@ export function GridToolbar({
           h={{ base: '11', sm: '9' }}
           minW={{ base: '11', sm: '9' }}
           aria-label={addLabel}
+          title={addLabel}
           onClick={onCreate}
           loading={isCreating}
         >
           <LuPlus aria-hidden />
-          <Box as="span" hideBelow="sm">
+          <Box as="span" hideBelow="xl">
             {addLabel}
           </Box>
         </Button>

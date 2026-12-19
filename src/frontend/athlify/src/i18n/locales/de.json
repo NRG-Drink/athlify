@@ -1308,7 +1308,6 @@
       },
       "sync": {
         "action": "Wahoo synchronisieren",
-        "shortAction": "Sync",
         "now": "Synchronisieren",
         "connect": "Wahoo verbinden",
         "details": "Details",

@@ -1,10 +1,11 @@
 import { Box, Button, Flex, Link } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuRefreshCw } from 'react-icons/lu'
+import { LuPlug, LuRefreshCw } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Link as RouterLink } from 'react-router-dom'
 import { QueryBoundary } from '../../components/QueryBoundary'
+import { useFormat } from '../../i18n/useFormat'
 import { paths } from '../../navigation/paths'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { WahooSyncDialog } from './WahooSyncDialog'
@@ -30,6 +31,7 @@ interface ContentProps {
 
 function Content({ fetchKey, refresh, onImported }: ContentProps) {
   const { t } = useTranslation()
+  const format = useFormat()
   const { wahooStatus } = useLazyLoadQuery<WahooSyncActionQuery>(
     query,
     {},
@@ -40,9 +42,15 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
   if (!wahooStatus?.configured) return null
 
   if (!wahooStatus.connected && !open) {
+    const label = t('wahoo.sync.connect')
     return (
-      <Button size="sm" variant="outline" asChild>
-        <RouterLink to={paths.settings}>{t('wahoo.sync.connect')}</RouterLink>
+      <Button size="sm" variant="outline" px={{ base: '0', xl: '3.5' }} asChild>
+        <RouterLink to={paths.settings} aria-label={label} title={label}>
+          <LuPlug aria-hidden />
+          <Box as="span" hideBelow="xl">
+            {label}
+          </Box>
+        </RouterLink>
       </Button>
     )
   }
@@ -50,6 +58,7 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
   return (
     <Flex align="center" gap="2" wrap="wrap">
       <WahooSyncStatus
+        compact
         lastSyncAt={wahooStatus.lastSyncAt}
         lastSyncError={wahooStatus.lastSyncError}
       />
@@ -61,15 +70,18 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
       <Button
         size="sm"
         variant="outline"
+        px={{ base: '0', xl: '3.5' }}
         aria-label={t('wahoo.sync.action')}
+        title={
+          wahooStatus.lastSyncAt
+            ? t('wahoo.sync.last', { date: format.dateTime(wahooStatus.lastSyncAt) })
+            : t('wahoo.sync.action')
+        }
         onClick={() => setOpen(true)}
       >
         <LuRefreshCw aria-hidden />
-        <Box as="span" hideBelow="sm">
+        <Box as="span" hideBelow="xl">
           {t('wahoo.sync.action')}
-        </Box>
-        <Box as="span" hideFrom="sm">
-          {t('wahoo.sync.shortAction')}
         </Box>
       </Button>
       {open && (
