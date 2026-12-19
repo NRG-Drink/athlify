@@ -1,6 +1,6 @@
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Hosting;
 
-public static class SearchEngineBlocking
+public static class SearchEngineBlockingExtensions
 {
     /// <summary>The value of the <c>X-Robots-Tag</c> header on every response.</summary>
     public const string RobotsTagValue = "noindex, nofollow, noarchive";

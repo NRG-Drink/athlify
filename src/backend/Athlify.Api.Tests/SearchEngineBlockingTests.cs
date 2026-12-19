@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Common;
+using Athlify.Api.Hosting;
 using System.Net;
 using TUnit.AspNetCore;
 
@@ -21,7 +21,7 @@ public class SearchEngineBlockingTests : WebApplicationTest<WebRootWebApplicatio
 
         using var response = await client.GetAsync(path);
 
-        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlocking.RobotsTagValue);
+        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlockingExtensions.RobotsTagValue);
     }
 
     [Test]
@@ -32,7 +32,7 @@ public class SearchEngineBlockingTests : WebApplicationTest<WebRootWebApplicatio
 
         using var response = await client.SendAsync(request);
 
-        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlocking.RobotsTagValue);
+        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlockingExtensions.RobotsTagValue);
     }
 
     [Test]
@@ -43,7 +43,7 @@ public class SearchEngineBlockingTests : WebApplicationTest<WebRootWebApplicatio
         using var response = await client.PostAsync("/graphql", new StringContent("{}"));
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlocking.RobotsTagValue);
+        await Assert.That(response.Headers.GetValues("X-Robots-Tag")).Contains(SearchEngineBlockingExtensions.RobotsTagValue);
     }
 
     [Test]

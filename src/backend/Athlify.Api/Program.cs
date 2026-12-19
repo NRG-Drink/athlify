@@ -1,6 +1,5 @@
 using Athlify.Api.Database;
 using Athlify.Api.Domain;
-using Athlify.Api.Domain.Common;
 using Athlify.Api.Hosting;
 
 public partial class Program
