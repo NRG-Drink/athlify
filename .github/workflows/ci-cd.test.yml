@@ -37,7 +37,7 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   NODE_VERSION: 24
-  DOTNET_VERSION: 10.0.x
+  DOTNET_VERSION: 11.0.x
   FRONTEND_DIR: src/frontend/athlify
 
 jobs:
