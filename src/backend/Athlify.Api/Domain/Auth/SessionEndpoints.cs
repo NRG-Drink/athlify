@@ -21,7 +21,8 @@ public sealed class SessionEndpoints
         [FromServices] IHashService hashService,
         [FromServices] PasswordUpgrade passwordUpgrade,
         [FromServices] SignInLimiter signInLimiter,
-        [FromServices] AthlifyDbContext db)
+        [FromServices] AthlifyDbContext db,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
         {
@@ -44,7 +45,7 @@ public sealed class SessionEndpoints
                 var dbUser = await db.Users
                     .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(u => u.Username == input.Username);
+                    .FirstOrDefaultAsync(u => u.Username == input.Username, cancellationToken);
 
                 var verification = hashService.VerifyPassword(input.Password, dbUser?.PasswordHash);
                 if (verification == PasswordVerificationResult.Failed)
@@ -56,11 +57,11 @@ public sealed class SessionEndpoints
                 var storedHash = dbUser!.PasswordHash;
                 if (verification == PasswordVerificationResult.SuccessRehashNeeded)
                 {
-                    storedHash = await passwordUpgrade.TryUpgradeAsync(db, dbUser, input.Password, httpContext.RequestAborted)
+                    storedHash = await passwordUpgrade.TryUpgradeAsync(db, dbUser, input.Password, cancellationToken)
                         ?? storedHash;
                 }
 
-                var refreshToken = await tokenService.TryGenerateRefreshTokenAsync(dbUser, ipAddress, storedHash);
+                var refreshToken = await tokenService.TryGenerateRefreshTokenAsync(dbUser, ipAddress, storedHash, cancellationToken);
                 if (refreshToken is not null)
                 {
                     cookieService.SetRefreshTokenCookie(httpContext, refreshToken);
@@ -70,37 +71,27 @@ public sealed class SessionEndpoints
 
             return Results.Unauthorized();
         }
-        catch (Exception)
+        catch
         {
             signIn.Abandon();
-            var error = new Exception("An error occurred while processing the request.");
-            return Results.InternalServerError(error);
+            throw;
         }
     }
 
     public async Task<IResult> RefreshAsync(
         HttpContext httpContext,
         [FromServices] TokenService tokenService,
-        [FromServices] CookieService cookieService)
+        [FromServices] CookieService cookieService,
+        CancellationToken cancellationToken)
     {
-        try
-        {
-            var (rotatedRefreshToken, user) = await tokenService.RotateRefreshTokenOrThrow(httpContext);
-            var accessToken = tokenService.GenerateAccessToken(user);
-
-            cookieService.SetRefreshTokenCookie(httpContext, rotatedRefreshToken);
-
-            return Results.Ok(accessToken);
-        }
-        catch (UnauthorizedAccessException)
+        var session = await tokenService.RotateRefreshTokenAsync(httpContext, cancellationToken);
+        if (session is null)
         {
             return Results.Unauthorized();
         }
-        catch (Exception)
-        {
-            var error = new Exception("An error occurred while processing the request.");
-            return Results.InternalServerError(error);
-        }
+
+        cookieService.SetRefreshTokenCookie(httpContext, session.RefreshToken);
+        return Results.Ok(tokenService.GenerateAccessToken(session.User));
     }
 
     public async Task<IResult> LogoutAsync(
@@ -109,34 +100,22 @@ public sealed class SessionEndpoints
         [FromServices] CookieService cookieService,
         [FromServices] IpService ipService,
         [FromServices] IHashService hashService,
-        [FromServices] AthlifyDbContext db)
+        [FromServices] AthlifyDbContext db,
+        CancellationToken cancellationToken)
     {
-        try
+        var refreshToken = cookieService.GetRefreshTokenCookie(httpContext);
+        if (refreshToken is not null)
         {
-            var refreshToken = cookieService.GetRefreshTokenCookie(httpContext);
-            if (refreshToken is not null)
+            var tokenHash = hashService.HashToken(refreshToken);
+            var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
+            if (stored is not null)
             {
                 var ip = ipService.GetIpAddress(httpContext);
-                var oldTokenHash = hashService.HashToken(refreshToken);
-                var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == oldTokenHash);
-                if (stored is not null)
-                {
-                    await tokenService.RevokeTokenFamily(stored.FamilyId, ip, RefreshToken.RevokeReason.Logout);
-                }
+                await tokenService.RevokeTokenFamilyAsync(stored.FamilyId, ip, RefreshToken.RevokeReason.Logout, cancellationToken);
             }
+        }
 
-            cookieService.DeleteRefreshTokenCookie(httpContext);
-
-            return Results.Ok();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Results.Unauthorized();
-        }
-        catch (Exception)
-        {
-            var error = new Exception("An error occurred while processing the request.");
-            return Results.InternalServerError(error);
-        }
+        cookieService.DeleteRefreshTokenCookie(httpContext);
+        return Results.Ok();
     }
 }

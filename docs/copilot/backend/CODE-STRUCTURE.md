@@ -21,7 +21,7 @@ behind it (one type per file, comments, static classes, `=>` breaks) are in
 Athlify.Api/
 ├── Program.cs        # only Add…/Use…/Map… calls
 ├── Database/         # database registration, DatabaseOptions, startup migration
-├── Hosting/          # GraphQL server, frontend dev CORS, health endpoints, search engine blocking
+├── Hosting/          # error handling, GraphQL server, frontend dev CORS, health endpoints, search engine blocking
 └── Domain/
     ├── DomainServiceExtensions.cs   # calls every area's <X>ServiceExtensions
     ├── Common/       # used by most areas: errors, validation, user lists, extensions
@@ -188,6 +188,14 @@ Everything outside GraphQL is a minimal API endpoint:
   `MapImageEndpoints`).
 - Routes without logic (health) stay lambdas in a static `…Extensions` class
   in `Hosting/`.
+- Every handler takes a `CancellationToken` and passes it to the database.
+- Handlers return results for expected outcomes (`Results.Unauthorized()`,
+  `Results.NotFound()`) and services return `null` or a result record for
+  them, not an exception. Handlers do not catch unexpected exceptions: the
+  exception handler in `Hosting/ErrorHandlingExtensions` logs them and
+  answers `500` with a problem details body without internal details. Catch
+  only to undo something and rethrow, as the login does for its sign-in
+  attempt.
 
 ## Folders inside an area
 

@@ -52,7 +52,7 @@ src/backend/
 ├── Athlify.Api/
 │   ├── Program.cs                  # only calls the Add…/Use…/Map… extension methods below
 │   ├── Database/                   # DbContext (not pooled), DatabaseOptions, startup migration, DatabaseSchema
-│   ├── Hosting/                    # GraphQL server and limits, frontend dev CORS, health endpoints, search engine blocking
+│   ├── Hosting/                    # exception handler with problem details, GraphQL server and limits, frontend dev CORS, health endpoints, search engine blocking
 │   ├── Domain/
 │   │   ├── DomainServiceExtensions.cs  # calls each area's <X>ServiceExtensions
 │   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, UserLists, extensions

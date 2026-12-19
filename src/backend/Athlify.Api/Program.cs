@@ -9,11 +9,13 @@ public partial class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.AddAthlifyDatabase();
         builder.Services
+            .AddErrorHandling()
             .AddAthlifyGraphQL()
             .AddFrontendDevCors()
             .AddDomainServices();
 
         var app = builder.Build();
+        app.UseErrorHandling();
         app.UseSearchEngineBlocking();
         app.MapDomainEndpoints();
         await app.InitializeDatabaseAsync();
