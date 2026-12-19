@@ -323,7 +323,10 @@ fails the suite, but it does not prove a migration applies to PostgreSQL.
 - `InitialSavedViews` copies the six Initial presets into a new user's Saved
   views in the same transaction that creates the user (`createUser` and the
   development provisioner); the migration `SeedInitialDashboardViews` did so
-  once for existing users
+  once for existing users. They are written in version 2 of the Dashboard
+  payload, with the default table columns and chart;
+  `UpgradeInitialDashboardViews` rewrote the presets that were still exactly as
+  seeded and left renamed or changed ones alone
   ([ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)).
 - The target entities and relationships are defined in the ERD in
   [`data-model.md`](../../concept/data-model.md#entity-relationship-diagram)
