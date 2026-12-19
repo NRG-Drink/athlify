@@ -1,5 +1,6 @@
 using Athlify.Api.Database;
 using Athlify.Model.Database;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Athlify.Api.Hosting;
 
@@ -13,9 +14,9 @@ public static class HealthEndpointExtensions
     }
 
     private static async Task<IResult> CheckReadinessAsync(
-        AthlifyDbContext db,
-        DatabaseSchema schema,
-        ILogger<DatabaseSchema> logger,
+        [FromServices] AthlifyDbContext db,
+        [FromServices] DatabaseSchema schema,
+        [FromServices] ILogger<DatabaseSchema> logger,
         CancellationToken cancellationToken)
     {
         try

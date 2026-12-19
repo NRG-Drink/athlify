@@ -41,6 +41,12 @@ boundary, for several runtime implementations, for a test that must replace
 the service and has no other seam, or for a contract between projects
 (details in `docs/copilot/backend/CODE-STRUCTURE.md`).
 
+In REST endpoint handlers, mark every parameter with its source:
+`[FromRoute]`, `[FromQuery]`, `[FromBody]` or `[FromServices]`
+(`HttpContext`, `HttpRequest` and `CancellationToken` need none). GraphQL
+resolvers use no binding attributes, and Hot Chocolate's `[Service]` is never
+used in REST handlers.
+
 In C#, put each type (class, record, struct, enum, interface) in its own
 file, named after the type. This also applies to test projects, including
 factories and helpers. A nested private class stays inside its owner.

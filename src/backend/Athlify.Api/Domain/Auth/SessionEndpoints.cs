@@ -1,6 +1,7 @@
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
@@ -12,15 +13,15 @@ public sealed class SessionEndpoints
     private const int MaxAttempts = 2;
 
     public async Task<IResult> LoginAsync(
-        LoginInput input,
+        [FromBody] LoginInput input,
         HttpContext httpContext,
-        TokenService tokenService,
-        CookieService cookieService,
-        IpService ipService,
-        IHashService hashService,
-        PasswordUpgrade passwordUpgrade,
-        SignInLimiter signInLimiter,
-        AthlifyDbContext db)
+        [FromServices] TokenService tokenService,
+        [FromServices] CookieService cookieService,
+        [FromServices] IpService ipService,
+        [FromServices] IHashService hashService,
+        [FromServices] PasswordUpgrade passwordUpgrade,
+        [FromServices] SignInLimiter signInLimiter,
+        [FromServices] AthlifyDbContext db)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
         {
@@ -79,8 +80,8 @@ public sealed class SessionEndpoints
 
     public async Task<IResult> RefreshAsync(
         HttpContext httpContext,
-        TokenService tokenService,
-        CookieService cookieService)
+        [FromServices] TokenService tokenService,
+        [FromServices] CookieService cookieService)
     {
         try
         {
@@ -104,11 +105,11 @@ public sealed class SessionEndpoints
 
     public async Task<IResult> LogoutAsync(
         HttpContext httpContext,
-        TokenService tokenService,
-        CookieService cookieService,
-        IpService ipService,
-        IHashService hashService,
-        AthlifyDbContext db)
+        [FromServices] TokenService tokenService,
+        [FromServices] CookieService cookieService,
+        [FromServices] IpService ipService,
+        [FromServices] IHashService hashService,
+        [FromServices] AthlifyDbContext db)
     {
         try
         {

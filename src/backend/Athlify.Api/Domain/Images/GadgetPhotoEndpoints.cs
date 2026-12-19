@@ -1,5 +1,6 @@
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Images;
@@ -7,10 +8,10 @@ namespace Athlify.Api.Domain.Images;
 public sealed class GadgetPhotoEndpoints
 {
     public async Task<IResult> GetAsync(
-        Guid uid,
+        [FromRoute] Guid uid,
         HttpContext context,
-        AthlifyDbContext db,
-        ImageUploadReader reader,
+        [FromServices] AthlifyDbContext db,
+        [FromServices] ImageUploadReader reader,
         CancellationToken cancellationToken)
     {
         var photo = await db.GadgetPhotos
@@ -24,10 +25,10 @@ public sealed class GadgetPhotoEndpoints
     }
 
     public async Task<IResult> PutAsync(
-        Guid uid,
+        [FromRoute] Guid uid,
         HttpRequest request,
-        AthlifyDbContext db,
-        ImageUploadReader reader,
+        [FromServices] AthlifyDbContext db,
+        [FromServices] ImageUploadReader reader,
         CancellationToken cancellationToken)
     {
         var (upload, error) = await reader.ReadAsync(request, cancellationToken);
@@ -67,8 +68,8 @@ public sealed class GadgetPhotoEndpoints
     }
 
     public async Task<IResult> DeleteAsync(
-        Guid uid,
-        AthlifyDbContext db,
+        [FromRoute] Guid uid,
+        [FromServices] AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
         var gadgetId = await db.Gadgets

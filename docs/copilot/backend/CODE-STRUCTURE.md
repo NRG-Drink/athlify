@@ -175,8 +175,14 @@ Everything outside GraphQL is a minimal API endpoint:
   `PutAsync`, `DeleteAsync`. Handlers for an action are named after the
   action: `LoginAsync`, `GetStatusAsync`, `SetupAsync`. Every handler ends in
   `Async`; there is no `Handle` prefix.
-- Handlers take their services as parameters; minimal APIs inject them
-  without an attribute.
+- Handlers take their services as parameters, and every parameter names its
+  source: `[FromRoute]` for route values, `[FromQuery]` for the query string,
+  `[FromBody]` for the input record and `[FromServices]` for services, all
+  from `Microsoft.AspNetCore.Mvc`. `HttpContext`, `HttpRequest` and
+  `CancellationToken` have no attribute; the framework binds them by type.
+  Never use Hot Chocolate's `[Service]` here: minimal APIs ignore it.
+- GraphQL resolvers (`XQuery`, `XMutation`, `XObjectType`) use no binding
+  attributes; Hot Chocolate injects registered services by type.
 - The class is a singleton registered in `<Area>ServiceExtensions`, which also
   maps its routes in a `Map…Endpoints()` method (`MapAuthEndpoints`,
   `MapImageEndpoints`).

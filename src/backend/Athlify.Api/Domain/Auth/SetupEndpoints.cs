@@ -2,6 +2,7 @@ using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Users;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Athlify.Api.Domain.Auth;
 
@@ -14,8 +15,8 @@ public sealed class SetupEndpoints
 
     public async Task<IResult> GetStatusAsync(
         HttpContext httpContext,
-        SetupState setupState,
-        AthlifyDbContext db)
+        [FromServices] SetupState setupState,
+        [FromServices] AthlifyDbContext db)
     {
         httpContext.Response.Headers.CacheControl = "no-store";
         var initialized = await setupState.IsInitializedAsync(db, httpContext.RequestAborted);
@@ -23,14 +24,14 @@ public sealed class SetupEndpoints
     }
 
     public async Task<IResult> SetupAsync(
-        SetupInput input,
+        [FromBody] SetupInput input,
         HttpContext httpContext,
-        SetupState setupState,
-        UserAdminValidation validation,
-        FirstAdminCreator creator,
-        IpService ipService,
-        SignInLimiter limiter,
-        AthlifyDbContext db)
+        [FromServices] SetupState setupState,
+        [FromServices] UserAdminValidation validation,
+        [FromServices] FirstAdminCreator creator,
+        [FromServices] IpService ipService,
+        [FromServices] SignInLimiter limiter,
+        [FromServices] AthlifyDbContext db)
     {
         var cancellationToken = httpContext.RequestAborted;
         if (await setupState.IsInitializedAsync(db, cancellationToken))
