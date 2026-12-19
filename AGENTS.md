@@ -14,23 +14,43 @@ overrides any default attribution a tool suggests.
 
 ## Code conventions
 
+The backend formatting and code-style settings are in
+`src/backend/.editorconfig`. Visual Studio and Rider show them as hints; the
+build does not enforce them. Format changed C# files with
+`dotnet format src/backend/Athlify.slnx` before committing.
+
 Write a code comment only when the thing it describes is not logic: a type,
 a property or field, an enum member, a constant, a configuration option or a
-command to run. Give it a short `<summary>` or one line. Do not comment logic
-(methods, constructors, branches, queries, rules or lambdas): name the code
-so it reads on its own, and remove comments that restate what the code does.
+command to run. Keep it to one short line (`/// <summary>…</summary>` or
+`//`), not a prose paragraph, and drop it when the name already says it. Do
+not comment logic (methods, constructors, branches, queries, rules or
+lambdas): name the code so it reads on its own, and remove comments that
+restate what the code does. A non-obvious value belongs in a named constant
+or option with a one-line comment, not in a comment next to the call.
 
-Avoid static classes. Use one only when it is really necessary, such as an
-extension method container, which C# requires to be static. Everything else
-(resolvers, services, validators, helpers, nodes) is an instance class, and
-classes with dependencies receive them through dependency injection.
-HotChocolate split object type classes (`[ObjectType<T>]` with a partial
-`Configure` method) must be static; HotChocolate reports HC0081 otherwise.
+Avoid static classes. Use one only for an extension method container, which
+C# requires to be static. Everything else (resolvers, services, validators,
+helpers, nodes, test helpers) is an instance class, and classes with
+dependencies receive them through dependency injection. HotChocolate split
+object type classes (`[ObjectType<T>]` with a partial `Configure` method)
+must be static; HotChocolate reports HC0081 otherwise.
 
-In C#, put each class in its own file, named after the class. This also applies
-to test projects, including factories and helpers. A nested private class stays
-inside its owner, and an interface may share the file of its implementation.
-Split older files when you work on them, not as a separate sweep.
+In C#, put each type (class, record, struct, enum, interface) in its own
+file, named after the type. This also applies to test projects, including
+factories and helpers. A nested private class stays inside its owner.
+
+Each backend area under `src/backend/Athlify.Api/Domain/<Area>/` uses the
+same file names, as far as the area needs them: `<X>Query`, `<X>Mutation`,
+`<X>Node`, `<X>Crud`, `<X>Input`, `<X>Validation`, `<X>ObjectType`,
+`<X>DataLoader`, `<X>Endpoints` (REST) and `<X>ServiceExtensions` (DI
+registration). `Program.cs` only calls these `Add…`, `Use…` and `Map…`
+extension methods.
+
+Options are read one way: an options class with
+`public const string SectionName`, registered with
+`AddOptions<T>().BindConfiguration(T.SectionName)` (plus validation where it
+has rules) and consumed through `IOptions<T>`. Do not read configuration
+values with `GetValue` or `GetSection` in services.
 
 In C#, when an expression-bodied member (`=>`) needs a line break, break before
 the arrow: `=>` starts the next line and does not end the declaring line. A
