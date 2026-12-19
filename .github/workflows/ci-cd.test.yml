@@ -70,7 +70,7 @@ jobs:
           --coverage
           --coverage-output-format cobertura
           --results-directory "${{ github.workspace }}/.test-results/data/${{ matrix.project }}"
-          --treenode-filter "/*/*/*/*[Category!=NotRunInPipeline]"
+          --treenode-filter "/*/*/*/*[Category!=#External]"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
