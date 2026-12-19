@@ -57,6 +57,7 @@ const config: GridPageStateConfig<
   viewStorageKey: 'athlify.bodyStats.view.v1',
   savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',
+  widthKey: 'bodyStats',
   buildWhere: buildBodyStatsWhere,
 }
 

@@ -264,6 +264,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`data-model.md`](concept/data-model.md) and
   [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
+**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it with a toggle in the table
+  toolbar, which shows from 1280 px; the browser remembers it per page, and a Saved View also
+  stores it. Views saved earlier leave the width as it is. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
+
 **Form** — A user interface for entering or editing data.
 
 ## G — L

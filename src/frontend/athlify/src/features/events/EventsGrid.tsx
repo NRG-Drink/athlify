@@ -3,6 +3,7 @@ import type { GridApi } from 'ag-grid-community'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useMutation, useRelayEnvironment } from 'react-relay'
+import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -341,34 +342,36 @@ export function EventsGrid({
         onCreate={createEvent}
         onColumnVisibleChange={setColumnVisible}
       />
-      <InfiniteAgGridTable<EventsRow>
-        ariaLabel={t('events.table.caption')}
-        localeNamespace="events"
-        datasource={datasource}
-        getRowId={({ data }) => data?.id}
-        columnDefs={columnDefs}
-        loading={loading}
-        pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
-        onGridReady={({ api }) => {
-          setGridApi(api)
-          restoreColumnState(api)
-          applyUrlState(api)
-        }}
-        onFilterChanged={({ api }) =>
-          handleGridFilterChanged(
-            api,
-            () => saveGridState(api),
-            'Could not clear no-op event filters.',
-          )
-        }
-        onSortChanged={({ api }) => saveGridState(api)}
-        onCellValueChanged={onCellValueChanged}
-        onColumnMoved={({ api }) => persistColumnState(api)}
-        onColumnVisible={({ api }) => persistColumnState(api)}
-        onColumnResized={({ api, finished }) => {
-          if (finished) persistColumnState(api)
-        }}
-      />
+      <FullWidthBleed page="events">
+        <InfiniteAgGridTable<EventsRow>
+          ariaLabel={t('events.table.caption')}
+          localeNamespace="events"
+          datasource={datasource}
+          getRowId={({ data }) => data?.id}
+          columnDefs={columnDefs}
+          loading={loading}
+          pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+          onGridReady={({ api }) => {
+            setGridApi(api)
+            restoreColumnState(api)
+            applyUrlState(api)
+          }}
+          onFilterChanged={({ api }) =>
+            handleGridFilterChanged(
+              api,
+              () => saveGridState(api),
+              'Could not clear no-op event filters.',
+            )
+          }
+          onSortChanged={({ api }) => saveGridState(api)}
+          onCellValueChanged={onCellValueChanged}
+          onColumnMoved={({ api }) => persistColumnState(api)}
+          onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnResized={({ api, finished }) => {
+            if (finished) persistColumnState(api)
+          }}
+        />
+      </FullWidthBleed>
     </Box>
   )
 }

@@ -187,7 +187,8 @@
       "openMenuWithDue_other": "Menü öffnen, {{count}} Wartungsintervalle fällig",
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
-      "colorMode": "Farbmodus wechseln"
+      "colorMode": "Farbmodus wechseln",
+      "fullWidth": "Volle Bildschirmbreite"
     },
     "page": {
       "loading": "Wird geladen …",
