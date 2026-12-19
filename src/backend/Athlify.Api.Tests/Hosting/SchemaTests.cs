@@ -3,32 +3,53 @@ namespace Athlify.Api.Tests.Hosting;
 /// <summary>The API contract: domain types are exposed, server-owned and secret fields are not.</summary>
 public class SchemaTests : WebApiTestBase
 {
-    // TODO: Re-enable these tests once the schema is stable and we can rely on it not changing frequently.
-    //[Test]
-    //public async Task SchemaExposesTheDomainButNoOwnerOrSecretFields()
-    //{
-    //    var sdl = await Factory.CreateClient().GetStringAsync("/graphql?sdl");
+    /// <summary>Fields that hold an owner, a secret or server-only state and must never be part of the schema.</summary>
+    private static readonly string[] HiddenFields =
+    [
+        "userId", "passwordHash", "normalizedName", "deletedAt", "mergeId",
+        "accessToken", "refreshToken", "tokenHash", "tokenExpiresAt", "clientSecret", "wahooUserId",
+    ];
 
-    //    foreach (var type in new[] { "User", "BodyStats", "Tag", "Bike", "Gadget", "MaintenanceCycle", "Activity", "Event" })
-    //    {
-    //        await Assert.That(sdl).Contains($"type {type} implements Node");
-    //    }
+    /// <summary>Entities that only the server reads.</summary>
+    private static readonly string[] HiddenTypes = ["RefreshToken", "WahooConnection", "WahooCredentials", "WahooSkippedWorkout"];
 
-    //    foreach (var enumType in new[] { "ActivityType", "EventType", "Source", "Language" })
-    //    {
-    //        await Assert.That(sdl).Contains($"enum {enumType} ");
-    //    }
+    [Test]
+    public async Task DomainTypesAreNodes()
+    {
+        var sdl = await FetchSdl();
 
-    //    // Fields (and filter or sort fields) are written as "  name:" at the start of a line; arguments are not.
-    //    foreach (var hidden in new[] { "userId", "passwordHash", "normalizedName", "deletedAt", "mergeId", "accessToken" })
-    //    {
-    //        await Assert.That(sdl).DoesNotContain($"\n  {hidden}:");
-    //    }
+        foreach (var type in new[] { "User", "BodyStats", "Tag", "Bike", "Gadget", "MaintenanceCycle", "Activity", "ActivityType", "Event", "EventType", "SavedView" })
+        {
+            await Assert.That(sdl).Contains($"type {type} implements Node");
+        }
+    }
 
-    //    await Assert.That(sdl).DoesNotContain("WahooConnection");
-    //    await Assert.That(InputType(sdl, "ActivityInput")).DoesNotContain("averageSpeed");
-    //    await Assert.That(InputType(sdl, "ActivityInput")).DoesNotContain("source");
-    //}
+    [Test]
+    public async Task NoTypeOrInputExposesAnOwnerOrSecretField()
+    {
+        var sdl = await FetchSdl();
+
+        foreach (var field in HiddenFields)
+        {
+            await Assert.That(sdl).DoesNotContain($"\n  {field}:");
+            await Assert.That(sdl).DoesNotContain($"\n  {field}(");
+        }
+
+        foreach (var type in HiddenTypes)
+        {
+            await Assert.That(sdl).DoesNotContain($"type {type} ");
+            await Assert.That(sdl).DoesNotContain($"input {type}");
+        }
+    }
+
+    [Test]
+    public async Task ActivityInputLeavesCalculatedAndImportedValuesToTheServer()
+    {
+        var activityInput = InputType(await FetchSdl(), "ActivityInput");
+
+        await Assert.That(activityInput).DoesNotContain("\n  averageSpeed:");
+        await Assert.That(activityInput).DoesNotContain("\n  source:");
+    }
 
     [Test]
     public async Task InputsAreNamedInputWithoutDtoOrDoubledSuffix()
@@ -90,15 +111,6 @@ public class SchemaTests : WebApiTestBase
         await Assert.That(sdl).Contains("enum SavedViewScope {\n  ACTIVITIES\n  EVENTS\n  BODY_STATS\n  DASHBOARD\n}");
         await Assert.That(sdl).Contains("savedViews(scope: SavedViewScope!): [SavedView!]!");
         await Assert.That(sdl).Contains("updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView");
-    }
-
-    [Test]
-    public async Task RefreshTokensAreNotPartOfTheSchema()
-    {
-        var sdl = await FetchSdl();
-
-        await Assert.That(sdl).DoesNotContain("type RefreshToken");
-        await Assert.That(sdl).DoesNotContain("tokenHash");
     }
 
     private async Task<string> FetchSdl()
