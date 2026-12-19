@@ -1,22 +1,25 @@
 namespace Athlify.Api.Domain.Users;
 
-public static class UserManagementExtensions
+public static class UserServiceExtensions
 {
-    public static WebApplicationBuilder AddUserManagement(this WebApplicationBuilder builder)
+    public static IServiceCollection AddUsers(this IServiceCollection services)
     {
-        builder.Services
+        services
+            .AddOptions<DevelopmentUserOptions>()
+            .BindConfiguration(DevelopmentUserOptions.SectionName);
+
+        return services
             .AddSingleton<AdminUsers>()
             .AddSingleton<UserAdminRules>()
             .AddSingleton<UpdateMeValidation>()
             .AddSingleton<UserAdminValidation>()
             .AddSingleton<UserDataDeletion>()
+            .AddSingleton<NewUserSetup>()
             .AddScoped<DevelopmentUserProvisioner>()
             .AddScoped<UserQuery>()
             .AddScoped<UserNode>()
             .AddScoped<UserAdminQuery>()
             .AddScoped<UserMutation>()
             .AddScoped<UserAdminMutation>();
-
-        return builder;
     }
 }

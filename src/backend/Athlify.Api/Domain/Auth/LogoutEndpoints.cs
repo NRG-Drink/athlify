@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class EndpointLogout
+public class LogoutEndpoints
 {
     public async Task<IResult> HandleLogout(
         HttpContext httpContext,

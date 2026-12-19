@@ -5,18 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Bikes;
 
-public static class BikePhotoEndpoints
+public sealed class BikePhotoEndpoints
 {
-    public static IEndpointRouteBuilder MapBikePhotoEndpoints(this IEndpointRouteBuilder endpoints)
-    {
-        var group = endpoints.MapGroup("/api").RequireAuthorization();
-        group.MapGet("/bikes/{uid:guid}/photo", GetAsync);
-        group.MapPut("/bikes/{uid:guid}/photo", PutAsync);
-        group.MapDelete("/bikes/{uid:guid}/photo", DeleteAsync);
-        return endpoints;
-    }
-
-    private static async Task<IResult> GetAsync(
+    public async Task<IResult> GetAsync(
         Guid uid,
         HttpContext context,
         AthlifyDbContext db,
@@ -33,7 +24,7 @@ public static class BikePhotoEndpoints
         return photo is null ? Results.NotFound() : reader.Image(photo.ContentType, photo.Data, context);
     }
 
-    private static async Task<IResult> PutAsync(
+    public async Task<IResult> PutAsync(
         Guid uid,
         HttpRequest request,
         AthlifyDbContext db,
@@ -76,7 +67,7 @@ public static class BikePhotoEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> DeleteAsync(
+    public async Task<IResult> DeleteAsync(
         Guid uid,
         AthlifyDbContext db,
         CancellationToken cancellationToken)

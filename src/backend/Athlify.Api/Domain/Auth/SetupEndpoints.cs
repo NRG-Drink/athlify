@@ -6,7 +6,7 @@ using Athlify.Model.Users;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>The anonymous first-run setup endpoints.</summary>
-public sealed class EndpointSetup
+public sealed class SetupEndpoints
 {
     public const string AlreadyCompleteCode = "SETUP_ALREADY_COMPLETE";
     public const string TokenInvalidCode = "SETUP_TOKEN_INVALID";
@@ -55,7 +55,7 @@ public sealed class EndpointSetup
 
         if (!TryParseLanguage(input.Language, out var language))
         {
-            return Failure(StatusCodes.Status400BadRequest, DomainErrors.ValidationCode, "language");
+            return Failure(StatusCodes.Status400BadRequest, DomainGraphQLException.ValidationCode, "language");
         }
 
         var createInput = new CreateUserInput(
@@ -83,7 +83,7 @@ public sealed class EndpointSetup
                 setupState.MarkInitialized();
                 return Results.StatusCode(StatusCodes.Status201Created);
             case FirstAdminResult.UsernameTaken:
-                return Failure(StatusCodes.Status409Conflict, DomainErrors.UsernameTakenCode, "username");
+                return Failure(StatusCodes.Status409Conflict, DomainGraphQLException.UsernameTakenCode, "username");
             default:
                 setupState.MarkInitialized();
                 return Failure(StatusCodes.Status409Conflict, AlreadyCompleteCode);
@@ -114,6 +114,6 @@ public sealed class EndpointSetup
         var values = extensions
             .Where(pair => pair.Key is not ("field" or "rule" or "code"))
             .ToDictionary(pair => pair.Key, pair => pair.Value);
-        return new SetupError(rule ?? error.Code ?? DomainErrors.ValidationCode, field, values.Count > 0 ? values : null);
+        return new SetupError(rule ?? error.Code ?? DomainGraphQLException.ValidationCode, field, values.Count > 0 ? values : null);
     }
 }

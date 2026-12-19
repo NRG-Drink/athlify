@@ -1,9 +1,6 @@
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>
-/// Server settings of the Wahoo connection (section <c>Wahoo</c>). The client ID and secret are not among them:
-/// every user enters their own in Settings.
-/// </summary>
+/// <summary>Server settings of the Wahoo connection.</summary>
 public class WahooOptions
 {
     public const string SectionName = "Wahoo";

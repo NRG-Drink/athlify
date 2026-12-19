@@ -5,18 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Gadgets;
 
-public static class GadgetPhotoEndpoints
+public sealed class GadgetPhotoEndpoints
 {
-    public static IEndpointRouteBuilder MapGadgetPhotoEndpoints(this IEndpointRouteBuilder endpoints)
-    {
-        var group = endpoints.MapGroup("/api").RequireAuthorization();
-        group.MapGet("/gadgets/{uid:guid}/photo", GetAsync);
-        group.MapPut("/gadgets/{uid:guid}/photo", PutAsync);
-        group.MapDelete("/gadgets/{uid:guid}/photo", DeleteAsync);
-        return endpoints;
-    }
-
-    private static async Task<IResult> GetAsync(
+    public async Task<IResult> GetAsync(
         Guid uid,
         HttpContext context,
         AthlifyDbContext db,
@@ -33,7 +24,7 @@ public static class GadgetPhotoEndpoints
         return photo is null ? Results.NotFound() : reader.Image(photo.ContentType, photo.Data, context);
     }
 
-    private static async Task<IResult> PutAsync(
+    public async Task<IResult> PutAsync(
         Guid uid,
         HttpRequest request,
         AthlifyDbContext db,
@@ -76,7 +67,7 @@ public static class GadgetPhotoEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> DeleteAsync(
+    public async Task<IResult> DeleteAsync(
         Guid uid,
         AthlifyDbContext db,
         CancellationToken cancellationToken)

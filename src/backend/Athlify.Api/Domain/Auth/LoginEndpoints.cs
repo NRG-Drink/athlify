@@ -1,12 +1,12 @@
-﻿using Athlify.Model.Database;
+using Athlify.Model.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class EndpointLogin
+public class LoginEndpoints
 {
-    /// <summary>A second attempt covers a hash that another login upgraded while this one was verifying it.</summary>
+    /// <summary>Retries once when another login upgraded the hash meanwhile.</summary>
     private const int MaxAttempts = 2;
 
     public async Task<IResult> HandleLogin(

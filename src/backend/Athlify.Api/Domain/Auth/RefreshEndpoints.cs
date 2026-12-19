@@ -1,6 +1,6 @@
 ﻿namespace Athlify.Api.Domain.Auth;
 
-public class EndpointRefresh
+public class RefreshEndpoints
 {
     public async Task<IResult> HandleRefresh(
         HttpContext httpContext,
