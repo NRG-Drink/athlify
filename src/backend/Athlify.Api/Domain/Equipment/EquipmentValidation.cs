@@ -1,13 +1,13 @@
-using Athlify.Model.Common;
+using Athlify.Api.Domain.Common;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Server-side validation of <see cref="EquipmentInput"/>.</summary>
 public sealed class EquipmentValidation
 {
     /// <summary>Largest price that fits the column (99,999,999.99).</summary>
     public static readonly decimal MaxPrice =
-        (decimal)(Math.Pow(10, Equipment.PricePrecision) - 1) / (decimal)Math.Pow(10, Equipment.PriceScale);
+        (decimal)(Math.Pow(10, Athlify.Model.Common.Equipment.PricePrecision) - 1) / (decimal)Math.Pow(10, Athlify.Model.Common.Equipment.PriceScale);
 
     /// <summary>Rule of a price below 0.</summary>
     public const string PriceNegativeRule = "PRICE_NEGATIVE";
@@ -21,10 +21,10 @@ public sealed class EquipmentValidation
     public void ThrowIfInvalid(EquipmentInput input)
     {
         var errors = new ValidationErrors();
-        errors.Text(input.Brand, "brand", Equipment.MaxNameLength, required: true);
-        errors.Text(input.Model, "model", Equipment.MaxNameLength, required: true);
-        errors.Text(input.Nickname, "nickname", Equipment.MaxNameLength, required: false);
-        errors.Text(input.Description, "description", Equipment.MaxDescriptionLength, required: false);
+        errors.Text(input.Brand, "brand", Athlify.Model.Common.Equipment.MaxNameLength, required: true);
+        errors.Text(input.Model, "model", Athlify.Model.Common.Equipment.MaxNameLength, required: true);
+        errors.Text(input.Nickname, "nickname", Athlify.Model.Common.Equipment.MaxNameLength, required: false);
+        errors.Text(input.Description, "description", Athlify.Model.Common.Equipment.MaxDescriptionLength, required: false);
         errors.AddIf(input.Price < 0, "Price must not be negative.", "price", PriceNegativeRule);
         errors.AddIf(input.Price > MaxPrice, "Price is larger than the database can store.", "price", PriceTooLargeRule);
         errors.AddIf(
@@ -36,7 +36,7 @@ public sealed class EquipmentValidation
         errors.ThrowIfAny();
     }
 
-    public void Apply(Equipment target, EquipmentInput input)
+    public void Apply(Athlify.Model.Common.Equipment target, EquipmentInput input)
     {
         target.Brand = input.Brand.Trim();
         target.Model = input.Model.Trim();

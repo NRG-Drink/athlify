@@ -1,4 +1,3 @@
-using Athlify.Api.Domain.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
 using GreenDonut.Data;

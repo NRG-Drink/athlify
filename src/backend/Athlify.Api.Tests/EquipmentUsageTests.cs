@@ -1,4 +1,5 @@
-using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Activities;
+using Athlify.Api.Domain.Equipment;
 
 namespace Athlify.Api.Tests;
 

@@ -1,9 +1,8 @@
-using Athlify.Api.Domain.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Gadgets;
+namespace Athlify.Api.Domain.Images;
 
 public sealed class GadgetPhotoEndpoints
 {
@@ -11,7 +10,7 @@ public sealed class GadgetPhotoEndpoints
         Guid uid,
         HttpContext context,
         AthlifyDbContext db,
-        PhotoUploadReader reader,
+        ImageUploadReader reader,
         CancellationToken cancellationToken)
     {
         var photo = await db.GadgetPhotos
@@ -28,7 +27,7 @@ public sealed class GadgetPhotoEndpoints
         Guid uid,
         HttpRequest request,
         AthlifyDbContext db,
-        PhotoUploadReader reader,
+        ImageUploadReader reader,
         CancellationToken cancellationToken)
     {
         var (upload, error) = await reader.ReadAsync(request, cancellationToken);

@@ -1,6 +1,6 @@
 using Athlify.Model.Database;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Batches <c>totalDistance</c> and <c>totalTime</c> of equipment.</summary>
 public sealed class EquipmentTotalsDataLoader(

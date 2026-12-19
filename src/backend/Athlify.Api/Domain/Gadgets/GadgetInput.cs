@@ -1,7 +1,8 @@
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Bikes;
 using Athlify.Model.Gadgets;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Gadgets;
 
 /// <summary>Client input for a <see cref="Gadget"/>; tag and bike ids are complete sets.</summary>
 public record GadgetInput : EquipmentInput

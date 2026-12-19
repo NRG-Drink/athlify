@@ -1,16 +1,16 @@
 using SkiaSharp;
 using System.Net.Http.Headers;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Images;
 
 /// <summary>Reads and validates the image body of an equipment photo upload.</summary>
-public sealed class PhotoUploadReader
+public sealed class ImageUploadReader
 {
     private const int MaxFileSizeBytes = 5 * 1024 * 1024;
     private const long MaxDecodedPixelCount = 16_000_000;
     private const int MaxDimension = 10_000;
 
-    public async Task<(PhotoUpload? Photo, IResult? Error)> ReadAsync(
+    public async Task<(ImageUpload? Image, IResult? Error)> ReadAsync(
         HttpRequest request,
         CancellationToken cancellationToken)
     {
@@ -45,7 +45,7 @@ public sealed class PhotoUploadReader
                 validationError));
         }
 
-        return (new PhotoUpload(contentType, data), null);
+        return (new ImageUpload(contentType, data), null);
     }
 
     public IResult Image(string contentType, byte[] data, HttpContext context)

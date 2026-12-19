@@ -3,8 +3,10 @@ using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Bikes;
 using Athlify.Api.Domain.Body;
 using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Api.Domain.Events;
 using Athlify.Api.Domain.Gadgets;
+using Athlify.Api.Domain.Images;
 using Athlify.Api.Domain.Maintenance;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Api.Domain.Tags;
@@ -22,6 +24,8 @@ public static class DomainServiceExtensions
             .AddAuth()
             .AddUsers()
             .AddCommon()
+            .AddEquipment()
+            .AddImages()
             .AddActivities()
             .AddBikes()
             .AddBodyStats()
@@ -39,8 +43,7 @@ public static class DomainServiceExtensions
     public static WebApplication MapDomainEndpoints(this WebApplication app)
     {
         app.UseAuth();
-        app.MapBikePhotoEndpoints();
-        app.MapGadgetPhotoEndpoints();
+        app.MapImageEndpoints();
         return app;
     }
 }

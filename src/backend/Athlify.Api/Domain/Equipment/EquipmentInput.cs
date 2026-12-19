@@ -1,4 +1,4 @@
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Client input shared by bicycles and gadgets; <c>tagIds</c> is the complete set of tags.</summary>
 public record EquipmentInput

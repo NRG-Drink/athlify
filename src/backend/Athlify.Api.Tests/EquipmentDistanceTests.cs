@@ -1,6 +1,5 @@
-using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Api.Domain.Maintenance;
-using System.Net.Http.Json;
 using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
 

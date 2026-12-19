@@ -1,4 +1,4 @@
-using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;

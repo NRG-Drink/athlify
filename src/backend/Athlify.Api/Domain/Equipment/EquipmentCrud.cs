@@ -1,13 +1,14 @@
+using Athlify.Api.Domain.Common;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
 using GreenDonut.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Create, update and delete shared by bicycles and gadgets.</summary>
 public abstract class EquipmentCrud<TEquipment, TInput>(EquipmentValidation validation)
-    where TEquipment : Equipment, new()
+    where TEquipment : Athlify.Model.Common.Equipment, new()
     where TInput : EquipmentInput
 {
     protected abstract DbSet<TEquipment> Set(AthlifyDbContext db);

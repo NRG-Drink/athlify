@@ -1,9 +1,9 @@
 using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Gadgets;
+namespace Athlify.Api.Domain.Images;
 
-public sealed class GadgetPhotoPresenceDataLoader(
+public sealed class BikePhotoPresenceDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,
     DataLoaderOptions options)
@@ -15,12 +15,12 @@ public sealed class GadgetPhotoPresenceDataLoader(
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
-        var gadgetIdsWithPhotos = await db.GadgetPhotos
+        var bikeIdsWithPhotos = await db.BikePhotos
             .AsNoTracking()
-            .Where(photo => keys.Contains(photo.GadgetId))
-            .Select(photo => photo.GadgetId)
+            .Where(photo => keys.Contains(photo.BikeId))
+            .Select(photo => photo.BikeId)
             .ToListAsync(cancellationToken);
-        var photoIds = gadgetIdsWithPhotos.ToHashSet();
-        return keys.Distinct().ToDictionary(gadgetId => gadgetId, photoIds.Contains);
+        var photoIds = bikeIdsWithPhotos.ToHashSet();
+        return keys.Distinct().ToDictionary(bikeId => bikeId, photoIds.Contains);
     }
 }

@@ -1,5 +1,4 @@
-using Athlify.Api.Domain.Common;
-using Athlify.Model.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Events;
 
 namespace Athlify.Api.Domain.Events;
@@ -21,7 +20,7 @@ public static partial class EventObjectType
         descriptor.Ignore(x => x.Gadget);
     }
 
-    public static async Task<Equipment?> GetEquipmentAsync(
+    public static async Task<Athlify.Model.Common.Equipment?> GetEquipmentAsync(
         [Parent(requires: nameof(Event.BikeId) + "," + nameof(Event.GadgetId))] Event @event,
         EventEquipmentDataLoader equipment,
         CancellationToken cancellationToken)

@@ -1,4 +1,5 @@
-using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Equipment;
+using Athlify.Api.Domain.Images;
 using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Gadgets;

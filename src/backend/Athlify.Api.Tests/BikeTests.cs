@@ -1,4 +1,5 @@
 using Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Common;
 using System.Globalization;
 using static Athlify.Api.Tests.DomainGraphQl;

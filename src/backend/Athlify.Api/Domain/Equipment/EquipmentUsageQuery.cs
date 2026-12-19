@@ -1,7 +1,8 @@
+using Athlify.Api.Domain.Activities;
 using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
-namespace Athlify.Api.Domain.Common;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Loads the activities linked to the given equipment.</summary>
 public sealed class EquipmentUsageQuery

@@ -1,4 +1,5 @@
-namespace Athlify.Api.Domain.Common;
+using Athlify.Api.Domain.Activities;
+namespace Athlify.Api.Domain.Equipment;
 
 /// <summary>Totals of the activities linked to each bicycle and gadget.</summary>
 public sealed class EquipmentUsage(IReadOnlyList<ActivityUsage> activities)

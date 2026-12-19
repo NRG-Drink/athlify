@@ -1,5 +1,4 @@
-using Athlify.Api.Domain.Common;
-using Athlify.Model.Common;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +9,9 @@ public sealed class EventEquipmentDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,
     DataLoaderOptions options)
-    : BatchDataLoader<EquipmentKey, Equipment>(batchScheduler, options)
+    : BatchDataLoader<EquipmentKey, Athlify.Model.Common.Equipment>(batchScheduler, options)
 {
-    protected override async Task<IReadOnlyDictionary<EquipmentKey, Equipment>> LoadBatchAsync(
+    protected override async Task<IReadOnlyDictionary<EquipmentKey, Athlify.Model.Common.Equipment>> LoadBatchAsync(
         IReadOnlyList<EquipmentKey> keys,
         CancellationToken cancellationToken)
     {
@@ -22,7 +21,7 @@ public sealed class EventEquipmentDataLoader(
         var gadgetIds = IdsOf(keys, EquipmentKind.Gadget);
         var bikes = await db.Bikes.AsNoTracking().Where(b => bikeIds.Contains(b.Id)).ToListAsync(cancellationToken);
         var gadgets = await db.Gadgets.AsNoTracking().Where(g => gadgetIds.Contains(g.Id)).ToListAsync(cancellationToken);
-        return bikes.Cast<Equipment>()
+        return bikes.Cast<Athlify.Model.Common.Equipment>()
             .Concat(gadgets)
             .ToDictionary(EquipmentKey.Of);
     }
