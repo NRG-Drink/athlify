@@ -49,7 +49,7 @@ public class DueMaintenanceCountTests
         var statuses = new[] { "bikes", "gadgets" }
             .SelectMany(list => _graphQl.Nodes(garage, list))
             .SelectMany(item => item.GetProperty("maintenanceCycles").EnumerateArray())
-            .Select(cycle => cycle.GetProperty("status").GetString())
+            .Select(cycle => cycle.GetProperty("status").GetString()!)
             .ToList();
 
         await Assert.That(statuses).IsEquivalentTo(["DUE", "DUE", "DUE_SOON", "OK", "UNKNOWN", "INACTIVE"]);
