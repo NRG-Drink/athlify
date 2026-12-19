@@ -73,8 +73,9 @@ Every domain area follows the Body-Stats pattern described below.
   maintenance cycle inputs follow this contract. Activities, merges,
   Body-Stats, Events and Tags still report their older field spelling, and
   most of their rules carry no `rule` yet.
-- **Cost.** The query cost limits are raised to 10,000 so that a filtered page
-  of 200 activities passes; larger nested selections must page.
+- **Cost.** The query cost limits are raised (default 10,000,000, see
+  [Operational settings](../CONFIGURATION.md#operational-settings)) so that a
+  filtered page of 200 activities passes; larger nested selections must page.
 
 ## Wahoo connection
 
@@ -219,7 +220,8 @@ with the same behavior, limits and error codes; the table shows the bicycle rout
 | `PUT /api/bikes/{uid}/photo` | Replaces or creates the bicycle's one primary photo; success returns `204`. |
 | `DELETE /api/bikes/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
 
-Uploads accept JPEG, PNG or WebP up to 5 MiB. The server checks the declared
+Uploads accept JPEG, PNG or WebP up to 5 MiB (configurable, see
+[Operational settings](../CONFIGURATION.md#operational-settings)). The server checks the declared
 type against the decoded image format, rejects malformed image data, and caps
 decoded dimensions at 10,000 per side and 16 million pixels. Stable failures
 are JSON `{ "code": "…" }` responses: `PHOTO_TOO_LARGE` and

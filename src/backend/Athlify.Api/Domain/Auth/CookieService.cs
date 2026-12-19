@@ -1,4 +1,6 @@
-﻿namespace Athlify.Api.Domain.Auth;
+using Microsoft.Extensions.Options;
+
+namespace Athlify.Api.Domain.Auth;
 
 public interface ICookieService
 {
@@ -11,10 +13,10 @@ public interface ICookieService
     CookieOptions GetRefreshTokenCookieOptions(DateTime expiresAt);
 }
 
-public class CookieService : ICookieService
+public class CookieService(IOptions<AuthOptions> options) : ICookieService
 {
     public string CookiePath { get; } = "/auth";
-    public string RefreshTokenCookieName { get; } = "refreshToken";
+    public string RefreshTokenCookieName { get; } = options.Value.EffectiveRefreshCookieName;
 
     public string? GetRefreshTokenCookie(HttpContext http)
         => http.Request.Cookies.TryGetValue(RefreshTokenCookieName, out var rt)

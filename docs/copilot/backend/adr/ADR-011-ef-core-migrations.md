@@ -40,7 +40,7 @@ schemas from the model rather than applying PostgreSQL-specific migrations.
 **Chosen**: Option 2 — EF Core migrations for PostgreSQL production, tests on
 InMemory and SQLite, with no PostgreSQL server required by the test suite.
 
-The API applies pending migrations at startup (`MigrateAsync`) in production.
+The API applies pending migrations at startup (`MigrateAsync`) in production. This is the default (`Database:AutoMigrate` is `true`); an operator can set it to `false` to apply migrations separately.
 InMemory tests use `EnsureCreated`; relational tests use SQLite `EnsureCreated`
 from the model. `MigrationsMatchModelTests` compares the model and migration
 snapshot offline, but does not prove that a migration applies to PostgreSQL.

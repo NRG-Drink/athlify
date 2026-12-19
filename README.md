@@ -93,6 +93,7 @@ are recorded as ADRs (see [Documentation](#documentation)).
   frontend/backend context, ADRs and learnings for AI-assisted work.
 - [Glossary](docs/GLOSSARY.md): shared domain and UI terminology.
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
+- [Setup guide](docs/SETUP.md): run Athlify on your own machine or server.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
 - [Sample data](docs/SEEDING.md): insert, clear and count sample data with the
@@ -145,7 +146,8 @@ Use `http://localhost`. Any other address, including a phone on the same
 network, needs HTTPS in front of the application, or the sign-in is lost on
 reload. The steps were tested with a Chromium-based browser. Stop with
 `docker compose down`; the data stays in a Docker volume.
-[Configuration](docs/CONFIGURATION.md#docker-compose-deployment) covers
+The [setup guide](docs/SETUP.md) covers a server with HTTPS and the published
+image; [Configuration](docs/CONFIGURATION.md#docker-compose-deployment) covers
 upgrades, backups and the optional Wahoo key.
 
 ### Develop locally
