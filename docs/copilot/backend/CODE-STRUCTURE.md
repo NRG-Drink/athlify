@@ -244,6 +244,12 @@ folder (`Athlify.Api.Tests.Bikes`).
 - `Auth/` has one sub-folder per test host (`Expired/`, `Limiter/`, …),
   because each one starts the API with its own `appsettings.json`.
 
+## Test categories
+
+Every test class carries a resource tag (`#Unit`, `#Internal`, `#External`)
+and an area category. What they mean, how to pick them and how to run a subset
+is in [`TESTING.md`](TESTING.md#two-categories-per-test-class).
+
 ## Checked conventions
 
 `ConventionTests` checks the rules of this document and of `AGENTS.md` on
@@ -254,6 +260,8 @@ of every backend project:
 - static classes hold only extension methods or Hot Chocolate types;
 - awaitable methods end in `Async`, except GraphQL resolvers;
 - each file holds one top-level type named like the file;
-- the file-scoped namespace follows the folder.
+- the file-scoped namespace follows the folder;
+- each test class has one resource and one area category, the area matching
+  its folder ([`TESTING.md`](TESTING.md#the-check)).
 
 EF Core migrations are generated and are not checked.

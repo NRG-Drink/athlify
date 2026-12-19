@@ -95,6 +95,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
 - [Backend code structure](docs/copilot/backend/CODE-STRUCTURE.md): folder
   layout and file name suffixes of the backend.
+- [Backend testing](docs/copilot/backend/TESTING.md): test categories
+  (`#Unit`, `#Internal`, `#External` and areas) and how to run a subset.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
 - [Sample data](docs/SEEDING.md): insert, clear and count sample data with the

@@ -55,6 +55,10 @@ Seal every concrete class and record that no other class derives from,
 including inputs, options and entities. Name every method that returns a
 `Task` or `ValueTask` with the `Async` suffix; GraphQL resolvers are the
 exception, because they are named after their field.
+Give every backend test class two categories: `[Category("#Unit")]`,
+`[Category("#Internal")]` or `[Category("#External")]` for what it needs, and its
+area (`Auth`, `Wahoo`, `Platform`, `Seed` or `Domain`), as described in
+`docs/copilot/backend/TESTING.md`. CI skips `#External`.
 `Athlify.Api.Tests/ConventionTests.cs` checks these rules, the static class
 rule, one type per file and that namespaces follow the folders, so a broken
 convention fails the test run in CI.
@@ -101,6 +105,9 @@ build. Do not run the full suites while developing:
   backend tests in parallel, depending on which side changed.
 - Run `npm run typecheck` and `npm run lint` first: they are faster and catch
   most breakage.
+- For the backend, filter by category: `--treenode-filter "/*/*/*/*[Category=Wahoo]"`
+  after `dotnet run --project src/backend/Athlify.Api.Tests --` runs one area,
+  `[Category=#Unit]` only the in-memory tests.
 - Run each full suite once, at the end of a task. CI runs it on every push.
 - A change to `vite.config.ts`, `vitest.config.ts`, `setup.ts` or a shared
   test utility affects every test, so a full run is justified there.
