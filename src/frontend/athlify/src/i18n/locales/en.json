@@ -1441,6 +1441,24 @@
       "noRows": "No entries",
       "activeFilters_one": "{{count}} active filter",
       "activeFilters_other": "{{count}} active filters"
+    },
+    "viewBar": {
+      "period": "Period",
+      "filter": "Filter",
+      "display": "Display",
+      "none": "None",
+      "all": "All",
+      "columns": "Columns",
+      "activeCount_one": "{{count}} active",
+      "activeCount_other": "{{count}} active",
+      "columnCount_one": "{{count}} column",
+      "columnCount_other": "{{count}} columns",
+      "groupedBy": "by {{grouping}}",
+      "since": "from {{date}}",
+      "until": "until {{date}}",
+      "range": "{{from}} – {{to}}",
+      "headerFilters": "Column filters",
+      "removeFilter": "Remove filter {{column}}"
     }
   }
 }

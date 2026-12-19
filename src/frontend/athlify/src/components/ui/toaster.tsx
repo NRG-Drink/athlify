@@ -11,6 +11,12 @@ import {
 
 export const toaster = createToaster({
   placement: 'bottom-end',
+  offsets: {
+    top: '1rem',
+    right: '1rem',
+    bottom: 'var(--page-bottom-space, 1rem)',
+    left: '1rem',
+  },
   pauseOnPageIdle: true,
 })
 

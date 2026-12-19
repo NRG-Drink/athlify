@@ -4,8 +4,10 @@ import { Link as RouterLink } from 'react-router-dom'
 import { Wordmark } from '../components/Wordmark'
 import { paths } from '../navigation/paths'
 import { MobileNav } from './MobileNav'
+import { PageActionsTarget } from './PageActionsTarget'
 import { PrimaryNav } from './PrimaryNav'
 import { useActiveNavItem } from './useActiveNavItem'
+import { useDockedLayout } from './useDockedLayout'
 import { useDueMaintenanceCount } from './useDueMaintenanceCount'
 import { UserMenu } from './UserMenu'
 
@@ -13,6 +15,7 @@ export function AppHeader() {
   const { t } = useTranslation()
   const dueCount = useDueMaintenanceCount()
   const activeItem = useActiveNavItem()
+  const docked = useDockedLayout()
 
   return (
     <Box
@@ -45,9 +48,10 @@ export function AppHeader() {
             </Text>
           )}
           <PrimaryNav dueCount={dueCount} />
-          <Box ms="auto">
+          <Flex ms="auto" align="center" gap="2">
+            {docked && <PageActionsTarget slot="header" />}
             <UserMenu />
-          </Box>
+          </Flex>
         </Flex>
       </Container>
     </Box>
