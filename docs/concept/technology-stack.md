@@ -11,7 +11,7 @@ The application provides a German and English user interface. Project documentat
 | Frontend | React, TypeScript, Vite | In use | Component-based UI, static typing and fast development |
 | UI components | Chakra UI v3 | In use | Accessible components, theming and light/dark mode ([ADR-002](../copilot/frontend/adr/ADR-002-chakra-ui-component-system.md)) |
 | Localization | i18next / react-i18next | In use | German and English UI from translation resources ([ADR-003](../copilot/frontend/adr/ADR-003-i18next-localization.md)) |
-| Backend | ASP.NET Core with C# (.NET 10) | Domain model implemented | Strongly typed web API and support for authentication and background tasks |
+| Backend | ASP.NET Core with C# (.NET 11) | Domain model implemented | Strongly typed web API and support for authentication and background tasks |
 | API | GraphQL with Hot Chocolate | In use | One typed schema for all domain modules ([ADR-001](../copilot/adr/ADR-001-graphql-api-contract.md)) |
 | Database | PostgreSQL | In use | Relational data model and suitable time-series aggregations; runs through Aspire in development and Docker Compose in self-hosted deployment with EF Core migrations ([ADR-011](../copilot/backend/adr/ADR-011-ef-core-migrations.md)); tests use EF Core InMemory or SQLite in memory and require no PostgreSQL server |
 | Image decoding | SkiaSharp 4.148.0 | In use for bicycle and gadget photo validation | Decodes JPEG, PNG and WebP uploads server-side with platform-specific Windows and Linux native assets; MIT licensed |

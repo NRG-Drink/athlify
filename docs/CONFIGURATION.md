@@ -145,7 +145,7 @@ is baked into the static build.
 
 ### Dev container
 
-`.devcontainer/` provides .NET 10 SDK, Node.js, Docker-in-Docker, the Aspire
+`.devcontainer/` provides .NET 11 SDK, Node.js, Docker-in-Docker, the Aspire
 CLI, `dotnet-ef` and the `gh` and `copilot` CLIs. Aspire starts PostgreSQL
 inside the container; the host only needs Docker to run the dev container. The
 container forwards ports 5095 (API), 7096 (HTTPS frontend; 5096 is the HTTP

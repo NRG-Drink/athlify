@@ -24,7 +24,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 | Layer | Technology | Rationale |
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The frontend calls this API |
-| Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
+| Backend | ASP.NET Core (.NET 11) with Hot Chocolate GraphQL 16.8 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
 | Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup when `Database:AutoMigrate` is on ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
@@ -69,7 +69,7 @@ src/backend/
 └── Athlify.Seed.Tests/             # TUnit tests of the seed tool on SQLite
 ```
 
-- Target framework: `net10.0`, with nullable reference types and implicit
+- Target framework: `net11.0`, with nullable reference types and implicit
   usings enabled.
 - Configuration: every section has an options class with a `SectionName`
   constant (`DatabaseOptions`, `JwtOptions`, `SignInLimitOptions`,
