@@ -1,8 +1,9 @@
-import { Box, Button, Field, Flex, Input, Stack, Text } from '@chakra-ui/react'
+import { Button, Field, Flex, Input, Text } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuRotateCcw, LuX } from 'react-icons/lu'
+import { LuX } from 'react-icons/lu'
 import type { ChecklistOption } from '../Checklist'
+import { FilterChipContent } from '../view-bar/FilterChipContent'
 import type { GridPageFilterControls } from './useGridPageState'
 
 interface GridFilterContentProps {
@@ -18,42 +19,34 @@ export function GridFilterContent({ filters, headerFilters, children }: GridFilt
   const { t } = useTranslation()
 
   return (
-    <Stack gap="3">
-      <Box maxH="min(28rem, 55dvh)" overflowY="auto" mx="-1" px="1">
-        <Stack gap="3">
-          <Field.Root>
-            <Field.Label>{t('pageControls.quickFilter')}</Field.Label>
-            <Input
-              value={filters.quickFilter}
-              onChange={(event) => filters.onQuickFilterChange(event.target.value)}
-            />
-          </Field.Root>
-          {children}
-          {headerFilters.length > 0 && (
-            <Flex role="group" aria-label={t('viewBar.headerFilters')} wrap="wrap" gap="1.5">
-              <Text textStyle="kicker" color="fg.muted" w="full">
-                {t('viewBar.headerFilters')}
-              </Text>
-              {headerFilters.map(({ id, label }) => (
-                <Button
-                  key={id}
-                  size="xs"
-                  variant="subtle"
-                  aria-label={t('viewBar.removeFilter', { column: label })}
-                  onClick={() => filters.onRemoveColumnFilter(id)}
-                >
-                  {label}
-                  <LuX aria-hidden />
-                </Button>
-              ))}
-            </Flex>
-          )}
-        </Stack>
-      </Box>
-      <Button size="sm" variant="outline" alignSelf="start" onClick={filters.onResetFilters}>
-        <LuRotateCcw aria-hidden />
-        {t('pageControls.resetFilters')}
-      </Button>
-    </Stack>
+    <FilterChipContent resetLabel={t('pageControls.resetFilters')} onReset={filters.onResetFilters}>
+      <Field.Root>
+        <Field.Label>{t('pageControls.quickFilter')}</Field.Label>
+        <Input
+          value={filters.quickFilter}
+          onChange={(event) => filters.onQuickFilterChange(event.target.value)}
+        />
+      </Field.Root>
+      {children}
+      {headerFilters.length > 0 && (
+        <Flex role="group" aria-label={t('viewBar.headerFilters')} wrap="wrap" gap="1.5">
+          <Text textStyle="kicker" color="fg.muted" w="full">
+            {t('viewBar.headerFilters')}
+          </Text>
+          {headerFilters.map(({ id, label }) => (
+            <Button
+              key={id}
+              size="xs"
+              variant="subtle"
+              aria-label={t('viewBar.removeFilter', { column: label })}
+              onClick={() => filters.onRemoveColumnFilter(id)}
+            >
+              {label}
+              <LuX aria-hidden />
+            </Button>
+          ))}
+        </Flex>
+      )}
+    </FilterChipContent>
   )
 }

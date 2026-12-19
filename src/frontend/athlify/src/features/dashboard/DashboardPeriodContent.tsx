@@ -1,7 +1,7 @@
-import { Button, Field, Stack } from '@chakra-ui/react'
+import { Field, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { RelativeDateField } from '../../components/RelativeDateField'
-import { ChipGroup } from '../../components/view-bar/ChipGroup'
+import { ChoiceChips } from '../../components/view-bar/ChoiceChips'
 import { periods } from '../../lib/period'
 import { ALL_SINCE, type DashboardState, type DashboardStateActions } from './useDashboardPageState'
 
@@ -38,19 +38,13 @@ export function DashboardPeriodContent({
 
   return (
     <Stack gap="3">
-      <ChipGroup label={t('dashboard.filters.period')}>
-        {periods.map((period) => (
-          <Button
-            key={period}
-            size="xs"
-            variant={state.period === period ? 'solid' : 'outline'}
-            aria-pressed={state.period === period}
-            onClick={() => state.setPeriod(period)}
-          >
-            {t(`dashboard.filters.periods.${period}`)}
-          </Button>
-        ))}
-      </ChipGroup>
+      <ChoiceChips
+        label={t('dashboard.filters.period')}
+        options={periods}
+        value={state.period}
+        optionLabel={(period) => t(`dashboard.filters.periods.${period}`)}
+        onChange={state.setPeriod}
+      />
       <RangeField
         label={t('dashboard.filters.from')}
         committed={state.rangeInput.from}

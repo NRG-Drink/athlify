@@ -1,6 +1,6 @@
 import { Button, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { ChipGroup } from '../../components/view-bar/ChipGroup'
+import { ChoiceChips } from '../../components/view-bar/ChoiceChips'
 import { ColumnChoices } from '../../components/view-bar/ColumnChoices'
 import { groupings } from '../../lib/aggregate'
 import { dashboardColumnIds, defaultDashboardColumns } from './dashboardTableColumns'
@@ -31,32 +31,20 @@ export function DashboardDisplayContent({ state, display }: DashboardDisplayCont
 
   return (
     <Stack gap="3">
-      <ChipGroup label={t('dashboard.filters.grouping')}>
-        {groupings.map((grouping) => (
-          <Button
-            key={grouping}
-            size="xs"
-            variant={state.grouping === grouping ? 'solid' : 'outline'}
-            aria-pressed={state.grouping === grouping}
-            onClick={() => state.setGrouping(grouping)}
-          >
-            {t(`dashboard.grouping.${grouping}`)}
-          </Button>
-        ))}
-      </ChipGroup>
-      <ChipGroup label={t('dashboard.filters.layout')}>
-        {dashboardLayouts.map((layout) => (
-          <Button
-            key={layout}
-            size="xs"
-            variant={state.layout === layout ? 'solid' : 'outline'}
-            aria-pressed={state.layout === layout}
-            onClick={() => state.setLayout(layout)}
-          >
-            {t(`dashboard.filters.layouts.${layout}`)}
-          </Button>
-        ))}
-      </ChipGroup>
+      <ChoiceChips
+        label={t('dashboard.filters.grouping')}
+        options={groupings}
+        value={state.grouping}
+        optionLabel={(grouping) => t(`dashboard.grouping.${grouping}`)}
+        onChange={state.setGrouping}
+      />
+      <ChoiceChips
+        label={t('dashboard.filters.layout')}
+        options={dashboardLayouts}
+        value={state.layout}
+        optionLabel={(layout) => t(`dashboard.filters.layouts.${layout}`)}
+        onChange={state.setLayout}
+      />
       <ColumnChoices
         columns={dashboardColumnIds
           .filter((id) => id !== 'period')
