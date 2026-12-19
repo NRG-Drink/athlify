@@ -5,7 +5,12 @@ import {
   serializeActivitiesColumnState,
   type ActivitiesSavedViewData,
 } from '../../../features/activities/ActivitiesGridState'
-import { defaultActivitySort } from '../../../features/activities/activityQuery'
+import {
+  defaultActivitySort,
+  parseActivityQuery,
+} from '../../../features/activities/activityQuery'
+
+const parseActivitiesQueryOf = (search: string) => parseActivityQuery(new URLSearchParams(search))
 
 describe('Activities grid state', () => {
   it('round-trips the saved query as URL parameters and the column state', () => {
@@ -28,6 +33,26 @@ describe('Activities grid state', () => {
 
     expect(typeof data.query).toBe('string')
     expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)))).toEqual(view)
+  })
+
+  it('stores the full-width choice and reads views saved without it', () => {
+    const base = {
+      query: parseActivitiesQueryOf('sort=-distance'),
+      columns: [{ colId: 'date', width: 180 }],
+    }
+
+    for (const fullWidth of [true, false]) {
+      const data = activitiesSavedViewCodec.serialize({ ...base, fullWidth })
+      expect(data.fullWidth).toBe(fullWidth)
+      expect(activitiesSavedViewCodec.parse(data)?.fullWidth).toBe(fullWidth)
+    }
+
+    const legacy = activitiesSavedViewCodec.serialize(base)
+    expect(legacy).not.toHaveProperty('fullWidth')
+    expect(activitiesSavedViewCodec.parse(legacy)?.fullWidth).toBeUndefined()
+    expect(
+      activitiesSavedViewCodec.parse({ ...legacy, fullWidth: 'yes' })?.fullWidth,
+    ).toBeUndefined()
   })
 
   it('rejects a payload without a query and ignores unknown columns', () => {

@@ -35,6 +35,8 @@ export type ActivitiesColumnState = GridColumnState
 export type ActivitiesSavedViewData = {
   query: ActivityQuery
   columns: ActivitiesColumnState[]
+  /** Whether the page uses the full screen width; undefined for views saved before the option. */
+  fullWidth?: boolean
 }
 
 export type ActivitiesSavedView = StoredSavedView<ActivitiesSavedViewData>
@@ -65,10 +67,12 @@ export const activitiesSavedViewCodec: SavedViewCodec<ActivitiesSavedViewData> =
     return {
       query: parseActivityQuery(new URLSearchParams(data.query)),
       columns: parseActivitiesColumnStateValue(data.columns),
+      fullWidth: typeof data.fullWidth === 'boolean' ? data.fullWidth : undefined,
     }
   },
-  serialize: ({ query, columns }) => ({
+  serialize: ({ query, columns, fullWidth }) => ({
     query: applyActivityQuery(new URLSearchParams(), query).toString(),
     columns,
+    ...(fullWidth !== undefined && { fullWidth }),
   }),
 }

@@ -21,6 +21,7 @@ import {
 } from './ActivitiesGridState'
 import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
 import { useSavedViews } from '../../components/saved-views/useSavedViews'
+import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { localDateKey, yearStartKey } from '../../lib/period'
 
 const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
@@ -54,6 +55,7 @@ export function useActivitiesPageState(
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
   const savedViews = useSavedViews('ACTIVITIES', activitiesSavedViewCodec)
+  const [fullWidth, setFullWidth] = usePageFullWidth('activities')
 
   const onFromFilterChange = useCallback(
     (fromFilter: string) => changeQuery({ ...currentQuery, fromFilter }),
@@ -118,20 +120,23 @@ export function useActivitiesPageState(
     (view: ActivitiesSavedView) => {
       showWrittenValue(view.query.quickFilter)
       setColumnState(view.columns)
+      if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
       changeQuery(existing(view))
     },
-    [changeQuery, existing, showWrittenValue],
+    [changeQuery, existing, setFullWidth, showWrittenValue],
   )
   const viewMatches = useCallback(
     (view: ActivitiesSavedView) =>
       applyActivityQuery(new URLSearchParams(), existing(view)).toString() ===
         applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
-      stableStringify(view.columns) === stableStringify(columnState),
-    [columnState, currentQuery, existing],
+      stableStringify(view.columns) === stableStringify(columnState) &&
+      (view.fullWidth === undefined || view.fullWidth === fullWidth),
+    [columnState, currentQuery, existing, fullWidth],
   )
   const currentView = useMemo(
-    () => (columnState.length > 0 ? { query: currentQuery, columns: columnState } : undefined),
-    [columnState, currentQuery],
+    () =>
+      columnState.length > 0 ? { query: currentQuery, columns: columnState, fullWidth } : undefined,
+    [columnState, currentQuery, fullWidth],
   )
   const views = useSavedViewControls({
     savedViews,

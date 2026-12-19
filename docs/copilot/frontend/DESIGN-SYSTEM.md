@@ -155,7 +155,7 @@ In short:
   for one-dimensional inline rows (icon + label, button groups).
 - **Gap, not margin.** The parent owns sibling spacing.
 - **Shell:** a sticky header (`h="16"`, bottom `border`) and main content in
-  a `Container maxW="7xl"`. Content padding is `6` vertically on mobile and
+  a `Container maxW="7xl"`. A table the user switched to Full width (see the glossary) leaves the container with `FullWidthBleed`; header, filters and charts keep the container width. Content padding is `6` vertically on mobile and
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
