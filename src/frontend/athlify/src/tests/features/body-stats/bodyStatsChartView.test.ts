@@ -44,10 +44,7 @@ describe('chart metrics', () => {
 
 describe('preferences', () => {
   it('falls back for damaged values', () => {
-    expect(parseBodyStatsPreferences('{"controlsOpen":3,"chartOpen":"yes"}')).toEqual({
-      controlsOpen: null,
-      chartOpen: true,
-    })
+    expect(parseBodyStatsPreferences('{"chartOpen":"yes"}')).toEqual({ chartOpen: true })
     expect(parseBodyStatsPreferences('not json').chartOpen).toBe(true)
     expect(parseBodyStatsExtra('{"chartKinds":7}')).toEqual({
       chartKinds: {},

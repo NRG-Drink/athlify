@@ -9,12 +9,24 @@ interface ViewChipContentProps {
   texts: SavedViewTexts
   onChoose: (id: string) => void
   onOpenDialog: (dialog: SavedViewDialog) => void
+  /** Closes the popover; every choice and action does. */
+  close: () => void
 }
 
 /** The list of saved views with New, Copy, Save, Reset and Delete. */
-export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewChipContentProps) {
+export function ViewChipContent({
+  views,
+  texts,
+  onChoose,
+  onOpenDialog,
+  close,
+}: ViewChipContentProps) {
   const selected = views.selectedId !== ''
   const items = [{ id: '', name: texts.none }, ...views.items]
+  const andClose = (action: () => void) => () => {
+    close()
+    action()
+  }
 
   return (
     <Stack gap="3">
@@ -31,7 +43,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
             minH="10"
             whiteSpace="normal"
             textAlign="start"
-            onClick={() => onChoose(id)}
+            onClick={andClose(() => onChoose(id))}
           >
             {name}
             {id === views.selectedId && <LuCheck aria-hidden />}
@@ -42,7 +54,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
         <Button
           size="sm"
           variant="outline"
-          onClick={() => onOpenDialog('create')}
+          onClick={andClose(() => onOpenDialog('create'))}
           disabled={!views.canSave || views.isSaving}
         >
           <LuPlus aria-hidden />
@@ -51,7 +63,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
         <Button
           size="sm"
           variant="outline"
-          onClick={() => void views.onCopy()}
+          onClick={andClose(() => void views.onCopy())}
           disabled={!selected || views.isSaving}
         >
           <LuCopy aria-hidden />
@@ -60,7 +72,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
         <Button
           size="sm"
           variant="outline"
-          onClick={() => onOpenDialog('save')}
+          onClick={andClose(() => onOpenDialog('save'))}
           disabled={!selected || !views.canSave || views.isSaving}
         >
           <LuSave aria-hidden />
@@ -69,7 +81,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
         <Button
           size="sm"
           variant="outline"
-          onClick={() => views.onApply(views.selectedId)}
+          onClick={andClose(() => views.onApply(views.selectedId))}
           disabled={!selected || !views.isModified || views.isSaving}
         >
           <LuRotateCcw aria-hidden />
@@ -78,7 +90,7 @@ export function ViewChipContent({ views, texts, onChoose, onOpenDialog }: ViewCh
         <Button
           size="sm"
           variant="outline"
-          onClick={() => onOpenDialog('delete')}
+          onClick={andClose(() => onOpenDialog('delete'))}
           disabled={!selected || views.isSaving}
         >
           <LuTrash2 aria-hidden />

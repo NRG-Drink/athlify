@@ -2,30 +2,22 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
-import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
+import { FullWidthChoice } from '../../components/view-bar/FullWidthChoice'
 import { PageWidthProvider } from '../../layouts/PageWidthProvider'
 import {
   PAGE_WIDTH_STORAGE_KEY,
   parsePageWidthPreferences,
 } from '../../layouts/pageWidthPreferences'
 
-function renderToolbar(namespace: string) {
+function renderChoice(namespace: string) {
   return render(
     <ChakraProviderAthlify>
       <PageWidthProvider>
         <FullWidthBleed page={namespace}>
           <p>Tabelle</p>
         </FullWidthBleed>
-        <GridToolbar
-          namespace={namespace}
-          columnIds={[]}
-          resultCount={null}
-          isCreating={false}
-          visibleColumns={[]}
-          onCreate={() => undefined}
-          onColumnVisibleChange={() => undefined}
-        />
+        <FullWidthChoice page={namespace} />
       </PageWidthProvider>
     </ChakraProviderAthlify>,
   )
@@ -33,7 +25,7 @@ function renderToolbar(namespace: string) {
 
 const tableWidth = () => screen.getByText('Tabelle').parentElement
 
-const toggle = () => screen.getByRole('button', { name: 'Volle Bildschirmbreite' })
+const toggle = () => screen.getByRole('checkbox', { name: 'Volle Bildschirmbreite' })
 
 describe('parsePageWidthPreferences', () => {
   test('reads the boolean entries and ignores everything else', () => {
@@ -50,43 +42,43 @@ describe('parsePageWidthPreferences', () => {
 describe('full width toggle', () => {
   beforeEach(() => window.localStorage.clear())
 
-  test('starts with the limited width and an unpressed toggle', () => {
-    renderToolbar('activities')
+  test('starts with the limited width and an unchecked box', () => {
+    renderChoice('activities')
     expect(tableWidth()).toHaveAttribute('data-full-width', 'false')
-    expect(toggle()).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle()).not.toBeChecked()
   })
 
   test('switches to the full width and back', async () => {
     const user = userEvent.setup()
-    renderToolbar('activities')
+    renderChoice('activities')
 
     await user.click(toggle())
     expect(tableWidth()).toHaveAttribute('data-full-width', 'true')
-    expect(toggle()).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle()).toBeChecked()
 
     await user.click(toggle())
     expect(tableWidth()).toHaveAttribute('data-full-width', 'false')
-    expect(toggle()).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle()).not.toBeChecked()
   })
 
   test('keeps the choice after a reload', async () => {
     const user = userEvent.setup()
-    const first = renderToolbar('activities')
+    const first = renderChoice('activities')
     await user.click(toggle())
     expect(JSON.parse(window.localStorage.getItem(PAGE_WIDTH_STORAGE_KEY) ?? '{}')).toEqual({
       activities: true,
     })
     first.unmount()
 
-    renderToolbar('activities')
+    renderChoice('activities')
     expect(tableWidth()).toHaveAttribute('data-full-width', 'true')
-    expect(toggle()).toHaveAttribute('aria-pressed', 'true')
+    expect(toggle()).toBeChecked()
   })
 
   test('remembers the choice per page', () => {
     window.localStorage.setItem(PAGE_WIDTH_STORAGE_KEY, JSON.stringify({ activities: true }))
-    renderToolbar('events')
+    renderChoice('events')
     expect(tableWidth()).toHaveAttribute('data-full-width', 'false')
-    expect(toggle()).toHaveAttribute('aria-pressed', 'false')
+    expect(toggle()).not.toBeChecked()
   })
 })

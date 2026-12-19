@@ -25,7 +25,8 @@ export function useSavedViewDialogs<TItem extends SavedView>(views: SavedViewCon
   }
 
   const choose = (id: string) => {
-    if (views.isModified && id !== views.selectedId) setPendingId(id)
+    if (id === views.selectedId) return
+    if (views.isModified) setPendingId(id)
     else views.onApply(id)
   }
 

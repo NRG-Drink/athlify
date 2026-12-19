@@ -93,3 +93,9 @@ export const activitiesSavedViewCodec = createPageViewCodec<
   parseSort: parseActivitySortValue,
   legacy: { 1: readQueryPayload },
 })
+
+/** The columns the user can show or hide. */
+export const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
+
+/** The `columns.*` translation keys of the columns whose key differs from their id. */
+export const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }

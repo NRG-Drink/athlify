@@ -6,12 +6,16 @@ import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuRotateCcw } from 'react-icons/lu'
 import { Page, PageEmptyState } from '../../components/Page'
-import { GridPageControls } from '../../components/ag-grid/GridPageControls'
+import { GridViewBar } from '../../components/ag-grid/GridViewBar'
+import { PageActions } from '../../layouts/PageActions'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
 import { hasActivityFilters, knownIds, type FilterOption } from './activityFilters'
+import { activityFilterColumns } from './activityQuery'
+import { activitiesColumnLabelKeys, activitiesToolbarColumnIds } from './ActivitiesGridState'
+import { ActivityViewBarFilters } from './ActivityViewBarFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { useCreateActivityType } from '../../hooks/useCreateActivityType'
@@ -162,11 +166,30 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
   )
 
   return (
-    <Stack gap="6">
-      <GridPageControls
+    <Stack gap="4">
+      <GridViewBar
         namespace="activities"
         filters={pageState.filters}
         views={pageState.views}
+        columnIds={activitiesToolbarColumnIds}
+        columnLabelKeys={activitiesColumnLabelKeys}
+        columnState={pageState.columnState}
+        onColumnVisibleChange={pageState.onColumnVisibleChange}
+        pageFilters={{
+          columnIds: activityFilterColumns,
+          activeCount: Object.values(query.filters).filter((values) => values?.length).length,
+          content: (
+            <ActivityViewBarFilters
+              filters={query.filters}
+              types={types}
+              bikes={bikes}
+              tags={tags}
+              hasMoreBikes={hasMoreBikes}
+              hasMoreTags={hasMoreTags}
+              onChange={pageState.filters.onActivityFilterChange}
+            />
+          ),
+        }}
       />
       <ActivitiesTable
         query={query}
@@ -204,7 +227,10 @@ export function ActivitiesPage() {
   const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, [MERGE_PARAM])
 
   return (
-    <Page title={t('nav.activities')} hideTitle actions={<ActivitiesViewToggle current="table" />}>
+    <Page title={t('nav.activities')} hideTitle>
+      <PageActions slot="header" order={1}>
+        <ActivitiesViewToggle current="table" />
+      </PageActions>
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

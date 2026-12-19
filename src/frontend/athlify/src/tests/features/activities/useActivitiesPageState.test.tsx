@@ -65,7 +65,7 @@ describe('Activities page state', () => {
   it('counts the ticked category filters as filtered columns', () => {
     const { result } = renderState('/?type=type-road&wind=2')
 
-    expect(result.current.filters.columnFilterCount).toBe(2)
+    expect(result.current.filters.columnFilterIds).toHaveLength(2)
   })
 
   it('resets filters without changing the sort or unrelated URL parameters', async () => {

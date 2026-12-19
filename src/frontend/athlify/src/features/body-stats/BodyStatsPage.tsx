@@ -5,7 +5,7 @@ import { LuActivity, LuPlus } from 'react-icons/lu'
 import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page, PageEmptyState } from '../../components/Page'
-import { GridPageControls } from '../../components/ag-grid/GridPageControls'
+import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
 import { buildBodyStatsChartView } from './bodyStatsChartView'
@@ -14,6 +14,7 @@ import type { BodyStatsChartSelection } from './BodyStatsGridState'
 import { newMeasurementInput } from './bodyStatsForm'
 import { BodyStatsGrid } from './BodyStatsGrid'
 import { getGridQuery } from './BodyStatsGridQuery'
+import { bodyStatsToolbarColumnIds } from './BodyStatsGridState'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
 import { BODY_STATS_METRIC_PARAM, useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
@@ -103,7 +104,7 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
     })
 
   return (
-    <Stack gap="8">
+    <Stack gap="4">
       {overview.isEmpty && (
         <PageEmptyState
           icon={LuActivity}
@@ -119,13 +120,14 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
       )}
 
       {!overview.isEmpty && (
-        <Stack gap="6">
-          <GridPageControls
+        <Stack gap="4">
+          <GridViewBar
             namespace="bodyStats"
             filters={state.filters}
             views={state.views}
-            open={preferences.controlsOpen}
-            onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
+            columnIds={bodyStatsToolbarColumnIds}
+            columnState={state.columnState}
+            onColumnVisibleChange={state.onColumnVisibleChange}
           />
           <BodyStatsChart
             data={chartData}

@@ -133,8 +133,6 @@ const createMutation = graphql`
   }
 `
 
-const eventsToolbarColumnIds = eventsColumnIds.filter((column) => column !== 'delete')
-
 type UpdatedEvent = NonNullable<EventsGridUpdateMutation['response']['updateEvent']>
 
 export function EventsGrid({
@@ -211,17 +209,19 @@ export function EventsGrid({
   )
   const { isUpdating, onCellValueChanged } = useEventsCellEdit(onEventUpdated)
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<EventsRow, EventsColumnState>({
-      gridApi,
-      columnIds: eventsColumnIds,
-      storageKey: EVENTS_COLUMN_STORAGE_KEY,
-      storageLabel: 'My Events',
-      columnState,
-      parse: parseEventsColumnState,
-      serialize: serializeEventsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    EventsRow,
+    EventsColumnState
+  >({
+    gridApi,
+    columnIds: eventsColumnIds,
+    storageKey: EVENTS_COLUMN_STORAGE_KEY,
+    storageLabel: 'My Events',
+    columnState,
+    parse: parseEventsColumnState,
+    serialize: serializeEventsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<EventsRow>({
     gridApi,
@@ -335,12 +335,9 @@ export function EventsGrid({
       )}
       <GridToolbar
         namespace="events"
-        columnIds={eventsToolbarColumnIds}
         resultCount={resultCount}
         isCreating={isCreating}
-        visibleColumns={visibleColumns}
         onCreate={createEvent}
-        onColumnVisibleChange={setColumnVisible}
       />
       <FullWidthBleed page="events">
         <InfiniteAgGridTable<EventsRow>

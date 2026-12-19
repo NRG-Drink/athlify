@@ -13,6 +13,7 @@ import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
 import { createSavedViewsServer } from '../../utils/savedViews'
+import { openChip, typeQuickFilter } from '../../utils/viewBar'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
@@ -164,11 +165,7 @@ describe('ActivitiesPage', () => {
     open()
 
     await findActivitiesGrid()
-    await waitFor(() =>
-      expect(
-        screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
-      ).toHaveDisplayValue(/Meine Ansicht/),
-    )
+    expect(await screen.findByRole('button', { name: 'Ansicht Meine Ansicht' })).toBeInTheDocument()
   })
 
   it('shows the add action for an empty first-use grid', async () => {
@@ -455,7 +452,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
     })
 
-    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'See')
+    await typeQuickFilter(user, 'See')
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
@@ -469,7 +466,7 @@ describe('ActivitiesPage', () => {
       path: '/activities?q=See&from=2026-01-01',
       routePath: '/activities',
     })
-    await screen.findByRole('textbox', { name: 'Schnellfilter' })
+    await screen.findByRole('button', { name: 'Filter 1 aktiv' })
     await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).not.toBeNull())
     first.unmount()
 
@@ -478,9 +475,8 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
     })
 
-    await waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See'),
-    )
+    const filter = await openChip(second.user, 'Filter')
+    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(second.router.state.location.search).toContain('q=See')
     expect(localStorage.getItem('athlify.activities.search.v1')).toContain('q=See')
@@ -492,8 +488,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
       otherRoutes: [{ path: '/other', element: <p>Andere Seite</p> }],
     })
-    const search = await screen.findByRole('textbox', { name: 'Schnellfilter' })
-    await userEvent.type(search, 'See')
+    await typeQuickFilter(userEvent.setup(), 'See')
     await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
 
     await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).toBe('q=See'))
@@ -502,9 +497,8 @@ describe('ActivitiesPage', () => {
     await screen.findByText('Andere Seite')
     await act(() => router.navigate('/activities'))
 
-    await waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See'),
-    )
+    const filter = await openChip(userEvent.setup(), 'Filter')
+    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(router.state.location.search).toBe('?q=See')
   })

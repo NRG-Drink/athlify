@@ -62,14 +62,9 @@ export function ViewBar<TItem extends { id: string; name: string }>({
           <ViewChipContent
             views={views}
             texts={texts}
-            onChoose={(id) => {
-              close()
-              dialogs.choose(id)
-            }}
-            onOpenDialog={(dialog) => {
-              close()
-              dialogs.open(dialog)
-            }}
+            onChoose={dialogs.choose}
+            onOpenDialog={dialogs.open}
+            close={close}
           />
         )}
       />

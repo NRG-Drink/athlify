@@ -47,7 +47,7 @@ describe('useGridPageState', () => {
     const gridFilters = JSON.stringify({ name: { filter: 'Lauf', type: 'contains' } })
     const { result } = renderState(`/?${new URLSearchParams({ gridFilters })}`)
 
-    expect(result.current.state.filters.columnFilterCount).toBe(1)
+    expect(result.current.state.filters.columnFilterIds).toHaveLength(1)
   })
 
   it('resets the filters but keeps the sort', async () => {

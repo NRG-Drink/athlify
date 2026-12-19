@@ -1,5 +1,6 @@
 import { Box, Button, Flex, Text, useBreakpointValue } from '@chakra-ui/react'
 import { WahooSyncAction } from '../wahoo/WahooSyncAction'
+import { PageActions } from '../../layouts/PageActions'
 import type { ColDef, FilterModel, GridApi, GridState, IOverlayParams } from 'ag-grid-community'
 import { LuLink } from 'react-icons/lu'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -93,10 +94,6 @@ const pageQuery = graphql`
     }
   }
 `
-
-const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
-
-const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
 
 /** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
 const responsiveColumns = [
@@ -275,17 +272,19 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     shownByBreakpoint.current = next
   }, [gridApi, show2xl, showLg, showMd])
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<ActivityRow, ActivitiesColumnState>({
-      gridApi,
-      columnIds: activitiesColumnIds,
-      storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
-      storageLabel: 'Activities',
-      columnState,
-      parse: parseActivitiesColumnState,
-      serialize: serializeActivitiesColumnState,
-      onColumnStateChange,
-    })
+  const { visibleColumns, persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    ActivityRow,
+    ActivitiesColumnState
+  >({
+    gridApi,
+    columnIds: activitiesColumnIds,
+    storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
+    storageLabel: 'Activities',
+    columnState,
+    parse: parseActivitiesColumnState,
+    serialize: serializeActivitiesColumnState,
+    onColumnStateChange,
+  })
 
   const mergeVisible = visibleColumns.includes('merge')
 
@@ -346,31 +345,27 @@ export const ActivitiesTable = memo(function ActivitiesTable({
       )}
       <GridToolbar
         namespace="activities"
-        columnIds={activitiesToolbarColumnIds}
-        columnLabelKeys={activitiesColumnLabelKeys}
         countRef={countRef}
         resultCount={result?.count ?? null}
         isCreating={actions.isCreating}
-        visibleColumns={visibleColumns}
         onCreate={actions.createActivity}
-        onColumnVisibleChange={setColumnVisible}
         actions={
-          <>
-            <WahooSyncAction onImported={reloadRows} />
-            {mergeVisible && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={selectedRows.length < 2}
-                onClick={() => setCreatingMerge(true)}
-              >
-                <LuLink aria-hidden />
-                {t('activities.merge.action', { count: selectedRows.length })}
-              </Button>
-            )}
-          </>
+          mergeVisible && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={selectedRows.length < 2}
+              onClick={() => setCreatingMerge(true)}
+            >
+              <LuLink aria-hidden />
+              {t('activities.merge.action', { count: selectedRows.length })}
+            </Button>
+          )
         }
       />
+      <PageActions slot="header" order={2}>
+        <WahooSyncAction onImported={reloadRows} />
+      </PageActions>
       <FullWidthBleed page="activities">
         <InfiniteAgGridTable<ActivityRow>
           fillViewport

@@ -64,6 +64,7 @@ export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
       <Portal>
         <Popover.Positioner>
           <Popover.Content
+            aria-label={title}
             colorPalette="brand"
             width="min(20rem, calc(100vw - 2rem))"
             bg="bg.panel"

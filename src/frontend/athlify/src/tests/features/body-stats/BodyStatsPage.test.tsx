@@ -6,6 +6,7 @@ import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats
 import { dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
+import { openChip } from '../../utils/viewBar'
 
 const QUERY = 'useBodyStatsOverviewQuery'
 const CHART = 'BodyStatsChartPageQuery'
@@ -341,7 +342,7 @@ describe('BodyStatsPage', () => {
     it('turns the measurement an older version stored in the browser into the selection', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
+        JSON.stringify({ metric: 'bodyFatPercentage' }),
       )
       page(() => okQuery())
 
@@ -352,7 +353,7 @@ describe('BodyStatsPage', () => {
       storedMetrics = ['boneMass']
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
+        JSON.stringify({ metric: 'bodyFatPercentage' }),
       )
       page(() => okQuery())
 
@@ -407,31 +408,15 @@ describe('BodyStatsPage', () => {
       expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
     })
 
-    it('remembers whether the filter panel is open', async () => {
-      const first = page(() => okQuery())
-      await first.user.click(await screen.findByText('Ansichten & Filter'))
-      await waitFor(() =>
-        expect(
-          JSON.parse(localStorage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY) ?? '{}'),
-        ).toMatchObject({ controlsOpen: false }),
-      )
-      first.unmount()
-
-      page(() => okQuery())
-
-      await chart(/^Diagramm: Gewicht, /)
-      expect(screen.queryByLabelText('Schnellfilter')).not.toBeVisible()
-    })
-
     it('ignores damaged remembered values', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        '{"metric":"nonsense","controlsOpen":3,"chartOpen":"yes"}',
+        '{"metric":"nonsense","chartOpen":"yes"}',
       )
       page(() => okQuery())
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
     })
 
     it('falls back to weight for an invalid measurement in the URL', async () => {
@@ -469,7 +454,7 @@ describe('BodyStatsPage', () => {
       }
       await user.keyboard('{Escape}')
 
-      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+      await openChip(user, 'Darstellung')
       for (const name of names) {
         expect(await screen.findByRole('checkbox', { name })).toBeInTheDocument()
       }
@@ -490,7 +475,7 @@ describe('BodyStatsPage', () => {
       page((operation) => (operation === QUERY ? new Promise(() => {}) : undefined))
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
       expect(await screen.findByRole('grid')).toBeInTheDocument()
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
     })

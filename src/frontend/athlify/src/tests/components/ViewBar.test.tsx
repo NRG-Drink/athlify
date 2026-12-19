@@ -235,6 +235,16 @@ describe('ViewBar', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('keeps unsaved changes when the selected view is picked again', async () => {
+    const views = controls({ selectedId: 'a', isModified: true })
+    const { user, inPopover } = await renderViews(views)
+
+    await user.click(inPopover('Woche'))
+
+    expect(views.onApply).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('copies the selected view without asking', async () => {
     const views = controls({ selectedId: 'a' })
     const { user, inPopover } = await renderViews(views)

@@ -331,7 +331,8 @@ export function activityQueryVariables(query: ActivityQuery) {
   }
 }
 
-const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
+/** The grid columns that the type, bicycle, tag and wind filters belong to. */
+export const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
 
 /** Splits an AG Grid filter model into legacy URL-backed checklists and other column filters. */
 export function splitActivityFilterModel(model: ActivityGridFilterModel): {

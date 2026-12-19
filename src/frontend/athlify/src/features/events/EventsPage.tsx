@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Box, Skeleton } from '@chakra-ui/react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Page } from '../../components/Page'
-import { GridPageControls } from '../../components/ag-grid/GridPageControls'
+import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useCreateEventType } from '../../hooks/useCreateEventType'
 import { useCreateTag } from '../../hooks/useCreateTag'
@@ -13,7 +13,7 @@ import { knownIds } from '../activities/activityFilters'
 import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsGrid } from './EventsGrid'
 import { useEventsPageState } from './useEventsPageState'
-import { useEventsPreferences } from './eventsPreferences'
+import { eventsToolbarColumnIds } from './EventsGridState'
 import type { EventsPageQuery } from './__generated__/EventsPageQuery.graphql'
 
 const pageQuery = graphql`
@@ -71,7 +71,6 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
   const state = useEventsPageState(known)
   const typeMutation = useCreateEventType(data.eventTypes?.__id)
   const tagMutation = useCreateTag(data.tags?.__id)
-  const { preferences, updatePreferences } = useEventsPreferences()
   const equipment = useMemo<EventEquipmentRecord[]>(
     () => [
       ...(data.bikes?.nodes ?? NO_ENTRIES).map((bike) => ({ ...bike, __typename: 'Bike' })),
@@ -81,13 +80,14 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
   )
 
   return (
-    <Box display="grid" gap="6">
-      <GridPageControls
+    <Box display="grid" gap="4">
+      <GridViewBar
         namespace="events"
         filters={state.filters}
         views={state.views}
-        open={preferences.controlsOpen}
-        onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
+        columnIds={eventsToolbarColumnIds}
+        columnState={state.columnState}
+        onColumnVisibleChange={state.onColumnVisibleChange}
       />
       <EventsGrid
         where={state.where}

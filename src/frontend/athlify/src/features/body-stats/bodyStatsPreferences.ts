@@ -10,8 +10,6 @@ export const BODY_STATS_EXTRA_STORAGE_KEY = 'athlify.bodyStats.extra.v1'
 
 /** What the browser remembers about the page itself; no saved view holds it. */
 export interface BodyStatsPagePreferences {
-  /** Whether the filter and view panel above the chart is expanded; null while the user has not chosen. */
-  controlsOpen: boolean | null
   /** Whether the chart panel is expanded. */
   chartOpen: boolean
 }
@@ -42,11 +40,8 @@ function parseJson(raw: string | null): unknown {
 }
 
 export function parseBodyStatsPreferences(raw: string | null): BodyStatsPagePreferences {
-  const { controlsOpen, chartOpen } = asRecord(parseJson(raw))
-  return {
-    controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
-    chartOpen: typeof chartOpen === 'boolean' ? chartOpen : true,
-  }
+  const { chartOpen } = asRecord(parseJson(raw))
+  return { chartOpen: typeof chartOpen === 'boolean' ? chartOpen : true }
 }
 
 export function parseBodyStatsExtra(raw: string | null): BodyStatsViewExtra {
@@ -104,11 +99,11 @@ export function useBodyStatsPreferences() {
   const updatePreferences = useCallback((change: Partial<BodyStatsPreferences>) => {
     setPreferences((current) => {
       const next = { ...current, ...change }
-      const { controlsOpen, chartOpen, chartKinds, chartGrouping } = next
+      const { chartOpen, chartKinds, chartGrouping } = next
       try {
         window.localStorage.setItem(
           BODY_STATS_PREFERENCES_STORAGE_KEY,
-          JSON.stringify({ controlsOpen, chartOpen }),
+          JSON.stringify({ chartOpen }),
         )
         window.localStorage.setItem(
           BODY_STATS_EXTRA_STORAGE_KEY,

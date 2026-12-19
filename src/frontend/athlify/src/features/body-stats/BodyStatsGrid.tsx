@@ -55,8 +55,6 @@ type BodyStatsGridProps = {
   onActiveKeyChange: (key: string | undefined) => void
 }
 
-const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')
-
 const pageQuery = graphql`
   query BodyStatsGridPageQuery(
     $first: Int!
@@ -209,17 +207,19 @@ export function BodyStatsGrid({
     reloadRows()
   }, [refreshVersion, reloadRows])
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<BodyStatsRow, BodyStatsColumnState>({
-      gridApi,
-      columnIds: bodyStatsColumnIds,
-      storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
-      storageLabel: 'Body-Stats',
-      columnState,
-      parse: parseBodyStatsColumnState,
-      serialize: serializeBodyStatsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    BodyStatsRow,
+    BodyStatsColumnState
+  >({
+    gridApi,
+    columnIds: bodyStatsColumnIds,
+    storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
+    storageLabel: 'Body-Stats',
+    columnState,
+    parse: parseBodyStatsColumnState,
+    serialize: serializeBodyStatsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<BodyStatsRow>({
     gridApi,
@@ -276,12 +276,9 @@ export function BodyStatsGrid({
       )}
       <GridToolbar
         namespace="bodyStats"
-        columnIds={bodyStatsToolbarColumnIds}
         resultCount={resultCount}
-        visibleColumns={visibleColumns}
         isCreating={isCreating}
         onCreate={onCreate}
-        onColumnVisibleChange={setColumnVisible}
       />
       <FullWidthBleed page="bodyStats">
         <Box

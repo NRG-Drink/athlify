@@ -19,8 +19,10 @@ export type GridPageFilterControls = {
   quickFilter: string
   fromFilter: string
   toFilter: string
-  /** How many grid columns are filtered. */
-  columnFilterCount: number
+  /** The ids of the grid columns that are filtered. */
+  columnFilterIds: readonly string[]
+  onRemoveColumnFilter: (columnId: string) => void
+  onClearPeriod: () => void
   onQuickFilterChange: (value: string) => void
   onFromFilterChange: (value: string) => void
   onToFilterChange: (value: string) => void
@@ -144,6 +146,19 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     () => writeUrl(yearToDate(new Date())),
     [writeUrl, yearToDate],
   )
+  const onClearPeriod = useCallback(() => writeUrl({ from: '', to: '' }), [writeUrl])
+  const onRemoveColumnFilter = useCallback(
+    (columnId: string) => {
+      const grid = Object.fromEntries(Object.entries(filterModel).filter(([id]) => id !== columnId))
+      writeUrl({ grid })
+    },
+    [filterModel, writeUrl],
+  )
+  const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
+    setColumnState((current) =>
+      current.map((column) => (column.colId === columnId ? { ...column, hide: !visible } : column)),
+    )
+  }, [])
 
   const onResetFilters = useCallback(() => {
     showWrittenValue('')
@@ -232,12 +247,15 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     columnState,
     resetTableVersion,
     onColumnStateChange: setColumnState,
+    onColumnVisibleChange,
     onGridStateChange,
     filters: {
       quickFilter,
       fromFilter,
       toFilter,
-      columnFilterCount: Object.keys(filterModel).length,
+      columnFilterIds: Object.keys(filterModel),
+      onRemoveColumnFilter,
+      onClearPeriod,
       onQuickFilterChange,
       onFromFilterChange,
       onToFilterChange,

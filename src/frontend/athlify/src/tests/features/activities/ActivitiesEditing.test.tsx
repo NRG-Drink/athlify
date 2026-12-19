@@ -10,6 +10,7 @@ import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
+import { openChip } from '../../utils/viewBar'
 
 beforeEach(() => mockAgGridViewport())
 afterEach(() => {
@@ -655,7 +656,7 @@ describe('ActivitiesPage editing', () => {
       mockWideViewport()
       const { user } = render()
 
-      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+      await openChip(user, 'Darstellung')
 
       const elapsed = await screen.findByRole('checkbox', { name: 'Gesamtzeit' })
       await waitFor(() => expect(elapsed).not.toBeChecked())
