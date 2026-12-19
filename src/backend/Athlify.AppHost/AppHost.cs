@@ -10,6 +10,8 @@ internal class Program
 
     private static readonly string _frontendDir = Path.Combine("..", "..", "frontend", "athlify");
 
+    private static readonly string _apiProject = Path.Combine("..", "Athlify.Api", "Athlify.Api.csproj");
+
     private static void Main(string[] args)
     {
         if (!File.Exists(Path.Combine(_frontendDir, "package.json")))
@@ -32,7 +34,7 @@ internal class Program
             var i => args.ElementAtOrDefault(i + 1) ?? "http"
         };
         var api = builder
-            .AddProject<Projects.Athlify_Api>("cs-api", launchProfile)
+            .AddDotnetProject("cs-api", _apiProject, options => options.LaunchProfileName = launchProfile)
             .WithExternalHttpEndpoints()
             .WithReference(postgres)
             .WaitFor(postgres);
