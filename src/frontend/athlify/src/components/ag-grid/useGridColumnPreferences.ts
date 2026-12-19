@@ -64,15 +64,6 @@ export function useGridColumnPreferences<TRow, TState extends GridColumnState>({
     [parse, reportColumnState, storageKey, storageLabel],
   )
 
-  const setColumnVisible = useCallback(
-    (column: string, visible: boolean) => {
-      if (!gridApi) return
-      gridApi.applyColumnState({ state: [{ colId: column, hide: !visible }] })
-      persistColumnState(gridApi)
-    },
-    [gridApi, persistColumnState],
-  )
-
   useEffect(() => {
     if (!gridApi || columnState.length === 0) return
     if (serialize(gridApi.getColumnState() as TState[]) !== serialize(columnState)) {
@@ -80,5 +71,5 @@ export function useGridColumnPreferences<TRow, TState extends GridColumnState>({
     }
   }, [columnState, gridApi, serialize])
 
-  return { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible }
+  return { visibleColumns, persistColumnState, restoreColumnState }
 }

@@ -9,7 +9,7 @@ import {
   type CompareSide,
   type ValueDomains,
 } from './dashboardCompare'
-import { DashboardFilters } from './DashboardFilters'
+import { DashboardViewBar } from './DashboardViewBar'
 import { DashboardPanel } from './DashboardPanel'
 import { useDashboardPreferences } from './dashboardPreferences'
 import { buildChartSeries } from './dashboardSeries'
@@ -144,14 +144,13 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   )
 
   return (
-    <Stack gap="6">
-      <DashboardFilters
+    <Stack gap="4">
+      <DashboardViewBar
         state={state}
         types={options.types}
         tags={options.tags}
         views={savedViews}
-        open={preferences.controlsOpen}
-        onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
+        display={display}
       />
 
       {comparing && state.layout === 'columns' && (

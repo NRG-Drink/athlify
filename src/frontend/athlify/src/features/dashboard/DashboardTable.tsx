@@ -1,4 +1,4 @@
-import { Box, Button, Collapsible, Flex, Heading } from '@chakra-ui/react'
+import { Box, Collapsible, Flex, Heading } from '@chakra-ui/react'
 import type {
   ColDef,
   GridApi,
@@ -11,7 +11,6 @@ import type {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
-import { GridColumnPicker } from '../../components/ag-grid/GridColumnPicker'
 import {
   useGridColumnPreferences,
   type GridColumnState,
@@ -129,7 +128,7 @@ export function DashboardTable({
   const { t, i18n } = useTranslation()
   const format = useFormat()
   const [gridApi, setGridApi] = useState<GridApi<DashboardTableRow> | null>(null)
-  const { persistColumnState, restoreColumnState, setColumnVisible } = useGridColumnPreferences({
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences({
     gridApi,
     columnIds: dashboardColumnIds,
     storageKey: DASHBOARD_COLUMN_STORAGE_KEY,
@@ -230,13 +229,6 @@ export function DashboardTable({
     [restoreColumnState],
   )
 
-  const resetColumns = () => {
-    if (!gridApi) return
-    gridApi.resetColumnState()
-    persistColumnState(gridApi)
-    onSortChange([])
-  }
-
   return (
     <Collapsible.Root
       open={open}
@@ -260,22 +252,6 @@ export function DashboardTable({
               {title ?? t('dashboard.table.title')}
             </Collapsible.Trigger>
           </Heading>
-          {open && (
-            <Flex gap="2" wrap="wrap">
-              <GridColumnPicker
-                visibleColumns={columns.filter(({ hide }) => !hide).map(({ colId }) => colId)}
-                columns={dashboardColumnIds
-                  .filter((id) => id !== 'period')
-                  .map((id) => ({ id, label: label(id) }))}
-                openLabel={t('dashboard.table.columnPicker.open')}
-                dialogLabel={t('dashboard.table.columnPicker.label')}
-                onColumnVisibleChange={setColumnVisible}
-              />
-              <Button size="sm" variant="outline" onClick={resetColumns}>
-                {t('dashboard.table.columnPicker.reset')}
-              </Button>
-            </Flex>
-          )}
         </Flex>
         <Collapsible.Content
           _open={{ animation: 'none' }}

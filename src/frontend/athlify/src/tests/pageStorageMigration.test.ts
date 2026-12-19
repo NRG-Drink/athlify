@@ -45,7 +45,6 @@ describe('migratePageStorage', () => {
       tableWidth: 55,
     })
     expect(JSON.parse(localStorage.getItem(preferencesKey) ?? '')).toEqual({
-      controlsOpen: true,
       cardsOpen: { table: false },
     })
   })

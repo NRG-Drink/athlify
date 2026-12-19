@@ -43,8 +43,6 @@ export interface DashboardChartConfig {
 
 /** What the browser remembers about the page itself; no saved preset holds it. */
 export interface DashboardPreferences {
-  /** Whether the filter panel above the charts is expanded; null while the user has not chosen. */
-  controlsOpen: boolean | null
   /** Which panels are expanded. */
   cardsOpen: Record<DashboardCard, boolean>
 }
@@ -58,7 +56,6 @@ export interface DashboardViewExtra {
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
-  controlsOpen: null,
   cardsOpen: { table: true },
 }
 
@@ -144,12 +141,9 @@ function parseJson(raw: string | null): unknown {
 }
 
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {
-  const { controlsOpen, cardsOpen } = asRecord(parseJson(raw))
+  const { cardsOpen } = asRecord(parseJson(raw))
   const { table } = asRecord(cardsOpen)
-  return {
-    controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
-    cardsOpen: { table: typeof table === 'boolean' ? table : true },
-  }
+  return { cardsOpen: { table: typeof table === 'boolean' ? table : true } }
 }
 
 /** Reads the display settings, also from the preference formats that held them before. */

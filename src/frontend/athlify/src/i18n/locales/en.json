@@ -156,8 +156,6 @@
         "atl": "Fatigue (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
-          "open": "Columns",
-          "label": "Overview columns",
           "reset": "Reset columns"
         },
         "columnHints": {
@@ -728,10 +726,6 @@
         "saveTitle": "Save view",
         "group": "View"
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "gridFilter": {
         "type": "Filter type",
         "none": "No filter",
@@ -1121,10 +1115,6 @@
           "after": "After"
         }
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "pin": {
         "pinRow": "Pin measurement",
         "unpinRow": "Unpin measurement"
@@ -1196,10 +1186,6 @@
         "success": "Event added.",
         "failed": "Could not add event."
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "columns": {
         "actions": "Actions",
         "id": "ID",
@@ -1263,8 +1249,7 @@
       "moreOptions": "Only the first options are shown."
     },
     "savedViews": {
-      "copySuffix": "copy",
-      "filterGroup": "Filters"
+      "copySuffix": "copy"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1430,17 +1415,13 @@
       "new": "New event type"
     },
     "pageControls": {
-      "title": "Views & filters",
       "quickFilter": "Quick filter",
       "from": "From",
       "to": "To",
-      "filterActions": "Filter actions",
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
       "invalidDate": "Enter a valid date.",
-      "noRows": "No entries",
-      "activeFilters_one": "{{count}} active filter",
-      "activeFilters_other": "{{count}} active filters"
+      "noRows": "No entries"
     },
     "viewBar": {
       "period": "Period",

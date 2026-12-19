@@ -40,3 +40,10 @@ export async function typeQuickFilter(user: UserEvent, text: string) {
   await user.type(field, text)
   await closeChip(user)
 }
+
+/** Clicks a button in a chip's popover and closes it again. */
+export async function clickInChip(user: UserEvent, label: ChipLabel, name: string) {
+  const popover = await openChip(user, label)
+  await user.click(within(popover).getByRole('button', { name }))
+  await closeChip(user)
+}

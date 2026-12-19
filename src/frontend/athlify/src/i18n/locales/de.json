@@ -156,8 +156,6 @@
         "atl": "Müdigkeit (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
-          "open": "Spalten",
-          "label": "Spalten der Übersicht",
           "reset": "Spalten zurücksetzen"
         },
         "columnHints": {
@@ -728,10 +726,6 @@
         "saveTitle": "Ansicht speichern",
         "group": "Ansicht"
       },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
-      },
       "gridFilter": {
         "type": "Filterart",
         "none": "Kein Filter",
@@ -1121,10 +1115,6 @@
           "after": "Nach"
         }
       },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
-      },
       "pin": {
         "pinRow": "Messung anheften",
         "unpinRow": "Anheftung lösen"
@@ -1196,10 +1186,6 @@
         "success": "Event hinzugefügt.",
         "failed": "Event konnte nicht hinzugefügt werden."
       },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
-      },
       "columns": {
         "actions": "Aktionen",
         "id": "ID",
@@ -1263,8 +1249,7 @@
       "moreOptions": "Es werden nur die ersten Optionen angezeigt."
     },
     "savedViews": {
-      "copySuffix": "Kopie",
-      "filterGroup": "Filter"
+      "copySuffix": "Kopie"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1430,17 +1415,13 @@
       "new": "Neuer Eventtyp"
     },
     "pageControls": {
-      "title": "Ansichten & Filter",
       "quickFilter": "Schnellfilter",
       "from": "Von",
       "to": "Bis",
-      "filterActions": "Filteraktionen",
       "filterYtd": "Seit Jahresbeginn",
       "resetFilters": "Filter zurücksetzen",
       "invalidDate": "Bitte ein gültiges Datum eingeben.",
-      "noRows": "Keine Einträge",
-      "activeFilters_one": "{{count}} Filter aktiv",
-      "activeFilters_other": "{{count}} Filter aktiv"
+      "noRows": "Keine Einträge"
     },
     "viewBar": {
       "period": "Zeitraum",
