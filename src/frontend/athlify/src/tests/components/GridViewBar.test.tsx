@@ -128,6 +128,16 @@ describe('GridViewBar', () => {
     expect(filters.onClearPeriod).toHaveBeenCalledOnce()
   })
 
+  it('keeps a date that is typed right before the chip is closed', async () => {
+    const { user, filters } = renderBar()
+
+    const popover = await openChip(user, 'Zeitraum')
+    await user.type(within(popover).getByRole('textbox', { name: 'Von' }), '01.02.2026')
+    await closeChip(user)
+
+    await waitFor(() => expect(filters.onFromFilterChange).toHaveBeenLastCalledWith('2026-02-01'))
+  })
+
   it('discards an invalid date when the chip is closed', async () => {
     const { user, filters } = renderBar()
 
