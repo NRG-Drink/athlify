@@ -360,6 +360,34 @@ describe('BodyStatsPage', () => {
       expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
     })
 
+    it('keeps a measurement chosen before the account selection has arrived', async () => {
+      let answer: (response: unknown) => void = () => {}
+      const stored = new Promise((resolve) => {
+        answer = resolve
+      })
+      const { user } = renderWithRelay(
+        <BodyStatsPage />,
+        (operation) => {
+          if (operation === GRID) return gridPage(seed)
+          if (operation === CHART) return chartPage(seed)
+          if (operation === STORED) return stored
+          if (operation === STORE) {
+            return {
+              data: { updateMe: { id: 'u-1', bodyStatsChartMetrics: ['bodyFatPercentage'] } },
+            }
+          }
+          return okQuery()
+        },
+        { path: '/body-stats', routePath: '/body-stats' },
+      )
+
+      await user.click(await metricsButton(0))
+      await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+      await act(async () => answer({ data: { me: { id: 'u-1', bodyStatsChartMetrics: [] } } }))
+
+      expect(await chart(/^Diagramm: Körperfett, /)).toBeInTheDocument()
+    })
+
     it('tells the user when the selection could not be saved and keeps showing it', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const { user } = renderWithRelay(

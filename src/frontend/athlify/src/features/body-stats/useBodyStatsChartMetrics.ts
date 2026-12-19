@@ -54,8 +54,8 @@ export function useBodyStatsChartMetrics() {
       if (!active) return
       const chosen = keys && keys.length > 0 ? keys : undefined
       const legacy = readLegacyMetric()
-      const next = chosen ?? (legacy ? [legacy] : defaultMetricKeys)
-      setStored(next)
+      const loaded = chosen ?? (legacy ? [legacy] : defaultMetricKeys)
+      setStored((current) => current ?? loaded)
     }
     fetchQuery<useBodyStatsChartMetricsQuery>(
       environment,

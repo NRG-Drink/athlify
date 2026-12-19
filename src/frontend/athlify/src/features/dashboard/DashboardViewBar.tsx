@@ -2,11 +2,10 @@ import { useTranslation } from 'react-i18next'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ViewBar } from '../../components/view-bar/ViewBar'
 import { useFormat } from '../../i18n/useFormat'
-import { dateFromKey } from '../../lib/period'
+import { dateFromKey, defaultDateRange } from '../../lib/period'
 import { DashboardDisplayContent } from './DashboardDisplayContent'
 import { DashboardFilterContent } from './DashboardFilterContent'
 import { DashboardPeriodContent } from './DashboardPeriodContent'
-import { readDashboardUrl } from './dashboardUrlFormat'
 import type { DashboardView } from './dashboardViewCodec'
 import { dashboardViewTexts } from './dashboardViewTexts'
 import type { DashboardDisplay } from './useDashboardDisplay'
@@ -21,8 +20,6 @@ interface DashboardViewBarProps {
   display: DashboardDisplay
 }
 
-const defaultPeriod = readDashboardUrl(new URLSearchParams(), new Date()).filters.period
-
 /** The view bar of the Dashboard: preset, period, filters and display settings. */
 export function DashboardViewBar({ state, types, tags, views, display }: DashboardViewBarProps) {
   const { t } = useTranslation()
@@ -33,6 +30,8 @@ export function DashboardViewBar({ state, types, tags, views, display }: Dashboa
         fromDate: state.range.from === ALL_SINCE ? '…' : format.date(dateFromKey(state.range.from)),
         toDate: format.date(dateFromKey(state.range.to)),
       })
+  const defaultRange = defaultDateRange(new Date())
+  const isOwnRange = state.range.from !== defaultRange.from || state.range.to !== defaultRange.to
   const activeCount = [
     state.filters.typeIds?.length,
     state.filters.tagIds?.length,
@@ -45,7 +44,7 @@ export function DashboardViewBar({ state, types, tags, views, display }: Dashboa
       texts={dashboardViewTexts(t)}
       period={{
         value: periodValue,
-        isSet: state.period !== defaultPeriod,
+        isSet: state.period !== undefined || isOwnRange,
         content: () => <DashboardPeriodContent state={state} />,
       }}
       filter={{
