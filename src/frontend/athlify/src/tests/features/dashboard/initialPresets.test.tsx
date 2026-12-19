@@ -25,7 +25,7 @@ describe('initial Dashboard presets', () => {
   it.each(initialPayloads)(
     '$period is a valid payload that selects its period',
     ({ period, grouping, search }) => {
-      expect(dashboardViewCodec.parse({ search })).toEqual({ search })
+      expect(dashboardViewCodec.parse({ search }, 1)).toEqual({ search })
 
       const wrapper = ({ children }: { children: ReactNode }) => (
         <MemoryRouter initialEntries={[`/?${search}`]}>{children}</MemoryRouter>

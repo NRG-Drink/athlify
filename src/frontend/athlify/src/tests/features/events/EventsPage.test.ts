@@ -274,22 +274,25 @@ describe('EventsPage grid type filter', () => {
     }
     const codec = eventsGridStateCodec.savedView
 
-    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))))).toEqual(view)
+    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))), 1)).toEqual(view)
   })
 
   it('rejects a malformed saved-view payload and drops unknown filters, sorts and columns', () => {
     const codec = eventsGridStateCodec.savedView
 
-    expect(codec.parse(null)).toBeNull()
-    expect(codec.parse([])).toBeNull()
-    expect(codec.parse({ filters: { quick: '', from: '' } })).toBeNull()
+    expect(codec.parse(null, 1)).toBeNull()
+    expect(codec.parse([], 1)).toBeNull()
+    expect(codec.parse({ filters: { quick: '', from: '' } }, 1)).toBeNull()
     expect(
-      codec.parse({
-        filters: { quick: '', from: '', to: '', grid: { unknown: { filter: 1 } } },
-        sort: [{ colId: 'unknown', sort: 'asc' }],
-        columns: [{ colId: 'unknown', width: 10 }],
-      }),
-    ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] })
+      codec.parse(
+        {
+          filters: { quick: '', from: '', to: '', grid: { unknown: { filter: 1 } } },
+          sort: [{ colId: 'unknown', sort: 'asc' }],
+          columns: [{ colId: 'unknown', width: 10 }],
+        },
+        1,
+      ),
+    ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [] })
   })
 })
 

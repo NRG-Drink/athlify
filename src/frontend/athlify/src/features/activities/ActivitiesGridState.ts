@@ -62,8 +62,8 @@ export const serializeActivitiesColumnState = columnStateCodec.serialize
 /** Stores the query as URL parameters, so the payload follows the URL format of the page. */
 export const activitiesSavedViewCodec: SavedViewCodec<ActivitiesSavedViewData> = {
   version: 1,
-  parse: (data) => {
-    if (!isRecord(data) || typeof data.query !== 'string') return null
+  parse: (data, version) => {
+    if (version !== 1 || !isRecord(data) || typeof data.query !== 'string') return null
     return {
       query: parseActivityQuery(new URLSearchParams(data.query)),
       columns: parseActivitiesColumnStateValue(data.columns),

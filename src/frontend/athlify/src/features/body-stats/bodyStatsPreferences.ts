@@ -5,7 +5,7 @@ import { parseChartKinds } from '../dashboard/dashboardPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { bodyStatsMetrics, type BodyStatsMetricKey } from './bodyStatsMetrics'
 
-export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodystats.preferences.v1'
+export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodyStats.preferences.v1'
 
 /**
  * Page choices that the browser remembers; filters stay in the URL so a link reproduces a view.

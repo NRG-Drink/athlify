@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
+import { usePageViews } from '../../components/saved-views/usePageViews'
 import {
-  useSavedViews,
   type SavedViewCodec,
   type SavedViewControls,
   type StoredSavedView,
@@ -207,7 +206,8 @@ export type DashboardView = StoredSavedView<DashboardViewData>
 
 export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
   version: 1,
-  parse: (data) =>
+  parse: (data, version) =>
+    version === 1 &&
     typeof data === 'object' &&
     data !== null &&
     typeof (data as { search?: unknown }).search === 'string'
@@ -242,21 +242,21 @@ export function useDashboardViews(
   applySearch: (search: string) => void,
   known?: KnownActivityIds,
 ): SavedViewControls<DashboardView> {
-  const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
   const current = useMemo(() => ({ search }), [search])
   const apply = useCallback((view: DashboardView) => applySearch(view.search), [applySearch])
-  const clear = useCallback(() => applySearch(''), [applySearch])
+  const reset = useCallback(() => applySearch(''), [applySearch])
   const matches = useCallback(
     (view: DashboardView) => withoutDeletedIds(view.search, known) === search,
     [known, search],
   )
 
-  return useSavedViewControls({
-    savedViews,
+  return usePageViews({
+    scope: 'DASHBOARD',
+    codec: dashboardViewCodec,
+    storageKey: DASHBOARD_VIEW_STORAGE_KEY,
     current,
     matches,
     apply,
-    clear,
-    storageKey: DASHBOARD_VIEW_STORAGE_KEY,
+    reset,
   })
 }

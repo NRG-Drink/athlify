@@ -19,23 +19,12 @@ import {
   type ActivitiesColumnState,
   type ActivitiesSavedView,
 } from './ActivitiesGridState'
-import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
-import { useSavedViews } from '../../components/saved-views/useSavedViews'
+import { stableStringify } from '../../components/saved-views/stableStringify'
+import { usePageViews } from '../../components/saved-views/usePageViews'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { localDateKey, yearStartKey } from '../../lib/period'
 
 const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
-
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-  if (value !== null && typeof value === 'object') {
-    return `{${Object.entries(value)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([key, nested]) => `${JSON.stringify(key)}:${stableStringify(nested)}`)
-      .join(',')}}`
-  }
-  return JSON.stringify(value) ?? 'undefined'
-}
 
 export function useActivitiesPageState(
   searchParams: URLSearchParams,
@@ -54,7 +43,6 @@ export function useActivitiesPageState(
   const filterModel = useMemo(() => activityFilterModel(query), [query])
   const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
-  const savedViews = useSavedViews('ACTIVITIES', activitiesSavedViewCodec)
   const [fullWidth, setFullWidth] = usePageFullWidth('activities')
 
   const onFromFilterChange = useCallback(
@@ -138,13 +126,14 @@ export function useActivitiesPageState(
       columnState.length > 0 ? { query: currentQuery, columns: columnState, fullWidth } : undefined,
     [columnState, currentQuery, fullWidth],
   )
-  const views = useSavedViewControls({
-    savedViews,
+  const views = usePageViews({
+    scope: 'ACTIVITIES',
+    codec: activitiesSavedViewCodec,
+    storageKey: ACTIVITIES_VIEW_STORAGE_KEY,
     current: currentView,
     matches: viewMatches,
     apply: applyView,
-    clear: onResetTable,
-    storageKey: ACTIVITIES_VIEW_STORAGE_KEY,
+    reset: onResetTable,
   })
 
   return {

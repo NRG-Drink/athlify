@@ -2,13 +2,10 @@ import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
 import { yearStartKey } from '../../lib/period'
-import { useSavedViewControls } from '../saved-views/useSavedViewControls'
-import {
-  useSavedViews,
-  type SavedViewControls,
-  type SavedViewScope,
-} from '../saved-views/useSavedViews'
-import type { GridSavedView, GridStateCodec } from './gridStateCodec'
+import { pageViewMatches } from '../saved-views/pageViewMatches'
+import { usePageViews } from '../saved-views/usePageViews'
+import type { SavedViewControls, SavedViewScope } from '../saved-views/useSavedViews'
+import type { GridFilters, GridSavedView, GridSortModel, GridStateCodec } from './gridStateCodec'
 import type { GridColumnState } from './useGridColumnPreferences'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
@@ -62,17 +59,6 @@ export interface GridPageStateConfig<
   buildWhere: (filters: { from: string; to: string; term: string }) => TWhere | null
 }
 
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-  if (value !== null && typeof value === 'object') {
-    return `{${Object.entries(value)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([key, nested]) => `${JSON.stringify(key)}:${stableStringify(nested)}`)
-      .join(',')}}`
-  }
-  return JSON.stringify(value) ?? 'undefined'
-}
-
 function setOrDelete(params: URLSearchParams, key: string, value: string) {
   if (value) params.set(key, value)
   else params.delete(key)
@@ -114,7 +100,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const sortModel = useMemo(() => codec.parseSortModel(searchParams), [codec, searchParams])
   const [columnState, setColumnState] = useState<TColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
-  const savedViews = useSavedViews(savedViewScope, codec.savedView)
 
   const updateSearchParams = useCallback(
     (update: (params: URLSearchParams) => URLSearchParams) => {
@@ -217,7 +202,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   ])
 
   const onGridStateChange = useCallback(
-    (filters: Record<string, unknown>, sort: GridSavedView['sort']) =>
+    (filters: Record<string, unknown>, sort: GridSortModel) =>
       updateSearchParams((params) => codec.applyGridState(params, filters, sort)),
     [codec, updateSearchParams],
   )
@@ -230,9 +215,13 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
         setOrDelete(params, urlParams.from, view.filters.from)
         setOrDelete(params, urlParams.to, view.filters.to)
         if (extra && view.extra !== undefined) extra.apply(view.extra, params)
-        return codec.applyGridState(params, pruneGridFilters(view.filters.grid), view.sort)
+        return codec.applyGridState(
+          params,
+          pruneGridFilters(view.filters.grid),
+          view.sort ?? codec.parseSortModel(params),
+        )
       })
-      setColumnState(view.columns)
+      if (view.columns) setColumnState(view.columns)
       if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
     },
     [
@@ -248,65 +237,42 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     ],
   )
 
+  const extraValue = extra?.value
+  const shownView = useMemo(
+    () => ({
+      filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
+      sort: sortModel,
+      columns: columnState,
+      extra: extraValue,
+      fullWidth,
+    }),
+    [columnState, extraValue, filterModel, fromFilter, fullWidth, quickFilter, sortModel, toFilter],
+  )
+
   const viewMatches = useCallback(
     (view: GridSavedView<TColumnState, TExtra>) =>
-      view.filters.quick === quickFilter &&
-      view.filters.from === fromFilter &&
-      view.filters.to === toFilter &&
-      stableStringify(pruneGridFilters(view.filters.grid)) === stableStringify(filterModel) &&
-      stableStringify(view.sort) === stableStringify(sortModel) &&
-      codec.columns.serialize(view.columns) === codec.columns.serialize(columnState) &&
-      (view.fullWidth === undefined || view.fullWidth === fullWidth) &&
-      (!extra ||
-        view.extra === undefined ||
-        extra.value === undefined ||
-        extra.matches(view.extra, extra.value)),
-    [
-      codec,
-      columnState,
-      extra,
-      filterModel,
-      fromFilter,
-      fullWidth,
-      pruneGridFilters,
-      quickFilter,
-      sortModel,
-      toFilter,
-    ],
+      pageViewMatches<GridFilters, TExtra>(view, shownView, {
+        normalizeFilters: ({ quick, from, to, grid }) => ({
+          quick: quick.trim(),
+          from,
+          to,
+          grid: pruneGridFilters(grid),
+        }),
+        extraMatches: extra?.matches,
+      }),
+    [extra, pruneGridFilters, shownView],
   )
 
-  const extraValue = extra?.value
-  const currentView = useMemo(
-    () =>
-      columnState.length > 0 && (!extra || extraValue !== undefined)
-        ? {
-            filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
-            sort: sortModel,
-            columns: columnState,
-            extra: extraValue,
-            fullWidth,
-          }
-        : undefined,
-    [
-      columnState,
-      extra,
-      extraValue,
-      filterModel,
-      fromFilter,
-      fullWidth,
-      quickFilter,
-      sortModel,
-      toFilter,
-    ],
-  )
+  const complete = columnState.length > 0 && (!extra || extraValue !== undefined)
 
-  const views = useSavedViewControls({
-    savedViews,
-    current: currentView,
+  const views = usePageViews({
+    scope: savedViewScope,
+    codec: codec.savedView,
+    storageKey: viewStorageKey,
+    current: complete ? shownView : undefined,
     matches: viewMatches,
     apply: applyView,
-    clear: onResetTable,
-    storageKey: viewStorageKey,
+    reset: onResetTable,
   })
 
   return {

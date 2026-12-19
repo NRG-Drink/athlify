@@ -5,10 +5,7 @@ import {
   serializeActivitiesColumnState,
   type ActivitiesSavedViewData,
 } from '../../../features/activities/ActivitiesGridState'
-import {
-  defaultActivitySort,
-  parseActivityQuery,
-} from '../../../features/activities/activityQuery'
+import { defaultActivitySort, parseActivityQuery } from '../../../features/activities/activityQuery'
 
 const parseActivitiesQueryOf = (search: string) => parseActivityQuery(new URLSearchParams(search))
 
@@ -32,7 +29,7 @@ describe('Activities grid state', () => {
     const data = activitiesSavedViewCodec.serialize(view)
 
     expect(typeof data.query).toBe('string')
-    expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)))).toEqual(view)
+    expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)), 1)).toEqual(view)
   })
 
   it('stores the full-width choice and reads views saved without it', () => {
@@ -44,28 +41,31 @@ describe('Activities grid state', () => {
     for (const fullWidth of [true, false]) {
       const data = activitiesSavedViewCodec.serialize({ ...base, fullWidth })
       expect(data.fullWidth).toBe(fullWidth)
-      expect(activitiesSavedViewCodec.parse(data)?.fullWidth).toBe(fullWidth)
+      expect(activitiesSavedViewCodec.parse(data, 1)?.fullWidth).toBe(fullWidth)
     }
 
     const legacy = activitiesSavedViewCodec.serialize(base)
     expect(legacy).not.toHaveProperty('fullWidth')
-    expect(activitiesSavedViewCodec.parse(legacy)?.fullWidth).toBeUndefined()
+    expect(activitiesSavedViewCodec.parse(legacy, 1)?.fullWidth).toBeUndefined()
     expect(
-      activitiesSavedViewCodec.parse({ ...legacy, fullWidth: 'yes' })?.fullWidth,
+      activitiesSavedViewCodec.parse({ ...legacy, fullWidth: 'yes' }, 1)?.fullWidth,
     ).toBeUndefined()
   })
 
   it('rejects a payload without a query and ignores unknown columns', () => {
-    expect(activitiesSavedViewCodec.parse({ columns: [] })).toBeNull()
-    expect(activitiesSavedViewCodec.parse(null)).toBeNull()
+    expect(activitiesSavedViewCodec.parse({ columns: [] }, 1)).toBeNull()
+    expect(activitiesSavedViewCodec.parse(null, 1)).toBeNull()
 
-    const parsed = activitiesSavedViewCodec.parse({
-      query: 'sort=-distance',
-      columns: [
-        { colId: 'date', width: 180, pinned: 'left' },
-        { colId: 'unknown', width: 300 },
-      ],
-    })
+    const parsed = activitiesSavedViewCodec.parse(
+      {
+        query: 'sort=-distance',
+        columns: [
+          { colId: 'date', width: 180, pinned: 'left' },
+          { colId: 'unknown', width: 300 },
+        ],
+      },
+      1,
+    )
 
     expect(parsed).toMatchObject({
       query: { sort: [{ colId: 'distance', sort: 'desc' }] },
@@ -110,13 +110,16 @@ describe('Activities grid state', () => {
   })
 
   it('keeps the meaning of a saved view that holds the vehicle filter and column', () => {
-    const parsed = activitiesSavedViewCodec.parse({
-      query: `vehicle=${btoa('Vehicle:3')}&type=type-road`,
-      columns: [
-        { colId: 'vehicle', width: 150 },
-        { colId: 'date', width: 180 },
-      ],
-    })
+    const parsed = activitiesSavedViewCodec.parse(
+      {
+        query: `vehicle=${btoa('Vehicle:3')}&type=type-road`,
+        columns: [
+          { colId: 'vehicle', width: 150 },
+          { colId: 'date', width: 180 },
+        ],
+      },
+      1,
+    )
 
     expect(parsed?.query.filters).toEqual({ typeIds: ['type-road'], bikeIds: [btoa('Bike:3')] })
     expect(parsed?.columns.map(({ colId }) => colId)).toEqual(['bike', 'date'])

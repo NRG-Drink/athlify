@@ -4,13 +4,19 @@ import { useChosenSavedView } from './useChosenSavedView'
 import {
   copiedSavedViewName,
   isUsableSavedViewName,
+  useSavedViews,
+  type SavedViewCodec,
   type SavedViewControls,
-  type SavedViews,
+  type SavedViewScope,
   type StoredSavedView,
 } from './useSavedViews'
 
-interface SavedViewControlsConfig<TView> {
-  savedViews: SavedViews<TView>
+interface PageViewsConfig<TView> {
+  scope: SavedViewScope
+  /** Must not change. */
+  codec: SavedViewCodec<TView>
+  /** Where the browser remembers which view is chosen. */
+  storageKey: string
   /** What the page shows now; `undefined` while it cannot be stored as a view. */
   current: TView | undefined
   /** Whether the page shows the stored view. */
@@ -18,24 +24,24 @@ interface SavedViewControlsConfig<TView> {
   /** Shows a stored view on the page. */
   apply: (view: StoredSavedView<TView>) => void
   /** Resets all filters and the table to their defaults. */
-  clear: () => void
-  /** Where the browser remembers which view is chosen. */
-  storageKey: string
+  reset: () => void
 }
 
 /**
- * The toolbar controls of one page's saved views: which view is chosen, and what New, Copy, Save,
- * Delete and "no view" do. The page only says how to read, show and reset its state.
+ * The saved views of one page and their toolbar controls: which view is chosen, and what New, Copy,
+ * Save, Delete and "no view" do. The page only says how to read, show and reset its state.
  */
-export function useSavedViewControls<TView>({
-  savedViews,
+export function usePageViews<TView>({
+  scope,
+  codec,
+  storageKey,
   current,
   matches,
   apply,
-  clear,
-  storageKey,
-}: SavedViewControlsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
+  reset,
+}: PageViewsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
   const { t } = useTranslation()
+  const savedViews = useSavedViews(scope, codec)
   const { items, save, update, remove } = savedViews
   const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
   const selected = items.find(({ id }) => id === selectedId)
@@ -46,9 +52,9 @@ export function useSavedViewControls<TView>({
       if (id !== '' && !view) return
       choose(id)
       if (view) apply(view)
-      else clear()
+      else reset()
     },
-    [apply, choose, clear, items],
+    [apply, choose, items, reset],
   )
 
   const onCreate = useCallback(

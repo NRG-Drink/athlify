@@ -1,31 +1,28 @@
 import type { SortModelItem } from 'ag-grid-community'
-import type { SavedViewCodec, StoredSavedView } from '../saved-views/useSavedViews'
+import { createPageViewCodec } from '../saved-views/createPageViewCodec'
+import type { PageViewData, ValueCodec } from '../saved-views/pageView'
+import type { StoredSavedView } from '../saved-views/useSavedViews'
 import type { GridColumnState } from './useGridColumnPreferences'
 
 export type GridFilterModel = Record<string, unknown>
 export type GridSortModel = SortModelItem[]
 
+/** The filters of a grid page as its saved views store them. */
+export interface GridFilters {
+  quick: string
+  from: string
+  to: string
+  grid: GridFilterModel
+}
+
 /**
- * The stored payload of a grid's saved view: its filters, sort and columns, and the page-specific
- * `extra` state that a page keeps next to its grid (for example the chart selection).
+ * The stored payload of a grid's saved view; `extra` is the page-specific state that a page keeps
+ * next to its grid (for example the chart selection).
  */
 export type GridSavedViewData<
   TColumnState extends GridColumnState = GridColumnState,
   TExtra = undefined,
-> = {
-  filters: {
-    quick: string
-    from: string
-    to: string
-    grid: GridFilterModel
-  }
-  sort: GridSortModel
-  columns: TColumnState[]
-  /** Undefined for views saved before the page had extra state, and for pages without any. */
-  extra?: TExtra
-  /** Whether the page uses the full screen width; undefined for views saved before the option. */
-  fullWidth?: boolean
-}
+> = PageViewData<GridFilters, TExtra, TColumnState>
 
 /** A named combination of filters, sort and columns that the user keeps on the server. */
 export type GridSavedView<
@@ -51,13 +48,6 @@ export interface GridStateConfig {
   normalizeFilterModel?: (model: GridFilterModel) => GridFilterModel
   /** Fixes up the column state after it was read, for example pins a column. */
   normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
-}
-
-/** How a page reads and writes the extra state of its saved views. */
-export interface GridExtraCodec<TExtra> {
-  /** The extra state of a stored payload, or undefined when it is missing or damaged. */
-  parse: (raw: unknown) => TExtra | undefined
-  serialize: (extra: TExtra) => unknown
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -125,7 +115,7 @@ export function createGridStateCodec<
   normalizeFilterModel = (model) => model,
   normalizeColumnState,
   extra,
-}: GridStateConfig & { extra?: GridExtraCodec<TExtra> }) {
+}: GridStateConfig & { extra?: ValueCodec<TExtra> }) {
   const columns = createColumnStateCodec<TColumnState>(
     columnIds,
     normalizeColumnState as ((columns: TColumnState[]) => TColumnState[]) | undefined,
@@ -211,39 +201,29 @@ export function createGridStateCodec<
     return next
   }
 
-  const savedView: SavedViewCodec<GridSavedViewData<TColumnState, TExtra>> = {
-    version: gridSavedViewVersion,
-    parse: (data) => {
-      if (
-        !isRecord(data) ||
-        !isRecord(data.filters) ||
-        typeof data.filters.quick !== 'string' ||
-        typeof data.filters.from !== 'string' ||
-        typeof data.filters.to !== 'string'
-      ) {
-        return null
-      }
-      return {
-        filters: {
-          quick: data.filters.quick,
-          from: data.filters.from,
-          to: data.filters.to,
-          grid: parseFilterModelValue(data.filters.grid),
-        },
-        sort: parseSortModelValue(data.sort),
-        columns: columns.parseValue(data.columns),
-        extra: extra?.parse(data.extra),
-        fullWidth: typeof data.fullWidth === 'boolean' ? data.fullWidth : undefined,
-      }
-    },
-    serialize: ({ filters, sort, columns: columnState, extra: extraState, fullWidth }) => ({
-      filters,
-      sort,
-      columns: columnState,
-      ...(extra && extraState !== undefined && { extra: extra.serialize(extraState) }),
-      ...(fullWidth !== undefined && { fullWidth }),
-    }),
+  const filtersCodec: ValueCodec<GridFilters> = {
+    parse: (raw) =>
+      isRecord(raw) &&
+      typeof raw.quick === 'string' &&
+      typeof raw.from === 'string' &&
+      typeof raw.to === 'string'
+        ? {
+            quick: raw.quick,
+            from: raw.from,
+            to: raw.to,
+            grid: parseFilterModelValue(raw.grid),
+          }
+        : undefined,
+    serialize: (filters) => filters,
   }
+
+  const savedView = createPageViewCodec<GridFilters, TExtra, TColumnState>({
+    version: gridSavedViewVersion,
+    filters: filtersCodec,
+    parseColumns: columns.parseValue,
+    parseSort: parseSortModelValue,
+    extra,
+  })
 
   return {
     columns,
