@@ -17,16 +17,18 @@ import {
   type KnownActivityIds,
 } from './activityFilters'
 import { activityFilterModel, parseActivityQuery, splitActivityFilterModel } from './activityQuery'
-import { activitiesUrlFormat } from './activitiesUrlFormat'
-import { MERGE_PARAM } from './activityMerge'
-import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
+import {
+  ACTIVITIES_SEARCH_STORAGE_KEY,
+  ACTIVITIES_UNREMEMBERED_PARAMS,
+  activitiesUrlFormat,
+} from './activitiesUrlFormat'
 
 const config: GridPageStateConfig<ActivitiesColumnState, never> = {
   url: activitiesUrlFormat,
   savedView: activitiesSavedViewCodec,
   columnStorageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
   searchStorageKey: ACTIVITIES_SEARCH_STORAGE_KEY,
-  ignoredSearchParams: [MERGE_PARAM],
+  ignoredSearchParams: ACTIVITIES_UNREMEMBERED_PARAMS,
   viewStorageKey: 'athlify.activities.view.v1',
   savedViewScope: 'ACTIVITIES',
   storageLabel: 'Activities',
@@ -51,21 +53,20 @@ export function useActivitiesPageState(known: KnownActivityIds) {
     const filters = pruneActivityFilters(parsed.filters, known)
     return filters === parsed.filters ? parsed : { ...parsed, filters }
   }, [searchParams, known])
-  const { onGridStateChange, filterModel } = state
+  const { onGridStateChange } = state
 
   const onActivityFilterChange = useCallback(
     (key: ActivityFilterKey, values: string[]) => {
-      const { gridFilters } = splitActivityFilterModel(filterModel)
       const filters = setActivityFilterValues(query.filters, key, values)
-      onGridStateChange(activityFilterModel({ filters, gridFilters }), query.sort)
+      onGridStateChange(activityFilterModel({ ...query, filters }), query.sort)
     },
-    [filterModel, onGridStateChange, query],
+    [onGridStateChange, query],
   )
 
   return {
     ...state,
     query,
-    filters: { ...state.filters, activityFilters: query.filters, onActivityFilterChange },
+    filters: { ...state.filters, onActivityFilterChange },
   }
 }
 

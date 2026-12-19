@@ -14,6 +14,7 @@ import {
   readDashboardUrl,
   type DashboardViewFilters,
 } from './dashboardUrlFormat'
+import { isRecord } from '../../lib/json'
 
 export type DashboardViewData = PageViewData<
   DashboardViewFilters,
@@ -23,9 +24,6 @@ export type DashboardViewData = PageViewData<
 
 /** A saved preset: a name with filters, table sort, columns, charts and table width. */
 export type DashboardView = StoredSavedView<DashboardViewData>
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const stringList = (raw: unknown): string[] =>
   Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : []

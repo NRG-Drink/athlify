@@ -1,4 +1,3 @@
-import { MERGE_PARAM } from './activityMerge'
 import { Button, Stack } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
@@ -22,7 +21,10 @@ import { useCreateActivityType } from '../../hooks/useCreateActivityType'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { useActivitiesPageState } from './useActivitiesPageState'
-import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
+import {
+  ACTIVITIES_SEARCH_STORAGE_KEY,
+  ACTIVITIES_UNREMEMBERED_PARAMS,
+} from './activitiesUrlFormat'
 import type { ActivitiesPageQuery } from './__generated__/ActivitiesPageQuery.graphql'
 
 const pageQuery = graphql`
@@ -177,7 +179,6 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         onColumnVisibleChange={pageState.onColumnVisibleChange}
         pageFilters={{
           columnIds: activityFilterColumns,
-          activeCount: Object.values(query.filters).filter((values) => values?.length).length,
           content: (
             <ActivityViewBarFilters
               filters={query.filters}
@@ -224,7 +225,10 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 export function ActivitiesPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
-  const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, [MERGE_PARAM])
+  const restored = useRememberedSearch(
+    ACTIVITIES_SEARCH_STORAGE_KEY,
+    ACTIVITIES_UNREMEMBERED_PARAMS,
+  )
 
   return (
     <Page title={t('nav.activities')} hideTitle>

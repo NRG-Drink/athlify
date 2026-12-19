@@ -1,5 +1,9 @@
 import { Button, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
+import {
+  visibleColumnIds,
+  withColumnVisible,
+} from '../../components/ag-grid/useGridColumnPreferences'
 import { ChoiceChips } from '../../components/view-bar/ChoiceChips'
 import { ColumnChoices } from '../../components/view-bar/ColumnChoices'
 import { groupings } from '../../lib/aggregate'
@@ -18,11 +22,7 @@ export function DashboardDisplayContent({ state, display }: DashboardDisplayCont
   const { t } = useTranslation()
 
   const setColumnVisible = (columnId: string, visible: boolean) =>
-    display.applyColumns(
-      display.columns.map((column) =>
-        column.colId === columnId ? { ...column, hide: !visible } : column,
-      ),
-    )
+    display.applyColumns(withColumnVisible(display.columns, columnId, visible))
 
   const resetColumns = () => {
     display.applyColumns([...defaultDashboardColumns])
@@ -49,7 +49,7 @@ export function DashboardDisplayContent({ state, display }: DashboardDisplayCont
         columns={dashboardColumnIds
           .filter((id) => id !== 'period')
           .map((id) => ({ id, label: t(`dashboard.table.${id}`) }))}
-        visibleColumns={display.columns.filter(({ hide }) => !hide).map(({ colId }) => colId)}
+        visibleColumns={visibleColumnIds(display.columns)}
         onVisibleChange={setColumnVisible}
       />
       <Button size="sm" variant="outline" alignSelf="start" onClick={resetColumns}>

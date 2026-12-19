@@ -391,7 +391,9 @@ reference is `src/features/body-stats/`.
   chart and its grid rows outside the Relay store (see below). The body stats
   queries of the Dashboard and the Body-Stats chart ask only for the
   measurements a chart or table column shows (`@include`); the Dashboard runs
-  none for a bounded range that shows no measurement.
+  none for a bounded range that shows no measurement. What was asked for is
+  asked for again only when a measurement is missing or the range or filters
+  change (`useRequestedBodyFields`), so showing fewer loads nothing.
 - **View state:** filters and sort live in the URL. The selected chart
   measurements are stored with the account (`User.bodyStatsChartMetrics`, read
   and written through `useBodyStatsChartMetrics`); chart types and grouping are

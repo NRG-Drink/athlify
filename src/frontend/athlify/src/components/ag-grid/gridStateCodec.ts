@@ -4,6 +4,7 @@ import { createPageViewCodec } from '../saved-views/createPageViewCodec'
 import type { PageViewData, ValueCodec } from '../saved-views/pageView'
 import type { StoredSavedView } from '../saved-views/useSavedViews'
 import type { GridColumnState } from './useGridColumnPreferences'
+import { isRecord, parseJson } from '../../lib/json'
 
 export type GridFilterModel = Record<string, unknown>
 export type GridSortModel = SortModelItem[]
@@ -49,19 +50,6 @@ export interface GridStateConfig {
   normalizeFilterModel?: (model: GridFilterModel) => GridFilterModel
   /** Fixes up the column state after it was read, for example pins a column. */
   normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function parseJson(raw: string | null): unknown {
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    return null
-  }
 }
 
 export function createColumnStateCodec<TColumnState extends GridColumnState = GridColumnState>(

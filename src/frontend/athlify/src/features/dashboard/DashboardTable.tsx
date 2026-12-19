@@ -11,6 +11,7 @@ import type {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
+import { getGridSortModel, sortModelToColumnState } from '../../components/ag-grid/gridSortModel'
 import {
   useGridColumnPreferences,
   type GridColumnState,
@@ -23,7 +24,6 @@ import { useFormat } from '../../i18n/useFormat'
 import type { SortList } from '../../lib/sort'
 import {
   DASHBOARD_COLUMN_STORAGE_KEY,
-  dashboardColumnIds,
   dashboardColumnWidths,
   optionalColumnIds,
   parseDashboardColumnState,
@@ -84,14 +84,6 @@ const numericColumns: readonly NumericColumn[] = [
 
 const defaultColDef: ColDef<DashboardTableRow> = { resizable: true, sortable: true }
 
-function readSort(api: GridApi<DashboardTableRow>): SortList {
-  return api
-    .getColumnState()
-    .filter((column) => column.sort)
-    .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0))
-    .map(({ colId, sort }) => ({ colId, sort: sort as 'asc' | 'desc' }))
-}
-
 /** The element that scrolls an AG Grid body in both directions (AG Grid 36). */
 const GRID_VIEWPORT_SELECTOR = '.ag-grid-viewport'
 
@@ -130,7 +122,6 @@ export function DashboardTable({
   const [gridApi, setGridApi] = useState<GridApi<DashboardTableRow> | null>(null)
   const { persistColumnState, restoreColumnState } = useGridColumnPreferences({
     gridApi,
-    columnIds: dashboardColumnIds,
     storageKey: DASHBOARD_COLUMN_STORAGE_KEY,
     storageLabel: 'dashboard',
     columnState: columns,
@@ -164,9 +155,9 @@ export function DashboardTable({
   useEffect(() => {
     if (!gridApi || gridApi.isDestroyed()) return
     const shown = sort.length > 0 ? sort : defaultDashboardSort
-    if (JSON.stringify(readSort(gridApi)) === JSON.stringify(shown)) return
+    if (JSON.stringify(getGridSortModel(gridApi)) === JSON.stringify(shown)) return
     gridApi.applyColumnState({
-      state: shown.map((item, sortIndex) => ({ ...item, sortIndex })),
+      state: sortModelToColumnState(shown),
       defaultState: { sort: null },
     })
   }, [gridApi, sort])
@@ -178,7 +169,7 @@ export function DashboardTable({
 
   const onSortChanged = useCallback(
     ({ api, source }: SortChangedEvent<DashboardTableRow>) => {
-      if (source === 'uiColumnSorted') onSortChange(readSort(api))
+      if (source === 'uiColumnSorted') onSortChange(getGridSortModel(api))
     },
     [onSortChange],
   )

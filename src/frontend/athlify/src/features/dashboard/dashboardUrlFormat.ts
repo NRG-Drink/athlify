@@ -1,3 +1,4 @@
+import { stableStringify } from '../../components/saved-views/stableStringify'
 import { parseGrouping, type Grouping } from '../../lib/aggregate'
 import {
   parseCompareMode,
@@ -42,9 +43,7 @@ export const defaultDashboardSort: SortList = [{ colId: 'period', sort: 'desc' }
 
 /** The default order is kept as an empty list, so it stays out of links and presets. */
 export function canonicalDashboardSort(sort: SortList): SortList {
-  const [first, ...others] = sort
-  const isDefault = first?.colId === 'period' && first.sort === 'desc' && others.length === 0
-  return isDefault ? [] : sort
+  return stableStringify(sort) === stableStringify(defaultDashboardSort) ? [] : sort
 }
 
 /** The Dashboard's filters as a saved preset holds them. */

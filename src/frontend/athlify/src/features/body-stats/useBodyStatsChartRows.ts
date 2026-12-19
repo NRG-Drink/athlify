@@ -7,6 +7,7 @@ import type {
   BodyStatsFilterInput,
 } from './__generated__/BodyStatsChartPageQuery.graphql'
 import { bodyFieldVariables } from './bodyFieldVariables'
+import { useRequestedBodyFields } from './useRequestedBodyFields'
 
 const chartPageQuery = graphql`
   query BodyStatsChartPageQuery(
@@ -57,7 +58,7 @@ const NOTHING_LOADED: LoadResult = { status: 'loading', rows: [], fields: [] }
 /**
  * Every measurement that matches the table's filters, oldest first, with the values of `fields`.
  * The dates always load: the chart's grouping and the grid's period column come from them. Loads
- * again when the filters or `fields` change or `refreshKey` changes; while `fields` is undefined,
+ * again when the filters or `refreshKey` change or a field is missing; while `fields` is undefined,
  * nothing loads.
  */
 export function useBodyStatsChartRows(
@@ -68,7 +69,8 @@ export function useBodyStatsChartRows(
   const environment = useRelayEnvironment()
   const [retryCount, setRetryCount] = useState(0)
   const [result, setResult] = useState<LoadResult>(NOTHING_LOADED)
-  const requestKey = fields === undefined ? undefined : JSON.stringify({ where, fields })
+  const asked = useRequestedBodyFields(fields, JSON.stringify({ where, refreshKey }))
+  const requestKey = asked === undefined ? undefined : JSON.stringify({ where, fields: asked })
 
   useEffect(() => {
     if (requestKey === undefined) return

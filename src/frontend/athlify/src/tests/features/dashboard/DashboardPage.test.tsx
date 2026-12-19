@@ -1200,6 +1200,19 @@ describe('DashboardPage body measurements', () => {
     expect(screen.getByRole('grid')).toBe(grid)
   })
 
+  it('does not load again when a column that was loaded is hidden and shown again', async () => {
+    const { calls, user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const grid = await screen.findByRole('grid')
+    await waitFor(() => expect(cell(grid, '2026-11-02', 'weight')).toHaveTextContent('72.0'))
+
+    await toggleColumn(user, 'Gewicht [kg]')
+    await waitFor(() => expect(cell(grid, '2026-11-02', 'weight')).toBeNull())
+    await toggleColumn(user, 'Gewicht [kg]')
+
+    await waitFor(() => expect(cell(grid, '2026-11-02', 'weight')).toHaveTextContent('72.0'))
+    expect(calls(BODY_STATS)).toHaveLength(1)
+  })
+
   it('loads the dates alone for all data, which start at the first measurement', async () => {
     withoutBodyColumns()
     const { calls } = renderWithRelay(<DashboardPage />, handler(), {

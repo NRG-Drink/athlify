@@ -162,6 +162,11 @@ describe('BodyStatsPage', () => {
 
       await waitFor(() => expect(calls(CHART).at(-1)).toMatchObject(only('weight', 'bone')))
       expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
+
+      // Fewer measurements are already there, so nothing loads again.
+      await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
+      expect(await chart(/^Diagramm: Gewicht, (?!Knochenmasse)/)).toBeInTheDocument()
+      expect(calls(CHART)).toHaveLength(2)
     })
 
     it('keeps loading pages until the whole history is in the chart', async () => {

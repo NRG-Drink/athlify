@@ -8,13 +8,14 @@ import {
   Toast,
   createToaster,
 } from '@chakra-ui/react'
+import { PAGE_BOTTOM_SPACE } from '../../lib/pageBottomSpace'
 
 export const toaster = createToaster({
   placement: 'bottom-end',
   offsets: {
     top: '1rem',
     right: '1rem',
-    bottom: 'var(--page-bottom-space, 1rem)',
+    bottom: PAGE_BOTTOM_SPACE,
     left: '1rem',
   },
   pauseOnPageIdle: true,

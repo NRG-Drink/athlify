@@ -11,6 +11,7 @@ import {
   parseTrackMetric,
   type ChartKind,
 } from './dashboardMetrics'
+import { asRecord, parseJson } from '../../lib/json'
 
 export const DASHBOARD_EXTRA_STORAGE_KEY = 'athlify.dashboard.extra.v1'
 export const DASHBOARD_VIEW_STORAGE_KEY = 'athlify.dashboard.view.v1'
@@ -126,18 +127,6 @@ export function removeChart(
   id: string,
 ): DashboardChartConfig[] {
   return charts.length > 1 ? charts.filter((chart) => chart.id !== id) : [...charts]
-}
-
-const asRecord = (value: unknown) =>
-  (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
-
-function parseJson(raw: string | null): unknown {
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    return null
-  }
 }
 
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {

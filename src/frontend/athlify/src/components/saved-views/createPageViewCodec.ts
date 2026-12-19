@@ -2,6 +2,7 @@ import type { GridSortModel } from '../ag-grid/gridStateCodec'
 import type { GridColumnState } from '../ag-grid/useGridColumnPreferences'
 import type { PageViewData, ValueCodec } from './pageView'
 import type { SavedViewCodec } from './useSavedViews'
+import { isRecord } from '../../lib/json'
 
 export interface PageViewCodecConfig<TFilters, TExtra, TColumnState extends GridColumnState> {
   /** Version of the payload this page writes. */
@@ -15,9 +16,6 @@ export interface PageViewCodecConfig<TFilters, TExtra, TColumnState extends Grid
     Record<number, (data: unknown) => PageViewData<TFilters, TExtra, TColumnState> | null>
   >
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
 
 /** The saved-view payload that every page writes: `filters`, `sort`, `columns` and `extra`. */
 export function createPageViewCodec<

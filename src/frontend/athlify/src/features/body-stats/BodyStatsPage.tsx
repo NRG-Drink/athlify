@@ -17,7 +17,7 @@ import { getGridQuery } from './BodyStatsGridQuery'
 import { bodyStatsToolbarColumnIds } from './BodyStatsGridState'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
-import { BODY_STATS_METRIC_PARAM, useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
+import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
 import { BODY_STATS_GROUPING_PARAM, useBodyStatsChartGrouping } from './useBodyStatsChartGrouping'
 import { useBodyStatsOverview } from './useBodyStatsOverview'
 import { useBodyStatsPreferences } from './bodyStatsPreferences'
@@ -71,7 +71,6 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
       reset: (params) => {
         setMetrics(defaultMetricKeys, params)
         updatePreferences({ chartKinds: {}, chartGrouping: null })
-        params.delete(BODY_STATS_METRIC_PARAM)
         params.delete(BODY_STATS_GROUPING_PARAM)
       },
     }),

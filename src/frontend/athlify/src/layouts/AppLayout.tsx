@@ -7,6 +7,7 @@ import { AppHeader } from './AppHeader'
 import { PageActionsProvider } from './PageActionsProvider'
 import { PageWidthProvider } from './PageWidthProvider'
 import { useActiveNavItem } from './useActiveNavItem'
+import { PAGE_BOTTOM_SPACE } from '../lib/pageBottomSpace'
 
 const mainContentId = 'main-content'
 
@@ -32,11 +33,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             <Container
               maxW="7xl"
               pt={activeItem ? '4' : { base: '6', md: '10' }}
-              pb={
-                activeItem
-                  ? 'var(--page-bottom-space, var(--chakra-spacing-4))'
-                  : { base: '6', md: '10' }
-              }
+              pb={activeItem ? PAGE_BOTTOM_SPACE : { base: '6', md: '10' }}
             >
               <Suspense fallback={<LoadingIndicator />}>{children ?? <Outlet />}</Suspense>
             </Container>

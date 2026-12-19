@@ -15,8 +15,8 @@ import { ViewBarChipButton } from './ViewBarChipButton'
 import { ViewBarDock } from './ViewBarDock'
 import { ViewChipContent } from './ViewChipContent'
 
-interface ViewBarProps<TItem extends { id: string; name: string }> {
-  views: SavedViewControls<TItem>
+interface ViewBarProps {
+  views: SavedViewControls<{ id: string; name: string }>
   texts: SavedViewTexts
   period: ViewBarChip
   filter: ViewBarChip
@@ -27,13 +27,7 @@ interface ViewBarProps<TItem extends { id: string; name: string }> {
  * The controls of a data page as four chips: the saved view, the period, the filters and the display
  * settings. One row from `sm`, a dock at the bottom of a phone.
  */
-export function ViewBar<TItem extends { id: string; name: string }>({
-  views,
-  texts,
-  period,
-  filter,
-  display,
-}: ViewBarProps<TItem>) {
+export function ViewBar({ views, texts, period, filter, display }: ViewBarProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
   const viewChipRef = useRef<HTMLButtonElement>(null)

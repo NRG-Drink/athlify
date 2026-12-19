@@ -7,7 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
-import { appendSortList, parseSortList, parseSortListValue, type SortList } from '../../lib/sort'
+import { appendSortList, parseSortList, parseSortListValue } from '../../lib/sort'
 import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
 
 export const activitySortColumns = [
@@ -117,7 +117,7 @@ export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery
     sort[0]?.colId !== defaultActivitySort[0]?.colId ||
     sort[0]?.sort !== defaultActivitySort[0]?.sort
   ) {
-    appendSortList(next, sort as SortList)
+    appendSortList(next, sort)
   }
   return next
 }

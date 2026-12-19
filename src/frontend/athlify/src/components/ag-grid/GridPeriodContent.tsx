@@ -1,46 +1,27 @@
-import { Button, Field, Flex, Stack } from '@chakra-ui/react'
+import { Button, Flex, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { RelativeDateField } from '../RelativeDateField'
+import { DateBoundField } from '../DateBoundField'
 import type { GridPageFilterControls } from './useGridPageState'
-
-interface DateBoundFieldProps {
-  label: string
-  value: string
-  onCommit: (value: string) => void
-}
-
-function DateBoundField({ label, value, onCommit }: DateBoundFieldProps) {
-  const { t } = useTranslation()
-
-  return (
-    <Field.Root>
-      <Field.Label>{label}</Field.Label>
-      <RelativeDateField
-        label={label}
-        value={value}
-        commitEmpty
-        portalled={false}
-        invalidDateText={t('pageControls.invalidDate')}
-        onCommit={onCommit}
-      />
-    </Field.Root>
-  )
-}
 
 /** The period chip of a grid page: from, to and the shortcuts. */
 export function GridPeriodContent({ filters }: { filters: GridPageFilterControls }) {
   const { t } = useTranslation()
+  const invalidDateText = t('pageControls.invalidDate')
 
   return (
     <Stack gap="3">
       <DateBoundField
         label={t('pageControls.from')}
         value={filters.fromFilter}
+        invalidDateText={invalidDateText}
+        commitEmpty
         onCommit={filters.onFromFilterChange}
       />
       <DateBoundField
         label={t('pageControls.to')}
         value={filters.toFilter}
+        invalidDateText={invalidDateText}
+        commitEmpty
         onCommit={filters.onToFilterChange}
       />
       <Flex wrap="wrap" gap="2">

@@ -11,7 +11,7 @@ import type {
 } from '../saved-views/useSavedViews'
 import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
 import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
-import type { GridColumnState } from './useGridColumnPreferences'
+import { withColumnVisible, type GridColumnState } from './useGridColumnPreferences'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
 
@@ -155,9 +155,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     [filterModel, writeUrl],
   )
   const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
-    setColumnState((current) =>
-      current.map((column) => (column.colId === columnId ? { ...column, hide: !visible } : column)),
-    )
+    setColumnState((current) => withColumnVisible(current, columnId, visible))
   }, [])
 
   const onResetFilters = useCallback(() => {

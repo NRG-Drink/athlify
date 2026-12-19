@@ -1,8 +1,9 @@
-import { Button, Field, Flex, Input, Text } from '@chakra-ui/react'
+import { Button, Field, Input } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuX } from 'react-icons/lu'
 import type { ChecklistOption } from '../Checklist'
+import { ChipGroup } from '../view-bar/ChipGroup'
 import { FilterChipContent } from '../view-bar/FilterChipContent'
 import type { GridPageFilterControls } from './useGridPageState'
 
@@ -29,10 +30,7 @@ export function GridFilterContent({ filters, headerFilters, children }: GridFilt
       </Field.Root>
       {children}
       {headerFilters.length > 0 && (
-        <Flex role="group" aria-label={t('viewBar.headerFilters')} wrap="wrap" gap="1.5">
-          <Text textStyle="kicker" color="fg.muted" w="full">
-            {t('viewBar.headerFilters')}
-          </Text>
+        <ChipGroup label={t('viewBar.headerFilters')}>
           {headerFilters.map(({ id, label }) => (
             <Button
               key={id}
@@ -45,7 +43,7 @@ export function GridFilterContent({ filters, headerFilters, children }: GridFilt
               <LuX aria-hidden />
             </Button>
           ))}
-        </Flex>
+        </ChipGroup>
       )}
     </FilterChipContent>
   )

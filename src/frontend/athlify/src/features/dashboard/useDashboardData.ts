@@ -9,6 +9,7 @@ import { ALL_SINCE } from './useDashboardPageState'
 import { activityFiltersToWhere, type ActivityFilters } from '../activities/activityFilters'
 import { bodyFieldVariables } from '../body-stats/bodyFieldVariables'
 import { dayEndIso, dayStartIso } from '../body-stats/BodyStatsGridQuery'
+import { useRequestedBodyFields } from '../body-stats/useRequestedBodyFields'
 import type {
   useDashboardDataActivitiesQuery,
   useDashboardDataActivitiesQuery$variables,
@@ -352,14 +353,15 @@ export function useDashboardActivities(
   )
 }
 
-/** The range's measurements, reloaded when the range or the shown measurements change. */
+/** The range's measurements, reloaded when the range changes or a shown measurement is missing. */
 export function useDashboardBodyStats(
   range: DateRange | undefined,
   fields: readonly BodyMetricKey[],
   refreshKey: number,
 ) {
+  const asked = useRequestedBodyFields(fields, JSON.stringify({ range, refreshKey }))
   return useSource<BodyStatsRequest, DashboardBodyData>(
-    range && { range, fields },
+    range && { range, fields: asked ?? fields },
     loadBodyStats,
     refreshKey,
   )

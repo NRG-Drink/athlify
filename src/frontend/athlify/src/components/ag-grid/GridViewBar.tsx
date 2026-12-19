@@ -8,18 +8,18 @@ import { FullWidthChoice } from '../view-bar/FullWidthChoice'
 import { ViewBar } from '../view-bar/ViewBar'
 import { GridFilterContent } from './GridFilterContent'
 import { GridPeriodContent } from './GridPeriodContent'
-import type { GridColumnState } from './useGridColumnPreferences'
+import { visibleColumnIds, type GridColumnState } from './useGridColumnPreferences'
 import type { GridPageFilterControls } from './useGridPageState'
 import { usePeriodValue } from './usePeriodValue'
 
-interface GridViewBarProps<TView extends { id: string; name: string }> {
+interface GridViewBarProps {
   /**
    * Translation namespace holding `views.*` and `columns.*`; it also names the page for its
    * remembered width.
    */
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
-  views: SavedViewControls<TView>
+  views: SavedViewControls<{ id: string; name: string }>
   /** The columns the user can show or hide; leave out the action column. */
   columnIds: readonly string[]
   /** The `columns.*` translation key of a column whose key differs from its id. */
@@ -27,11 +27,11 @@ interface GridViewBarProps<TView extends { id: string; name: string }> {
   columnState: readonly GridColumnState[]
   onColumnVisibleChange: (columnId: string, visible: boolean) => void
   /** The page's own filters, the columns they cover and how many of them are set. */
-  pageFilters?: { columnIds: readonly string[]; activeCount: number; content: ReactNode }
+  pageFilters?: { columnIds: readonly string[]; content: ReactNode }
 }
 
 /** The view bar of a grid page. */
-export function GridViewBar<TView extends { id: string; name: string }>({
+export function GridViewBar({
   namespace,
   filters,
   views,
@@ -40,7 +40,7 @@ export function GridViewBar<TView extends { id: string; name: string }>({
   columnState,
   onColumnVisibleChange,
   pageFilters,
-}: GridViewBarProps<TView>) {
+}: GridViewBarProps) {
   const { t } = useTranslation()
   const columnLabel = (id: string) => t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`)
 
@@ -49,10 +49,9 @@ export function GridViewBar<TView extends { id: string; name: string }>({
   const headerFilters = filters.columnFilterIds
     .filter((id) => !pageFilters?.columnIds.includes(id))
     .map((id) => ({ id, label: columnLabel(id) }))
-  const activeCount =
-    (filters.quickFilter.trim() ? 1 : 0) + headerFilters.length + (pageFilters?.activeCount ?? 0)
+  const activeCount = (filters.quickFilter.trim() ? 1 : 0) + filters.columnFilterIds.length
 
-  const visibleColumns = columnState.filter(({ hide }) => !hide).map(({ colId }) => colId)
+  const visibleColumns = visibleColumnIds(columnState)
   const shownCount = columnIds.filter((id) => visibleColumns.includes(id)).length
   const columnsKnown = columnState.length > 0
 

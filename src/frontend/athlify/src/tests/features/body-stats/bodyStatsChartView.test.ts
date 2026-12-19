@@ -3,11 +3,7 @@ import {
   buildBodyStatsChartView,
   chartGroupingFor,
 } from '../../../features/body-stats/bodyStatsChartView'
-import {
-  metricParamOf,
-  parseMetricKeys,
-  parseMetricParam,
-} from '../../../features/body-stats/bodyStatsMetrics'
+import { parseMetricKeys, parseMetricParam } from '../../../features/body-stats/bodyStatsMetrics'
 import {
   parseBodyStatsExtra,
   parseBodyStatsPreferences,
@@ -38,7 +34,6 @@ describe('chart metrics', () => {
     expect(parseMetricParam('boneMass, weight')).toEqual(['weight', 'boneMass'])
     expect(parseMetricParam('nonsense')).toEqual([])
     expect(parseMetricParam(null)).toEqual([])
-    expect(metricParamOf(['weight', 'boneMass'])).toBe('weight,boneMass')
   })
 })
 

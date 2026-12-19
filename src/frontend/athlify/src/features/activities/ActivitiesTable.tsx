@@ -24,7 +24,6 @@ import { useActivitiesGridColumns, type BikeRecord } from './ActivitiesGridColum
 import type { ActivityRow } from './ActivitiesGridTypes'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
-  activitiesColumnIds,
   parseActivitiesColumnState,
   serializeActivitiesColumnState,
   type ActivitiesColumnState,
@@ -272,12 +271,11 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     shownByBreakpoint.current = next
   }, [gridApi, show2xl, showLg, showMd])
 
-  const { visibleColumns, persistColumnState, restoreColumnState } = useGridColumnPreferences<
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
     ActivityRow,
     ActivitiesColumnState
   >({
     gridApi,
-    columnIds: activitiesColumnIds,
     storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
     storageLabel: 'Activities',
     columnState,
@@ -286,7 +284,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     onColumnStateChange,
   })
 
-  const mergeVisible = visibleColumns.includes('merge')
+  const mergeVisible = !columnState.some(({ colId, hide }) => colId === 'merge' && hide)
 
   useEffect(() => {
     if (!mergeVisible) clearSelection()

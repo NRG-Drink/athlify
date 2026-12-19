@@ -12,6 +12,7 @@ import {
   serializeDashboardColumnState,
   withDefaultColumns,
 } from './dashboardTableColumns'
+import { readStored, writeStored } from '../../lib/browserStorage'
 
 export interface DashboardDisplay {
   /** All table columns in their order; both compared tables show them. */
@@ -25,31 +26,19 @@ export interface DashboardDisplay {
   reset: () => void
 }
 
-function readStored(key: string) {
-  try {
-    return window.localStorage.getItem(key)
-  } catch (error) {
-    console.error('Could not restore the dashboard display settings.', error)
-    return null
-  }
-}
+const readDisplay = (key: string) =>
+  readStored(key, 'Could not restore the dashboard display settings.')
 
-function store(key: string, value: string | null) {
-  try {
-    if (value === null) window.localStorage.removeItem(key)
-    else window.localStorage.setItem(key, value)
-  } catch (error) {
-    console.error('Could not save the dashboard display settings.', error)
-  }
-}
+const storeDisplay = (key: string, value: string | null) =>
+  writeStored(key, value, 'Could not save the dashboard display settings.')
 
 /** Table columns, charts and table width: what the browser remembers and a preset holds. */
 export function useDashboardDisplay(): DashboardDisplay {
   const [columns, setColumnState] = useState(() =>
-    withDefaultColumns(parseDashboardColumnState(readStored(DASHBOARD_COLUMN_STORAGE_KEY))),
+    withDefaultColumns(parseDashboardColumnState(readDisplay(DASHBOARD_COLUMN_STORAGE_KEY))),
   )
   const [extra, setExtraState] = useState(() =>
-    parseDashboardExtra(readStored(DASHBOARD_EXTRA_STORAGE_KEY)),
+    parseDashboardExtra(readDisplay(DASHBOARD_EXTRA_STORAGE_KEY)),
   )
 
   const setColumns = useCallback((reported: GridColumnState[]) => {
@@ -63,7 +52,10 @@ export function useDashboardDisplay(): DashboardDisplay {
 
   const applyColumns = useCallback(
     (wanted: GridColumnState[]) => {
-      store(DASHBOARD_COLUMN_STORAGE_KEY, serializeDashboardColumnState(withDefaultColumns(wanted)))
+      storeDisplay(
+        DASHBOARD_COLUMN_STORAGE_KEY,
+        serializeDashboardColumnState(withDefaultColumns(wanted)),
+      )
       setColumns(wanted)
     },
     [setColumns],
@@ -72,14 +64,14 @@ export function useDashboardDisplay(): DashboardDisplay {
   const setExtra = useCallback((change: Partial<DashboardViewExtra>) => {
     setExtraState((current) => {
       const next = { ...current, ...change }
-      store(DASHBOARD_EXTRA_STORAGE_KEY, JSON.stringify(next))
+      storeDisplay(DASHBOARD_EXTRA_STORAGE_KEY, JSON.stringify(next))
       return next
     })
   }, [])
 
   const reset = useCallback(() => {
-    store(DASHBOARD_COLUMN_STORAGE_KEY, null)
-    store(DASHBOARD_EXTRA_STORAGE_KEY, null)
+    storeDisplay(DASHBOARD_COLUMN_STORAGE_KEY, null)
+    storeDisplay(DASHBOARD_EXTRA_STORAGE_KEY, null)
     setColumnState(withDefaultColumns([]))
     setExtraState(defaultDashboardExtra)
   }, [])

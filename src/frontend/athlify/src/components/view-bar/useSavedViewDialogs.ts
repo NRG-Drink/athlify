@@ -3,10 +3,8 @@ import type { SavedViewControls } from '../saved-views/useSavedViews'
 
 export type SavedViewDialog = 'create' | 'save' | 'delete'
 
-type SavedView = { id: string; name: string }
-
 /** Which dialog of the saved views is open, and what choosing, submitting and confirming do. */
-export function useSavedViewDialogs<TItem extends SavedView>(views: SavedViewControls<TItem>) {
+export function useSavedViewDialogs(views: SavedViewControls<{ id: string; name: string }>) {
   const [dialog, setDialog] = useState<SavedViewDialog | null>(null)
   const [name, setName] = useState('')
   const [pendingId, setPendingId] = useState<string | null>(null)

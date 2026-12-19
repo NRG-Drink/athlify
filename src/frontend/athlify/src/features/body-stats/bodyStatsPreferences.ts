@@ -4,6 +4,8 @@ import type { ChartGrouping } from '../../lib/aggregate'
 import { parseChartKinds } from '../dashboard/dashboardPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { bodyStatsMetrics, type BodyStatsMetricKey } from './bodyStatsMetrics'
+import { readStored, writeStored } from '../../lib/browserStorage'
+import { asRecord, parseJson } from '../../lib/json'
 
 export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodyStats.preferences.v1'
 export const BODY_STATS_EXTRA_STORAGE_KEY = 'athlify.bodyStats.extra.v1'
@@ -26,18 +28,6 @@ export interface BodyStatsViewExtra {
 }
 
 export type BodyStatsPreferences = BodyStatsPagePreferences & BodyStatsViewExtra
-
-const asRecord = (value: unknown) =>
-  (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
-
-function parseJson(raw: string | null): unknown {
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    return null
-  }
-}
 
 export function parseBodyStatsPreferences(raw: string | null): BodyStatsPagePreferences {
   const { chartOpen } = asRecord(parseJson(raw))
@@ -76,19 +66,11 @@ export function readLegacyMetric(): BodyStatsMetricKey | undefined {
   }
 }
 
-function readStored(key: string) {
-  try {
-    return window.localStorage.getItem(key)
-  } catch (error) {
-    console.error('Could not restore Body-Stats preferences.', error)
-    return null
-  }
-}
-
 function readPreferences(): BodyStatsPreferences {
+  const failureMessage = 'Could not restore Body-Stats preferences.'
   return {
-    ...parseBodyStatsPreferences(readStored(BODY_STATS_PREFERENCES_STORAGE_KEY)),
-    ...parseBodyStatsExtra(readStored(BODY_STATS_EXTRA_STORAGE_KEY)),
+    ...parseBodyStatsPreferences(readStored(BODY_STATS_PREFERENCES_STORAGE_KEY, failureMessage)),
+    ...parseBodyStatsExtra(readStored(BODY_STATS_EXTRA_STORAGE_KEY, failureMessage)),
   }
 }
 
@@ -100,18 +82,13 @@ export function useBodyStatsPreferences() {
     setPreferences((current) => {
       const next = { ...current, ...change }
       const { chartOpen, chartKinds, chartGrouping } = next
-      try {
-        window.localStorage.setItem(
-          BODY_STATS_PREFERENCES_STORAGE_KEY,
-          JSON.stringify({ chartOpen }),
-        )
-        window.localStorage.setItem(
-          BODY_STATS_EXTRA_STORAGE_KEY,
-          JSON.stringify({ chartKinds, chartGrouping }),
-        )
-      } catch (error) {
-        console.error('Could not save Body-Stats preferences.', error)
-      }
+      const failureMessage = 'Could not save Body-Stats preferences.'
+      writeStored(BODY_STATS_PREFERENCES_STORAGE_KEY, JSON.stringify({ chartOpen }), failureMessage)
+      writeStored(
+        BODY_STATS_EXTRA_STORAGE_KEY,
+        JSON.stringify({ chartKinds, chartGrouping }),
+        failureMessage,
+      )
       return next
     })
   }, [])

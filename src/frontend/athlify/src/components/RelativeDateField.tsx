@@ -25,8 +25,6 @@ interface RelativeDateFieldProps {
   value: string
   /** Called with a valid stored value only; invalid text never reaches the caller. */
   onCommit: (value: string) => void
-  /** Reports whether the typed text is currently not a usable date. */
-  onInvalidChange?: (invalid: boolean) => void
   /** Text of the inline error for an invalid absolute date. */
   invalidDateText: string
   /** Whether clearing the text commits an empty value. */
@@ -149,7 +147,6 @@ export function RelativeDateField({
   label,
   value,
   onCommit,
-  onInvalidChange,
   invalidDateText,
   commitEmpty = false,
   portalled,
@@ -165,18 +162,8 @@ export function RelativeDateField({
     ? trimmed !== '' && !isRelativeDate(trimmed)
     : COMPLETE_DATE.test(trimmed) && !parseDate(trimmed)
 
-  const report = (text: string, mode: Mode) => {
-    const value = text.trim()
-    const bad =
-      mode === 'relative'
-        ? value !== '' && !isRelativeDate(value)
-        : COMPLETE_DATE.test(value) && !parseDate(value)
-    onInvalidChange?.(bad)
-  }
-
   const change = (text: string) => {
     setStored({ ...draft, text })
-    report(text, draft.mode)
     const next = text.trim()
     if (next === '') {
       if (commitEmpty) onCommit('')
@@ -192,7 +179,6 @@ export function RelativeDateField({
     const mode: Mode = relative ? 'absolute' : 'relative'
     const text = relative ? toAbsoluteText(value) : nearestRelative(value)
     setStored({ text, mode, basedOn: value })
-    onInvalidChange?.(false)
     if (relative) {
       if (value && isRelativeDate(value)) onCommit(resolveDateKey(value))
     } else if (text) {

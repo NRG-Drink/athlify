@@ -30,7 +30,6 @@ import { defaultOrder, getGridQuery } from './EventsGridQuery'
 import { copyEventRow, type EventsRow } from './EventsGridTypes'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
-  eventsColumnIds,
   parseEventsColumnState,
   serializeEventsColumnState,
   type EventsColumnState,
@@ -214,7 +213,6 @@ export function EventsGrid({
     EventsColumnState
   >({
     gridApi,
-    columnIds: eventsColumnIds,
     storageKey: EVENTS_COLUMN_STORAGE_KEY,
     storageLabel: 'My Events',
     columnState,

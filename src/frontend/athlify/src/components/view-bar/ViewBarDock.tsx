@@ -1,7 +1,7 @@
 import { Box, Portal } from '@chakra-ui/react'
 import { useCallback, type ReactNode } from 'react'
+import { PAGE_BOTTOM_SPACE_PROPERTY } from '../../lib/pageBottomSpace'
 
-const BOTTOM_SPACE_PROPERTY = '--page-bottom-space'
 /** Space kept between the page content and the dock. */
 const GAP = '0.5rem'
 
@@ -14,13 +14,13 @@ export function ViewBarDock({ children }: { children: ReactNode }) {
     if (!element) return
     const { style } = document.documentElement
     const measure = () =>
-      style.setProperty(BOTTOM_SPACE_PROPERTY, `calc(${element.offsetHeight}px + ${GAP})`)
+      style.setProperty(PAGE_BOTTOM_SPACE_PROPERTY, `calc(${element.offsetHeight}px + ${GAP})`)
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => {
       observer.disconnect()
-      style.removeProperty(BOTTOM_SPACE_PROPERTY)
+      style.removeProperty(PAGE_BOTTOM_SPACE_PROPERTY)
     }
   }, [])
 

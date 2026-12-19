@@ -22,7 +22,6 @@ import { createBodyStatsColumnDefs } from './BodyStatsGridColumns'
 import { defaultOrder, getGridQuery } from './BodyStatsGridQuery'
 import {
   BODY_STATS_COLUMN_STORAGE_KEY,
-  bodyStatsColumnIds,
   parseBodyStatsColumnState,
   serializeBodyStatsColumnState,
   type BodyStatsColumnState,
@@ -212,7 +211,6 @@ export function BodyStatsGrid({
     BodyStatsColumnState
   >({
     gridApi,
-    columnIds: bodyStatsColumnIds,
     storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
     storageLabel: 'Body-Stats',
     columnState,
