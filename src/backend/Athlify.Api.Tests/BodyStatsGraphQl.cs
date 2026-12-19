@@ -1,11 +1,12 @@
 using System.Text.Json;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>GraphQL documents shared by the Body-Stats endpoint tests.</summary>
-public static class BodyStatsGraphQl
+public sealed class BodyStatsGraphQl
 {
+    private readonly GraphQl _graphQl = new();
+
     public const string Fields = """
         id
         createdAt
@@ -39,7 +40,7 @@ public static class BodyStatsGraphQl
         mutation($id: ID!) { deleteBodyStats(id: $id) }
         """;
 
-    public static object Input(
+    public object Input(
         DateTime? date = null,
         double weight = 70.5,
         double bodyFat = 15.2,
@@ -57,6 +58,6 @@ public static class BodyStatsGraphQl
             comment,
         };
 
-    public static async Task<JsonElement> AddAsync(HttpClient client, object input)
-        => (await DataAsync(client, AddMutation, new { input })).GetProperty("addBodyStats");
+    public async Task<JsonElement> AddAsync(HttpClient client, object input)
+        => (await _graphQl.DataAsync(client, AddMutation, new { input })).GetProperty("addBodyStats");
 }

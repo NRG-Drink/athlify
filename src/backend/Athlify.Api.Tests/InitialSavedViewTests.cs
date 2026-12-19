@@ -6,13 +6,15 @@ using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
-using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class InitialSavedViewTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly SavedViewGraphQl _savedViewGraphQl = new();
+
     private const string CreateUser = """
         mutation($input: CreateUserInput!) { createUser(input: $input) { id username } }
         """;
@@ -23,7 +25,7 @@ public class InitialSavedViewTests : WebApiTestBase
     private async Task<HttpClient> CreateUserThroughAdminAsync(string username, string language)
     {
         var admin = await CreateUserClientAsync("admin@example.com", UserRole.Admin);
-        await DataAsync(admin, CreateUser, new
+        await _graphQl.DataAsync(admin, CreateUser, new
         {
             input = new { username, firstName = "Mia", lastName = "Meier", language, role = "USER", password = "secret-pass" },
         });
@@ -46,7 +48,7 @@ public class InitialSavedViewTests : WebApiTestBase
     {
         var client = await CreateUserThroughAdminAsync("mia@example.com", language);
 
-        var views = await ListAsync(client, "DASHBOARD");
+        var views = await _savedViewGraphQl.ListAsync(client, "DASHBOARD");
 
         var names = views.Select(v => v.GetProperty("name").GetString()!).ToList();
         await Assert.That(names).IsEquivalentTo(language == "EN" ? EnglishNames : GermanNames);
@@ -73,13 +75,13 @@ public class InitialSavedViewTests : WebApiTestBase
     {
         var client = await CreateUserThroughAdminAsync("mia@example.com", language);
 
-        var data = await DataAsync(client, "query { activityTypes { nodes { name } } eventTypes { nodes { name } } tags { nodes { name } } }");
+        var data = await _graphQl.DataAsync(client, "query { activityTypes { nodes { name } } eventTypes { nodes { name } } tags { nodes { name } } }");
 
-        var typeNodes = Nodes(data, "activityTypes");
+        var typeNodes = _graphQl.Nodes(data, "activityTypes");
         await Assert.That(string.Join(',', typeNodes.Select(t => t.GetProperty("name").GetString()))).IsEqualTo(types);
-        await Assert.That(string.Join(',', Nodes(data, "tags").Select(t => t.GetProperty("name").GetString())))
+        await Assert.That(string.Join(',', _graphQl.Nodes(data, "tags").Select(t => t.GetProperty("name").GetString())))
             .IsEqualTo(tags);
-        await Assert.That(string.Join(',', Nodes(data, "eventTypes").Select(t => t.GetProperty("name").GetString())))
+        await Assert.That(string.Join(',', _graphQl.Nodes(data, "eventTypes").Select(t => t.GetProperty("name").GetString())))
             .IsEqualTo(eventTypes);
     }
 
@@ -88,9 +90,9 @@ public class InitialSavedViewTests : WebApiTestBase
     {
         var client = await CreateUserThroughAdminAsync("mia@example.com", "DE");
 
-        await Assert.That((await ListAsync(client, "ACTIVITIES")).Count).IsEqualTo(0);
-        await Assert.That((await ListAsync(client, "EVENTS")).Count).IsEqualTo(0);
-        await Assert.That((await ListAsync(client, "BODY_STATS")).Count).IsEqualTo(0);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client, "ACTIVITIES")).Count).IsEqualTo(0);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client, "EVENTS")).Count).IsEqualTo(0);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client, "BODY_STATS")).Count).IsEqualTo(0);
     }
 
     [Test]
@@ -98,18 +100,18 @@ public class InitialSavedViewTests : WebApiTestBase
     {
         var mia = await CreateUserThroughAdminAsync("mia@example.com", "DE");
         var noah = await CreateUserThroughAdminAsync("noah@example.com", "DE");
-        var miasViews = await ListAsync(mia, "DASHBOARD");
+        var miasViews = await _savedViewGraphQl.ListAsync(mia, "DASHBOARD");
         var ytd = miasViews.Single(v => v.GetProperty("name").GetString() == "YTD");
         var fullYear = miasViews.Single(v => v.GetProperty("name").GetString() == "Ganzes Jahr");
 
-        await SaveAsync(mia, Input(name: "YTD", scope: "DASHBOARD", data: new { search = "period=ytd&group=month" }));
-        await DataAsync(mia, DeleteMutation, new { id = fullYear.GetProperty("id").GetString() });
-        var noahDeletes = (await DataAsync(noah, DeleteMutation, new { id = ytd.GetProperty("id").GetString() }))
+        await _savedViewGraphQl.SaveAsync(mia, _savedViewGraphQl.Input(name: "YTD", scope: "DASHBOARD", data: new { search = "period=ytd&group=month" }));
+        await _graphQl.DataAsync(mia, DeleteMutation, new { id = fullYear.GetProperty("id").GetString() });
+        var noahDeletes = (await _graphQl.DataAsync(noah, DeleteMutation, new { id = ytd.GetProperty("id").GetString() }))
             .GetProperty("deleteSavedView");
 
-        await Assert.That(IsNull(noahDeletes)).IsTrue();
-        var miasAfter = await ListAsync(mia, "DASHBOARD");
-        var noahsAfter = await ListAsync(noah, "DASHBOARD");
+        await Assert.That(_graphQl.IsNull(noahDeletes)).IsTrue();
+        var miasAfter = await _savedViewGraphQl.ListAsync(mia, "DASHBOARD");
+        var noahsAfter = await _savedViewGraphQl.ListAsync(noah, "DASHBOARD");
         await Assert.That(miasAfter.Count).IsEqualTo(5);
         await Assert.That(miasAfter.Single(v => v.GetProperty("name").GetString() == "YTD")
             .GetProperty("data").GetProperty("search").GetString()).IsEqualTo("period=ytd&group=month");
@@ -122,15 +124,15 @@ public class InitialSavedViewTests : WebApiTestBase
     public async Task ADeletedPresetIsNotAddedAgain()
     {
         var mia = await CreateUserThroughAdminAsync("mia@example.com", "DE");
-        var views = await ListAsync(mia, "DASHBOARD");
+        var views = await _savedViewGraphQl.ListAsync(mia, "DASHBOARD");
         foreach (var view in views)
         {
-            await DataAsync(mia, DeleteMutation, new { id = view.GetProperty("id").GetString() });
+            await _graphQl.DataAsync(mia, DeleteMutation, new { id = view.GetProperty("id").GetString() });
         }
 
-        await SaveAsync(mia, Input(name: "Mine", scope: "DASHBOARD"));
+        await _savedViewGraphQl.SaveAsync(mia, _savedViewGraphQl.Input(name: "Mine", scope: "DASHBOARD"));
 
-        var names = (await ListAsync(mia, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()!).ToList();
+        var names = (await _savedViewGraphQl.ListAsync(mia, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()!).ToList();
         await Assert.That(names).IsEquivalentTo(["Mine"]);
     }
 

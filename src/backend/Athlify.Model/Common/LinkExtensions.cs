@@ -2,11 +2,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Model.Common;
 
-/// <summary>Resolves and replaces the links of a record (tags, gadgets, bikes).</summary>
-public static class Links
+public static class LinkExtensions
 {
     public static async Task<List<T>> LoadAllAsync<T>(
-        IQueryable<T> source,
+        this IQueryable<T> source,
         IEnumerable<int> ids,
         string label,
         CancellationToken cancellationToken)
@@ -23,19 +22,17 @@ public static class Links
     }
 
     public static async Task<T?> LoadOptionalAsync<T>(
-        IQueryable<T> source,
+        this IQueryable<T> source,
         int? id,
         string label,
         CancellationToken cancellationToken)
         where T : Entity
-    {
-        return id is null
+        => id is null
             ? null
             : await source.FirstOrDefaultAsync(e => e.Id == id, cancellationToken)
             ?? throw DomainException.Validation($"{label} not found.");
-    }
 
-    public static void ReplaceWith<T>(ICollection<T> current, IReadOnlyCollection<T> desired)
+    public static void ReplaceWith<T>(this ICollection<T> current, IReadOnlyCollection<T> desired)
         where T : Entity
     {
         var desiredIds = desired.Select(d => d.Id).ToHashSet();

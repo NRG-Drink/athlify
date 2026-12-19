@@ -12,7 +12,7 @@ public sealed partial class InitialTagsAndTypesMutation(InitialTagsAndTypes init
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var user = await db.Users.FirstOrDefaultAsync(cancellationToken) ?? throw DomainErrors.NotAuthenticated();
+        var user = await db.Users.FirstOrDefaultAsync(cancellationToken) ?? throw DomainGraphQLException.NotAuthenticated();
         await initialTagsAndTypes.AddMissingAsync(db, user.Id, user.Language, cancellationToken);
         await userLists.SaveAsync(db, cancellationToken);
         return true;

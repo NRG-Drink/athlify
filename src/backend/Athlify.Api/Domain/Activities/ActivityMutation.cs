@@ -40,8 +40,8 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
 
         await ApplyAsync(existing, activity, db, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        return await Projection.FirstOrDefaultAsync(
-            ActivityMerging.WithoutMemberFilter(db), id, query, cancellationToken);
+        return await ActivityMerging.WithoutMemberFilter(db)
+            .FirstProjectedOrDefaultAsync(id, query, cancellationToken);
     }
 
     [ID<Activity>]
@@ -89,12 +89,12 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
 
     private static async Task ApplyAsync(Activity target, ActivityInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
-        var type = await Links.LoadOptionalAsync(db.ActivityTypes, input.TypeId, "Activity type", cancellationToken);
-        var bike = await Links.LoadOptionalAsync(db.Bikes, input.BikeId, "Bicycle", cancellationToken);
-        var gadgets = await Links.LoadAllAsync(db.Gadgets, input.GadgetIds, "Gadget", cancellationToken);
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
+        var type = await db.ActivityTypes.LoadOptionalAsync(input.TypeId, "Activity type", cancellationToken);
+        var bike = await db.Bikes.LoadOptionalAsync(input.BikeId, "Bicycle", cancellationToken);
+        var gadgets = await db.Gadgets.LoadAllAsync(input.GadgetIds, "Gadget", cancellationToken);
+        var tags = await db.Tags.LoadAllAsync(input.TagIds, "Tag", cancellationToken);
 
-        target.Date = UtcDateTime.Normalize(input.Date);
+        target.Date = input.Date.ToUtc();
         target.Type = type;
         target.TypeId = type?.Id;
         target.Time = input.Time;
@@ -102,8 +102,8 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         target.Distance = input.Distance;
         target.ElevationGain = input.ElevationGain;
         target.Tss = input.Tss;
-        target.Name = Text.OrNull(input.Name);
-        target.Description = Text.OrNull(input.Description);
+        target.Name = input.Name.TrimToNull();
+        target.Description = input.Description.TrimToNull();
         target.HeartRateMin = input.HeartRateMin;
         target.HeartRateMax = input.HeartRateMax;
         target.HeartRateAverage = input.HeartRateAverage;
@@ -112,8 +112,8 @@ public sealed partial class ActivityMutation(ActivityValidation activityValidati
         target.Wind = input.Wind;
         target.Bike = bike;
         target.BikeId = bike?.Id;
-        Links.ReplaceWith(target.Gadgets, gadgets);
-        Links.ReplaceWith(target.Tags, tags);
+        target.Gadgets.ReplaceWith(gadgets);
+        target.Tags.ReplaceWith(tags);
         target.Recalculate();
     }
 }

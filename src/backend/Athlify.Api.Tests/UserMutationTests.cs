@@ -3,12 +3,13 @@ using Athlify.Api.Domain.Users;
 using Athlify.Model.Auth;
 using Athlify.Model.Users;
 using Microsoft.AspNetCore.Identity;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class UserMutationTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+
     private const string UpdateMe = """
         mutation($input: UpdateMeInput!) {
           updateMe(input: $input) { username role firstName lastName language }
@@ -22,7 +23,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var me = (await DataAsync(client, UpdateMe, new
+        var me = (await _graphQl.DataAsync(client, UpdateMe, new
         {
             input = new { firstName = "  Luca ", lastName = "Rossi", language = "EN" },
         })).GetProperty("updateMe");
@@ -40,7 +41,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        await DataAsync(client, UpdateMe, new { input = new { language = "EN" } });
+        await _graphQl.DataAsync(client, UpdateMe, new { input = new { language = "EN" } });
 
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(stored.FirstName).IsEqualTo("Test");
@@ -54,7 +55,7 @@ public class UserMutationTests : WebApiTestBase
         var luca = await CreateUserClientAsync("luca@example.com");
         await CreateUserClientAsync("mia@example.com");
 
-        await DataAsync(luca, UpdateMe, new { input = new { firstName = "Changed", language = "EN" } });
+        await _graphQl.DataAsync(luca, UpdateMe, new { input = new { firstName = "Changed", language = "EN" } });
 
         var mia = await GetUserAsync("mia@example.com");
         await Assert.That(mia.FirstName).IsEqualTo("Test");
@@ -66,7 +67,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var me = (await DataAsync(client, "mutation($input: UpdateMeInput!) { updateMe(input: $input) { bodyStatsChartMetrics } }", new
+        var me = (await _graphQl.DataAsync(client, "mutation($input: UpdateMeInput!) { updateMe(input: $input) { bodyStatsChartMetrics } }", new
         {
             input = new { bodyStatsChartMetrics = new[] { "weight", "boneMass" } },
         })).GetProperty("updateMe");
@@ -80,9 +81,9 @@ public class UserMutationTests : WebApiTestBase
     public async Task UpdateMeKeepsTheBodyStatsChartMetricsWhenOmitted()
     {
         var client = await CreateUserClientAsync();
-        await DataAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = new[] { "boneMass" } } });
+        await _graphQl.DataAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = new[] { "boneMass" } } });
 
-        await DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } });
+        await _graphQl.DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } });
 
         await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEquivalentTo(["boneMass"]);
     }
@@ -96,9 +97,9 @@ public class UserMutationTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var metrics = commaSeparatedMetrics.Split(',', StringSplitOptions.RemoveEmptyEntries);
 
-        var root = await PostAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = metrics } });
+        var root = await _graphQl.PostAsync(client, UpdateMe, new { input = new { bodyStatsChartMetrics = metrics } });
 
-        await AssertValidationErrorAsync(root, "bodyStatsChartMetrics");
+        await _graphQl.AssertValidationErrorAsync(root, "bodyStatsChartMetrics");
         await Assert.That((await GetUserAsync("luca@example.com")).BodyStatsChartMetrics).IsEmpty();
     }
 
@@ -107,7 +108,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync("luca@example.com", UserRole.User);
 
-        var me = (await DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } })).GetProperty("updateMe");
+        var me = (await _graphQl.DataAsync(client, UpdateMe, new { input = new { firstName = "Luca" } })).GetProperty("updateMe");
 
         await Assert.That(me.GetProperty("username").GetString()).IsEqualTo("luca@example.com");
         await Assert.That(me.GetProperty("role").GetString()).IsEqualTo("USER");
@@ -122,7 +123,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, UpdateMe, new { input = new Dictionary<string, object> { [field] = "1" } });
+        var root = await _graphQl.PostAsync(client, UpdateMe, new { input = new Dictionary<string, object> { [field] = "1" } });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
     }
@@ -134,9 +135,9 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, UpdateMe, new { input = new Dictionary<string, object> { [field] = value } });
+        var root = await _graphQl.PostAsync(client, UpdateMe, new { input = new Dictionary<string, object> { [field] = value } });
 
-        await AssertValidationErrorAsync(root, field);
+        await _graphQl.AssertValidationErrorAsync(root, field);
         await Assert.That((await GetUserAsync("luca@example.com")).FirstName).IsEqualTo("Test");
     }
 
@@ -145,12 +146,12 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, UpdateMe, new
+        var root = await _graphQl.PostAsync(client, UpdateMe, new
         {
             input = new { firstName = new string('a', UpdateMeValidation.MaxNameLength + 1) },
         });
 
-        await AssertValidationRuleAsync(root, "firstName", ValidationErrors.TooLongRule, UpdateMeValidation.MaxNameLength);
+        await _graphQl.AssertValidationRuleAsync(root, "firstName", ValidationErrors.TooLongRule, UpdateMeValidation.MaxNameLength);
     }
 
     [Test]
@@ -158,7 +159,7 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, UpdateMe, new { input = new { language = "FR" } });
+        var root = await _graphQl.PostAsync(client, UpdateMe, new { input = new { language = "FR" } });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
         await Assert.That((await GetUserAsync("luca@example.com")).Language).IsEqualTo(Language.De);
@@ -169,9 +170,9 @@ public class UserMutationTests : WebApiTestBase
     {
         var anonymous = Factory.CreateClient();
 
-        var root = await PostAsync(anonymous, UpdateMe, new { input = new { firstName = "Nobody" } });
+        var root = await _graphQl.PostAsync(anonymous, UpdateMe, new { input = new { firstName = "Nobody" } });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.NotAuthenticatedCode);
     }
 
     [Test]
@@ -181,7 +182,7 @@ public class UserMutationTests : WebApiTestBase
         var userId = await SetPasswordAsync("luca@example.com", "old-secret");
         await AddRefreshTokensAsync(userId, count: 2);
 
-        await DataAsync(client, UpdateMe, new
+        await _graphQl.DataAsync(client, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "old-secret", newPassword = "new-secret" } },
         });
@@ -203,7 +204,7 @@ public class UserMutationTests : WebApiTestBase
         var miaId = (await GetUserAsync("mia@example.com")).Id;
         await AddRefreshTokensAsync(miaId, count: 1);
 
-        await DataAsync(luca, UpdateMe, new
+        await _graphQl.DataAsync(luca, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "old-secret", newPassword = "new-secret" } },
         });
@@ -219,7 +220,7 @@ public class UserMutationTests : WebApiTestBase
         await SetPasswordAsync("luca@example.com", "old-secret");
         var before = (await GetUserAsync("luca@example.com")).PasswordHash;
 
-        var root = await PostAsync(client, UpdateMe, new
+        var root = await _graphQl.PostAsync(client, UpdateMe, new
         {
             input = new
             {
@@ -228,7 +229,7 @@ public class UserMutationTests : WebApiTestBase
             },
         });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.CurrentPasswordIncorrectCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.CurrentPasswordIncorrectCode);
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(stored.PasswordHash).IsEqualTo(before);
         await Assert.That(stored.FirstName).IsEqualTo("Test");
@@ -239,12 +240,12 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, UpdateMe, new
+        var root = await _graphQl.PostAsync(client, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "anything", newPassword = "new-secret" } },
         });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.CurrentPasswordIncorrectCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.CurrentPasswordIncorrectCode);
         await Assert.That((await GetUserAsync("luca@example.com")).PasswordHash).IsNull();
     }
 
@@ -254,12 +255,12 @@ public class UserMutationTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         await SetPasswordAsync("luca@example.com", "old-secret");
 
-        var root = await PostAsync(client, UpdateMe, new
+        var root = await _graphQl.PostAsync(client, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "old-secret", newPassword = "  " } },
         });
 
-        await AssertValidationErrorAsync(root, "newPassword");
+        await _graphQl.AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
@@ -270,12 +271,12 @@ public class UserMutationTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         await SetPasswordAsync("luca@example.com", "old-secret");
 
-        var root = await PostAsync(client, UpdateMe, new
+        var root = await _graphQl.PostAsync(client, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "old-secret", newPassword = "short" } },
         });
 
-        await AssertValidationErrorAsync(root, "newPassword");
+        await _graphQl.AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
@@ -286,8 +287,8 @@ public class UserMutationTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         await SetPasswordAsync("luca@example.com", "old-secret");
 
-        var schemaRoot = await PostAsync(client, "mutation { updateMe(input: {}) { passwordHash } }");
-        await DataAsync(client, UpdateMe, new
+        var schemaRoot = await _graphQl.PostAsync(client, "mutation { updateMe(input: {}) { passwordHash } }");
+        await _graphQl.DataAsync(client, UpdateMe, new
         {
             input = new { passwordChange = new { currentPassword = "old-secret", newPassword = "new-secret" } },
         });

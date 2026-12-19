@@ -29,8 +29,8 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var gadgets = await Links.LoadAllAsync(db.Gadgets, input.GadgetIds, "Gadget", cancellationToken);
-        Links.ReplaceWith(target.Gadgets, gadgets);
+        var gadgets = await db.Gadgets.LoadAllAsync(input.GadgetIds, "Gadget", cancellationToken);
+        target.Gadgets.ReplaceWith(gadgets);
     }
 
     protected override async Task RemoveDependentsAsync(

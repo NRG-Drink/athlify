@@ -138,5 +138,5 @@ public sealed partial class WahooMutation
         ride.Name);
 
     private static int RequireUser(ICurrentUser currentUser)
-        => currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
+        => currentUser.UserId ?? throw DomainGraphQLException.NotAuthenticated();
 }

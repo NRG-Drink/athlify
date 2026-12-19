@@ -1,19 +1,21 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.SavedViews;
 using Athlify.Model.SavedViews;
-using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class SavedViewTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly SavedViewGraphQl _savedViewGraphQl = new();
+
     [Test]
     public async Task SaveCreatesAViewAndReturnsThePayloadUnchanged()
     {
         var client = await CreateUserClientAsync();
 
-        var saved = await SaveAsync(client, Input(data: new { search = "from=2026-01-01", nested = new { flag = true } }));
+        var saved = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { search = "from=2026-01-01", nested = new { flag = true } }));
 
         await Assert.That(saved.GetProperty("name").GetString()).IsEqualTo("Long rides");
         await Assert.That(saved.GetProperty("scope").GetString()).IsEqualTo("ACTIVITIES");
@@ -27,12 +29,12 @@ public class SavedViewTests : WebApiTestBase
     public async Task ListReturnsOnlyTheViewsOfTheScopeInCreationOrder()
     {
         var client = await CreateUserClientAsync();
-        await SaveAsync(client, Input(name: "First"));
-        await SaveAsync(client, Input(name: "Second"));
-        await SaveAsync(client, Input(name: "Weekly", scope: "DASHBOARD"));
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "First"));
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Second"));
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Weekly", scope: "DASHBOARD"));
 
-        var activities = (await ListAsync(client)).Select(v => v.GetProperty("name").GetString()).ToList();
-        var dashboard = (await ListAsync(client, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()).ToList();
+        var activities = (await _savedViewGraphQl.ListAsync(client)).Select(v => v.GetProperty("name").GetString()).ToList();
+        var dashboard = (await _savedViewGraphQl.ListAsync(client, "DASHBOARD")).Select(v => v.GetProperty("name").GetString()).ToList();
 
         await Assert.That(string.Join(",", activities)).IsEqualTo("First,Second");
         await Assert.That(string.Join(",", dashboard)).IsEqualTo("Weekly");
@@ -42,26 +44,26 @@ public class SavedViewTests : WebApiTestBase
     public async Task SaveWithAnExistingNameReplacesThatView()
     {
         var client = await CreateUserClientAsync();
-        var first = await SaveAsync(client, Input(data: new { query = "old" }));
+        var first = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { query = "old" }));
 
-        var second = await SaveAsync(client, Input(name: "  Long rides ", version: 2, data: new { query = "new" }));
+        var second = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "  Long rides ", version: 2, data: new { query = "new" }));
 
         await Assert.That(second.GetProperty("id").GetString()).IsEqualTo(first.GetProperty("id").GetString());
         await Assert.That(second.GetProperty("version").GetInt32()).IsEqualTo(2);
         await Assert.That(second.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("new");
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(1);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(1);
     }
 
     [Test]
     public async Task DeleteRemovesTheView()
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input())).GetProperty("id").GetString();
 
-        var deleted = (await DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteSavedView");
+        var deleted = (await _graphQl.DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteSavedView");
 
         await Assert.That(deleted.GetString()).IsEqualTo(id);
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(0);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(0);
     }
 
     [Test]
@@ -69,16 +71,16 @@ public class SavedViewTests : WebApiTestBase
     {
         var luca = await CreateUserClientAsync("luca@example.com");
         var mia = await CreateUserClientAsync("mia@example.com");
-        var id = (await SaveAsync(luca, Input(data: new { query = "luca" }))).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(luca, _savedViewGraphQl.Input(data: new { query = "luca" }))).GetProperty("id").GetString();
 
-        var miasViews = await ListAsync(mia);
-        var miasSave = await SaveAsync(mia, Input(data: new { query = "mia" }));
-        var miasDelete = (await DataAsync(mia, DeleteMutation, new { id })).GetProperty("deleteSavedView");
+        var miasViews = await _savedViewGraphQl.ListAsync(mia);
+        var miasSave = await _savedViewGraphQl.SaveAsync(mia, _savedViewGraphQl.Input(data: new { query = "mia" }));
+        var miasDelete = (await _graphQl.DataAsync(mia, DeleteMutation, new { id })).GetProperty("deleteSavedView");
 
         await Assert.That(miasViews.Count).IsEqualTo(0);
         await Assert.That(miasSave.GetProperty("id").GetString()).IsNotEqualTo(id);
-        await Assert.That(IsNull(miasDelete)).IsTrue();
-        var lucasViews = await ListAsync(luca);
+        await Assert.That(_graphQl.IsNull(miasDelete)).IsTrue();
+        var lucasViews = await _savedViewGraphQl.ListAsync(luca);
         await Assert.That(lucasViews.Count).IsEqualTo(1);
         await Assert.That(lucasViews[0].GetProperty("data").GetProperty("query").GetString()).IsEqualTo("luca");
     }
@@ -88,11 +90,11 @@ public class SavedViewTests : WebApiTestBase
     {
         var anonymous = Factory.CreateClient();
 
-        var list = await PostAsync(anonymous, ListQuery, new { scope = "EVENTS" });
-        var save = await PostAsync(anonymous, SaveMutation, new { input = Input() });
+        var list = await _graphQl.PostAsync(anonymous, ListQuery, new { scope = "EVENTS" });
+        var save = await _graphQl.PostAsync(anonymous, SaveMutation, new { input = _savedViewGraphQl.Input() });
 
-        await Assert.That(ErrorCodes(list)).Contains(DomainErrors.NotAuthenticatedCode);
-        await Assert.That(ErrorCodes(save)).Contains(DomainErrors.NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(list)).Contains(DomainGraphQLException.NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(save)).Contains(DomainGraphQLException.NotAuthenticatedCode);
     }
 
     [Test]
@@ -102,10 +104,10 @@ public class SavedViewTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, SaveMutation, new { input = Input(name: name) });
+        var root = await _graphQl.PostAsync(client, SaveMutation, new { input = _savedViewGraphQl.Input(name: name) });
 
-        await AssertValidationRuleAsync(root, "name", null);
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(0);
+        await _graphQl.AssertValidationRuleAsync(root, "name", null);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(0);
     }
 
     [Test]
@@ -113,10 +115,10 @@ public class SavedViewTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, SaveMutation,
-            new { input = Input(name: new string('x', SavedView.MaxNameLength + 1)) });
+        var root = await _graphQl.PostAsync(client, SaveMutation,
+            new { input = _savedViewGraphQl.Input(name: new string('x', SavedView.MaxNameLength + 1)) });
 
-        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
+        await _graphQl.AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
     }
 
     [Test]
@@ -124,9 +126,9 @@ public class SavedViewTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, SaveMutation, new { input = Input(version: 0) });
+        var root = await _graphQl.PostAsync(client, SaveMutation, new { input = _savedViewGraphQl.Input(version: 0) });
 
-        await AssertValidationRuleAsync(root, "version", SavedViewValidation.VersionNotPositiveRule);
+        await _graphQl.AssertValidationRuleAsync(root, "version", SavedViewValidation.VersionNotPositiveRule);
     }
 
     [Test]
@@ -134,12 +136,12 @@ public class SavedViewTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var array = await PostAsync(client, SaveMutation, new { input = Input(data: new[] { 1, 2 }) });
-        var text = await PostAsync(client, SaveMutation, new { input = Input(data: "view") });
+        var array = await _graphQl.PostAsync(client, SaveMutation, new { input = _savedViewGraphQl.Input(data: new[] { 1, 2 }) });
+        var text = await _graphQl.PostAsync(client, SaveMutation, new { input = _savedViewGraphQl.Input(data: "view") });
 
-        await AssertValidationRuleAsync(array, "data", SavedViewValidation.NotObjectRule);
-        await AssertValidationRuleAsync(text, "data", SavedViewValidation.NotObjectRule);
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(0);
+        await _graphQl.AssertValidationRuleAsync(array, "data", SavedViewValidation.NotObjectRule);
+        await _graphQl.AssertValidationRuleAsync(text, "data", SavedViewValidation.NotObjectRule);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(0);
     }
 
     [Test]
@@ -147,11 +149,11 @@ public class SavedViewTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, SaveMutation,
-            new { input = Input(data: new { query = new string('x', SavedViewValidation.MaxDataBytes) }) });
+        var root = await _graphQl.PostAsync(client, SaveMutation,
+            new { input = _savedViewGraphQl.Input(data: new { query = new string('x', SavedViewValidation.MaxDataBytes) }) });
 
-        await AssertValidationRuleAsync(root, "data", SavedViewValidation.TooLargeRule);
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(0);
+        await _graphQl.AssertValidationRuleAsync(root, "data", SavedViewValidation.TooLargeRule);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(0);
     }
 
     [Test]
@@ -160,14 +162,14 @@ public class SavedViewTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         for (var i = 0; i < SavedViewValidation.MaxViewsPerScope; i++)
         {
-            await SaveAsync(client, Input(name: $"View {i}"));
+            await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: $"View {i}"));
         }
 
-        var full = await PostAsync(client, SaveMutation, new { input = Input(name: "One too many") });
-        var replaced = await SaveAsync(client, Input(name: "View 0", data: new { query = "still allowed" }));
-        var otherScope = await SaveAsync(client, Input(name: "One too many", scope: "EVENTS"));
+        var full = await _graphQl.PostAsync(client, SaveMutation, new { input = _savedViewGraphQl.Input(name: "One too many") });
+        var replaced = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "View 0", data: new { query = "still allowed" }));
+        var otherScope = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "One too many", scope: "EVENTS"));
 
-        await AssertValidationRuleAsync(full, "name", SavedViewValidation.LimitReachedRule);
+        await _graphQl.AssertValidationRuleAsync(full, "name", SavedViewValidation.LimitReachedRule);
         await Assert.That(replaced.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("still allowed");
         await Assert.That(otherScope.GetProperty("scope").GetString()).IsEqualTo("EVENTS");
     }
@@ -176,34 +178,34 @@ public class SavedViewTests : WebApiTestBase
     public async Task UpdateReplacesThePayloadButKeepsIdAndName()
     {
         var client = await CreateUserClientAsync();
-        var saved = await SaveAsync(client, Input(data: new { query = "old" }));
+        var saved = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { query = "old" }));
         var id = saved.GetProperty("id").GetString();
 
-        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(2, new { query = "new" }) });
+        var root = await _graphQl.DataAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(2, new { query = "new" }) });
 
         var updated = root.GetProperty("updateSavedView");
         await Assert.That(updated.GetProperty("id").GetString()).IsEqualTo(id);
         await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Long rides");
         await Assert.That(updated.GetProperty("version").GetInt32()).IsEqualTo(2);
         await Assert.That(updated.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("new");
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(1);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(1);
     }
 
     [Test]
     public async Task UpdateRejectsAnInvalidPayloadAndKeepsTheStoredOne()
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input(data: new { query = "old" }))).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { query = "old" }))).GetProperty("id").GetString();
 
-        var version = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(version: 0) });
-        var notObject = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(data: new[] { 1 }) });
-        var tooLarge = await PostAsync(client, UpdateMutation,
-            new { id, input = UpdateInput(data: new { query = new string('x', SavedViewValidation.MaxDataBytes) }) });
+        var version = await _graphQl.PostAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(version: 0) });
+        var notObject = await _graphQl.PostAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(data: new[] { 1 }) });
+        var tooLarge = await _graphQl.PostAsync(client, UpdateMutation,
+            new { id, input = _savedViewGraphQl.UpdateInput(data: new { query = new string('x', SavedViewValidation.MaxDataBytes) }) });
 
-        await AssertValidationRuleAsync(version, "version", SavedViewValidation.VersionNotPositiveRule);
-        await AssertValidationRuleAsync(notObject, "data", SavedViewValidation.NotObjectRule);
-        await AssertValidationRuleAsync(tooLarge, "data", SavedViewValidation.TooLargeRule);
-        var stored = (await ListAsync(client)).Single();
+        await _graphQl.AssertValidationRuleAsync(version, "version", SavedViewValidation.VersionNotPositiveRule);
+        await _graphQl.AssertValidationRuleAsync(notObject, "data", SavedViewValidation.NotObjectRule);
+        await _graphQl.AssertValidationRuleAsync(tooLarge, "data", SavedViewValidation.TooLargeRule);
+        var stored = (await _savedViewGraphQl.ListAsync(client)).Single();
         await Assert.That(stored.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("old");
     }
 
@@ -211,24 +213,24 @@ public class SavedViewTests : WebApiTestBase
     public async Task UpdateWithANameRenamesAndReplacesThePayloadTogether()
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input(data: new { query = "old" }))).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { query = "old" }))).GetProperty("id").GetString();
 
-        var root = await DataAsync(client, UpdateMutation,
-            new { id, input = UpdateInput(data: new { query = "new" }, name: "  Short rides ") });
+        var root = await _graphQl.DataAsync(client, UpdateMutation,
+            new { id, input = _savedViewGraphQl.UpdateInput(data: new { query = "new" }, name: "  Short rides ") });
 
         var updated = root.GetProperty("updateSavedView");
         await Assert.That(updated.GetProperty("name").GetString()).IsEqualTo("Short rides");
         await Assert.That(updated.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("new");
-        await Assert.That((await ListAsync(client)).Count).IsEqualTo(1);
+        await Assert.That((await _savedViewGraphQl.ListAsync(client)).Count).IsEqualTo(1);
     }
 
     [Test]
     public async Task UpdateWithItsOwnNameSucceeds()
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input())).GetProperty("id").GetString();
 
-        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(name: "Long rides") });
+        var root = await _graphQl.DataAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(name: "Long rides") });
 
         await Assert.That(root.GetProperty("updateSavedView").GetProperty("name").GetString()).IsEqualTo("Long rides");
     }
@@ -237,14 +239,14 @@ public class SavedViewTests : WebApiTestBase
     public async Task UpdateWithANameOfAnotherViewInTheScopeIsRejectedAndChangesNothing()
     {
         var client = await CreateUserClientAsync();
-        await SaveAsync(client, Input(name: "Taken"));
-        var id = (await SaveAsync(client, Input(name: "Other", data: new { query = "old" }))).GetProperty("id").GetString();
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Taken"));
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Other", data: new { query = "old" }))).GetProperty("id").GetString();
 
-        var root = await PostAsync(client, UpdateMutation,
-            new { id, input = UpdateInput(data: new { query = "new" }, name: "Taken") });
+        var root = await _graphQl.PostAsync(client, UpdateMutation,
+            new { id, input = _savedViewGraphQl.UpdateInput(data: new { query = "new" }, name: "Taken") });
 
-        await AssertValidationRuleAsync(root, "name", SavedViewValidation.NameTakenRule);
-        var other = (await ListAsync(client)).Single(v => v.GetProperty("name").GetString() == "Other");
+        await _graphQl.AssertValidationRuleAsync(root, "name", SavedViewValidation.NameTakenRule);
+        var other = (await _savedViewGraphQl.ListAsync(client)).Single(v => v.GetProperty("name").GetString() == "Other");
         await Assert.That(other.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("old");
     }
 
@@ -252,10 +254,10 @@ public class SavedViewTests : WebApiTestBase
     public async Task UpdateWithANameUsedInAnotherScopeIsAllowed()
     {
         var client = await CreateUserClientAsync();
-        await SaveAsync(client, Input(name: "Weekly", scope: "DASHBOARD"));
-        var id = (await SaveAsync(client, Input(name: "Other"))).GetProperty("id").GetString();
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Weekly", scope: "DASHBOARD"));
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "Other"))).GetProperty("id").GetString();
 
-        var root = await DataAsync(client, UpdateMutation, new { id, input = UpdateInput(name: "Weekly") });
+        var root = await _graphQl.DataAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(name: "Weekly") });
 
         await Assert.That(root.GetProperty("updateSavedView").GetProperty("name").GetString()).IsEqualTo("Weekly");
     }
@@ -266,23 +268,23 @@ public class SavedViewTests : WebApiTestBase
     public async Task UpdateRejectsAMissingName(string name)
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input())).GetProperty("id").GetString();
 
-        var root = await PostAsync(client, UpdateMutation, new { id, input = UpdateInput(name: name) });
+        var root = await _graphQl.PostAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(name: name) });
 
-        await AssertValidationRuleAsync(root, "name", null);
+        await _graphQl.AssertValidationRuleAsync(root, "name", null);
     }
 
     [Test]
     public async Task UpdateRejectsATooLongName()
     {
         var client = await CreateUserClientAsync();
-        var id = (await SaveAsync(client, Input())).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input())).GetProperty("id").GetString();
 
-        var root = await PostAsync(client, UpdateMutation,
-            new { id, input = UpdateInput(name: new string('x', SavedView.MaxNameLength + 1)) });
+        var root = await _graphQl.PostAsync(client, UpdateMutation,
+            new { id, input = _savedViewGraphQl.UpdateInput(name: new string('x', SavedView.MaxNameLength + 1)) });
 
-        await AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
+        await _graphQl.AssertValidationRuleAsync(root, "name", ValidationErrors.TooLongRule, SavedView.MaxNameLength);
     }
 
     [Test]
@@ -290,12 +292,12 @@ public class SavedViewTests : WebApiTestBase
     {
         var luca = await CreateUserClientAsync("luca@example.com");
         var mia = await CreateUserClientAsync("mia@example.com");
-        var id = (await SaveAsync(luca, Input(data: new { query = "luca" }))).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(luca, _savedViewGraphQl.Input(data: new { query = "luca" }))).GetProperty("id").GetString();
 
-        var update = await DataAsync(mia, UpdateMutation, new { id, input = UpdateInput(name: "Mine now") });
+        var update = await _graphQl.DataAsync(mia, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput(name: "Mine now") });
 
-        await Assert.That(IsNull(update.GetProperty("updateSavedView"))).IsTrue();
-        var stored = (await ListAsync(luca)).Single();
+        await Assert.That(_graphQl.IsNull(update.GetProperty("updateSavedView"))).IsTrue();
+        var stored = (await _savedViewGraphQl.ListAsync(luca)).Single();
         await Assert.That(stored.GetProperty("name").GetString()).IsEqualTo("Long rides");
         await Assert.That(stored.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("luca");
     }
@@ -304,11 +306,11 @@ public class SavedViewTests : WebApiTestBase
     public async Task AnonymousUpdateIsRejected()
     {
         var owner = await CreateUserClientAsync();
-        var id = (await SaveAsync(owner, Input())).GetProperty("id").GetString();
+        var id = (await _savedViewGraphQl.SaveAsync(owner, _savedViewGraphQl.Input())).GetProperty("id").GetString();
         var anonymous = Factory.CreateClient();
 
-        var update = await PostAsync(anonymous, UpdateMutation, new { id, input = UpdateInput() });
+        var update = await _graphQl.PostAsync(anonymous, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput() });
 
-        await Assert.That(ErrorCodes(update)).Contains(DomainErrors.NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(update)).Contains(DomainGraphQLException.NotAuthenticatedCode);
     }
 }

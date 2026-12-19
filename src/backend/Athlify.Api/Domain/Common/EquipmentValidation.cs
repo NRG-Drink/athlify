@@ -40,9 +40,9 @@ public sealed class EquipmentValidation
     {
         target.Brand = input.Brand.Trim();
         target.Model = input.Model.Trim();
-        target.Nickname = Text.OrNull(input.Nickname);
+        target.Nickname = input.Nickname.TrimToNull();
         target.PurchaseDate = input.PurchaseDate;
-        target.Description = Text.OrNull(input.Description);
+        target.Description = input.Description.TrimToNull();
         target.DeactivationDate = input.DeactivationDate;
         target.Price = input.Price;
     }

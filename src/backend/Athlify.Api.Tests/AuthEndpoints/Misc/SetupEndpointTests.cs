@@ -95,7 +95,7 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
         using var response = await PostSetupAsync(ValidBody(token: "not-the-token"));
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
-        await Assert.That((await FirstErrorAsync(response)).Code).IsEqualTo(EndpointSetup.TokenInvalidCode);
+        await Assert.That((await FirstErrorAsync(response)).Code).IsEqualTo(SetupEndpoints.TokenInvalidCode);
         await Assert.That(await CountUsersAsync()).IsEqualTo(0);
     }
 
@@ -117,7 +117,7 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
 
         await Assert.That(first.StatusCode).IsEqualTo(HttpStatusCode.Created);
         await Assert.That(second.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
-        await Assert.That((await FirstErrorAsync(second)).Code).IsEqualTo(EndpointSetup.AlreadyCompleteCode);
+        await Assert.That((await FirstErrorAsync(second)).Code).IsEqualTo(SetupEndpoints.AlreadyCompleteCode);
         await Assert.That(await CountUsersAsync()).IsEqualTo(1);
         await Assert.That(fixture.Factory.Services.GetRequiredService<SetupState>().Token).IsNull();
     }
@@ -227,7 +227,7 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.TooManyRequests);
         await Assert.That(response.Headers.RetryAfter).IsNotNull();
-        await Assert.That((await FirstErrorAsync(response)).Code).IsEqualTo(EndpointSetup.TooManyAttemptsCode);
+        await Assert.That((await FirstErrorAsync(response)).Code).IsEqualTo(SetupEndpoints.TooManyAttemptsCode);
         await Assert.That(await CountUsersAsync()).IsEqualTo(0);
     }
 

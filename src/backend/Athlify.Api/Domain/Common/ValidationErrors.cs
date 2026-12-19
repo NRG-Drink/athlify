@@ -9,13 +9,13 @@ public sealed class ValidationErrors
     private readonly List<IError> _errors = [];
 
     public void Add(string message)
-        => _errors.Add(ErrorBuilder.New().SetMessage(message).SetCode(DomainErrors.ValidationCode).Build());
+        => _errors.Add(ErrorBuilder.New().SetMessage(message).SetCode(DomainGraphQLException.ValidationCode).Build());
 
     public void Add(string message, string field, string? rule = null, params (string Name, object Value)[] extensions)
     {
         var error = ErrorBuilder.New()
             .SetMessage(message)
-            .SetCode(DomainErrors.ValidationCode)
+            .SetCode(DomainGraphQLException.ValidationCode)
             .SetExtension("field", field);
         if (rule is not null)
         {

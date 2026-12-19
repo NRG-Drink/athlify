@@ -8,10 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>
-/// The migrations are the only schema of the real database, but the SQLite tests build theirs from the model.
-/// These tests need no server: they compare the model with the migrations offline.
-/// </summary>
+/// <summary>Compares the EF model with the migrations, offline.</summary>
 public class MigrationsMatchModelTests
 {
     [Test]

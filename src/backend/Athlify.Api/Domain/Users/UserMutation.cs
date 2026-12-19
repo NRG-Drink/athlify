@@ -20,7 +20,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
-        var userId = currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
+        var userId = currentUser.UserId ?? throw DomainGraphQLException.NotAuthenticated();
         updateMeValidation.ThrowIfInvalid(input);
 
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken);
@@ -29,7 +29,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         if (change is not null
             && hashService.VerifyPassword(change.CurrentPassword, user.PasswordHash) == PasswordVerificationResult.Failed)
         {
-            throw DomainErrors.CurrentPasswordIncorrect();
+            throw DomainGraphQLException.CurrentPasswordIncorrect();
         }
 
         user.FirstName = input.FirstName?.Trim() ?? user.FirstName;
@@ -54,6 +54,6 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         user.PasswordHash = hashService.HashPassword(change.NewPassword);
         var saved = await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
             db, userId, ipService.GetIpAddress(httpContextAccessor.HttpContext), verifiedHash, cancellationToken);
-        return saved ? user : throw DomainErrors.CurrentPasswordIncorrect();
+        return saved ? user : throw DomainGraphQLException.CurrentPasswordIncorrect();
     }
 }

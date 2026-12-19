@@ -9,12 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>
-/// Runs the API against a relational SQLite database in memory, for tests that need foreign keys, unique indexes,
-/// real SQL translation or the execution strategy of the app, without a server. The schema comes from
-/// <c>EnsureCreated</c> because the migrations are specific to PostgreSQL. PostgreSQL-specific row locks,
-/// serializable isolation and <c>PostgresException</c> behavior are not exercised by the test suite.
-/// </summary>
+/// <summary>Test host on an in-memory SQLite database, created with <c>EnsureCreated</c>.</summary>
 public class SqliteWebApplicationFactory : MyWebApplicationFactory
 {
     private SqliteConnection? _keepAliveConnection;
@@ -56,10 +51,7 @@ public class SqliteWebApplicationFactory : MyWebApplicationFactory
         }
     }
 
-    /// <summary>
-    /// Behaves like the retrying strategy that Aspire enables for Npgsql: it reports that it retries, so EF Core
-    /// refuses a user-initiated transaction outside <c>CreateExecutionStrategy().ExecuteAsync</c>. It never retries.
-    /// </summary>
+    /// <summary>Claims to retry like the Npgsql strategy, so EF Core refuses unwrapped transactions.</summary>
     private sealed class TransactionRefusingExecutionStrategy(ExecutionStrategyDependencies dependencies)
         : ExecutionStrategy(dependencies, maxRetryCount: 1, maxRetryDelay: TimeSpan.Zero)
     {

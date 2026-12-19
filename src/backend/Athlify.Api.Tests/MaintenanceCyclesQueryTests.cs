@@ -1,20 +1,22 @@
 using Athlify.Api.Domain.Maintenance;
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>The maintenance list: urgency order, paging, filters and ownership.</summary>
 public class MaintenanceCyclesQueryTests
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private const string UrgencyOrder = "Overdue, brakes, Chain, Soon, Never serviced, Fresh";
 
     private readonly MaintenanceCyclesGraphQl _list = new();
 
     private async Task CyclesOfEveryStatusAsync(HttpClient client)
     {
-        var bike = Id(await CreateBikeAsync(client));
-        var retired = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        var retired = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
         await _list.CycleAsync(client, "Fresh", bike);
         await _list.CycleAsync(client, "Never serviced", bike, lastServiceDate: null);
         await _list.CycleAsync(client, "Soon", bike, intervalDays: 30, lastServiceDate: "2025-06-02");
@@ -44,15 +46,15 @@ public class MaintenanceCyclesQueryTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
         var older = await _list.CycleAsync(client, "Chain", bike);
         var newer = await _list.CycleAsync(client, "Chain", bike);
 
         var first = await _list.ListAsync(client, new { first = 1 });
         var second = await _list.ListAsync(client, new { first = 1, after = _list.Cursor(first, "endCursor") });
 
-        await Assert.That(Ids(first.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([older]);
-        await Assert.That(Ids(second.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([newer]);
+        await Assert.That(_domainGraphQl.Ids(first.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([older]);
+        await Assert.That(_domainGraphQl.Ids(second.GetProperty("nodes").EnumerateArray())).IsEquivalentTo([newer]);
     }
 
     [Test]
@@ -80,16 +82,16 @@ public class MaintenanceCyclesQueryTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
         var overdue = await _list.CycleAsync(client, "Overdue", bike, intervalDays: 10, lastServiceDate: "2025-05-31");
         await _list.CycleAsync(client, "Chain", bike, intervalDays: 30, lastServiceDate: "2025-05-31");
         await _list.CycleAsync(client, "Fresh", bike);
 
         var first = await _list.ListAsync(client, new { first = 1 });
-        await DataAsync(client, UpdateCycleMutation, new
+        await _graphQl.DataAsync(client, UpdateCycleMutation, new
         {
             id = overdue,
-            input = CycleInput(bikeId: bike, name: "Overdue", lastServiceDate: "2025-06-30"),
+            input = _domainGraphQl.CycleInput(bikeId: bike, name: "Overdue", lastServiceDate: "2025-06-30"),
         });
         var next = await _list.ListAsync(client, new { first = 1, after = _list.Cursor(first, "endCursor") });
 
@@ -101,7 +103,7 @@ public class MaintenanceCyclesQueryTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
         for (var i = 0; i < 101; i++)
         {
             await _list.CycleAsync(client, $"Cycle {i}", bike);
@@ -148,9 +150,9 @@ public class MaintenanceCyclesQueryTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
-        var other = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl")));
-        var computer = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        var other = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(model: "Grizl")));
+        var computer = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client, _domainGraphQl.GadgetInput(bikeIds: [bike])));
         await _list.CycleAsync(client, "On the bike", bike);
         await _list.CycleAsync(client, "On the computer", gadgetId: computer);
         await _list.CycleAsync(client, "On the other bike", other);
@@ -167,12 +169,12 @@ public class MaintenanceCyclesQueryTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
-        var computer = Id(await CreateGadgetAsync(client));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        var computer = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client));
 
-        var response = await PostAsync(client, MaintenanceCyclesGraphQl.Query, new { bike, gadget = computer });
+        var response = await _graphQl.PostAsync(client, MaintenanceCyclesGraphQl.Query, new { bike, gadget = computer });
 
-        await AssertValidationRuleAsync(response, "gadget", MaintenanceCycleValidation.AtMostOneParentRule);
+        await _graphQl.AssertValidationRuleAsync(response, "gadget", MaintenanceCycleValidation.AtMostOneParentRule);
     }
 
     [Test]
@@ -181,9 +183,9 @@ public class MaintenanceCyclesQueryTests
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var response = await PostAsync(client, MaintenanceCyclesGraphQl.Query, new { first = 1, after = "MQ==" });
+        var response = await _graphQl.PostAsync(client, MaintenanceCyclesGraphQl.Query, new { first = 1, after = "MQ==" });
 
-        await AssertValidationRuleAsync(response, "after", MaintenanceCursor.InvalidCursorRule);
+        await _graphQl.AssertValidationRuleAsync(response, "after", MaintenanceCursor.InvalidCursorRule);
     }
 
     [Test]
@@ -192,7 +194,7 @@ public class MaintenanceCyclesQueryTests
         await using var factory = new GarageWebApplicationFactory();
         var luca = await factory.CreateClientForNewUserAsync("luca@example.com");
         var other = await factory.CreateClientForNewUserAsync("other@example.com");
-        var bike = Id(await CreateBikeAsync(other));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(other));
         await _list.CycleAsync(other, "Chain", bike);
 
         var all = await _list.ListAsync(luca);

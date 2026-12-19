@@ -129,7 +129,7 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
         var errors = await GetGraphQlErrors(response);
         await Assert.That(errors).IsNotNull();
         await Assert.That(errors)
-            .Contains(DomainErrors.NotAuthenticatedCode);
+            .Contains(DomainGraphQLException.NotAuthenticatedCode);
     }
 
     protected async Task TestIsAuthorized(string? accessToken, string userName = "test")

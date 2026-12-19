@@ -73,7 +73,6 @@ public class DatabaseSchemaTests
         }
     }
 
-    /// <summary>Records every migration as applied without running its PostgreSQL statements.</summary>
     private static async Task MarkAllMigrationsAppliedAsync(IServiceProvider services)
     {
         await using var scope = services.CreateAsyncScope();

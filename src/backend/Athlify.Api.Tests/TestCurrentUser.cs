@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace Athlify.Api.Tests;
 
-// TUnit Docs: https://tunit.dev/docs/examples/aspnet
-
 /// <summary>Acts as the user whose id the request sends in <see cref="Header"/>.</summary>
 public class TestCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
@@ -14,5 +12,5 @@ public class TestCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurren
         => httpContextAccessor.HttpContext?.Request.Headers[Header] is { Count: 1 } value
         && int.TryParse(value[0], out var id)
             ? id
-            : throw Athlify.Api.Domain.Common.DomainErrors.NotAuthenticated();
+            : throw Athlify.Api.Domain.Common.DomainGraphQLException.NotAuthenticated();
 }

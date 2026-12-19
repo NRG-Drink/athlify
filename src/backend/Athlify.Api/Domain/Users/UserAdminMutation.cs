@@ -33,7 +33,7 @@ public sealed partial class UserAdminMutation(
         var username = input.Username.Trim();
         if (await UsernameTakenAsync(db, username, cancellationToken))
         {
-            throw DomainErrors.UsernameTaken();
+            throw DomainGraphQLException.UsernameTaken();
         }
 
         var user = new User
@@ -55,7 +55,7 @@ public sealed partial class UserAdminMutation(
             db.ChangeTracker.Clear();
             if (await UsernameTakenAsync(db, username, cancellationToken))
             {
-                throw DomainErrors.UsernameTaken();
+                throw DomainGraphQLException.UsernameTaken();
             }
 
             throw;
@@ -194,5 +194,5 @@ public sealed partial class UserAdminMutation(
 
     private async Task<User> FindAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken)
         => await adminUsers.All(db).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
-            ?? throw DomainErrors.Validation("The user was not found.");
+            ?? throw DomainGraphQLException.Validation("The user was not found.");
 }

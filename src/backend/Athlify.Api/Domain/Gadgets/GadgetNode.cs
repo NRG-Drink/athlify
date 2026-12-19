@@ -12,5 +12,5 @@ public sealed class GadgetNode
         QueryContext<Gadget> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
-        => Projection.FirstOrDefaultAsync(db.Gadgets, id, query, cancellationToken);
+        => db.Gadgets.FirstProjectedOrDefaultAsync(id, query, cancellationToken);
 }

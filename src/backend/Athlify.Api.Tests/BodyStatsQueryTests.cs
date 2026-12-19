@@ -1,15 +1,17 @@
 using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.BodyStatsGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class BodyStatsQueryTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly BodyStatsGraphQl _bodyStatsGraphQl = new();
+
     [Test]
     public async Task ListIsEmptyWithoutData()
     {
-        var data = await DataAsync(await CreateUserClientAsync(), ListQuery);
+        var data = await _graphQl.DataAsync(await CreateUserClientAsync(), ListQuery);
 
         await Assert.That(data.GetProperty("bodyStats").GetProperty("nodes").GetArrayLength()).IsEqualTo(0);
     }
@@ -18,14 +20,14 @@ public class BodyStatsQueryTests : WebApiTestBase
     public async Task IdsAreGlobalIdsAndNodeResolvesTheSameEntry()
     {
         var client = await CreateUserClientAsync();
-        var added = await AddAsync(client, Input(weight: 66.6));
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(weight: 66.6));
 
-        var listed = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes").EnumerateArray().Single();
+        var listed = (await _graphQl.DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes").EnumerateArray().Single();
         var id = listed.GetProperty("id").GetString()!;
         await Assert.That(id).IsEqualTo(added.GetProperty("id").GetString());
         await Assert.That(int.TryParse(id, out _)).IsFalse();
 
-        var node = (await DataAsync(client, NodeQuery, new { id })).GetProperty("node");
+        var node = (await _graphQl.DataAsync(client, NodeQuery, new { id })).GetProperty("node");
         await Assert.That(node.GetProperty("weight").GetDouble()).IsEqualTo(66.6);
     }
 
@@ -33,9 +35,9 @@ public class BodyStatsQueryTests : WebApiTestBase
     public async Task CommentsAreReturnedWithTheList()
     {
         var client = await CreateUserClientAsync();
-        await AddAsync(client, Input(comment: "first"));
+        await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(comment: "first"));
 
-        var listed = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes").EnumerateArray().Single();
+        var listed = (await _graphQl.DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes").EnumerateArray().Single();
 
         await Assert.That(listed.GetProperty("comment").GetString()).IsEqualTo("first");
     }
@@ -45,11 +47,11 @@ public class BodyStatsQueryTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
         var today = DateTime.UtcNow.Date;
-        await AddAsync(client, Input(date: today.AddDays(-2), weight: 72));
-        await AddAsync(client, Input(date: today, weight: 70));
-        await AddAsync(client, Input(date: today.AddDays(-1), weight: 71));
+        await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(date: today.AddDays(-2), weight: 72));
+        await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(date: today, weight: 70));
+        await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(date: today.AddDays(-1), weight: 71));
 
-        var weights = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes")
+        var weights = (await _graphQl.DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes")
             .EnumerateArray().Select(e => e.GetProperty("weight").GetDouble()).ToList();
 
         await Assert.That(weights).IsEquivalentTo([70.0, 71.0, 72.0], CollectionOrdering.Matching);
@@ -62,7 +64,7 @@ public class BodyStatsQueryTests : WebApiTestBase
         var sameDay = DateTime.UtcNow.Date;
         foreach (var weight in new[] { 70.0, 71.0, 72.0 })
         {
-            await AddAsync(client, Input(date: sameDay, weight: weight));
+            await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(date: sameDay, weight: weight));
         }
 
         const string page = """
@@ -73,9 +75,9 @@ public class BodyStatsQueryTests : WebApiTestBase
               }
             }
             """;
-        var first = (await DataAsync(client, page)).GetProperty("bodyStats");
+        var first = (await _graphQl.DataAsync(client, page)).GetProperty("bodyStats");
         var cursor = first.GetProperty("pageInfo").GetProperty("endCursor").GetString();
-        var second = (await DataAsync(client, page, new { after = cursor })).GetProperty("bodyStats");
+        var second = (await _graphQl.DataAsync(client, page, new { after = cursor })).GetProperty("bodyStats");
 
         var weights = first.GetProperty("edges").EnumerateArray()
             .Concat(second.GetProperty("edges").EnumerateArray())
@@ -94,7 +96,7 @@ public class BodyStatsQueryTests : WebApiTestBase
 
         foreach (var weight in Enumerable.Range(0, totalEntries))
         {
-            await AddAsync(client, Input(date: sameDay, weight: weight + 50));
+            await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(date: sameDay, weight: weight + 50));
         }
 
         const string page = """
@@ -113,7 +115,7 @@ public class BodyStatsQueryTests : WebApiTestBase
 
         do
         {
-            var result = (await DataAsync(client, page, new { after = cursor })).GetProperty("bodyStats");
+            var result = (await _graphQl.DataAsync(client, page, new { after = cursor })).GetProperty("bodyStats");
             allWeights.AddRange(result.GetProperty("edges").EnumerateArray()
                 .Select(edge => edge.GetProperty("node").GetProperty("weight").GetDouble()));
             cursor = result.GetProperty("pageInfo").GetProperty("endCursor").GetString();

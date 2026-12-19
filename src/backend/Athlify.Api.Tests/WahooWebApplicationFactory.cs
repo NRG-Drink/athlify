@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The InMemory test host with a Wahoo encryption key, a scripted Wahoo and a clock tests can move.</summary>
+/// <summary>InMemory test host with a scripted Wahoo API and a movable clock.</summary>
 public class WahooWebApplicationFactory(bool configured = true) : MyWebApplicationFactory
 {
     public static readonly string EncryptionKey = Convert.ToBase64String(new byte[32]);

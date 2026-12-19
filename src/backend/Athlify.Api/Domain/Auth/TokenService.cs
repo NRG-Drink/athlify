@@ -28,7 +28,7 @@ public class TokenService(
         {
             new Claim(ClaimTypes.NameIdentifier, dbUser.Id.ToString()),
             new Claim(ClaimTypes.Name, dbUser.Username),
-            new Claim(ClaimTypes.Role, EnumStringResolver.ToString(dbUser.Role)),
+            new Claim(ClaimTypes.Role, dbUser.Role.ToName()),
         };
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Value.SigningKey));

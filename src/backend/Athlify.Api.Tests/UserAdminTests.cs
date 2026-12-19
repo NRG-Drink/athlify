@@ -12,12 +12,14 @@ using HotChocolate;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class UserAdminTests : WebApiTestBase
 {
+    private readonly BodyStatsGraphQl _bodyStatsGraphQl = new();
+    private readonly GraphQl _graphQl = new();
+
     private const string Admin = "admin@example.com";
     private const string Luca = "luca@example.com";
 
@@ -64,7 +66,7 @@ public class UserAdminTests : WebApiTestBase
         await CreateUserClientAsync(Luca);
         await CreateUserClientAsync("mia@example.com");
 
-        var users = (await DataAsync(admin, UsersQuery)).GetProperty("users").EnumerateArray().ToList();
+        var users = (await _graphQl.DataAsync(admin, UsersQuery)).GetProperty("users").EnumerateArray().ToList();
 
         await Assert.That(users.Count).IsGreaterThanOrEqualTo(3);
         await Assert.That(users.Select(u => u.GetProperty("username").GetString()))
@@ -76,17 +78,17 @@ public class UserAdminTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync(Luca);
 
-        var root = await PostAsync(client, UsersQuery);
+        var root = await _graphQl.PostAsync(client, UsersQuery);
 
-        await Assert.That(ErrorCodes(root)).Contains(NotAuthorizedCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(NotAuthorizedCode);
     }
 
     [Test]
     public async Task UsersDeniedWhenNobodyIsSignedIn()
     {
-        var root = await PostAsync(Factory.CreateClient(), UsersQuery);
+        var root = await _graphQl.PostAsync(Factory.CreateClient(), UsersQuery);
 
-        await Assert.That(ErrorCodes(root)).Contains(NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(NotAuthenticatedCode);
     }
 
     [Test]
@@ -94,8 +96,8 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var hash = await PostAsync(admin, "query { users { passwordHash } }");
-        var activities = await PostAsync(admin, "query { users { activities { id } } }");
+        var hash = await _graphQl.PostAsync(admin, "query { users { passwordHash } }");
+        var activities = await _graphQl.PostAsync(admin, "query { users { activities { id } } }");
 
         await Assert.That(hash.TryGetProperty("errors", out _)).IsTrue();
         await Assert.That(activities.TryGetProperty("errors", out _)).IsTrue();
@@ -106,7 +108,7 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var created = (await DataAsync(admin, CreateUser, new
+        var created = (await _graphQl.DataAsync(admin, CreateUser, new
         {
             input = new
             {
@@ -133,7 +135,7 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var created = (await DataAsync(admin, CreateUser, new
+        var created = (await _graphQl.DataAsync(admin, CreateUser, new
         {
             input = new { username = "mia", firstName = "Mia", lastName = "Meier", password = "secret-pass" },
         })).GetProperty("createUser");
@@ -148,9 +150,9 @@ public class UserAdminTests : WebApiTestBase
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
 
-        var root = await PostAsync(admin, CreateUser, new { input = NewUser(Luca) });
+        var root = await _graphQl.PostAsync(admin, CreateUser, new { input = NewUser(Luca) });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.UsernameTakenCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.UsernameTakenCode);
         await Assert.That(await CountUsersAsync(Luca)).IsEqualTo(1);
     }
 
@@ -173,9 +175,9 @@ public class UserAdminTests : WebApiTestBase
             [field] = value,
         };
 
-        var root = await PostAsync(admin, CreateUser, new { input });
+        var root = await _graphQl.PostAsync(admin, CreateUser, new { input });
 
-        await AssertValidationErrorAsync(root, field);
+        await _graphQl.AssertValidationErrorAsync(root, field);
         await Assert.That(await CountUsersAsync("mia")).IsEqualTo(0);
     }
 
@@ -184,9 +186,9 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var root = await PostAsync(admin, CreateUser, new { input = NewUser("mia", "short") });
+        var root = await _graphQl.PostAsync(admin, CreateUser, new { input = NewUser("mia", "short") });
 
-        await AssertValidationRuleAsync(root, "password", PasswordPolicy.TooShortRule);
+        await _graphQl.AssertValidationRuleAsync(root, "password", PasswordPolicy.TooShortRule);
     }
 
     [Test]
@@ -194,9 +196,9 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var root = await PostAsync(admin, CreateUser, new { input = NewUser("mia", new string('x', new PasswordPolicyOptions().MaxLength + 1)) });
+        var root = await _graphQl.PostAsync(admin, CreateUser, new { input = NewUser("mia", new string('x', new PasswordPolicyOptions().MaxLength + 1)) });
 
-        await AssertValidationRuleAsync(root, "password", PasswordPolicy.TooLongRule);
+        await _graphQl.AssertValidationRuleAsync(root, "password", PasswordPolicy.TooLongRule);
     }
 
     [Test]
@@ -204,9 +206,9 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
-        var id = await GlobalIdAsync(admin, Luca);
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
 
-        var updated = (await DataAsync(admin, UpdateUser, new
+        var updated = (await _graphQl.DataAsync(admin, UpdateUser, new
         {
             id,
             input = new { firstName = " Luca ", lastName = "Rossi", language = "EN", role = "ADMIN" },
@@ -225,9 +227,9 @@ public class UserAdminTests : WebApiTestBase
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
         await CreateUserClientAsync("mia@example.com");
-        var id = await GlobalIdAsync(admin, Luca);
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
 
-        await DataAsync(admin, UpdateUser, new { id, input = new { language = "EN" } });
+        await _graphQl.DataAsync(admin, UpdateUser, new { id, input = new { language = "EN" } });
 
         var luca = await GetUserAsync(Luca);
         await Assert.That(luca.Language).IsEqualTo(Language.En);
@@ -244,15 +246,15 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
-        var id = await GlobalIdAsync(admin, Luca);
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
 
-        var root = await PostAsync(admin, UpdateUser, new
+        var root = await _graphQl.PostAsync(admin, UpdateUser, new
         {
             id,
             input = new Dictionary<string, object> { [field] = value },
         });
 
-        await AssertValidationErrorAsync(root, field);
+        await _graphQl.AssertValidationErrorAsync(root, field);
     }
 
     [Test]
@@ -260,10 +262,10 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
-        var id = await GlobalIdAsync(admin, Luca);
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
 
-        var username = await PostAsync(admin, UpdateUser, new { id, input = new { username = "other" } });
-        var password = await PostAsync(admin, UpdateUser, new { id, input = new { password = "other-pass" } });
+        var username = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { username = "other" } });
+        var password = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { password = "other-pass" } });
 
         await Assert.That(username.TryGetProperty("errors", out _)).IsTrue();
         await Assert.That(password.TryGetProperty("errors", out _)).IsTrue();
@@ -273,12 +275,12 @@ public class UserAdminTests : WebApiTestBase
     public async Task AdminCanChangeOwnNameButNotOwnRole()
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
-        var id = await GlobalIdAsync(admin, Admin);
+        var id = await _graphQl.GlobalIdAsync(admin, Admin);
 
-        await DataAsync(admin, UpdateUser, new { id, input = new { firstName = "Boss" } });
-        var root = await PostAsync(admin, UpdateUser, new { id, input = new { role = "USER" } });
+        await _graphQl.DataAsync(admin, UpdateUser, new { id, input = new { firstName = "Boss" } });
+        var root = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { role = "USER" } });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.CannotChangeOwnRoleCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.CannotChangeOwnRoleCode);
         var stored = await GetUserAsync(Admin);
         await Assert.That(stored.FirstName).IsEqualTo("Boss");
         await Assert.That(stored.Role).IsEqualTo(UserRole.Admin);
@@ -295,7 +297,7 @@ public class UserAdminTests : WebApiTestBase
         await AddRefreshTokensAsync(lucaId, 2);
         await AddRefreshTokensAsync(miaId, 1);
 
-        await DataAsync(admin, UpdateUser, new { id = await GlobalIdAsync(admin, Luca), input = new { role = "ADMIN" } });
+        await _graphQl.DataAsync(admin, UpdateUser, new { id = await _graphQl.GlobalIdAsync(admin, Luca), input = new { role = "ADMIN" } });
 
         var lucaTokens = await GetRefreshTokensAsync(lucaId);
         await Assert.That(lucaTokens.All(t => t.Revoked is not null)).IsTrue();
@@ -311,7 +313,7 @@ public class UserAdminTests : WebApiTestBase
         var lucaId = (await GetUserAsync(Luca)).Id;
         await AddRefreshTokensAsync(lucaId, 1);
 
-        await DataAsync(admin, UpdateUser, new { id = await GlobalIdAsync(admin, Luca), input = new { firstName = "Luca" } });
+        await _graphQl.DataAsync(admin, UpdateUser, new { id = await _graphQl.GlobalIdAsync(admin, Luca), input = new { firstName = "Luca" } });
 
         await Assert.That((await GetRefreshTokensAsync(lucaId)).All(t => t.Revoked is null)).IsTrue();
     }
@@ -321,7 +323,7 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
-        var id = await GlobalIdAsync(admin, Luca);
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
         await using (var scope = Factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
@@ -329,9 +331,9 @@ public class UserAdminTests : WebApiTestBase
             await db.SaveChangesAsync();
         }
 
-        var root = await PostAsync(admin, UpdateUser, new { id, input = new { firstName = "X" } });
+        var root = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { firstName = "X" } });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.ValidationCode);
     }
 
     [Test]
@@ -342,9 +344,9 @@ public class UserAdminTests : WebApiTestBase
         var lucaId = await SetPasswordAsync(Luca, "old-secret");
         await AddRefreshTokensAsync(lucaId, 2);
 
-        await DataAsync(admin, ResetPassword, new
+        await _graphQl.DataAsync(admin, ResetPassword, new
         {
-            id = await GlobalIdAsync(admin, Luca),
+            id = await _graphQl.GlobalIdAsync(admin, Luca),
             input = new { newPassword = "brand-new-pass" },
         });
 
@@ -365,13 +367,13 @@ public class UserAdminTests : WebApiTestBase
         await CreateUserClientAsync(Luca);
         await SetPasswordAsync(Luca, "old-secret");
 
-        var root = await PostAsync(admin, ResetPassword, new
+        var root = await _graphQl.PostAsync(admin, ResetPassword, new
         {
-            id = await GlobalIdAsync(admin, Luca),
+            id = await _graphQl.GlobalIdAsync(admin, Luca),
             input = new { newPassword = password },
         });
 
-        await AssertValidationErrorAsync(root, "newPassword");
+        await _graphQl.AssertValidationErrorAsync(root, "newPassword");
         var stored = await GetUserAsync(Luca);
         await Assert.That(Hasher.VerifyPassword("old-secret", stored.PasswordHash)).IsEqualTo(PasswordVerificationResult.Success);
     }
@@ -390,8 +392,8 @@ public class UserAdminTests : WebApiTestBase
         await SeedDataAsync(miaId);
         await AddRefreshTokensAsync(lucaId, 2);
 
-        var id = await GlobalIdAsync(admin, Luca);
-        var deleted = (await DataAsync(admin, DeleteUser, new { id })).GetProperty("deleteUser").GetString();
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
+        var deleted = (await _graphQl.DataAsync(admin, DeleteUser, new { id })).GetProperty("deleteUser").GetString();
 
         await Assert.That(deleted).IsEqualTo(id);
         await Assert.That(await CountUsersAsync(Luca)).IsEqualTo(0);
@@ -409,7 +411,7 @@ public class UserAdminTests : WebApiTestBase
         var lucaId = (await GetUserAsync(Luca)).Id;
         await SeedDataAsync(lucaId, softDeleted: true);
 
-        await DataAsync(admin, DeleteUser, new { id = await GlobalIdAsync(admin, Luca) });
+        await _graphQl.DataAsync(admin, DeleteUser, new { id = await _graphQl.GlobalIdAsync(admin, Luca) });
 
         await Assert.That(await CountOwnedRecordsAsync(lucaId)).IsEqualTo(0);
     }
@@ -419,9 +421,9 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var root = await PostAsync(admin, DeleteUser, new { id = await GlobalIdAsync(admin, Admin) });
+        var root = await _graphQl.PostAsync(admin, DeleteUser, new { id = await _graphQl.GlobalIdAsync(admin, Admin) });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.CannotDeleteSelfCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.CannotDeleteSelfCode);
         await Assert.That(await CountUsersAsync(Admin)).IsEqualTo(1);
     }
 
@@ -430,12 +432,12 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         await CreateUserClientAsync(Luca);
-        var id = await GlobalIdAsync(admin, Luca);
-        await DataAsync(admin, DeleteUser, new { id });
+        var id = await _graphQl.GlobalIdAsync(admin, Luca);
+        await _graphQl.DataAsync(admin, DeleteUser, new { id });
 
-        var root = await PostAsync(admin, DeleteUser, new { id });
+        var root = await _graphQl.PostAsync(admin, DeleteUser, new { id });
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.ValidationCode);
     }
 
     [Test]
@@ -443,11 +445,11 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         var luca = await CreateUserClientAsync(Luca);
-        var adminId = await GlobalIdAsync(admin, Admin);
+        var adminId = await _graphQl.GlobalIdAsync(admin, Admin);
 
-        var root = await PostAsync(luca, DeleteUser, new { id = adminId });
+        var root = await _graphQl.PostAsync(luca, DeleteUser, new { id = adminId });
 
-        await Assert.That(ErrorCodes(root)).Contains(NotAuthorizedCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(NotAuthorizedCode);
         await Assert.That(await CountUsersAsync(Admin)).IsEqualTo(1);
     }
 
@@ -456,9 +458,9 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         var luca = await CreateUserClientAsync(Luca);
-        await DataAsync(admin, DeleteUser, new { id = await GlobalIdAsync(admin, Luca) });
+        await _graphQl.DataAsync(admin, DeleteUser, new { id = await _graphQl.GlobalIdAsync(admin, Luca) });
 
-        var root = await PostAsync(luca, "query { me { id } }");
+        var root = await _graphQl.PostAsync(luca, "query { me { id } }");
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
     }
@@ -468,16 +470,16 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         var luca = await CreateUserClientAsync(Luca);
-        var adminId = await GlobalIdAsync(admin, Admin);
+        var adminId = await _graphQl.GlobalIdAsync(admin, Admin);
         var before = await GetUserAsync(Admin);
 
-        var create = await PostAsync(luca, CreateUser, new { input = NewUser() });
-        var update = await PostAsync(luca, UpdateUser, new { id = adminId, input = new { firstName = "Hacked", role = "USER" } });
-        var reset = await PostAsync(luca, ResetPassword, new { id = adminId, input = new { newPassword = "hacked-pass" } });
+        var create = await _graphQl.PostAsync(luca, CreateUser, new { input = NewUser() });
+        var update = await _graphQl.PostAsync(luca, UpdateUser, new { id = adminId, input = new { firstName = "Hacked", role = "USER" } });
+        var reset = await _graphQl.PostAsync(luca, ResetPassword, new { id = adminId, input = new { newPassword = "hacked-pass" } });
 
-        await Assert.That(ErrorCodes(create)).Contains(NotAuthorizedCode);
-        await Assert.That(ErrorCodes(update)).Contains(NotAuthorizedCode);
-        await Assert.That(ErrorCodes(reset)).Contains(NotAuthorizedCode);
+        await Assert.That(_graphQl.ErrorCodes(create)).Contains(NotAuthorizedCode);
+        await Assert.That(_graphQl.ErrorCodes(update)).Contains(NotAuthorizedCode);
+        await Assert.That(_graphQl.ErrorCodes(reset)).Contains(NotAuthorizedCode);
         var after = await GetUserAsync(Admin);
         await Assert.That(after.FirstName).IsEqualTo(before.FirstName);
         await Assert.That(after.Role).IsEqualTo(UserRole.Admin);
@@ -490,15 +492,15 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         var other = await CreateUserClientAsync("second@example.com", UserRole.Admin);
-        await DataAsync(admin, UpdateUser, new
+        await _graphQl.DataAsync(admin, UpdateUser, new
         {
-            id = await GlobalIdAsync(admin, "second@example.com"),
+            id = await _graphQl.GlobalIdAsync(admin, "second@example.com"),
             input = new { role = "USER" },
         });
 
-        var root = await PostAsync(other, UsersQuery);
+        var root = await _graphQl.PostAsync(other, UsersQuery);
 
-        await Assert.That(ErrorCodes(root)).Contains(DomainErrors.ForbiddenCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(DomainGraphQLException.ForbiddenCode);
     }
 
     [Test]
@@ -506,11 +508,11 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
         var luca = await CreateUserClientAsync(Luca);
-        await BodyStatsGraphQl.AddAsync(luca, BodyStatsGraphQl.Input());
+        await _bodyStatsGraphQl.AddAsync(luca, _bodyStatsGraphQl.Input());
 
-        var data = await DataAsync(admin, BodyStatsGraphQl.ListQuery);
+        var data = await _graphQl.DataAsync(admin, BodyStatsGraphQl.ListQuery);
 
-        await Assert.That(Nodes(data, "bodyStats").Count).IsEqualTo(0);
+        await Assert.That(_graphQl.Nodes(data, "bodyStats").Count).IsEqualTo(0);
     }
 
     [Test]
@@ -535,8 +537,8 @@ public class UserAdminTests : WebApiTestBase
         var lastAdmin = Assert.Throws<GraphQLException>(() =>
             Factory.Services.GetRequiredService<UserAdminRules>().CheckRoleChange(callerId: 1, last, UserRole.User, adminCount: 1));
 
-        await Assert.That(own.Errors[0].Code).IsEqualTo(DomainErrors.CannotChangeOwnRoleCode);
-        await Assert.That(lastAdmin.Errors[0].Code).IsEqualTo(DomainErrors.LastAdminCode);
+        await Assert.That(own.Errors[0].Code).IsEqualTo(DomainGraphQLException.CannotChangeOwnRoleCode);
+        await Assert.That(lastAdmin.Errors[0].Code).IsEqualTo(DomainGraphQLException.LastAdminCode);
     }
 
     private async Task<int> CountUsersAsync(string username)
@@ -579,9 +581,9 @@ public class UserAdminTests : WebApiTestBase
     [Test]
     public async Task CreateUserNeedsSignInBeforeTheRoleCheck()
     {
-        var root = await PostAsync(Factory.CreateClient(), CreateUser, new { input = NewUser() });
+        var root = await _graphQl.PostAsync(Factory.CreateClient(), CreateUser, new { input = NewUser() });
 
-        await Assert.That(ErrorCodes(root)).Contains(NotAuthenticatedCode);
+        await Assert.That(_graphQl.ErrorCodes(root)).Contains(NotAuthenticatedCode);
     }
 
     [Test]
@@ -589,7 +591,7 @@ public class UserAdminTests : WebApiTestBase
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
-        var root = await PostAsync(admin, CreateUser, new { input = NewUser("mia", "short") });
+        var root = await _graphQl.PostAsync(admin, CreateUser, new { input = NewUser("mia", "short") });
 
         var extensions = root.GetProperty("errors").EnumerateArray().Single().GetProperty("extensions");
         await Assert.That(extensions.GetProperty("minLength").GetInt32()).IsEqualTo(new PasswordPolicyOptions().MinLength);

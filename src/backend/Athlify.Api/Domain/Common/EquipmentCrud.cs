@@ -41,7 +41,7 @@ public abstract class EquipmentCrud<TEquipment, TInput>(EquipmentValidation vali
         await ApplyAsync(created, input, db, cancellationToken);
         Set(db).Add(created);
         await db.SaveChangesAsync(cancellationToken);
-        return (await Projection.FirstOrDefaultAsync(Set(db), created.Id, query, cancellationToken))!;
+        return (await Set(db).FirstProjectedOrDefaultAsync(created.Id, query, cancellationToken))!;
     }
 
     public async Task<TEquipment?> UpdateAsync(
@@ -60,7 +60,7 @@ public abstract class EquipmentCrud<TEquipment, TInput>(EquipmentValidation vali
 
         await ApplyAsync(existing, input, db, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        return await Projection.FirstOrDefaultAsync(Set(db), id, query, cancellationToken);
+        return await Set(db).FirstProjectedOrDefaultAsync(id, query, cancellationToken);
     }
 
     public async Task<int?> DeleteAsync(int id, AthlifyDbContext db, CancellationToken cancellationToken)
@@ -82,10 +82,10 @@ public abstract class EquipmentCrud<TEquipment, TInput>(EquipmentValidation vali
 
     private async Task ApplyAsync(TEquipment target, TInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
+        var tags = await db.Tags.LoadAllAsync(input.TagIds, "Tag", cancellationToken);
         await ApplyLinksAsync(target, input, db, cancellationToken);
 
         validation.Apply(target, input);
-        Links.ReplaceWith(target.Tags, tags);
+        target.Tags.ReplaceWith(tags);
     }
 }

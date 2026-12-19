@@ -2,8 +2,8 @@ using Athlify.Model.Common;
 
 namespace Athlify.Api.Domain.Common;
 
-/// <summary>Error codes returned in <c>errors[].extensions.code</c>.</summary>
-public static class DomainErrors
+/// <summary>A GraphQL error with a domain code in <c>errors[].extensions.code</c>.</summary>
+public sealed class DomainGraphQLException : GraphQLException
 {
     public const string ValidationCode = DomainException.ValidationCode;
     public const string NotAuthenticatedCode = DomainException.NotAuthenticatedCode;
@@ -26,36 +26,41 @@ public static class DomainErrors
     public const string WahooAuthorizationRevokedCode = "WAHOO_AUTHORIZATION_REVOKED";
     public const string WahooSyncConflictCode = "WAHOO_SYNC_CONFLICT";
 
-    public static GraphQLException Validation(string message)
+    private DomainGraphQLException(IError error)
+        : base(error)
+    {
+    }
+
+    public static DomainGraphQLException Validation(string message)
         => new(ErrorBuilder.New().SetMessage(message).SetCode(ValidationCode).Build());
 
-    public static GraphQLException CurrentPasswordIncorrect()
+    public static DomainGraphQLException CurrentPasswordIncorrect()
         => WithField("The current password is incorrect.", CurrentPasswordIncorrectCode, "currentPassword");
 
-    public static GraphQLException Forbidden()
+    public static DomainGraphQLException Forbidden()
         => new(ErrorBuilder.New().SetMessage("Only administrators may do this.").SetCode(ForbiddenCode).Build());
 
-    public static GraphQLException UsernameTaken()
+    public static DomainGraphQLException UsernameTaken()
         => WithField("This username is already taken.", UsernameTakenCode, "username");
 
-    public static GraphQLException LastAdmin()
+    public static DomainGraphQLException LastAdmin()
         => WithField("At least one administrator must remain.", LastAdminCode, "role");
 
-    public static GraphQLException CannotChangeOwnRole()
+    public static DomainGraphQLException CannotChangeOwnRole()
         => WithField("You cannot change your own role.", CannotChangeOwnRoleCode, "role");
 
-    public static GraphQLException CannotDeleteSelf()
+    public static DomainGraphQLException CannotDeleteSelf()
         => new(ErrorBuilder.New()
             .SetMessage("You cannot delete your own account.")
             .SetCode(CannotDeleteSelfCode)
             .Build());
 
-    public static GraphQLException NotAuthenticated()
+    public static DomainGraphQLException NotAuthenticated()
         => new(ErrorBuilder.New().SetMessage("No user is signed in.").SetCode(NotAuthenticatedCode).Build());
 
-    public static GraphQLException Wahoo(string code)
+    public static DomainGraphQLException Wahoo(string code)
         => new(ErrorBuilder.New().SetMessage("The Wahoo connection failed.").SetCode(code).Build());
 
-    private static GraphQLException WithField(string message, string code, string field)
+    private static DomainGraphQLException WithField(string message, string code, string field)
         => new(ErrorBuilder.New().SetMessage(message).SetCode(code).SetExtension("field", field).Build());
 }

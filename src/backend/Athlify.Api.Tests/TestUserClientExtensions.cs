@@ -4,10 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests;
 
-// TUnit Docs: https://tunit.dev/docs/examples/aspnet
-
-/// <summary>Signs a test client in as a newly created user, for every test factory (InMemory, SQLite, PostgreSQL, per-test).</summary>
-public static class TestUserClients
+/// <summary>Creates a user and a test client signed in as that user.</summary>
+public static class TestUserClientExtensions
 {
     public static async Task<HttpClient> CreateClientForNewUserAsync(
         this IServiceProvider services,

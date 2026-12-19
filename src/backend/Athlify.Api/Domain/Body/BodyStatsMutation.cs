@@ -63,7 +63,7 @@ public sealed partial class BodyStatsMutation(BodyStatsValidation bodyStatsValid
 
     private static void ApplyFields(BodyStats target, BodyStatsInput input)
     {
-        target.Date = UtcDateTime.Normalize(input.Date);
+        target.Date = input.Date.ToUtc();
         target.Weight = input.Weight;
         target.BodyFatPercentage = input.BodyFatPercentage;
         target.MusclePercentage = input.MusclePercentage;

@@ -32,11 +32,10 @@ public sealed class ActivityMerging
         IEnumerable<int> activityIds,
         CancellationToken cancellationToken)
     {
-        var activities = await Links.LoadAllAsync(
-            WithoutMemberFilter(db).Include(a => a.Tags).Include(a => a.Gadgets),
-            activityIds,
-            "Activity",
-            cancellationToken);
+        var activities = await WithoutMemberFilter(db)
+            .Include(a => a.Tags)
+            .Include(a => a.Gadgets)
+            .LoadAllAsync(activityIds, "Activity", cancellationToken);
         if (activities.Any(a => a.MergedIntoId is not null))
         {
             throw DomainException.Validation("An activity is already part of a merge. Remove it there first.");

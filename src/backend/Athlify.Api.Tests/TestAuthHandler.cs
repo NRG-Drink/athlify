@@ -7,12 +7,7 @@ using System.Text.Encodings.Web;
 
 namespace Athlify.Api.Tests;
 
-// TUnit Docs: https://tunit.dev/docs/examples/aspnet
-
-/// <summary>
-/// Signs in the request with the role the test sends in <see cref="RoleHeader"/>, like a token would. The role is
-/// what the token claims, which can be stale: the handler does not read the database.
-/// </summary>
+/// <summary>Signs in with the role from <see cref="RoleHeader"/>, without reading the database.</summary>
 public class TestAuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,

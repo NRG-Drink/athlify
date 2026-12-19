@@ -11,13 +11,14 @@ using Athlify.Model.Tags;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>Admin user management on SQLite, where transactions must use the execution strategy and foreign keys are enforced.</summary>
+/// <summary>Admin user management on SQLite.</summary>
 public class UserAdminRelationalTests
 {
+    private readonly GraphQl _graphQl = new();
+
     private const string UpdateUser = """
         mutation($id: ID!, $input: UpdateUserInput!) {
           updateUser(id: $id, input: $input) { id role }
@@ -30,7 +31,7 @@ public class UserAdminRelationalTests
         await using var factory = new SqliteWebApplicationFactory();
         var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
 
-        await DataAsync(admin, """
+        await _graphQl.DataAsync(admin, """
             mutation($input: CreateUserInput!) { createUser(input: $input) { id } }
             """, new
         {
@@ -60,10 +61,10 @@ public class UserAdminRelationalTests
         await using var factory = new SqliteWebApplicationFactory();
         var admin = await factory.CreateClientForNewUserAsync("ada@example.com", UserRole.Admin);
         await SeedLinkedDataAsync(factory, "luca@example.com");
-        var id = await GlobalIdAsync(admin, "luca@example.com");
+        var id = await _graphQl.GlobalIdAsync(admin, "luca@example.com");
 
-        var root = await PostAsync(admin, UpdateUser, new { id, input = new { firstName = "Lucas", language = "EN" } });
-        var promoted = await PostAsync(admin, UpdateUser, new { id, input = new { role = "ADMIN" } });
+        var root = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { firstName = "Lucas", language = "EN" } });
+        var promoted = await _graphQl.PostAsync(admin, UpdateUser, new { id, input = new { role = "ADMIN" } });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsFalse();
         await Assert.That(promoted.TryGetProperty("errors", out _)).IsFalse();
@@ -81,8 +82,8 @@ public class UserAdminRelationalTests
         var survivorId = await SeedLinkedDataAsync(factory, "mia@example.com");
         var joinRowsBefore = await CountJoinRowsAsync(factory);
 
-        var root = await PostAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
-            new { id = await GlobalIdAsync(admin, "luca@example.com") });
+        var root = await _graphQl.PostAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
+            new { id = await _graphQl.GlobalIdAsync(admin, "luca@example.com") });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsFalse();
         await Assert.That(await CountOwnedRowsAsync(factory, victimId)).IsEqualTo(0);

@@ -12,5 +12,5 @@ public sealed class BikeNode
         QueryContext<Bike> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
-        => Projection.FirstOrDefaultAsync(db.Bikes, id, query, cancellationToken);
+        => db.Bikes.FirstProjectedOrDefaultAsync(id, query, cancellationToken);
 }

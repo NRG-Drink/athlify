@@ -4,10 +4,7 @@ using System.Reflection;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>
-/// Entities are plain domain classes. How the API shows them (node, hidden fields, filters) is configured in
-/// the <c>…ObjectType</c> classes next to them.
-/// </summary>
+/// <summary>Entities stay plain; their API shape lives in the <c>ObjectType</c> classes.</summary>
 public class ArchitectureTests
 {
     private static readonly Type[] EntityTypes =

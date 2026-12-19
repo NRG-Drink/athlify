@@ -7,7 +7,7 @@ using System.Net.Http.Json;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>The upgrade of a legacy password hash with an execution strategy that retries, like the one of the app.</summary>
+/// <summary>Legacy hash upgrade under a retrying execution strategy.</summary>
 public class PasswordUpgradeTests
 {
     [Test]

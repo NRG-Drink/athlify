@@ -64,10 +64,10 @@ public sealed partial class EventMutation(EventValidation eventValidation, Event
 
     private static async Task ApplyAsync(Event target, EventInput input, AthlifyDbContext db, CancellationToken cancellationToken)
     {
-        var type = await Links.LoadOptionalAsync(db.EventTypes, input.TypeId, "Event type", cancellationToken);
-        var bike = await Links.LoadOptionalAsync(db.Bikes, input.BikeId, "Bicycle", cancellationToken);
-        var gadget = await Links.LoadOptionalAsync(db.Gadgets, input.GadgetId, "Gadget", cancellationToken);
-        var tags = await Links.LoadAllAsync(db.Tags, input.TagIds, "Tag", cancellationToken);
+        var type = await db.EventTypes.LoadOptionalAsync(input.TypeId, "Event type", cancellationToken);
+        var bike = await db.Bikes.LoadOptionalAsync(input.BikeId, "Bicycle", cancellationToken);
+        var gadget = await db.Gadgets.LoadOptionalAsync(input.GadgetId, "Gadget", cancellationToken);
+        var tags = await db.Tags.LoadAllAsync(input.TagIds, "Tag", cancellationToken);
 
         target.Name = input.Name.Trim();
         target.Type = type;
@@ -76,9 +76,9 @@ public sealed partial class EventMutation(EventValidation eventValidation, Event
         target.BikeId = bike?.Id;
         target.Gadget = gadget;
         target.GadgetId = gadget?.Id;
-        target.Description = Text.OrNull(input.Description);
+        target.Description = input.Description.TrimToNull();
         target.StartDate = input.StartDate;
         target.EndDate = input.EndDate;
-        Links.ReplaceWith(target.Tags, tags);
+        target.Tags.ReplaceWith(tags);
     }
 }

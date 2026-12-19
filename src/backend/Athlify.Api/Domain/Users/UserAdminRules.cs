@@ -10,7 +10,7 @@ public sealed class UserAdminRules
     {
         if (targetId == callerId)
         {
-            throw DomainErrors.CannotDeleteSelf();
+            throw DomainGraphQLException.CannotDeleteSelf();
         }
     }
 
@@ -23,12 +23,12 @@ public sealed class UserAdminRules
 
         if (target.Id == callerId)
         {
-            throw DomainErrors.CannotChangeOwnRole();
+            throw DomainGraphQLException.CannotChangeOwnRole();
         }
 
         if (target.Role == UserRole.Admin && adminCount <= 1)
         {
-            throw DomainErrors.LastAdmin();
+            throw DomainGraphQLException.LastAdmin();
         }
     }
 }

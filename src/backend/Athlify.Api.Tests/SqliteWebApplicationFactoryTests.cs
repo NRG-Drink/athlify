@@ -2,19 +2,20 @@ using Athlify.Model.Database;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class SqliteWebApplicationFactoryTests
 {
+    private readonly GraphQl _graphQl = new();
+
     [Test]
     public async Task TheHostAnswersAGraphQlQueryOnACreatedSchema()
     {
         await using var factory = new SqliteWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var root = await PostAsync(client, "query { bikes { nodes { id } } }");
+        var root = await _graphQl.PostAsync(client, "query { bikes { nodes { id } } }");
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsFalse();
     }

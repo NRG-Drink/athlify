@@ -7,12 +7,14 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class GadgetPhotoEndpointTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private const int MaxFileSizeBytes = 5 * 1024 * 1024;
     private const string ValidPhotoContentType = "image/png";
 
@@ -20,7 +22,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task PhotoCanBeStoredReadReplacedAndRemoved()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
         var uid = gadget.GetProperty("uid").GetGuid();
         var firstPhoto = CreatePng();
         var replacement = CreatePng(SKColors.Coral);
@@ -66,7 +68,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     {
         using var owner = await CreateUserClientAsync("owner@example.com");
         using var otherUser = await CreateUserClientAsync("other@example.com");
-        var gadget = await CreateGadgetAsync(owner);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(owner);
         var uid = gadget.GetProperty("uid").GetGuid();
 
         using var foreignResponse = await otherUser.GetAsync(PhotoUrl(uid));
@@ -80,7 +82,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task UnsupportedMismatchedAndInvalidImagesAreRejected()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
         var uid = gadget.GetProperty("uid").GetGuid();
 
         using var unsupported = await PutPhotoAsync(client, uid, "<svg/>"u8.ToArray(), "image/svg+xml");
@@ -96,7 +98,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task BodySizeLimitIsEnforcedBeforeImageDecoding()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
         var uid = gadget.GetProperty("uid").GetGuid();
         var payload = new byte[MaxFileSizeBytes + 1];
 
@@ -109,7 +111,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task MaximumFileSizeIsAccepted()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
         var payload = new byte[MaxFileSizeBytes];
         var png = CreatePng();
         Buffer.BlockCopy(png, 0, payload, 0, png.Length);
@@ -127,7 +129,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task ExcessiveImageDimensionsAreRejected()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
 
         using var response = await PutPhotoAsync(
             client,
@@ -142,7 +144,7 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task ExcessiveDecodedPixelCountIsRejected()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
 
         using var response = await PutPhotoAsync(
             client,
@@ -157,12 +159,12 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     public async Task DeletingGadgetRemovesItsPhotoFromInMemoryPersistence()
     {
         using var client = await CreateUserClientAsync();
-        var gadget = await CreateGadgetAsync(client);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(client);
         var uid = gadget.GetProperty("uid").GetGuid();
         using var upload = await PutPhotoAsync(client, uid, CreatePng(), ValidPhotoContentType);
         var gadgetId = await FindGadgetIdAsync(uid);
 
-        var delete = await DataAsync(
+        var delete = await _graphQl.DataAsync(
             client,
             DeleteGadgetMutation,
             new { id = gadget.GetProperty("id").GetString() });
@@ -186,14 +188,14 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
     {
         using var admin = await CreateUserClientAsync("admin@example.com", UserRole.Admin);
         using var owner = await CreateUserClientAsync("owner@example.com");
-        var gadget = await CreateGadgetAsync(owner);
+        var gadget = await _domainGraphQl.CreateGadgetAsync(owner);
         var uid = gadget.GetProperty("uid").GetGuid();
         using var upload = await PutPhotoAsync(owner, uid, CreatePng(), ValidPhotoContentType);
         var ownerId = (await GetUserAsync("owner@example.com")).Id;
         var gadgetId = await FindGadgetIdAsync(uid);
-        var ownerGlobalId = await GlobalIdAsync(admin, "owner@example.com");
+        var ownerGlobalId = await _graphQl.GlobalIdAsync(admin, "owner@example.com");
 
-        var deletion = await DataAsync(
+        var deletion = await _graphQl.DataAsync(
             admin,
             "mutation($id: ID!) { deleteUser(id: $id) }",
             new { id = ownerGlobalId });
@@ -222,9 +224,9 @@ public class GadgetPhotoEndpointTests : WebApiTestBase
             .SingleAsync();
     }
 
-    private static async Task<bool> GetHasPhotoAsync(HttpClient client)
+    private async Task<bool> GetHasPhotoAsync(HttpClient client)
     {
-        var result = await DataAsync(
+        var result = await _graphQl.DataAsync(
             client,
             "query { gadgets(first: 200) { nodes { hasPhoto } } }");
         return result.GetProperty("gadgets").GetProperty("nodes")[0].GetProperty("hasPhoto").GetBoolean();

@@ -1,17 +1,19 @@
 using System.Text.Json;
 using static Athlify.Api.Tests.BodyStatsGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class BodyStatsMutationTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly BodyStatsGraphQl _bodyStatsGraphQl = new();
+
     [Test]
     public async Task AddPersistsMeasurementsAndNotes()
     {
         var client = await CreateUserClientAsync();
 
-        var added = await AddAsync(client, Input(
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(
             weight: 70.5, bodyFat: 15.2, muscle: 40.3, water: 60.1, boneMass: 3.2,
             comment: "felt good"));
 
@@ -27,13 +29,13 @@ public class BodyStatsMutationTests : WebApiTestBase
     public async Task UpdateEditsTheNoteAndSetsModifiedAt()
     {
         var client = await CreateUserClientAsync();
-        var added = await AddAsync(client, Input(comment: "first"));
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(comment: "first"));
         var id = added.GetProperty("id").GetString()!;
 
-        var updated = (await DataAsync(client, UpdateMutation, new
+        var updated = (await _graphQl.DataAsync(client, UpdateMutation, new
         {
             id,
-            input = Input(weight: 68.0, comment: "edited"),
+            input = _bodyStatsGraphQl.Input(weight: 68.0, comment: "edited"),
         })).GetProperty("updateBodyStats");
 
         await Assert.That(updated.GetProperty("weight").GetDouble()).IsEqualTo(68.0);
@@ -45,18 +47,18 @@ public class BodyStatsMutationTests : WebApiTestBase
     public async Task UpdateAddsAndRemovesTheNote()
     {
         var client = await CreateUserClientAsync();
-        var added = await AddAsync(client, Input());
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input());
         var id = added.GetProperty("id").GetString()!;
 
-        var withNote = (await DataAsync(client, UpdateMutation, new
+        var withNote = (await _graphQl.DataAsync(client, UpdateMutation, new
         {
             id,
-            input = Input(comment: "brand new"),
+            input = _bodyStatsGraphQl.Input(comment: "brand new"),
         })).GetProperty("updateBodyStats");
-        var withoutNote = (await DataAsync(client, UpdateMutation, new
+        var withoutNote = (await _graphQl.DataAsync(client, UpdateMutation, new
         {
             id,
-            input = Input(comment: "   "),
+            input = _bodyStatsGraphQl.Input(comment: "   "),
         })).GetProperty("updateBodyStats");
 
         await Assert.That(withNote.GetProperty("comment").GetString()).IsEqualTo("brand new");
@@ -67,11 +69,11 @@ public class BodyStatsMutationTests : WebApiTestBase
     public async Task UpdateOfAnUnknownEntryReturnsNull()
     {
         var client = await CreateUserClientAsync();
-        var added = await AddAsync(client, Input());
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input());
         var id = added.GetProperty("id").GetString()!;
-        await DataAsync(client, DeleteMutation, new { id });
+        await _graphQl.DataAsync(client, DeleteMutation, new { id });
 
-        var data = await DataAsync(client, UpdateMutation, new { id, input = Input() });
+        var data = await _graphQl.DataAsync(client, UpdateMutation, new { id, input = _bodyStatsGraphQl.Input() });
 
         await Assert.That(data.GetProperty("updateBodyStats").ValueKind).IsEqualTo(JsonValueKind.Null);
     }
@@ -80,12 +82,12 @@ public class BodyStatsMutationTests : WebApiTestBase
     public async Task DeleteReturnsTheIdAndIsIdempotent()
     {
         var client = await CreateUserClientAsync();
-        var added = await AddAsync(client, Input(comment: "goes with it"));
+        var added = await _bodyStatsGraphQl.AddAsync(client, _bodyStatsGraphQl.Input(comment: "goes with it"));
         var id = added.GetProperty("id").GetString()!;
 
-        var first = (await DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteBodyStats");
-        var second = (await DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteBodyStats");
-        var remaining = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes");
+        var first = (await _graphQl.DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteBodyStats");
+        var second = (await _graphQl.DataAsync(client, DeleteMutation, new { id })).GetProperty("deleteBodyStats");
+        var remaining = (await _graphQl.DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes");
 
         await Assert.That(first.GetString()).IsEqualTo(id);
         await Assert.That(second.ValueKind).IsEqualTo(JsonValueKind.Null);
@@ -103,13 +105,13 @@ public class BodyStatsMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, AddMutation, new
+        var root = await _graphQl.PostAsync(client, AddMutation, new
         {
-            input = Input(weight: weight, bodyFat: bodyFat, muscle: muscle, water: water, boneMass: boneMass),
+            input = _bodyStatsGraphQl.Input(weight: weight, bodyFat: bodyFat, muscle: muscle, water: water, boneMass: boneMass),
         });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
-        var listed = (await DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes");
+        var listed = (await _graphQl.DataAsync(client, ListQuery)).GetProperty("bodyStats").GetProperty("nodes");
         await Assert.That(listed.GetArrayLength()).IsEqualTo(0);
     }
 
@@ -118,9 +120,9 @@ public class BodyStatsMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        var root = await PostAsync(client, AddMutation, new
+        var root = await _graphQl.PostAsync(client, AddMutation, new
         {
-            input = Input(comment: new string('x', 2001)),
+            input = _bodyStatsGraphQl.Input(comment: new string('x', 2001)),
         });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();

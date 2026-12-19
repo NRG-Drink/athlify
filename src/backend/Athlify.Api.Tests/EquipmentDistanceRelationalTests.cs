@@ -1,36 +1,35 @@
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>
-/// The calculated Garage fields in a relational database, where the projections must translate to SQL and the batches run
-/// next to the root fields on real connections.
-/// </summary>
+/// <summary>Calculated Garage fields against a relational database.</summary>
 public class EquipmentDistanceRelationalTests
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     [Test]
     public async Task GarageQueryLoadsAllCalculatedFields()
     {
         await using var factory = new SqliteWebApplicationFactory();
 
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client, BikeInput(purchaseDate: "2025-01-01")));
-        var chain = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
-        var bikeCycle = Id(await CreateCycleAsync(client,
-            CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: "2025-06-10")));
-        var chainCycle = Id(await CreateCycleAsync(client,
-            CycleInput(gadgetId: chain, intervalDistance: 50, lastServiceDate: null)));
-        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 10, 23, 0, 0, DateTimeKind.Utc), distance: 30, bikeId: bike, gadgetIds: [chain]));
-        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 11, 0, 0, 0, DateTimeKind.Utc), distance: 20, bikeId: bike, gadgetIds: [chain]));
-        await CreateActivityAsync(client, ActivityInput(date: new DateTime(2025, 6, 12, 8, 0, 0, DateTimeKind.Utc), distance: 5, gadgetIds: [chain]));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(purchaseDate: "2025-01-01")));
+        var chain = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client, _domainGraphQl.GadgetInput(bikeIds: [bike])));
+        var bikeCycle = _domainGraphQl.Id(await _domainGraphQl.CreateCycleAsync(client,
+            _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: "2025-06-10")));
+        var chainCycle = _domainGraphQl.Id(await _domainGraphQl.CreateCycleAsync(client,
+            _domainGraphQl.CycleInput(gadgetId: chain, intervalDistance: 50, lastServiceDate: null)));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: new DateTime(2025, 6, 10, 23, 0, 0, DateTimeKind.Utc), distance: 30, bikeId: bike, gadgetIds: [chain]));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: new DateTime(2025, 6, 11, 0, 0, 0, DateTimeKind.Utc), distance: 20, bikeId: bike, gadgetIds: [chain]));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: new DateTime(2025, 6, 12, 8, 0, 0, DateTimeKind.Utc), distance: 5, gadgetIds: [chain]));
 
-        var garage = await DataAsync(client, GarageQuery);
-        var bikeProgress = GarageCycle(garage, "bikes", bike, bikeCycle);
-        var chainProgress = GarageCycle(garage, "gadgets", chain, chainCycle);
+        var garage = await _graphQl.DataAsync(client, GarageQuery);
+        var bikeProgress = _domainGraphQl.GarageCycle(garage, "bikes", bike, bikeCycle);
+        var chainProgress = _domainGraphQl.GarageCycle(garage, "gadgets", chain, chainCycle);
 
-        await Assert.That(TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
-        await Assert.That(TotalDistance(garage, "gadgets", chain)).IsEqualTo(55);
+        await Assert.That(_domainGraphQl.TotalDistance(garage, "bikes", bike)).IsEqualTo(50);
+        await Assert.That(_domainGraphQl.TotalDistance(garage, "gadgets", chain)).IsEqualTo(55);
         await Assert.That(bikeProgress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(20);
         await Assert.That(chainProgress.GetProperty("distanceSinceService").GetDouble()).IsEqualTo(55);
         await Assert.That(chainProgress.GetProperty("status").GetString()).IsEqualTo("DUE");

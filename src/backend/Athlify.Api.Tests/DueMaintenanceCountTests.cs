@@ -1,21 +1,23 @@
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>The number of due maintenance cycles that the navigation shows.</summary>
 public class DueMaintenanceCountTests
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private const string CountQuery = "query { dueMaintenanceCycleCount }";
 
-    private static async Task<int> CountAsync(HttpClient client)
-        => (await DataAsync(client, CountQuery)).GetProperty("dueMaintenanceCycleCount").GetInt32();
+    private async Task<int> CountAsync(HttpClient client)
+        => (await _graphQl.DataAsync(client, CountQuery)).GetProperty("dueMaintenanceCycleCount").GetInt32();
 
-    private static async Task DueCycleAsync(HttpClient client)
+    private async Task DueCycleAsync(HttpClient client)
     {
-        var bike = Id(await CreateBikeAsync(client));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 10, lastServiceDate: null));
-        await RideAsync(client, Day(2), 50, bike);
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 10, lastServiceDate: null));
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(2), 50, bike);
     }
 
     [Test]
@@ -32,20 +34,20 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
-        var retired = Id(await CreateBikeAsync(client, BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
-        var computer = Id(await CreateGadgetAsync(client, GadgetInput(bikeIds: [bike])));
-        await RideAsync(client, Day(2), 95, bike, computer);
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 90, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(gadgetId: computer, intervalDistance: 50, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 1000, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: null, intervalDays: 30, lastServiceDate: null));
-        await CreateCycleAsync(client, CycleInput(bikeId: retired, intervalDays: 1, lastServiceDate: "2025-01-01"));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        var retired = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(model: "Grizl", deactivationDate: "2025-06-01")));
+        var computer = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client, _domainGraphQl.GadgetInput(bikeIds: [bike])));
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(2), 95, bike, computer);
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 90, lastServiceDate: null));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(gadgetId: computer, intervalDistance: 50, lastServiceDate: null));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 1000, lastServiceDate: null));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: null, intervalDays: 30, lastServiceDate: null));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: retired, intervalDays: 1, lastServiceDate: "2025-01-01"));
 
-        var garage = await DataAsync(client, GarageQuery);
+        var garage = await _graphQl.DataAsync(client, GarageQuery);
         var statuses = new[] { "bikes", "gadgets" }
-            .SelectMany(list => Nodes(garage, list))
+            .SelectMany(list => _graphQl.Nodes(garage, list))
             .SelectMany(item => item.GetProperty("maintenanceCycles").EnumerateArray())
             .Select(cycle => cycle.GetProperty("status").GetString())
             .ToList();
@@ -59,12 +61,12 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
-        await RideAsync(client, Day(2), 60, bike);
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: null));
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(2), 60, bike);
 
         var before = await CountAsync(client);
-        await RideAsync(client, Day(2), 40, bike);
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(2), 40, bike);
 
         await Assert.That(before).IsEqualTo(0);
         await Assert.That(await CountAsync(client)).IsEqualTo(1);
@@ -77,13 +79,13 @@ public class DueMaintenanceCountTests
     {
         await using var factory = new GarageWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        var bike = Id(await CreateBikeAsync(client));
-        await RideAsync(client, Day(2), 60, bike);
-        await RideAsync(client, Day(10), 50, bike);
-        await RideAsync(client, Day(20), 5, bike);
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: oldestService));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-05"));
-        await CreateCycleAsync(client, CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-15"));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(2), 60, bike);
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(10), 50, bike);
+        await _domainGraphQl.RideAsync(client, _domainGraphQl.Day(20), 5, bike);
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 100, lastServiceDate: oldestService));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-05"));
+        await _domainGraphQl.CreateCycleAsync(client, _domainGraphQl.CycleInput(bikeId: bike, intervalDistance: 40, lastServiceDate: "2025-06-15"));
 
         await Assert.That(await CountAsync(client)).IsEqualTo(expected);
     }

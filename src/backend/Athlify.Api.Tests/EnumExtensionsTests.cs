@@ -3,27 +3,26 @@ using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests;
 
-public class EnumStringResolverTests
+public class EnumExtensionsTests
 {
     [Test]
     public async Task ToStringReturnsEnumName()
     {
-        await Assert.That(EnumStringResolver.ToString(UserRole.User)).IsEqualTo("User");
-        await Assert.That(EnumStringResolver.ToString(UserRole.Admin)).IsEqualTo("Admin");
+        await Assert.That(UserRole.User.ToName()).IsEqualTo("User");
+        await Assert.That(UserRole.Admin.ToName()).IsEqualTo("Admin");
     }
 
     [Test]
     public async Task ParseAcceptsEnumNamesCaseInsensitively()
     {
-        await Assert.That(EnumStringResolver.Parse<UserRole>("User")).IsEqualTo(UserRole.User);
-        await Assert.That(EnumStringResolver.Parse<UserRole>("admin")).IsEqualTo(UserRole.Admin);
+        await Assert.That("User".ToEnum<UserRole>()).IsEqualTo(UserRole.User);
+        await Assert.That("admin".ToEnum<UserRole>()).IsEqualTo(UserRole.Admin);
     }
 
     [Test]
     public async Task ParseRejectsUnknownValues()
     {
-        var exception = await CaptureExceptionAsync(
-            () => EnumStringResolver.Parse<UserRole>("Owner"));
+        var exception = await CaptureExceptionAsync(() => "Owner".ToEnum<UserRole>());
 
         await Assert.That(exception).IsTypeOf<ArgumentException>();
         await Assert.That(exception.Message).Contains("Unknown UserRole value");
@@ -32,7 +31,7 @@ public class EnumStringResolverTests
     [Test]
     public async Task TryParseReturnsParsedValue()
     {
-        var success = EnumStringResolver.TryParse<UserRole>("ADMIN", out var role);
+        var success = "ADMIN".TryParseEnum<UserRole>(out var role);
 
         await Assert.That(success).IsTrue();
         await Assert.That(role).IsEqualTo(UserRole.Admin);
@@ -41,8 +40,8 @@ public class EnumStringResolverTests
     [Test]
     public async Task TryParseRejectsUnknownOrNullValues()
     {
-        var unknown = EnumStringResolver.TryParse<UserRole>("Owner", out var unknownRole);
-        var nullValue = EnumStringResolver.TryParse<UserRole>(null, out var nullRole);
+        var unknown = "Owner".TryParseEnum<UserRole>(out var unknownRole);
+        var nullValue = ((string?)null).TryParseEnum<UserRole>(out var nullRole);
 
         await Assert.That(unknown).IsFalse();
         await Assert.That(unknownRole).IsEqualTo(default);

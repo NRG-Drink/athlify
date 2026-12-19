@@ -6,13 +6,14 @@ using Athlify.Model.Wahoo;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>Connecting and disconnecting a Wahoo account.</summary>
 public class WahooConnectionTests
 {
+    private readonly GraphQl _graphQl = new();
+
     private const string Redirect = "http://localhost:5096/settings";
 
     private const string Start = "mutation($redirectUri: String!) { startWahooConnection(redirectUri: $redirectUri) }";
@@ -44,7 +45,7 @@ public class WahooConnectionTests
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
         var result = await ConnectAsync(client);
-        var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var status = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
         var stored = await ConnectionAsync(factory);
 
         await Assert.That(result.GetProperty("data").GetProperty("completeWahooConnection").GetProperty("connected").GetBoolean()).IsTrue();
@@ -78,14 +79,14 @@ public class WahooConnectionTests
         await using var factory = new WahooWebApplicationFactory();
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var withoutCredentials = await PostAsync(client, Start, new { redirectUri = Redirect });
+        var withoutCredentials = await _graphQl.PostAsync(client, Start, new { redirectUri = Redirect });
         var blank = await SaveAsync(client, " ", "");
         await SaveAsync(client);
-        var script = await PostAsync(client, Start, new { redirectUri = "javascript:alert(1)" });
+        var script = await _graphQl.PostAsync(client, Start, new { redirectUri = "javascript:alert(1)" });
 
-        await Assert.That(ErrorCodes(withoutCredentials)).Contains(DomainErrors.WahooCredentialsMissingCode);
-        await Assert.That(ErrorFields(blank)).IsEquivalentTo(["clientId", "clientSecret"]);
-        await AssertValidationErrorAsync(script, "redirectUri");
+        await Assert.That(_graphQl.ErrorCodes(withoutCredentials)).Contains(DomainGraphQLException.WahooCredentialsMissingCode);
+        await Assert.That(_graphQl.ErrorFields(blank)).IsEquivalentTo(["clientId", "clientSecret"]);
+        await _graphQl.AssertValidationErrorAsync(script, "redirectUri");
     }
 
     [Test]
@@ -96,13 +97,13 @@ public class WahooConnectionTests
         await ConnectAsync(client);
 
         var saveWhileConnected = await SaveAsync(client, "other", "secret");
-        var removeWhileConnected = await PostAsync(client, Remove);
-        await DataAsync(client, Disconnect);
-        var afterDisconnect = (await DataAsync(client, Status)).GetProperty("wahooStatus");
-        await DataAsync(client, Remove);
+        var removeWhileConnected = await _graphQl.PostAsync(client, Remove);
+        await _graphQl.DataAsync(client, Disconnect);
+        var afterDisconnect = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
+        await _graphQl.DataAsync(client, Remove);
 
-        await Assert.That(ErrorCodes(saveWhileConnected)).Contains(DomainErrors.WahooAlreadyConnectedCode);
-        await Assert.That(ErrorCodes(removeWhileConnected)).Contains(DomainErrors.WahooAlreadyConnectedCode);
+        await Assert.That(_graphQl.ErrorCodes(saveWhileConnected)).Contains(DomainGraphQLException.WahooAlreadyConnectedCode);
+        await Assert.That(_graphQl.ErrorCodes(removeWhileConnected)).Contains(DomainGraphQLException.WahooAlreadyConnectedCode);
         await Assert.That(afterDisconnect.GetProperty("clientId").GetString()).IsEqualTo("client");
         await Assert.That(await CredentialsAsync(factory)).IsNull();
     }
@@ -124,18 +125,18 @@ public class WahooConnectionTests
 
         foreach (var rejected in new[] { foreign, tampered, expired })
         {
-            await Assert.That(ErrorCodes(rejected)).Contains(DomainErrors.WahooStateInvalidCode);
+            await Assert.That(_graphQl.ErrorCodes(rejected)).Contains(DomainGraphQLException.WahooStateInvalidCode);
         }
 
         await Assert.That(await ConnectionAsync(factory)).IsNull();
     }
 
     [Test]
-    [Arguments(null, false, DomainErrors.WahooScopeMissingCode)]
-    [Arguments(WahooFailure.Forbidden, true, DomainErrors.WahooScopeMissingCode)]
-    [Arguments(WahooFailure.Unauthorized, true, DomainErrors.WahooCredentialsRejectedCode)]
-    [Arguments(WahooFailure.RateLimited, true, DomainErrors.WahooRateLimitedCode)]
-    [Arguments(WahooFailure.Unavailable, true, DomainErrors.WahooUnavailableCode)]
+    [Arguments(null, false, DomainGraphQLException.WahooScopeMissingCode)]
+    [Arguments(WahooFailure.Forbidden, true, DomainGraphQLException.WahooScopeMissingCode)]
+    [Arguments(WahooFailure.Unauthorized, true, DomainGraphQLException.WahooCredentialsRejectedCode)]
+    [Arguments(WahooFailure.RateLimited, true, DomainGraphQLException.WahooRateLimitedCode)]
+    [Arguments(WahooFailure.Unavailable, true, DomainGraphQLException.WahooUnavailableCode)]
     public async Task AFailedConnectStoresNothing(WahooFailure? failure, bool canRead, string code)
     {
         await using var factory = new WahooWebApplicationFactory();
@@ -145,7 +146,7 @@ public class WahooConnectionTests
 
         var result = await ConnectAsync(client);
 
-        await Assert.That(ErrorCodes(result)).Contains(code);
+        await Assert.That(_graphQl.ErrorCodes(result)).Contains(code);
         await Assert.That(await ConnectionAsync(factory)).IsNull();
     }
 
@@ -158,9 +159,9 @@ public class WahooConnectionTests
         await ConnectAsync(luca);
 
         var result = await ConnectAsync(mia);
-        var status = (await DataAsync(mia, Status)).GetProperty("wahooStatus");
+        var status = (await _graphQl.DataAsync(mia, Status)).GetProperty("wahooStatus");
 
-        await Assert.That(ErrorCodes(result)).Contains(DomainErrors.WahooAccountAlreadyLinkedCode);
+        await Assert.That(_graphQl.ErrorCodes(result)).Contains(DomainGraphQLException.WahooAccountAlreadyLinkedCode);
         await Assert.That(status.GetProperty("connected").GetBoolean()).IsFalse();
         await Assert.That(factory.Wahoo.Deauthorized).IsEmpty();
     }
@@ -171,13 +172,13 @@ public class WahooConnectionTests
         await using var factory = new WahooWebApplicationFactory(configured: false);
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
 
-        var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var status = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
         var saved = await SaveAsync(client);
-        var started = await PostAsync(client, Start, new { redirectUri = Redirect });
+        var started = await _graphQl.PostAsync(client, Start, new { redirectUri = Redirect });
 
         await Assert.That(status.GetProperty("configured").GetBoolean()).IsFalse();
-        await Assert.That(ErrorCodes(saved)).Contains(DomainErrors.WahooNotConfiguredCode);
-        await Assert.That(ErrorCodes(started)).Contains(DomainErrors.WahooNotConfiguredCode);
+        await Assert.That(_graphQl.ErrorCodes(saved)).Contains(DomainGraphQLException.WahooNotConfiguredCode);
+        await Assert.That(_graphQl.ErrorCodes(started)).Contains(DomainGraphQLException.WahooNotConfiguredCode);
     }
 
     [Test]
@@ -187,14 +188,14 @@ public class WahooConnectionTests
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
         await ConnectAsync(client);
 
-        var result = (await DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
-        var again = await PostAsync(client, Disconnect);
+        var result = (await _graphQl.DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
+        var again = await _graphQl.PostAsync(client, Disconnect);
 
         await Assert.That(result.GetProperty("deauthorized").GetBoolean()).IsTrue();
         await Assert.That(result.GetProperty("status").GetProperty("connected").GetBoolean()).IsFalse();
         await Assert.That(factory.Wahoo.Deauthorized).IsEquivalentTo(["access-code"]);
         await Assert.That(await ConnectionAsync(factory)).IsNull();
-        await Assert.That(ErrorCodes(again)).Contains(DomainErrors.WahooNotConnectedCode);
+        await Assert.That(_graphQl.ErrorCodes(again)).Contains(DomainGraphQLException.WahooNotConnectedCode);
     }
 
     [Test]
@@ -205,7 +206,7 @@ public class WahooConnectionTests
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
         await ConnectAsync(client);
 
-        var result = (await DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
+        var result = (await _graphQl.DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
 
         await Assert.That(result.GetProperty("deauthorized").GetBoolean()).IsFalse();
         await Assert.That(await ConnectionAsync(factory)).IsNull();
@@ -220,7 +221,7 @@ public class WahooConnectionTests
         await ConnectAsync(client);
         factory.Clock.Now += TimeSpan.FromHours(3);
 
-        var result = (await DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
+        var result = (await _graphQl.DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
 
         await Assert.That(result.GetProperty("deauthorized").GetBoolean()).IsTrue();
         await Assert.That(await ConnectionAsync(factory)).IsNull();
@@ -240,7 +241,7 @@ public class WahooConnectionTests
             await db.SaveChangesAsync();
         }
 
-        var result = (await DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
+        var result = (await _graphQl.DataAsync(client, Disconnect)).GetProperty("disconnectWahoo");
 
         await Assert.That(result.GetProperty("deauthorized").GetBoolean()).IsFalse();
         await Assert.That(await ConnectionAsync(factory)).IsNull();
@@ -389,12 +390,12 @@ public class WahooConnectionTests
         var mia = await factory.CreateClientForNewUserAsync("mia@example.com");
         await ConnectAsync(luca);
 
-        var status = (await DataAsync(mia, Status)).GetProperty("wahooStatus");
-        var disconnect = await PostAsync(mia, Disconnect);
+        var status = (await _graphQl.DataAsync(mia, Status)).GetProperty("wahooStatus");
+        var disconnect = await _graphQl.PostAsync(mia, Disconnect);
 
         await Assert.That(status.GetProperty("connected").GetBoolean()).IsFalse();
-        await Assert.That(IsNull(status.GetProperty("clientId"))).IsTrue();
-        await Assert.That(ErrorCodes(disconnect)).Contains(DomainErrors.WahooNotConnectedCode);
+        await Assert.That(_graphQl.IsNull(status.GetProperty("clientId"))).IsTrue();
+        await Assert.That(_graphQl.ErrorCodes(disconnect)).Contains(DomainGraphQLException.WahooNotConnectedCode);
         await Assert.That(await ConnectionAsync(factory)).IsNotNull();
     }
 
@@ -409,8 +410,8 @@ public class WahooConnectionTests
         var luca = await factory.CreateClientForNewUserAsync("luca@example.com");
         await ConnectAsync(luca);
 
-        await DataAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
-            new { id = await GlobalIdAsync(admin, "luca@example.com") });
+        await _graphQl.DataAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
+            new { id = await _graphQl.GlobalIdAsync(admin, "luca@example.com") });
 
         await Assert.That(await ConnectionAsync(factory)).IsNull();
         await Assert.That(await CredentialsAsync(factory)).IsNull();
@@ -430,23 +431,23 @@ public class WahooConnectionTests
         await Assert.That(sdl).DoesNotContain("wahooUserId");
     }
 
-    private static Task<JsonElement> SaveAsync(HttpClient client, string clientId = "client", string clientSecret = "secret")
-        => PostAsync(client, Save, new { clientId, clientSecret });
+    private Task<JsonElement> SaveAsync(HttpClient client, string clientId = "client", string clientSecret = "secret")
+        => _graphQl.PostAsync(client, Save, new { clientId, clientSecret });
 
-    private static async Task<string> StateAsync(HttpClient client)
+    private async Task<string> StateAsync(HttpClient client)
     {
-        var data = await DataAsync(client, Start, new { redirectUri = Redirect });
+        var data = await _graphQl.DataAsync(client, Start, new { redirectUri = Redirect });
         var url = new Uri(data.GetProperty("startWahooConnection").GetString()!);
         return Uri.UnescapeDataString(url.Query.Split("state=")[1]);
     }
 
-    private static Task<JsonElement> CompleteAsync(HttpClient client, string state)
-        => PostAsync(client, Complete, new { code = "code", state });
+    private Task<JsonElement> CompleteAsync(HttpClient client, string state)
+        => _graphQl.PostAsync(client, Complete, new { code = "code", state });
 
-    private static async Task<JsonElement> CheckAsync(HttpClient client)
-        => (await DataAsync(client, Check)).GetProperty("checkWahooConnection");
+    private async Task<JsonElement> CheckAsync(HttpClient client)
+        => (await _graphQl.DataAsync(client, Check)).GetProperty("checkWahooConnection");
 
-    private static async Task<JsonElement> ConnectAsync(HttpClient client)
+    private async Task<JsonElement> ConnectAsync(HttpClient client)
     {
         await SaveAsync(client);
         return await CompleteAsync(client, await StateAsync(client));

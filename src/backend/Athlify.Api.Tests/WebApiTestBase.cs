@@ -9,18 +9,11 @@ using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests;
 
-// TUnit Docs: https://tunit.dev/docs/examples/aspnet
-
 public abstract class WebApiTestBase : WebApplicationTest<MyWebApplicationFactory, Program>
 {
-    /// <summary>
-    /// Creates a user in this test's database and returns a client that acts as that user.
-    /// <c>Factory.CreateClient()</c> without this helper acts as nobody (<c>NOT_AUTHENTICATED</c>).
-    /// </summary>
     protected Task<HttpClient> CreateUserClientAsync(string username = "luca@example.com", UserRole role = UserRole.User)
         => Factory.Services.CreateClientForNewUserAsync(Factory.CreateClient, username, role);
 
-    /// <summary>A user by username, read around the owner filter.</summary>
     protected async Task<User> GetUserAsync(string username)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
@@ -28,7 +21,6 @@ public abstract class WebApiTestBase : WebApplicationTest<MyWebApplicationFactor
         return await Factory.Services.GetRequiredService<AdminUsers>().All(db).AsNoTracking().SingleAsync(u => u.Username == username);
     }
 
-    /// <summary>Gives the user a password and returns their id.</summary>
     protected async Task<int> SetPasswordAsync(string username, string password)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
@@ -67,4 +59,3 @@ public abstract class WebApiTestBase : WebApplicationTest<MyWebApplicationFactor
     }
 }
 
-// https://tunit.dev/docs/examples/aspnet#how-do-i-debug-lifecycle-issues

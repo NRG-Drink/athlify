@@ -59,7 +59,7 @@ public sealed partial class ActivityMergeMutation(ActivityMerging merging, Activ
         }
 
         var original = merged.MergedActivities.FirstOrDefault(a => a.Id == activityId)
-            ?? throw DomainErrors.Validation("The activity is not part of this merge.");
+            ?? throw DomainGraphQLException.Validation("The activity is not part of this merge.");
         var kept = merging.Remove(db, merged, original);
         await db.SaveChangesAsync(cancellationToken);
         return kept ? await activityNode.GetAsync(mergeId, query, db, cancellationToken) : null;

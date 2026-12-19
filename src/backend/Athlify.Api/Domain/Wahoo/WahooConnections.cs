@@ -85,7 +85,7 @@ public sealed class WahooConnections(
         ThrowIfNotConfigured();
         if (!stateSigner.TryRead(state, userId, out var redirectUri))
         {
-            throw DomainErrors.Wahoo(DomainErrors.WahooStateInvalidCode);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooStateInvalidCode);
         }
 
         var credentials = await RequireCredentialsAsync(db, userId, cancellationToken);
@@ -107,7 +107,7 @@ public sealed class WahooConnections(
             .AnyAsync(c => c.WahooUserId == wahooUserId && c.UserId != userId, cancellationToken);
         if (linkedElsewhere)
         {
-            throw DomainErrors.Wahoo(DomainErrors.WahooAccountAlreadyLinkedCode);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooAccountAlreadyLinkedCode);
         }
 
         var connection = await db.WahooConnections.FirstOrDefaultAsync(cancellationToken);
@@ -126,7 +126,7 @@ public sealed class WahooConnections(
         catch (DbUpdateException exception)
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            throw DomainErrors.Wahoo(DomainErrors.WahooAccountAlreadyLinkedCode);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooAccountAlreadyLinkedCode);
         }
     }
 
@@ -178,7 +178,7 @@ public sealed class WahooConnections(
     public async Task<bool> DisconnectAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {
         var deauthorized = await TryDeauthorizeAsync(db, userId, cancellationToken)
-            ?? throw DomainErrors.Wahoo(DomainErrors.WahooNotConnectedCode);
+            ?? throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooNotConnectedCode);
         await RemoveConnectionAsync(db, userId, cancellationToken);
         return deauthorized;
     }
@@ -221,7 +221,7 @@ public sealed class WahooConnections(
         try
         {
             var connection = await Owned(db, userId).FirstOrDefaultAsync(cancellationToken)
-                ?? throw DomainErrors.Wahoo(DomainErrors.WahooNotConnectedCode);
+                ?? throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooNotConnectedCode);
             await db.Entry(connection).ReloadAsync(cancellationToken);
             try
             {
@@ -275,9 +275,9 @@ public sealed class WahooConnections(
     public string ErrorCode(WahooFailure failure, string unauthorizedCode) => failure switch
     {
         WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => unauthorizedCode,
-        WahooFailure.Forbidden => DomainErrors.WahooScopeMissingCode,
-        WahooFailure.RateLimited => DomainErrors.WahooRateLimitedCode,
-        _ => DomainErrors.WahooUnavailableCode,
+        WahooFailure.Forbidden => DomainGraphQLException.WahooScopeMissingCode,
+        WahooFailure.RateLimited => DomainGraphQLException.WahooRateLimitedCode,
+        _ => DomainGraphQLException.WahooUnavailableCode,
     };
 
     private async Task RemoveConnectionAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
@@ -296,7 +296,7 @@ public sealed class WahooConnections(
         => await db.WahooCredentials
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken)
-        ?? throw DomainErrors.Wahoo(DomainErrors.WahooCredentialsMissingCode);
+        ?? throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooCredentialsMissingCode);
 
     private WahooApp Decrypt(WahooCredentials credentials)
         => new(credentials.ClientId, cipher.Decrypt(credentials.ClientSecret));
@@ -305,7 +305,7 @@ public sealed class WahooConnections(
     {
         if (await IsConnectedAsync(db, cancellationToken))
         {
-            throw DomainErrors.Wahoo(DomainErrors.WahooAlreadyConnectedCode);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooAlreadyConnectedCode);
         }
     }
 
@@ -338,10 +338,10 @@ public sealed class WahooConnections(
     {
         if (!settings.IsConfigured)
         {
-            throw DomainErrors.Wahoo(DomainErrors.WahooNotConfiguredCode);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooNotConfiguredCode);
         }
     }
 
     private GraphQLException ToError(WahooApiException exception)
-        => DomainErrors.Wahoo(ErrorCode(exception.Failure, DomainErrors.WahooCredentialsRejectedCode));
+        => DomainGraphQLException.Wahoo(ErrorCode(exception.Failure, DomainGraphQLException.WahooCredentialsRejectedCode));
 }

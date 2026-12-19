@@ -12,5 +12,5 @@ public sealed class MaintenanceCycleNode
         QueryContext<MaintenanceCycle> query,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
-        => Projection.FirstOrDefaultAsync(db.MaintenanceCycles, id, query, cancellationToken);
+        => db.MaintenanceCycles.FirstProjectedOrDefaultAsync(id, query, cancellationToken);
 }

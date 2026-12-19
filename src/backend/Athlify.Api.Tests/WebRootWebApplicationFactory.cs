@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>Production host that serves a temporary web root, as the Docker image serves the built SPA.</summary>
+/// <summary>Production host that serves a temporary web root.</summary>
 public class WebRootWebApplicationFactory : ProductionWebApplicationFactory
 {
     private const string RobotsTxt = "User-agent: *\nDisallow: /\n";

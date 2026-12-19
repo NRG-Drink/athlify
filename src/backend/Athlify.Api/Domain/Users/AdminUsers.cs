@@ -17,9 +17,9 @@ public sealed class AdminUsers
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var callerId = currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
+        var callerId = currentUser.UserId ?? throw DomainGraphQLException.NotAuthenticated();
         var caller = await db.Users.FirstOrDefaultAsync(u => u.Id == callerId, cancellationToken)
-            ?? throw DomainErrors.NotAuthenticated();
-        return caller.Role == UserRole.Admin ? caller : throw DomainErrors.Forbidden();
+            ?? throw DomainGraphQLException.NotAuthenticated();
+        return caller.Role == UserRole.Admin ? caller : throw DomainGraphQLException.Forbidden();
     }
 }

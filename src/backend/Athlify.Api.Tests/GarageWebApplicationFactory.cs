@@ -5,10 +5,7 @@ using System.Collections.Concurrent;
 
 namespace Athlify.Api.Tests;
 
-/// <summary>
-/// The InMemory test host with a fixed "today" and a record of every DataLoader batch, for the calculated Garage
-/// fields (distances and maintenance status).
-/// </summary>
+/// <summary>InMemory test host with a fixed today and recorded DataLoader batches.</summary>
 public class GarageWebApplicationFactory : MyWebApplicationFactory
 {
     /// <summary>The server's "today" (UTC); activity dates in these tests lie before it.</summary>

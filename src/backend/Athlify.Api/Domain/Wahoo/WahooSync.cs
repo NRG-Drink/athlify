@@ -64,7 +64,7 @@ public sealed class WahooSync(
         IEnumerable<WahooWorkout> unknownWorkouts,
         CancellationToken cancellationToken)
     {
-        var starts = unknownWorkouts.Select(w => UtcDateTime.Normalize(w.Starts)).ToList();
+        var starts = unknownWorkouts.Select(w => w.Starts.ToUtc()).ToList();
         if (starts.Count == 0)
         {
             return [];
@@ -164,7 +164,7 @@ public sealed class WahooSync(
         => chosenId is null
             ? types.FirstOrDefault(t => t.SystemKey == ride.TypeKey)
             : types.FirstOrDefault(t => t.Id == chosenId)
-                ?? throw DomainErrors.Validation("Activity type not found.");
+                ?? throw DomainGraphQLException.Validation("Activity type not found.");
 
     private void Import(AthlifyDbContext db, WahooRide ride, ActivityType? type, List<WahooRide> imported)
     {
@@ -236,15 +236,15 @@ public sealed class WahooSync(
         }
         catch (WahooApiException exception)
         {
-            var code = connections.ErrorCode(exception.Failure, DomainErrors.WahooAuthorizationRevokedCode);
+            var code = connections.ErrorCode(exception.Failure, DomainGraphQLException.WahooAuthorizationRevokedCode);
             await SaveFailureAsync(db, code, cancellationToken);
-            throw DomainErrors.Wahoo(code);
+            throw DomainGraphQLException.Wahoo(code);
         }
         catch (DbUpdateException exception)
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            await SaveFailureAsync(db, DomainErrors.WahooSyncConflictCode, cancellationToken);
-            throw DomainErrors.Wahoo(DomainErrors.WahooSyncConflictCode);
+            await SaveFailureAsync(db, DomainGraphQLException.WahooSyncConflictCode, cancellationToken);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooSyncConflictCode);
         }
     }
 

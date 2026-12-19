@@ -6,13 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 /// <summary>Previewing and importing Wahoo rides.</summary>
 public class WahooSyncTests
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private static readonly DateTime Start = new(2026, 6, 20, 8, 0, 0, DateTimeKind.Utc);
 
     private const string Preview = """
@@ -55,11 +57,11 @@ public class WahooSyncTests
         var first = await ImportAsync(client);
         var imported = await ActivitiesAsync(client);
         var edited = imported[0].GetProperty("id").GetString();
-        await DataAsync(client, UpdateActivityMutation,
-            new { id = edited, input = ActivityInput(date: Start, distance: 99, tss: 70) });
+        await _graphQl.DataAsync(client, UpdateActivityMutation,
+            new { id = edited, input = _domainGraphQl.ActivityInput(date: Start, distance: 99, tss: 70) });
         var second = await ImportAsync(client);
         var after = await ActivitiesAsync(client);
-        var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var status = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
 
         await Assert.That(preview.GetProperty("newRideCount").GetInt32()).IsEqualTo(2);
         await Assert.That(preview.GetProperty("newRideDistance").GetDouble()).IsEqualTo(60);
@@ -67,14 +69,14 @@ public class WahooSyncTests
         await Assert.That(first.GetProperty("importedCount").GetInt32()).IsEqualTo(2);
         await Assert.That(imported[0].GetProperty("source").GetString()).IsEqualTo("WAHOO");
         await Assert.That(imported[0].GetProperty("tss").GetDouble()).IsEqualTo(55);
-        await Assert.That(IsNull(imported[0].GetProperty("bike"))).IsTrue();
+        await Assert.That(_graphQl.IsNull(imported[0].GetProperty("bike"))).IsTrue();
         await Assert.That(second.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(after.Count).IsEqualTo(2);
         var kept = after.Single(a => a.GetProperty("id").GetString() == edited);
         await Assert.That(kept.GetProperty("distance").GetDouble()).IsEqualTo(99);
         await Assert.That(kept.GetProperty("tss").GetDouble()).IsEqualTo(70);
         await Assert.That(status.GetProperty("lastSyncStatus").GetString()).IsEqualTo("SUCCESS");
-        await Assert.That(IsNull(status.GetProperty("lastSyncAt"))).IsFalse();
+        await Assert.That(_graphQl.IsNull(status.GetProperty("lastSyncAt"))).IsFalse();
     }
 
     [Test]
@@ -86,9 +88,9 @@ public class WahooSyncTests
 
         var first = await ImportAsync(client, Decision(2, "SKIP"));
         var id = (await ActivitiesAsync(client)).Single().GetProperty("id").GetString();
-        await DataAsync(client, DeleteActivityMutation, new { id });
+        await _graphQl.DataAsync(client, DeleteActivityMutation, new { id });
         var preview = await PreviewAsync(client);
-        await DataAsync(client, "mutation { disconnectWahoo { deauthorized } }");
+        await _graphQl.DataAsync(client, "mutation { disconnectWahoo { deauthorized } }");
 
         await Assert.That(first.GetProperty("importedCount").GetInt32()).IsEqualTo(1);
         await Assert.That(first.GetProperty("singleRide").GetProperty("wahooWorkoutId").GetString()).IsEqualTo("1");
@@ -104,7 +106,7 @@ public class WahooSyncTests
         factory.Wahoo.Workouts.AddRange([Workout(1, Start), Workout(2, Start.AddHours(2))]);
         await ImportAsync(client);
         var ids = (await ActivitiesAsync(client)).Select(a => a.GetProperty("id").GetString()).ToArray();
-        await DataAsync(client, "mutation($ids: [ID!]!) { mergeActivities(activityIds: $ids) { id } }", new { ids });
+        await _graphQl.DataAsync(client, "mutation($ids: [ID!]!) { mergeActivities(activityIds: $ids) { id } }", new { ids });
 
         var preview = await PreviewAsync(client);
 
@@ -117,7 +119,7 @@ public class WahooSyncTests
     {
         await using var factory = new WahooWebApplicationFactory();
         var client = await ConnectedClientAsync(factory);
-        await CreateActivityAsync(client, ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500));
         factory.Wahoo.Workouts.Add(Workout(1, Start));
 
         var duplicate = (await PreviewAsync(client)).GetProperty("duplicates")[0];
@@ -143,7 +145,7 @@ public class WahooSyncTests
     {
         await using var factory = new WahooWebApplicationFactory();
         var client = await ConnectedClientAsync(factory);
-        await CreateActivityAsync(client, ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500, tss: 90));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: Start.AddHours(1), distance: 41, time: 3500, tss: 90));
         factory.Wahoo.Workouts.Add(Workout(1, Start));
 
         var duplicate = (await PreviewAsync(client)).GetProperty("duplicates")[0];
@@ -160,12 +162,12 @@ public class WahooSyncTests
     {
         await using var factory = new WahooWebApplicationFactory();
         var client = await ConnectedClientAsync(factory);
-        var manual = await CreateActivityAsync(client, ActivityInput(date: Start, distance: 40));
+        var manual = await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(date: Start, distance: 40));
         factory.Wahoo.Workouts.AddRange([Workout(1, Start), Workout(2, Start.AddDays(-5))]);
 
         var undecided = await ImportAsync(client);
         var wrongTarget = await ImportAsync(client, Decision(1, "LINK", null), Decision(999, "IMPORT"));
-        var gravel = await CreateActivityTypeAsync(client, "Gravel");
+        var gravel = await _domainGraphQl.CreateActivityTypeAsync(client, "Gravel");
         var imported = await ImportAsync(client, Decision(1, "IMPORT", typeId: gravel));
         var activities = await ActivitiesAsync(client);
 
@@ -175,7 +177,7 @@ public class WahooSyncTests
         await Assert.That(wrongTarget.GetProperty("importedCount").GetInt32()).IsEqualTo(0);
         await Assert.That(imported.GetProperty("importedCount").GetInt32()).IsEqualTo(1);
         await Assert.That(activities.Count).IsEqualTo(3);
-        await Assert.That(activities.Select(TypeName)).Contains("Gravel");
+        await Assert.That(activities.Select(_domainGraphQl.TypeName)).Contains("Gravel");
         await Assert.That(activities.Select(a => a.GetProperty("id").GetString()))
             .Contains(manual.GetProperty("id").GetString());
     }
@@ -187,7 +189,7 @@ public class WahooSyncTests
         var client = await ConnectedClientAsync(factory);
 
         await PreviewAsync(client);
-        var empty = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var empty = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
         factory.Wahoo.RequestedPages.Clear();
         factory.Wahoo.MaxPerPage = 2;
         factory.Wahoo.Workouts.AddRange(Enumerable.Range(1, 5).Select(i => Workout(i, Start.AddDays(-i))));
@@ -199,9 +201,9 @@ public class WahooSyncTests
     }
 
     [Test]
-    [Arguments(WahooFailure.RateLimited, DomainErrors.WahooRateLimitedCode)]
-    [Arguments(WahooFailure.Unavailable, DomainErrors.WahooUnavailableCode)]
-    [Arguments(WahooFailure.Forbidden, DomainErrors.WahooScopeMissingCode)]
+    [Arguments(WahooFailure.RateLimited, DomainGraphQLException.WahooRateLimitedCode)]
+    [Arguments(WahooFailure.Unavailable, DomainGraphQLException.WahooUnavailableCode)]
+    [Arguments(WahooFailure.Forbidden, DomainGraphQLException.WahooScopeMissingCode)]
     public async Task AFailedSynchronizationImportsNothingAndIsRecorded(WahooFailure failure, string code)
     {
         await using var factory = new WahooWebApplicationFactory();
@@ -209,10 +211,10 @@ public class WahooSyncTests
         factory.Wahoo.Workouts.Add(Workout(1, Start));
         factory.Wahoo.WorkoutsFailure = failure;
 
-        var result = await PostAsync(client, Import, new { decisions = Array.Empty<object>() });
-        var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var result = await _graphQl.PostAsync(client, Import, new { decisions = Array.Empty<object>() });
+        var status = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
 
-        await Assert.That(ErrorCodes(result)).Contains(code);
+        await Assert.That(_graphQl.ErrorCodes(result)).Contains(code);
         await Assert.That(await ActivitiesAsync(client)).IsEmpty();
         await Assert.That(status.GetProperty("lastSyncStatus").GetString()).IsEqualTo("FAILED");
         await Assert.That(status.GetProperty("lastSyncError").GetString()).IsEqualTo(code);
@@ -225,10 +227,10 @@ public class WahooSyncTests
         var client = await ConnectedClientAsync(factory);
         factory.Wahoo.WorkoutsFailure = WahooFailure.Unauthorized;
 
-        var result = await PostAsync(client, Preview);
-        var status = (await DataAsync(client, Status)).GetProperty("wahooStatus");
+        var result = await _graphQl.PostAsync(client, Preview);
+        var status = (await _graphQl.DataAsync(client, Status)).GetProperty("wahooStatus");
 
-        await Assert.That(ErrorCodes(result)).Contains(DomainErrors.WahooAuthorizationRevokedCode);
+        await Assert.That(_graphQl.ErrorCodes(result)).Contains(DomainGraphQLException.WahooAuthorizationRevokedCode);
         await Assert.That(status.GetProperty("connected").GetBoolean()).IsFalse();
     }
 
@@ -240,9 +242,9 @@ public class WahooSyncTests
         var mia = await factory.CreateClientForNewUserAsync("mia@example.com");
         factory.Wahoo.Workouts.Add(Workout(1, Start));
 
-        var result = await PostAsync(mia, Preview);
+        var result = await _graphQl.PostAsync(mia, Preview);
 
-        await Assert.That(ErrorCodes(result)).Contains(DomainErrors.WahooNotConnectedCode);
+        await Assert.That(_graphQl.ErrorCodes(result)).Contains(DomainGraphQLException.WahooNotConnectedCode);
     }
 
     [Test]
@@ -254,8 +256,8 @@ public class WahooSyncTests
         factory.Wahoo.Workouts.Add(Workout(1, Start));
         await ImportAsync(client, Decision(1, "SKIP"));
 
-        await DataAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
-            new { id = await GlobalIdAsync(admin, "luca@example.com") });
+        await _graphQl.DataAsync(admin, "mutation($id: ID!) { deleteUser(id: $id) }",
+            new { id = await _graphQl.GlobalIdAsync(admin, "luca@example.com") });
 
         await Assert.That(await SkippedAsync(factory)).IsEmpty();
     }
@@ -266,30 +268,30 @@ public class WahooSyncTests
     private static object Decision(long workoutId, string action, string? activityId = null, string? typeId = null)
         => new { wahooWorkoutId = workoutId.ToString(), action, activityId, typeId };
 
-    private static async Task<HttpClient> ConnectedClientAsync(WahooWebApplicationFactory factory)
+    private async Task<HttpClient> ConnectedClientAsync(WahooWebApplicationFactory factory)
     {
         var client = await factory.CreateClientForNewUserAsync("luca@example.com");
-        await DataAsync(client, """mutation { saveWahooCredentials(clientId: "c", clientSecret: "s") { connected } }""");
-        var url = new Uri((await DataAsync(
+        await _graphQl.DataAsync(client, """mutation { saveWahooCredentials(clientId: "c", clientSecret: "s") { connected } }""");
+        var url = new Uri((await _graphQl.DataAsync(
                 client,
                 """mutation { startWahooConnection(redirectUri: "http://localhost/settings") }"""))
             .GetProperty("startWahooConnection").GetString()!);
         var state = Uri.UnescapeDataString(url.Query.Split("state=")[1]);
-        await DataAsync(
+        await _graphQl.DataAsync(
             client,
             """mutation($state: String!) { completeWahooConnection(code: "code", state: $state) { connected } }""",
             new { state });
         return client;
     }
 
-    private static async Task<JsonElement> PreviewAsync(HttpClient client)
-        => (await DataAsync(client, Preview)).GetProperty("previewWahooSync");
+    private async Task<JsonElement> PreviewAsync(HttpClient client)
+        => (await _graphQl.DataAsync(client, Preview)).GetProperty("previewWahooSync");
 
-    private static async Task<JsonElement> ImportAsync(HttpClient client, params object[] decisions)
-        => (await DataAsync(client, Import, new { decisions })).GetProperty("importWahooSync");
+    private async Task<JsonElement> ImportAsync(HttpClient client, params object[] decisions)
+        => (await _graphQl.DataAsync(client, Import, new { decisions })).GetProperty("importWahooSync");
 
-    private static async Task<List<JsonElement>> ActivitiesAsync(HttpClient client)
-        => [.. (await DataAsync(client, Activities)).GetProperty("activities").GetProperty("nodes").EnumerateArray()];
+    private async Task<List<JsonElement>> ActivitiesAsync(HttpClient client)
+        => [.. (await _graphQl.DataAsync(client, Activities)).GetProperty("activities").GetProperty("nodes").EnumerateArray()];
 
     private static async Task<List<long>> SkippedAsync(WahooWebApplicationFactory factory)
     {

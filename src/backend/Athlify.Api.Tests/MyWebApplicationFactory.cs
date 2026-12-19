@@ -11,25 +11,21 @@ using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests;
 
-// TUnit Docs: https://tunit.dev/docs/examples/aspnet
-
 public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
 {
-    // Runs before Program.cs (https://tunit.dev/docs/examples/aspnet#why-does-my-test-configuration-not-override-the-factory)
+    /// <summary>Satisfies Aspire's startup check; the test host replaces the provider.</summary>
+    private const string UnusedConnectionString = "Host=localhost;Database=unused";
+
     protected override void ConfigureStartupConfiguration(IConfigurationBuilder configurationBuilder)
     {
         base.ConfigureStartupConfiguration(configurationBuilder);
 
-        // Program.cs registers the DbContext through Aspire, which validates this key at startup.
-        // The value is never used to connect: the test host replaces the provider
-        // (InMemory by default, SQLite for relational tests).
         configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:postgres-db"] = "Host=localhost;Database=unused",
+            ["ConnectionStrings:postgres-db"] = UnusedConnectionString,
         });
     }
 
-    // Runs after Program.cs (https://tunit.dev/docs/examples/aspnet#why-does-my-test-configuration-not-override-the-factory)
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration((context, config) =>
@@ -56,10 +52,6 @@ public class MyWebApplicationFactory : TestWebApplicationFactory<Program>
     public Task<HttpClient> CreateClientForNewUserAsync(string username, UserRole role = UserRole.User)
         => Services.CreateClientForNewUserAsync(CreateClient, username, role);
 
-    /// <summary>
-    /// Replaces the production database provider. The default is EF Core InMemory, which needs no server but ignores
-    /// transactions and constraints; use <see cref="SqliteWebApplicationFactory"/> when tests need relational behavior.
-    /// </summary>
     protected virtual void ConfigureDatabase(IServiceCollection services)
     {
         RemoveDbContextRegistrations(services);

@@ -7,7 +7,7 @@ namespace Athlify.Api.Tests;
 
 public class HashServiceTests
 {
-    /// <summary>What previous releases stored for the password <c>secret</c>: Base64 of its unsalted SHA-256.</summary>
+    /// <summary>Legacy hash of <c>secret</c>: Base64 of its unsalted SHA-256.</summary>
     public const string LegacyHashOfSecret = "K7gNU3sdo+OL0wNhqoVWhr3g6s1xYv72ol/pe/Unols=";
 
     private readonly TestHashService _hashService = new();

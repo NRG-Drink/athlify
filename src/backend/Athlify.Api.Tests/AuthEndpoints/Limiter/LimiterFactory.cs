@@ -9,7 +9,7 @@ using System.Net;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Limiter;
 
-/// <summary>Two users, a clock that only the test moves and a client address taken from <see cref="AddressHeader"/>.</summary>
+/// <summary>Two users, a test-controlled clock and the client address from <see cref="AddressHeader"/>.</summary>
 public class LimiterFactory : AuthApiFactory
 {
     public const string AddressHeader = "X-Test-Address";

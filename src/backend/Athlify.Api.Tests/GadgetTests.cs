@@ -1,42 +1,44 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Common;
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class GadgetTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private const string GadgetsQuery = "query { gadgets { nodes { id model } } }";
 
     [Test]
     public async Task CreateUpdateAndDeleteWithBicycleLinks()
     {
         var client = await CreateUserClientAsync();
-        var road = Id(await CreateBikeAsync(client, BikeInput(model: "Ultimate")));
-        var gravel = Id(await CreateBikeAsync(client, BikeInput(model: "Grail")));
-        var tag = Id(await CreateTagAsync(client, "electronics"));
+        var road = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(model: "Ultimate")));
+        var gravel = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(model: "Grail")));
+        var tag = _domainGraphQl.Id(await _domainGraphQl.CreateTagAsync(client, "electronics"));
 
-        var created = await CreateGadgetAsync(client, GadgetInput(price: 449m, bikeIds: [road, gravel], tagIds: [tag]));
-        var updated = (await DataAsync(client, UpdateGadgetMutation, new
+        var created = await _domainGraphQl.CreateGadgetAsync(client, _domainGraphQl.GadgetInput(price: 449m, bikeIds: [road, gravel], tagIds: [tag]));
+        var updated = (await _graphQl.DataAsync(client, UpdateGadgetMutation, new
         {
-            id = Id(created),
-            input = GadgetInput(model: "Edge 1050", bikeIds: [gravel]),
+            id = _domainGraphQl.Id(created),
+            input = _domainGraphQl.GadgetInput(model: "Edge 1050", bikeIds: [gravel]),
         })).GetProperty("updateGadget");
-        var bike = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { gadgets { id } } } }", new { id = gravel }))
+        var bike = (await _graphQl.DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { gadgets { id } } } }", new { id = gravel }))
             .GetProperty("node");
 
         await Assert.That(created.GetProperty("price").GetDecimal()).IsEqualTo(449m);
-        await Assert.That(Ids(created.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([road, gravel]);
-        await Assert.That(TagNames(created)).IsEquivalentTo(["electronics"]);
+        await Assert.That(_domainGraphQl.Ids(created.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([road, gravel]);
+        await Assert.That(_domainGraphQl.TagNames(created)).IsEquivalentTo(["electronics"]);
         await Assert.That(updated.GetProperty("model").GetString()).IsEqualTo("Edge 1050");
-        await Assert.That(Ids(updated.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([gravel]);
-        await Assert.That(TagNames(updated)).IsEmpty();
-        await Assert.That(Ids(bike.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([Id(created)]);
+        await Assert.That(_domainGraphQl.Ids(updated.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([gravel]);
+        await Assert.That(_domainGraphQl.TagNames(updated)).IsEmpty();
+        await Assert.That(_domainGraphQl.Ids(bike.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([_domainGraphQl.Id(created)]);
 
-        var deleted = (await DataAsync(client, DeleteGadgetMutation, new { id = Id(created) })).GetProperty("deleteGadget");
-        await Assert.That(deleted.GetString()).IsEqualTo(Id(created));
-        await Assert.That(Nodes(await DataAsync(client, GadgetsQuery), "gadgets").Count).IsEqualTo(0);
+        var deleted = (await _graphQl.DataAsync(client, DeleteGadgetMutation, new { id = _domainGraphQl.Id(created) })).GetProperty("deleteGadget");
+        await Assert.That(deleted.GetString()).IsEqualTo(_domainGraphQl.Id(created));
+        await Assert.That(_graphQl.Nodes(await _graphQl.DataAsync(client, GadgetsQuery), "gadgets").Count).IsEqualTo(0);
     }
 
     [Test]
@@ -45,42 +47,42 @@ public class GadgetTests : WebApiTestBase
         var client = await CreateUserClientAsync();
         var cases = new (object Input, string Field, string? Rule, int? MaxLength)[]
         {
-            (GadgetInput(brand: " "), "brand", null, null),
-            (GadgetInput(nickname: new string('a', Equipment.MaxNameLength + 1)),
+            (_domainGraphQl.GadgetInput(brand: " "), "brand", null, null),
+            (_domainGraphQl.GadgetInput(nickname: new string('a', Equipment.MaxNameLength + 1)),
                 "nickname", ValidationErrors.TooLongRule, Equipment.MaxNameLength),
-            (GadgetInput(price: -5m), "price", EquipmentValidation.PriceNegativeRule, null),
-            (GadgetInput(price: EquipmentValidation.MaxPrice + 0.01m), "price", EquipmentValidation.PriceTooLargeRule, null),
-            (GadgetInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
+            (_domainGraphQl.GadgetInput(price: -5m), "price", EquipmentValidation.PriceNegativeRule, null),
+            (_domainGraphQl.GadgetInput(price: EquipmentValidation.MaxPrice + 0.01m), "price", EquipmentValidation.PriceTooLargeRule, null),
+            (_domainGraphQl.GadgetInput(purchaseDate: "2025-05-01", deactivationDate: "2025-04-30"),
                 "deactivationDate", EquipmentValidation.DeactivationBeforePurchaseRule, null),
         };
 
         foreach (var (input, field, rule, maxLength) in cases)
         {
-            var root = await PostAsync(client, CreateGadgetMutation, new { input });
-            await AssertValidationRuleAsync(root, field, rule, maxLength);
+            var root = await _graphQl.PostAsync(client, CreateGadgetMutation, new { input });
+            await _graphQl.AssertValidationRuleAsync(root, field, rule, maxLength);
         }
 
-        await Assert.That(Nodes(await DataAsync(client, GadgetsQuery), "gadgets").Count).IsEqualTo(0);
+        await Assert.That(_graphQl.Nodes(await _graphQl.DataAsync(client, GadgetsQuery), "gadgets").Count).IsEqualTo(0);
     }
 
     [Test]
     public async Task ActivitiesUseGadgetsAndDeletingAGadgetUnlinksThem()
     {
         var client = await CreateUserClientAsync();
-        var gadget = Id(await CreateGadgetAsync(client));
-        var active = Id(await CreateActivityAsync(client, ActivityInput(gadgetIds: [gadget])));
-        var softDeleted = Id(await CreateActivityAsync(client, ActivityInput(gadgetIds: [gadget])));
-        var bike = Id(await CreateBikeAsync(client));
-        await DataAsync(client, UpdateGadgetMutation, new { id = gadget, input = GadgetInput(bikeIds: [bike]) });
-        await DataAsync(client, DeleteActivityMutation, new { id = softDeleted });
+        var gadget = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client));
+        var active = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(gadgetIds: [gadget])));
+        var softDeleted = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(gadgetIds: [gadget])));
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client));
+        await _graphQl.DataAsync(client, UpdateGadgetMutation, new { id = gadget, input = _domainGraphQl.GadgetInput(bikeIds: [bike]) });
+        await _graphQl.DataAsync(client, DeleteActivityMutation, new { id = softDeleted });
 
-        var before = (await DataAsync(client, ActivityNodeQuery, new { id = active })).GetProperty("node");
-        await DataAsync(client, DeleteGadgetMutation, new { id = gadget });
-        var after = (await DataAsync(client, ActivityNodeQuery, new { id = active })).GetProperty("node");
-        var bikeAfter = (await DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { gadgets { id } } } }", new { id = bike }))
+        var before = (await _graphQl.DataAsync(client, ActivityNodeQuery, new { id = active })).GetProperty("node");
+        await _graphQl.DataAsync(client, DeleteGadgetMutation, new { id = gadget });
+        var after = (await _graphQl.DataAsync(client, ActivityNodeQuery, new { id = active })).GetProperty("node");
+        var bikeAfter = (await _graphQl.DataAsync(client, "query($id: ID!) { node(id: $id) { ... on Bike { gadgets { id } } } }", new { id = bike }))
             .GetProperty("node");
 
-        await Assert.That(Ids(before.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([gadget]);
+        await Assert.That(_domainGraphQl.Ids(before.GetProperty("gadgets").EnumerateArray())).IsEquivalentTo([gadget]);
         await Assert.That(after.GetProperty("gadgets").GetArrayLength()).IsEqualTo(0);
         await Assert.That(bikeAfter.GetProperty("gadgets").GetArrayLength()).IsEqualTo(0);
     }
@@ -89,15 +91,15 @@ public class GadgetTests : WebApiTestBase
     public async Task ABicycleMountsAndUnmountsItsGadgets()
     {
         var client = await CreateUserClientAsync();
-        var gadget = Id(await CreateGadgetAsync(client));
+        var gadget = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(client));
         var query = "query($id: ID!) { node(id: $id) { ... on Gadget { bikes { id } } } }";
 
-        var bike = Id(await CreateBikeAsync(client, BikeInput(gadgetIds: [gadget])));
-        var mounted = (await DataAsync(client, query, new { id = gadget })).GetProperty("node");
-        await DataAsync(client, UpdateBikeMutation, new { id = bike, input = BikeInput() });
-        var unmounted = (await DataAsync(client, query, new { id = gadget })).GetProperty("node");
+        var bike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(gadgetIds: [gadget])));
+        var mounted = (await _graphQl.DataAsync(client, query, new { id = gadget })).GetProperty("node");
+        await _graphQl.DataAsync(client, UpdateBikeMutation, new { id = bike, input = _domainGraphQl.BikeInput() });
+        var unmounted = (await _graphQl.DataAsync(client, query, new { id = gadget })).GetProperty("node");
 
-        await Assert.That(Ids(mounted.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([bike]);
+        await Assert.That(_domainGraphQl.Ids(mounted.GetProperty("bikes").EnumerateArray())).IsEquivalentTo([bike]);
         await Assert.That(unmounted.GetProperty("bikes").GetArrayLength()).IsEqualTo(0);
     }
 
@@ -106,17 +108,17 @@ public class GadgetTests : WebApiTestBase
     {
         var luca = await CreateUserClientAsync();
         var mia = await CreateUserClientAsync("mia@example.com");
-        var lucasGadget = Id(await CreateGadgetAsync(luca));
-        var lucasBike = Id(await CreateBikeAsync(luca));
+        var lucasGadget = _domainGraphQl.Id(await _domainGraphQl.CreateGadgetAsync(luca));
+        var lucasBike = _domainGraphQl.Id(await _domainGraphQl.CreateBikeAsync(luca));
 
-        var activity = await PostAsync(mia, CreateActivityMutation, new { input = ActivityInput(gadgetIds: [lucasGadget]) });
-        var gadget = await PostAsync(mia, CreateGadgetMutation, new { input = GadgetInput(bikeIds: [lucasBike]) });
-        var mount = await PostAsync(mia, CreateBikeMutation, new { input = BikeInput(gadgetIds: [lucasGadget]) });
-        var node = (await DataAsync(mia, "query($id: ID!) { node(id: $id) { id } }", new { id = lucasGadget })).GetProperty("node");
+        var activity = await _graphQl.PostAsync(mia, CreateActivityMutation, new { input = _domainGraphQl.ActivityInput(gadgetIds: [lucasGadget]) });
+        var gadget = await _graphQl.PostAsync(mia, CreateGadgetMutation, new { input = _domainGraphQl.GadgetInput(bikeIds: [lucasBike]) });
+        var mount = await _graphQl.PostAsync(mia, CreateBikeMutation, new { input = _domainGraphQl.BikeInput(gadgetIds: [lucasGadget]) });
+        var node = (await _graphQl.DataAsync(mia, "query($id: ID!) { node(id: $id) { id } }", new { id = lucasGadget })).GetProperty("node");
 
-        await Assert.That(ErrorCodes(activity)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(ErrorCodes(gadget)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(ErrorCodes(mount)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(IsNull(node)).IsTrue();
+        await Assert.That(_graphQl.ErrorCodes(activity)).Contains(DomainGraphQLException.ValidationCode);
+        await Assert.That(_graphQl.ErrorCodes(gadget)).Contains(DomainGraphQLException.ValidationCode);
+        await Assert.That(_graphQl.ErrorCodes(mount)).Contains(DomainGraphQLException.ValidationCode);
+        await Assert.That(_graphQl.IsNull(node)).IsTrue();
     }
 }

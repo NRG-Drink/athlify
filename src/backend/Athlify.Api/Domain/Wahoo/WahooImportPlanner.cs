@@ -69,16 +69,16 @@ public sealed class WahooImportPlanner
 
     private WahooRide? ToRide(WahooWorkout workout, WahooWorkoutSummary summary, string typeKey, DateTime now)
     {
-        var date = UtcDateTime.Normalize(workout.Starts);
+        var date = workout.Starts.ToUtc();
         if (RoundedPositive(summary.MovingSeconds) is not { } time
-            || date > now.AddDays(UtcDateTime.FutureToleranceDays))
+            || date > now.AddDays(UtcDateTimeExtensions.FutureToleranceDays))
         {
             return null;
         }
 
         var elapsed = RoundedPositive(summary.ElapsedSeconds);
         var heartRate = RoundedPositive(summary.HeartRateAverage);
-        var name = Text.OrNull(workout.Name);
+        var name = workout.Name.TrimToNull();
         return new WahooRide(
             workout.Id,
             date,
@@ -149,6 +149,6 @@ public sealed class WahooImportPlanner
         var zone = timeZone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var found)
             ? found
             : TimeZoneInfo.Utc;
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(UtcDateTime.Normalize(utc), zone));
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc.ToUtc(), zone));
     }
 }

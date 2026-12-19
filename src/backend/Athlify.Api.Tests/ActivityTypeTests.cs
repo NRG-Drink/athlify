@@ -1,12 +1,14 @@
 using Athlify.Api.Domain.Common;
 using TUnit.Assertions.Enums;
 using static Athlify.Api.Tests.DomainGraphQl;
-using static Athlify.Api.Tests.GraphQl;
 
 namespace Athlify.Api.Tests;
 
 public class ActivityTypeTests : WebApiTestBase
 {
+    private readonly GraphQl _graphQl = new();
+    private readonly DomainGraphQl _domainGraphQl = new();
+
     private const string TypesQuery = "query { activityTypes { nodes { id name activityCount } } }";
     private const string UpdateType = "mutation($id: ID!, $name: String!) { updateActivityType(id: $id, activityType: { name: $name }) { name } }";
     private const string DeleteType = "mutation($id: ID!) { deleteActivityType(id: $id) }";
@@ -15,13 +17,13 @@ public class ActivityTypeTests : WebApiTestBase
     public async Task RenameKeepsTheActivitiesLinked()
     {
         var client = await CreateUserClientAsync();
-        var type = await CreateActivityTypeAsync(client, "  Road ");
-        var activity = Id(await CreateActivityAsync(client, ActivityInput(typeId: type)));
+        var type = await _domainGraphQl.CreateActivityTypeAsync(client, "  Road ");
+        var activity = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(typeId: type)));
 
-        await DataAsync(client, UpdateType, new { id = type, name = "Rollers" });
+        await _graphQl.DataAsync(client, UpdateType, new { id = type, name = "Rollers" });
 
-        var node = (await DataAsync(client, ActivityNodeQuery, new { id = activity })).GetProperty("node");
-        await Assert.That(TypeName(node)).IsEqualTo("Rollers");
+        var node = (await _graphQl.DataAsync(client, ActivityNodeQuery, new { id = activity })).GetProperty("node");
+        await Assert.That(_domainGraphQl.TypeName(node)).IsEqualTo("Rollers");
     }
 
     [Test]
@@ -29,13 +31,13 @@ public class ActivityTypeTests : WebApiTestBase
     {
         var luca = await CreateUserClientAsync("luca@example.com");
         var mia = await CreateUserClientAsync("mia@example.com");
-        await CreateActivityTypeAsync(luca, "Road");
-        var other = await CreateActivityTypeAsync(luca, "Track");
+        await _domainGraphQl.CreateActivityTypeAsync(luca, "Road");
+        var other = await _domainGraphQl.CreateActivityTypeAsync(luca, "Track");
 
-        var renameToDuplicate = await PostAsync(luca, UpdateType, new { id = other, name = " ROAD " });
-        await CreateActivityTypeAsync(mia, "road");
+        var renameToDuplicate = await _graphQl.PostAsync(luca, UpdateType, new { id = other, name = " ROAD " });
+        await _domainGraphQl.CreateActivityTypeAsync(mia, "road");
 
-        await Assert.That(ErrorCodes(renameToDuplicate)).Contains(DomainErrors.ValidationCode);
+        await Assert.That(_graphQl.ErrorCodes(renameToDuplicate)).Contains(DomainGraphQLException.ValidationCode);
         var extensions = renameToDuplicate.GetProperty("errors")[0].GetProperty("extensions");
         await Assert.That(extensions.GetProperty("field").GetString()).IsEqualTo("name");
         await Assert.That(extensions.GetProperty("rule").GetString()).IsEqualTo(UserLists.NameTakenRule);
@@ -46,29 +48,29 @@ public class ActivityTypeTests : WebApiTestBase
     {
         var luca = await CreateUserClientAsync("luca@example.com");
         var mia = await CreateUserClientAsync("mia@example.com");
-        var type = await CreateActivityTypeAsync(luca, "Road");
+        var type = await _domainGraphQl.CreateActivityTypeAsync(luca, "Road");
 
-        var renamed = (await DataAsync(mia, UpdateType, new { id = type, name = "Mine" }))
+        var renamed = (await _graphQl.DataAsync(mia, UpdateType, new { id = type, name = "Mine" }))
             .GetProperty("updateActivityType");
-        var deleted = (await DataAsync(mia, DeleteType, new { id = type })).GetProperty("deleteActivityType");
-        var used = await PostAsync(mia, CreateActivityMutation, new { input = ActivityInput(typeId: type) });
+        var deleted = (await _graphQl.DataAsync(mia, DeleteType, new { id = type })).GetProperty("deleteActivityType");
+        var used = await _graphQl.PostAsync(mia, CreateActivityMutation, new { input = _domainGraphQl.ActivityInput(typeId: type) });
 
-        await Assert.That(IsNull(renamed)).IsTrue();
-        await Assert.That(IsNull(deleted)).IsTrue();
-        await Assert.That(ErrorCodes(used)).Contains(DomainErrors.ValidationCode);
-        await Assert.That(Nodes(await DataAsync(mia, TypesQuery), "activityTypes").Count).IsEqualTo(0);
+        await Assert.That(_graphQl.IsNull(renamed)).IsTrue();
+        await Assert.That(_graphQl.IsNull(deleted)).IsTrue();
+        await Assert.That(_graphQl.ErrorCodes(used)).Contains(DomainGraphQLException.ValidationCode);
+        await Assert.That(_graphQl.Nodes(await _graphQl.DataAsync(mia, TypesQuery), "activityTypes").Count).IsEqualTo(0);
     }
 
     [Test]
     public async Task CountsLeaveOutDeletedActivities()
     {
         var client = await CreateUserClientAsync();
-        var type = await CreateActivityTypeAsync(client, "Road");
-        await CreateActivityAsync(client, ActivityInput(typeId: type));
-        var deleted = Id(await CreateActivityAsync(client, ActivityInput(typeId: type)));
-        await DataAsync(client, DeleteActivityMutation, new { id = deleted });
+        var type = await _domainGraphQl.CreateActivityTypeAsync(client, "Road");
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(typeId: type));
+        var deleted = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(typeId: type)));
+        await _graphQl.DataAsync(client, DeleteActivityMutation, new { id = deleted });
 
-        var listed = Nodes(await DataAsync(client, TypesQuery), "activityTypes").Single();
+        var listed = _graphQl.Nodes(await _graphQl.DataAsync(client, TypesQuery), "activityTypes").Single();
 
         await Assert.That(listed.GetProperty("activityCount").GetInt32()).IsEqualTo(1);
     }
@@ -77,26 +79,26 @@ public class ActivityTypeTests : WebApiTestBase
     public async Task DeletingTheLastTypeLeavesItsActivitiesWithoutOne()
     {
         var client = await CreateUserClientAsync();
-        var type = await CreateActivityTypeAsync(client, "Road");
-        var activity = Id(await CreateActivityAsync(client, ActivityInput(typeId: type, distance: 42)));
+        var type = await _domainGraphQl.CreateActivityTypeAsync(client, "Road");
+        var activity = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(typeId: type, distance: 42)));
 
-        await DataAsync(client, DeleteType, new { id = type });
+        await _graphQl.DataAsync(client, DeleteType, new { id = type });
 
-        var node = (await DataAsync(client, ActivityNodeQuery, new { id = activity })).GetProperty("node");
-        await Assert.That(TypeName(node)).IsNull();
+        var node = (await _graphQl.DataAsync(client, ActivityNodeQuery, new { id = activity })).GetProperty("node");
+        await Assert.That(_domainGraphQl.TypeName(node)).IsNull();
         await Assert.That(node.GetProperty("distance").GetDouble()).IsEqualTo(42);
-        await Assert.That(Nodes(await DataAsync(client, TypesQuery), "activityTypes").Count).IsEqualTo(0);
+        await Assert.That(_graphQl.Nodes(await _graphQl.DataAsync(client, TypesQuery), "activityTypes").Count).IsEqualTo(0);
     }
 
     [Test]
     public async Task TypesAreListedAlphabeticallyIgnoringCase()
     {
         var client = await CreateUserClientAsync();
-        await CreateActivityTypeAsync(client, "Track");
-        await CreateActivityTypeAsync(client, "gravel");
-        await CreateActivityTypeAsync(client, "Road");
+        await _domainGraphQl.CreateActivityTypeAsync(client, "Track");
+        await _domainGraphQl.CreateActivityTypeAsync(client, "gravel");
+        await _domainGraphQl.CreateActivityTypeAsync(client, "Road");
 
-        var names = Nodes(await DataAsync(client, TypesQuery), "activityTypes")
+        var names = _graphQl.Nodes(await _graphQl.DataAsync(client, TypesQuery), "activityTypes")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
 
         await Assert.That(names).IsEquivalentTo(["gravel", "Road", "Track"], CollectionOrdering.Matching);
@@ -106,17 +108,17 @@ public class ActivityTypeTests : WebApiTestBase
     public async Task RestoreAddsOnlyWhatIsMissing()
     {
         var client = await CreateUserClientAsync();
-        await CreateActivityTypeAsync(client, "gravel");
-        await CreateTagAsync(client, "Training");
+        await _domainGraphQl.CreateActivityTypeAsync(client, "gravel");
+        await _domainGraphQl.CreateTagAsync(client, "Training");
         const string restore = "mutation { restoreInitialTagsAndTypes }";
         const string tagsQuery = "query { tags { nodes { name } } }";
 
-        await DataAsync(client, restore);
-        await DataAsync(client, restore);
+        await _graphQl.DataAsync(client, restore);
+        await _graphQl.DataAsync(client, restore);
 
-        var types = Nodes(await DataAsync(client, TypesQuery), "activityTypes")
+        var types = _graphQl.Nodes(await _graphQl.DataAsync(client, TypesQuery), "activityTypes")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
-        var tags = Nodes(await DataAsync(client, tagsQuery), "tags")
+        var tags = _graphQl.Nodes(await _graphQl.DataAsync(client, tagsQuery), "tags")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
         await Assert.That(types).IsEquivalentTo(["gravel", "Indoor", "Mountainbike", "Strasse"], CollectionOrdering.Matching);
         await Assert.That(tags).IsEquivalentTo(
@@ -127,13 +129,13 @@ public class ActivityTypeTests : WebApiTestBase
     public async Task TagUsageCountsEveryKindOfRecord()
     {
         var client = await CreateUserClientAsync();
-        var tag = Id(await CreateTagAsync(client, "race"));
-        await CreateActivityAsync(client, ActivityInput(tagIds: [tag]));
-        var deleted = Id(await CreateActivityAsync(client, ActivityInput(tagIds: [tag])));
-        await DataAsync(client, DeleteActivityMutation, new { id = deleted });
-        await CreateBikeAsync(client, BikeInput(tagIds: [tag]));
+        var tag = _domainGraphQl.Id(await _domainGraphQl.CreateTagAsync(client, "race"));
+        await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(tagIds: [tag]));
+        var deleted = _domainGraphQl.Id(await _domainGraphQl.CreateActivityAsync(client, _domainGraphQl.ActivityInput(tagIds: [tag])));
+        await _graphQl.DataAsync(client, DeleteActivityMutation, new { id = deleted });
+        await _domainGraphQl.CreateBikeAsync(client, _domainGraphQl.BikeInput(tagIds: [tag]));
 
-        var usage = Nodes(await DataAsync(client,
+        var usage = _graphQl.Nodes(await _graphQl.DataAsync(client,
             "query { tags { nodes { usage { activityCount bicycleCount gadgetCount eventCount } } } }"), "tags")
             .Single().GetProperty("usage");
 

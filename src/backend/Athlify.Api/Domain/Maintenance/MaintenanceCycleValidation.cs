@@ -32,7 +32,7 @@ public sealed class MaintenanceCycleValidation
     public void ThrowIfInvalid(MaintenanceCycleInput input, DateOnly today)
     {
         var errors = new ValidationErrors();
-        errors.AddIf(input.LastServiceDate > today.AddDays(UtcDateTime.FutureToleranceDays),
+        errors.AddIf(input.LastServiceDate > today.AddDays(UtcDateTimeExtensions.FutureToleranceDays),
             "The last service date must not be in the future.", "lastServiceDate", DateInFutureRule);
         errors.AddIf((input.BikeId is null) == (input.GadgetId is null),
             "A maintenance cycle belongs to exactly one bicycle or one gadget.", "bikeId", ExactlyOneParentRule);
