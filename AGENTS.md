@@ -43,7 +43,8 @@ Each backend area under `src/backend/Athlify.Api/Domain/<Area>/` uses the
 same file names, as far as the area needs them: `<X>Query`, `<X>Mutation`,
 `<X>Node`, `<X>Crud`, `<X>Input`, `<X>Validation`, `<X>ObjectType`,
 `<X>DataLoader`, `<X>Endpoints` (REST) and `<X>ServiceExtensions` (DI
-registration). `Program.cs` only calls these `Add…`, `Use…` and `Map…`
+registration). `docs/copilot/backend/CODE-STRUCTURE.md` explains each suffix
+and the folder layout. `Program.cs` only calls these `Add…`, `Use…` and `Map…`
 extension methods.
 
 Options are read one way: an options class with

@@ -52,10 +52,12 @@ src/backend/
 ├── Athlify.Api/
 │   ├── Program.cs                  # only calls the Add…/Use…/Map… extension methods below
 │   ├── Database/                   # DbContext (not pooled), DatabaseOptions, startup migration, DatabaseSchema
-│   ├── Hosting/                    # GraphQL server and limits, frontend dev CORS, health endpoints
+│   ├── Hosting/                    # GraphQL server and limits, frontend dev CORS, health endpoints, search engine blocking
 │   ├── Domain/
 │   │   ├── DomainServiceExtensions.cs  # calls each area's <X>ServiceExtensions
-│   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, extensions
+│   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, UserLists, extensions
+│   │   ├── Equipment/              # shared by bicycles and gadgets: EquipmentCrud, validation, totals (ADR-023)
+│   │   ├── Images/                 # all image code: bicycle and gadget photo endpoints, upload checks, presence loaders (issue #345)
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
@@ -96,10 +98,8 @@ src/backend/
   shows an entity (Relay node, hidden fields, filters) is configured in its
   `XObjectType` class. Output DTOs are only added where the data is not an
   entity, such as the future Dashboard results. Every file holds one type, and
-  each area uses the same names: `X.cs` (entity, in `Athlify.Model`),
-  `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, `XQuery.cs`,
-  `XMutation.cs`, `XNode.cs`, `XCrud.cs`, `XDataLoader.cs`, `XEndpoints.cs`
-  (REST) and `XServiceExtensions.cs` (DI registration and endpoint mapping). Bicycles and gadgets share the unmapped `Equipment`
+  each area uses the same file name suffixes, described in
+  [`CODE-STRUCTURE.md`](CODE-STRUCTURE.md). Bicycles and gadgets share the unmapped `Equipment`
   base, the GraphQL interface `Equipment`, `EquipmentCrud` and
   `EquipmentTotalsDataLoader`
   ([ADR-023](../adr/ADR-023-equipment-as-shared-abstraction.md)).
@@ -157,7 +157,7 @@ src/backend/
   cascading foreign key.
 - `GadgetPhoto` mirrors `BikePhoto` (keyed by `GadgetId`, `Gadget.hasPhoto`,
   `/api/gadgets/{uid}/photo`, deleted with the gadget and the account).
-  `PhotoUploadReader` (`Domain/Common/`) holds the shared body reading, size,
+  `ImageUploadReader` (`Domain/Images/`) holds the shared body reading, size,
   type and image validation and the private image headers, so both endpoint
   sets give the same errors. Resizing, variants and metadata stripping do not
   exist for either kind: images are stored as uploaded.
@@ -346,11 +346,11 @@ The contract must define clear queries/mutations, input validation, return data 
 
 ### Search engine blocking
 
-`SearchEngineBlocking` registers a middleware before authentication that sets
+`UseSearchEngineBlocking` (`Hosting/SearchEngineBlockingExtensions.cs`) registers a middleware before authentication that sets
 `X-Robots-Tag: noindex, nofollow, noarchive` in `Response.OnStarting`, so
 errors, 401 answers and static files carry it too. The SPA fallback serves
 `index.html` only for extension-less paths outside `/api` and `/graphql`
-(`SearchEngineBlocking.SpaFallbackPattern`); a missing file such as
+(`SearchEngineBlockingExtensions.SpaFallbackPattern`); a missing file such as
 `/sitemap.xml` or an unknown `/api/*` path answers 404. `robots.txt` is a
 static file of the frontend build served from `wwwroot`.
 

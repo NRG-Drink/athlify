@@ -93,6 +93,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
   frontend/backend context, ADRs and learnings for AI-assisted work.
 - [Glossary](docs/GLOSSARY.md): shared domain and UI terminology.
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
+- [Backend code structure](docs/copilot/backend/CODE-STRUCTURE.md): folder
+  layout and file name suffixes of the backend.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
 - [Sample data](docs/SEEDING.md): insert, clear and count sample data with the

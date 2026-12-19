@@ -26,6 +26,7 @@ If a requirement is not supported by these sources, do not invent a function. Do
 |---|---|
 | [`PRD.md`](PRD.md) | Product scope, priorities, acceptance criteria and explicit non-goals |
 | [`SAD.md`](SAD.md) | Current technical state, target architecture and boundaries for code changes |
+| [`CODE-STRUCTURE.md`](CODE-STRUCTURE.md) | Folder layout and what each file name suffix means |
 | [`../../GLOSSARY.md`](../../GLOSSARY.md) | Shared binding terminology; update it in the same change when adding terminology |
 | [`LEARNINGS.md`](LEARNINGS.md) | Verified findings and recurring pitfalls, recorded as dated one-line entries; actively review it at the end of every task and maintain it when new durable learnings arise |
 | [`../adr/README.md`](../adr/README.md) | Shared cross-cutting architecture decisions |
