@@ -68,7 +68,8 @@ public sealed partial class MaintenanceCycleQuery(
     private static IQueryable<MaintenanceCycle> OfBike(
         IQueryable<MaintenanceCycle> cycles,
         int? bikeId,
-        bool includeRelated) => bikeId is null
+        bool includeRelated)
+        => bikeId is null
             ? cycles
             : includeRelated
             ? cycles.Where(c => c.BikeId == bikeId || c.Gadget!.Bikes.Any(v => v.Id == bikeId))
@@ -77,7 +78,8 @@ public sealed partial class MaintenanceCycleQuery(
     private static IQueryable<MaintenanceCycle> OfGadget(
         IQueryable<MaintenanceCycle> cycles,
         int? gadgetId,
-        bool includeRelated) => gadgetId is null
+        bool includeRelated)
+        => gadgetId is null
             ? cycles
             : includeRelated
             ? cycles.Where(c => c.GadgetId == gadgetId || c.Bike!.Gadgets.Any(g => g.Id == gadgetId))

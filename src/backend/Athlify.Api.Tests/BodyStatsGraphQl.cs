@@ -47,7 +47,8 @@ public sealed class BodyStatsGraphQl
         double muscle = 40.0,
         double water = 60.0,
         double boneMass = 3.2,
-        string? comment = null) => new
+        string? comment = null)
+        => new
         {
             date = date ?? DateTime.UtcNow,
             weight,

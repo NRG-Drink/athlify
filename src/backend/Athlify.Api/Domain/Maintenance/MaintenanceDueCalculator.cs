@@ -24,11 +24,12 @@ public sealed class MaintenanceDueCalculator
     private static int? DaysSince(DateOnly? reference, DateOnly today)
         => reference is null ? null : Math.Max(0, today.DayNumber - reference.Value.DayNumber);
 
-    private static MaintenanceStatus StatusOfWorstShare(double? worstShare) => worstShare switch
-    {
-        null => MaintenanceStatus.Unknown,
-        >= 1 => MaintenanceStatus.Due,
-        >= DueSoonShare => MaintenanceStatus.DueSoon,
-        _ => MaintenanceStatus.Ok,
-    };
+    private static MaintenanceStatus StatusOfWorstShare(double? worstShare)
+        => worstShare switch
+        {
+            null => MaintenanceStatus.Unknown,
+            >= 1 => MaintenanceStatus.Due,
+            >= DueSoonShare => MaintenanceStatus.DueSoon,
+            _ => MaintenanceStatus.Ok,
+        };
 }

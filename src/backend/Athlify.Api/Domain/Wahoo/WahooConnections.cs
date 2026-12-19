@@ -257,13 +257,14 @@ public sealed class WahooConnections(
         }
     }
 
-    public string ErrorCode(WahooFailure failure, string unauthorizedCode) => failure switch
-    {
-        WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => unauthorizedCode,
-        WahooFailure.Forbidden => DomainGraphQLException.WahooScopeMissingCode,
-        WahooFailure.RateLimited => DomainGraphQLException.WahooRateLimitedCode,
-        _ => DomainGraphQLException.WahooUnavailableCode,
-    };
+    public string ErrorCode(WahooFailure failure, string unauthorizedCode)
+        => failure switch
+        {
+            WahooFailure.Unauthorized or WahooFailure.TokenUnreadable => unauthorizedCode,
+            WahooFailure.Forbidden => DomainGraphQLException.WahooScopeMissingCode,
+            WahooFailure.RateLimited => DomainGraphQLException.WahooRateLimitedCode,
+            _ => DomainGraphQLException.WahooUnavailableCode,
+        };
 
     private async Task RemoveConnectionAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
     {

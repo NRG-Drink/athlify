@@ -33,18 +33,20 @@ public sealed class SavedViewGraphQl
         mutation($id: ID!, $input: SavedViewUpdateInput!) { updateSavedView(id: $id, savedView: $input) { {{Fields}} } }
         """;
 
-    public object UpdateInput(int version = 1, object? data = null, string? name = null) => new
-    {
-        name,
-        version,
-        data = data ?? new { query = "type=WALK" },
-    };
+    public object UpdateInput(int version = 1, object? data = null, string? name = null)
+        => new
+        {
+            name,
+            version,
+            data = data ?? new { query = "type=WALK" },
+        };
 
     public object Input(
         string name = "Long rides",
         string scope = "ACTIVITIES",
         int version = 1,
-        object? data = null) => new
+        object? data = null)
+        => new
         {
             scope,
             name,

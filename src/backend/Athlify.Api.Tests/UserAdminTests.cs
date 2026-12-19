@@ -49,15 +49,16 @@ public class UserAdminTests : WebApiTestBase
 
     private static readonly TestHashService Hasher = new();
 
-    private static object NewUser(string username = "mia", string password = "secret-pass") => new
-    {
-        username,
-        firstName = "Mia",
-        lastName = "Meier",
-        language = "EN",
-        role = "USER",
-        password,
-    };
+    private static object NewUser(string username = "mia", string password = "secret-pass")
+        => new
+        {
+            username,
+            firstName = "Mia",
+            lastName = "Meier",
+            language = "EN",
+            role = "USER",
+            password,
+        };
 
     [Test]
     public async Task UsersReturnsAllUsersForAdmin()

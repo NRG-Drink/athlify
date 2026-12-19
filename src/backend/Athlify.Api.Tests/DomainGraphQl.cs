@@ -55,7 +55,8 @@ public sealed class DomainGraphQl
         string? deactivationDate = null,
         decimal? price = null,
         string[]? gadgetIds = null,
-        params string[] tagIds) => new
+        params string[] tagIds)
+        => new
         {
             brand,
             model,
@@ -98,7 +99,8 @@ public sealed class DomainGraphQl
         int? elapsedTime = null,
         string? name = null,
         double? tss = null,
-        params string[] tagIds) => new
+        params string[] tagIds)
+        => new
         {
             date = date ?? DateTime.UtcNow.AddHours(-2),
             typeId,
@@ -164,7 +166,8 @@ public sealed class DomainGraphQl
         string? nickname = null,
         string? purchaseDate = null,
         string? deactivationDate = null,
-        params string[] tagIds) => new
+        params string[] tagIds)
+        => new
         {
             brand,
             model,
@@ -199,7 +202,8 @@ public sealed class DomainGraphQl
         double? intervalDistance = 3000,
         int? intervalDays = null,
         string? description = null,
-        string? lastServiceDate = "2026-09-01") => new
+        string? lastServiceDate = "2026-09-01")
+        => new
         {
             bikeId,
             gadgetId,

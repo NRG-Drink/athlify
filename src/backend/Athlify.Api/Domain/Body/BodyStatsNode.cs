@@ -10,6 +10,7 @@ public sealed class BodyStatsNode
     public async Task<BodyStats?> GetAsync(
         [ID<BodyStats>] int id,
         AthlifyDbContext db,
-        CancellationToken cancellationToken) => await db.BodyStats
+        CancellationToken cancellationToken)
+        => await db.BodyStats
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 }

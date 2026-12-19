@@ -13,16 +13,17 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
     public const string BaseAddress = "https://api.wahooligan.com/";
     private const string Scopes = "user_read workouts_read";
 
-    public Uri AuthorizeUrl(string clientId, string redirectUri, string state) => new(QueryHelpers.AddQueryString(
-        $"{BaseAddress}oauth/authorize",
-        new Dictionary<string, string?>
-        {
-            ["client_id"] = clientId,
-            ["redirect_uri"] = redirectUri,
-            ["scope"] = Scopes,
-            ["response_type"] = "code",
-            ["state"] = state,
-        }));
+    public Uri AuthorizeUrl(string clientId, string redirectUri, string state)
+        => new(QueryHelpers.AddQueryString(
+            $"{BaseAddress}oauth/authorize",
+            new Dictionary<string, string?>
+            {
+                ["client_id"] = clientId,
+                ["redirect_uri"] = redirectUri,
+                ["scope"] = Scopes,
+                ["response_type"] = "code",
+                ["state"] = state,
+            }));
 
     public Task<WahooTokens> ExchangeCodeAsync(
         WahooApp app,
@@ -72,21 +73,22 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
             Authorized(HttpMethod.Delete, "v1/permissions", accessToken), cancellationToken);
     }
 
-    private WahooWorkout ToWorkout(WorkoutResponse workout) => new(
-        workout.Id,
-        workout.Starts,
-        workout.TypeId,
-        workout.Name,
-        workout.Summary is { } summary
-            ? new WahooWorkoutSummary(
-                Number(summary.MovingSeconds),
-                Number(summary.ElapsedSeconds),
-                Number(summary.DistanceMeters),
-                Number(summary.AscentMeters),
-                Number(summary.HeartRateAverage),
-                Number(summary.Tss),
-                summary.TimeZone)
-            : null);
+    private WahooWorkout ToWorkout(WorkoutResponse workout)
+        => new(
+            workout.Id,
+            workout.Starts,
+            workout.TypeId,
+            workout.Name,
+            workout.Summary is { } summary
+                ? new WahooWorkoutSummary(
+                    Number(summary.MovingSeconds),
+                    Number(summary.ElapsedSeconds),
+                    Number(summary.DistanceMeters),
+                    Number(summary.AscentMeters),
+                    Number(summary.HeartRateAverage),
+                    Number(summary.Tss),
+                    summary.TimeZone)
+                : null);
 
     private double? Number(string? text)
         => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)

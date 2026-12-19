@@ -22,12 +22,13 @@ public sealed class MaintenanceUrgencyComparer : IComparer<MaintenanceUrgency>
         return result == 0 ? x.Id.CompareTo(y.Id) : result;
     }
 
-    private int Rank(MaintenanceStatus status) => status switch
-    {
-        MaintenanceStatus.Due => 0,
-        MaintenanceStatus.DueSoon => 1,
-        MaintenanceStatus.Unknown => 2,
-        MaintenanceStatus.Ok => 3,
-        _ => 4,
-    };
+    private int Rank(MaintenanceStatus status)
+        => status switch
+        {
+            MaintenanceStatus.Due => 0,
+            MaintenanceStatus.DueSoon => 1,
+            MaintenanceStatus.Unknown => 2,
+            MaintenanceStatus.Ok => 3,
+            _ => 4,
+        };
 }

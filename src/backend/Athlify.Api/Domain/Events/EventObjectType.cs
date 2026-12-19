@@ -21,16 +21,13 @@ public static partial class EventObjectType
         descriptor.Ignore(x => x.Gadget);
     }
 
-    /// <summary>The bicycle or gadget the Event concerns; empty for an Event without equipment.</summary>
     public static async Task<Equipment?> GetEquipmentAsync(
         [Parent(requires: nameof(Event.BikeId) + "," + nameof(Event.GadgetId))] Event @event,
         EventEquipmentDataLoader equipment,
         CancellationToken cancellationToken)
-    {
-        return @event.BikeId is { } bikeId
+        => @event.BikeId is { } bikeId
             ? await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Bike, bikeId), cancellationToken)
             : @event.GadgetId is { } gadgetId
             ? await equipment.LoadAsync(new EquipmentKey(EquipmentKind.Gadget, gadgetId), cancellationToken)
             : null;
-    }
 }

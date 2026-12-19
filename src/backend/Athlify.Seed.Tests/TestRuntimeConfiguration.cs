@@ -14,7 +14,8 @@ internal sealed class TestRuntimeConfiguration(
     public string? DefaultConnectionName { get; } = defaultConnectionName;
     public IReadOnlyList<string> ConnectionNames => Connections.Keys.ToArray();
 
-    public string GetNamedConnection(string name) => Connections.TryGetValue(name, out var connection)
-        ? connection
-        : throw new SeedException($"Unknown connection '{name}'.");
+    public string GetNamedConnection(string name)
+        => Connections.TryGetValue(name, out var connection)
+            ? connection
+            : throw new SeedException($"Unknown connection '{name}'.");
 }

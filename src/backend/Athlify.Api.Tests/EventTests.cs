@@ -30,7 +30,8 @@ public class EventTests : WebApiTestBase
         string? endDate = null,
         string? bikeId = null,
         string? gadgetId = null,
-        params string[] tagIds) => new
+        params string[] tagIds)
+        => new
         {
             name,
             typeId,

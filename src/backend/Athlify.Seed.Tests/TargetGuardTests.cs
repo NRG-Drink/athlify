@@ -33,7 +33,8 @@ public class TargetGuardTests
     }
 
     [Test]
-    public async Task ForceAllowsRemoteHostsAndProduction() => await Assert.That(
+    public async Task ForceAllowsRemoteHostsAndProduction()
+        => await Assert.That(
             () => guard.EnsureWritable(DatabaseTarget.From("Host=db.example.com;Database=athlify"), "Production", force: true))
             .ThrowsNothing();
 

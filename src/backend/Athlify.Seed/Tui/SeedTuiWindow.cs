@@ -399,9 +399,10 @@ public sealed class SeedTuiWindow : Runnable
             WithPartialNotice);
     }
 
-    private string WithPartialNotice(string message) => currentProgress.Count == 0
-        ? message
-        : $"{message} Areas listed above were already committed.";
+    private string WithPartialNotice(string message)
+        => currentProgress.Count == 0
+            ? message
+            : $"{message} Areas listed above were already committed.";
 
     private async Task<IReadOnlyList<AreaResult>?> TryReadStatusAsync(SeedRequest completed)
     {
@@ -455,18 +456,19 @@ public sealed class SeedTuiWindow : Runnable
         };
     }
 
-    private SeedRequest CreateRequest(SeedVerb verb, IReadOnlyList<string> areas, bool reset, string user) => new(
-        verb,
-        areas,
-        SeedSize.Default,
-        SeedCommandLine.DefaultSeed,
-        DateOnly.FromDateTime(DateTime.UtcNow),
-        user,
-        Connection: null,
-        Reset: reset,
-        Force: false,
-        Yes: false,
-        ConnectionName: CurrentConnectionName());
+    private SeedRequest CreateRequest(SeedVerb verb, IReadOnlyList<string> areas, bool reset, string user)
+        => new(
+            verb,
+            areas,
+            SeedSize.Default,
+            SeedCommandLine.DefaultSeed,
+            DateOnly.FromDateTime(DateTime.UtcNow),
+            user,
+            Connection: null,
+            Reset: reset,
+            Force: false,
+            Yes: false,
+            ConnectionName: CurrentConnectionName());
 
     private void ShowTarget(SeedOperationPlan plan) => targetLabel.Text = $"DB: {plan.Target}\nUser: {plan.Request.User}";
 
@@ -477,14 +479,16 @@ public sealed class SeedTuiWindow : Runnable
 
     private SeedSize SelectedSize() => (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default);
 
-    private void ShowDescription() => descriptionLabel.Text = registry.Describe(
-        areaNames[areasList.SelectedItem ?? 0],
-        SeedVolumes.For(SelectedSize()));
+    private void ShowDescription()
+        => descriptionLabel.Text = registry.Describe(
+            areaNames[areasList.SelectedItem ?? 0],
+            SeedVolumes.For(SelectedSize()));
 
-    private IReadOnlyList<string> SelectedAreas() => areasList.GetAllMarkedItems()
-        .Where(index => index >= 0 && index < areaNames.Length)
-        .Select(index => areaNames[index])
-        .ToArray();
+    private IReadOnlyList<string> SelectedAreas()
+        => areasList.GetAllMarkedItems()
+            .Where(index => index >= 0 && index < areaNames.Length)
+            .Select(index => areaNames[index])
+            .ToArray();
 
     private bool ConfirmDestructive(SeedOperationPlan plan)
     {

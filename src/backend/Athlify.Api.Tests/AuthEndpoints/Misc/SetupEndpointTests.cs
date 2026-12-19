@@ -17,15 +17,16 @@ public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> 
 
     private string Token => fixture.Factory.Services.GetRequiredService<SetupState>().Token!;
 
-    private object ValidBody(string? token = null, string username = "ada", string password = Password) => new
-    {
-        token = token ?? Token,
-        username,
-        firstName = "Ada",
-        lastName = "Lovelace",
-        password,
-        language = "en",
-    };
+    private object ValidBody(string? token = null, string username = "ada", string password = Password)
+        => new
+        {
+            token = token ?? Token,
+            username,
+            firstName = "Ada",
+            lastName = "Lovelace",
+            password,
+            language = "en",
+        };
 
     private Task<HttpResponseMessage> PostSetupAsync(object body) => fixture.Client.PostAsJsonAsync("/auth/setup", body);
 

@@ -8,9 +8,10 @@ namespace Athlify.Api.Tests.AuthEndpoints.Misc;
 
 public sealed class SetupStateTests
 {
-    private static AthlifyDbContext NewDb() => new(
-        new DbContextOptionsBuilder<AthlifyDbContext>().UseInMemoryDatabase($"setup-state-{Guid.NewGuid()}").Options,
-        new AuthApiFactory.TestCurrentUser());
+    private static AthlifyDbContext NewDb()
+        => new(
+            new DbContextOptionsBuilder<AthlifyDbContext>().UseInMemoryDatabase($"setup-state-{Guid.NewGuid()}").Options,
+            new AuthApiFactory.TestCurrentUser());
 
     [Test]
     public async Task InitializeAsync_WithoutAdministrator_LogsTheTokenOnceAsAWarning()

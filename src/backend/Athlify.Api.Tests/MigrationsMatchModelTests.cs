@@ -44,7 +44,8 @@ public class MigrationsMatchModelTests
         await Assert.That(migratedPrice.GetScale()).IsEqualTo(Equipment.PriceScale);
     }
 
-    private static AthlifyDbContext CreateContext() => new(
-        new DbContextOptionsBuilder<AthlifyDbContext>().UseNpgsql("Host=unused").Options,
-        new NobodyIsSignedIn());
+    private static AthlifyDbContext CreateContext()
+        => new(
+            new DbContextOptionsBuilder<AthlifyDbContext>().UseNpgsql("Host=unused").Options,
+            new NobodyIsSignedIn());
 }

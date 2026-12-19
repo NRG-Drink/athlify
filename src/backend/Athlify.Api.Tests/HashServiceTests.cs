@@ -40,11 +40,13 @@ public class HashServiceTests
     }
 
     [Test]
-    public async Task VerifyPasswordAsksToRehashALegacyHash() => await Assert.That(_hashService.VerifyPassword("secret", LegacyHashOfSecret))
+    public async Task VerifyPasswordAsksToRehashALegacyHash()
+        => await Assert.That(_hashService.VerifyPassword("secret", LegacyHashOfSecret))
             .IsEqualTo(PasswordVerificationResult.SuccessRehashNeeded);
 
     [Test]
-    public async Task VerifyPasswordRejectsAnotherPasswordForALegacyHash() => await Assert.That(_hashService.VerifyPassword("Secret", LegacyHashOfSecret))
+    public async Task VerifyPasswordRejectsAnotherPasswordForALegacyHash()
+        => await Assert.That(_hashService.VerifyPassword("Secret", LegacyHashOfSecret))
             .IsEqualTo(PasswordVerificationResult.Failed);
 
     [Test]

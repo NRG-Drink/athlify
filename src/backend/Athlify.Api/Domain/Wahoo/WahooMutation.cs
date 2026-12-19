@@ -128,14 +128,15 @@ public sealed partial class WahooMutation
             .Where(t => t.SystemKey != null)
             .ToDictionaryAsync(t => t.SystemKey!, cancellationToken);
 
-    private static WahooRideValues Values(WahooRide ride, IReadOnlyDictionary<string, ActivityType> types) => new(
-        ride.WorkoutId.ToString(CultureInfo.InvariantCulture),
-        ride.Date,
-        types.GetValueOrDefault(ride.TypeKey),
-        ride.Time,
-        ride.Distance,
-        ride.ElevationGain,
-        ride.Name);
+    private static WahooRideValues Values(WahooRide ride, IReadOnlyDictionary<string, ActivityType> types)
+        => new(
+            ride.WorkoutId.ToString(CultureInfo.InvariantCulture),
+            ride.Date,
+            types.GetValueOrDefault(ride.TypeKey),
+            ride.Time,
+            ride.Distance,
+            ride.ElevationGain,
+            ride.Name);
 
     private static int RequireUser(ICurrentUser currentUser)
         => currentUser.UserId ?? throw DomainGraphQLException.NotAuthenticated();

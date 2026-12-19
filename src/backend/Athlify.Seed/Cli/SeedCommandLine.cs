@@ -47,9 +47,10 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         return command;
     }
 
-    private Task<int> OpenTuiAsync(ParseResult parseResult, CancellationToken cancellationToken) => tuiHost.RunAsync(
-        new SeedTuiOptions(parseResult.GetValue(user)!, parseResult.GetValue(connectionName)),
-        cancellationToken);
+    private Task<int> OpenTuiAsync(ParseResult parseResult, CancellationToken cancellationToken)
+        => tuiHost.RunAsync(
+            new SeedTuiOptions(parseResult.GetValue(user)!, parseResult.GetValue(connectionName)),
+            cancellationToken);
 
     private Command BuildSeed()
     {
@@ -130,18 +131,19 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         return command;
     }
 
-    private SeedRequest CreateRequest(SeedVerb verb, ParseResult parseResult, CommonOptions common) => new(
-        verb,
-        [],
-        SeedSize.Default,
-        DefaultSeed,
-        Today(),
-        parseResult.GetValue(user)!,
-        common.Connection(parseResult),
-        Reset: false,
-        common.Force(parseResult),
-        Yes: false,
-        parseResult.GetValue(connectionName));
+    private SeedRequest CreateRequest(SeedVerb verb, ParseResult parseResult, CommonOptions common)
+        => new(
+            verb,
+            [],
+            SeedSize.Default,
+            DefaultSeed,
+            Today(),
+            parseResult.GetValue(user)!,
+            common.Connection(parseResult),
+            Reset: false,
+            common.Force(parseResult),
+            Yes: false,
+            parseResult.GetValue(connectionName));
 
     private sealed class CommonOptions
     {
