@@ -130,6 +130,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
+**View bar** — The row of four chips that holds the controls of Dashboard, Activities,
+  Body-Stats and Events: the saved view (German "Ansicht"; on the Dashboard the
+  **Preset**), the period ("Zeitraum"), the filters ("Filter") and the display settings
+  ("Darstellung"). A chip names its setting and value and opens them in a popover, on a
+  phone in a sheet. On a phone the bar is a dock at the bottom of the screen.
+
 **Preset** — A saved view of the Dashboard, stored per user on the server: the filters
   (period or date range, activity types, tags, Grouping, the Compare mode with its
   Comparison range and the Dashboard layout), the sort of the overview table and the
@@ -139,6 +145,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   rest as it is. A new account starts with the **Initial presets**.
 
 **Display settings** — How a page shows its data, as opposed to which data it shows: on the
+  grid pages the columns and **Full width**, on the
   Dashboard the table columns (order, width, hidden, pinned), the charts with their metrics
   and chart types, and the table width. The browser remembers them and a saved view stores
   them; they are not part of the URL, so a shared link leaves the reader's own in place.
@@ -270,8 +277,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`data-model.md`](concept/data-model.md) and
   [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
-**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it with a toggle in the table
-  toolbar, which shows from 1280 px; the browser remembers it per page, and a Saved View also
+**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it in the "Darstellung" chip of the
+  **View bar**, from 1280 px; the browser remembers it per page, and a Saved View also
   stores it. Views saved earlier leave the width as it is. See
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
 
@@ -427,15 +434,15 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     content is an opaque JSON payload that the frontend owns and versions
     ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)); a date filter
     stores a Relative date as the expression, not as the date it resolved to, so
-    the view shows the new window when it is opened later. The toolbar
-    always shows New, Copy, Save, Reset and Delete, each enabled only where it
+    the view shows the new window when it is opened later. The view chip of the
+    **View bar** always offers New, Copy, Save, Reset and Delete, each enabled only where it
     applies: New stores the current state under a name, Copy duplicates the
     selected view with a "copy" suffix in the user language, Reset drops the
     changes and shows the view as stored (only while modified), Save replaces the
     selected view with the current filters and table layout (the name can be
     changed in the same dialog) and Delete asks for a confirmation. Choosing
     "no view" resets all filters and the table. The selected view stays
-    selected; the select marks it as modified while the page differs from it,
+    selected; the view chip marks it as changed while the page differs from it,
     and choosing another view then asks before the changes are dropped. Leaving
     the page does not, because the current filters are remembered in the browser.
 

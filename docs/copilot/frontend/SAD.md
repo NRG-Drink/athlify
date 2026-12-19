@@ -67,7 +67,7 @@ Wahoo connection (`features/wahoo/`): their app credentials, connecting,
 checking the connection on request and disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
 connection once and removes the query
 ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooSyncAction` in the
-Activities toolbar and the connected panel open `WahooSyncDialog` (preview,
+Activities view bar and the connected panel open `WahooSyncDialog` (preview,
 duplicate decisions, result). The action loads its own status inside a silent
 boundary, so it never delays or breaks the grid, and the grid reloads its rows
 after an import. Administrators
@@ -88,7 +88,7 @@ src/frontend/athlify/src/
 ├── app/              # views without a domain (NotFoundPage, RouteErrorPage)
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
-├── components/       # domain-free building blocks (Page, QueryBoundary, ControlsPanel,
+├── components/       # domain-free building blocks (Page, QueryBoundary, view-bar/,
 │                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, Wordmark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
@@ -398,9 +398,7 @@ reference is `src/features/body-stats/`.
   in `athlify.bodyStats.extra.v1`. The older `metric` and `chartGrouping` URL
   parameters are only read: they win for that link, are never remembered, and
   choosing in the UI removes them. The
-  browser remembers whether the chart is open, the user's choice to open or
-  fold the filter panel (`controlsOpen`, `null` until chosen, then the panel
-  starts folded below `md`). A `metric`
+  browser remembers whether the chart is open. A `metric`
   that an older version stored there becomes the selection of an account that
   has not chosen yet.
 - **Formatting:** numbers, units and dates come from `useFormat()` in the active
@@ -437,19 +435,33 @@ reference is `src/features/body-stats/`.
   updates (with an optional new name) or deletes them through Relay mutations. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
-  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every toolbar
-  renders the same `SavedViewPicker`, one bordered `fieldset` with a legend and a single
-  non-wrapping line (select with a "no view" option and the
-  always visible buttons New, Copy, Save, Reset and Delete; New and Save open a
-  `FormDialog`, Delete a `ConfirmDialog`) with its own texts, and
-  `SavedViewsFeedback` for the load-error (with retry) and change-error states
-  plus a polite status region that announces a change.
+  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every data page
+  renders the same `ViewBar` (below): its view chip lists the views with a "no
+  view" entry and the buttons New, Copy, Save, Reset and Delete (New and Save
+  open a `FormDialog`, Delete a `ConfirmDialog`, choosing another view while
+  changed asks first) with the page's own texts, and
+  `SavedViewsFeedback` shows the load-error (with retry) and change-error
+  states plus a polite status region that announces a change.
   `usePageViews` builds the controls for a page from its saved views,
   the current view state and how to show and reset it (Activities, the grid
   pages and the Dashboard share it). `useChosenSavedView` keeps the picked view
   selected while the page drifts from it and reports `isModified`. Leaving the
   page loses nothing, because the filters stay in the browser
   (`useRememberedSearch`); only choosing another view asks first.
+- **View bar:** `components/view-bar/ViewBar` shows a data page's controls as
+  four chips (saved view, period, filter, display); each page passes the value
+  and the contents of the last three. Grid pages use `GridViewBar`
+  (`components/ag-grid/`), the Dashboard `DashboardViewBar`. From `sm` the chips
+  are one row under the header; on the phone `ViewBarDock` fixes them to the
+  bottom and reserves that height in `--page-bottom-space`, which `AppLayout`
+  and the toaster read. The layout is chosen in JavaScript (`useDockedLayout`),
+  so only one of the two is mounted.
+- **Page actions:** state such as "is a row being created" lives in the grid,
+  but its button belongs beside the chips or in the phone header. `PageActions`
+  (`layouts/`) renders its children into one DOM node and moves that node to the
+  mounted `PageActionsTarget` of its slot (`header` or `primary`), so the
+  buttons stay mounted when the layout changes. Without a target or provider
+  they render where they are declared. `order` sorts actions within one slot.
 - **Grid page state:** Activities, Events and the Body-Stats history share
   `useGridPageState`. Each page gives a config with a `GridUrlFormat`, which
   reads and writes its URL parameters: `createFlatGridUrlFormat` for Events and
@@ -473,12 +485,12 @@ reference is `src/features/body-stats/`.
   views are presets of URL query state and column layout stored per user;
   column visibility, order, width and pinning are also saved locally. A saved view
   also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
-  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the grid toolbar toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
-  preserves sort and layout, while Reset Table restores defaults. A newly
+  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the "Darstellung" chip toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
+  preserves sort and layout, while choosing "no view" restores the defaults. A newly
   created Activity is temporarily pinned above the server results until
   unpinned. Users can also pin multiple existing rows and unpin them
-  independently. The shared `GridColumnPicker` provides visibility controls on both
-  grid pages. `AgGridTable` owns the accessible region, busy state and theme;
+  independently. The "Darstellung" chip provides the column visibility controls on every
+  grid page. `AgGridTable` owns the accessible region, busy state and theme;
   each domain grid retains its own columns, renderers, filters and row actions.
 - **Dialogs:** `FormDialog` (a bottom sheet on phones) and `ConfirmDialog`
   (`alertdialog`, Cancel focused). Neither can be dismissed while a request is
