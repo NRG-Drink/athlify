@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
-import type { Environment, GraphQLTaggedNode, OperationType } from 'relay-runtime'
-import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
+import { graphql, useRelayEnvironment } from 'react-relay'
+import type { Environment } from 'relay-runtime'
 import type { ActivityRow, BodyMetricKey, BodyRow } from '../../lib/aggregate'
 import { CTL_DAYS } from '../../lib/fitness'
 import { localDateKey, type DateRange } from '../../lib/period'
+import { fetchAllPages } from '../../relay/fetchAllPages'
 import { ALL_SINCE } from './useDashboardPageState'
 import { activityFiltersToWhere, type ActivityFilters } from '../activities/activityFilters'
 import { bodyFieldVariables } from '../body-stats/bodyFieldVariables'
@@ -109,47 +109,6 @@ export interface DashboardData {
 
 export type LoadState<T> =
   { status: 'loading' } | { status: 'failed' } | { status: 'ready'; data: T }
-
-interface Connection<T> {
-  nodes: ReadonlyArray<T> | null | undefined
-  pageInfo: { endCursor: string | null | undefined; hasNextPage: boolean }
-}
-
-async function loadAll<T>(
-  loadPage: (after: string | null) => Promise<Connection<T> | undefined | null>,
-): Promise<T[]> {
-  const rows: T[] = []
-  let after: string | null = null
-  for (;;) {
-    const connection: Connection<T> | undefined | null = await loadPage(after)
-    if (!connection) throw new Error('The dashboard request returned no connection.')
-    rows.push(...(connection.nodes ?? []))
-    if (!connection.pageInfo.hasNextPage || !connection.pageInfo.endCursor) return rows
-    after = connection.pageInfo.endCursor
-  }
-}
-
-const network = { fetchPolicy: 'network-only' } as const
-
-/** Fetches every page of a connection, oldest first, past the cache. */
-export function fetchAllPages<Q extends OperationType, T>(
-  environment: Environment,
-  query: GraphQLTaggedNode,
-  where: Q['variables'] extends { where?: infer W } ? W | undefined : never,
-  selectConnection: (response: Q['response']) => Connection<T> | undefined | null,
-  /** Further variables of the query, the same for every page. */
-  variables: object = {},
-): Promise<T[]> {
-  return loadAll(async (after) => {
-    const response = await fetchQuery<Q>(
-      environment,
-      query,
-      { ...variables, first: CHART_PAGE_SIZE, after, where } as Q['variables'],
-      network,
-    ).toPromise()
-    return response ? selectConnection(response) : undefined
-  })
-}
 
 function shiftDays(dateKey: string, days: number): Date {
   const [year, month, day] = dateKey.split('-').map(Number)
@@ -359,12 +318,15 @@ export function useDashboardBodyStats(
   fields: readonly BodyMetricKey[],
   refreshKey: number,
 ) {
-  const asked = useRequestedBodyFields(fields, JSON.stringify({ range, refreshKey }))
-  return useSource<BodyStatsRequest, DashboardBodyData>(
+  const [failed, setFailed] = useState(false)
+  const asked = useRequestedBodyFields(fields, JSON.stringify({ range, refreshKey }), failed)
+  const source = useSource<BodyStatsRequest, DashboardBodyData>(
     range && { range, fields: asked ?? fields },
     loadBodyStats,
     refreshKey,
   )
+  if (failed !== (source.status === 'failed')) setFailed(source.status === 'failed')
+  return source
 }
 
 /** The events overlapping the range, reloaded only when the range changes. */

@@ -5,7 +5,7 @@ import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats/bodyStatsPreferences'
 import { dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import { mockGridViewport } from '../../utils/gridViewport'
-import { renderWithRelay } from '../../utils/relay'
+import { graphqlError, renderWithRelay } from '../../utils/relay'
 import { openChip } from '../../utils/viewBar'
 
 const QUERY = 'useBodyStatsOverviewQuery'
@@ -167,6 +167,25 @@ describe('BodyStatsPage', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
       expect(await chart(/^Diagramm: Gewicht, (?!Knochenmasse)/)).toBeInTheDocument()
       expect(calls(CHART)).toHaveLength(2)
+    })
+
+    it('loads again when a measurement is deselected after a load failed', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const { user } = page(
+        () => okQuery(),
+        '/body-stats',
+        seed,
+        (_operation, variables) =>
+          (variables as { bone: boolean }).bone ? graphqlError('UNEXPECTED') : chartPage(seed),
+      )
+      await chart(/^Diagramm: Gewicht, /)
+
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Knochenmasse' }))
+      await waitFor(() => expect(screen.queryByRole('img', { name: /^Diagramm: / })).toBeNull())
+      await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
+
+      expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
     })
 
     it('keeps loading pages until the whole history is in the chart', async () => {

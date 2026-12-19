@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
-import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
+import { graphql, useRelayEnvironment } from 'react-relay'
 import type { BodyMetricKey, BodyRow } from '../../lib/aggregate'
+import { fetchAllPages } from '../../relay/fetchAllPages'
 import type {
   BodyStatsChartPageQuery,
   BodyStatsFilterInput,
@@ -69,7 +69,11 @@ export function useBodyStatsChartRows(
   const environment = useRelayEnvironment()
   const [retryCount, setRetryCount] = useState(0)
   const [result, setResult] = useState<LoadResult>(NOTHING_LOADED)
-  const asked = useRequestedBodyFields(fields, JSON.stringify({ where, refreshKey }))
+  const asked = useRequestedBodyFields(
+    fields,
+    JSON.stringify({ where, refreshKey }),
+    result.status === 'failed',
+  )
   const requestKey = asked === undefined ? undefined : JSON.stringify({ where, fields: asked })
 
   useEffect(() => {
@@ -80,32 +84,13 @@ export function useBodyStatsChartRows(
       fields: BodyMetricKey[]
     }
 
-    async function loadAll(): Promise<Row[]> {
-      const rows: Row[] = []
-      let after: string | null = null
-      for (;;) {
-        const response: BodyStatsChartPageQuery['response'] | undefined =
-          await fetchQuery<BodyStatsChartPageQuery>(
-            environment,
-            chartPageQuery,
-            {
-              ...bodyFieldVariables(request.fields),
-              first: CHART_PAGE_SIZE,
-              after,
-              where: request.where,
-            },
-            { fetchPolicy: 'network-only' },
-          ).toPromise()
-        const connection: BodyStatsChartPageQuery['response']['bodyStats'] | undefined =
-          response?.bodyStats
-        if (!connection) throw new Error('The body stats chart request returned no connection.')
-        rows.push(...(connection.nodes ?? []))
-        if (!connection.pageInfo.hasNextPage || !connection.pageInfo.endCursor) return rows
-        after = connection.pageInfo.endCursor
-      }
-    }
-
-    loadAll().then(
+    fetchAllPages<BodyStatsChartPageQuery, Row>(
+      environment,
+      chartPageQuery,
+      request.where,
+      (response) => response.bodyStats,
+      bodyFieldVariables(request.fields),
+    ).then(
       (rows) => {
         if (!cancelled) {
           setResult({ status: 'ready', rows: toRows(rows), fields: request.fields })
