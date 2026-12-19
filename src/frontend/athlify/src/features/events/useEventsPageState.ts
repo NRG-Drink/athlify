@@ -1,3 +1,4 @@
+import { createFlatGridUrlFormat } from '../../components/ag-grid/createFlatGridUrlFormat'
 import {
   useGridPageState,
   type GridPageFilterControls,
@@ -43,8 +44,8 @@ function buildEventsWhere({
 }
 
 const config: GridPageStateConfig<EventsColumnState, EventFilterInput> = {
-  codec: eventsGridStateCodec,
-  urlParams: { quick: 'q', from: 'from', to: 'to' },
+  url: createFlatGridUrlFormat(eventsGridStateCodec, { quick: 'q', from: 'from', to: 'to' }),
+  savedView: eventsGridStateCodec.savedView,
   columnStorageKey: EVENTS_COLUMN_STORAGE_KEY,
   searchStorageKey: 'athlify.events.search.v1',
   viewStorageKey: 'athlify.events.view.v1',

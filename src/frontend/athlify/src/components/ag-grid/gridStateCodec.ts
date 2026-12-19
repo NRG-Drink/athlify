@@ -100,6 +100,22 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
   return { parse, parseValue, serialize }
 }
 
+/** The stored form of a grid page's filters; `parseGrid` keeps the filters the grid knows. */
+export function createGridFiltersCodec(
+  parseGrid: (raw: unknown) => GridFilterModel,
+): ValueCodec<GridFilters> {
+  return {
+    parse: (raw) =>
+      isRecord(raw) &&
+      typeof raw.quick === 'string' &&
+      typeof raw.from === 'string' &&
+      typeof raw.to === 'string'
+        ? { quick: raw.quick, from: raw.from, to: raw.to, grid: parseGrid(raw.grid) }
+        : undefined,
+    serialize: (filters) => filters,
+  }
+}
+
 /** Reads and writes the filter model, sort model, column state and saved-view payload of one grid. */
 export function createGridStateCodec<
   TColumnState extends GridColumnState = GridColumnState,
@@ -201,25 +217,9 @@ export function createGridStateCodec<
     return next
   }
 
-  const filtersCodec: ValueCodec<GridFilters> = {
-    parse: (raw) =>
-      isRecord(raw) &&
-      typeof raw.quick === 'string' &&
-      typeof raw.from === 'string' &&
-      typeof raw.to === 'string'
-        ? {
-            quick: raw.quick,
-            from: raw.from,
-            to: raw.to,
-            grid: parseFilterModelValue(raw.grid),
-          }
-        : undefined,
-    serialize: (filters) => filters,
-  }
-
   const savedView = createPageViewCodec<GridFilters, TExtra, TColumnState>({
     version: gridSavedViewVersion,
-    filters: filtersCodec,
+    filters: createGridFiltersCodec(parseFilterModelValue),
     parseColumns: columns.parseValue,
     parseSort: parseSortModelValue,
     extra,

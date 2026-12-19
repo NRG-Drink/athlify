@@ -1,8 +1,7 @@
 import { MERGE_PARAM } from './activityMerge'
 import { Button, Stack } from '@chakra-ui/react'
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { useSearchParams } from 'react-router-dom'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuRotateCcw } from 'react-icons/lu'
@@ -105,11 +104,6 @@ interface ContentProps {
 
 function ActivitiesContent({ fetchKey }: ContentProps) {
   const { t } = useTranslation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const replaceParams = useCallback(
-    (next: URLSearchParams) => setSearchParams(next, { replace: true }),
-    [setSearchParams],
-  )
   const queryData = useLazyLoadQuery<ActivitiesPageQuery>(
     pageQuery,
     {},
@@ -120,7 +114,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
     () => ({ typeIds: knownIds(queryData.activityTypes), tagIds: knownIds(queryData.tags) }),
     [queryData.activityTypes, queryData.tags],
   )
-  const pageState = useActivitiesPageState(searchParams, replaceParams, known)
+  const pageState = useActivitiesPageState(known)
   const { query } = pageState
   const tagMutation = useCreateTag(queryData.tags?.__id)
 

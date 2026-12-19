@@ -65,17 +65,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+function knownGridFilters(parsed: unknown): ActivityGridFilterModel {
+  if (!isRecord(parsed)) return {}
+  return Object.fromEntries(
+    Object.entries(parsed).filter(
+      ([key, value]) => gridFilterColumnIds.includes(key as GridFilterColumn) && isRecord(value),
+    ),
+  )
+}
+
 function parseGridFilters(raw: string | null): ActivityGridFilterModel {
   if (!raw) return {}
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!isRecord(parsed)) return {}
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
-        ([key, value]) =>
-          gridFilterColumnIds.includes(key as GridFilterColumn) && isRecord(value),
-      ),
-    )
+    return knownGridFilters(JSON.parse(raw))
   } catch {
     return {}
   }
@@ -373,4 +375,22 @@ export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'grid
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
   if (query.filters.winds?.length) model.wind = { values: query.filters.winds.map(String) }
   return model
+}
+
+/** A stored grid filter model, checklists included, without filters this page does not know. */
+export function parseActivityFilterModelValue(raw: unknown): ActivityGridFilterModel {
+  if (!isRecord(raw)) return {}
+  const { filters, gridFilters } = splitActivityFilterModel(raw)
+  return activityFilterModel({ filters, gridFilters: knownGridFilters(gridFilters) })
+}
+
+/** A stored sort model; without a usable entry it is the default sort. */
+export function parseActivitySortValue(raw: unknown): ActivitySort {
+  const items = (Array.isArray(raw) ? raw : []).flatMap((item: unknown): ActivitySort => {
+    if (!isRecord(item) || typeof item.colId !== 'string') return []
+    if (!activitySortColumns.includes(item.colId as ActivitySortColumn)) return []
+    if (item.sort !== 'asc' && item.sort !== 'desc') return []
+    return [{ colId: item.colId, sort: item.sort }]
+  })
+  return items.length > 0 ? items : defaultActivitySort
 }

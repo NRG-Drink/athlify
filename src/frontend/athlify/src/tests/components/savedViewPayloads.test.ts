@@ -25,32 +25,56 @@ const bodyStatsPayload = {
 }
 
 const activitiesPayload = {
-  query: 'type=1&q=a&from=2026-01-01&sort=-distance',
+  filters: {
+    quick: 'a',
+    from: '2026-01-01',
+    to: '',
+    grid: { type: { values: ['1'] } },
+  },
+  sort: [{ colId: 'distance', sort: 'desc' }],
   columns: [{ colId: 'name', width: 200, hide: false, pinned: null }],
+}
+
+const activitiesVersion1Payload = {
+  query: 'type=1&q=a&from=2026-01-01&sort=-distance',
+  columns: activitiesPayload.columns,
 }
 
 const dashboardPayload = { search: 'period=42d&group=day' }
 
 const stored = [
-  { scope: 'events', codec: eventsGridStateCodec.savedView, payload: eventsPayload },
-  { scope: 'body stats', codec: bodyStatsGridStateCodec.savedView, payload: bodyStatsPayload },
-  { scope: 'activities', codec: activitiesSavedViewCodec, payload: activitiesPayload },
-  { scope: 'dashboard', codec: dashboardViewCodec, payload: dashboardPayload },
+  { scope: 'events', codec: eventsGridStateCodec.savedView, version: 1, payload: eventsPayload },
+  {
+    scope: 'body stats',
+    codec: bodyStatsGridStateCodec.savedView,
+    version: 1,
+    payload: bodyStatsPayload,
+  },
+  { scope: 'activities', codec: activitiesSavedViewCodec, version: 2, payload: activitiesPayload },
+  { scope: 'dashboard', codec: dashboardViewCodec, version: 1, payload: dashboardPayload },
 ]
 
 describe('saved view payloads stored today', () => {
-  for (const { scope, codec, payload } of stored) {
+  for (const { scope, codec, version, payload } of stored) {
     for (const fullWidth of [undefined, true]) {
       if (scope === 'dashboard' && fullWidth) continue
       const data = fullWidth ? { ...payload, fullWidth } : payload
       it(`reads and writes the ${scope} payload${fullWidth ? ' with full width' : ''}`, () => {
-        const parsed = codec.parse(data, 1)
+        const parsed = codec.parse(data, version)
 
         expect(parsed).not.toBeNull()
         expect(codec.serialize(parsed as never)).toEqual(data)
       })
     }
   }
+
+  it('reads version 1 of the activities payload as the current one', () => {
+    for (const fullWidth of [undefined, true]) {
+      const parsed = activitiesSavedViewCodec.parse({ ...activitiesVersion1Payload, fullWidth }, 1)
+
+      expect(parsed).toEqual(activitiesSavedViewCodec.parse({ ...activitiesPayload, fullWidth }, 2))
+    }
+  })
 
   it('reads no payload of a version a page does not know', () => {
     for (const { codec, payload } of stored) expect(codec.parse(payload, 99)).toBeNull()

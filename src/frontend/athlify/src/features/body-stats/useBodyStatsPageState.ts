@@ -1,3 +1,4 @@
+import { createFlatGridUrlFormat } from '../../components/ag-grid/createFlatGridUrlFormat'
 import {
   useGridPageState,
   type GridPageExtra,
@@ -46,12 +47,12 @@ const config: GridPageStateConfig<
   BodyStatsFilterInput,
   BodyStatsChartSelection
 > = {
-  codec: bodyStatsGridStateCodec,
-  urlParams: {
+  url: createFlatGridUrlFormat(bodyStatsGridStateCodec, {
     quick: BODY_STATS_QUICK_PARAM,
     from: BODY_STATS_FROM_PARAM,
     to: BODY_STATS_TO_PARAM,
-  },
+  }),
+  savedView: bodyStatsGridStateCodec.savedView,
   columnStorageKey: BODY_STATS_COLUMN_STORAGE_KEY,
   searchStorageKey: 'athlify.bodyStats.search.v1',
   viewStorageKey: 'athlify.bodyStats.view.v1',

@@ -1,162 +1,71 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-  activityFilterModel,
-  applyActivityQuery,
-  defaultActivitySort,
-  splitActivityFilterModel,
-  type ActivityGridFilterModel,
-  type ActivitySort,
-} from './activityQuery'
-import { pruneActivityFilters, type KnownActivityIds } from './activityFilters'
-import {
-  ACTIVITIES_SEARCH_STORAGE_KEY,
-  useActivityFilterState,
-  type ReplaceParams,
-} from './useActivityFilterState'
+  useGridPageState,
+  type GridPageStateConfig,
+} from '../../components/ag-grid/useGridPageState'
+import { localDateKey, yearStartKey } from '../../lib/period'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesSavedViewCodec,
   type ActivitiesColumnState,
-  type ActivitiesSavedView,
 } from './ActivitiesGridState'
-import { stableStringify } from '../../components/saved-views/stableStringify'
-import { usePageViews } from '../../components/saved-views/usePageViews'
-import { usePageFullWidth } from '../../layouts/usePageFullWidth'
-import { localDateKey, yearStartKey } from '../../lib/period'
+import {
+  pruneActivityFilters,
+  setActivityFilterValues,
+  type ActivityFilterKey,
+  type KnownActivityIds,
+} from './activityFilters'
+import { activityFilterModel, parseActivityQuery, splitActivityFilterModel } from './activityQuery'
+import { activitiesUrlFormat } from './activitiesUrlFormat'
+import { MERGE_PARAM } from './activityMerge'
+import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
 
-const ACTIVITIES_VIEW_STORAGE_KEY = 'athlify.activities.view.v1'
+const config: GridPageStateConfig<ActivitiesColumnState, never> = {
+  url: activitiesUrlFormat,
+  savedView: activitiesSavedViewCodec,
+  columnStorageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
+  searchStorageKey: ACTIVITIES_SEARCH_STORAGE_KEY,
+  ignoredSearchParams: [MERGE_PARAM],
+  viewStorageKey: 'athlify.activities.view.v1',
+  savedViewScope: 'ACTIVITIES',
+  storageLabel: 'Activities',
+  widthKey: 'activities',
+  yearToDate: (now) => ({ from: yearStartKey(now), to: localDateKey(now) }),
+}
 
-export function useActivitiesPageState(
-  searchParams: URLSearchParams,
-  replaceParams: ReplaceParams,
-  known: KnownActivityIds,
-) {
-  const {
-    query,
-    currentQuery,
-    changeQuery,
-    quickFilter,
-    onQuickFilterChange,
-    showWrittenValue,
-    onActivityFilterChange,
-  } = useActivityFilterState(searchParams, replaceParams, ACTIVITIES_SEARCH_STORAGE_KEY, known)
-  const filterModel = useMemo(() => activityFilterModel(query), [query])
-  const [columnState, setColumnState] = useState<ActivitiesColumnState[]>([])
-  const [resetTableVersion, setResetTableVersion] = useState(0)
-  const [fullWidth, setFullWidth] = usePageFullWidth('activities')
-
-  const onFromFilterChange = useCallback(
-    (fromFilter: string) => changeQuery({ ...currentQuery, fromFilter }),
-    [changeQuery, currentQuery],
-  )
-  const onToFilterChange = useCallback(
-    (toFilter: string) => changeQuery({ ...currentQuery, toFilter }),
-    [changeQuery, currentQuery],
-  )
-  const onFilterYearToDate = useCallback(() => {
-    const now = new Date()
-    const fromFilter = yearStartKey(now)
-    changeQuery({ ...currentQuery, fromFilter, toFilter: localDateKey(now) })
-  }, [changeQuery, currentQuery])
-
-  const onResetFilters = useCallback(() => {
-    showWrittenValue('')
-    changeQuery({
-      ...currentQuery,
-      filters: {},
-      gridFilters: {},
-      quickFilter: '',
-      fromFilter: '',
-      toFilter: '',
-    })
-  }, [changeQuery, currentQuery, showWrittenValue])
-
-  const onResetTable = useCallback(() => {
-    showWrittenValue('')
-    setColumnState([])
-    setResetTableVersion((version) => version + 1)
-    try {
-      window.localStorage.removeItem(ACTIVITIES_COLUMN_STORAGE_KEY)
-    } catch (error) {
-      console.error('Could not reset Activities column preferences.', error)
-    }
-    changeQuery({
-      filters: {},
-      gridFilters: {},
-      quickFilter: '',
-      fromFilter: '',
-      toFilter: '',
-      sort: defaultActivitySort,
-    })
-  }, [changeQuery, showWrittenValue])
-
-  const onGridStateChange = useCallback(
-    (model: ActivityGridFilterModel, sort: ActivitySort) => {
-      const split = splitActivityFilterModel(model)
-      changeQuery({ ...currentQuery, ...split, sort })
+/** The Activities table's filters and saved views: the shared grid page state plus the checklists. */
+export function useActivitiesPageState(known: KnownActivityIds) {
+  const pruneGridFilters = useCallback(
+    (model: Record<string, unknown>) => {
+      const { filters, gridFilters } = splitActivityFilterModel(model)
+      const pruned = pruneActivityFilters(filters, known)
+      return pruned === filters ? model : activityFilterModel({ filters: pruned, gridFilters })
     },
-    [changeQuery, currentQuery],
-  )
-  const existing = useCallback(
-    (view: ActivitiesSavedView) => ({
-      ...view.query,
-      filters: pruneActivityFilters(view.query.filters, known),
-    }),
     [known],
   )
-  const applyView = useCallback(
-    (view: ActivitiesSavedView) => {
-      showWrittenValue(view.query.quickFilter)
-      setColumnState(view.columns)
-      if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
-      changeQuery(existing(view))
+  const state = useGridPageState(config, undefined, pruneGridFilters)
+  const [searchParams] = useSearchParams()
+  const query = useMemo(() => {
+    const parsed = parseActivityQuery(searchParams)
+    const filters = pruneActivityFilters(parsed.filters, known)
+    return filters === parsed.filters ? parsed : { ...parsed, filters }
+  }, [searchParams, known])
+  const { onGridStateChange, filterModel } = state
+
+  const onActivityFilterChange = useCallback(
+    (key: ActivityFilterKey, values: string[]) => {
+      const { gridFilters } = splitActivityFilterModel(filterModel)
+      const filters = setActivityFilterValues(query.filters, key, values)
+      onGridStateChange(activityFilterModel({ filters, gridFilters }), query.sort)
     },
-    [changeQuery, existing, setFullWidth, showWrittenValue],
+    [filterModel, onGridStateChange, query],
   )
-  const viewMatches = useCallback(
-    (view: ActivitiesSavedView) =>
-      applyActivityQuery(new URLSearchParams(), existing(view)).toString() ===
-        applyActivityQuery(new URLSearchParams(), currentQuery).toString() &&
-      stableStringify(view.columns) === stableStringify(columnState) &&
-      (view.fullWidth === undefined || view.fullWidth === fullWidth),
-    [columnState, currentQuery, existing, fullWidth],
-  )
-  const currentView = useMemo(
-    () =>
-      columnState.length > 0 ? { query: currentQuery, columns: columnState, fullWidth } : undefined,
-    [columnState, currentQuery, fullWidth],
-  )
-  const views = usePageViews({
-    scope: 'ACTIVITIES',
-    codec: activitiesSavedViewCodec,
-    storageKey: ACTIVITIES_VIEW_STORAGE_KEY,
-    current: currentView,
-    matches: viewMatches,
-    apply: applyView,
-    reset: onResetTable,
-  })
 
   return {
+    ...state,
     query,
-    filterModel,
-    columnState,
-    resetTableVersion,
-    onColumnStateChange: setColumnState,
-    onGridStateChange,
-    filters: {
-      quickFilter,
-      fromFilter: query.fromFilter,
-      toFilter: query.toFilter,
-      columnFilterCount: Object.keys(filterModel).length,
-      activityFilters: currentQuery.filters,
-      onQuickFilterChange,
-      onFromFilterChange,
-      onToFilterChange,
-      onFilterYearToDate,
-      onResetFilters,
-      onActivityFilterChange,
-    },
-    views,
+    filters: { ...state.filters, activityFilters: query.filters, onActivityFilterChange },
   }
 }
 

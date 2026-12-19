@@ -420,7 +420,7 @@ reference is `src/features/body-stats/`.
   builder resolves at build time (`dayStartIso`/`dayEndIso`, the Activities
   `localDayBounds`, the Events date filter, `validateDateRange`), so the URL,
   the grid filter model and Saved views keep the expression and the API only gets
-  absolute values; Saved view payloads stay at version 1. The Dashboard state
+  absolute values, so a saved view needs no new payload version for it. The Dashboard state
   exposes the resolved `range` and the stored `rangeInput`. `RelativeDateField`
   is the shared input (absolute calendar or expression with preview), and
   `GridDateFilter` replaces `agDateColumnFilter` because AG Grid's date
@@ -443,6 +443,11 @@ reference is `src/features/body-stats/`.
   selected while the page drifts from it and reports `isModified`. Leaving the
   page loses nothing, because the filters stay in the browser
   (`useRememberedSearch`); only choosing another view asks first.
+- **Grid page state:** Activities, Events and the Body-Stats history share
+  `useGridPageState`. Each page gives a config with a `GridUrlFormat`, which
+  reads and writes its URL parameters: `createFlatGridUrlFormat` for Events and
+  Body-Stats, `activitiesUrlFormat` (built on `activityQuery.ts`, which the
+  calendar uses too) for Activities.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and
