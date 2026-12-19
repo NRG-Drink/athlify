@@ -156,8 +156,6 @@
         "atl": "Fatigue (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
-          "open": "Columns",
-          "label": "Overview columns",
           "reset": "Reset columns"
         },
         "columnHints": {
@@ -187,7 +185,8 @@
       "openMenuWithDue_other": "Open menu, {{count}} maintenance intervals due",
       "closeMenu": "Close menu",
       "userMenu": "User menu",
-      "colorMode": "Toggle color mode"
+      "colorMode": "Toggle color mode",
+      "fullWidth": "Full screen width"
     },
     "page": {
       "loading": "Loading …",
@@ -727,10 +726,6 @@
         "saveTitle": "Save view",
         "group": "View"
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "gridFilter": {
         "type": "Filter type",
         "none": "No filter",
@@ -1120,10 +1115,6 @@
           "after": "After"
         }
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "pin": {
         "pinRow": "Pin measurement",
         "unpinRow": "Unpin measurement"
@@ -1195,10 +1186,6 @@
         "success": "Event added.",
         "failed": "Could not add event."
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
       "columns": {
         "actions": "Actions",
         "id": "ID",
@@ -1262,8 +1249,7 @@
       "moreOptions": "Only the first options are shown."
     },
     "savedViews": {
-      "copySuffix": "copy",
-      "filterGroup": "Filters"
+      "copySuffix": "copy"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1322,7 +1308,6 @@
       },
       "sync": {
         "action": "Synchronize Wahoo",
-        "shortAction": "Sync",
         "now": "Synchronize",
         "connect": "Connect Wahoo",
         "details": "Details",
@@ -1429,17 +1414,31 @@
       "new": "New event type"
     },
     "pageControls": {
-      "title": "Views & filters",
       "quickFilter": "Quick filter",
       "from": "From",
       "to": "To",
-      "filterActions": "Filter actions",
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
       "invalidDate": "Enter a valid date.",
-      "noRows": "No entries",
-      "activeFilters_one": "{{count}} active filter",
-      "activeFilters_other": "{{count}} active filters"
+      "noRows": "No entries"
+    },
+    "viewBar": {
+      "period": "Period",
+      "filter": "Filter",
+      "display": "Display",
+      "none": "None",
+      "all": "All",
+      "columns": "Columns",
+      "activeCount_one": "{{count}} active",
+      "activeCount_other": "{{count}} active",
+      "columnCount_one": "{{count}} column",
+      "columnCount_other": "{{count}} columns",
+      "groupedBy": "by {{grouping}}",
+      "since": "from {{date}}",
+      "until": "until {{date}}",
+      "range": "{{from}} – {{to}}",
+      "headerFilters": "Column filters",
+      "removeFilter": "Remove filter {{column}}"
     }
   }
 }

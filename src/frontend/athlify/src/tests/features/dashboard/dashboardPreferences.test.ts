@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 import {
   addChart,
   clampTableWidth,
-  parseDashboardPreferences,
+  parseDashboardExtra,
   removeChart,
 } from '../../../features/dashboard/dashboardPreferences'
 
 const tableWidthOf = (stored: unknown) =>
-  parseDashboardPreferences(JSON.stringify({ tableWidth: stored })).tableWidth
+  parseDashboardExtra(JSON.stringify({ tableWidth: stored })).tableWidth
 
 describe('dashboard table width preference', () => {
   it('defaults to 40 percent', () => {
-    expect(parseDashboardPreferences(null).tableWidth).toBe(40)
+    expect(parseDashboardExtra(null).tableWidth).toBe(40)
     expect(tableWidthOf(undefined)).toBe(40)
   })
 
@@ -34,11 +34,11 @@ describe('dashboard table width preference', () => {
 })
 
 describe('dashboard charts preference', () => {
-  const parse = (stored: unknown) => parseDashboardPreferences(JSON.stringify(stored))
+  const parse = (stored: unknown) => parseDashboardExtra(JSON.stringify(stored))
   const metricsOf = (stored: unknown) => parse(stored).charts.map((chart) => chart.metrics)
 
   it('starts with one chart that shows the distance', () => {
-    const [chart, ...others] = parseDashboardPreferences(null).charts
+    const [chart, ...others] = parseDashboardExtra(null).charts
     expect(others).toEqual([])
     expect(chart).toMatchObject({ open: true, metrics: ['track.distance'], kinds: {} })
   })
@@ -126,7 +126,7 @@ describe('dashboard charts preference', () => {
 
 describe('stored TSS metric of the former Track group', () => {
   it('moves track.tss and its kind to the Fitness group', () => {
-    const [chart] = parseDashboardPreferences(
+    const [chart] = parseDashboardExtra(
       JSON.stringify({
         charts: [{ id: 'a', metrics: ['track.tss'], kinds: { 'track.tss': 'line' } }],
       }),

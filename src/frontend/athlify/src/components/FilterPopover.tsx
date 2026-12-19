@@ -1,6 +1,7 @@
-import { Button, Dialog, Popover, Portal, useBreakpointValue } from '@chakra-ui/react'
+import { Button, Dialog, Popover, Portal } from '@chakra-ui/react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDockedLayout } from '../layouts/useDockedLayout'
 
 interface FilterPopoverProps {
   /** Heading of the bottom sheet. */
@@ -17,7 +18,7 @@ interface FilterPopoverProps {
 export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const sheet = useBreakpointValue({ base: true, sm: false }) ?? true
+  const sheet = useDockedLayout()
   const close = () => setOpen(false)
 
   if (sheet) {
@@ -64,6 +65,7 @@ export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
       <Portal>
         <Popover.Positioner>
           <Popover.Content
+            aria-label={title}
             colorPalette="brand"
             width="min(20rem, calc(100vw - 2rem))"
             bg="bg.panel"

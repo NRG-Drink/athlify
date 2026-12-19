@@ -9,14 +9,17 @@ import {
   type CompareSide,
   type ValueDomains,
 } from './dashboardCompare'
-import { DashboardFilters } from './DashboardFilters'
+import { DashboardViewBar } from './DashboardViewBar'
 import { DashboardPanel } from './DashboardPanel'
-import { useDashboardPreferences, useDashboardViews } from './dashboardPreferences'
+import { useDashboardPreferences } from './dashboardPreferences'
 import { buildChartSeries } from './dashboardSeries'
 import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
+import { useDashboardDisplay } from './useDashboardDisplay'
+import { neededBodyStatsFields } from './neededBodyStatsFields'
 import { useDashboardFilterOptions } from './useDashboardFilterOptions'
+import { useDashboardViews } from './useDashboardViews'
 import { useTableSync } from './useTableSync'
 
 /**
@@ -31,10 +34,15 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const options = useDashboardFilterOptions()
   const state = useDashboardPageState(options.known)
   const { preferences, updatePreferences } = useDashboardPreferences()
-  const savedViews = useDashboardViews(state.search, state.applySearch, options.known)
+  const display = useDashboardDisplay()
+  const savedViews = useDashboardViews(state, display, options.known)
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
+    bodyFields: neededBodyStatsFields(
+      display.extra.charts,
+      preferences.cardsOpen.table ? display.columns : [],
+    ),
     refreshKey,
     labels,
   }
@@ -79,7 +87,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     () =>
       comparing
         ? Object.fromEntries(
-            preferences.charts.map((chart) => [
+            display.extra.charts.map((chart) => [
               chart.id,
               sharedDomainsByUnit(
                 buildChartSeries(chart, mainView, (key) => t(key)),
@@ -88,7 +96,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
             ]),
           )
         : {},
-    [comparing, preferences.charts, mainView, comparisonView, t],
+    [comparing, display.extra.charts, mainView, comparisonView, t],
   )
   const tableSync = useTableSync()
   const compareA = {
@@ -111,6 +119,9 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       result={main}
       preferences={preferences}
       onPreferencesChange={updatePreferences}
+      display={display}
+      sort={state.sort}
+      onSortChange={state.setSort}
       activeKey={activeKeyOf('main')}
       onActiveKeyChange={changeMainKey}
       compare={comparing ? compareA : undefined}
@@ -122,6 +133,9 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       result={comparison}
       preferences={preferences}
       onPreferencesChange={updatePreferences}
+      display={display}
+      sort={state.sort}
+      onSortChange={state.setSort}
       activeKey={activeKeyOf('comparison')}
       onActiveKeyChange={changeComparisonKey}
       compare={compareB}
@@ -130,14 +144,13 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   )
 
   return (
-    <Stack gap="6">
-      <DashboardFilters
+    <Stack gap="4">
+      <DashboardViewBar
         state={state}
         types={options.types}
         tags={options.tags}
         views={savedViews}
-        open={preferences.controlsOpen}
-        onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
+        display={display}
       />
 
       {comparing && state.layout === 'columns' && (
@@ -163,7 +176,7 @@ export function DashboardPage() {
   const [refreshKey] = useFetchKey()
 
   return (
-    <Page title={t('nav.dashboard')}>
+    <Page title={t('nav.dashboard')} hideTitle>
       <DashboardContent refreshKey={refreshKey} />
     </Page>
   )

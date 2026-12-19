@@ -1,11 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
-import { useSavedViewControls } from '../../components/saved-views/useSavedViewControls'
-import {
-  useSavedViews,
-  type SavedViewCodec,
-  type SavedViewControls,
-  type StoredSavedView,
-} from '../../components/saved-views/useSavedViews'
+import { useCallback, useState } from 'react'
 import {
   chartMetricById,
   currentChartMetricId,
@@ -18,8 +11,9 @@ import {
   parseTrackMetric,
   type ChartKind,
 } from './dashboardMetrics'
-import type { KnownActivityIds } from '../activities/activityFilters'
+import { asRecord, parseJson } from '../../lib/json'
 
+export const DASHBOARD_EXTRA_STORAGE_KEY = 'athlify.dashboard.extra.v1'
 export const DASHBOARD_VIEW_STORAGE_KEY = 'athlify.dashboard.view.v1'
 export const DASHBOARD_PREFERENCES_STORAGE_KEY = 'athlify.dashboard.preferences.v1'
 
@@ -48,11 +42,14 @@ export interface DashboardChartConfig {
   showEvents: boolean
 }
 
+/** What the browser remembers about the page itself; no saved preset holds it. */
 export interface DashboardPreferences {
-  /** Whether the filter panel above the charts is expanded; null while the user has not chosen. */
-  controlsOpen: boolean | null
   /** Which panels are expanded. */
   cardsOpen: Record<DashboardCard, boolean>
+}
+
+/** The display settings besides the table columns; a saved preset holds them. */
+export interface DashboardViewExtra {
   /** The chart cards in display order; never empty. */
   charts: DashboardChartConfig[]
   /** Share of a row, in percent, that the table takes next to the charts in the stacked layout. */
@@ -60,8 +57,10 @@ export interface DashboardPreferences {
 }
 
 export const defaultDashboardPreferences: DashboardPreferences = {
-  controlsOpen: null,
   cardsOpen: { table: true },
+}
+
+export const defaultDashboardExtra: DashboardViewExtra = {
   charts: [
     { id: 'chart-1', open: true, metrics: [...defaultChartMetricIds], kinds: {}, showEvents: true },
   ],
@@ -131,43 +130,38 @@ export function removeChart(
 }
 
 export function parseDashboardPreferences(raw: string | null): DashboardPreferences {
-  if (!raw) return defaultDashboardPreferences
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (typeof value !== 'object' || value === null) return defaultDashboardPreferences
-    const { controlsOpen, cardsOpen, charts, chartMetrics, chartKinds, trackMetric, tableWidth } =
-      value as Record<string, unknown>
-    const storedCards = (
-      typeof cardsOpen === 'object' && cardsOpen !== null ? cardsOpen : {}
-    ) as Record<string, unknown>
-    return {
-      controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
-      cardsOpen: {
-        table: typeof storedCards.table === 'boolean' ? storedCards.table : true,
-      },
-      charts: parseCharts(charts, {
-        id: 'chart-1',
-        open:
-          typeof storedCards.chart === 'boolean'
-            ? storedCards.chart
-            : typeof storedCards.track === 'boolean'
-              ? storedCards.track
-              : true,
-        metrics: Array.isArray(chartMetrics)
-          ? parseChartMetricIds(chartMetrics)
-          : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
-        kinds: parseChartKinds(chartKinds),
-        showEvents: true,
-      }),
-      tableWidth:
-        typeof tableWidth === 'number' && Number.isFinite(tableWidth)
-          ? clampTableWidth(tableWidth)
-          : DASHBOARD_TABLE_WIDTH.default,
-    }
-  } catch {
-    return defaultDashboardPreferences
+  const { cardsOpen } = asRecord(parseJson(raw))
+  const { table } = asRecord(cardsOpen)
+  return { cardsOpen: { table: typeof table === 'boolean' ? table : true } }
+}
+
+/** Reads the display settings, also from the preference formats that held them before. */
+export function parseDashboardExtraValue(value: unknown): DashboardViewExtra {
+  const { cardsOpen, charts, chartMetrics, chartKinds, trackMetric, tableWidth } = asRecord(value)
+  const storedCards = asRecord(cardsOpen)
+  return {
+    charts: parseCharts(charts, {
+      id: 'chart-1',
+      open:
+        typeof storedCards.chart === 'boolean'
+          ? storedCards.chart
+          : typeof storedCards.track === 'boolean'
+            ? storedCards.track
+            : true,
+      metrics: Array.isArray(chartMetrics)
+        ? parseChartMetricIds(chartMetrics)
+        : parseChartMetricIds([`track.${parseTrackMetric(trackMetric)}`]),
+      kinds: parseChartKinds(chartKinds),
+      showEvents: true,
+    }),
+    tableWidth:
+      typeof tableWidth === 'number' && Number.isFinite(tableWidth)
+        ? clampTableWidth(tableWidth)
+        : DASHBOARD_TABLE_WIDTH.default,
   }
 }
+
+export const parseDashboardExtra = (raw: string | null) => parseDashboardExtraValue(parseJson(raw))
 
 function readPreferences(): DashboardPreferences {
   try {
@@ -195,68 +189,4 @@ export function useDashboardPreferences() {
   }, [])
 
   return { preferences, updatePreferences }
-}
-
-/** The stored payload of a preset: the URL parameters of the filters. */
-export interface DashboardViewData {
-  search: string
-}
-
-/** A saved preset: a name and the URL parameters of the filters. */
-export type DashboardView = StoredSavedView<DashboardViewData>
-
-export const dashboardViewCodec: SavedViewCodec<DashboardViewData> = {
-  version: 1,
-  parse: (data) =>
-    typeof data === 'object' &&
-    data !== null &&
-    typeof (data as { search?: unknown }).search === 'string'
-      ? { search: (data as { search: string }).search }
-      : null,
-  serialize: ({ search }) => ({ search }),
-}
-
-/** A preset's search without deleted types and tags, to compare it with the current search. */
-function withoutDeletedIds(search: string, known: KnownActivityIds | undefined) {
-  const params = new URLSearchParams(search)
-  let changed = false
-  for (const [param, existing] of [
-    ['type', known?.typeIds],
-    ['tag', known?.tagIds],
-  ] as const) {
-    const ids = params.getAll(param)
-    if (!existing || ids.every((id) => existing.has(id))) continue
-    changed = true
-    params.delete(param)
-    for (const id of ids.filter((value) => existing.has(value))) params.append(param, id)
-  }
-  return changed ? params.toString() : search
-}
-
-/**
- * The user's saved presets as the controls of the preset picker: `search` is the current URL
- * search of the filters, and `applySearch` replaces it with a preset's.
- */
-export function useDashboardViews(
-  search: string,
-  applySearch: (search: string) => void,
-  known?: KnownActivityIds,
-): SavedViewControls<DashboardView> {
-  const savedViews = useSavedViews('DASHBOARD', dashboardViewCodec)
-  const current = useMemo(() => ({ search }), [search])
-  const apply = useCallback((view: DashboardView) => applySearch(view.search), [applySearch])
-  const clear = useCallback(() => applySearch(''), [applySearch])
-  const matches = useCallback(
-    (view: DashboardView) => withoutDeletedIds(view.search, known) === search,
-    [known, search],
-  )
-
-  return useSavedViewControls({
-    savedViews,
-    current,
-    matches,
-    apply,
-    clear,
-    storageKey: DASHBOARD_VIEW_STORAGE_KEY,
-  })
 }

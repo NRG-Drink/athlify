@@ -3,6 +3,7 @@ import type { GridApi, RowClassRules } from 'ag-grid-community'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useRelayEnvironment } from 'react-relay'
+import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -21,7 +22,6 @@ import { createBodyStatsColumnDefs } from './BodyStatsGridColumns'
 import { defaultOrder, getGridQuery } from './BodyStatsGridQuery'
 import {
   BODY_STATS_COLUMN_STORAGE_KEY,
-  bodyStatsColumnIds,
   parseBodyStatsColumnState,
   serializeBodyStatsColumnState,
   type BodyStatsColumnState,
@@ -53,8 +53,6 @@ type BodyStatsGridProps = {
   /** Called with the bucket key of the hovered or focused row, and with undefined when it ends. */
   onActiveKeyChange: (key: string | undefined) => void
 }
-
-const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')
 
 const pageQuery = graphql`
   query BodyStatsGridPageQuery(
@@ -208,17 +206,18 @@ export function BodyStatsGrid({
     reloadRows()
   }, [refreshVersion, reloadRows])
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<BodyStatsRow, BodyStatsColumnState>({
-      gridApi,
-      columnIds: bodyStatsColumnIds,
-      storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
-      storageLabel: 'Body-Stats',
-      columnState,
-      parse: parseBodyStatsColumnState,
-      serialize: serializeBodyStatsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    BodyStatsRow,
+    BodyStatsColumnState
+  >({
+    gridApi,
+    storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
+    storageLabel: 'Body-Stats',
+    columnState,
+    parse: parseBodyStatsColumnState,
+    serialize: serializeBodyStatsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<BodyStatsRow>({
     gridApi,
@@ -275,56 +274,55 @@ export function BodyStatsGrid({
       )}
       <GridToolbar
         namespace="bodyStats"
-        columnIds={bodyStatsToolbarColumnIds}
         resultCount={resultCount}
-        visibleColumns={visibleColumns}
         isCreating={isCreating}
         onCreate={onCreate}
-        onColumnVisibleChange={setColumnVisible}
       />
-      <Box
-        ref={gridRootRef}
-        css={{ [`& .ag-row.${ACTIVE_ROW_CLASS}`]: { bg: 'colorPalette.subtle' } }}
-        onMouseLeave={() => onActiveKeyChange(undefined)}
-      >
-        <InfiniteAgGridTable<BodyStatsRow>
-          ariaLabel={t('bodyStats.table.caption')}
-          localeNamespace="bodyStats"
-          datasource={datasource}
-          getRowId={({ data }) => data?.id}
-          columnDefs={columnDefs}
-          loading={loading}
-          rowClassRules={rowClassRules}
-          onCellMouseOver={({ data }) => onActiveKeyChange(bucketKeyOfRow(data))}
-          onCellFocused={({ api, rowIndex }) =>
-            onActiveKeyChange(
-              rowIndex === null
-                ? undefined
-                : bucketKeyOfRow(api.getDisplayedRowAtIndex(rowIndex)?.data),
-            )
-          }
-          pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
-          onGridReady={({ api }) => {
-            setGridApi(api)
-            restoreColumnState(api)
-            applyUrlState(api)
-          }}
-          onFilterChanged={({ api }) =>
-            handleGridFilterChanged(
-              api,
-              () => saveGridState(api),
-              'Could not clear no-op body stats filters.',
-            )
-          }
-          onSortChanged={({ api }) => saveGridState(api)}
-          onCellValueChanged={onCellValueChanged}
-          onColumnMoved={({ api }) => persistColumnState(api)}
-          onColumnVisible={({ api }) => persistColumnState(api)}
-          onColumnResized={({ api, finished }) => {
-            if (finished) persistColumnState(api)
-          }}
-        />
-      </Box>
+      <FullWidthBleed page="bodyStats">
+        <Box
+          ref={gridRootRef}
+          css={{ [`& .ag-row.${ACTIVE_ROW_CLASS}`]: { bg: 'colorPalette.subtle' } }}
+          onMouseLeave={() => onActiveKeyChange(undefined)}
+        >
+          <InfiniteAgGridTable<BodyStatsRow>
+            ariaLabel={t('bodyStats.table.caption')}
+            localeNamespace="bodyStats"
+            datasource={datasource}
+            getRowId={({ data }) => data?.id}
+            columnDefs={columnDefs}
+            loading={loading}
+            rowClassRules={rowClassRules}
+            onCellMouseOver={({ data }) => onActiveKeyChange(bucketKeyOfRow(data))}
+            onCellFocused={({ api, rowIndex }) =>
+              onActiveKeyChange(
+                rowIndex === null
+                  ? undefined
+                  : bucketKeyOfRow(api.getDisplayedRowAtIndex(rowIndex)?.data),
+              )
+            }
+            pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+            onGridReady={({ api }) => {
+              setGridApi(api)
+              restoreColumnState(api)
+              applyUrlState(api)
+            }}
+            onFilterChanged={({ api }) =>
+              handleGridFilterChanged(
+                api,
+                () => saveGridState(api),
+                'Could not clear no-op body stats filters.',
+              )
+            }
+            onSortChanged={({ api }) => saveGridState(api)}
+            onCellValueChanged={onCellValueChanged}
+            onColumnMoved={({ api }) => persistColumnState(api)}
+            onColumnVisible={({ api }) => persistColumnState(api)}
+            onColumnResized={({ api, finished }) => {
+              if (finished) persistColumnState(api)
+            }}
+          />
+        </Box>
+      </FullWidthBleed>
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

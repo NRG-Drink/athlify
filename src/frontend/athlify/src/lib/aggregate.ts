@@ -89,13 +89,14 @@ export const bodyMetricKeys = [
 
 export type BodyMetricKey = (typeof bodyMetricKeys)[number]
 
-export type BodyRow = { date: Date } & Record<BodyMetricKey, number>
+/** A measurement with the values that were loaded for it. */
+export type BodyRow = { date: Date } & Partial<Record<BodyMetricKey, number>>
 
 export type BodyBucket = {
   key: string
   start: Date
   count: number
-} & Record<BodyMetricKey, number>
+} & Partial<Record<BodyMetricKey, number>>
 
 const SECONDS_PER_HOUR = 3600
 
@@ -160,41 +161,28 @@ export function aggregateActivities(
     }))
 }
 
-/** One bucket per period that has measurements, oldest first; each metric is the mean. */
+/** One bucket per period that has measurements, oldest first; each metric is the mean of its values. */
 export function aggregateBodyStats(
   rows: readonly BodyRow[],
   grouping: ChartGrouping,
 ): BodyBucket[] {
-  const sums = new Map<
-    string,
-    { start: Date; count: number; sums: Record<BodyMetricKey, number> }
-  >()
+  const entries = new Map<string, { start: Date; rows: BodyRow[] }>()
   for (const row of rows) {
-    const start = bucketStart(row.date, grouping)
     const key = bucketKey(row.date, grouping)
-    let entry = sums.get(key)
-    if (!entry) {
-      entry = {
-        start,
-        count: 0,
-        sums: {
-          weight: 0,
-          bodyFatPercentage: 0,
-          musclePercentage: 0,
-          waterPercentage: 0,
-          boneMass: 0,
-        },
-      }
-      sums.set(key, entry)
-    }
-    entry.count += 1
-    for (const metric of bodyMetricKeys) entry.sums[metric] += row[metric]
+    const entry = entries.get(key)
+    if (entry) entry.rows.push(row)
+    else entries.set(key, { start: bucketStart(row.date, grouping), rows: [row] })
   }
-  return [...sums.entries()]
+  return [...entries.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, { start, count, sums: total }]) => {
-      const bucket = { key, start, count } as BodyBucket
-      for (const metric of bodyMetricKeys) bucket[metric] = total[metric] / count
+    .map(([key, { start, rows: measured }]) => {
+      const bucket: BodyBucket = { key, start, count: measured.length }
+      for (const metric of bodyMetricKeys) {
+        const values = measured.flatMap((row) => row[metric] ?? [])
+        if (values.length > 0) {
+          bucket[metric] = values.reduce((total, value) => total + value, 0) / values.length
+        }
+      }
       return bucket
     })
 }

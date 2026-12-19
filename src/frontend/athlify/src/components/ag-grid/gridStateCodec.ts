@@ -1,29 +1,30 @@
 import type { SortModelItem } from 'ag-grid-community'
-import type { SavedViewCodec, StoredSavedView } from '../saved-views/useSavedViews'
+import { parseSortListValue } from '../../lib/sort'
+import { createPageViewCodec } from '../saved-views/createPageViewCodec'
+import type { PageViewData, ValueCodec } from '../saved-views/pageView'
+import type { StoredSavedView } from '../saved-views/useSavedViews'
 import type { GridColumnState } from './useGridColumnPreferences'
+import { isRecord, parseJson } from '../../lib/json'
 
 export type GridFilterModel = Record<string, unknown>
 export type GridSortModel = SortModelItem[]
 
+/** The filters of a grid page as its saved views store them. */
+export interface GridFilters {
+  quick: string
+  from: string
+  to: string
+  grid: GridFilterModel
+}
+
 /**
- * The stored payload of a grid's saved view: its filters, sort and columns, and the page-specific
- * `extra` state that a page keeps next to its grid (for example the chart selection).
+ * The stored payload of a grid's saved view; `extra` is the page-specific state that a page keeps
+ * next to its grid (for example the chart selection).
  */
 export type GridSavedViewData<
   TColumnState extends GridColumnState = GridColumnState,
   TExtra = undefined,
-> = {
-  filters: {
-    quick: string
-    from: string
-    to: string
-    grid: GridFilterModel
-  }
-  sort: GridSortModel
-  columns: TColumnState[]
-  /** Undefined for views saved before the page had extra state, and for pages without any. */
-  extra?: TExtra
-}
+> = PageViewData<GridFilters, TExtra, TColumnState>
 
 /** A named combination of filters, sort and columns that the user keeps on the server. */
 export type GridSavedView<
@@ -49,26 +50,6 @@ export interface GridStateConfig {
   normalizeFilterModel?: (model: GridFilterModel) => GridFilterModel
   /** Fixes up the column state after it was read, for example pins a column. */
   normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
-}
-
-/** How a page reads and writes the extra state of its saved views. */
-export interface GridExtraCodec<TExtra> {
-  /** The extra state of a stored payload, or undefined when it is missing or damaged. */
-  parse: (raw: unknown) => TExtra | undefined
-  serialize: (extra: TExtra) => unknown
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function parseJson(raw: string | null): unknown {
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as unknown
-  } catch {
-    return null
-  }
 }
 
 export function createColumnStateCodec<TColumnState extends GridColumnState = GridColumnState>(
@@ -108,6 +89,22 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
   return { parse, parseValue, serialize }
 }
 
+/** The stored form of a grid page's filters; `parseGrid` keeps the filters the grid knows. */
+export function createGridFiltersCodec(
+  parseGrid: (raw: unknown) => GridFilterModel,
+): ValueCodec<GridFilters> {
+  return {
+    parse: (raw) =>
+      isRecord(raw) &&
+      typeof raw.quick === 'string' &&
+      typeof raw.from === 'string' &&
+      typeof raw.to === 'string'
+        ? { quick: raw.quick, from: raw.from, to: raw.to, grid: parseGrid(raw.grid) }
+        : undefined,
+    serialize: (filters) => filters,
+  }
+}
+
 /** Reads and writes the filter model, sort model, column state and saved-view payload of one grid. */
 export function createGridStateCodec<
   TColumnState extends GridColumnState = GridColumnState,
@@ -123,7 +120,7 @@ export function createGridStateCodec<
   normalizeFilterModel = (model) => model,
   normalizeColumnState,
   extra,
-}: GridStateConfig & { extra?: GridExtraCodec<TExtra> }) {
+}: GridStateConfig & { extra?: ValueCodec<TExtra> }) {
   const columns = createColumnStateCodec<TColumnState>(
     columnIds,
     normalizeColumnState as ((columns: TColumnState[]) => TColumnState[]) | undefined,
@@ -166,15 +163,8 @@ export function createGridStateCodec<
     return parseFilterModelValue(normalizeFilterModel(result))
   }
 
-  const parseSortModelValue = (parsed: unknown): GridSortModel => {
-    if (!Array.isArray(parsed)) return []
-    return parsed.flatMap((item): SortModelItem[] => {
-      if (!isRecord(item) || typeof item.colId !== 'string') return []
-      if (!sortableColumnIds.includes(item.colId)) return []
-      if (item.sort !== 'asc' && item.sort !== 'desc') return []
-      return [{ colId: item.colId, sort: item.sort }]
-    })
-  }
+  const parseSortModelValue = (parsed: unknown): GridSortModel =>
+    parseSortListValue(parsed, sortableColumnIds)
 
   const parseSortModel = (params: URLSearchParams): GridSortModel =>
     parseSortModelValue(parseJson(params.get(sortParam)))
@@ -209,37 +199,13 @@ export function createGridStateCodec<
     return next
   }
 
-  const savedView: SavedViewCodec<GridSavedViewData<TColumnState, TExtra>> = {
+  const savedView = createPageViewCodec<GridFilters, TExtra, TColumnState>({
     version: gridSavedViewVersion,
-    parse: (data) => {
-      if (
-        !isRecord(data) ||
-        !isRecord(data.filters) ||
-        typeof data.filters.quick !== 'string' ||
-        typeof data.filters.from !== 'string' ||
-        typeof data.filters.to !== 'string'
-      ) {
-        return null
-      }
-      return {
-        filters: {
-          quick: data.filters.quick,
-          from: data.filters.from,
-          to: data.filters.to,
-          grid: parseFilterModelValue(data.filters.grid),
-        },
-        sort: parseSortModelValue(data.sort),
-        columns: columns.parseValue(data.columns),
-        extra: extra?.parse(data.extra),
-      }
-    },
-    serialize: ({ filters, sort, columns: columnState, extra: extraState }) => ({
-      filters,
-      sort,
-      columns: columnState,
-      ...(extra && extraState !== undefined && { extra: extra.serialize(extraState) }),
-    }),
-  }
+    filters: createGridFiltersCodec(parseFilterModelValue),
+    parseColumns: columns.parseValue,
+    parseSort: parseSortModelValue,
+    extra,
+  })
 
   return {
     columns,

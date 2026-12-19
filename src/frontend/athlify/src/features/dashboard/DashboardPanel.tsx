@@ -12,11 +12,14 @@ import {
   type DashboardChartConfig,
   type DashboardPreferences,
 } from './dashboardPreferences'
+import type { DashboardLayout } from './dashboardUrlFormat'
 import { DashboardSplitter } from './DashboardSplitter'
 import { DashboardTable } from './DashboardTable'
-import { ALL_SINCE, type DashboardLayout } from './useDashboardPageState'
+import type { DashboardDisplay } from './useDashboardDisplay'
+import { ALL_SINCE } from './useDashboardPageState'
 import type { DashboardRangeResult } from './useDashboardRange'
 import type { TableSync } from './useTableSync'
+import type { SortList } from '../../lib/sort'
 
 /** Marks a panel as one of the compared ranges. */
 export interface DashboardPanelCompare {
@@ -32,6 +35,10 @@ interface DashboardPanelProps {
   result: DashboardRangeResult
   preferences: DashboardPreferences
   onPreferencesChange: (change: Partial<DashboardPreferences>) => void
+  /** Columns, charts and table width, shared by both compared panels. */
+  display: DashboardDisplay
+  sort: SortList
+  onSortChange: (sort: SortList) => void
   /** Set in compare mode; a single panel has no title and scales to its own data. */
   compare?: DashboardPanelCompare
   /** Key of this panel's bucket that matches the bucket hovered anywhere on the page. */
@@ -46,6 +53,9 @@ export function DashboardPanel({
   result,
   preferences,
   onPreferencesChange,
+  display,
+  sort,
+  onSortChange,
   compare,
   activeKey,
   onActiveKeyChange,
@@ -87,33 +97,32 @@ export function DashboardPanel({
     </Stack>
   )
 
+  const { charts: chartConfigs, tableWidth: shownTableWidth } = display.extra
   const changeChart = (id: string, change: Partial<DashboardChartConfig>) =>
-    onPreferencesChange({
-      charts: preferences.charts.map((chart) =>
-        chart.id === id ? { ...chart, ...change } : chart,
-      ),
+    display.setExtra({
+      charts: chartConfigs.map((chart) => (chart.id === id ? { ...chart, ...change } : chart)),
     })
   const charts = (
     <>
-      {preferences.charts.map((chart, index) => (
+      {chartConfigs.map((chart, index) => (
         <DashboardChartCard
           key={chart.id}
           config={chart}
           number={index + 1}
-          numbered={preferences.charts.length > 1}
+          numbered={chartConfigs.length > 1}
           result={result}
           domains={compare?.domains[chart.id]}
           activeIndex={activeIndex}
           onActiveIndexChange={changeActiveIndex}
           onChange={(change) => changeChart(chart.id, change)}
           onAdd={
-            index === preferences.charts.length - 1
-              ? () => onPreferencesChange({ charts: addChart(preferences.charts) })
+            index === chartConfigs.length - 1
+              ? () => display.setExtra({ charts: addChart(chartConfigs) })
               : undefined
           }
           onRemove={
-            preferences.charts.length > 1
-              ? () => onPreferencesChange({ charts: removeChart(preferences.charts, chart.id) })
+            chartConfigs.length > 1
+              ? () => display.setExtra({ charts: removeChart(chartConfigs, chart.id) })
               : undefined
           }
         />
@@ -129,6 +138,10 @@ export function DashboardPanel({
         onOpenChange={(open) => setCardOpen('table', open)}
         activeKey={activeKey}
         onActiveKeyChange={onActiveKeyChange}
+        columns={display.columns}
+        onColumnsChange={display.setColumns}
+        sort={sort}
+        onSortChange={onSortChange}
         sync={compare?.tableSync}
         fill={fill}
         title={title}
@@ -153,15 +166,15 @@ export function DashboardPanel({
           templateColumns={{
             base: 'minmax(0, 1fr)',
             lg: tableOpen
-              ? `minmax(0, ${preferences.tableWidth}fr) auto minmax(0, ${100 - preferences.tableWidth}fr)`
+              ? `minmax(0, ${shownTableWidth}fr) auto minmax(0, ${100 - shownTableWidth}fr)`
               : 'minmax(0, 1fr)',
           }}
         >
           <Box minW="0">{table(tableOpen, compare ? rangeText : undefined)}</Box>
           {tableOpen && (
             <DashboardSplitter
-              value={preferences.tableWidth}
-              onChange={(tableWidth) => onPreferencesChange({ tableWidth })}
+              value={shownTableWidth}
+              onChange={(tableWidth) => display.setExtra({ tableWidth })}
             />
           )}
           <Stack gap="6" minW="0">
@@ -179,7 +192,7 @@ export function DashboardPanel({
       {...(compare && {
         display: 'grid',
         gridTemplateRows: 'subgrid',
-        gridRow: `span ${dashboardPanelRows(preferences.charts.length)}`,
+        gridRow: `span ${dashboardPanelRows(chartConfigs.length)}`,
       })}
     >
       {header}

@@ -1,49 +1,36 @@
-import { Box, Button, Flex, Text } from '@chakra-ui/react'
+import { Button, Flex, Text } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
-import { GridColumnPicker } from './GridColumnPicker'
+import { PageActions } from '../../layouts/PageActions'
+import { ActionLabel } from '../ActionLabel'
 
 type GridToolbarProps = {
-  /** Translation namespace holding `resultCount`, `add.open`, `columns.*` and `columnPicker.*`. */
+  /** Translation namespace holding `resultCount` and `add.open`. */
   namespace: string
-  /** The columns the user can show or hide; leave out the action column. */
-  columnIds: readonly string[]
   resultCount: number | null
   isCreating: boolean
-  visibleColumns: string[]
   onCreate: () => void
-  onColumnVisibleChange: (column: string, visible: boolean) => void
   /** Makes the result count focusable, so the focus can move there after a row was deleted. */
   countRef?: Ref<HTMLParagraphElement>
-  /** The `columns.*` translation key of a column whose key differs from its id. */
-  columnLabelKeys?: Readonly<Record<string, string>>
-  /** Extra buttons shown before the add button. */
+  /** Buttons for the selected rows, shown beside the result count. */
   actions?: ReactNode
 }
 
-/** Result count, add button and column picker above a grid. */
+/** Result count above a grid; its add button is the primary action of the page. */
 export function GridToolbar({
   namespace,
-  columnIds,
   resultCount,
   isCreating,
-  visibleColumns,
   onCreate,
-  onColumnVisibleChange,
   countRef,
-  columnLabelKeys = {},
   actions,
 }: GridToolbarProps) {
   const { t } = useTranslation()
+  const addLabel = t(`${namespace}.add.open`)
 
   return (
-    <Box
-      display="grid"
-      gridTemplateColumns={{ base: '1fr', sm: 'auto minmax(0, 1fr)' }}
-      alignItems="center"
-      gap="3"
-    >
+    <Flex align="center" justify="space-between" wrap="wrap" gap="3">
       <Text
         ref={countRef}
         tabIndex={countRef ? -1 : undefined}
@@ -54,23 +41,21 @@ export function GridToolbar({
       >
         {resultCount === null ? '' : t(`${namespace}.resultCount`, { count: resultCount })}
       </Text>
-      <Flex wrap="wrap" justify={{ base: 'start', sm: 'end' }} gap="2">
-        {actions}
-        <Button size="sm" onClick={onCreate} loading={isCreating}>
+      {actions}
+      <PageActions slot="primary">
+        <Button
+          size="sm"
+          h={{ base: '11', sm: '9' }}
+          minW={{ base: '11', sm: '9' }}
+          aria-label={addLabel}
+          title={addLabel}
+          onClick={onCreate}
+          loading={isCreating}
+        >
           <LuPlus aria-hidden />
-          {t(`${namespace}.add.open`)}
+          <ActionLabel>{addLabel}</ActionLabel>
         </Button>
-        <GridColumnPicker
-          visibleColumns={visibleColumns}
-          columns={columnIds.map((id) => ({
-            id,
-            label: t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`),
-          }))}
-          openLabel={t(`${namespace}.columnPicker.open`)}
-          dialogLabel={t(`${namespace}.columnPicker.label`)}
-          onColumnVisibleChange={onColumnVisibleChange}
-        />
-      </Flex>
-    </Box>
+      </PageActions>
+    </Flex>
   )
 }

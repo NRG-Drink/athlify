@@ -3,6 +3,7 @@ import type { GridApi } from 'ag-grid-community'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useMutation, useRelayEnvironment } from 'react-relay'
+import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -29,7 +30,6 @@ import { defaultOrder, getGridQuery } from './EventsGridQuery'
 import { copyEventRow, type EventsRow } from './EventsGridTypes'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
-  eventsColumnIds,
   parseEventsColumnState,
   serializeEventsColumnState,
   type EventsColumnState,
@@ -132,8 +132,6 @@ const createMutation = graphql`
   }
 `
 
-const eventsToolbarColumnIds = eventsColumnIds.filter((column) => column !== 'delete')
-
 type UpdatedEvent = NonNullable<EventsGridUpdateMutation['response']['updateEvent']>
 
 export function EventsGrid({
@@ -210,17 +208,18 @@ export function EventsGrid({
   )
   const { isUpdating, onCellValueChanged } = useEventsCellEdit(onEventUpdated)
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<EventsRow, EventsColumnState>({
-      gridApi,
-      columnIds: eventsColumnIds,
-      storageKey: EVENTS_COLUMN_STORAGE_KEY,
-      storageLabel: 'My Events',
-      columnState,
-      parse: parseEventsColumnState,
-      serialize: serializeEventsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    EventsRow,
+    EventsColumnState
+  >({
+    gridApi,
+    storageKey: EVENTS_COLUMN_STORAGE_KEY,
+    storageLabel: 'My Events',
+    columnState,
+    parse: parseEventsColumnState,
+    serialize: serializeEventsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<EventsRow>({
     gridApi,
@@ -334,41 +333,41 @@ export function EventsGrid({
       )}
       <GridToolbar
         namespace="events"
-        columnIds={eventsToolbarColumnIds}
         resultCount={resultCount}
         isCreating={isCreating}
-        visibleColumns={visibleColumns}
         onCreate={createEvent}
-        onColumnVisibleChange={setColumnVisible}
       />
-      <InfiniteAgGridTable<EventsRow>
-        ariaLabel={t('events.table.caption')}
-        localeNamespace="events"
-        datasource={datasource}
-        getRowId={({ data }) => data?.id}
-        columnDefs={columnDefs}
-        loading={loading}
-        pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
-        onGridReady={({ api }) => {
-          setGridApi(api)
-          restoreColumnState(api)
-          applyUrlState(api)
-        }}
-        onFilterChanged={({ api }) =>
-          handleGridFilterChanged(
-            api,
-            () => saveGridState(api),
-            'Could not clear no-op event filters.',
-          )
-        }
-        onSortChanged={({ api }) => saveGridState(api)}
-        onCellValueChanged={onCellValueChanged}
-        onColumnMoved={({ api }) => persistColumnState(api)}
-        onColumnVisible={({ api }) => persistColumnState(api)}
-        onColumnResized={({ api, finished }) => {
-          if (finished) persistColumnState(api)
-        }}
-      />
+      <FullWidthBleed page="events">
+        <InfiniteAgGridTable<EventsRow>
+          fillViewport
+          ariaLabel={t('events.table.caption')}
+          localeNamespace="events"
+          datasource={datasource}
+          getRowId={({ data }) => data?.id}
+          columnDefs={columnDefs}
+          loading={loading}
+          pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+          onGridReady={({ api }) => {
+            setGridApi(api)
+            restoreColumnState(api)
+            applyUrlState(api)
+          }}
+          onFilterChanged={({ api }) =>
+            handleGridFilterChanged(
+              api,
+              () => saveGridState(api),
+              'Could not clear no-op event filters.',
+            )
+          }
+          onSortChanged={({ api }) => saveGridState(api)}
+          onCellValueChanged={onCellValueChanged}
+          onColumnMoved={({ api }) => persistColumnState(api)}
+          onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnResized={({ api, finished }) => {
+            if (finished) persistColumnState(api)
+          }}
+        />
+      </FullWidthBleed>
     </Box>
   )
 }

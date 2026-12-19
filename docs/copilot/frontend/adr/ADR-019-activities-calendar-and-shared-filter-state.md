@@ -43,3 +43,11 @@ Fitness, fatigue and form of a week are computed in the browser from the filtere
 - A week with very many activities loads in pages of 200 and is not capped; only the weeks near the scroll position are loaded.
 - One load is one GraphQL request: the weeks and the warm-up days with a TSS are combined with `or` and split by date in the browser. Loading starts two viewport heights before an edge, and each week row only renders again when its own data changes.
 - Fitness values differ from the Dashboard's unfiltered values when filters are active.
+
+## Implementation Notes
+
+- Since #219 the table takes its URL state from the shared `useGridPageState`
+  with `activitiesUrlFormat`
+  ([ADR-032](../../adr/ADR-032-one-view-envelope-and-three-state-layers.md)),
+  and only the calendar uses `useActivityFilterState`. Both still read and write
+  the parameters through `activityQuery.ts`.

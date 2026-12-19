@@ -20,6 +20,17 @@ public class InitialSavedViewTests : WebApiTestBase
     private static readonly string[] GermanNames = ["42 Tage", "YTD", "1. Halbjahr", "2. Halbjahr", "Ganzes Jahr", "Alle Daten"];
     private static readonly string[] EnglishNames = ["42 days", "YTD", "First half", "Second half", "Full year", "All data"];
 
+    /// <summary>The presets as the frontend reads them; its own tests use the same file.</summary>
+    private static readonly JsonElement Fixture = JsonDocument
+        .Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "initialPresets.fixture.json")))
+        .RootElement;
+
+    private static string PeriodAndGrouping(JsonElement view)
+    {
+        var filters = view.GetProperty("data").GetProperty("filters");
+        return $"{filters.GetProperty("period").GetString()}/{filters.GetProperty("grouping").GetString()}";
+    }
+
     private async Task<HttpClient> CreateUserThroughAdminAsync(string username, string language)
     {
         var admin = await CreateUserClientAsync("admin@example.com", UserRole.Admin);
@@ -51,16 +62,12 @@ public class InitialSavedViewTests : WebApiTestBase
         var names = views.Select(v => v.GetProperty("name").GetString()!).ToList();
         await Assert.That(names).IsEquivalentTo(language == "EN" ? EnglishNames : GermanNames);
         await Assert.That(views.All(v => v.GetProperty("version").GetInt32() == InitialSavedViews.PayloadVersion)).IsTrue();
-        await Assert.That(views.Select(v => v.GetProperty("data").GetProperty("search").GetString()!))
-            .IsEquivalentTo(new[]
-            {
-                "period=42d&group=day",
-                "period=ytd&group=week",
-                "period=firstHalf&group=week",
-                "period=secondHalf&group=week",
-                "period=fullYear&group=month",
-                "period=all&group=year",
-            });
+        foreach (var preset in Fixture.EnumerateArray())
+        {
+            var name = preset.GetProperty(language == "EN" ? "englishName" : "germanName").GetString();
+            var view = views.Single(v => v.GetProperty("name").GetString() == name);
+            await Assert.That(JsonElement.DeepEquals(view.GetProperty("data"), preset.GetProperty("data"))).IsTrue();
+        }
     }
 
     [Test]
@@ -102,7 +109,7 @@ public class InitialSavedViewTests : WebApiTestBase
         var ytd = miasViews.Single(v => v.GetProperty("name").GetString() == "YTD");
         var fullYear = miasViews.Single(v => v.GetProperty("name").GetString() == "Ganzes Jahr");
 
-        await SaveAsync(mia, Input(name: "YTD", scope: "DASHBOARD", data: new { search = "period=ytd&group=month" }));
+        await SaveAsync(mia, Input(name: "YTD", scope: "DASHBOARD", data: new { filters = new { period = "ytd", grouping = "month" } }));
         await DataAsync(mia, DeleteMutation, new { id = fullYear.GetProperty("id").GetString() });
         var noahDeletes = (await DataAsync(noah, DeleteMutation, new { id = ytd.GetProperty("id").GetString() }))
             .GetProperty("deleteSavedView");
@@ -111,11 +118,11 @@ public class InitialSavedViewTests : WebApiTestBase
         var miasAfter = await ListAsync(mia, "DASHBOARD");
         var noahsAfter = await ListAsync(noah, "DASHBOARD");
         await Assert.That(miasAfter.Count).IsEqualTo(5);
-        await Assert.That(miasAfter.Single(v => v.GetProperty("name").GetString() == "YTD")
-            .GetProperty("data").GetProperty("search").GetString()).IsEqualTo("period=ytd&group=month");
+        await Assert.That(PeriodAndGrouping(miasAfter.Single(v => v.GetProperty("name").GetString() == "YTD")))
+            .IsEqualTo("ytd/month");
         await Assert.That(noahsAfter.Count).IsEqualTo(6);
-        await Assert.That(noahsAfter.Select(v => v.GetProperty("data").GetProperty("search").GetString()!))
-            .Contains("period=ytd&group=week").And.Contains("period=fullYear&group=month");
+        await Assert.That(noahsAfter.Select(PeriodAndGrouping))
+            .Contains("ytd/week").And.Contains("fullYear/month");
     }
 
     [Test]
@@ -176,7 +183,7 @@ public class InitialSavedViewTests : WebApiTestBase
                     Scope = SavedViewScope.Dashboard,
                     Name = name,
                     Version = InitialSavedViews.PayloadVersion,
-                    Data = JsonSerializer.SerializeToElement(new { search = $"period={preset.Period}&group={preset.Grouping}" }),
+                    Data = JsonSerializer.Deserialize<JsonElement>(initial.DataOf(preset)),
                 });
             }
         }

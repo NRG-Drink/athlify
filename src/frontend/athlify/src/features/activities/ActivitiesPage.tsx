@@ -1,25 +1,30 @@
-import { MERGE_PARAM } from './activityMerge'
 import { Button, Stack } from '@chakra-ui/react'
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
-import { useSearchParams } from 'react-router-dom'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuRotateCcw } from 'react-icons/lu'
 import { Page, PageEmptyState } from '../../components/Page'
-import { GridPageControls } from '../../components/ag-grid/GridPageControls'
+import { GridViewBar } from '../../components/ag-grid/GridViewBar'
+import { PageActions } from '../../layouts/PageActions'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
 import { hasActivityFilters, knownIds, type FilterOption } from './activityFilters'
+import { activityFilterColumns } from './activityQuery'
+import { activitiesColumnLabelKeys, activitiesToolbarColumnIds } from './ActivitiesGridState'
+import { ActivityViewBarFilters } from './ActivityViewBarFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
 import { ActivitiesTable } from './ActivitiesTable'
 import { useCreateActivityType } from '../../hooks/useCreateActivityType'
 import { useCreateTag } from '../../hooks/useCreateTag'
 import { useRefetchOnFocus } from '../../relay/useRefetchOnFocus'
 import { useActivitiesPageState } from './useActivitiesPageState'
-import { ACTIVITIES_SEARCH_STORAGE_KEY } from './useActivityFilterState'
+import {
+  ACTIVITIES_SEARCH_STORAGE_KEY,
+  ACTIVITIES_UNREMEMBERED_PARAMS,
+} from './activitiesUrlFormat'
 import type { ActivitiesPageQuery } from './__generated__/ActivitiesPageQuery.graphql'
 
 const pageQuery = graphql`
@@ -105,11 +110,6 @@ interface ContentProps {
 
 function ActivitiesContent({ fetchKey }: ContentProps) {
   const { t } = useTranslation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const replaceParams = useCallback(
-    (next: URLSearchParams) => setSearchParams(next, { replace: true }),
-    [setSearchParams],
-  )
   const queryData = useLazyLoadQuery<ActivitiesPageQuery>(
     pageQuery,
     {},
@@ -120,7 +120,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
     () => ({ typeIds: knownIds(queryData.activityTypes), tagIds: knownIds(queryData.tags) }),
     [queryData.activityTypes, queryData.tags],
   )
-  const pageState = useActivitiesPageState(searchParams, replaceParams, known)
+  const pageState = useActivitiesPageState(known)
   const { query } = pageState
   const tagMutation = useCreateTag(queryData.tags?.__id)
 
@@ -168,11 +168,29 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
   )
 
   return (
-    <Stack gap="6">
-      <GridPageControls
+    <Stack gap="4">
+      <GridViewBar
         namespace="activities"
         filters={pageState.filters}
         views={pageState.views}
+        columnIds={activitiesToolbarColumnIds}
+        columnLabelKeys={activitiesColumnLabelKeys}
+        columnState={pageState.columnState}
+        onColumnVisibleChange={pageState.onColumnVisibleChange}
+        pageFilters={{
+          columnIds: activityFilterColumns,
+          content: (
+            <ActivityViewBarFilters
+              filters={query.filters}
+              types={types}
+              bikes={bikes}
+              tags={tags}
+              hasMoreBikes={hasMoreBikes}
+              hasMoreTags={hasMoreTags}
+              onChange={pageState.filters.onActivityFilterChange}
+            />
+          ),
+        }}
       />
       <ActivitiesTable
         query={query}
@@ -207,10 +225,16 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 export function ActivitiesPage() {
   const { t } = useTranslation()
   const [fetchKey, retry] = useFetchKey()
-  const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, [MERGE_PARAM])
+  const restored = useRememberedSearch(
+    ACTIVITIES_SEARCH_STORAGE_KEY,
+    ACTIVITIES_UNREMEMBERED_PARAMS,
+  )
 
   return (
-    <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="table" />}>
+    <Page title={t('nav.activities')} hideTitle>
+      <PageActions slot="header" order={1}>
+        <ActivitiesViewToggle current="table" />
+      </PageActions>
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

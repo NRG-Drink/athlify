@@ -1,10 +1,10 @@
 import {
   createGridStateCodec,
-  type GridExtraCodec,
   type GridFilterModel,
   type GridSavedView,
   type GridSortModel,
 } from '../../components/ag-grid/gridStateCodec'
+import type { ValueCodec } from '../../components/saved-views/pageView'
 import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { parseChartKinds } from '../dashboard/dashboardPreferences'
@@ -12,7 +12,7 @@ import type { ChartGrouping } from '../../lib/aggregate'
 import { chartGroupings } from './bodyStatsChartView'
 import { parseMetricKeys, type BodyStatsMetricKey } from './bodyStatsMetrics'
 
-export const BODY_STATS_COLUMN_STORAGE_KEY = 'athlify.bodystats.columns.v1'
+export const BODY_STATS_COLUMN_STORAGE_KEY = 'athlify.bodyStats.columns.v1'
 export const BODY_STATS_FILTER_PREFIX = 'filter.'
 export const BODY_STATS_FILTERS_PARAM = 'gridFilters'
 export const BODY_STATS_SORT_PARAM = 'gridSort'
@@ -81,7 +81,7 @@ function coerceNumbers(model: GridFilterModel): GridFilterModel {
   )
 }
 
-const bodyStatsChartCodec: GridExtraCodec<BodyStatsChartSelection> = {
+const bodyStatsChartCodec: ValueCodec<BodyStatsChartSelection> = {
   parse: (raw) => {
     if (!isRecord(raw)) return undefined
     const metrics = parseMetricKeys(raw.metrics)
@@ -114,3 +114,6 @@ export const applyBodyStatsGridState = bodyStatsGridStateCodec.applyGridState
 export const parseBodyStatsColumnState = bodyStatsGridStateCodec.columns.parse
 export const parseBodyStatsColumnStateValue = bodyStatsGridStateCodec.columns.parseValue
 export const serializeBodyStatsColumnState = bodyStatsGridStateCodec.columns.serialize
+
+/** The columns the user can show or hide. */
+export const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')

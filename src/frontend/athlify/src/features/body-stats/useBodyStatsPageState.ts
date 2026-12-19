@@ -1,3 +1,4 @@
+import { createFlatGridUrlFormat } from '../../components/ag-grid/createFlatGridUrlFormat'
 import {
   useGridPageState,
   type GridPageExtra,
@@ -16,6 +17,8 @@ import {
   type BodyStatsChartSelection,
   type BodyStatsColumnState,
 } from './BodyStatsGridState'
+import { BODY_STATS_GROUPING_PARAM } from './useBodyStatsChartGrouping'
+import { BODY_STATS_METRIC_PARAM } from './useBodyStatsChartMetrics'
 
 export type BodyStatsPageFilterControls = GridPageFilterControls
 export type BodyStatsSavedViewControls = GridSavedViewControls<
@@ -46,17 +49,19 @@ const config: GridPageStateConfig<
   BodyStatsFilterInput,
   BodyStatsChartSelection
 > = {
-  codec: bodyStatsGridStateCodec,
-  urlParams: {
+  url: createFlatGridUrlFormat(bodyStatsGridStateCodec, {
     quick: BODY_STATS_QUICK_PARAM,
     from: BODY_STATS_FROM_PARAM,
     to: BODY_STATS_TO_PARAM,
-  },
+  }),
+  savedView: bodyStatsGridStateCodec.savedView,
   columnStorageKey: BODY_STATS_COLUMN_STORAGE_KEY,
   searchStorageKey: 'athlify.bodyStats.search.v1',
+  ignoredSearchParams: [BODY_STATS_METRIC_PARAM, BODY_STATS_GROUPING_PARAM],
   viewStorageKey: 'athlify.bodyStats.view.v1',
   savedViewScope: 'BODY_STATS',
   storageLabel: 'Body-Stats',
+  widthKey: 'bodyStats',
   buildWhere: buildBodyStatsWhere,
 }
 

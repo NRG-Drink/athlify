@@ -8,16 +8,18 @@ import {
 import { defaultActivitySort } from '../../../features/activities/activityQuery'
 
 describe('Activities grid state', () => {
-  it('round-trips the saved query as URL parameters and the column state', () => {
+  it('round-trips the saved filters, sort and column state', () => {
     const view: ActivitiesSavedViewData = {
-      query: {
-        filters: { typeIds: ['type-road'] },
-        gridFilters: { distance: { type: 'greaterThan', filter: 50 } },
-        quickFilter: 'morning',
-        fromFilter: '2026-01-01',
-        toFilter: '2026-01-31',
-        sort: [{ colId: 'distance', sort: 'desc' }],
+      filters: {
+        quick: 'morning',
+        from: '2026-01-01',
+        to: '2026-01-31',
+        grid: {
+          type: { values: ['type-road'] },
+          distance: { filterType: 'number', type: 'greaterThan', filter: 50 },
+        },
       },
+      sort: [{ colId: 'distance', sort: 'desc' }],
       columns: [
         { colId: 'date', width: 180, pinned: 'left' },
         { colId: 'description', width: 320, hide: false },
@@ -26,27 +28,50 @@ describe('Activities grid state', () => {
 
     const data = activitiesSavedViewCodec.serialize(view)
 
-    expect(typeof data.query).toBe('string')
-    expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)))).toEqual(view)
+    expect(activitiesSavedViewCodec.parse(JSON.parse(JSON.stringify(data)), 2)).toEqual(view)
   })
 
-  it('rejects a payload without a query and ignores unknown columns', () => {
-    expect(activitiesSavedViewCodec.parse({ columns: [] })).toBeNull()
-    expect(activitiesSavedViewCodec.parse(null)).toBeNull()
+  it('stores the full-width choice and reads views saved without it', () => {
+    const base = {
+      filters: { quick: '', from: '', to: '', grid: {} },
+      sort: defaultActivitySort,
+      columns: [{ colId: 'date', width: 180 }],
+    }
 
-    const parsed = activitiesSavedViewCodec.parse({
-      query: 'sort=-distance',
-      columns: [
-        { colId: 'date', width: 180, pinned: 'left' },
-        { colId: 'unknown', width: 300 },
-      ],
-    })
+    for (const fullWidth of [true, false]) {
+      const data = activitiesSavedViewCodec.serialize({ ...base, fullWidth })
+      expect(data).toMatchObject({ fullWidth })
+      expect(activitiesSavedViewCodec.parse(data, 2)?.fullWidth).toBe(fullWidth)
+    }
 
-    expect(parsed).toMatchObject({
-      query: { sort: [{ colId: 'distance', sort: 'desc' }] },
+    const without = activitiesSavedViewCodec.serialize(base) as Record<string, unknown>
+    expect(without).not.toHaveProperty('fullWidth')
+    expect(activitiesSavedViewCodec.parse(without, 2)?.fullWidth).toBeUndefined()
+    expect(
+      activitiesSavedViewCodec.parse({ ...without, fullWidth: 'yes' }, 2)?.fullWidth,
+    ).toBeUndefined()
+  })
+
+  it('reads version 1, which stored the URL parameters, and ignores unknown columns', () => {
+    expect(activitiesSavedViewCodec.parse({ columns: [] }, 1)).toBeNull()
+    expect(activitiesSavedViewCodec.parse(null, 1)).toBeNull()
+
+    const parsed = activitiesSavedViewCodec.parse(
+      {
+        query: 'q=morning&from=2026-01-01&sort=-distance',
+        columns: [
+          { colId: 'date', width: 180, pinned: 'left' },
+          { colId: 'unknown', width: 300 },
+        ],
+      },
+      1,
+    )
+
+    expect(parsed).toEqual({
+      filters: { quick: 'morning', from: '2026-01-01', to: '', grid: {} },
+      sort: [{ colId: 'distance', sort: 'desc' }],
       columns: [{ colId: 'date', width: 180, pinned: 'left' }],
     })
-    expect(parsed?.query.sort).not.toEqual(defaultActivitySort)
   })
 
   it('validates restored column state and serializes only known columns', () => {
@@ -85,16 +110,22 @@ describe('Activities grid state', () => {
   })
 
   it('keeps the meaning of a saved view that holds the vehicle filter and column', () => {
-    const parsed = activitiesSavedViewCodec.parse({
-      query: `vehicle=${btoa('Vehicle:3')}&type=type-road`,
-      columns: [
-        { colId: 'vehicle', width: 150 },
-        { colId: 'date', width: 180 },
-      ],
-    })
+    const parsed = activitiesSavedViewCodec.parse(
+      {
+        query: `vehicle=${btoa('Vehicle:3')}&type=type-road`,
+        columns: [
+          { colId: 'vehicle', width: 150 },
+          { colId: 'date', width: 180 },
+        ],
+      },
+      1,
+    )
 
-    expect(parsed?.query.filters).toEqual({ typeIds: ['type-road'], bikeIds: [btoa('Bike:3')] })
-    expect(parsed?.columns.map(({ colId }) => colId)).toEqual(['bike', 'date'])
+    expect(parsed?.filters.grid).toEqual({
+      type: { values: ['type-road'] },
+      bike: { values: [btoa('Bike:3')] },
+    })
+    expect(parsed?.columns?.map(({ colId }) => colId)).toEqual(['bike', 'date'])
   })
 
   it('reads a stored column layout that still names the vehicle column', () => {

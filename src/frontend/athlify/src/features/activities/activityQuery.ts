@@ -7,6 +7,7 @@ import {
   type ActivityFilters,
 } from './activityFilters'
 import { resolveDateKey } from '../../lib/period'
+import { appendSortList, parseSortList, parseSortListValue } from '../../lib/sort'
 import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
 
 export const activitySortColumns = [
@@ -65,34 +66,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+function knownGridFilters(parsed: unknown): ActivityGridFilterModel {
+  if (!isRecord(parsed)) return {}
+  return Object.fromEntries(
+    Object.entries(parsed).filter(
+      ([key, value]) => gridFilterColumnIds.includes(key as GridFilterColumn) && isRecord(value),
+    ),
+  )
+}
+
 function parseGridFilters(raw: string | null): ActivityGridFilterModel {
   if (!raw) return {}
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!isRecord(parsed)) return {}
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
-        ([key, value]) =>
-          gridFilterColumnIds.includes(key as GridFilterColumn) && isRecord(value),
-      ),
-    )
+    return knownGridFilters(JSON.parse(raw))
   } catch {
     return {}
   }
 }
 
 function parseSortModel(params: URLSearchParams): ActivitySort {
-  const items = params.getAll('sort').flatMap((raw): ActivitySort => {
-    const desc = raw.startsWith('-')
-    const colId = desc ? raw.slice(1) : raw
-    return activitySortColumns.includes(colId as ActivitySortColumn)
-      ? [{ colId, sort: desc ? 'desc' : 'asc' }]
-      : []
-  })
-  const unique = items.filter(
-    (item, index) => items.findIndex((other) => other.colId === item.colId) === index,
-  )
-  return unique.length > 0 ? unique : defaultActivitySort
+  const items = parseSortList(params, activitySortColumns)
+  return items.length > 0 ? items : defaultActivitySort
 }
 
 /** Reads legacy single-column and repeated multi-column sort parameters. */
@@ -123,7 +117,7 @@ export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery
     sort[0]?.colId !== defaultActivitySort[0]?.colId ||
     sort[0]?.sort !== defaultActivitySort[0]?.sort
   ) {
-    for (const item of sort) next.append('sort', `${item.sort === 'desc' ? '-' : ''}${item.colId}`)
+    appendSortList(next, sort)
   }
   return next
 }
@@ -242,7 +236,11 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
       else if (plain && !merged) clauses.push({ source: { neq: 'MERGED' } })
     } else if (column === 'gadgets' && Array.isArray(raw.values)) {
       clauses.push({
-        gadgets: { some: { id: { in: raw.values.filter((value): value is string => typeof value === 'string') } } },
+        gadgets: {
+          some: {
+            id: { in: raw.values.filter((value): value is string => typeof value === 'string') },
+          },
+        },
       })
     } else if (column === 'time' || column === 'effort') {
       const filter = numberFilter(column, raw)
@@ -302,7 +300,9 @@ export function activityQueryVariables(query: ActivityQuery) {
 
   const quickFilter = query.quickFilter.trim()
   if (quickFilter) {
-    clauses.push({ or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }] })
+    clauses.push({
+      or: [{ name: { contains: quickFilter } }, { description: { contains: quickFilter } }],
+    })
   }
   const from = localDayBounds(query.fromFilter)
   const to = localDayBounds(query.toFilter)
@@ -331,7 +331,8 @@ export function activityQueryVariables(query: ActivityQuery) {
   }
 }
 
-const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
+/** The grid columns that the type, bicycle, tag and wind filters belong to. */
+export const activityFilterColumns = ['type', 'bike', 'tags', 'wind'] as const
 
 /** Splits an AG Grid filter model into legacy URL-backed checklists and other column filters. */
 export function splitActivityFilterModel(model: ActivityGridFilterModel): {
@@ -340,14 +341,11 @@ export function splitActivityFilterModel(model: ActivityGridFilterModel): {
 } {
   let filters: ActivityFilters = {}
   for (const column of activityFilterColumns) {
-    const values = isRecord(model[column]) && Array.isArray(model[column].values)
-      ? model[column].values.filter((value): value is string => typeof value === 'string')
-      : []
-    filters = setActivityFilterValues(
-      filters,
-      column === 'tags' ? 'tag' : column,
-      values,
-    )
+    const values =
+      isRecord(model[column]) && Array.isArray(model[column].values)
+        ? model[column].values.filter((value): value is string => typeof value === 'string')
+        : []
+    filters = setActivityFilterValues(filters, column === 'tags' ? 'tag' : column, values)
   }
   return {
     filters,
@@ -373,4 +371,17 @@ export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'grid
   if (query.filters.tagIds?.length) model.tags = { values: query.filters.tagIds }
   if (query.filters.winds?.length) model.wind = { values: query.filters.winds.map(String) }
   return model
+}
+
+/** A stored grid filter model, checklists included, without filters this page does not know. */
+export function parseActivityFilterModelValue(raw: unknown): ActivityGridFilterModel {
+  if (!isRecord(raw)) return {}
+  const { filters, gridFilters } = splitActivityFilterModel(raw)
+  return activityFilterModel({ filters, gridFilters: knownGridFilters(gridFilters) })
+}
+
+/** A stored sort model; without a usable entry it is the default sort. */
+export function parseActivitySortValue(raw: unknown): ActivitySort {
+  const items = parseSortListValue(raw, activitySortColumns)
+  return items.length > 0 ? items : defaultActivitySort
 }

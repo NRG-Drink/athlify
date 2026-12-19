@@ -123,9 +123,9 @@ follows the operating system. Every rule below holds in both modes.
 - Headings and big numbers use **Barlow Semi Condensed 600** (`heading`);
   everything else uses **Inter Variable** (`body`). Both fonts are
   self-hosted through `theme/fonts.ts`; never add a font CDN.
-- **Page title:** the page `h1` in `Page`, 2rem below md and 2.5rem from md,
-  line height 1.1. An optional description follows in `fg.muted`, capped at
-  `65ch`.
+- **Page title:** the page `h1` in `Page`. Pages that the Primary Navigation
+  names hide it visually (`hideTitle`); the header shows the page name below
+  md. Other pages show it, 2rem below md and 2.5rem from md, line height 1.1.
 - **`textStyle="kpi"`:** totals in italic Barlow with tabular numerals and
   line height 1 (2rem below sm, 2.5rem from sm; 1.5rem/2rem inside a
   KPI tile). Always pair it with a unit in `fg.muted`, a `kicker` label and
@@ -155,7 +155,7 @@ In short:
   for one-dimensional inline rows (icon + label, button groups).
 - **Gap, not margin.** The parent owns sibling spacing.
 - **Shell:** a sticky header (`h="16"`, bottom `border`) and main content in
-  a `Container maxW="7xl"`. Content padding is `6` vertically on mobile and
+  a `Container maxW="7xl"`. A table the user switched to Full width (see the glossary) leaves the container with `FullWidthBleed`; header, filters and charts keep the container width. Content padding is `6` vertically on mobile and
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
@@ -170,30 +170,43 @@ In short:
 
 ## List pages
 
-Activities, Events, Body-Stats and the Dashboard put their controls above the
-data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
+Activities, Events, Body-Stats and the Dashboard keep their controls in one
+**view bar** of four chips, so the data starts right under the header.
 
-- **Panel.** `bg.panel`, hairline `border`, `l3`, padding `4`, a `kicker`
-  title behind the `FoldIndicator` chevron and `gap="4"` inside.
-- **Grid lists** (Activities, Events, Body-Stats) use `GridPageControls`: the
-  saved view, then the "Filter" group with "Schnellfilter", "Von", "Bis",
-  "Seit Jahresbeginn" and "Filter zurücksetzen". The labels live under
-  `pageControls.*`, not per page.
-- **Dashboard** puts its own preset and filter chips into the panel.
-- **Open state.** Events, Body-Stats and the Dashboard remember the user's
-  choice to open or fold the panel; Activities does not. Without a choice the
-  panel starts folded below `md` and open from `md`.
-- **Folded hint.** A folded panel says what applies in its heading row: the
-  number of active filters ("2 Filter aktiv"), on the Dashboard the quick
-  period or the dates of the range, plus that number for types and tags.
-- **Below the panel** grid lists show `GridToolbar` (count, add button, column
-  picker) and the grid.
+- **Chips**, always in this order: the saved view ("Ansicht", on the Dashboard
+  "Preset"), "Zeitraum", "Filter" and "Darstellung". Each names its setting in
+  `fg.muted` and its value semibold. A set chip has a `brand.subtle` fill.
+- **Contents.** A chip opens a `FilterPopover`: a popover from `sm`, a bottom
+  sheet on the phone, both closing with "Fertig".
+  - The view chip lists the saved views with "no view", New, Copy, Save, Reset
+    and Delete; every choice closes it.
+  - "Zeitraum" holds the quick periods (Dashboard), "Von", "Bis" and "Seit
+    Jahresbeginn".
+  - "Filter" holds search, types, equipment, tags and, on the Dashboard, the
+    comparison. Filters set in grid column headers are counted on the chip and
+    can be removed there.
+  - "Darstellung" holds grouping and layout (Dashboard), the columns and Full
+    width.
+- **Changed view.** The view chip carries a dot, "geändert" is announced, and
+  Save and Reset appear beside the chips (above them on the phone).
+- **Row from `sm`:** chips, then Save and Reset while changed, then the page
+  actions with the primary action last. From `lg` it is one line: only the view
+  name gives way, and below `xl` Save and the add button show their icons only.
+  Wahoo, like the view toggle, is an icon at every width: the page is at most
+  `7xl` wide, so more labels would cut the chips off.
+- **Dock on the phone:** a bar fixed to the bottom with the four chips in equal
+  places and the primary action; the view toggle and Wahoo sit in the header.
+  The page reserves the dock's height, toasts appear above it, and it respects
+  the safe area.
+- **Below the bar** grid lists show `GridToolbar` (count and the actions for
+  ticked rows) and the grid.
 
 ## Shape, depth and motion
 
-- Radii: `l2` (0.5rem) for buttons, inputs and drawer items; `l3` (0.75rem)
-  for KPI tiles, panels, empty states and icon chips; `l1` (0.125rem) for
-  tight corners. Corners stay small and precise. `npm run lint` rejects any
+- Radii: `l2` (0.5rem) for buttons, inputs, drawer items and the chips of the
+  phone dock; `l3` (0.75rem) for KPI tiles, panels, empty states and icon
+  chips; `l1` (0.125rem) for tight corners; `full` for view bar chips from
+  `sm`. Corners stay small and precise. `npm run lint` rejects any
   other radius value except `full` and `none`.
 - Depth of in-page surfaces comes from surface steps and hairline borders, not
   shadows. Only floating layers (popovers, menus, chart hover details, cell
@@ -322,10 +335,13 @@ from Wahoo, focus moves to the panel heading.
 
 ### Synchronization
 
-- **Activities toolbar:** an outline button "Wahoo synchronisieren" ("Sync" on
-  phones, with the full accessible name) after "Zuletzt: …" or an error icon
-  with text and a "Details" link. Without a connection it is a link "Wahoo
-  verbinden"; without a server setup nothing is shown.
+- **Activities view bar:** an outline icon button "Wahoo synchronisieren" among
+  the page actions (in the header on phones). "Zuletzt: …" is its tooltip and
+  stays readable for screen readers. After a failed synchronization an error
+  icon linking to Settings ("Details") precedes it, and below `xl` that link
+  takes the button's place, as there is room for one control. Without a
+  connection it is an icon link "Wahoo verbinden"; without a server setup
+  nothing is shown.
 - **Dialog** (`FormDialog`, `lg`): loading text, preview, "Alles aktuell" or the
   result. The count and distance use `textStyle="kpi"`.
 - **Comparing a possible duplicate:** a `fieldset` per ride with a small table
@@ -493,8 +509,9 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled. Without a chosen state it starts folded below `md`; an optional `summary` shows in its heading row while it is folded. |
-| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`; builds the folded panel's hint from the quick filter, the date range and the number of filtered columns (`filters.columnFilterCount`). The filters take one column below `md`, two from `md` and one row from `lg`. |
+| `ViewBar` (`components/view-bar/`) | The four chips of a data page with the saved-view dialogs and the phone dock. A page passes each chip's value, whether it is set and its contents. `ToggleChips`, `ChipGroup`, `ColumnChoices` and `FullWidthChoice` are the parts of those contents. |
+| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: date range, search, page filters, the column header filters, columns and Full width. |
+| `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the layout's `header` or `primary` slot, beside the chips or in the phone header and dock. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
@@ -519,7 +536,7 @@ Before designing something new, check whether one of these already covers it
 | `Wordmark` | The brand mark beside "Athlify". |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. It translates the empty text (`pageControls.noRows`). Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |
-| `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. The buttons wrap onto further lines when the row is too narrow. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
+| `GridToolbar` (`components/ag-grid/`) | Result count and the actions for ticked rows above the Activities, Events and Body-Stats grids; its add button is the page's primary action. Labels come from `<namespace>.resultCount` and `.add.open`. |
 
 ## Grids
 

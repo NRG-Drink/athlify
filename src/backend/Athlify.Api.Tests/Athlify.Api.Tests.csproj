@@ -19,6 +19,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Include="..\..\frontend\athlify\src\tests\features\dashboard\initialPresets.fixture.json" Link="initialPresets.fixture.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
 		  <None Update="AuthEndpoints\HashUpgrade\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>

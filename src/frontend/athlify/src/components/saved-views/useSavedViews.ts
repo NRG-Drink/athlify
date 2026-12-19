@@ -54,10 +54,10 @@ export const maxSavedViewsPerScope = 100
 
 /** Turns the payload of one page's saved views into its view type and back. */
 export interface SavedViewCodec<TView> {
-  /** Version of the payload format this page writes; entries with another version are skipped. */
+  /** Version of the payload format this page writes. */
   version: number
-  /** The view of a stored payload, or `null` when the payload is not usable. */
-  parse: (data: unknown) => TView | null
+  /** The view of a stored payload, or `null` when its version or content is not usable. */
+  parse: (data: unknown, version: number) => TView | null
   serialize: (view: TView) => Record<string, unknown>
 }
 
@@ -217,8 +217,7 @@ export function useSavedViews<TView>(
     () =>
       (status === 'ready' ? (loaded?.views ?? []) : []).flatMap(
         (view): StoredSavedView<TView>[] => {
-          if (view.version !== codec.version) return []
-          const parsed = codec.parse(view.data)
+          const parsed = codec.parse(view.data, view.version)
           return parsed === null ? [] : [{ ...parsed, id: view.id, name: view.name }]
         },
       ),

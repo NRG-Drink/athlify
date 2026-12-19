@@ -1,11 +1,13 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
-import { SavedViewPicker } from '../../components/saved-views/SavedViewPicker'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SavedViewTexts } from '../../components/saved-views/savedViewTexts'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
+import { ViewBar } from '../../components/view-bar/ViewBar'
+import { openChip } from '../utils/viewBar'
+import { mockWideViewport } from '../utils/mockViewport'
 
 type View = { id: string; name: string }
 
@@ -67,76 +69,129 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
   }
 }
 
-function renderPicker(views: SavedViewControls<View>, saveBlocked = false) {
+const chip = (value: string) => ({ value, isSet: false, content: () => <p>{`Inhalt ${value}`}</p> })
+
+function renderBar(views: SavedViewControls<View>) {
   const user = userEvent.setup()
-  const router = createMemoryRouter(
-    [
-      {
-        path: '/',
-        element: (
-          <ChakraProviderAthlify>
-            <SavedViewPicker views={views} texts={texts} saveBlocked={saveBlocked} />
-          </ChakraProviderAthlify>
-        ),
-      },
-    ],
-    { initialEntries: ['/'] },
-  )
+  const router = createMemoryRouter([
+    {
+      path: '/',
+      element: (
+        <ChakraProviderAthlify>
+          <ViewBar
+            views={views}
+            texts={texts}
+            period={chip('Alle')}
+            filter={chip('Keine')}
+            display={chip('9 Spalten')}
+          />
+        </ChakraProviderAthlify>
+      ),
+    },
+  ])
   render(<RouterProvider router={router} />)
-  return { user, router }
+  return { user }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
 
-describe('SavedViewPicker', () => {
-  it('disables the select and names the loading state while the views load', () => {
-    renderPicker(controls({ status: 'loading', items: [] }))
+/** Renders the bar and opens the view chip, which holds the list and its actions. */
+async function renderViews(views: SavedViewControls<View>) {
+  const { user } = renderBar(views)
+  const popover = await openChip(user, 'Ansicht')
+  return {
+    user,
+    popover,
+    inPopover: (name: string) => within(popover).getByRole('button', { name }),
+  }
+}
 
-    expect(screen.getByRole('combobox', { name: 'Ansichten' })).toBeDisabled()
-    expect(screen.getByRole('option', { name: 'Ansichten werden geladen …' })).toBeInTheDocument()
-    expect(button('Neu')).toBeDisabled()
+describe('ViewBar', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('names every chip with its value and marks it as opening a dialog', () => {
+    renderBar(controls({ selectedId: 'a' }))
+
+    for (const name of [
+      'Ansicht Woche',
+      'Zeitraum Alle',
+      'Filter Keine',
+      'Darstellung 9 Spalten',
+    ]) {
+      expect(button(name)).toHaveAttribute('aria-haspopup', 'dialog')
+    }
   })
 
-  it('always shows the five buttons and enables only New without a selected view', () => {
-    renderPicker(controls())
+  it('opens a chip, closes it with Escape and returns the focus to the chip', async () => {
+    const { user } = renderBar(controls())
 
-    expect(button('Neu')).toBeEnabled()
-    expect(button('Kopieren')).toBeDisabled()
-    expect(button('Zurücksetzen')).toBeDisabled()
-    expect(button('Speichern')).toBeDisabled()
-    expect(button('Löschen')).toBeDisabled()
+    const popover = await openChip(user, 'Filter')
+    expect(within(popover).getByText('Inhalt Keine')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(button('Filter Keine')).toHaveFocus()
   })
 
-  it('enables Copy, Save and Delete for a selected view', () => {
-    renderPicker(controls({ selectedId: 'a' }))
+  it('disables the view chip and names the loading state while the views load', async () => {
+    const { user } = renderBar(controls({ status: 'loading', items: [] }))
 
-    expect(button('Kopieren')).toBeEnabled()
-    expect(button('Speichern')).toBeEnabled()
-    expect(button('Löschen')).toBeEnabled()
+    expect(button('Ansicht Ansichten werden geladen …')).toBeDisabled()
+    expect(await openChip(user, 'Zeitraum')).toBeInTheDocument()
   })
 
-  it('blocks New and Save while the page cannot be stored', () => {
-    renderPicker(controls({ selectedId: 'a' }), true)
+  it('shows why the views could not be loaded and offers a retry', async () => {
+    const views = controls({ status: 'error', items: [] })
+    const { user } = renderBar(views)
 
-    expect(button('Neu')).toBeDisabled()
-    expect(button('Speichern')).toBeDisabled()
-    expect(button('Kopieren')).toBeEnabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Laden fehlgeschlagen.')
+    await user.click(button('Erneut versuchen'))
+
+    expect(views.onRetry).toHaveBeenCalled()
+    expect(button('Ansicht Keine')).toBeDisabled()
   })
 
-  it('applies the chosen view and the "no view" option', async () => {
+  it('enables only New without a selected view', async () => {
+    const { inPopover } = await renderViews(controls())
+
+    expect(inPopover('Neu')).toBeEnabled()
+    expect(inPopover('Kopieren')).toBeDisabled()
+    expect(inPopover('Zurücksetzen')).toBeDisabled()
+    expect(inPopover('Speichern')).toBeDisabled()
+    expect(inPopover('Löschen')).toBeDisabled()
+  })
+
+  it('enables Copy, Save and Delete for a selected view', async () => {
+    const { inPopover } = await renderViews(controls({ selectedId: 'a' }))
+
+    expect(inPopover('Kopieren')).toBeEnabled()
+    expect(inPopover('Speichern')).toBeEnabled()
+    expect(inPopover('Löschen')).toBeEnabled()
+  })
+
+  it('blocks New and Save while the page cannot be stored', async () => {
+    const { inPopover } = await renderViews(controls({ selectedId: 'a', canSave: false }))
+
+    expect(inPopover('Neu')).toBeDisabled()
+    expect(inPopover('Speichern')).toBeDisabled()
+    expect(inPopover('Kopieren')).toBeEnabled()
+  })
+
+  it('applies the chosen view and the "no view" entry, and closes', async () => {
     const views = controls({ selectedId: 'a' })
-    const { user } = renderPicker(views)
+    const { user, inPopover } = await renderViews(views)
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Ansichten' }), 'Keine Ansicht')
+    await user.click(inPopover('Keine Ansicht'))
 
     expect(views.onApply).toHaveBeenCalledWith('')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('creates a view from a name and rejects a duplicate one', async () => {
     const views = controls()
-    const { user } = renderPicker(views)
+    const { user, inPopover } = await renderViews(views)
 
-    await user.click(button('Neu'))
+    await user.click(inPopover('Neu'))
     const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
     const name = within(dialog).getByRole('textbox', { name: 'Name der Ansicht' })
     await user.type(name, 'woche')
@@ -152,9 +207,9 @@ describe('SavedViewPicker', () => {
 
   it('keeps the dialog open when the view could not be created', async () => {
     const views = controls({ onCreate: vi.fn(async () => false) })
-    const { user } = renderPicker(views)
+    const { user, inPopover } = await renderViews(views)
 
-    await user.click(button('Neu'))
+    await user.click(inPopover('Neu'))
     const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
     await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Jahr')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
@@ -163,45 +218,45 @@ describe('SavedViewPicker', () => {
     expect(screen.getByRole('dialog', { name: 'Neue Ansicht anlegen' })).toBeInTheDocument()
   })
 
-  it('restores the stored view without asking, and only while it is modified', async () => {
-    const unmodified = controls({ selectedId: 'a' })
-    const { unmount } = render(
-      <RouterProvider
-        router={createMemoryRouter([
-          {
-            path: '/',
-            element: (
-              <ChakraProviderAthlify>
-                <SavedViewPicker views={unmodified} texts={texts} />
-              </ChakraProviderAthlify>
-            ),
-          },
-        ])}
-      />,
-    )
-    expect(button('Zurücksetzen')).toBeDisabled()
-    unmount()
+  it('offers save and reset beside the chips only while the view is modified', () => {
+    renderBar(controls({ selectedId: 'a' }))
 
+    expect(screen.queryByRole('button', { name: 'Speichern' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Zurücksetzen' })).not.toBeInTheDocument()
+  })
+
+  it('restores the stored view without asking', async () => {
     const views = controls({ selectedId: 'a', isModified: true })
-    const { user } = renderPicker(views)
+    const { user } = renderBar(views)
+
     await user.click(button('Zurücksetzen'))
 
     expect(views.onApply).toHaveBeenCalledWith('a')
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('keeps unsaved changes when the selected view is picked again', async () => {
+    const views = controls({ selectedId: 'a', isModified: true })
+    const { user, inPopover } = await renderViews(views)
+
+    await user.click(inPopover('Woche'))
+
+    expect(views.onApply).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('copies the selected view without asking', async () => {
     const views = controls({ selectedId: 'a' })
-    const { user } = renderPicker(views)
+    const { user, inPopover } = await renderViews(views)
 
-    await user.click(button('Kopieren'))
+    await user.click(inPopover('Kopieren'))
 
     expect(views.onCopy).toHaveBeenCalledTimes(1)
   })
 
   it('saves under the selected view after the name was edited and the overwrite confirmed', async () => {
     const views = controls({ selectedId: 'a', isModified: true })
-    const { user } = renderPicker(views)
+    const { user } = renderBar(views)
 
     await user.click(button('Speichern'))
     const dialog = await screen.findByRole('dialog', { name: 'Ansicht speichern' })
@@ -217,9 +272,9 @@ describe('SavedViewPicker', () => {
   })
 
   it('does not accept the name of another view when saving', async () => {
-    const { user } = renderPicker(controls({ selectedId: 'a' }))
+    const { user, inPopover } = await renderViews(controls({ selectedId: 'a' }))
 
-    await user.click(button('Speichern'))
+    await user.click(inPopover('Speichern'))
     const dialog = await screen.findByRole('dialog', { name: 'Ansicht speichern' })
     const name = within(dialog).getByRole('textbox', { name: 'Name der Ansicht' })
     await user.clear(name)
@@ -228,42 +283,46 @@ describe('SavedViewPicker', () => {
     expect(within(dialog).getByRole('button', { name: 'Überschreiben' })).toBeDisabled()
   })
 
-  it('deletes only after a confirmation and returns the focus to the select', async () => {
+  it('deletes only after a confirmation and returns the focus to the view chip', async () => {
     const views = controls({ selectedId: 'a' })
-    const { user } = renderPicker(views)
+    const { user, inPopover } = await renderViews(views)
 
-    await user.click(button('Löschen'))
+    await user.click(inPopover('Löschen'))
     const cancelDialog = await screen.findByRole('alertdialog')
     await user.click(within(cancelDialog).getByRole('button', { name: 'Abbrechen' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(views.onDelete).not.toHaveBeenCalled()
 
-    await user.click(button('Löschen'))
+    const popover = await openChip(user, 'Ansicht')
+    await user.click(within(popover).getByRole('button', { name: 'Löschen' }))
     const dialog = await screen.findByRole('alertdialog')
     await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
 
     expect(views.onDelete).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Ansichten' })).toHaveFocus())
+    await waitFor(() => expect(button('Ansicht Woche')).toHaveFocus())
   })
 
-  it('marks a modified view in the select', () => {
-    renderPicker(controls({ selectedId: 'a', isModified: true }))
+  it('marks a modified view in the dock and in the row', () => {
+    renderBar(controls({ selectedId: 'a', isModified: true }))
+    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('geändert')
 
-    expect(screen.getByRole('option', { name: 'Woche (geändert)' })).toBeInTheDocument()
+    mockWideViewport()
+    renderBar(controls({ selectedId: 'a', isModified: true }))
+    expect(screen.getAllByRole('button', { name: 'Speichern' })).toHaveLength(2)
   })
 
   it('asks before another view replaces unsaved changes', async () => {
     const views = controls({ selectedId: 'a', isModified: true })
-    const { user } = renderPicker(views)
-    const select = screen.getByRole('combobox', { name: 'Ansichten' })
+    const { user, inPopover } = await renderViews(views)
 
-    await user.selectOptions(select, 'Monat')
+    await user.click(inPopover('Monat'))
     const cancelDialog = await screen.findByRole('alertdialog')
     await user.click(within(cancelDialog).getByRole('button', { name: 'Abbrechen' }))
     expect(views.onApply).not.toHaveBeenCalled()
 
-    await user.selectOptions(select, 'Monat')
+    const popover = await openChip(user, 'Ansicht')
+    await user.click(within(popover).getByRole('button', { name: 'Monat' }))
     const dialog = await screen.findByRole('alertdialog')
     await user.click(within(dialog).getByRole('button', { name: 'Verwerfen' }))
 

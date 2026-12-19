@@ -1,11 +1,13 @@
 import { Box, Button, Flex, Text, useBreakpointValue } from '@chakra-ui/react'
 import { WahooSyncAction } from '../wahoo/WahooSyncAction'
+import { PageActions } from '../../layouts/PageActions'
 import type { ColDef, FilterModel, GridApi, GridState, IOverlayParams } from 'ag-grid-community'
 import { LuLink } from 'react-icons/lu'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { graphql } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
+import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -22,7 +24,6 @@ import { useActivitiesGridColumns, type BikeRecord } from './ActivitiesGridColum
 import type { ActivityRow } from './ActivitiesGridTypes'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
-  activitiesColumnIds,
   parseActivitiesColumnState,
   serializeActivitiesColumnState,
   type ActivitiesColumnState,
@@ -92,10 +93,6 @@ const pageQuery = graphql`
     }
   }
 `
-
-const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
-
-const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
 
 /** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
 const responsiveColumns = [
@@ -274,19 +271,20 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     shownByBreakpoint.current = next
   }, [gridApi, show2xl, showLg, showMd])
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<ActivityRow, ActivitiesColumnState>({
-      gridApi,
-      columnIds: activitiesColumnIds,
-      storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
-      storageLabel: 'Activities',
-      columnState,
-      parse: parseActivitiesColumnState,
-      serialize: serializeActivitiesColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    ActivityRow,
+    ActivitiesColumnState
+  >({
+    gridApi,
+    storageKey: ACTIVITIES_COLUMN_STORAGE_KEY,
+    storageLabel: 'Activities',
+    columnState,
+    parse: parseActivitiesColumnState,
+    serialize: serializeActivitiesColumnState,
+    onColumnStateChange,
+  })
 
-  const mergeVisible = visibleColumns.includes('merge')
+  const mergeVisible = !columnState.some(({ colId, hide }) => colId === 'merge' && hide)
 
   useEffect(() => {
     if (!mergeVisible) clearSelection()
@@ -345,74 +343,73 @@ export const ActivitiesTable = memo(function ActivitiesTable({
       )}
       <GridToolbar
         namespace="activities"
-        columnIds={activitiesToolbarColumnIds}
-        columnLabelKeys={activitiesColumnLabelKeys}
         countRef={countRef}
         resultCount={result?.count ?? null}
         isCreating={actions.isCreating}
-        visibleColumns={visibleColumns}
         onCreate={actions.createActivity}
-        onColumnVisibleChange={setColumnVisible}
         actions={
-          <>
-            <WahooSyncAction onImported={reloadRows} />
-            {mergeVisible && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={selectedRows.length < 2}
-                onClick={() => setCreatingMerge(true)}
-              >
-                <LuLink aria-hidden />
-                {t('activities.merge.action', { count: selectedRows.length })}
-              </Button>
-            )}
-          </>
-        }
-      />
-      <InfiniteAgGridTable<ActivityRow>
-        ariaLabel={t('activities.table.caption')}
-        localeNamespace="activities"
-        datasource={datasource}
-        getRowId={({ data }) => data?.id}
-        columnDefs={columnDefs}
-        headerHeight={48}
-        defaultColDef={defaultColDef}
-        loading={loading}
-        pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
-        overlayComponentSelector={overlayComponentSelector}
-        localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
-        initialState={initialState}
-        onGridReady={({ api }) => {
-          setGridApi(api)
-          restoreColumnState(api)
-        }}
-        onFilterChanged={({ api }) =>
-          handleGridFilterChanged(
-            api,
-            () => {
-              if (!isApplyingUrlState()) {
-                onGridStateChange(api.getFilterModel() ?? {}, getGridSortModel(api))
-              }
-            },
-            'Could not clear no-op activity filters.',
+          mergeVisible && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={selectedRows.length < 2}
+              onClick={() => setCreatingMerge(true)}
+            >
+              <LuLink aria-hidden />
+              {t('activities.merge.action', { count: selectedRows.length })}
+            </Button>
           )
         }
-        onSortChanged={({ api }) => {
-          if (!isApplyingUrlState()) {
-            onGridStateChange(
-              { ...filterModel, ...(api.getFilterModel() ?? {}) },
-              getGridSortModel(api),
+      />
+      <PageActions slot="header" order={2}>
+        <WahooSyncAction onImported={reloadRows} />
+      </PageActions>
+      <FullWidthBleed page="activities">
+        <InfiniteAgGridTable<ActivityRow>
+          fillViewport
+          ariaLabel={t('activities.table.caption')}
+          localeNamespace="activities"
+          datasource={datasource}
+          getRowId={({ data }) => data?.id}
+          columnDefs={columnDefs}
+          headerHeight={48}
+          defaultColDef={defaultColDef}
+          loading={loading}
+          pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
+          overlayComponentSelector={overlayComponentSelector}
+          localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
+          initialState={initialState}
+          onGridReady={({ api }) => {
+            setGridApi(api)
+            restoreColumnState(api)
+          }}
+          onFilterChanged={({ api }) =>
+            handleGridFilterChanged(
+              api,
+              () => {
+                if (!isApplyingUrlState()) {
+                  onGridStateChange(api.getFilterModel() ?? {}, getGridSortModel(api))
+                }
+              },
+              'Could not clear no-op activity filters.',
             )
           }
-        }}
-        onCellValueChanged={actions.onCellValueChanged}
-        onColumnMoved={({ api }) => persistColumnState(api)}
-        onColumnVisible={({ api }) => persistColumnState(api)}
-        onColumnResized={({ api, finished }) => {
-          if (finished) persistColumnState(api)
-        }}
-      />
+          onSortChanged={({ api }) => {
+            if (!isApplyingUrlState()) {
+              onGridStateChange(
+                { ...filterModel, ...(api.getFilterModel() ?? {}) },
+                getGridSortModel(api),
+              )
+            }
+          }}
+          onCellValueChanged={actions.onCellValueChanged}
+          onColumnMoved={({ api }) => persistColumnState(api)}
+          onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnResized={({ api, finished }) => {
+            if (finished) persistColumnState(api)
+          }}
+        />
+      </FullWidthBleed>
       {creatingMerge && (
         <ActivityMergeCreateDialog
           open

@@ -8,17 +8,22 @@ import {
   parseEventsColumnState,
   parseEventsFilterModel,
 } from '../../../features/events/EventsGridState'
-import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
 import { mockGridViewport } from '../../utils/gridViewport'
 import type { EventEquipmentRecord } from '../../../features/events/eventEquipment'
 import { eventTypes, otherType } from '../../utils/eventTypes'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
+import {
+  clickInViewChip,
+  closeChip,
+  openChip,
+  toggleColumn,
+  typeQuickFilter,
+} from '../../utils/viewBar'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.removeItem(EVENTS_COLUMN_STORAGE_KEY)
-  localStorage.removeItem(EVENTS_PREFERENCES_STORAGE_KEY)
 })
 
 /** Renders the page with the user's Event types; `handler` answers everything else. */
@@ -85,40 +90,6 @@ it('says in the interface language that the table has no rows', async () => {
   expect(screen.queryByText('No Rows To Show')).not.toBeInTheDocument()
 })
 
-it('shows the filter panel open by default', async () => {
-  mockGridViewport()
-  renderEventsPage(<EventsPage />, emptyEvents)
-
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
-})
-
-it('remembers a collapsed filter panel after leaving the page', async () => {
-  mockGridViewport()
-  const first = renderEventsPage(<EventsPage />, emptyEvents)
-  await first.user.click(await screen.findByText('Ansichten & Filter'))
-  await waitFor(() =>
-    expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
-      controlsOpen: false,
-    }),
-  )
-  first.unmount()
-
-  renderEventsPage(<EventsPage />, emptyEvents)
-
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).not.toBeVisible()
-})
-
-it('ignores damaged remembered panel values', async () => {
-  mockGridViewport()
-  localStorage.setItem(EVENTS_PREFERENCES_STORAGE_KEY, '{"controlsOpen":3}')
-  renderEventsPage(<EventsPage />, emptyEvents)
-
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
-})
-
 it('restores URL filters and sorting plus locally saved column visibility', async () => {
   mockGridViewport()
   localStorage.setItem(
@@ -173,10 +144,11 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     )
   })
 
-  await user.click(screen.getByRole('button', { name: 'Spalten' }))
-  const descriptionColumn = await screen.findByRole('checkbox', { name: 'Beschreibung' })
+  const display = await openChip(user, 'Darstellung')
+  const descriptionColumn = within(display).getByRole('checkbox', { name: 'Beschreibung' })
   expect(descriptionColumn).not.toBeChecked()
   await user.click(descriptionColumn)
+  await closeChip(user)
   await waitFor(() => {
     expect(
       parseEventsColumnState(localStorage.getItem(EVENTS_COLUMN_STORAGE_KEY)).find(
@@ -190,7 +162,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     expect(router.state.location.search).toContain('gridSort=')
   })
 
-  await user.click(screen.getByRole('button', { name: 'Neu' }))
+  await clickInViewChip(user, 'Neu')
   const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
   await user.type(
     within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
@@ -215,25 +187,21 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   })
   expect(savedData.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
 
-  await user.click(descriptionColumn)
-  await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
-  await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'different')
+  await toggleColumn(user, 'Beschreibung')
+  await typeQuickFilter(user, 'different')
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
   })
-  await user.selectOptions(
-    screen.getByRole('combobox', { name: 'Gespeicherte Ansichten' }),
-    savedView.id,
-  )
+  await clickInViewChip(user, 'Zurücksetzen')
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
-    expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
   })
-  await user.click(screen.getByRole('button', { name: 'Spalten' }))
+  const shown = await openChip(user, 'Darstellung')
   await waitFor(() => {
-    expect(screen.getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
+    expect(within(shown).getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
   })
-  await user.click(screen.getByRole('button', { name: 'Löschen' }))
+  await closeChip(user)
+  await clickInViewChip(user, 'Löschen')
   const deleteDialog = await screen.findByRole('alertdialog')
   await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
   await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
@@ -370,7 +338,8 @@ it('accepts localized date filters and writes ISO dates to the URL', async () =>
   )
 
   await screen.findByRole('grid')
-  const fromFilter = screen.getByRole('textbox', { name: 'Von' })
+  const period = await openChip(user, 'Zeitraum')
+  const fromFilter = within(period).getByRole('textbox', { name: 'Von' })
   expect(fromFilter).toHaveValue('')
   await user.type(fromFilter, '12.02.2026')
 
@@ -535,7 +504,7 @@ it('explains a column in a tooltip on its header', async () => {
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
 
-  await screen.findByRole('option', { name: 'Keine Ansicht' })
+  await screen.findByRole('button', { name: 'Ansicht Keine' })
 
   // The grid may render its header again while the page settles, so hover the current header.
   await waitFor(
@@ -582,31 +551,36 @@ it('selects a saved view only when the user picks it and lets the user choose no
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
-  const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
-  await screen.findByRole('option', { name: 'Alle Events' })
+  const viewChip = (name: string) => screen.findByRole('button', { name: `Ansicht ${name}` })
+  const deleteButton = async () => {
+    const popover = await openChip(user, 'Ansicht')
+    return within(popover).getByRole('button', { name: 'Löschen' })
+  }
 
-  expect(select).toHaveDisplayValue('Keine Ansicht')
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+  expect(await viewChip('Keine')).toBeInTheDocument()
+  expect(await deleteButton()).toBeDisabled()
+  await closeChip(user)
 
-  await user.selectOptions(select, 'Reparaturen')
+  await clickInViewChip(user, 'Reparaturen')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
   )
-  expect(select).toHaveValue('SavedView:2')
+  expect(await viewChip('Reparaturen')).toBeInTheDocument()
 
-  await user.selectOptions(select, 'Keine Ansicht')
+  await clickInViewChip(user, 'Keine Ansicht')
   await user.click(
     within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
   )
-  await waitFor(() => expect(select).toHaveDisplayValue('Keine Ansicht'))
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+  expect(await viewChip('Keine')).toBeInTheDocument()
+  expect(await deleteButton()).toBeDisabled()
+  await closeChip(user)
 
-  await user.selectOptions(select, 'Alle Events')
+  await clickInViewChip(user, 'Alle Events')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
   )
-  expect(select).toHaveValue('SavedView:1')
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
+  expect(await viewChip('Alle Events')).toBeInTheDocument()
+  expect(await deleteButton()).toBeEnabled()
 })
 
 it('shows the rows when the language changes while the first page is loading', async () => {

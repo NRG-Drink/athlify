@@ -13,14 +13,10 @@ export function parseGroupingParam(raw: string | null): ChartGrouping | null | u
   return chartGroupings.find((grouping) => grouping === raw)
 }
 
-/** Writes the grouping into `params`; the automatic one is written as `auto` so it beats a remembered choice. */
-export function writeGroupingParam(params: URLSearchParams, grouping: ChartGrouping | null) {
-  params.set(BODY_STATS_GROUPING_PARAM, grouping ?? AUTO)
-}
-
 /**
  * The grouping the user chose for the chart, null while the span decides. A `chartGrouping` URL
- * parameter wins for the view that the link shows; otherwise the choice remembered in the browser applies.
+ * parameter wins for the view that an older link shows; otherwise the choice remembered in the browser
+ * applies, and choosing removes the parameter.
  */
 export function useBodyStatsChartGrouping(
   remembered: ChartGrouping | null,
@@ -36,7 +32,7 @@ export function useBodyStatsChartGrouping(
       setSearchParams(
         (current) => {
           const written = new URLSearchParams(current)
-          writeGroupingParam(written, next)
+          written.delete(BODY_STATS_GROUPING_PARAM)
           return written
         },
         { replace: true },
