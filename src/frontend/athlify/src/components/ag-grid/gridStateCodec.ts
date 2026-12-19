@@ -23,6 +23,8 @@ export type GridSavedViewData<
   columns: TColumnState[]
   /** Undefined for views saved before the page had extra state, and for pages without any. */
   extra?: TExtra
+  /** Whether the page uses the full screen width; undefined for views saved before the option. */
+  fullWidth?: boolean
 }
 
 /** A named combination of filters, sort and columns that the user keeps on the server. */
@@ -231,13 +233,15 @@ export function createGridStateCodec<
         sort: parseSortModelValue(data.sort),
         columns: columns.parseValue(data.columns),
         extra: extra?.parse(data.extra),
+        fullWidth: typeof data.fullWidth === 'boolean' ? data.fullWidth : undefined,
       }
     },
-    serialize: ({ filters, sort, columns: columnState, extra: extraState }) => ({
+    serialize: ({ filters, sort, columns: columnState, extra: extraState, fullWidth }) => ({
       filters,
       sort,
       columns: columnState,
       ...(extra && extraState !== undefined && { extra: extra.serialize(extraState) }),
+      ...(fullWidth !== undefined && { fullWidth }),
     }),
   }
 

@@ -1,11 +1,15 @@
-import { Box, Button, Flex, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, IconButton, Text } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuPlus } from 'react-icons/lu'
+import { LuFoldHorizontal, LuPlus, LuUnfoldHorizontal } from 'react-icons/lu'
+import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { GridColumnPicker } from './GridColumnPicker'
 
 type GridToolbarProps = {
-  /** Translation namespace holding `resultCount`, `add.open`, `columns.*` and `columnPicker.*`. */
+  /**
+   * Translation namespace holding `resultCount`, `add.open`, `columns.*` and `columnPicker.*`; it
+   * also names the page for its remembered width.
+   */
   namespace: string
   /** The columns the user can show or hide; leave out the action column. */
   columnIds: readonly string[]
@@ -36,6 +40,7 @@ export function GridToolbar({
   actions,
 }: GridToolbarProps) {
   const { t } = useTranslation()
+  const [fullWidth, setFullWidth] = usePageFullWidth(namespace)
 
   return (
     <Box
@@ -60,6 +65,17 @@ export function GridToolbar({
           <LuPlus aria-hidden />
           {t(`${namespace}.add.open`)}
         </Button>
+        <IconButton
+          size="sm"
+          variant="outline"
+          hideBelow="xl"
+          aria-label={t('layout.fullWidth')}
+          aria-pressed={fullWidth}
+          title={t('layout.fullWidth')}
+          onClick={() => setFullWidth(!fullWidth)}
+        >
+          {fullWidth ? <LuFoldHorizontal aria-hidden /> : <LuUnfoldHorizontal aria-hidden />}
+        </IconButton>
         <GridColumnPicker
           visibleColumns={visibleColumns}
           columns={columnIds.map((id) => ({
