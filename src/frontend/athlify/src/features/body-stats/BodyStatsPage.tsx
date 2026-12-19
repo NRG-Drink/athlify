@@ -159,7 +159,7 @@ export function BodyStatsPage() {
   const [refreshKey, onDataChanged] = useFetchKey()
 
   return (
-    <Page title={t('nav.bodyStats')}>
+    <Page title={t('nav.bodyStats')} hideTitle>
       <BodyStatsContent refreshKey={refreshKey} onDataChanged={onDataChanged} />
     </Page>
   )

@@ -373,6 +373,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
       />
       <FullWidthBleed page="activities">
         <InfiniteAgGridTable<ActivityRow>
+          fillViewport
           ariaLabel={t('activities.table.caption')}
           localeNamespace="activities"
           datasource={datasource}

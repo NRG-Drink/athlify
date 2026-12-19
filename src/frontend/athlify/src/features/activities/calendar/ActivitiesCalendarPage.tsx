@@ -339,7 +339,11 @@ export function ActivitiesCalendarPage() {
   const [fetchKey, retry] = useFetchKey()
   const restored = useRememberedSearch(ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY)
   return (
-    <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="calendar" />}>
+    <Page
+      title={t('nav.activities')}
+      hideTitle
+      actions={<ActivitiesViewToggle current="calendar" />}
+    >
       <QueryBoundary
         onRetry={retry}
         fallback={

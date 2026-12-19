@@ -344,6 +344,7 @@ export function EventsGrid({
       />
       <FullWidthBleed page="events">
         <InfiniteAgGridTable<EventsRow>
+          fillViewport
           ariaLabel={t('events.table.caption')}
           localeNamespace="events"
           datasource={datasource}

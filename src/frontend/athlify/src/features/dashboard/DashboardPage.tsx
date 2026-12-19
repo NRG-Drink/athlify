@@ -163,7 +163,7 @@ export function DashboardPage() {
   const [refreshKey] = useFetchKey()
 
   return (
-    <Page title={t('nav.dashboard')}>
+    <Page title={t('nav.dashboard')} hideTitle>
       <DashboardContent refreshKey={refreshKey} />
     </Page>
   )

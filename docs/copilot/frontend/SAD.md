@@ -335,8 +335,21 @@ credentials and the Vite development server proxies `/auth` to the backend.
 ### Page frame
 
 Every view wraps its content in `Page` (`src/components/Page.tsx`). It
-renders the `h1` title, an optional description and an actions area, and it
-sets the document title. Its `status` prop (`ready`, `loading`, `empty`,
+renders the `h1` title and an actions area, and it sets the document title.
+Views that the Primary Navigation names (Dashboard, Activities, Garage,
+Body-Stats, Events) pass `hideTitle`: the `h1` stays for assistive technology
+only, and the actions, if any, sit in a right-aligned row. Below `md`, where the
+navigation is a drawer, `AppHeader` shows the current page name
+(`layouts/useActiveNavItem`). The same hook gives those pages a smaller
+vertical padding in `AppLayout`. Pages outside the Primary Navigation (Settings,
+Tags and types, user management, the showroom) keep a visible title.
+
+The Activities and Events grids end at the bottom of the viewport:
+`InfiniteAgGridTable` with `fillViewport` measures what stands above the grid
+(`useViewportFillHeight`), with a minimum of 24rem. The Body-Stats grid keeps a
+bounded height, because its chart stands above it.
+
+Its `status` prop (`ready`, `loading`, `empty`,
 `error`) selects exactly one body. Children render only when the status is
 `ready`, so stale content never looks like current data. Views pass their
 own `emptyMessage` instead of relying on the generic default; a view that

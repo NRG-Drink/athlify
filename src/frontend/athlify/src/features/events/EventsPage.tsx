@@ -114,7 +114,7 @@ export const EventsPage = () => {
   const [fetchKey, retry] = useFetchKey()
 
   return (
-    <Page title={t('nav.events')}>
+    <Page title={t('nav.events')} hideTitle>
       <QueryBoundary
         onRetry={retry}
         fallback={

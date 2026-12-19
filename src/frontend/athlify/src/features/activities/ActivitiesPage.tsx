@@ -210,7 +210,7 @@ export function ActivitiesPage() {
   const restored = useRememberedSearch(ACTIVITIES_SEARCH_STORAGE_KEY, [MERGE_PARAM])
 
   return (
-    <Page title={t('nav.activities')} actions={<ActivitiesViewToggle current="table" />}>
+    <Page title={t('nav.activities')} hideTitle actions={<ActivitiesViewToggle current="table" />}>
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

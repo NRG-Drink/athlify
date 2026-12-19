@@ -17,6 +17,8 @@ export type PageStatus = 'ready' | 'loading' | 'empty' | 'error'
 
 export interface PageProps {
   title: string
+  /** Keeps the title for assistive technology only; for pages the Primary Navigation already names. */
+  hideTitle?: boolean
   actions?: ReactNode
   status?: PageStatus
   emptyMessage?: string
@@ -94,6 +96,7 @@ export function PageErrorState({ message, onRetry }: PageErrorStateProps) {
 
 export function Page({
   title,
+  hideTitle = false,
   actions,
   status = 'ready',
   emptyMessage,
@@ -106,24 +109,31 @@ export function Page({
   }, [title])
 
   return (
-    <Stack gap="8">
-      <Flex
-        direction={{ base: 'column', sm: 'row' }}
-        align={{ base: 'stretch', sm: 'flex-end' }}
-        justify="space-between"
-        gap="4"
-      >
-        <Stack gap="2">
-          <Heading as="h1" fontSize={{ base: '2rem', md: '2.5rem' }} lineHeight="1.1">
-            {title}
-          </Heading>
-        </Stack>
-        {actions && (
-          <Flex gap="2" wrap="wrap">
-            {actions}
-          </Flex>
-        )}
-      </Flex>
+    <Stack gap={hideTitle ? '4' : '8'}>
+      {hideTitle && (
+        <VisuallyHidden asChild>
+          <h1>{title}</h1>
+        </VisuallyHidden>
+      )}
+      {(!hideTitle || actions) && (
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'flex-end' }}
+          justify={hideTitle ? 'flex-end' : 'space-between'}
+          gap="4"
+        >
+          {!hideTitle && (
+            <Heading as="h1" fontSize={{ base: '2rem', md: '2.5rem' }} lineHeight="1.1">
+              {title}
+            </Heading>
+          )}
+          {actions && (
+            <Flex gap="2" wrap="wrap">
+              {actions}
+            </Flex>
+          )}
+        </Flex>
+      )}
 
       {status === 'loading' && <LoadingIndicator />}
 

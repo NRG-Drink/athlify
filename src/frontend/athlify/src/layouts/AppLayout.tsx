@@ -5,11 +5,13 @@ import { Outlet } from 'react-router-dom'
 import { LoadingIndicator } from '../components/Page'
 import { AppHeader } from './AppHeader'
 import { PageWidthProvider } from './PageWidthProvider'
+import { useActiveNavItem } from './useActiveNavItem'
 
 const mainContentId = 'main-content'
 
 export function AppLayout({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
+  const activeItem = useActiveNavItem()
 
   return (
     <PageWidthProvider>
@@ -19,7 +21,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         </SkipNavLink>
         <AppHeader />
         <SkipNavContent as="main" id={mainContentId} containerType="inline-size">
-          <Container maxW="7xl" py={{ base: '6', md: '10' }}>
+          <Container maxW="7xl" py={activeItem ? '4' : { base: '6', md: '10' }}>
             <Suspense fallback={<LoadingIndicator />}>{children ?? <Outlet />}</Suspense>
           </Container>
         </SkipNavContent>

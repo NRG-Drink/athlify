@@ -123,9 +123,9 @@ follows the operating system. Every rule below holds in both modes.
 - Headings and big numbers use **Barlow Semi Condensed 600** (`heading`);
   everything else uses **Inter Variable** (`body`). Both fonts are
   self-hosted through `theme/fonts.ts`; never add a font CDN.
-- **Page title:** the page `h1` in `Page`, 2rem below md and 2.5rem from md,
-  line height 1.1. An optional description follows in `fg.muted`, capped at
-  `65ch`.
+- **Page title:** the page `h1` in `Page`. Pages that the Primary Navigation
+  names hide it visually (`hideTitle`); the header shows the page name below
+  md. Other pages show it, 2rem below md and 2.5rem from md, line height 1.1.
 - **`textStyle="kpi"`:** totals in italic Barlow with tabular numerals and
   line height 1 (2rem below sm, 2.5rem from sm; 1.5rem/2rem inside a
   KPI tile). Always pair it with a unit in `fg.muted`, a `kicker` label and
