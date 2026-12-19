@@ -7,7 +7,7 @@ import { wahooErrorKeyForCode } from './wahooErrors'
 interface WahooSyncStatusProps {
   lastSyncAt: string | null | undefined
   lastSyncError: string | null | undefined
-  /** Keeps the text for screen readers only, where there is no room to show it. */
+  /** Keeps the text for screen readers only; the caller shows a failure with its own icon. */
   compact?: boolean
 }
 
@@ -21,10 +21,11 @@ export function WahooSyncStatus({
   const format = useFormat()
 
   if (lastSyncError) {
+    if (compact) return <Text srOnly>{t(wahooErrorKeyForCode(lastSyncError))}</Text>
     return (
       <Flex align="center" gap="1" textStyle="sm" color="fg.error">
         <LuTriangleAlert aria-hidden />
-        <Text srOnly={compact}>{t(wahooErrorKeyForCode(lastSyncError))}</Text>
+        <Text>{t(wahooErrorKeyForCode(lastSyncError))}</Text>
       </Flex>
     )
   }

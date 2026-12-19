@@ -191,7 +191,9 @@ Activities, Events, Body-Stats and the Dashboard keep their controls in one
   Save and Reset appear beside the chips (above them on the phone).
 - **Row from `sm`:** chips, then Save and Reset while changed, then the page
   actions with the primary action last. From `lg` it is one line: only the view
-  name gives way, and below `xl` Save and the actions show their icons only.
+  name gives way, and below `xl` Save and the add button show their icons only.
+  Wahoo, like the view toggle, is an icon at every width: the page is at most
+  `7xl` wide, so more labels would cut the chips off.
 - **Dock on the phone:** a bar fixed to the bottom with the four chips in equal
   places and the primary action; the view toggle and Wahoo sit in the header.
   The page reserves the dock's height, toasts appear above it, and it respects
@@ -333,12 +335,13 @@ from Wahoo, focus moves to the panel heading.
 
 ### Synchronization
 
-- **Activities view bar:** an outline button "Wahoo synchronisieren" among the
-  page actions (in the header on phones), an icon below `xl` with the same
-  accessible name. "Zuletzt: …" is its tooltip and stays readable for screen
-  readers; after a failed synchronization an error icon and a "Details" link
-  precede it. Without a connection it is a link "Wahoo verbinden"; without a
-  server setup nothing is shown.
+- **Activities view bar:** an outline icon button "Wahoo synchronisieren" among
+  the page actions (in the header on phones). "Zuletzt: …" is its tooltip and
+  stays readable for screen readers. After a failed synchronization an error
+  icon linking to Settings ("Details") precedes it, and below `xl` that link
+  takes the button's place, as there is room for one control. Without a
+  connection it is an icon link "Wahoo verbinden"; without a server setup
+  nothing is shown.
 - **Dialog** (`FormDialog`, `lg`): loading text, preview, "Alles aktuell" or the
   result. The count and distance use `textStyle="kpi"`.
 - **Comparing a possible duplicate:** a `fieldset` per ride with a small table

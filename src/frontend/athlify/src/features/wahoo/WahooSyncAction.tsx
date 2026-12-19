@@ -1,7 +1,7 @@
-import { Box, Button, Flex, Link } from '@chakra-ui/react'
+import { Flex, IconButton, Link } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuPlug, LuRefreshCw } from 'react-icons/lu'
+import { LuPlug, LuRefreshCw, LuTriangleAlert } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Link as RouterLink } from 'react-router-dom'
 import { QueryBoundary } from '../../components/QueryBoundary'
@@ -9,6 +9,7 @@ import { useFormat } from '../../i18n/useFormat'
 import { paths } from '../../navigation/paths'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { WahooSyncDialog } from './WahooSyncDialog'
+import { wahooErrorKeyForCode } from './wahooErrors'
 import { WahooSyncStatus } from './WahooSyncStatus'
 import type { WahooSyncActionQuery } from './__generated__/WahooSyncActionQuery.graphql'
 
@@ -44,14 +45,11 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
   if (!wahooStatus.connected && !open) {
     const label = t('wahoo.sync.connect')
     return (
-      <Button size="sm" variant="outline" px={{ base: '0', xl: '3.5' }} asChild>
+      <IconButton size="sm" variant="outline" asChild>
         <RouterLink to={paths.settings} aria-label={label} title={label}>
           <LuPlug aria-hidden />
-          <Box as="span" hideBelow="xl">
-            {label}
-          </Box>
         </RouterLink>
-      </Button>
+      </IconButton>
     )
   }
 
@@ -63,14 +61,20 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
         lastSyncError={wahooStatus.lastSyncError}
       />
       {wahooStatus.lastSyncError && (
-        <Link asChild textStyle="sm">
-          <RouterLink to={paths.settings}>{t('wahoo.sync.details')}</RouterLink>
+        <Link asChild textStyle="sm" color="fg.error" justifyContent="center" h="9" minW="9">
+          <RouterLink
+            to={paths.settings}
+            aria-label={t('wahoo.sync.details')}
+            title={t(wahooErrorKeyForCode(wahooStatus.lastSyncError))}
+          >
+            <LuTriangleAlert aria-hidden />
+          </RouterLink>
         </Link>
       )}
-      <Button
+      <IconButton
         size="sm"
         variant="outline"
-        px={{ base: '0', xl: '3.5' }}
+        hideBelow={wahooStatus.lastSyncError ? 'xl' : undefined}
         aria-label={t('wahoo.sync.action')}
         title={
           wahooStatus.lastSyncAt
@@ -80,10 +84,7 @@ function Content({ fetchKey, refresh, onImported }: ContentProps) {
         onClick={() => setOpen(true)}
       >
         <LuRefreshCw aria-hidden />
-        <Box as="span" hideBelow="xl">
-          {t('wahoo.sync.action')}
-        </Box>
-      </Button>
+      </IconButton>
       {open && (
         <WahooSyncDialog
           onClose={(imported) => {

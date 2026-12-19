@@ -1,5 +1,6 @@
-import { Box, Button, IconButton } from '@chakra-ui/react'
+import { Button, IconButton } from '@chakra-ui/react'
 import { LuRotateCcw, LuSave } from 'react-icons/lu'
+import { ActionLabel } from '../ActionLabel'
 import type { SavedViewTexts } from '../saved-views/savedViewTexts'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
 
@@ -25,9 +26,7 @@ export function ChangedViewActions({ views, texts, onSave, compact }: ChangedVie
         disabled={!views.canSave || views.isSaving}
       >
         <LuSave aria-hidden />
-        <Box as="span" hideBelow={compact ? 'xl' : undefined}>
-          {texts.save}
-        </Box>
+        <ActionLabel collapsible={compact}>{texts.save}</ActionLabel>
       </Button>
       {compact ? (
         <IconButton

@@ -28,7 +28,7 @@ export function AppHeader() {
       backdropFilter="blur(8px)"
     >
       <Container maxW="7xl">
-        <Flex h="16" align="center" gap={{ base: '2', md: '8' }}>
+        <Flex h="16" align="center" gap={{ base: '1', sm: '2', md: '8' }}>
           <MobileNav dueCount={dueCount} />
           <Link
             asChild
@@ -48,7 +48,7 @@ export function AppHeader() {
             </Text>
           )}
           <PrimaryNav dueCount={dueCount} />
-          <Flex ms="auto" align="center" gap={{ base: '1', sm: '2' }}>
+          <Flex ms="auto" align="center" gap={{ base: '1', sm: '2' }} flexShrink="0">
             {docked && <PageActionsTarget slot="header" />}
             <UserMenu />
           </Flex>

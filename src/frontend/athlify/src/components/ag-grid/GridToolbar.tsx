@@ -1,8 +1,9 @@
-import { Box, Button, Flex, Text } from '@chakra-ui/react'
+import { Button, Flex, Text } from '@chakra-ui/react'
 import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
 import { PageActions } from '../../layouts/PageActions'
+import { ActionLabel } from '../ActionLabel'
 
 type GridToolbarProps = {
   /** Translation namespace holding `resultCount` and `add.open`. */
@@ -52,9 +53,7 @@ export function GridToolbar({
           loading={isCreating}
         >
           <LuPlus aria-hidden />
-          <Box as="span" hideBelow="xl">
-            {addLabel}
-          </Box>
+          <ActionLabel>{addLabel}</ActionLabel>
         </Button>
       </PageActions>
     </Flex>

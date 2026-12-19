@@ -45,6 +45,7 @@ export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
             size="xs"
             h={{ base: '9', sm: '8' }}
             minW="8"
+            px="0"
             variant={view === current ? 'solid' : 'outline'}
             aria-pressed={view === current}
             aria-label={label}
