@@ -14,9 +14,9 @@ public sealed class SessionEndpoints
     public async Task<IResult> LoginAsync(
         LoginInput input,
         HttpContext httpContext,
-        ITokenService tokenService,
-        ICookieService cookieService,
-        IIpService ipService,
+        TokenService tokenService,
+        CookieService cookieService,
+        IpService ipService,
         IHashService hashService,
         PasswordUpgrade passwordUpgrade,
         SignInLimiter signInLimiter,
@@ -79,8 +79,8 @@ public sealed class SessionEndpoints
 
     public async Task<IResult> RefreshAsync(
         HttpContext httpContext,
-        ITokenService tokenService,
-        ICookieService cookieService)
+        TokenService tokenService,
+        CookieService cookieService)
     {
         try
         {
@@ -104,9 +104,9 @@ public sealed class SessionEndpoints
 
     public async Task<IResult> LogoutAsync(
         HttpContext httpContext,
-        ITokenService tokenService,
-        ICookieService cookieService,
-        IIpService ipService,
+        TokenService tokenService,
+        CookieService cookieService,
+        IpService ipService,
         IHashService hashService,
         AthlifyDbContext db)
     {

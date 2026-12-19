@@ -11,7 +11,7 @@ namespace Athlify.Seed.Tui;
 public sealed class SeedTuiWindow : Runnable
 {
     private readonly SeedRegistry registry;
-    private readonly ISeedOperations operations;
+    private readonly SeedOperations operations;
     private readonly ConnectionChoices connections;
     private readonly CancellationToken cancellationToken;
     private readonly TextField userField;
@@ -40,7 +40,7 @@ public sealed class SeedTuiWindow : Runnable
     public SeedTuiWindow(
         SeedTuiOptions options,
         SeedRegistry registry,
-        ISeedOperations operations,
+        SeedOperations operations,
         ConnectionChoices connections,
         CancellationToken cancellationToken)
     {

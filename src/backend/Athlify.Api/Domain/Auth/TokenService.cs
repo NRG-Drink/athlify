@@ -13,13 +13,12 @@ using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class TokenService(
+public sealed class TokenService(
     IOptions<JwtOptions> jwtOptions,
-    ICookieService cookieService,
-    IIpService ipService,
+    CookieService cookieService,
+    IpService ipService,
     IHashService hashService,
     AthlifyDbContext db)
-    : ITokenService
 {
     public TokenResponse GenerateAccessToken(User dbUser)
     {

@@ -16,7 +16,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        IIpService ipService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {

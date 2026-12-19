@@ -6,7 +6,7 @@ using System.Data;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>Saves a changed password and revokes the user's sessions in one transaction.</summary>
-public class PasswordChangeCommit(ITokenService tokenService)
+public class PasswordChangeCommit(TokenService tokenService)
 {
     public Task<bool> TrySaveAndRevokeSessionsAsync(
         AthlifyDbContext db,

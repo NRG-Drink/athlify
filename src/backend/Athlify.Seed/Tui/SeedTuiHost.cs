@@ -6,7 +6,7 @@ namespace Athlify.Seed.Tui;
 /// <summary>Owns the Terminal.Gui application lifecycle for the interactive seed tool.</summary>
 public sealed class SeedTuiHost(
     SeedRegistry registry,
-    ISeedOperations operations,
+    SeedOperations operations,
     ISeedRuntimeConfiguration runtimeConfiguration,
     IInteractiveTerminal terminal,
     TextWriter output) : ISeedTuiHost

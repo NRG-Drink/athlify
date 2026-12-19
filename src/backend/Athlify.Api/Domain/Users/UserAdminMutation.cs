@@ -70,8 +70,8 @@ public sealed partial class UserAdminMutation(
         UpdateUserInput input,
         ICurrentUser currentUser,
         AthlifyDbContext db,
-        ITokenService tokenService,
-        IIpService ipService,
+        TokenService tokenService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
@@ -113,7 +113,7 @@ public sealed partial class UserAdminMutation(
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        IIpService ipService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {

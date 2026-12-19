@@ -35,6 +35,12 @@ dependencies receive them through dependency injection. HotChocolate split
 object type classes (`[ObjectType<T>]` with a partial `Configure` method)
 must be static; HotChocolate reports HC0081 otherwise.
 
+Do not add an interface for a service with one implementation. Inject the
+`sealed` class itself. Add an interface only for an external system or I/O
+boundary, for several runtime implementations, for a test that must replace
+the service and has no other seam, or for a contract between projects
+(details in `docs/copilot/backend/CODE-STRUCTURE.md`).
+
 In C#, put each type (class, record, struct, enum, interface) in its own
 file, named after the type. This also applies to test projects, including
 factories and helpers. A nested private class stays inside its owner.

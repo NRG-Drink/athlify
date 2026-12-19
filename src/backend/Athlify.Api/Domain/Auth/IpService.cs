@@ -4,7 +4,7 @@ using System.Net.Sockets;
 namespace Athlify.Api.Domain.Auth;
 
 /// <summary>Identifies the client address of a request.</summary>
-public class IpService : IIpService
+public sealed class IpService
 {
     /// <summary>Stands in for a connection without a remote address.</summary>
     private const string Unknown = "unknown";

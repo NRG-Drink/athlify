@@ -44,8 +44,8 @@ public abstract class AuthApiFactory : TestWebApplicationFactory<Program>
             services.RemoveAll<DbContext>();
             services
                 .Configure<JwtOptions>(context.Configuration.GetRequiredSection(JwtOptions.SectionName))
-                .AddScoped<ITokenService, TokenService>()
-                .AddScoped<ICookieService, CookieService>()
+                .AddScoped<TokenService>()
+                .AddScoped<CookieService>()
                 .AddDbContext<AthlifyDbContext>(options => options.UseSqlite(connectionString));
         });
     }

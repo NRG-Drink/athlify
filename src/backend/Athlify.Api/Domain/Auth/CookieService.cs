@@ -1,6 +1,6 @@
 namespace Athlify.Api.Domain.Auth;
 
-public class CookieService : ICookieService
+public sealed class CookieService
 {
     public string CookiePath { get; } = "/auth";
     public string RefreshTokenCookieName { get; } = "refreshToken";

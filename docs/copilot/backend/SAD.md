@@ -223,7 +223,7 @@ src/backend/
   user, skips areas that already have rows and refuses non-local hosts without
   `--force`. Its `seed`, `clear` and `status` commands and the interactive screen
   (Terminal.Gui, opened by `tui` or without a command) are two adapters over
-  `ISeedOperations`, which resolves the connection (argument, name in the
+  `SeedOperations`, which resolves the connection (argument, name in the
   untracked `appsettings.json`, environment variable, saved default), the target
   and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
@@ -405,7 +405,7 @@ the count is taken back afterwards if it was not one.
   is complete, `/auth/setup` answers `409` without counting.
 - There is no limit per account alone. An IPv6 `/64` network counts as one
   address.
-- `IIpService` (`IpService`) reads client addresses: the exact one for the
+- `IpService` reads client addresses: the exact one for the
   refresh token records, and the key the limiter counts by.
 - The numbers are the defaults; see
   [Configuration](../../CONFIGURATION.md) to change them.

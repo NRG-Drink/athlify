@@ -28,7 +28,7 @@ public sealed class SetupEndpoints
         SetupState setupState,
         UserAdminValidation validation,
         FirstAdminCreator creator,
-        IIpService ipService,
+        IpService ipService,
         SignInLimiter limiter,
         AthlifyDbContext db)
     {

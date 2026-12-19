@@ -135,9 +135,24 @@ has only the files it needs.
 ### Services without a fixed suffix
 
 A class that does one job is named after that job: `MaintenanceDueCalculator`,
-`WahooImportPlanner`, `UserDataDeletion`, `NewUserSetup`. Interfaces start with
-`I` and sit next to their only implementation (`ITokenService`,
-`TokenService`). `InitialX` holds the data every new user starts with.
+`WahooImportPlanner`, `UserDataDeletion`, `NewUserSetup`. `InitialX` holds
+the data every new user starts with.
+
+### Interfaces
+
+A service is a `sealed` class injected as itself. It gets an interface only
+for one of these reasons:
+
+| Reason | Example |
+|---|---|
+| It is the boundary to an external system or to I/O | `IWahooApi` (`HttpWahooApi`, tests: `ScriptedWahooApi`), `IInteractiveTerminal`, the planned `IImageStore` |
+| It has several implementations at runtime | `ICurrentUser`, `ISeeder` |
+| A test must replace it and has no other way in | `IHashService`, wrapped by the password change race test |
+| It is a contract between projects | `ICurrentUser` (in `Athlify.Model`, implemented in `Athlify.Api`) |
+
+Tests run the real services through the API, so a single implementation that
+nothing replaces needs no interface; time goes through `TimeProvider`. The
+interface sits next to its implementation and starts with `I`.
 
 Plain services that read data are also named `…Query`
 (`EquipmentUsageQuery`, `MaintenanceProgressQuery`). They are not GraphQL
