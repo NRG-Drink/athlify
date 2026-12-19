@@ -21,6 +21,7 @@
 		<PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
 		<PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.8.2" />
 		<PackageReference Include="HotChocolate.Data" Version="16.8.2" />
+		<PackageReference Include="HotChocolate.Diagnostics" Version="16.8.2" />
 		<PackageReference Include="HotChocolate.Types.Analyzers" Version="16.8.2">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
@@ -32,6 +33,11 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
 		<PackageReference Include="SkiaSharp" Version="4.159.0" />
 		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
 		<PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.159.0" />
@@ -39,6 +45,11 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Athlify.Model\Athlify.Model.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The image published by CI logs JSON like the Dockerfile image. -->
+		<ContainerEnvironmentVariable Include="Logging__Console__FormatterName" Value="json" />
 	</ItemGroup>
 
 </Project>

@@ -26,6 +26,7 @@ public static class GraphQLServiceExtensions
             .AddErrorFilter<DomainExceptionErrorFilter>()
             .AddDiagnosticEventListener(schemaServices => new GraphQLErrorLogger(
                 schemaServices.GetRootServiceProvider().GetRequiredService<ILogger<GraphQLErrorLogger>>()))
+            .AddInstrumentation()
             .AddDataLoader<EquipmentTotalsDataLoader>()
             .AddDataLoader<EventEquipmentDataLoader>()
             .AddDataLoader<BikePhotoPresenceDataLoader>()

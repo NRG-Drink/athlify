@@ -40,7 +40,8 @@ COPY --from=frontend-build /frontend/dist ./wwwroot
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_GENERATE_ASPNET_CERTIFICATE=false \
-    DOTNET_NOLOGO=true
+    DOTNET_NOLOGO=true \
+    Logging__Console__FormatterName=json
 EXPOSE 8080
 
 USER $APP_UID

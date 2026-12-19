@@ -7,6 +7,7 @@ public partial class Program
     private static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        builder.AddAthlifyTelemetry();
         builder.AddAthlifyDatabase();
         builder.Services
             .AddErrorHandling()
