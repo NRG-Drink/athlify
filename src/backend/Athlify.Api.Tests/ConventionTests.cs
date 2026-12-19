@@ -6,6 +6,8 @@ using System.Text.RegularExpressions;
 namespace Athlify.Api.Tests;
 
 /// <summary>The code conventions of AGENTS.md and CODE-STRUCTURE.md, checked on the compiled types and the source files.</summary>
+[Category("#Internal")]
+[Category("Platform")]
 public sealed partial class ConventionTests
 {
     /// <summary>The projects whose source files follow the conventions.</summary>
@@ -16,6 +18,28 @@ public sealed partial class ConventionTests
     private const string MigrationsNamespace = "Athlify.Model.Database.Migrations";
 
     private static readonly Assembly[] Assemblies = [typeof(Program).Assembly, typeof(Entity).Assembly];
+
+    private static readonly string[] TestProjects = ["Athlify.Api.Tests", "Athlify.Seed.Tests"];
+
+    /// <summary>What a test needs: all in memory, machine resources, or containers and outside services. The <c>#</c> marks them as tags next to the area.</summary>
+    private static readonly string[] ResourceCategories = ["#Unit", "#Internal", "#External"];
+
+    /// <summary>Area category of the test folders and root test classes that are not <c>Domain</c>.</summary>
+    private static readonly Dictionary<string, string> SpecialAreas = new()
+    {
+        ["Athlify.Seed.Tests"] = "Seed",
+        ["Athlify.Api.Tests/Auth"] = "Auth",
+        ["Athlify.Api.Tests/Users"] = "Auth",
+        ["Athlify.Api.Tests/OwnershipTests.cs"] = "Auth",
+        ["Athlify.Api.Tests/DomainOwnershipTests.cs"] = "Auth",
+        ["Athlify.Api.Tests/NodeLookupTests.cs"] = "Auth",
+        ["Athlify.Api.Tests/Wahoo"] = "Wahoo",
+        ["Athlify.Api.Tests/Hosting"] = "Platform",
+        ["Athlify.Api.Tests/Database"] = "Platform",
+        ["Athlify.Api.Tests/Infrastructure"] = "Platform",
+        ["Athlify.Api.Tests/ConventionTests.cs"] = "Platform",
+        ["Athlify.Api.Tests/ArchitectureTests.cs"] = "Platform",
+    };
 
     [Test]
     public async Task ConcreteClassesAreSealed()
@@ -86,6 +110,22 @@ public sealed partial class ConventionTests
     }
 
     [Test]
+    public async Task EachTestClassHasOneResourceAndOneAreaCategory()
+    {
+        var offenders = SourceFiles()
+            .Select(file => (Path: Relative(file).Replace(Path.DirectorySeparatorChar, '/'), Text: File.ReadAllText(file)))
+            .Where(file => TestProjects.Any(project => file.Path.StartsWith(project + "/", StringComparison.Ordinal))
+                && file.Text.Contains("[Test]", StringComparison.Ordinal))
+            .Select(file => (file.Path, Categories: CategoryAttribute().Matches(file.Text).Select(match => match.Groups[1].Value).ToList()))
+            .Where(file => file.Categories.Count != 2
+                || file.Categories.Count(ResourceCategories.Contains) != 1
+                || !file.Categories.Contains(ExpectedArea(file.Path)))
+            .Select(file => $"{file.Path}: [{string.Join(", ", file.Categories)}], area {ExpectedArea(file.Path)}");
+
+        await Assert.That(offenders).IsEmpty();
+    }
+
+    [Test]
     public async Task TheSourceFilesAreFound() => await Assert.That(SourceFiles().Count).IsGreaterThan(300);
 
     private static IEnumerable<Type> OwnTypes()
@@ -116,6 +156,10 @@ public sealed partial class ConventionTests
 
     private static string Name(Type type) => type.FullName ?? type.Name;
 
+    private static string ExpectedArea(string path)
+        => SpecialAreas.FirstOrDefault(area => path == area.Key || path.StartsWith(area.Key + "/", StringComparison.Ordinal)).Value
+            ?? (path.Count(character => character == '/') == 1 ? "missing from SpecialAreas" : "Domain");
+
     private static List<string> SourceFiles()
         => [.. SourceProjects
             .SelectMany(project => Directory.EnumerateFiles(Path.Combine(BackendRoot, project), "*.cs", SearchOption.AllDirectories))
@@ -142,4 +186,7 @@ public sealed partial class ConventionTests
 
     [GeneratedRegex(@"^namespace ([\w.]+);", RegexOptions.Multiline)]
     private static partial Regex FileScopedNamespace();
+
+    [GeneratedRegex(@"^\[Category\(""(#?\w+)""\)\]", RegexOptions.Multiline)]
+    private static partial Regex CategoryAttribute();
 }

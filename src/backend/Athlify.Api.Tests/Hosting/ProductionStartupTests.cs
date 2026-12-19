@@ -4,6 +4,8 @@ using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests.Hosting;
 
+[Category("#Unit")]
+[Category("Platform")]
 public class ProductionStartupTests : WebApplicationTest<ProductionWebApplicationFactory, Program>
 {
     [Test]

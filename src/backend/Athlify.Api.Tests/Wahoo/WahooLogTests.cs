@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>A failed Wahoo request is logged once, with the failure and the user, and without tokens.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public sealed class WahooLogTests
 {
     private const string Redirect = "http://localhost:5096/settings";

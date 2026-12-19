@@ -8,8 +8,9 @@ using System.Text.Json;
 
 namespace Athlify.Api.Tests.Auth.Misc;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<FreshInstanceFactory>>(Shared = SharedType.None)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class SetupEndpointTests(AuthApiTestFixture<FreshInstanceFactory> fixture)
 {
     private const string Password = "a-long-enough-password";

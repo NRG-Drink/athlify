@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace Athlify.Api.Tests.Auth.Limiter;
 
+[Category("#Unit")]
 [Category("Auth")]
 public sealed class SignInLimiterTests
 {

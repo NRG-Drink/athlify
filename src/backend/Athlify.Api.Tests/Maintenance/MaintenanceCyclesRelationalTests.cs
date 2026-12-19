@@ -1,6 +1,8 @@
 namespace Athlify.Api.Tests.Maintenance;
 
 /// <summary>The maintenance list on a relational database.</summary>
+[Category("#Unit")]
+[Category("Domain")]
 public class MaintenanceCyclesRelationalTests
 {
     private readonly DomainGraphQl _domainGraphQl = new();

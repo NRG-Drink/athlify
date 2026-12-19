@@ -2,6 +2,8 @@ using Athlify.Api.Domain.Maintenance;
 
 namespace Athlify.Api.Tests.Maintenance;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class MaintenanceDueCalculatorTests
 {
     private static readonly DateOnly Today = new(2025, 6, 30);

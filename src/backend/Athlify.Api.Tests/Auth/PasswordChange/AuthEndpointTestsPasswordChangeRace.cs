@@ -5,9 +5,10 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.PasswordChange;
 
-[Category("Auth")]
 [NotInParallel(nameof(AuthEndpointTestsPasswordChangeRace))]
 [ClassDataSource<AuthApiTestFixture<PasswordChangeRaceTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthEndpointTestsPasswordChangeRace(AuthApiTestFixture<PasswordChangeRaceTestFactory> fixture)
     : AuthEndpointsTestsBase<PasswordChangeRaceTestFactory>(fixture)
 {

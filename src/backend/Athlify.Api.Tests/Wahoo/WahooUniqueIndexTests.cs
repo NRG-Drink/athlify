@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>The unique indexes of the Wahoo tables, which InMemory does not enforce.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public class WahooUniqueIndexTests
 {
     [Test]

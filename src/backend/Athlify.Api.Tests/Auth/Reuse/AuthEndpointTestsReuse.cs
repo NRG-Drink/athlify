@@ -5,8 +5,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Reuse;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<ReuseTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public class AuthEndpointTestsReuse(AuthApiTestFixture<ReuseTestFactory> fixture) : AuthEndpointsTestsBase<ReuseTestFactory>(fixture)
 {
     [Test]

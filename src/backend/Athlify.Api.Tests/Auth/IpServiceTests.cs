@@ -4,6 +4,7 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth;
 
+[Category("#Unit")]
 [Category("Auth")]
 public sealed class IpServiceTests
 {

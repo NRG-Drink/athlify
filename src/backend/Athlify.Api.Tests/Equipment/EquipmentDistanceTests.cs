@@ -6,6 +6,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 namespace Athlify.Api.Tests.Equipment;
 
 /// <summary>Calculated Garage fields: equipment distance and maintenance status.</summary>
+[Category("#Unit")]
+[Category("Domain")]
 public class EquipmentDistanceTests
 {
     private readonly GraphQl _graphQl = new();

@@ -5,6 +5,8 @@ using Microsoft.Extensions.Options;
 
 namespace Athlify.Api.Tests.Auth;
 
+[Category("#Unit")]
+[Category("Auth")]
 public class HashServiceTests
 {
     /// <summary>Legacy hash of <c>secret</c>: Base64 of its unsalted SHA-256.</summary>

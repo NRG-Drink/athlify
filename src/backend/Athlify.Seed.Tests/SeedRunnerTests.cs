@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Unit")]
 [Category("Seed")]
 public class SeedRunnerTests
 {

@@ -3,8 +3,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Expired;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<ExpiredTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthEndpointTestsExpired(AuthApiTestFixture<ExpiredTestFactory> fixture) : AuthEndpointsTestsBase<ExpiredTestFactory>(fixture)
 {
     [Test]

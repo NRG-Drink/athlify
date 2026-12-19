@@ -3,6 +3,8 @@ using Athlify.Model.Users;
 
 namespace Athlify.Api.Tests.Common;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class EnumExtensionsTests
 {
     [Test]

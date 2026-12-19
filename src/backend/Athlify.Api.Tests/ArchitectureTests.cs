@@ -5,6 +5,8 @@ using System.Reflection;
 namespace Athlify.Api.Tests;
 
 /// <summary>Entities stay plain; their API shape lives in the <c>ObjectType</c> classes.</summary>
+[Category("#Unit")]
+[Category("Platform")]
 public class ArchitectureTests
 {
     private static readonly Type[] EntityTypes =

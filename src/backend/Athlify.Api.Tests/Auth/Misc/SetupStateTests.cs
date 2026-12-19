@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Athlify.Api.Tests.Auth.Misc;
 
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class SetupStateTests
 {
     private static AthlifyDbContext NewDb()

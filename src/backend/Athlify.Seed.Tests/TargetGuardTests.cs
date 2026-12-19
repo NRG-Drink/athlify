@@ -3,6 +3,7 @@ using Athlify.Seed.Safety;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Unit")]
 [Category("Seed")]
 public class TargetGuardTests
 {

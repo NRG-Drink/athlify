@@ -4,6 +4,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 namespace Athlify.Api.Tests.Maintenance;
 
 /// <summary>The maintenance list: urgency order, paging, filters and ownership.</summary>
+[Category("#Unit")]
+[Category("Domain")]
 public class MaintenanceCyclesQueryTests
 {
     private readonly GraphQl _graphQl = new();

@@ -11,6 +11,8 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Database;
 
+[Category("#Unit")]
+[Category("Platform")]
 public class DatabaseSchemaTests
 {
     /// <summary>A Production host on an empty SQLite database that does not migrate it.</summary>

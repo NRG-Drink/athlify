@@ -10,6 +10,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>Previewing and importing Wahoo rides.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public class WahooSyncTests
 {
     private readonly GraphQl _graphQl = new();

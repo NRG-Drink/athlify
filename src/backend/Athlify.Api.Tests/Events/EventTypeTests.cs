@@ -3,6 +3,8 @@ using TUnit.Assertions.Enums;
 
 namespace Athlify.Api.Tests.Events;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class EventTypeTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

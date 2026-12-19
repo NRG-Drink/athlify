@@ -3,6 +3,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 namespace Athlify.Api.Tests.Maintenance;
 
 /// <summary>The number of due maintenance cycles that the navigation shows.</summary>
+[Category("#Unit")]
+[Category("Domain")]
 public class DueMaintenanceCountTests
 {
     private readonly GraphQl _graphQl = new();

@@ -10,6 +10,8 @@ using System.Text.Json;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>Connecting and disconnecting a Wahoo account.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public class WahooConnectionTests
 {
     private readonly GraphQl _graphQl = new();

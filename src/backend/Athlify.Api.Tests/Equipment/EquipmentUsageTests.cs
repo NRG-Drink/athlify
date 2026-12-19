@@ -3,6 +3,8 @@ using Athlify.Api.Domain.Equipment;
 
 namespace Athlify.Api.Tests.Equipment;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class EquipmentUsageTests
 {
     private const int Road = 1;

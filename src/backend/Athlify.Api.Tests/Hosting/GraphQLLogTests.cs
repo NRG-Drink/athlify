@@ -7,6 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Athlify.Api.Tests.Hosting;
 
 /// <summary>Which GraphQL requests write log lines.</summary>
+[Category("#Unit")]
+[Category("Platform")]
 public sealed class GraphQLLogTests
 {
     private const string EfCommandCategory = "Microsoft.EntityFrameworkCore.Database.Command";

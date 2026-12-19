@@ -1,6 +1,8 @@
 namespace Athlify.Api.Tests.Hosting;
 
 /// <summary>The API contract: domain types are exposed, server-owned and secret fields are not.</summary>
+[Category("#Unit")]
+[Category("Platform")]
 public class SchemaTests : WebApiTestBase
 {
     /// <summary>Fields that hold an owner, a secret or server-only state and must never be part of the schema.</summary>

@@ -2,8 +2,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Limiter;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<ProxiedLimiterFactory>>(Shared = SharedType.None)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class SignInLimiterProxyTests(AuthApiTestFixture<ProxiedLimiterFactory> fixture)
 {
     private SignInRequestsHelper Requests => new(fixture.Client);

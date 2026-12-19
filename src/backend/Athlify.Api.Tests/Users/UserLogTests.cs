@@ -9,6 +9,8 @@ using Microsoft.Extensions.Logging;
 namespace Athlify.Api.Tests.Users;
 
 /// <summary>Password changes and admin actions are logged with the acting and the target user.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class UserLogTests
 {
     private const string Admin = "admin@example.com";

@@ -5,6 +5,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 
 namespace Athlify.Api.Tests.Bikes;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class BikeTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

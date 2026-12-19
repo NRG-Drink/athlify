@@ -3,6 +3,7 @@ using Athlify.Seed.Database;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Internal")]
 [Category("Seed")]
 public sealed class TargetDatabaseTests
 {

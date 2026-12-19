@@ -3,8 +3,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Logout;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<LogoutTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthEndpointTestsLogout(AuthApiTestFixture<LogoutTestFactory> fixture) : AuthEndpointsTestsBase<LogoutTestFactory>(fixture)
 {
     [Test]

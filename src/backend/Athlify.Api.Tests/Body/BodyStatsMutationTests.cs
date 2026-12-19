@@ -3,6 +3,8 @@ using static Athlify.Api.Tests.Infrastructure.BodyStatsGraphQl;
 
 namespace Athlify.Api.Tests.Body;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class BodyStatsMutationTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

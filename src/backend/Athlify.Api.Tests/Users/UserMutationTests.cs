@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Athlify.Api.Tests.Users;
 
+[Category("#Unit")]
+[Category("Auth")]
 public class UserMutationTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

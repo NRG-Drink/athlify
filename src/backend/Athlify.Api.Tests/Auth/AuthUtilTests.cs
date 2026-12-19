@@ -3,8 +3,9 @@ using TUnit.Assertions.Conditions;
 
 namespace Athlify.Api.Tests.Auth;
 
-[Category("Auth")]
 [Explicit]
+[Category("#Unit")]
+[Category("Auth")]
 public class AuthUtilTests
 {
     [Test]

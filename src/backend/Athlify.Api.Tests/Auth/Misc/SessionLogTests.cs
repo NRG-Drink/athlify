@@ -6,6 +6,7 @@ using System.Net;
 namespace Athlify.Api.Tests.Auth.Misc;
 
 /// <summary>Sign-in, sign-out and the first-run setup are logged without passwords or unknown usernames.</summary>
+[Category("#Unit")]
 [Category("Auth")]
 public sealed class SessionLogTests
 {

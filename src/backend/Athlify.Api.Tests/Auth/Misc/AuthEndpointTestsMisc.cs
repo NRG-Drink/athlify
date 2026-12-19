@@ -3,8 +3,9 @@ using System.Security.Cryptography;
 
 namespace Athlify.Api.Tests.Auth.Misc;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<MiscTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthEndpointTestsMisc(AuthApiTestFixture<MiscTestFactory> fixture) : AuthEndpointsTestsBase<MiscTestFactory>(fixture)
 {
     [Test]

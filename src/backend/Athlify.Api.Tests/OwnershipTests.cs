@@ -4,6 +4,8 @@ using static Athlify.Api.Tests.Infrastructure.BodyStatsGraphQl;
 namespace Athlify.Api.Tests;
 
 /// <summary>Users see and change only their own records.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public class OwnershipTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

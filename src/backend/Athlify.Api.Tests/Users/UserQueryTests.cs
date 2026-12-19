@@ -3,6 +3,8 @@ using static Athlify.Api.Tests.Infrastructure.BodyStatsGraphQl;
 
 namespace Athlify.Api.Tests.Users;
 
+[Category("#Unit")]
+[Category("Auth")]
 public class UserQueryTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

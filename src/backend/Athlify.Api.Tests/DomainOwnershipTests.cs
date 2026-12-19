@@ -3,6 +3,8 @@ using Athlify.Api.Domain.Common;
 namespace Athlify.Api.Tests;
 
 /// <summary>The same isolation rules for tags, bicycles and activities.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public class DomainOwnershipTests : WebApiTestBase
 {
     private readonly DomainGraphQl _domainGraphQl = new();

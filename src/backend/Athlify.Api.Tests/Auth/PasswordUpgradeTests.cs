@@ -7,6 +7,8 @@ using System.Net;
 namespace Athlify.Api.Tests.Auth;
 
 /// <summary>Legacy hash upgrade under a retrying execution strategy.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public class PasswordUpgradeTests
 {
     [Test]

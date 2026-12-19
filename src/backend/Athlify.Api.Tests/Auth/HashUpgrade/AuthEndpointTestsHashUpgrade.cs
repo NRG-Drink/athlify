@@ -12,8 +12,9 @@ using System.Text.Json;
 
 namespace Athlify.Api.Tests.Auth.HashUpgrade;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<HashUpgradeTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthEndpointTestsHashUpgrade(AuthApiTestFixture<HashUpgradeTestFactory> fixture)
     : AuthEndpointsTestsBase<HashUpgradeTestFactory>(fixture)
 {

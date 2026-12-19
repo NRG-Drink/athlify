@@ -4,6 +4,8 @@ using TUnit.AspNetCore;
 
 namespace Athlify.Api.Tests.Hosting;
 
+[Category("#Internal")]
+[Category("Platform")]
 public class SearchEngineBlockingTests : WebApplicationTest<WebRootWebApplicationFactory, Program>
 {
     [Test]

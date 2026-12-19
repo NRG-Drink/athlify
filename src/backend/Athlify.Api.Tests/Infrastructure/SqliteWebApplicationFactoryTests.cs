@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests.Infrastructure;
 
+[Category("#Unit")]
+[Category("Platform")]
 public class SqliteWebApplicationFactoryTests
 {
     private readonly GraphQl _graphQl = new();

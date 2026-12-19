@@ -6,8 +6,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Misc;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<InitializedInstanceFactory>>(Shared = SharedType.None)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class SetupEndpointInitializedTests(AuthApiTestFixture<InitializedInstanceFactory> fixture)
 {
     [Test]

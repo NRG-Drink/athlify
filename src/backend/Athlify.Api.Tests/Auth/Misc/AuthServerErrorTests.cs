@@ -5,8 +5,9 @@ using System.Net;
 
 namespace Athlify.Api.Tests.Auth.Misc;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<MiscTestFactory>>(Shared = SharedType.None)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fixture)
 {
     /// <summary>The logger category of the exception handler that <c>UseErrorHandling</c> adds.</summary>

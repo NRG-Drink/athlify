@@ -4,6 +4,8 @@ using System.Text.Json;
 namespace Athlify.Api.Tests;
 
 /// <summary>Looking up activity types, event types and saved views by their global id.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class NodeLookupTests : WebApiTestBase
 {
     private const string NodeQuery = """

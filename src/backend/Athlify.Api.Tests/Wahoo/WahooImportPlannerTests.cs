@@ -4,6 +4,8 @@ using Athlify.Model.Activities;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>Mapping Wahoo workouts to activity values and finding likely duplicates.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public class WahooImportPlannerTests
 {
     private static readonly DateTime Now = new(2026, 6, 30, 12, 0, 0, DateTimeKind.Utc);

@@ -5,6 +5,8 @@ using static Athlify.Api.Tests.SavedViews.SavedViewGraphQl;
 
 namespace Athlify.Api.Tests.SavedViews;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class SavedViewTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

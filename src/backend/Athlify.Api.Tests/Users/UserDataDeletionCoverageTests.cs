@@ -3,6 +3,8 @@ using Athlify.Model.Common;
 
 namespace Athlify.Api.Tests.Users;
 
+[Category("#Unit")]
+[Category("Auth")]
 public class UserDataDeletionCoverageTests
 {
     [Test]

@@ -10,6 +10,8 @@ using static Athlify.Api.Tests.Infrastructure.DomainGraphQl;
 
 namespace Athlify.Api.Tests.Images;
 
+[Category("#Unit")]
+[Category("Domain")]
 public class BikePhotoEndpointTests : WebApiTestBase
 {
     private readonly GraphQl _graphQl = new();

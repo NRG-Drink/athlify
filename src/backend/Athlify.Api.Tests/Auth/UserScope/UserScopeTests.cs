@@ -2,8 +2,9 @@ using System.Text.Json;
 
 namespace Athlify.Api.Tests.Auth.UserScope;
 
-[Category("Auth")]
 [ClassDataSource<AuthApiTestFixture<UserScopeTestFactory>>(Shared = SharedType.PerClass)]
+[Category("#Unit")]
+[Category("Auth")]
 public sealed class UserScopeTests(AuthApiTestFixture<UserScopeTestFactory> fixture) : AuthEndpointsTestsBase<UserScopeTestFactory>(fixture)
 {
     [Test]

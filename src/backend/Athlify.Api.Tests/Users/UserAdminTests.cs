@@ -15,6 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Api.Tests.Users;
 
+[Category("#Unit")]
+[Category("Auth")]
 public class UserAdminTests : WebApiTestBase
 {
     private readonly BodyStatsGraphQl _bodyStatsGraphQl = new();

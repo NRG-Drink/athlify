@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Athlify.Api.Tests.Database;
 
 /// <summary>Compares the EF model with the migrations, offline.</summary>
+[Category("#Unit")]
+[Category("Platform")]
 public class MigrationsMatchModelTests
 {
     [Test]

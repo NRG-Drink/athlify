@@ -15,6 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Athlify.Api.Tests.Users;
 
 /// <summary>Admin user management on SQLite.</summary>
+[Category("#Unit")]
+[Category("Auth")]
 public class UserAdminRelationalTests
 {
     private readonly GraphQl _graphQl = new();

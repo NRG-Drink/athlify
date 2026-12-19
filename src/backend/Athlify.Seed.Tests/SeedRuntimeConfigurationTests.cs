@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Internal")]
 [Category("Seed")]
 public class SeedRuntimeConfigurationTests
 {

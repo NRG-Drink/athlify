@@ -1,6 +1,8 @@
 namespace Athlify.Api.Tests.Activities;
 
 /// <summary>The elapsed time column of a merged activity in a relational database.</summary>
+[Category("#Unit")]
+[Category("Domain")]
 public class ElapsedTimeColumnTests
 {
     private readonly GraphQl _graphQl = new();

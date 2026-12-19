@@ -5,6 +5,8 @@ using System.Text;
 namespace Athlify.Api.Tests.Wahoo;
 
 /// <summary>The requests <see cref="HttpWahooApi"/> sends and how it reads the answers.</summary>
+[Category("#Unit")]
+[Category("Wahoo")]
 public class HttpWahooApiTests
 {
     private const string Redirect = "http://localhost:5096/settings";
