@@ -51,9 +51,7 @@ public static class AuthServiceExtensions
             .AddScoped<ICurrentUser, CurrentUserFromHttpContext>()
             .AddSingleton<SetupState>()
             .AddSingleton<FirstAdminCreator>()
-            .AddSingleton<LoginEndpoints>()
-            .AddSingleton<RefreshEndpoints>()
-            .AddSingleton<LogoutEndpoints>()
+            .AddSingleton<SessionEndpoints>()
             .AddSingleton<SetupEndpoints>();
 
         return services;
@@ -70,16 +68,14 @@ public static class AuthServiceExtensions
     private static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder builder)
     {
         var services = builder.ServiceProvider;
-        var login = services.GetRequiredService<LoginEndpoints>();
-        var refresh = services.GetRequiredService<RefreshEndpoints>();
-        var logout = services.GetRequiredService<LogoutEndpoints>();
+        var session = services.GetRequiredService<SessionEndpoints>();
         var setup = services.GetRequiredService<SetupEndpoints>();
 
-        builder.MapPost("/login", login.HandleLogin).AllowAnonymous();
-        builder.MapPost("/refresh", refresh.HandleRefresh).AllowAnonymous();
-        builder.MapPost("/logout", logout.HandleLogout).AllowAnonymous();
-        builder.MapGet("/setup/status", setup.HandleStatus).AllowAnonymous();
-        builder.MapPost("/setup", setup.HandleSetup).AllowAnonymous();
+        builder.MapPost("/login", session.LoginAsync).AllowAnonymous();
+        builder.MapPost("/refresh", session.RefreshAsync).AllowAnonymous();
+        builder.MapPost("/logout", session.LogoutAsync).AllowAnonymous();
+        builder.MapGet("/setup/status", setup.GetStatusAsync).AllowAnonymous();
+        builder.MapPost("/setup", setup.SetupAsync).AllowAnonymous();
         return builder;
     }
 

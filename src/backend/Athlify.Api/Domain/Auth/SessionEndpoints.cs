@@ -1,24 +1,26 @@
+using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-public class LoginEndpoints
+/// <summary>Sign-in session: login, access token refresh and logout.</summary>
+public sealed class SessionEndpoints
 {
     /// <summary>Retries once when another login upgraded the hash meanwhile.</summary>
     private const int MaxAttempts = 2;
 
-    public async Task<IResult> HandleLogin(
+    public async Task<IResult> LoginAsync(
         LoginInput input,
         HttpContext httpContext,
-        [Service] ITokenService tokenService,
-        [Service] ICookieService cookieService,
-        [Service] IIpService ipService,
-        [Service] IHashService hashService,
-        [Service] PasswordUpgrade passwordUpgrade,
-        [Service] SignInLimiter signInLimiter,
-        [Service] AthlifyDbContext db)
+        ITokenService tokenService,
+        ICookieService cookieService,
+        IIpService ipService,
+        IHashService hashService,
+        PasswordUpgrade passwordUpgrade,
+        SignInLimiter signInLimiter,
+        AthlifyDbContext db)
     {
         if (string.IsNullOrWhiteSpace(input.Username) || string.IsNullOrWhiteSpace(input.Password))
         {
@@ -70,6 +72,68 @@ public class LoginEndpoints
         catch (Exception)
         {
             signIn.Abandon();
+            var error = new Exception("An error occurred while processing the request.");
+            return Results.InternalServerError(error);
+        }
+    }
+
+    public async Task<IResult> RefreshAsync(
+        HttpContext httpContext,
+        ITokenService tokenService,
+        ICookieService cookieService)
+    {
+        try
+        {
+            var (rotatedRefreshToken, user) = await tokenService.RotateRefreshTokenOrThrow(httpContext);
+            var accessToken = tokenService.GenerateAccessToken(user);
+
+            cookieService.SetRefreshTokenCookie(httpContext, rotatedRefreshToken);
+
+            return Results.Ok(accessToken);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Results.Unauthorized();
+        }
+        catch (Exception)
+        {
+            var error = new Exception("An error occurred while processing the request.");
+            return Results.InternalServerError(error);
+        }
+    }
+
+    public async Task<IResult> LogoutAsync(
+        HttpContext httpContext,
+        ITokenService tokenService,
+        ICookieService cookieService,
+        IIpService ipService,
+        IHashService hashService,
+        AthlifyDbContext db)
+    {
+        try
+        {
+            var refreshToken = cookieService.GetRefreshTokenCookie(httpContext);
+            if (refreshToken is not null)
+            {
+                var ip = ipService.GetIpAddress(httpContext);
+                var oldTokenHash = hashService.HashToken(refreshToken);
+                var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == oldTokenHash);
+                if (stored is not null)
+                {
+                    await tokenService.RevokeTokenFamily(stored.FamilyId, ip, RefreshToken.RevokeReason.Logout);
+                }
+            }
+
+            cookieService.DeleteRefreshTokenCookie(httpContext);
+
+            return Results.Ok();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Results.Unauthorized();
+        }
+        catch (Exception)
+        {
             var error = new Exception("An error occurred while processing the request.");
             return Results.InternalServerError(error);
         }

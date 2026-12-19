@@ -12,7 +12,7 @@ public sealed class SetupEndpoints
     public const string TokenInvalidCode = "SETUP_TOKEN_INVALID";
     public const string TooManyAttemptsCode = "TOO_MANY_ATTEMPTS";
 
-    public async Task<IResult> HandleStatus(
+    public async Task<IResult> GetStatusAsync(
         HttpContext httpContext,
         SetupState setupState,
         AthlifyDbContext db)
@@ -22,7 +22,7 @@ public sealed class SetupEndpoints
         return Results.Ok(new SetupStatusResponse(initialized));
     }
 
-    public async Task<IResult> HandleSetup(
+    public async Task<IResult> SetupAsync(
         SetupInput input,
         HttpContext httpContext,
         SetupState setupState,
