@@ -3,7 +3,6 @@ using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
-using System.Net.Http.Json;
 
 namespace Athlify.Api.Tests.AuthEndpoints.Misc;
 

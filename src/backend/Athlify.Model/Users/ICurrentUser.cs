@@ -1,5 +1,3 @@
-using Athlify.Model.Common;
-
 namespace Athlify.Model.Users;
 
 /// <summary>The signed-in user of the current request.</summary>

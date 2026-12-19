@@ -1,5 +1,4 @@
 using Athlify.Api.Domain.Common;
-using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Athlify.Api.Tests;
