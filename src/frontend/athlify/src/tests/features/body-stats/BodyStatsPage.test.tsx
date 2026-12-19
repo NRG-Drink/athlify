@@ -108,6 +108,12 @@ const chartPage = (entries: Entry[]) => ({
 /** The overview and the chart each ask for their own data; by default both answer with the seed. */
 const okQuery = (entries: Entry[] = seed) => overview(entries)
 
+/** The `@include` variables that ask for these measurements and no other. */
+const only = (...asked: string[]) =>
+  Object.fromEntries(
+    ['weight', 'bodyFat', 'muscle', 'water', 'bone'].map((field) => [field, asked.includes(field)]),
+  )
+
 const metricsButton = (count: number) =>
   screen.findByRole('button', { name: `Messwerte (${count})` })
 
@@ -142,7 +148,19 @@ describe('BodyStatsPage', () => {
       await screen.findByRole('img', { name: /4 Messungen/ })
 
       expect(calls(QUERY)).toHaveLength(1)
-      expect(calls(CHART)).toEqual([{ first: 200, after: null, where: null }])
+      expect(calls(CHART)).toEqual([{ first: 200, after: null, where: null, ...only('weight') }])
+    })
+
+    it('asks only for the measurements in the chart, and asks again for a further one', async () => {
+      const { user, calls } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+      expect(calls(CHART)).toEqual([expect.objectContaining(only('weight'))])
+
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Knochenmasse' }))
+
+      await waitFor(() => expect(calls(CHART).at(-1)).toMatchObject(only('weight', 'bone')))
+      expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
     })
 
     it('keeps loading pages until the whole history is in the chart', async () => {

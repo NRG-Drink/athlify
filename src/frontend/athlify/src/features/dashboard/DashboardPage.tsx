@@ -17,6 +17,7 @@ import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
 import { useDashboardDisplay } from './useDashboardDisplay'
+import { neededBodyStatsFields } from './neededBodyStatsFields'
 import { useDashboardFilterOptions } from './useDashboardFilterOptions'
 import { useDashboardViews } from './useDashboardViews'
 import { useTableSync } from './useTableSync'
@@ -38,6 +39,10 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
+    bodyFields: neededBodyStatsFields(
+      display.extra.charts,
+      preferences.cardsOpen.table ? display.columns : [],
+    ),
     refreshKey,
     labels,
   }

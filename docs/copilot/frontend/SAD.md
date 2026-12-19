@@ -388,7 +388,10 @@ reference is `src/features/body-stats/`.
 - **Lists:** a list is a Relay connection (`@connection` in a `@refetchable`
   fragment on the page) with cursor paging from the API. A page that only needs
   the newest entries stops after the first page. Body-Stats reads its history
-  chart and its grid rows outside the Relay store (see below).
+  chart and its grid rows outside the Relay store (see below). The body stats
+  queries of the Dashboard and the Body-Stats chart ask only for the
+  measurements a chart or table column shows (`@include`); the Dashboard runs
+  none for a bounded range that shows no measurement.
 - **View state:** filters and sort live in the URL. The selected chart
   measurements are stored with the account (`User.bodyStatsChartMetrics`, read
   and written through `useBodyStatsChartMetrics`); chart types and grouping are

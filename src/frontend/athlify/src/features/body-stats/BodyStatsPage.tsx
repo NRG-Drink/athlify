@@ -23,7 +23,7 @@ import { useBodyStatsPreferences } from './bodyStatsPreferences'
 import { useBodyStatsMutations } from './useBodyStatsMutations'
 import { useBodyStatsPageState } from './useBodyStatsPageState'
 
-const NO_ROWS: never[] = []
+const NO_FIELDS: never[] = []
 
 /** A selection as text, with the default chart type filled in, so two selections compare by what they show. */
 const selectionKey = ({ metrics, kinds, grouping }: BodyStatsChartSelection) =>
@@ -81,8 +81,12 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
     () => getGridQuery([], state.filterModel, state.where).where,
     [state.filterModel, state.where],
   )
-  const chartData = useBodyStatsChartRows(chartWhere, refreshKey)
-  const chartRows = chartData.status === 'ready' ? chartData.rows : NO_ROWS
+  const chartData = useBodyStatsChartRows(
+    chartWhere,
+    preferences.chartOpen ? metrics : NO_FIELDS,
+    refreshKey,
+  )
+  const chartRows = chartData.rows
   const chartView = useMemo(
     () => buildBodyStatsChartView(chartRows, grouping.chosen),
     [chartRows, grouping.chosen],

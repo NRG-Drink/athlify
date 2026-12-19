@@ -1158,6 +1158,61 @@ describe('DashboardPage layouts', () => {
   })
 })
 
+describe('DashboardPage body measurements', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockGridViewport()
+  })
+
+  const withoutBodyColumns = () =>
+    window.localStorage.setItem(
+      DASHBOARD_COLUMN_STORAGE_KEY,
+      JSON.stringify(['weight', 'muscle'].map((colId) => ({ colId, width: 120, hide: true }))),
+    )
+
+  it('asks for the measurements of the shown columns only', async () => {
+    const { calls } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+
+    await waitFor(() => expect(calls(BODY_STATS)).toHaveLength(1))
+    expect(calls(BODY_STATS)[0]).toMatchObject({
+      weight: true,
+      bodyFat: false,
+      muscle: true,
+      water: false,
+      bone: false,
+    })
+  })
+
+  it('loads no measurements until a column or chart shows one, and keeps the table meanwhile', async () => {
+    withoutBodyColumns()
+    const { calls, user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const grid = await screen.findByRole('grid')
+    await waitFor(() => expect(cell(grid, '2026-11-02', 'count')).not.toBeNull())
+    expect(calls(BODY_STATS)).toHaveLength(0)
+
+    await user.click(screen.getByRole('button', { name: 'Spalten' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Gewicht [kg]' }))
+
+    await waitFor(() => expect(calls(BODY_STATS)).toHaveLength(1))
+    expect(calls(BODY_STATS)[0]).toMatchObject({ weight: true, muscle: false })
+    expect(screen.getByRole('checkbox', { name: 'Gewicht [kg]' })).toBeInTheDocument()
+  })
+
+  it('loads the dates alone for all data, which start at the first measurement', async () => {
+    withoutBodyColumns()
+    const { calls } = renderWithRelay(<DashboardPage />, handler(), {
+      path: '/?period=all&group=month',
+    })
+    await screen.findByRole('grid')
+
+    await waitFor(() => expect(calls(BODY_STATS)).toHaveLength(1))
+    expect(calls(BODY_STATS)[0]).toMatchObject({ weight: false, muscle: false, bone: false })
+  })
+})
+
 const presetColumn = (colId: string, hide = false) => ({
   colId,
   width: 120,

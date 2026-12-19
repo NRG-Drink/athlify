@@ -39,7 +39,8 @@ function valuesOf(metric: ChartMetric, view: SeriesSource): Map<string, number> 
     for (const [key, day] of view.fitness) values.set(key, day[metric.key as FitnessMetricKey])
   } else {
     for (const [key, bucket] of view.bodyStats) {
-      values.set(key, bucket[metric.key as BodyStatsMetricKey])
+      const value = bucket[metric.key as BodyStatsMetricKey]
+      if (value !== undefined) values.set(key, value)
     }
   }
   return values

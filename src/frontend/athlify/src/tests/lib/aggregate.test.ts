@@ -121,3 +121,18 @@ describe('bucketRange', () => {
     expect(bucketRange(new Date(2026, 10, 25), new Date(2026, 11, 2), 'week')).toHaveLength(2)
   })
 })
+
+describe('aggregateBodyStats with values that were not loaded', () => {
+  test('averages the values there are and leaves a missing measurement out', () => {
+    const [bucket] = aggregateBodyStats(
+      [
+        { date: new Date(2026, 0, 5), weight: 70 },
+        { date: new Date(2026, 0, 6), weight: 72, boneMass: 3 },
+      ],
+      'week',
+    )
+
+    expect(bucket).toMatchObject({ count: 2, weight: 71, boneMass: 3 })
+    expect(bucket).not.toHaveProperty('musclePercentage')
+  })
+})

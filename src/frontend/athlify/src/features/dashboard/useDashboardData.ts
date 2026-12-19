@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
 import type { Environment, GraphQLTaggedNode, OperationType } from 'relay-runtime'
 import { CHART_PAGE_SIZE } from '../../components/ag-grid/gridPaging'
-import type { ActivityRow, BodyRow } from '../../lib/aggregate'
+import type { ActivityRow, BodyMetricKey, BodyRow } from '../../lib/aggregate'
 import { CTL_DAYS } from '../../lib/fitness'
 import { localDateKey, type DateRange } from '../../lib/period'
 import { ALL_SINCE } from './useDashboardPageState'
 import { activityFiltersToWhere, type ActivityFilters } from '../activities/activityFilters'
+import { bodyFieldVariables } from '../body-stats/bodyFieldVariables'
 import { dayEndIso, dayStartIso } from '../body-stats/BodyStatsGridQuery'
 import type {
   useDashboardDataActivitiesQuery,
@@ -43,15 +44,24 @@ const activitiesQuery = graphql`
 `
 
 const bodyStatsQuery = graphql`
-  query useDashboardDataBodyStatsQuery($first: Int!, $after: String, $where: BodyStatsFilterInput) {
+  query useDashboardDataBodyStatsQuery(
+    $first: Int!
+    $after: String
+    $where: BodyStatsFilterInput
+    $weight: Boolean!
+    $bodyFat: Boolean!
+    $muscle: Boolean!
+    $water: Boolean!
+    $bone: Boolean!
+  ) {
     bodyStats(first: $first, after: $after, where: $where, order: [{ date: ASC }, { id: ASC }]) {
       nodes {
         date
-        weight
-        bodyFatPercentage
-        musclePercentage
-        waterPercentage
-        boneMass
+        weight @include(if: $weight)
+        bodyFatPercentage @include(if: $bodyFat)
+        musclePercentage @include(if: $muscle)
+        waterPercentage @include(if: $water)
+        boneMass @include(if: $bone)
       }
       pageInfo {
         endCursor
@@ -126,12 +136,14 @@ export function fetchAllPages<Q extends OperationType, T>(
   query: GraphQLTaggedNode,
   where: Q['variables'] extends { where?: infer W } ? W | undefined : never,
   selectConnection: (response: Q['response']) => Connection<T> | undefined | null,
+  /** Further variables of the query, the same for every page. */
+  variables: object = {},
 ): Promise<T[]> {
   return loadAll(async (after) => {
     const response = await fetchQuery<Q>(
       environment,
       query,
-      { first: CHART_PAGE_SIZE, after, where } as Q['variables'],
+      { ...variables, first: CHART_PAGE_SIZE, after, where } as Q['variables'],
       network,
     ).toPromise()
     return response ? selectConnection(response) : undefined
@@ -241,21 +253,34 @@ async function loadActivities(
   return [...warmUp, ...inRange]
 }
 
-async function loadBodyStats(environment: Environment, range: DateRange): Promise<BodyRow[]> {
+/** The measurements of a range with the values that were asked for. */
+export interface DashboardBodyData {
+  fields: readonly BodyMetricKey[]
+  rows: BodyRow[]
+}
+
+interface BodyStatsRequest {
+  range: DateRange
+  fields: readonly BodyMetricKey[]
+}
+
+/**
+ * Without a measurement to show, a bounded range loads nothing. A range without a start still loads
+ * the dates, because they tell where it begins.
+ */
+async function loadBodyStats(
+  environment: Environment,
+  { range, fields }: BodyStatsRequest,
+): Promise<DashboardBodyData> {
+  if (fields.length === 0 && range.from !== ALL_SINCE) return { fields, rows: [] }
   const rows = await fetchAllPages<useDashboardDataBodyStatsQuery, BodyStatsNode>(
     environment,
     bodyStatsQuery,
     bodyStatsWhere(range),
     (response) => response.bodyStats,
+    bodyFieldVariables(fields),
   )
-  return rows.map((row) => ({
-    date: new Date(row.date),
-    weight: row.weight,
-    bodyFatPercentage: row.bodyFatPercentage,
-    musclePercentage: row.musclePercentage,
-    waterPercentage: row.waterPercentage,
-    boneMass: row.boneMass,
-  }))
+  return { fields, rows: rows.map((row) => ({ ...row, date: new Date(row.date) })) }
 }
 
 async function loadEvents(environment: Environment, range: DateRange): Promise<DashboardEvent[]> {
@@ -327,9 +352,17 @@ export function useDashboardActivities(
   )
 }
 
-/** The range's measurements, reloaded only when the range changes. */
-export function useDashboardBodyStats(range: DateRange | undefined, refreshKey: number) {
-  return useSource<DateRange, BodyRow[]>(range, loadBodyStats, refreshKey)
+/** The range's measurements, reloaded when the range or the shown measurements change. */
+export function useDashboardBodyStats(
+  range: DateRange | undefined,
+  fields: readonly BodyMetricKey[],
+  refreshKey: number,
+) {
+  return useSource<BodyStatsRequest, DashboardBodyData>(
+    range && { range, fields },
+    loadBodyStats,
+    refreshKey,
+  )
 }
 
 /** The events overlapping the range, reloaded only when the range changes. */
