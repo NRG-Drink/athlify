@@ -92,7 +92,7 @@ export function DashboardChartCard({
   const status =
     activities.status === 'failed' || bodyStats.status === 'failed'
       ? 'failed'
-      : activities.status === 'loading' || awaitsValues
+      : activities.status === 'loading' || bodyStats.status === 'loading' || awaitsValues
         ? 'loading'
         : 'ready'
 

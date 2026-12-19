@@ -1210,6 +1210,21 @@ describe('DashboardPage body measurements', () => {
     await waitFor(() => expect(calls(BODY_STATS)).toHaveLength(1))
     expect(calls(BODY_STATS)[0]).toMatchObject({ weight: false, muscle: false, bone: false })
   })
+
+  it('draws no chart for all data before the measurement dates are known', async () => {
+    withoutBodyColumns()
+    const pending = new Promise<never>(() => {})
+    const { calls } = renderWithRelay(<DashboardPage />, handler({ [BODY_STATS]: pending }), {
+      path: '/?period=all&group=month',
+    })
+    await waitFor(() => expect(calls(ACTIVITIES).length).toBeGreaterThan(0))
+    await waitFor(() => expect(calls(EVENTS).length).toBeGreaterThan(0))
+
+    // Longer than a card needs to draw its chart once its data is there.
+    await new Promise((resolve) => setTimeout(resolve, 200))
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
 })
 
 const presetColumn = (colId: string, hide = false) => ({
