@@ -4,6 +4,7 @@
 .agents
 .claude
 .devcontainer
+help
 **/bin
 **/obj
 **/node_modules
