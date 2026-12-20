@@ -24,6 +24,7 @@ software, the school documents and the context for AI-assisted work.
 | [`SEEDING.md`](SEEDING.md) | Sample data: the seed tool, areas, safety and Compose |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits, git hooks and documentation rules |
 | [`PWA-EVALUATION.md`](PWA-EVALUATION.md) | PWA suitability, recommended features and required work |
+| [`EXTRA-EFFORT.md`](EXTRA-EFFORT.md) | Work beyond the course requirements (draft) |
 
 ## School
 
