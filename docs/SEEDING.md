@@ -155,9 +155,9 @@ sample data can be reproduced.
 | `merged-activities` | 5 merged activities of 3 originals each over 2 years; the originals stay hidden | `tags` |
 | `body-stats` | 400 measurements with gaps and evening values | none |
 | `events` | 20 events over 6 years | none |
-| `bikes` | 3 bicycles, the last one deactivated | `tags` |
-| `gadgets` | 5 gadgets on one or two bicycles each | `tags`, `bikes` |
-| `maintenance-cycles` | one cycle per bicycle and gadget | `bikes`, `gadgets` |
+| `bikes` | 3 bicycles from a fixed list, the last one deactivated | `tags` |
+| `gadgets` | 5 gadgets from a fixed list, each on one bicycle | `tags`, `bikes` |
+| `maintenance-cycles` | one distance interval per bicycle and gadget | `bikes`, `gadgets` |
 | `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `bikes`, `gadgets` |
 | `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
 | `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |

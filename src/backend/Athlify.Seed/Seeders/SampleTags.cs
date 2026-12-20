@@ -7,8 +7,8 @@ namespace Athlify.Seed.Seeders;
 /// <summary>Finds or creates the sample tags, so that tags the user already has are reused and never duplicated.</summary>
 public sealed class SampleTags
 {
-    public static readonly string[] ActivityTagNames = ["endurance", "intervals", "commute", "hills"];
-    public static readonly string[] GarageTagNames = ["road", "gravel", "commuter", "race"];
+    public static readonly string[] ActivityTagNames = ["Endurance", "Intervals", "Commute", "Hills"];
+    public static readonly string[] GarageTagNames = ["Road", "Gravel", "Commuter", "Race"];
 
     public async Task<List<Tag>> GetOrCreateAsync(
         SeedContext context,
