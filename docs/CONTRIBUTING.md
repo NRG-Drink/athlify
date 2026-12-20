@@ -60,6 +60,8 @@ apart from your own stack and `.env`, and writes reports and traces to
   `LEARNINGS.md`.
 - Documentation is English-only. The UI is German and English. Code and
   identifiers are English.
+- Help for users of the app belongs in the [help site](../help/README.md), not
+  in `docs/`.
 - For documentation changes, run `git diff --check` and check that changed
   relative links resolve.
 - Link every new file under `docs/` from the [root README](../README.md)

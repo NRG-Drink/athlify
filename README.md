@@ -15,6 +15,7 @@
     - [Notable achievements](#notable-achievements)
   - [Tech Stack \& Sources](#tech-stack--sources)
   - [Documentation](#documentation)
+  - [Help site](#help-site)
   - [Getting Started \& Installation](#getting-started--installation)
     - [Try it with Docker](#try-it-with-docker)
     - [Develop locally](#develop-locally)
@@ -104,6 +105,13 @@ are recorded as ADRs (see [Documentation](#documentation)).
 - School documents: [assignment](docs/administration/Projekt_2.pdf),
   [project proposal](docs/administration/mail_submit-project.md) and
   [early UI mockup](docs/administration/AthlifyV2.html).
+
+## Help site
+
+[`help/`](help/README.md) holds the public user wiki, published to
+<https://nrg-drink.github.io/athlify/>. It explains how to use the app; the
+documents in `docs/` are for people who build and run it. Its pages are still
+being written.
 
 ## Getting Started & Installation
 
