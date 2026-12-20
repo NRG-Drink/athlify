@@ -7,7 +7,7 @@ rules for documentation and AI-assisted work are in [`AGENTS.md`](../AGENTS.md).
 ## Branches and pull requests
 
 - `develop` is the default and integration branch. `main` is only used to
-  publish images.
+  publish releases: the container image and the help site.
 - Create a branch from `develop` for every change and open a pull request
   back into `develop`. The other team member reviews it.
 - Branch prefixes used so far: `feature/<topic>` or `feat/<topic>` for
@@ -60,6 +60,8 @@ apart from your own stack and `.env`, and writes reports and traces to
   `LEARNINGS.md`.
 - Documentation is English-only. The UI is German and English. Code and
   identifiers are English.
+- Help for users of the app belongs in the [help site](../help/README.md), not
+  in `docs/`.
 - For documentation changes, run `git diff --check` and check that changed
   relative links resolve.
 - Link every new file under `docs/` from the [root README](../README.md)

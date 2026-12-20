@@ -1,0 +1,21 @@
+---
+title: Athlify Help
+description: How to use Athlify, the self-hosted web application for cyclists.
+template: splash
+hero:
+  tagline: How to use Athlify, step by step.
+  actions:
+    - text: Get started
+      link: /athlify/getting-started/
+      icon: right-arrow
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<CardGrid>
+  <LinkCard title="Connect your data" description="Bring your rides into Athlify." href="/athlify/connect-your-data/" />
+  <LinkCard title="Activities" description="Record, find and merge your rides." href="/athlify/activities/" />
+  <LinkCard title="Garage and equipment" description="Manage bicycles, gadgets and maintenance." href="/athlify/garage/" />
+  <LinkCard title="Settings and account" description="Change your profile, language and password." href="/athlify/settings/" />
+  <LinkCard title="FAQ" description="Answers to common questions." href="/athlify/faq/" />
+</CardGrid>

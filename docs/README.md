@@ -44,6 +44,7 @@ AI-assisted work, including the implementation status. Its entry points are the
 ## Document boundaries
 
 - Each fact has one home; other documents link to it.
+- Help for users of the app belongs in the [help site](../help/README.md).
 - Product and domain requirements belong in `concept/`.
 - Shared terminology belongs in `GLOSSARY.md`.
 - All AI and frontend/backend implementation context belongs in `copilot/`.
