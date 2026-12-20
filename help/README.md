@@ -44,18 +44,16 @@ Sidebar section labels are translated with a `translations` entry per section.
 
 ## Deployment
 
-The site describes the released app, so it is published together with the app
-from `main`:
+The site describes the released app, so it is published from `main`:
 
 - [`ci-cd.help-test.yml`](../.github/workflows/ci-cd.help-test.yml) builds it on
   every pull request that changes `help/`.
 - [`ci-cd.help-publish.yml`](../.github/workflows/ci-cd.help-publish.yml) builds
-  and deploys it. [`ci-cd.publish.yml`](../.github/workflows/ci-cd.publish.yml)
-  calls it after the tests passed and the container image is published.
+  and deploys it on every push to `main` that changes `help/`. It can also be
+  started by hand from `main`.
 
-A change to `help/` alone does not start a release. To publish it, merge it into
-`main` and start `ci-cd.help-publish` by hand from `main`. This does not run the
-app's tests.
+The site does not wait for the app release. If the release fails, the site can
+describe features that no image contains until the release is fixed.
 
 Once per repository:
 

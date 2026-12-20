@@ -37,12 +37,14 @@ German later.
 ## Decision
 
 **Chosen**: Option 3, Starlight in the top-level folder `help/`, deployed to
-GitHub Pages together with each release from `main`, after the application
-tests passed.
+GitHub Pages on every push to `main` that changes it.
 
-Publishing from `develop` on every change to `help/` was rejected, although
-issue [#353](https://github.com/NRG-Drink/athlify/issues/353) proposed it: the
-site would describe features that are not released or do not pass the tests.
+Publishing from `develop` was rejected, although issue
+[#353](https://github.com/NRG-Drink/athlify/issues/353) proposed it: the site
+would describe features that are not released. Publishing as a step of the
+application release was rejected too: a change to `help/` alone would need
+change detection or a manual start. The application tests run on the pull
+request into `main`.
 
 ## Consequences
 
@@ -53,7 +55,8 @@ site would describe features that are not released or do not pass the tests.
 
 ### Negative / Trade-offs
 
-- A change to `help/` alone is published by hand from `main`.
+- The site is published independently of the image, so a failed release leaves
+  it ahead of the application until the release is fixed.
 - The site describes the latest release, which can be newer than a self-hosted
   installation.
 - The theme colours are a copy of the app palette.
