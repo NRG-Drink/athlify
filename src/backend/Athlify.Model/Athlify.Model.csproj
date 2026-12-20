@@ -8,13 +8,13 @@
 
 	<ItemGroup>
 		<!-- Only for the [ID] attribute of Entity.Id; it brings no web dependency. -->
-		<PackageReference Include="HotChocolate.Types" Version="16.7.8" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+		<PackageReference Include="HotChocolate.Types" Version="16.8.2" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
-		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
 	</ItemGroup>
 
 </Project>
