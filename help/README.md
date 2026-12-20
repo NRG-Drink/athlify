@@ -44,12 +44,24 @@ Sidebar section labels are translated with a `translations` entry per section.
 
 ## Deployment
 
-The workflow [`ci-cd.help.yml`](../.github/workflows/ci-cd.help.yml) builds the
-site on every pull request that changes `help/` and deploys it on every push to
-`develop` that changes it. It can also be started by hand.
+The site describes the released app, so it is published together with the app
+from `main`:
 
-Once per repository, set **Settings → Pages → Build and deployment → Source** to
-**GitHub Actions**. Without it the deployment fails.
+- [`ci-cd.help-test.yml`](../.github/workflows/ci-cd.help-test.yml) builds it on
+  every pull request that changes `help/`.
+- [`ci-cd.help-publish.yml`](../.github/workflows/ci-cd.help-publish.yml) builds
+  and deploys it. [`ci-cd.publish.yml`](../.github/workflows/ci-cd.publish.yml)
+  calls it after the tests passed and the container image is published.
+
+A change to `help/` alone does not start a release. To publish it, merge it into
+`main` and start `ci-cd.help-publish` by hand from `main`. This does not run the
+app's tests.
+
+Once per repository:
+
+- Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+- Under **Settings → Environments → github-pages**, allow deployments from
+  `main` only.
 
 For a custom domain, change `site` and `base` in `astro.config.mjs` and the
 internal links that start with `/athlify/`.

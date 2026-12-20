@@ -37,7 +37,12 @@ German later.
 ## Decision
 
 **Chosen**: Option 3, Starlight in the top-level folder `help/`, deployed to
-GitHub Pages from `develop`.
+GitHub Pages together with each release from `main`, after the application
+tests passed.
+
+Publishing from `develop` on every change to `help/` was rejected, although
+issue [#353](https://github.com/NRG-Drink/athlify/issues/353) proposed it: the
+site would describe features that are not released or do not pass the tests.
 
 ## Consequences
 
@@ -48,7 +53,8 @@ GitHub Pages from `develop`.
 
 ### Negative / Trade-offs
 
-- The site describes `develop`, which can be ahead of a self-hosted
+- A change to `help/` alone is published by hand from `main`.
+- The site describes the latest release, which can be newer than a self-hosted
   installation.
 - The theme colours are a copy of the app palette.
 

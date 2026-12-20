@@ -7,7 +7,7 @@ rules for documentation and AI-assisted work are in [`AGENTS.md`](../AGENTS.md).
 ## Branches and pull requests
 
 - `develop` is the default and integration branch. `main` is only used to
-  publish images.
+  publish releases: the container image and the help site.
 - Create a branch from `develop` for every change and open a pull request
   back into `develop`. The other team member reviews it.
 - Branch prefixes used so far: `feature/<topic>` or `feat/<topic>` for
