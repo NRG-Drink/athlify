@@ -1,7 +1,6 @@
 name: ci-cd.publish
 
-# Test, then publish the container image, create the GitHub release and publish
-# the help site.
+# Test, then publish the container image and create the GitHub release.
 on:
   workflow_dispatch:
 
@@ -132,12 +131,3 @@ jobs:
           --target "$GITHUB_SHA"
           --generate-notes
           $([ "$IS_MAIN" = "true" ] || echo --prerelease)
-
-  help:
-    needs: [version, publish-image]
-    if: ${{ needs.version.outputs.is-main == 'true' }}
-    uses: ./.github/workflows/ci-cd.help-publish.yml
-    permissions:
-      contents: read
-      pages: write
-      id-token: write

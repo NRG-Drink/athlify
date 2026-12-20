@@ -1,12 +1,17 @@
 name: ci-cd.help-publish
 
-# Publishes the user help site (help/) to GitHub Pages. Called by
-# ci-cd.publish.yml once the image from main is published; start it by hand for a
-# change to help/ only. Only main may deploy to the github-pages environment.
+# Publishes the user help site (help/) to GitHub Pages on every push to main that
+# changes it. Only main may deploy to the github-pages environment.
 on:
-  workflow_call:
-
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ci-cd.help-*.yml'
+      - 'help/**'
+      - '!help/README.md'
 
 concurrency:
   group: ci-help-publish
