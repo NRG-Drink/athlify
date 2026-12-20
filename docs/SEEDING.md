@@ -146,6 +146,11 @@ tui                   [--user NAME] [--connection-name NAME]    (also without a 
 The same seed and reference date always produce the same rows, so a bug seen in
 sample data can be reproduced.
 
+The names and descriptions come from fixed lists, so the data reads like real
+use without being anyone's. The screenshots of the help site are taken from it:
+`pwsh scripts/screenshots.ps1` seeds a throwaway stack and captures them, see
+[Screenshots](../help/README.md#screenshots).
+
 ## Areas
 
 | Area | Content (default size) | Prerequisites |

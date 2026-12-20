@@ -27,10 +27,41 @@ The search works in the build and preview only, not in the development server.
   one sidebar section, configured in `astro.config.mjs`.
 - Write internal links with the base path, for example
   `/athlify/getting-started/`. The build rejects other forms.
-- Screenshots belong in `src/assets/screenshots/`.
+- Screenshots are generated, see [Screenshots](#screenshots).
 - Use the terms of the [glossary](../docs/GLOSSARY.md).
 - The colours in `src/styles/theme.css` are copied from the app's
   [palette](../src/frontend/athlify/src/theme/palette.ts).
+
+A page is made in two steps, each with a skill for AI agents:
+
+1. [`help-plan`](../.agents/skills/help-plan/SKILL.md) works out a short script
+   in [`plans/`](plans/): reader, goal, outline and screenshots. Review it
+   before anything is written. The scripts are not published.
+2. [`help-page`](../.agents/skills/help-page/SKILL.md) builds the page from the
+   approved script.
+
+## Screenshots
+
+One command regenerates every image in `src/assets/screenshots/`. Run it in the
+repository root, with Docker running, the .NET SDK and PowerShell 7:
+
+```bash
+pwsh scripts/screenshots.ps1
+```
+
+It builds the app, starts a throwaway stack with an empty database, creates the
+demo account, seeds [sample data](../docs/SEEDING.md) and captures the images
+with Playwright, in the app's dark mode. Your own stack and data are not touched. Unchanged screens give
+byte-identical files, so `git status` shows what changed in the app.
+
+To add an image, add an entry to
+[`shots.ts`](../src/e2e/screenshots/shots.ts) and run the command. The demo
+account and demo date are in
+[`demo.ts`](../src/e2e/screenshots/demo.ts), the drawn pictures of the bicycles
+and gadgets in [`pictures.ts`](../src/e2e/screenshots/pictures.ts).
+
+Maintenance intervals in days are measured against the server's real date, so
+the demo data uses distance intervals only.
 
 ## Adding a language
 

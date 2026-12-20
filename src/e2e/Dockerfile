@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY src/e2e/ ./
 COPY src/frontend/athlify/src/i18n/locales/de.json /repo/src/frontend/athlify/src/i18n/locales/de.json
+COPY src/frontend/athlify/src/i18n/locales/en.json /repo/src/frontend/athlify/src/i18n/locales/en.json
 RUN npm run typecheck
 
 ENTRYPOINT ["npm", "test", "--"]
