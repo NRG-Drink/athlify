@@ -12,6 +12,9 @@ description: >
 The result is a short script in `help/plans/` that the user approves. Do not
 write the page, take screenshots or change `shots.ts`.
 
+When the page already has a plan, read it first: it records what was decided for
+that page, such as what was left out on purpose. Extend that file.
+
 ## 1. Find out what the reader meets
 
 - Walk the feature as a first-time user would: routes, components, empty states
@@ -47,7 +50,7 @@ list the point under **Open** instead of guessing.
 - `<name>`: what it shows, and why words are not enough
 
 ## Leave out
-- <topic>: where it belongs instead
+- <topic>: why, or where it belongs instead
 
 ## Open
 - <question nobody has answered yet>
@@ -60,5 +63,7 @@ list the point under **Open** instead of guessing.
 ## 4. Stop
 
 Show the user the script and wait. Change it until they approve it, then
-suggest the `help-page` skill. A script stays in the repository, so a later
-update starts from it.
+suggest the `help-page` skill.
+
+The plan stays in the repository as the page's decision record. `help-page`
+removes the outline, common problems and screenshots once the page holds them.

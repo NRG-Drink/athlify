@@ -12,13 +12,18 @@ description: >
 The help site is for people who **use** Athlify. `docs/` is for the people who
 build and run it; do not copy technical detail from there into the help.
 
-## 1. Start from the script
+## 1. Start from the plan
 
+- Before any change to a page, corrections included, read its plan in
+  `help/plans/<section>-<page>.md`.
+- When a request goes against the plan, such as adding what was left out on
+  purpose, tell the user what was decided and why. Change the plan if they
+  confirm.
 - A new page or a new topic needs an approved script in `help/plans/`. Without
   one, use the `help-plan` skill first.
 - Write what the script says: its outline, problems and screenshots. Add no
   topics of your own. When the app differs from the script, tell the user.
-- Corrections and screenshot refreshes need no script.
+- Corrections and screenshot refreshes need no new script.
 - Take every label from `src/frontend/athlify/src/i18n/locales/en.json` and
   every term from `docs/GLOSSARY.md`.
 
@@ -59,3 +64,11 @@ build and run it; do not copy technical detail from there into the help.
 1. `npm run build` in `help/` (fails on a broken internal link).
 2. `npm run preview` and look at the page in a browser, wide and phone width.
 3. Show the user the page; they review wording and domain terms.
+
+## 5. Keep the plan as the decision record
+
+- Cut the plan to **Page**, **Reader**, **Goal**, **Leave out** and **Open**.
+  Remove the outline, common problems and screenshots: the page and `shots.ts`
+  hold them.
+- When a change to the page changes a decision, update the plan in the same
+  change. Edit it in place; git keeps the history.
