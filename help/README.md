@@ -32,13 +32,51 @@ The search works in the build and preview only, not in the development server.
 - The colours in `src/styles/theme.css` are copied from the app's
   [palette](../src/frontend/athlify/src/theme/palette.ts).
 
-A page is made in two steps, each with a skill for AI agents:
+## Creating and updating pages
 
-1. [`help-plan`](../.agents/skills/help-plan/SKILL.md) works out a short script
-   in [`plans/`](plans/): reader, goal, outline and screenshots. Review it
-   before anything is written. The scripts are not published.
-2. [`help-page`](../.agents/skills/help-page/SKILL.md) builds the page from the
-   approved script.
+Two skills for AI agents do the work:
+[`help-plan`](../.agents/skills/help-plan/SKILL.md) decides what a page says,
+[`help-page`](../.agents/skills/help-page/SKILL.md) builds it. In Claude Code,
+type `/help-plan` or `/help-page` followed by the topic. With another agent, ask
+it to follow the linked file.
+
+### A new page or a new topic
+
+1. **You:** run `help-plan` with the topic.
+2. **Agent:** reads the app's code and concept docs and asks what they cannot
+   tell, such as who reads the page and what goes wrong in practice.
+3. **Agent:** writes a short script to [`plans/`](plans/): reader, goal,
+   outline, common problems, screenshots and what to leave out.
+4. **You:** correct the script until you approve it.
+5. **You:** run `help-page`.
+6. **Agent:** adds missing screenshots and sample data, runs the
+   [screenshot command](#screenshots), looks at the images, writes the page and
+   builds the site. It then cuts the script down to the decisions.
+7. **You:** review wording and terms in the preview, then ask for a commit and a
+   pull request.
+
+### A correction
+
+Tell the agent what is wrong. It reads the page's plan, edits the page and
+builds the site; no new script is needed. A new topic on an existing page is not
+a correction and starts with `help-plan`.
+
+### Page plans
+
+A file in [`plans/`](plans/) is the decision record of one page: reader, goal,
+what was left out on purpose and open questions. It does not repeat the page and
+is not published. Page and plan change together. When you ask for something the
+plan rules out, the agent says so before changing both.
+
+### The app's look changed
+
+1. Run the [screenshot command](#screenshots).
+2. Check with `git status` which images changed and look at them.
+3. Ask for a correction where the text no longer matches.
+
+Nothing runs this automatically, so a renamed button can also break a screenshot
+step. The command then fails at that image; fix its entry in
+[`shots.ts`](../src/e2e/screenshots/shots.ts).
 
 ## Screenshots
 
@@ -49,16 +87,33 @@ repository root, with Docker running, the .NET SDK and PowerShell 7:
 pwsh scripts/screenshots.ps1
 ```
 
-It builds the app, starts a throwaway stack with an empty database, creates the
-demo account, seeds [sample data](../docs/SEEDING.md) and captures the images
-with Playwright, in the app's dark mode. Your own stack and data are not touched. Unchanged screens give
-byte-identical files, so `git status` shows what changed in the app.
+The images are not taken by hand. The command drives a real browser with
+[Playwright](https://playwright.dev/) through the running app:
 
-To add an image, add an entry to
-[`shots.ts`](../src/e2e/screenshots/shots.ts) and run the command. The demo
-account and demo date are in
-[`demo.ts`](../src/e2e/screenshots/demo.ts), the drawn pictures of the bicycles
-and gadgets in [`pictures.ts`](../src/e2e/screenshots/pictures.ts).
+1. It builds the app and starts a throwaway stack with an empty database. Your
+   own stack and data are not touched.
+2. It creates the administrator and the demo user.
+3. It seeds [sample data](../docs/SEEDING.md) with a fixed seed and date.
+4. It uploads drawn pictures of the bicycles and gadgets.
+5. It signs in as the demo user and takes one image for each entry of
+   [`shots.ts`](../src/e2e/screenshots/shots.ts): open the page, run the entry's
+   steps, capture the window or a part of it.
+6. It removes the stack.
+
+The window is 1440x900, the app is in English and dark mode, and the browser's
+clock is set to the demo date. The photos behind the sign-in page are replaced
+by a plain colour. Unchanged screens give byte-identical files.
+
+An entry is all a new image needs:
+
+```ts
+{ name: 'dashboard', path: '/dashboard', prepare: collapseFilters },
+```
+
+`prepare` holds the steps before the capture, `crop` picks one element and
+`clip` a rectangle. The demo account and demo date are in
+[`demo.ts`](../src/e2e/screenshots/demo.ts), the drawn pictures in
+[`pictures.ts`](../src/e2e/screenshots/pictures.ts).
 
 Maintenance intervals in days are measured against the server's real date, so
 the demo data uses distance intervals only.
