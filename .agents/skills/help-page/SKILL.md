@@ -39,9 +39,11 @@ chapters 5, 6 and 8 before writing.
   signs in as the administrator, and `signedOut` shows a first visit.
 - The build fails while an image is missing, so add the images before step 4.
 - Reuse an existing image before adding one. A page rarely needs more than four.
-- Data that an image needs belongs in the seeders of
-  `src/backend/Athlify.Seed/Seeders/`, from fixed lists, never random text and
-  never real or personal data.
+- Every image shows the `help` profile of the seed tool
+  (`src/backend/Athlify.Seed/Seeders/Help/`). Extend that profile when an image
+  needs other data; do not add a data set for one page. Use fixed lists, never
+  random text and never real or personal data. `HelpProfileTests` checks the numbers
+  that pages quote.
 - Anything that depends on the server's real date, such as maintenance
   intervals in days, changes the image from day to day. Avoid it.
 - Regenerate with `pwsh scripts/screenshots.ps1` (Docker and the .NET SDK), or
