@@ -1,6 +1,9 @@
 #!/usr/bin/env pwsh
 # Regenerates the screenshots of the help site from demo data on a throwaway Compose stack.
 # Needs Docker and the .NET SDK. Writes to help/src/assets/screenshots/.
+# With names from src/e2e/screenshots/shots.ts it captures only those images.
+param([Parameter(ValueFromRemainingArguments)] [string[]] $OnlyImages)
+
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
@@ -37,7 +40,7 @@ function Invoke-Compose {
 
 function Invoke-Playwright([string] $playwrightProject) {
     Invoke-Compose run --rm --no-TTY --env E2E_SETUP_TOKEN="$token" e2e `
-        --config playwright.screenshots.config.ts --project $playwrightProject
+        --config playwright.screenshots.config.ts --project $playwrightProject @args
 }
 
 try {
@@ -58,7 +61,8 @@ try {
         --user alex --seed $randomSeed --reference-date $referenceDate `
         --connection "Host=127.0.0.1;Port=$databasePort;Database=athlify;Username=athlify;Password=$env:POSTGRES_PASSWORD"
 
-    Invoke-Playwright capture
+    if ($OnlyImages) { Invoke-Playwright capture --grep " ($($OnlyImages -join '|'))$" }
+    else { Invoke-Playwright capture }
 }
 finally {
     Invoke-Compose down --volumes --remove-orphans

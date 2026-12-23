@@ -1,7 +1,7 @@
 import english from '../../frontend/athlify/src/i18n/locales/en.json'
 import german from '../../frontend/athlify/src/i18n/locales/de.json'
 
-/** Creates the demo user; it does not appear in any screenshot. */
+/** Creates the demo user and signs in for the pages only an administrator can open. */
 export const administrator = {
   firstName: 'Ada',
   lastName: 'Admin',
