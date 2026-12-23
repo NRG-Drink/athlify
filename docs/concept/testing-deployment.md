@@ -77,3 +77,7 @@ procedure is manual `pg_dump` and restore as described in
 The PostgreSQL backup includes bicycle and gadget photo bytes. The photo migrations are
 additive; rolling back application code must not drop the tables or their stored
 photos.
+
+The user help site is not part of the application deployment. GitHub Actions
+publishes it to GitHub Pages from `main`, see
+[`help/README.md`](../../help/README.md#deployment).

@@ -1,0 +1,44 @@
+/* "Night Ride" colours, copied from src/frontend/athlify/src/theme/palette.ts. */
+
+:root {
+  --sl-font: 'Inter Variable';
+
+  --sl-color-accent-low: #0b3346;
+  --sl-color-accent: #00dcdc;
+  --sl-color-accent-high: #8aebf0;
+  --sl-color-white: #e8ecf8;
+  --sl-color-gray-1: #d5dbef;
+  --sl-color-gray-2: #b9c1dc;
+  --sl-color-gray-3: #9aa3c7;
+  --sl-color-gray-4: #525c85;
+  --sl-color-gray-5: #2a3563;
+  --sl-color-gray-6: #18214a;
+  --sl-color-black: #0a0f24;
+  --sl-color-bg-nav: #111833;
+  --sl-color-bg-sidebar: #111833;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #c2f5f7;
+  --sl-color-accent: #0050c0;
+  --sl-color-accent-high: #0a1a7a;
+  --sl-color-white: #0b1330;
+  --sl-color-gray-1: #18214a;
+  --sl-color-gray-2: #2a3563;
+  --sl-color-gray-3: #4a5578;
+  --sl-color-gray-4: #7c86a8;
+  --sl-color-gray-5: #dce3f0;
+  --sl-color-gray-6: #eef3fa;
+  --sl-color-gray-7: #f5f8fc;
+  --sl-color-black: #ffffff;
+  --sl-color-bg: #f5f8fc;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+}
+
+h1,
+h2,
+h3,
+.site-title {
+  font-family: 'Barlow Semi Condensed', var(--__sl-font);
+}

@@ -18,6 +18,7 @@ The application provides a German and English user interface. Project documentat
 | External API | Wahoo Cloud API | Integrated, not yet verified against Wahoo | Source for cycling rides; replaces Strava ([ADR-021](../copilot/adr/ADR-021-wahoo-as-sync-provider.md)) |
 | Authentication | JWT access tokens and rotating refresh tokens | In use; Wahoo OAuth2 connects a user’s account | User login and owner-scoped API access |
 | End-to-end tests | Playwright with axe | In use for first-run setup and activity recording | A small suite of user journeys in a real browser against the Compose stack ([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)) |
+| Help site | Astro with Starlight, hosted on GitHub Pages | Skeleton in place, pages not written yet | A public user wiki, separate from the app and from `docs/` ([ADR-034](../copilot/adr/ADR-034-starlight-help-site-on-github-pages.md)) |
 
 There is no backend analytics module; the frontend computes the Dashboard.
 

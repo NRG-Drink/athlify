@@ -318,6 +318,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   exposes. It is the API contract between frontend and backend. See
   [ADR-001](copilot/adr/ADR-001-graphql-api-contract.md).
 
+**Help site** — The public, English wiki for users, with screenshots,
+  published to GitHub Pages from `help/`. It is separate from the developer
+  documentation in `docs/`. See [`help/README.md`](../help/README.md).
+
 **Idempotency** — Repeated execution of the same synchronization operation does
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
 
