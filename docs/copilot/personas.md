@@ -33,3 +33,39 @@ Keep terse — this is agent context, not a PM document._
   and the laptop view supports comparing periods and bicycles side by
   side. Calm, personal and data-first: no feed patterns, no decoration
   that competes with the numbers.
+
+## Noa — invited rider who opens Athlify for the first time
+
+_Assumption, not yet based on a real person. Check it by watching someone's
+first ten minutes, then correct this card._
+
+- **Context:** Rides at weekends. A friend who hosts Athlify sent a link, a
+  username and a first password. Mostly on the phone, a few minutes at a
+  time. Does not know Athlify, has never heard of TSS, and starts with an
+  empty account in German, the default language.
+- **Goals (ranked):**
+  1. See their own rides without a technical setup.
+  2. Know how far they rode this month and this year.
+  3. Know when the bike needs a service.
+- **Frustrations / anti-goals:**
+  - An empty screen that does not say what to do next.
+  - Technical words without an explanation: TSS, CTL, client secret.
+  - Being afraid to break something, or finding values they never entered.
+- **Design implications:** Every empty screen says what belongs there and
+  offers one next step. Never save a placeholder as if it were a real value.
+  Explain a term where it appears. Ask before anything is lost. A first ride
+  must be possible without Wahoo, because each user has to
+  register a Wahoo developer app first ([ADR-022](adr/ADR-022-wahoo-integration.md)).
+
+## Role: Host
+
+_Not a persona and not scored for persona fit. Read it only for setup, user
+management, server settings, compose files and release notes._
+
+- **Who:** Runs Athlify for themselves, family or friends, usually also as
+  its Administrator. Can use a terminal, but does not know the code.
+- **Needs:** A start with few decisions, updates without surprises, a backup
+  that can be restored, and accounts that are quick to create and reset.
+- **Design implications:** Safe defaults; a missing required setting
+  stops the start and the log names it. A step that cannot be undone says so
+  before it runs. Release notes name what the host must do.
