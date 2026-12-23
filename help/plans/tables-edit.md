@@ -15,4 +15,4 @@
 
 ## Open
 
-- Try editing on a real phone; double-clicking may be awkward.
+- Tapping a cell twice works at phone size in the browser. Try it on a real phone.
