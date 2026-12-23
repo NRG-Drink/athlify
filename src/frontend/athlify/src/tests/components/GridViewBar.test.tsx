@@ -40,6 +40,10 @@ const views: SavedViewControls<View> = {
   onCopy: vi.fn(async () => true),
   onSave: vi.fn(async () => true),
   onDelete: vi.fn(async () => true),
+  undo: null,
+  onRename: vi.fn(async () => true),
+  onUndo: vi.fn(async () => {}),
+  onDismissUndo: vi.fn(),
   onRetry: vi.fn(),
 }
 

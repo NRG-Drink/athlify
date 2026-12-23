@@ -316,6 +316,177 @@ describe('useGridPageState', () => {
   })
 })
 
+describe('undo of view actions', () => {
+  /** Two views, "Runs" (q=run) and "Rides" (q=ride), with "Rides" chosen. */
+  async function renderTwoViews(handler?: Handler, server = createSavedViewsServer()) {
+    const rendered = await renderLoaded('/?q=run', handler ?? server.handle)
+    const { result } = rendered
+    act(() => result.current.state.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.state.views.onCreate('Runs')
+    })
+    act(() => result.current.state.filters.onQuickFilterChange('ride'))
+    await waitFor(() => expect(params(result.current.search).get('q')).toBe('ride'))
+    await act(async () => {
+      await result.current.state.views.onCreate('Rides')
+    })
+    const [runs, rides] = result.current.state.views.items
+    return { ...rendered, server, runs: runs!, rides: rides! }
+  }
+
+  const change = async (result: Awaited<ReturnType<typeof renderTwoViews>>['result']) => {
+    act(() => result.current.state.filters.onToFilterChange('2026-03-01'))
+    await waitFor(() => expect(result.current.state.views.isModified).toBe(true))
+  }
+
+  const undo = async (result: Awaited<ReturnType<typeof renderTwoViews>>['result']) => {
+    await act(async () => {
+      await result.current.state.views.onUndo()
+    })
+  }
+
+  it('brings back the left view and its changes after a switch', async () => {
+    const { result, runs, rides } = await renderTwoViews()
+    await change(result)
+
+    act(() => result.current.state.views.onApply(runs.id))
+    await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
+    expect(result.current.state.views.undo).toEqual({ kind: 'switch', name: 'Rides' })
+
+    await undo(result)
+
+    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-03-01'))
+    expect(params(result.current.search).get('q')).toBe('ride')
+    expect(result.current.state.views.selectedId).toBe(rides.id)
+    expect(result.current.state.views.isModified).toBe(true)
+  })
+
+  it('offers no undo after a switch that loses nothing', async () => {
+    const { result, runs } = await renderTwoViews()
+
+    act(() => result.current.state.views.onApply(runs.id))
+
+    expect(result.current.state.views.undo).toBeNull()
+  })
+
+  it('brings back filters that belonged to no view', async () => {
+    const { result, runs } = await renderTwoViews()
+    act(() => result.current.state.views.onApply(''))
+    // A grid reports its columns again after the reset.
+    act(() => result.current.state.onColumnStateChange(columns))
+    act(() => result.current.state.filters.onToFilterChange('2026-04-01'))
+    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-04-01'))
+
+    act(() => result.current.state.views.onApply(runs.id))
+    expect(result.current.state.views.undo).toEqual({ kind: 'switch', name: '' })
+    await undo(result)
+
+    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-04-01'))
+    expect(result.current.state.views.selectedId).toBe('')
+  })
+
+  it('brings discarded changes back', async () => {
+    const { result, rides } = await renderTwoViews()
+    await change(result)
+
+    act(() => result.current.state.views.onApply(rides.id))
+    await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
+    expect(result.current.state.views.undo).toEqual({ kind: 'discard', name: 'Rides' })
+    await undo(result)
+
+    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-03-01'))
+  })
+
+  it('writes the old payload back after a save', async () => {
+    const { result, server } = await renderTwoViews()
+    await change(result)
+
+    await act(async () => {
+      await result.current.state.views.onSave()
+    })
+    expect(server.of('EVENTS')[1]).toMatchObject({ data: { filters: { to: '2026-03-01' } } })
+    expect(result.current.state.views.undo).toEqual({ kind: 'save', name: 'Rides' })
+
+    await undo(result)
+
+    expect(server.of('EVENTS')[1]).toMatchObject({ data: { filters: { to: '' } } })
+    expect(result.current.state.views.isModified).toBe(true)
+    expect(result.current.state.views.undo).toBeNull()
+  })
+
+  it('stores a deleted view again and chooses it', async () => {
+    const { result, server, rides } = await renderTwoViews()
+    const stored = server.of('EVENTS')[1]!.data
+
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
+    expect(result.current.state.views.undo).toEqual({ kind: 'delete', name: rides.name })
+    await undo(result)
+
+    expect(server.of('EVENTS')[1]).toMatchObject({ name: 'Rides', data: stored })
+    await waitFor(() => expect(result.current.state.views.selectedId).not.toBe(''))
+    expect(result.current.state.views.undo).toBeNull()
+  })
+
+  it('stores a deleted view under another name when its name is taken meanwhile', async () => {
+    const { result, server, runs } = await renderTwoViews()
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
+    server.views.push({ ...server.of('EVENTS')[0]!, id: 'SavedView:99', name: 'Rides' })
+    act(() => result.current.state.views.onRetry())
+    await waitFor(() => expect(result.current.state.views.items).toHaveLength(2))
+
+    await undo(result)
+
+    expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Rides', 'Rides (Kopie)'])
+    expect(result.current.state.views.items.map(({ id }) => id)).toContain(runs.id)
+  })
+
+  it('keeps the undo when it fails', async () => {
+    const server = createSavedViewsServer()
+    let broken = false
+    const { result } = await renderTwoViews((operation, variables) => {
+      if (broken && operation === SAVE_SAVED_VIEW)
+        return { data: null, errors: [{ message: 'x', extensions: { code: 'X' } }] }
+      return server.handle(operation, variables)
+    }, server)
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
+    broken = true
+
+    await undo(result)
+
+    expect(result.current.state.views.changeError).toBe('save')
+    expect(result.current.state.views.undo).toEqual({ kind: 'delete', name: 'Rides' })
+  })
+
+  it('renames a view and leaves its stored payload alone', async () => {
+    const { result, server } = await renderTwoViews()
+    const stored = server.of('EVENTS')[1]!.data
+    await change(result)
+
+    await act(async () => {
+      expect(await result.current.state.views.onRename(' Evening rides ')).toBe(true)
+    })
+
+    expect(server.of('EVENTS')[1]).toMatchObject({ name: 'Evening rides', data: stored })
+    expect(result.current.state.views.isModified).toBe(true)
+  })
+
+  it('forgets the undo when it is dismissed', async () => {
+    const { result, runs } = await renderTwoViews()
+    await change(result)
+    act(() => result.current.state.views.onApply(runs.id))
+
+    act(() => result.current.state.views.onDismissUndo())
+
+    expect(result.current.state.views.undo).toBeNull()
+  })
+})
+
 describe('quick filter', () => {
   type Snapshot = { quickFilter: string; q: string | null; where: unknown }
 

@@ -64,9 +64,13 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     onCopy: vi.fn(async () => true),
     onSave: vi.fn(async () => true),
     onDelete: vi.fn(async () => true),
+    undo: null,
+    onRename: vi.fn(async () => true),
+    onUndo: vi.fn(async () => {}),
+    onDismissUndo: vi.fn(),
     onRetry: vi.fn(),
     ...overrides,
-  }
+  } as SavedViewControls<View>
 }
 
 const chip = (value: string) => ({ value, isSet: false, content: () => <p>{`Inhalt ${value}`}</p> })

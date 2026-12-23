@@ -93,6 +93,9 @@ export interface SavedViews<TView> {
   remove: (id: string) => Promise<boolean>
 }
 
+/** The kind of the last action that can be taken back. */
+export type SavedViewUndoKind = 'switch' | 'discard' | 'save' | 'delete'
+
 /** The saved-view controls a page hands to its toolbar. */
 export interface SavedViewControls<TItem extends { id: string; name: string }> {
   items: TItem[]
@@ -106,16 +109,28 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   notice: SavedViewsNotice
   /** Whether the page can be stored as a view now, for example not while it has no columns. */
   canSave: boolean
-  /** Shows the view with the id; an empty id chooses no view and resets all settings. */
+  /**
+   * The last action that can be taken back, with the name of the view it concerned; the name is
+   * empty when no view was chosen.
+   */
+  undo: { kind: SavedViewUndoKind; name: string } | null
+  /**
+   * Shows the view with the id; an empty id chooses no view and resets all settings. The chosen
+   * view's own id drops the changes.
+   */
   onApply: (id: string) => void
   /** Stores the current state as a new view and selects it; resolves to whether it was stored. */
   onCreate: (name: string) => Promise<boolean>
   /** Stores a copy of the selected view and selects the copy; resolves to whether it was stored. */
   onCopy: () => Promise<boolean>
-  /** Replaces the selected view with the current state and the name; resolves to whether it was. */
-  onSave: (name: string) => Promise<boolean>
+  /** Replaces the selected view with the current state; a name also renames it. */
+  onSave: (name?: string) => Promise<boolean>
+  /** Renames the selected view and keeps what it stores. */
+  onRename: (name: string) => Promise<boolean>
   /** Deletes the selected view; resolves to whether it was deleted. */
   onDelete: () => Promise<boolean>
+  onUndo: () => Promise<void>
+  onDismissUndo: () => void
   onRetry: () => void
 }
 

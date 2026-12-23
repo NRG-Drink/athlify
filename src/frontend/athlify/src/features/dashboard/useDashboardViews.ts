@@ -6,7 +6,11 @@ import type { SavedViewControls } from '../../components/saved-views/useSavedVie
 import { pruneActivityFilters, type KnownActivityIds } from '../activities/activityFilters'
 import { DASHBOARD_VIEW_STORAGE_KEY, type DashboardViewExtra } from './dashboardPreferences'
 import type { DashboardViewFilters } from './dashboardUrlFormat'
-import { dashboardViewCodec, type DashboardView } from './dashboardViewCodec'
+import {
+  dashboardViewCodec,
+  type DashboardView,
+  type DashboardViewData,
+} from './dashboardViewCodec'
 import type { DashboardDisplay } from './useDashboardDisplay'
 import type { DashboardState, DashboardStateActions } from './useDashboardPageState'
 
@@ -43,7 +47,7 @@ export function useDashboardViews(
   )
 
   const apply = useCallback(
-    (view: DashboardView) => {
+    (view: DashboardViewData) => {
       applyFilters(view.filters, view.sort ?? sort)
       if (view.columns) applyColumns(view.columns)
       if (view.extra) setExtra(view.extra)

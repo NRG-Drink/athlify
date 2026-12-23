@@ -184,7 +184,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   )
 
   const applyView = useCallback(
-    (view: GridSavedView<TColumnState, TExtra>) => {
+    (view: GridSavedViewData<TColumnState, TExtra>) => {
       showWrittenValue(view.filters.quick)
       updateSearchParams((params) => {
         if (extra && view.extra !== undefined) extra.apply(view.extra, params)
