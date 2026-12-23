@@ -69,7 +69,11 @@ async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
 }
 
 async function chooseFilters(page: Page, names: string[]) {
-  for (const name of names) await page.getByRole('button', { name, exact: true }).click()
+  for (const name of names) {
+    const filter = page.getByRole('button', { name, exact: true })
+    await filter.click()
+    await expect(filter).toHaveAttribute('aria-pressed', 'true')
+  }
   await collapseFilters(page)
 }
 
