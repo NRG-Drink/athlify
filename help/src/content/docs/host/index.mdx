@@ -6,6 +6,7 @@ sidebar:
   order: 1
 ---
 
+import ShellTabs from '../../../components/ShellTabs.astro'
 import Ui from '../../../components/Ui.astro'
 import ServerFile from '../../../components/ServerFile.astro'
 
@@ -31,7 +32,7 @@ what it contains:
 
 Next to it, create a file named `.env` with two secrets:
 
-```ini title=".env"
+```dotenv title=".env"
 POSTGRES_PASSWORD=
 JWT_SIGNING_KEY=
 ```
@@ -40,19 +41,26 @@ JWT_SIGNING_KEY=
   type it again.
 - `JWT_SIGNING_KEY` protects the sign-in. It needs at least 32 random characters.
 
-This prints a good value for the key. On Linux and macOS:
+This prints a good value for the key. On Windows, choose PowerShell:
+
+<ShellTabs>
+<Fragment slot="bash">
 
 ```bash
 openssl rand -base64 48
 ```
 
-On Windows, in PowerShell:
+</Fragment>
+<Fragment slot="powershell">
 
 ```powershell
 $bytes = New-Object byte[] 48
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 [Convert]::ToBase64String($bytes)
 ```
+
+</Fragment>
+</ShellTabs>
 
 :::caution
 Keep the file `.env` private, and keep a copy in a safe place. Set the database password **before** the
@@ -63,7 +71,7 @@ first start: changing it here later locks Athlify out of its database.
 
 In the folder, run:
 
-```bash
+```shell
 docker compose up -d --wait
 ```
 
@@ -76,7 +84,7 @@ token to its log.
 
 1. Show the log:
 
-   ```bash
+   ```shell
    docker compose logs app
    ```
 

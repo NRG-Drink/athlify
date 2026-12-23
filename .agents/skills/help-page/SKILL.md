@@ -76,6 +76,10 @@ chapters 5, 6 and 8 before writing.
   could change the language.
 - **Column lists** come from the app too: `<ColumnReference area="events" />`, with
   `activities`, `bodyStats`, `events` or `dashboard`.
+- **Commands:** every code block names its language, which readers see in its header:
+  `shell` for a command that works in Bash and PowerShell, `bash`, `powershell`,
+  `yaml`, `dotenv`. A new language gets its name in `help/ec.config.mjs`. When the two
+  shells need different commands, use `<ShellTabs>` as in `help/src/content/docs/host/index.mdx`.
 - A page that uses a component is an `.mdx` file and imports it from
   `src/components/`. Rename an existing `.md` page; its address stays the same.
 - **Shared topics:** do not explain what has its home on another page. Link to it

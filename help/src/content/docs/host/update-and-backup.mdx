@@ -11,7 +11,7 @@ Run all commands in the folder with `docker-compose.yaml`.
 
 ## Back up
 
-```bash
+```shell
 docker compose exec db pg_dump -U athlify -Fc -f /tmp/athlify.dump athlify
 docker compose cp db:/tmp/athlify.dump athlify.dump
 ```
@@ -33,7 +33,7 @@ The backup contains the personal data of everyone on your server. Keep it as saf
    [release page](https://github.com/NRG-Drink/athlify/releases).
 3. Get the new version and start it:
 
-   ```bash
+   ```shell
    docker compose pull
    docker compose up -d --wait
    ```
@@ -46,7 +46,7 @@ with it**. To go back, you need the backup.
 Without a setting, you get the latest release. To decide yourself when to change, add the version to the file
 `.env`:
 
-```ini title=".env"
+```dotenv title=".env"
 ATHLIFY_VERSION=0.1.0
 ```
 
@@ -59,7 +59,7 @@ This replaces everything in the database with the state of the backup. What was 
 1. Put `athlify.dump` into the folder.
 2. Stop Athlify, restore, and start again:
 
-   ```bash
+   ```shell
    docker compose stop app
    docker compose cp athlify.dump db:/tmp/athlify.dump
    docker compose exec db pg_restore -U athlify -d athlify --clean --if-exists /tmp/athlify.dump
@@ -71,7 +71,7 @@ This replaces everything in the database with the state of the backup. What was 
 1. Copy `docker-compose.yaml`, `.env` and `athlify.dump` into a folder on the new server.
 2. Start only the database, restore, and then start everything:
 
-   ```bash
+   ```shell
    docker compose up -d --wait db
    docker compose cp athlify.dump db:/tmp/athlify.dump
    docker compose exec db pg_restore -U athlify -d athlify --clean --if-exists /tmp/athlify.dump

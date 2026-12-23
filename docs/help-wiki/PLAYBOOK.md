@@ -572,6 +572,7 @@ structure, shared content, and checks that notice when the app moves on.
 | `help-page` | Follows the skeleton and budget of the page type, takes labels from the app, links shared topics instead of explaining them again. "Common questions" only on task and explanation pages. |
 | `code-review`, `AGENTS.md` | Ask for the help page and its row here when user-facing behaviour changes. |
 | `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. `germanFirst` puts the German label in front; use it on the pages Noa reads first: Sign in, First steps and On your phone. |
+| `<ShellTabs>` | Shows one task as a tab for Bash and one for PowerShell. Only for commands that differ; a command that is the same in both uses a `shell` block. |
 | `<ServerFile name="…" />` | Shows a file from `help/public/`, which readers can also download. |
 | `<ColumnReference area="…" />` | Lists the columns of a table, see [chapter 6](#generated-reference-tables). |
 | Sidebar | Knows every section of [chapter 4](#4-site-map) and shows one as soon as it has a page. All but the current one are collapsed. |

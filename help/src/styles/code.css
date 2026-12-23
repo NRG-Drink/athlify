@@ -1,0 +1,123 @@
+/* Code blocks: one header for files and commands, with the language and a copy button that are always visible. */
+
+:root {
+  --help-code-bg: #111833;
+  --help-code-header-bg: #18214a;
+  --help-code-header-height: 2.375rem;
+}
+
+:root[data-theme='light'] {
+  --help-code-bg: #ffffff;
+  --help-code-header-bg: #eef3fa;
+}
+
+.sl-markdown-content .expressive-code .frame .header,
+.sl-markdown-content .shell-tabs .tablist-wrapper {
+  display: flex;
+  align-items: center;
+  height: var(--help-code-header-height);
+  padding: 0 2.75rem 0 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--help-code-header-bg);
+  font-size: var(--sl-text-xs);
+  line-height: 1;
+}
+
+.sl-markdown-content .expressive-code .frame .header {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sl-markdown-content .expressive-code .frame .header::before,
+.sl-markdown-content .expressive-code .frame .header::after,
+.sl-markdown-content .expressive-code .frame .title::after {
+  content: none;
+}
+
+.sl-markdown-content .expressive-code .frame .title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sl-color-white);
+  font-family: var(--__sl-font-mono);
+}
+
+.sl-markdown-content .expressive-code .frame .title:empty {
+  display: none;
+}
+
+.sl-markdown-content .expressive-code .language {
+  font-weight: 500;
+  color: var(--sl-color-gray-2);
+  letter-spacing: 0.01em;
+}
+
+.sl-markdown-content .expressive-code .frame pre {
+  background: var(--help-code-bg);
+  border-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.sl-markdown-content .expressive-code .frame .copy {
+  inset-block-start: calc((var(--help-code-header-height) - 2rem) / 2);
+  inset-inline-end: 0.375rem;
+}
+
+.sl-markdown-content .expressive-code .frame .copy button {
+  width: 2rem;
+  height: 2rem;
+  background: none;
+  opacity: 0.7;
+}
+
+.sl-markdown-content .expressive-code .frame .copy button::before {
+  content: none;
+}
+
+.sl-markdown-content .expressive-code .frame .copy button:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Tabs for the shells: the tab bar takes the place of the header. */
+
+.sl-markdown-content .shell-tabs .tablist-wrapper {
+  padding-inline-start: 0.25rem;
+  overflow: visible;
+}
+
+.sl-markdown-content .shell-tabs [role='tablist'] {
+  height: 100%;
+  border: 0;
+}
+
+.sl-markdown-content .shell-tabs [role='tab'] {
+  padding: 0 0.75rem;
+  box-shadow: none;
+  color: var(--sl-color-gray-2);
+  font-weight: 400;
+}
+
+.sl-markdown-content .shell-tabs [role='tab']:hover {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .shell-tabs [role='tab'][aria-selected='true'] {
+  box-shadow: inset 0 -2px 0 var(--sl-color-text-accent);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sl-markdown-content .shell-tabs [role='tabpanel'] {
+  margin-top: 0;
+}
+
+.sl-markdown-content .shell-tabs .expressive-code .frame .header {
+  display: none;
+}
+
+.sl-markdown-content .shell-tabs .expressive-code .frame .copy {
+  inset-block-start: calc((var(--help-code-header-height) + 2rem) / -2);
+}

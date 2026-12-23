@@ -5,6 +5,7 @@ sidebar:
   order: 4
 ---
 
+import ShellTabs from '../../../components/ShellTabs.astro'
 import Ui from '../../../components/Ui.astro'
 
 People on your server can import rides from Wahoo when Athlify has an encryption key. With it, Athlify protects
@@ -12,13 +13,17 @@ their Wahoo access in the database. Without it, they see <Ui k="wahoo.keyMissing
 
 ## Set the key
 
-1. Create a key. On Linux and macOS:
+1. Create a key. On Windows, choose PowerShell:
+
+   <ShellTabs>
+   <Fragment slot="bash">
 
    ```bash
    openssl rand -base64 32
    ```
 
-   On Windows, in PowerShell:
+   </Fragment>
+   <Fragment slot="powershell">
 
    ```powershell
    $bytes = New-Object byte[] 32
@@ -26,15 +31,18 @@ their Wahoo access in the database. Without it, they see <Ui k="wahoo.keyMissing
    [Convert]::ToBase64String($bytes)
    ```
 
+   </Fragment>
+   </ShellTabs>
+
 2. Add it to the file `.env`:
 
-   ```ini title=".env"
+   ```dotenv title=".env"
    WAHOO_ENCRYPTION_KEY=your key
    ```
 
 3. Start again:
 
-   ```bash
+   ```shell
    docker compose up -d --wait
    ```
 

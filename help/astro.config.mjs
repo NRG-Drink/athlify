@@ -47,6 +47,7 @@ export default defineConfig({
         '@fontsource-variable/inter',
         '@fontsource/barlow-semi-condensed/600.css',
         './src/styles/theme.css',
+        './src/styles/code.css',
       ],
       // A caption would cover the lower part of a tall picture.
       plugins: [starlightLinksValidator(), starlightImageZoom({ showCaptions: false })],
