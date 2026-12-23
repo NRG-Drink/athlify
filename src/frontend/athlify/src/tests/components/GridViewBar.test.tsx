@@ -36,6 +36,7 @@ const views: SavedViewControls<View> = {
   notice: null,
   canSave: true,
   onApply: vi.fn(),
+  onDiscard: vi.fn(),
   onCreate: vi.fn(async () => true),
   onCopy: vi.fn(async () => true),
   onSave: vi.fn(async () => true),

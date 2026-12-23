@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 import { ViewBar } from '../../components/view-bar/ViewBar'
@@ -25,6 +25,7 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     notice: null,
     canSave: true,
     onApply: vi.fn(),
+    onDiscard: vi.fn(),
     onCreate: vi.fn(async () => true),
     onCopy: vi.fn(async () => true),
     onSave: vi.fn(async () => true),
@@ -36,7 +37,7 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     onReorder: vi.fn(async () => true),
     onRetry: vi.fn(),
     ...overrides,
-  } as SavedViewControls<View>
+  }
 }
 
 const chip = (value: string) => ({ value, isSet: false, content: () => <p>{`Inhalt ${value}`}</p> })
@@ -70,12 +71,6 @@ function segmentWidth(this: HTMLElement) {
 }
 
 describe('ViewBar', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-    vi.unstubAllGlobals()
-    window.localStorage.clear()
-  })
-
   const segment = (name: string) =>
     within(screen.getByRole('group', { name: 'Ansichten' })).getByRole('button', { name })
 
@@ -112,12 +107,10 @@ describe('ViewBar', () => {
     expect(button('Filter Keine')).toHaveFocus()
   })
 
-  it('shows a view with one click and does nothing for the chosen one', async () => {
+  it('shows a view with one click', async () => {
     const views = controls({ selectedId: 'a' })
     const { user } = renderBar(views)
 
-    await user.click(segment('Woche'))
-    expect(views.onApply).not.toHaveBeenCalled()
     await user.click(segment('Monat'))
 
     expect(views.onApply).toHaveBeenCalledWith('b')
@@ -125,14 +118,6 @@ describe('ViewBar', () => {
   })
 
   it('moves the views that do not fit under the arrow, but never the chosen one', () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    )
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(250)
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(segmentWidth)
 
@@ -165,7 +150,7 @@ describe('ViewBar', () => {
     await user.click(button('Verwerfen'))
 
     expect(views.onSave).toHaveBeenCalled()
-    expect(views.onApply).toHaveBeenCalledWith('a')
+    expect(views.onDiscard).toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 

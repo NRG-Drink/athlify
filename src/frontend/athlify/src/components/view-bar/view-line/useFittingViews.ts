@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useElementWidth } from '../../../hooks/useElementWidth'
 import { fittingViews } from './fittingViews'
 
 /** The gap between segments in pixels, which is Chakra spacing 0.5. */
@@ -14,25 +15,16 @@ const sameSet = (left: ReadonlySet<number> | null, right: ReadonlySet<number> | 
 /**
  * Which segments of the views line fit. `container` is the room the line may use, `track` the
  * control inside it and `group` the part of the track that holds one element per view. `shown` is
- * `null` while nothing can be measured, and then every view is shown. `content` must change
- * whenever the width of something in the track can change.
+ * `null` while nothing can be measured, and then every view is shown.
  */
-export function useFittingViews(chosen: number, content: string) {
+export function useFittingViews(chosen: number) {
   const container = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const group = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
+  const width = useElementWidth(container)
   const [shown, setShown] = useState<ReadonlySet<number> | null>(null)
 
-  useLayoutEffect(() => {
-    const element = container.current
-    if (!element || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth))
-    observer.observe(element)
-    setWidth(element.clientWidth)
-    return () => observer.disconnect()
-  }, [])
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!track.current || !group.current) return
     const segments = Array.from(group.current.children) as HTMLElement[]
@@ -43,7 +35,7 @@ export function useFittingViews(chosen: number, content: string) {
         ? fittingViews(widths, width - around, chosen, SEGMENT_GAP)
         : null
     setShown((current) => (sameSet(current, next) ? current : next))
-  }, [chosen, content, width, shown])
+  })
 
   return { container, track, group, shown }
 }

@@ -1,10 +1,10 @@
 import { vi } from 'vitest'
 
-/** jsdom has no layout: gives AG Grid a viewport and an observer so that rows render. */
-function unmeasuredButtons(this: HTMLElement) {
+function widthWithUnmeasuredButtons(this: HTMLElement) {
   return this instanceof HTMLButtonElement ? 0 : 800
 }
 
+/** jsdom has no layout: gives AG Grid a viewport and an observer so that rows render. */
 export function mockGridViewport() {
   vi.stubGlobal(
     'IntersectionObserver',
@@ -59,6 +59,8 @@ export function mockGridViewport() {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(480)
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(480)
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
-  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(unmeasuredButtons)
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
+    widthWithUnmeasuredButtons,
+  )
   vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
 }

@@ -6,17 +6,12 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { movedTo } from '../../saved-views/movedTo'
 
 /** How close to the edge of the list, in pixels, a dragged row scrolls it. */
 const SCROLL_EDGE = 24
 /** How many pixels one pointer move scrolls the list near its edge. */
 const SCROLL_STEP = 8
-
-const movedTo = (ids: readonly string[], id: string, place: number) => {
-  const next = ids.filter((other) => other !== id)
-  next.splice(place, 0, id)
-  return next
-}
 
 function placeAt(list: HTMLElement, id: string, clientY: number) {
   return Array.from(list.querySelectorAll<HTMLElement>('[data-view-row]'))
@@ -80,7 +75,9 @@ export function useViewOrder(
     const move = ({ clientY }: PointerEvent) => {
       if (!list.current) return
       scrollNearEdge(list.current, clientY)
-      ids = movedTo(ids, id, placeAt(list.current, id, clientY))
+      const next = movedTo(ids, id, placeAt(list.current, id, clientY))
+      if (next.join() === ids.join()) return
+      ids = next
       setDrag({ id, ids })
     }
     const end = ({ type }: PointerEvent) => {

@@ -119,8 +119,7 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
         var views = await SavedView.InUserOrder(db.SavedViews.Where(v => v.Scope == scope))
             .ToListAsync(cancellationToken);
         var viewsById = views.ToDictionary(v => v.Id);
-        var listed = ids.Distinct().Where(viewsById.ContainsKey).Select(id => viewsById[id]).ToList();
-        var ordered = listed.Concat(views.Except(listed)).ToList();
+        var ordered = ids.Select(id => viewsById.GetValueOrDefault(id)).OfType<SavedView>().Union(views).ToList();
         for (var position = 0; position < ordered.Count; position++)
         {
             ordered[position].Position = position;

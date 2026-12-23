@@ -26,17 +26,7 @@ export function ViewLine({ views }: ViewLineProps) {
   const ready = views.status === 'ready'
   const changed = views.isModified
   const chosen = views.items.findIndex(({ id }) => id === views.selectedId)
-  const { container, track, group, shown } = useFittingViews(
-    chosen,
-    JSON.stringify([
-      views.items.map(({ name }) => name),
-      views.status,
-      changed,
-      naming,
-      shortcuts.enabled,
-      docked,
-    ]),
-  )
+  const { container, track, group, shown } = useFittingViews(chosen)
   const hidden = shown ? views.items.length - shown.size : 0
 
   const changedActions = changed && (
@@ -49,12 +39,7 @@ export function ViewLine({ views }: ViewLineProps) {
         <LuSave aria-hidden />
         {t('savedViews.save')}
       </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        onClick={() => views.onApply(views.selectedId)}
-        disabled={views.isSaving}
-      >
+      <Button size="sm" variant="ghost" onClick={views.onDiscard} disabled={views.isSaving}>
         {t('savedViews.discard')}
       </Button>
     </Flex>
@@ -101,9 +86,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     color={current ? 'fg' : 'fg.muted'}
                     fontWeight={current ? 'bold' : 'medium'}
                     {...(!fits && { visibility: 'hidden', position: 'absolute' })}
-                    onClick={() => {
-                      if (!current) views.onApply(view.id)
-                    }}
+                    onClick={() => views.onApply(view.id)}
                   >
                     <TagDot id={view.id} />
                     <Text as="span" truncate>

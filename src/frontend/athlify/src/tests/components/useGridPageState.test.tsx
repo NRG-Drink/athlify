@@ -111,6 +111,8 @@ describe('useGridPageState', () => {
     expect(result.current.state.views.selectedId).not.toBe('')
 
     act(() => result.current.state.views.onApply(result.current.state.views.items[0]!.id))
+    expect(result.current.state.views.isModified).toBe(true)
+    act(() => result.current.state.views.onDiscard())
     await waitFor(() => expect(params(result.current.search).get('q')).toBe('run'))
     expect(params(result.current.search).get('from')).toBe('2026-01-01')
 
@@ -205,6 +207,8 @@ describe('useGridPageState', () => {
     const id = result.current.state.views.selectedId
 
     act(() => result.current.state.views.onApply(id))
+    expect(result.current.state.views.isModified).toBe(true)
+    act(() => result.current.state.views.onDiscard())
 
     await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
     expect(result.current.state.views.selectedId).toBe(id)
@@ -403,10 +407,10 @@ describe('undo of view actions', () => {
   })
 
   it('brings discarded changes back', async () => {
-    const { result, rides } = await renderTwoViews()
+    const { result } = await renderTwoViews()
     await change(result)
 
-    act(() => result.current.state.views.onApply(rides.id))
+    act(() => result.current.state.views.onDiscard())
     await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
     expect(result.current.state.views.undo).toEqual({ kind: 'discard', name: 'Rides' })
     await undo(result)

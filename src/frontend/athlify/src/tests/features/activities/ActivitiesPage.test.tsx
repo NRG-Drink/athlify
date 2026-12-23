@@ -8,7 +8,7 @@ import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesColumnIds,
 } from '../../../features/activities/ActivitiesGridState'
-import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
+import { mockGridViewport } from '../../utils/gridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
@@ -90,7 +90,7 @@ async function columnHeader(grid: HTMLElement, label: string) {
   return within(grid).findByRole('columnheader', { name: new RegExp(label) })
 }
 
-beforeEach(() => mockAgGridViewport())
+beforeEach(() => mockGridViewport())
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

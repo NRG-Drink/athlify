@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { movedTo } from './movedTo'
 import { useChosenSavedView } from './useChosenSavedView'
 import {
   copiedSavedViewName,
@@ -65,14 +66,20 @@ export function usePageViews<TView>({
   const onApply = useCallback(
     (id: string) => {
       const view = items.find((item) => item.id === id)
-      if (id !== '' && !view) return
-      setPending(leftBehind(id !== '' && id === selectedId ? 'discard' : 'switch'))
+      if (id !== '' && (!view || id === selectedId)) return
+      setPending(leftBehind('switch'))
       choose(id)
       if (view) apply(view)
       else reset()
     },
     [apply, choose, items, leftBehind, reset, selectedId],
   )
+
+  const onDiscard = useCallback(() => {
+    if (!selected) return
+    setPending(leftBehind('discard'))
+    apply(selected)
+  }, [apply, leftBehind, selected])
 
   const onCreate = useCallback(
     async (rawName: string) => {
@@ -148,8 +155,7 @@ export function usePageViews<TView>({
         if (selectedId === '') choose(id)
         if (pending.place < items.length) {
           const ids = items.map((item) => item.id)
-          ids.splice(pending.place, 0, id)
-          await reorder(ids)
+          await reorder(movedTo(ids, id, pending.place))
         }
       }
     }
@@ -168,6 +174,7 @@ export function usePageViews<TView>({
     canSave: current !== undefined,
     undo: pending && { kind: pending.kind, name: pending.name },
     onApply,
+    onDiscard,
     onCreate,
     onCopy,
     onSave,

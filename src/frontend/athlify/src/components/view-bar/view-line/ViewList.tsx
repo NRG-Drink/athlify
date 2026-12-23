@@ -30,10 +30,7 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
     action()
   }
 
-  const choose = (id: string) =>
-    andClose(() => {
-      if (id !== views.selectedId || id === '') views.onApply(id)
-    })
+  const choose = (id: string) => andClose(() => views.onApply(id))
 
   const row = (id: string, name: string) => (
     <Button

@@ -51,9 +51,6 @@ const reorderSavedViewsMutation = graphql`
   mutation useSavedViewsReorderMutation($scope: SavedViewScope!, $ids: [ID!]!) {
     reorderSavedViews(scope: $scope, ids: $ids) {
       id
-      name
-      version
-      data
     }
   }
 `
@@ -134,9 +131,11 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   undo: { kind: SavedViewUndoKind; name: string } | null
   /**
    * Shows the view with the id; an empty id chooses no view and resets all settings. The chosen
-   * view's own id drops the changes.
+   * view's own id does nothing.
    */
   onApply: (id: string) => void
+  /** Drops the changes to the chosen view. */
+  onDiscard: () => void
   /** Stores the current state as a new view and selects it; resolves to whether it was stored. */
   onCreate: (name: string) => Promise<boolean>
   /** Stores a copy of the selected view and selects the copy; resolves to whether it was stored. */
