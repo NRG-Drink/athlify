@@ -350,10 +350,11 @@ from Wahoo, focus moves to the panel heading.
 
 - **Activities view bar:** an outline icon button "Wahoo synchronisieren" among
   the page actions (in the header on phones). "Zuletzt: …" is its tooltip and
-  stays readable for screen readers. After a failed synchronization an error
-  icon linking to Settings ("Details") precedes it, and below `xl` that link
-  takes the button's place, as there is room for one control. Without a
-  connection it is an icon link "Wahoo verbinden"; without a server setup
+  stays readable for screen readers. After a failed synchronization the button
+  stays, so that the user can retry, and its tooltip says why it failed. From
+  `xl` an error icon linking to Settings ("Details") precedes it; below, where
+  there is room for one control, the button carries a small error mark
+  instead. Without a connection it is an icon link "Wahoo verbinden"; without a server setup
   nothing is shown.
 - **Dialog** (`FormDialog`, `lg`): loading text, preview, "Alles aktuell" or the
   result. The count and distance use `textStyle="kpi"`.
