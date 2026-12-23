@@ -109,7 +109,7 @@ const handler =
     )
   }
 
-const presetChip = (name: string) => screen.findByRole('button', { name: `Preset ${name}` })
+const viewChip = (name: string) => screen.findByRole('button', { name: `Ansicht ${name}` })
 
 const cell = (grid: HTMLElement, rowId: string, column: string) =>
   grid.querySelector(`[row-id="${rowId}"] [col-id="${column}"]`)
@@ -642,16 +642,16 @@ describe('DashboardPage compare mode', () => {
   it('lets the user leave a saved preset by choosing none, without auto-selecting it again', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Vorjahr')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    await presetChip('Vorjahr')
+    await viewChip('Vorjahr')
 
-    await clickInViewChip(user, 'Kein Preset', 'Preset')
+    await clickInViewChip(user, 'Keine Ansicht')
 
-    await presetChip('Keine')
-    const popover = await openChip(user, 'Preset')
+    await viewChip('Keine')
+    const popover = await openChip(user, 'Ansicht')
     expect(within(popover).getByRole('button', { name: 'Löschen' })).toBeDisabled()
   })
 
@@ -659,14 +659,14 @@ describe('DashboardPage compare mode', () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Vorjahr')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
     expect(savedFilters()).toMatchObject({ compare: 'lastYear' })
-    await presetChip('Vorjahr')
+    await viewChip('Vorjahr')
   })
 })
 
@@ -985,9 +985,9 @@ describe('DashboardPage layouts', () => {
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
     expect(savedFilters()).toMatchObject({ layout: 'rows' })
@@ -995,11 +995,11 @@ describe('DashboardPage layouts', () => {
     await clickInChip(user, 'Darstellung', 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
     expect(await screen.findByRole('button', { name: 'Zurücksetzen' })).toBeInTheDocument()
-    await clickInViewChip(user, 'Kein Preset', 'Preset')
+    await clickInViewChip(user, 'Keine Ansicht')
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
     )
-    await clickInViewChip(user, 'Zeilen', 'Preset')
+    await clickInViewChip(user, 'Zeilen')
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
     const popover = await openChip(user, 'Darstellung')
@@ -1014,19 +1014,19 @@ describe('DashboardPage layouts', () => {
       path: rowsPath,
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    await presetChip('Zeilen')
+    await viewChip('Zeilen')
 
     await clickInChip(user, 'Darstellung', 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
 
     await user.click(await screen.findByRole('button', { name: 'Speichern' }))
-    const saveDialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
-    const name = within(saveDialog).getByRole('textbox', { name: 'Name des Presets' })
+    const saveDialog = await screen.findByRole('dialog', { name: 'Ansicht speichern' })
+    const name = within(saveDialog).getByRole('textbox', { name: 'Name der Ansicht' })
     expect(name).toHaveValue('Zeilen')
     await user.clear(name)
     await user.type(name, 'Spalten')
@@ -1034,49 +1034,49 @@ describe('DashboardPage layouts', () => {
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
     expect(savedFilters()).toMatchObject({ layout: 'columns' })
-    await presetChip('Spalten')
-    expect(screen.getByText('Das Preset wurde gespeichert.')).toBeInTheDocument()
+    await viewChip('Spalten')
+    expect(screen.getByText('Die Ansicht wurde gespeichert.')).toBeInTheDocument()
   })
 
   it('copies the selected preset and selects the copy', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
-    const popover = await openChip(user, 'Preset')
+    const popover = await openChip(user, 'Ansicht')
     expect(within(popover).getByRole('button', { name: 'Kopieren' })).toBeDisabled()
     await closeChip(user)
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    await presetChip('Zeilen')
+    await viewChip('Zeilen')
 
-    await clickInViewChip(user, 'Kopieren', 'Preset')
+    await clickInViewChip(user, 'Kopieren')
 
-    await presetChip('Zeilen (Kopie)')
+    await viewChip('Zeilen (Kopie)')
     expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toEqual(['Zeilen', 'Zeilen (Kopie)'])
-    expect(screen.getByText('Das Preset wurde kopiert.')).toBeInTheDocument()
+    expect(screen.getByText('Die Ansicht wurde kopiert.')).toBeInTheDocument()
   })
 
   it('deletes a preset only after a confirmation', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })
-    await clickInViewChip(user, 'Neu', 'Preset')
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
+    await clickInViewChip(user, 'Neu')
+    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Zeilen')
     await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    await presetChip('Zeilen')
+    await viewChip('Zeilen')
 
-    await clickInViewChip(user, 'Löschen', 'Preset')
+    await clickInViewChip(user, 'Löschen')
     await user.click(await screen.findByRole('button', { name: 'Abbrechen' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(savedViews.of('DASHBOARD')).toHaveLength(1)
 
-    await clickInViewChip(user, 'Löschen', 'Preset')
+    await clickInViewChip(user, 'Löschen')
     const confirm = await screen.findByRole('alertdialog')
     await user.click(within(confirm).getByRole('button', { name: 'Löschen' }))
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toEqual([]))
-    await presetChip('Keine')
+    await viewChip('Keine')
   })
 
   it('asks before a modified preset is replaced by another one', async () => {
@@ -1085,29 +1085,29 @@ describe('DashboardPage layouts', () => {
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
     for (const presetName of ['Zeilen', 'Zweite']) {
-      await clickInViewChip(user, 'Neu', 'Preset')
-      const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-      await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), presetName)
+      await clickInViewChip(user, 'Neu')
+      const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
+      await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), presetName)
       await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
       await waitFor(() =>
         expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toContain(presetName),
       )
     }
-    await presetChip('Zweite')
+    await viewChip('Zweite')
     await clickInChip(user, 'Darstellung', 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
 
-    await clickInViewChip(user, 'Kein Preset', 'Preset')
+    await clickInViewChip(user, 'Keine Ansicht')
     const discard = await screen.findByRole('alertdialog')
     await user.click(within(discard).getByRole('button', { name: 'Abbrechen' }))
-    await presetChip('Zweite')
+    await viewChip('Zweite')
     expect(screen.getByRole('button', { name: 'Zurücksetzen' })).toBeInTheDocument()
 
-    await clickInViewChip(user, 'Kein Preset', 'Preset')
+    await clickInViewChip(user, 'Keine Ansicht')
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
     )
-    await presetChip('Keine')
+    await viewChip('Keine')
   })
 
   it('resizes the table of every row together and remembers the width', async () => {
@@ -1288,8 +1288,8 @@ describe('DashboardPage presets', () => {
   })
 
   const choose = async (user: UserEvent, name: string) => {
-    await clickInViewChip(user, name, 'Preset')
-    await presetChip(name)
+    await clickInViewChip(user, name)
+    await viewChip(name)
   }
 
   it('restores sort, columns, charts and table width, and resets them with no preset', async () => {
@@ -1306,10 +1306,10 @@ describe('DashboardPage presets', () => {
     await waitFor(() => expect(columnIds(restored).slice(0, 2)).toEqual(['period', 'distance']))
     expect(columnIds(restored)).not.toContain('count')
     await waitFor(() => expect(headerSort(restored, 'distance')).toBe('ascending'))
-    await presetChip('Arbeitsplatz')
+    await viewChip('Arbeitsplatz')
     expect(screen.queryByText('geändert')).not.toBeInTheDocument()
 
-    await clickInViewChip(user, 'Kein Preset', 'Preset')
+    await clickInViewChip(user, 'Keine Ansicht')
 
     await waitFor(() => expect(router.state.location.search).toBe(''))
     expect(screen.queryByRole('heading', { level: 2, name: 'Diagramm 2' })).not.toBeInTheDocument()
@@ -1333,7 +1333,7 @@ describe('DashboardPage presets', () => {
         expect(router.state.location.search).toContain(`period=${data.filters.period}`),
       )
       await screen.findByRole('grid')
-      await presetChip(germanName)
+      await viewChip(germanName)
       expect(screen.queryByText('geändert')).not.toBeInTheDocument()
     },
   )
@@ -1359,6 +1359,6 @@ describe('DashboardPage presets', () => {
     await waitFor(() => expect(router.state.location.search).toContain('period=all'))
     expect(router.state.location.search).toContain('sort=-distance')
     expect(screen.getByRole('heading', { level: 2, name: 'Diagramm 2' })).toBeInTheDocument()
-    await presetChip('Alt')
+    await viewChip('Alt')
   })
 })

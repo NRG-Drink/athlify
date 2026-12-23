@@ -3,7 +3,7 @@ import type { UserEvent } from '@testing-library/user-event'
 import { expect } from 'vitest'
 
 /** The labels of the view bar's chips, German as in the tests. */
-export type ChipLabel = 'Ansicht' | 'Preset' | 'Zeitraum' | 'Filter' | 'Darstellung'
+export type ChipLabel = 'Ansicht' | 'Zeitraum' | 'Filter' | 'Darstellung'
 
 /** Opens the chip with this label and returns its popover, or its sheet on a phone. */
 export async function openChip(user: UserEvent, label: ChipLabel) {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { savedViewTexts } from '../../components/saved-views/savedViewTexts'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ViewBar } from '../../components/view-bar/ViewBar'
 import { useFormat } from '../../i18n/useFormat'
@@ -7,7 +8,6 @@ import { DashboardDisplayContent } from './DashboardDisplayContent'
 import { DashboardFilterContent } from './DashboardFilterContent'
 import { DashboardPeriodContent } from './DashboardPeriodContent'
 import type { DashboardView } from './dashboardViewCodec'
-import { dashboardViewTexts } from './dashboardViewTexts'
 import type { DashboardDisplay } from './useDashboardDisplay'
 import type { DashboardFilterList } from './useDashboardFilterOptions'
 import { ALL_SINCE, type DashboardState, type DashboardStateActions } from './useDashboardPageState'
@@ -20,7 +20,7 @@ interface DashboardViewBarProps {
   display: DashboardDisplay
 }
 
-/** The view bar of the Dashboard: preset, period, filters and display settings. */
+/** The view bar of the Dashboard: view, period, filters and display settings. */
 export function DashboardViewBar({ state, types, tags, views, display }: DashboardViewBarProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -41,7 +41,7 @@ export function DashboardViewBar({ state, types, tags, views, display }: Dashboa
   return (
     <ViewBar
       views={views}
-      texts={dashboardViewTexts(t)}
+      texts={savedViewTexts(t)}
       period={{
         value: periodValue,
         isSet: state.period !== undefined || isOwnRange,

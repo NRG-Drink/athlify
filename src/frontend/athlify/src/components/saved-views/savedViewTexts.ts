@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { maxSavedViewsPerScope } from './useSavedViews'
 
-/** The texts of a page's saved-view controls; views and presets word them differently. */
+/** The texts of the saved-view controls of the data pages. */
 export interface SavedViewTexts {
   /** The description label of the whole control. */
   group: string
@@ -83,12 +83,8 @@ const textNames = [
   'deleteFailed',
 ] as const satisfies readonly (keyof SavedViewTexts)[]
 
-/** The texts of a grid page whose keys live under `<namespace>.views.*`. */
-export function gridSavedViewTexts(
-  t: TFunction,
-  namespace: 'activities' | 'events' | 'bodyStats',
-): SavedViewTexts {
-  const key = (name: string) => `${namespace}.views.${name}`
+export function savedViewTexts(t: TFunction): SavedViewTexts {
+  const key = (name: string) => `savedViews.${name}`
   return {
     ...(Object.fromEntries(textNames.map((name) => [name, t(key(name))])) as Record<
       (typeof textNames)[number],
