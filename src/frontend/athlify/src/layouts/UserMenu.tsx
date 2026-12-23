@@ -1,11 +1,19 @@
 import { Button, Flex, IconButton, Popover, Portal, Separator, Stack, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCircleUser, LuLogOut, LuSettings, LuUsers } from 'react-icons/lu'
+import {
+  LuCircleHelp,
+  LuCircleUser,
+  LuExternalLink,
+  LuLogOut,
+  LuSettings,
+  LuUsers,
+} from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import DarkModeToggle from '../components/DarkModeToggle'
 import { toaster } from '../components/ui/toaster'
+import { helpSiteUrl } from '../lib/helpSite'
 import { paths } from '../navigation/paths'
 
 export function UserMenu() {
@@ -67,6 +75,18 @@ export function UserMenu() {
                     </RouterLink>
                   </Button>
                 )}
+                <Button asChild variant="ghost" justifyContent="flex-start" size="sm">
+                  <a
+                    href={helpSiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                  >
+                    <LuCircleHelp aria-hidden />
+                    {t('layout.help')}
+                    <LuExternalLink aria-hidden />
+                  </a>
+                </Button>
                 <Separator my="1" />
                 <Flex align="center" justify="space-between" gap="3" px="3" py="1">
                   <Text textStyle="sm">{t('layout.colorMode')}</Text>
