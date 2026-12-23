@@ -23,8 +23,27 @@ The search works in the build and preview only, not in the development server.
 
 ## Writing pages
 
+Structure, page types and the content of each page are decided in the
+[help wiki playbook](../docs/help-wiki/PLAYBOOK.md).
+
 - Pages are Markdown or MDX files in `src/content/docs/`. Every folder there is
-  one sidebar section, configured in `astro.config.mjs`.
+  one sidebar section, configured in `astro.config.mjs`. A section appears in the
+  sidebar with its first page.
+- Button names and column lists come from the app's English texts
+  ([`en.json`](../src/frontend/athlify/src/i18n/locales/en.json)), in MDX pages:
+
+  ```mdx
+  import Ui from '../../../components/Ui.astro'
+  import ColumnReference from '../../../components/ColumnReference.astro'
+
+  Select <Ui k="events.add.open" />, or <Ui k="activities.merge.action" values={{ count: 2 }} />.
+
+  <ColumnReference area="events" />
+  ```
+
+  The build fails when the app no longer has a text.
+- Text that several pages carry is an MDX file in `src/partials/`, without
+  headings.
 - Write internal links with the base path, for example
   `/athlify/getting-started/`. The build rejects other forms.
 - Screenshots are generated, see [Screenshots](#screenshots).
@@ -111,7 +130,7 @@ An entry is all a new image needs:
 ```
 
 `prepare` holds the steps before the capture, `crop` picks one element and
-`clip` a rectangle. The demo account and demo date are in
+`clip` a rectangle. `viewport: phone` takes the image at phone size. The demo account and demo date are in
 [`demo.ts`](../src/e2e/screenshots/demo.ts), the drawn pictures in
 [`pictures.ts`](../src/e2e/screenshots/pictures.ts).
 
@@ -133,10 +152,10 @@ Sidebar section labels are translated with a `translations` entry per section.
 The site describes the released app, so it is published from `main`:
 
 - [`ci-cd.help-test.yml`](../.github/workflows/ci-cd.help-test.yml) builds it on
-  every pull request that changes `help/`.
+  every pull request that changes `help/` or the app's `en.json`.
 - [`ci-cd.help-publish.yml`](../.github/workflows/ci-cd.help-publish.yml) builds
-  and deploys it on every push to `main` that changes `help/`. It can also be
-  started by hand from `main`.
+  and deploys it on every push to `main` that changes `help/` or the app's
+  `en.json`. It can also be started by hand from `main`.
 
 The site does not wait for the app release. If the release fails, the site can
 describe features that no image contains until the release is fixed.
