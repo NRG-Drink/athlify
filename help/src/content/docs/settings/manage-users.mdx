@@ -1,0 +1,62 @@
+---
+title: Manage users
+description: Add people to your Athlify server, change their role, reset a password or delete an account.
+sidebar:
+  badge: Administrator
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Nobody can register on their own, so an administrator creates every account. You
+find the list in the user menu under <Ui k="nav.adminUsers" />. Without that entry,
+you are not an administrator.
+
+![The list of users with name, username, language and role](../../../assets/screenshots/manage-users.png)
+
+## Add a person
+
+1. Select <Ui k="adminUsers.create.open" />.
+2. Enter a username and the name. You cannot change the username later.
+3. Choose the <Ui k="adminUsers.fields.language" />. It is set to German.
+4. Leave the <Ui k="adminUsers.fields.role" /> on <Ui k="adminUsers.roles.USER" />,
+   unless the person should manage accounts too.
+5. Enter a password and select <Ui k="form.save" />.
+6. Give the person the address of your server, the username and the password.
+
+You know this password, so ask the person to replace it. [Sign in for the first
+time](/athlify/getting-started/) shows them how.
+
+## Change a name, language or role
+
+1. Select the person in the list.
+2. Change the values and select <Ui k="form.save" />.
+
+After a new role, the person has to sign in again. You cannot change your own role,
+and at least one administrator must remain.
+
+## Reset a password
+
+1. Open the menu at the end of the person's row and
+   select <Ui k="adminUsers.row.resetPassword" />.
+2. Enter a new password and select <Ui k="adminUsers.reset.submit" />.
+3. Give it to the person. They are signed out on all devices.
+
+## Delete a person
+
+:::caution
+This deletes the account with all its rides, bikes, gadgets, tags, events and body
+values. It cannot be undone.
+:::
+
+1. Open the menu at the end of the person's row and
+   select <Ui k="adminUsers.row.delete" />.
+2. Check the name and select <Ui k="adminUsers.delete.confirm" />.
+
+You cannot delete your own account. Another administrator can.
+
+## Common questions
+
+### Can I see other people's rides?
+
+No. An administrator sees the accounts, not the data. But you can set someone's
+password and then sign in as them, so people have to trust you.
