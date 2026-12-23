@@ -1,0 +1,47 @@
+---
+title: Activities
+description: Find, add and change your rides in a table or a calendar, and what to do when a ride seems to be missing.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+import TableSignpost from '../../../partials/table-signpost.mdx'
+
+Every ride is one activity, whether it came from Wahoo or you typed it in. This page
+shows all of them, in two views.
+
+## The table
+
+Use the table to find rides, compare them and change their values. The newest ride is at
+the top.
+
+<TableSignpost rows="rides" />
+
+![The Activities page with the table of rides](../../../assets/screenshots/activities.png)
+
+## The calendar
+
+<Ui k="activities.view.calendar" /> at the top right shows the same rides by week, with a
+summary at the end of each week. Select a ride to change it.
+
+![The calendar with one card for each ride and a summary for each week](../../../assets/screenshots/activities-calendar.png)
+
+## What you can do here
+
+- [Import rides from Wahoo](/athlify/connect-your-data/import-rides/).
+- [Add and edit activities](/athlify/activities/add-and-edit/): by hand, or to complete an imported
+  ride.
+- [Use the calendar](/athlify/activities/calendar/): see what a week added up to.
+- [Merge activities](/athlify/activities/merge/) that your device recorded in several parts.
+- [Activity fields](/athlify/activities/fields/): what each column means.
+
+## Good to know
+
+- <Ui k="activities.add.open" /> saves a new ride at once, as one minute and 0 km. Fill in
+  its row straight away.
+- **A ride seems to be missing?** Filters stay on when you come back to the page. Reset
+  them first.
+- Athlify remembers whether you last used the table or the calendar.
+- Deleting a merged activity also deletes the original rides in it.

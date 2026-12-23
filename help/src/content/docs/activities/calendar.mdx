@@ -1,0 +1,48 @@
+---
+title: Use the calendar
+description: See your rides by week, jump to a month, read the summary of a week and change a ride.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+The calendar shows when you rode and what each week added up to.
+
+![The calendar with one card for each ride and a summary for each week](../../../assets/screenshots/activities-calendar.png)
+
+## Move through time
+
+- Scroll up for earlier weeks and down for later ones.
+- The arrows go one week back or forward. <Ui k="activities.calendar.today" /> returns to this week.
+- Select the month at the top left to jump to another one.
+
+## Read the summary of a week
+
+The last column adds up time, distance, TSS and elevation gain. Above them are
+[fitness, fatigue and form](/athlify/dashboard/fitness-fatigue-form/) at the end of the week.
+
+## Change a ride
+
+Select its card. A form opens with all values; <Ui k="form.save" /> keeps your changes. You can also delete the
+ride here.
+
+## Show only certain rides
+
+Use the buttons for type, bike and tag, or the search, at the top right.
+
+**The summary counts only the rides that you see.** With a filter, fitness and form do not describe your whole
+training.
+
+When you switch between table and calendar, these filters come along. Dates do not: the calendar shows all
+weeks.
+
+## Common questions
+
+### Why does a merged ride appear only once?
+
+The calendar shows the merged ride instead of its parts, like the table.
+
+### Can I see my events here?
+
+Not yet. You find them in the [Dashboard charts](/athlify/events/).
