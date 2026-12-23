@@ -62,7 +62,7 @@ Body-Stats is the only entity and nothing else consumes the schema.
 
 ## Implementation Notes
 
-- `AddGlobalObjectIdentification()` in `src/backend/Athlify.Api/Program.cs`.
+- `AddGlobalObjectIdentification()` in `src/backend/Athlify.Api/Hosting/GraphQLServiceExtensions.cs`.
 - `[ID]` on the entity `Id`, `[ID<T>]` on arguments, and on a method that
   returns an ID; `[Node(NodeResolverType = …, NodeResolver = …)]` on the
   entity with a static resolver (see `BodyStatsNode.cs`). The attributes live

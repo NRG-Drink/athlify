@@ -2,7 +2,7 @@ using GreenDonut.Data;
 
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>Sorts and pages the maintenance list in memory, because its order is calculated and not stored.</summary>
+/// <summary>Sorts and pages the maintenance list in memory.</summary>
 public sealed class MaintenancePaging(MaintenanceUrgencyComparer comparer, MaintenanceCursor cursor)
 {
     public string CursorOf(MaintenanceUrgency urgency)
@@ -22,13 +22,13 @@ public sealed class MaintenancePaging(MaintenanceUrgencyComparer comparer, Maint
 
         if (arguments.First is { } first && items.Count > first)
         {
-            items = items.Take(first).ToList();
+            items = [.. items.Take(first)];
             hasNextPage = true;
         }
 
         if (arguments.Last is { } last && items.Count > last)
         {
-            items = items.TakeLast(last).ToList();
+            items = [.. items.TakeLast(last)];
             hasPreviousPage = true;
         }
 

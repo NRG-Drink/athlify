@@ -1,15 +1,12 @@
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
+using Athlify.Api.Domain.Equipment;
 using Athlify.Model.Bikes;
 using Athlify.Model.Database;
-using Athlify.Model.Gadgets;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>
-/// Calculates the progress of the selected maintenance cycles by cycle id. It reads only the rides since the earliest
-/// last service of the selection, or all of them when a cycle was never serviced.
-/// </summary>
+/// <summary>Calculates the progress of maintenance cycles by cycle id.</summary>
 public sealed class MaintenanceProgressQuery(
     EquipmentUsageQuery usageQuery,
     MaintenanceDueCalculator calculator,

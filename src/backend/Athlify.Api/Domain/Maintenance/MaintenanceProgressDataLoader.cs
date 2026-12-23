@@ -2,11 +2,7 @@ using Athlify.Model.Database;
 
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>
-/// Batches the calculated fields of maintenance cycles by cycle id, so the resolvers need nothing of the parent but
-/// its id. Each batch uses its own scope and context, because the request's context may be in use by other
-/// resolvers or batches.
-/// </summary>
+/// <summary>Batches the calculated maintenance fields by cycle id.</summary>
 public sealed class MaintenanceProgressDataLoader(
     IServiceScopeFactory scopes,
     MaintenanceProgressQuery progressQuery,

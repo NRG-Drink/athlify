@@ -1,0 +1,119 @@
+using Athlify.Model.Database;
+using Athlify.Model.SavedViews;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Athlify.Api.Domain.SavedViews;
+
+[MutationType]
+public sealed partial class SavedViewMutation(SavedViewValidation savedViewValidation)
+{
+    public async Task<SavedView> SaveSavedView(
+        SavedViewInput savedView,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        savedViewValidation.ThrowIfInvalid(savedView);
+        var name = savedView.Name.Trim();
+
+        var existing = await FindAsync(db, savedView.Scope, name, cancellationToken);
+        if (existing is null)
+        {
+            if (await db.SavedViews.CountAsync(v => v.Scope == savedView.Scope, cancellationToken)
+                >= SavedViewValidation.MaxViewsPerScope)
+            {
+                savedViewValidation.ThrowLimitReached();
+            }
+
+            existing = new SavedView { Scope = savedView.Scope, Name = name };
+            db.SavedViews.Add(existing);
+        }
+
+        Apply(existing, savedView);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: "23505" })
+        {
+            db.Entry(existing).State = EntityState.Detached;
+            var concurrent = await FindAsync(db, savedView.Scope, name, cancellationToken);
+            if (concurrent is null)
+            {
+                throw;
+            }
+
+            existing = concurrent;
+            Apply(existing, savedView);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return existing;
+    }
+
+    [ID<SavedView>]
+    public async Task<int?> DeleteSavedView(
+        [ID<SavedView>] int id,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var existing = await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        db.SavedViews.Remove(existing);
+        await db.SaveChangesAsync(cancellationToken);
+        return id;
+    }
+
+    public async Task<SavedView?> UpdateSavedView(
+        [ID<SavedView>] int id,
+        SavedViewUpdateInput savedView,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        savedViewValidation.ThrowIfInvalid(savedView);
+        var existing = await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        if (savedView.Name is not null)
+        {
+            var name = savedView.Name.Trim();
+            if (await db.SavedViews.AnyAsync(
+                    v => v.Scope == existing.Scope && v.Name == name && v.Id != id, cancellationToken))
+            {
+                savedViewValidation.ThrowNameTaken();
+            }
+
+            existing.Name = name;
+        }
+
+        existing.Version = savedView.Version;
+        existing.Data = savedView.Data.GetRawText();
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: "23505" })
+        {
+            savedViewValidation.ThrowNameTaken();
+        }
+
+        return existing;
+    }
+
+    private static Task<SavedView?> FindAsync(
+        AthlifyDbContext db, SavedViewScope scope, string name, CancellationToken cancellationToken)
+        => db.SavedViews.FirstOrDefaultAsync(v => v.Scope == scope && v.Name == name, cancellationToken);
+
+    private static void Apply(SavedView target, SavedViewInput input)
+    {
+        target.Version = input.Version;
+        target.Data = input.Data.GetRawText();
+    }
+}

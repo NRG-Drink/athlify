@@ -1,5 +1,4 @@
 using Athlify.Model.Tags;
-using System.CommandLine;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
 using Athlify.Seed.Database;
@@ -83,7 +82,7 @@ public sealed class Program
         services.AddSingleton<TargetGuard>();
         services.AddSingleton<ISeedTargetProvider, TargetDatabase>();
         services.AddSingleton<ISeedRuntimeConfiguration, SeedRuntimeConfiguration>();
-        services.AddSingleton<ISeedOperations, SeedOperations>();
+        services.AddSingleton<SeedOperations>();
         services.AddSingleton<ISeedCommandHandler, SeedCommandHandler>();
         services.AddSingleton<IInteractiveTerminal, ConsoleInteractiveTerminal>();
         services.AddSingleton<ISeedTuiHost, SeedTuiHost>();

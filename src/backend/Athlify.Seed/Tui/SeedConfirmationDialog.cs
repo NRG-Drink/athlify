@@ -1,12 +1,11 @@
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
-using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
 namespace Athlify.Seed.Tui;
 
-/// <summary>Shows the target and areas of a destructive plan and returns whether the operator typed its phrase.</summary>
+/// <summary>Asks the operator to confirm a destructive plan.</summary>
 internal sealed class SeedConfirmationDialog : Runnable<bool>
 {
     private readonly TextField phraseField;

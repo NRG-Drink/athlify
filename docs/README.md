@@ -17,6 +17,7 @@ software, the school documents and the context for AI-assisted work.
 | [`concept/api-design.md`](concept/api-design.md) | API design |
 | [`concept/security.md`](concept/security.md) | Security |
 | [`concept/testing-deployment.md`](concept/testing-deployment.md) | Testing and deployment |
+| [`copilot/backend/TESTING.md`](copilot/backend/TESTING.md) | Backend tests: categories (`#Unit`, `#Internal`, `#External`, areas) and how to run them |
 | [`copilot/adr/README.md`](copilot/adr/README.md) | Cross-cutting architecture decisions |
 | [`copilot/frontend/adr/README.md`](copilot/frontend/adr/README.md) | Frontend architecture decisions |
 | [`copilot/backend/adr/README.md`](copilot/backend/adr/README.md) | Backend architecture decisions |

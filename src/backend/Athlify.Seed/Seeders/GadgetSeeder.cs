@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Gadgets with tags, each used on one or two of the user's bicycles. Clearing also removes their maintenance cycles.</summary>
+/// <summary>Gadgets with tags.</summary>
 public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
 {
     private static readonly string[] Brands = ["Garmin", "Wahoo", "Giro", "KMC", "Continental"];
@@ -33,7 +33,7 @@ public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
                 faker => faker.Random.Bool(0.85f) ? faker.Date.BetweenDateOnly(today.AddYears(-4), today) : null)
             .RuleFor(gadget => gadget.Description, faker => faker.Lorem.Sentence(4))
             .RuleFor(gadget => gadget.Price, faker => Math.Round(faker.Random.Decimal(20, 500), 2))
-            .RuleFor(gadget => gadget.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 2)).ToList())
+            .RuleFor(gadget => gadget.Tags, faker => [.. faker.PickRandom(tags, faker.Random.Int(1, 2))])
             .RuleFor(
                 gadget => gadget.Bikes,
                 faker => bikes.Count == 0
@@ -46,9 +46,9 @@ public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
         return gadgets.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Gadgets.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Gadgets.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Gadgets.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Gadgets.CountAsync(cancellationToken);
 }

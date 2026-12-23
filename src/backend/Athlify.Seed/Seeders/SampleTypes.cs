@@ -7,10 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>
-/// Finds or creates the user's activity and Event types of the initial set, so that types the user already has are
-/// reused by key or name and never duplicated.
-/// </summary>
+/// <summary>Finds or creates the user's initial activity and Event types.</summary>
 public sealed class SampleTypes(InitialTagsAndTypes initial)
 {
     public async Task<IReadOnlyDictionary<string, ActivityType>> GetActivityTypesAsync(

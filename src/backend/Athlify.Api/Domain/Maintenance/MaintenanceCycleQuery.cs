@@ -3,7 +3,6 @@ using Athlify.Model.Database;
 using Athlify.Model.Gadgets;
 using GreenDonut.Data;
 using HotChocolate.Types.Pagination;
-using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Maintenance;
@@ -46,8 +45,6 @@ public sealed partial class MaintenanceCycleQuery(
         var urgencyById = page.Items.ToDictionary(u => u.Id);
         foreach (var id in ids)
         {
-            // Cached values live only for the duration of this (one) request.
-            // This is to avoid having to load the same progress multiple times in the same request.
             progressLoader.SetCacheEntry(id, Task.FromResult<MaintenanceProgress?>(progress[id]));
         }
 
@@ -72,29 +69,19 @@ public sealed partial class MaintenanceCycleQuery(
         IQueryable<MaintenanceCycle> cycles,
         int? bikeId,
         bool includeRelated)
-    {
-        if (bikeId is null)
-        {
-            return cycles;
-        }
-
-        return includeRelated
+        => bikeId is null
+            ? cycles
+            : includeRelated
             ? cycles.Where(c => c.BikeId == bikeId || c.Gadget!.Bikes.Any(v => v.Id == bikeId))
             : cycles.Where(c => c.BikeId == bikeId);
-    }
 
     private static IQueryable<MaintenanceCycle> OfGadget(
         IQueryable<MaintenanceCycle> cycles,
         int? gadgetId,
         bool includeRelated)
-    {
-        if (gadgetId is null)
-        {
-            return cycles;
-        }
-
-        return includeRelated
+        => gadgetId is null
+            ? cycles
+            : includeRelated
             ? cycles.Where(c => c.GadgetId == gadgetId || c.Bike!.Gadgets.Any(g => g.Id == gadgetId))
             : cycles.Where(c => c.GadgetId == gadgetId);
-    }
 }

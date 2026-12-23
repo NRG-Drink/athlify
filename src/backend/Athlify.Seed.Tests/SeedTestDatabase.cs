@@ -4,9 +4,6 @@ using Athlify.Seed.Core;
 using Athlify.Seed.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Athlify.Model.Common;
-using Athlify.Model.Database;
-using Athlify.Model.Users;
 
 namespace Athlify.Seed.Tests;
 
@@ -71,6 +68,6 @@ public sealed class SeedTestDatabase : IAsyncDisposable, ISeedTargetProvider
         await keepAlive.DisposeAsync();
     }
 
-    private AthlifyDbContext CreateDbContext(TargetUser currentUser) =>
-        new(new DbContextOptionsBuilder<AthlifyDbContext>().UseSqlite(connectionString).Options, currentUser);
+    private AthlifyDbContext CreateDbContext(TargetUser currentUser)
+        => new(new DbContextOptionsBuilder<AthlifyDbContext>().UseSqlite(connectionString).Options, currentUser);
 }

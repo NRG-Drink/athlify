@@ -1,14 +1,13 @@
-using System.Data;
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.Wahoo;
-using HotChocolate.Authorization;
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Athlify.Model.Auth;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using HotChocolate.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using System.Data;
 
 namespace Athlify.Api.Domain.Users;
 
@@ -18,7 +17,8 @@ public sealed partial class UserAdminMutation(
     UserAdminRules userAdminRules,
     UserAdminValidation userAdminValidation,
     UserDataDeletion userDataDeletion,
-    NewUserSetup newUserSetup)
+    NewUserSetup newUserSetup,
+    ILogger<UserAdminMutation> logger)
 {
     [Authorize(Roles = [nameof(UserRole.Admin)])]
     public async Task<User> CreateUser(
@@ -28,13 +28,13 @@ public sealed partial class UserAdminMutation(
         IHashService hashService,
         CancellationToken cancellationToken)
     {
-        await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
+        var admin = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
         userAdminValidation.ThrowIfInvalid(input);
 
         var username = input.Username.Trim();
         if (await UsernameTakenAsync(db, username, cancellationToken))
         {
-            throw DomainErrors.UsernameTaken();
+            throw DomainGraphQLException.UsernameTaken();
         }
 
         var user = new User
@@ -56,12 +56,13 @@ public sealed partial class UserAdminMutation(
             db.ChangeTracker.Clear();
             if (await UsernameTakenAsync(db, username, cancellationToken))
             {
-                throw DomainErrors.UsernameTaken();
+                throw DomainGraphQLException.UsernameTaken();
             }
 
             throw;
         }
 
+        logger.UserCreated(admin.Id, user.Id, user.Role);
         return user;
     }
 
@@ -71,21 +72,24 @@ public sealed partial class UserAdminMutation(
         UpdateUserInput input,
         ICurrentUser currentUser,
         AthlifyDbContext db,
-        ITokenService tokenService,
-        IIpService ipService,
+        TokenService tokenService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
         var clientIp = ipService.GetIpAddress(httpContextAccessor.HttpContext);
+        (int AdminId, UserRole OldRole)? roleChange = null;
 
-        return await InSerializableTransactionAsync(db, async () =>
+        var updated = await InSerializableTransactionAsync(db, async () =>
         {
+            roleChange = null;
             var caller = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
             userAdminValidation.ThrowIfInvalid(input);
             var target = await FindAsync(db, id, cancellationToken);
 
             if (input.Role is { } newRole && newRole != target.Role)
             {
+                roleChange = (caller.Id, target.Role);
                 var adminCount = await adminUsers.All(db).CountAsync(u => u.Role == UserRole.Admin, cancellationToken);
                 userAdminRules.CheckRoleChange(caller.Id, target, newRole, adminCount);
                 target.Role = newRole;
@@ -104,6 +108,13 @@ public sealed partial class UserAdminMutation(
             await db.SaveChangesAsync(cancellationToken);
             return target;
         }, cancellationToken);
+
+        if (roleChange is { } change)
+        {
+            logger.RoleChanged(change.AdminId, updated.Id, change.OldRole, updated.Role);
+        }
+
+        return updated;
     }
 
     [Authorize(Roles = [nameof(UserRole.Admin)])]
@@ -114,11 +125,11 @@ public sealed partial class UserAdminMutation(
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        IIpService ipService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
-        await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
+        var admin = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
         userAdminValidation.ThrowIfInvalid(input);
 
         var target = await FindAsync(db, id, cancellationToken);
@@ -126,6 +137,7 @@ public sealed partial class UserAdminMutation(
 
         await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
             db, target.Id, ipService.GetIpAddress(httpContextAccessor.HttpContext), cancellationToken: cancellationToken);
+        logger.PasswordReset(admin.Id, target.Id);
         return target;
     }
 
@@ -142,7 +154,7 @@ public sealed partial class UserAdminMutation(
         userAdminRules.CheckDelete(admin.Id, id);
         await wahooConnections.TryDeauthorizeAsync(db, id, cancellationToken);
 
-        return await InSerializableTransactionAsync(db, async () =>
+        var deletedId = await InSerializableTransactionAsync(db, async () =>
         {
             var caller = await adminUsers.RequireAdminAsync(currentUser, db, cancellationToken);
             userAdminRules.CheckDelete(caller.Id, id);
@@ -153,6 +165,9 @@ public sealed partial class UserAdminMutation(
             await db.SaveChangesAsync(cancellationToken);
             return id;
         }, cancellationToken);
+
+        logger.UserDeleted(admin.Id, deletedId);
+        return deletedId;
     }
 
     private static Task LockUserRowAsync(AthlifyDbContext db, User user, CancellationToken cancellationToken)
@@ -166,8 +181,8 @@ public sealed partial class UserAdminMutation(
     private static Task<T> InSerializableTransactionAsync<T>(
         AthlifyDbContext db,
         Func<Task<T>> work,
-        CancellationToken cancellationToken) =>
-        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        CancellationToken cancellationToken)
+        => db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             for (var attempt = 1; ; attempt++)
             {
@@ -186,14 +201,14 @@ public sealed partial class UserAdminMutation(
             }
         });
 
-    private static bool IsSerializationFailure(Exception exception) =>
-        (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState
+    private static bool IsSerializationFailure(Exception exception)
+        => (exception as PostgresException ?? exception.InnerException as PostgresException)?.SqlState
             == PostgresErrorCodes.SerializationFailure;
 
-    private Task<bool> UsernameTakenAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken) =>
-        adminUsers.All(db).AnyAsync(u => u.Username == username, cancellationToken);
+    private Task<bool> UsernameTakenAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken)
+        => adminUsers.All(db).AnyAsync(u => u.Username == username, cancellationToken);
 
-    private async Task<User> FindAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken) =>
-        await adminUsers.All(db).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
-            ?? throw DomainErrors.Validation("The user was not found.");
+    private async Task<User> FindAsync(AthlifyDbContext db, int id, CancellationToken cancellationToken)
+        => await adminUsers.All(db).FirstOrDefaultAsync(u => u.Id == id, cancellationToken)
+            ?? throw DomainGraphQLException.Validation("The user was not found.");
 }

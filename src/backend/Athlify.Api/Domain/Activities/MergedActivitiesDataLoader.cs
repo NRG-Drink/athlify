@@ -1,14 +1,10 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Activities;
-using Athlify.Model.Bikes;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>
-/// Batches <c>Activity.mergedActivities</c>. The originals are hidden by a query filter, so a projection cannot
-/// reach them; each batch uses its own scope and context, because the request's context may be in use elsewhere.
-/// </summary>
+/// <summary>Batches <c>Activity.mergedActivities</c> in its own scope.</summary>
 public sealed class MergedActivitiesDataLoader(
     IServiceScopeFactory scopes,
     IBatchScheduler batchScheduler,
@@ -32,6 +28,6 @@ public sealed class MergedActivitiesDataLoader(
             .ThenBy(a => a.Id)
             .ToListAsync(cancellationToken);
         var byMerge = originals.ToLookup(a => a.MergedIntoId!.Value);
-        return keys.Distinct().ToDictionary(id => id, id => (IReadOnlyList<Activity>)byMerge[id].ToList());
+        return keys.Distinct().ToDictionary(id => id, id => (IReadOnlyList<Activity>)[.. byMerge[id]]);
     }
 }

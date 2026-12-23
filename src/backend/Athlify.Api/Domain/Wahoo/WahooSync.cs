@@ -1,48 +1,26 @@
-using Athlify.Api.Domain.Activities;
 using Athlify.Api.Domain.Common;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Athlify.Model.Activities;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Athlify.Api.Domain.Wahoo;
-
-/// <summary>What the user chose for a possible duplicate.</summary>
-public enum WahooDecisionAction
-{
-    Link,
-    Import,
-    Skip,
-}
-
-/// <summary>
-/// The user's choice for one ride. <c>ActivityId</c> names the activity to link, <c>TypeId</c> overrides the type of
-/// an imported ride.
-/// </summary>
-public sealed record WahooDecision(long WorkoutId, WahooDecisionAction Action, int? ActivityId, int? TypeId);
-
-/// <summary>What an import did.</summary>
-public sealed record WahooImportOutcome(
-    IReadOnlyList<WahooRide> Imported,
-    int LinkedCount,
-    int WaitingCount,
-    int SkippedCount,
-    int StaleCount);
 
 /// <summary>Previews and imports the rides of the signed-in user. Nothing about a preview is stored.</summary>
 public sealed class WahooSync(
     IWahooApi api,
     WahooConnections connections,
     WahooImportPlanner planner,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<WahooSync> logger)
 {
     private const int PageSize = 100;
     private const int MaxPages = 200;
 
-    public Task<WahooImportPlan> PreviewAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken) =>
-        RecordFailureAsync(db, async () =>
+    public Task<WahooImportPlan> PreviewAsync(AthlifyDbContext db, int userId, CancellationToken cancellationToken)
+        => RecordFailureAsync(db, userId, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             if (plan.IsEmpty)
@@ -58,8 +36,8 @@ public sealed class WahooSync(
         AthlifyDbContext db,
         int userId,
         IReadOnlyList<WahooDecision> decisions,
-        CancellationToken cancellationToken) =>
-        RecordFailureAsync(db, async () =>
+        CancellationToken cancellationToken)
+        => RecordFailureAsync(db, userId, async () =>
         {
             var plan = await PlanAsync(db, userId, cancellationToken);
             var outcome = await ApplyAsync(db, plan, decisions, cancellationToken);
@@ -87,7 +65,7 @@ public sealed class WahooSync(
         IEnumerable<WahooWorkout> unknownWorkouts,
         CancellationToken cancellationToken)
     {
-        var starts = unknownWorkouts.Select(w => UtcDateTime.Normalize(w.Starts)).ToList();
+        var starts = unknownWorkouts.Select(w => w.Starts.ToUtc()).ToList();
         if (starts.Count == 0)
         {
             return [];
@@ -183,11 +161,11 @@ public sealed class WahooSync(
         return new WahooImportOutcome(imported, links.Count, waiting, plan.SkippedCount, stale);
     }
 
-    private ActivityType? TypeFor(IReadOnlyList<ActivityType> types, WahooRide ride, int? chosenId) =>
-        chosenId is null
+    private ActivityType? TypeFor(IReadOnlyList<ActivityType> types, WahooRide ride, int? chosenId)
+        => chosenId is null
             ? types.FirstOrDefault(t => t.SystemKey == ride.TypeKey)
             : types.FirstOrDefault(t => t.Id == chosenId)
-                ?? throw DomainErrors.Validation("Activity type not found.");
+                ?? throw DomainGraphQLException.Validation("Activity type not found.");
 
     private void Import(AthlifyDbContext db, WahooRide ride, ActivityType? type, List<WahooRide> imported)
     {
@@ -210,8 +188,8 @@ public sealed class WahooSync(
         imported.Add(ride);
     }
 
-    private void Skip(AthlifyDbContext db, WahooRide ride) =>
-        db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { WorkoutId = ride.WorkoutId });
+    private void Skip(AthlifyDbContext db, WahooRide ride)
+        => db.WahooSkippedWorkouts.Add(new WahooSkippedWorkout { WorkoutId = ride.WorkoutId });
 
     private async Task LinkAsync(
         AthlifyDbContext db,
@@ -250,6 +228,7 @@ public sealed class WahooSync(
 
     private async Task<T> RecordFailureAsync<T>(
         AthlifyDbContext db,
+        int userId,
         Func<Task<T>> synchronize,
         CancellationToken cancellationToken)
     {
@@ -259,15 +238,16 @@ public sealed class WahooSync(
         }
         catch (WahooApiException exception)
         {
-            var code = connections.ErrorCode(exception.Failure, DomainErrors.WahooAuthorizationRevokedCode);
+            logger.RequestFailed(exception, "synchronizing", userId);
+            var code = connections.ErrorCode(exception.Failure, DomainGraphQLException.WahooAuthorizationRevokedCode);
             await SaveFailureAsync(db, code, cancellationToken);
-            throw DomainErrors.Wahoo(code);
+            throw DomainGraphQLException.Wahoo(code);
         }
         catch (DbUpdateException exception)
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            await SaveFailureAsync(db, DomainErrors.WahooSyncConflictCode, cancellationToken);
-            throw DomainErrors.Wahoo(DomainErrors.WahooSyncConflictCode);
+            await SaveFailureAsync(db, DomainGraphQLException.WahooSyncConflictCode, cancellationToken);
+            throw DomainGraphQLException.Wahoo(DomainGraphQLException.WahooSyncConflictCode);
         }
     }
 

@@ -1,3 +1,3 @@
 namespace Athlify.Api.Domain.Users;
 
-public record ResetUserPasswordInput(string NewPassword);
+public sealed record ResetUserPasswordInput(string NewPassword);

@@ -1,18 +1,12 @@
-using System.Security.Cryptography;
-using System.Text;
-using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Whether the first Administrator exists and the one-time setup token that protects the first-run setup. The
-/// state is derived from the data: an instance is initialized once an Administrator exists, and that answer is kept
-/// in memory because it can only change from <c>false</c> to <c>true</c>. The token lives in memory only and is
-/// generated again on every start while the instance is not initialized.
-/// </summary>
+/// <summary>Whether the first Administrator exists, and the one-time setup token.</summary>
 public sealed class SetupState(ILogger<SetupState> logger)
 {
     private const int TokenBytes = 32;
@@ -23,10 +17,6 @@ public sealed class SetupState(ILogger<SetupState> logger)
     /// <summary>The current setup token, or <c>null</c> once the instance is initialized.</summary>
     public string? Token => _token;
 
-    /// <summary>
-    /// Reads the state at startup. When the database cannot be read yet, the token is logged anyway: the setup
-    /// opens as soon as the database answers, and the token is useless once an Administrator exists.
-    /// </summary>
     public async Task InitializeAsync(AthlifyDbContext db, CancellationToken cancellationToken)
     {
         try
@@ -38,16 +28,12 @@ public sealed class SetupState(ILogger<SetupState> logger)
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(exception, "The setup state could not be read at startup.");
+            logger.SetupStateUnreadable(exception);
         }
 
-        logger.LogWarning(
-            "Athlify has no Administrator yet. Open the application and enter this setup token to create the first Administrator: {SetupToken} " +
-            "The token changes with every start and stops working once the setup is complete.",
-            _token);
+        logger.SetupTokenIssued(_token);
     }
 
-    /// <summary>Answers from memory once initialized; before that it asks the database every time.</summary>
     public async Task<bool> IsInitializedAsync(AthlifyDbContext db, CancellationToken cancellationToken)
     {
         if (_initialized)
@@ -63,8 +49,8 @@ public sealed class SetupState(ILogger<SetupState> logger)
         return _initialized;
     }
 
-    public Task<bool> AdminExistsAsync(AthlifyDbContext db, CancellationToken cancellationToken) =>
-        db.Users
+    public Task<bool> AdminExistsAsync(AthlifyDbContext db, CancellationToken cancellationToken)
+        => db.Users
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .AnyAsync(u => u.Role == UserRole.Admin, cancellationToken);
 
@@ -77,18 +63,15 @@ public sealed class SetupState(ILogger<SetupState> logger)
     public bool MatchesToken(string? candidate)
     {
         var expected = _token;
-        if (expected is null || string.IsNullOrEmpty(candidate))
-        {
-            return false;
-        }
-
-        return CryptographicOperations.FixedTimeEquals(
+        return expected is null || string.IsNullOrEmpty(candidate)
+            ? false
+            : CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(expected),
             Encoding.UTF8.GetBytes(candidate.Trim()));
     }
 
-    private static string NewToken() =>
-        Convert.ToBase64String(RandomNumberGenerator.GetBytes(TokenBytes))
+    private static string NewToken()
+        => Convert.ToBase64String(RandomNumberGenerator.GetBytes(TokenBytes))
             .TrimEnd('=')
             .Replace('+', '-')
             .Replace('/', '_');

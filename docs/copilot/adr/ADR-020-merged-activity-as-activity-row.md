@@ -63,7 +63,7 @@ and the merge totals. The Activities table uses the server-paged AG Grid row mod
 
 ## Implementation Notes
 
-- Backend: `Domain/Activities/ActivityMerging.cs`, `ActivityMergeMutations.cs`, `MergedActivitiesDataLoader.cs`,
+- Backend: `Domain/Activities/ActivityMerging.cs`, `ActivityMergeMutation.cs`, `MergedActivitiesDataLoader.cs`,
   `Database/AthlifyDbContext.cs`, migration `MergedActivityRow`.
 - Frontend: `features/activities/ActivityMergeDialog.tsx`, `ActivityMergeCreateDialog.tsx`,
   `useActivityMergeMutations.ts`.

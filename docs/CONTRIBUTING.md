@@ -37,8 +37,13 @@ npm run build
 cd ../../..
 dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no PostgreSQL server required)
 dotnet run --project src/backend/Athlify.Seed.Tests  # tests of the seed tool
+dotnet format src/backend/Athlify.slnx               # apply src/backend/.editorconfig
 scripts/test-e2e.sh   # end-to-end journeys; needs only Bash and Docker with Compose
 ```
+
+The C# code style is defined in `src/backend/.editorconfig`; the rules that
+an editorconfig cannot express (comments, one type per file, no static helper
+classes) are in the "Code conventions" section of [`AGENTS.md`](../AGENTS.md).
 
 The end-to-end script starts a throwaway Compose stack with an empty database,
 apart from your own stack and `.env`, and writes reports and traces to

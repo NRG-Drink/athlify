@@ -1,17 +1,11 @@
-using Athlify.Api.Domain.Gadgets;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
-using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Events;
 
-/// <summary>
-/// Client input for an <see cref="Event"/>; <c>tagIds</c> is the complete set of tags. <c>bikeId</c> and
-/// <c>gadgetId</c> are the optional equipment link: at most one of them may be set.
-/// </summary>
-public record EventInput
+/// <summary>Client input for an <see cref="Event"/>; at most one of bike and gadget.</summary>
+public sealed record EventInput
 {
     public string Name { get; set; } = string.Empty;
 

@@ -1,5 +1,4 @@
-﻿using Aspire.Hosting.Eventing;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Athlify.AppHost;
 

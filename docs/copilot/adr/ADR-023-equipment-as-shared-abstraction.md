@@ -59,8 +59,8 @@ equipment (issue 201) must refer to "equipment" once.
 
 ## Implementation Notes
 
-- Backend: `Domain/Common/Equipment.cs`, `EquipmentInterfaceType.cs`, `EquipmentCrud.cs`,
-  `EquipmentDistanceDataLoader.cs`; `Domain/Vehicles/VehicleResolvers.cs`, `Domain/Gadgets/GadgetResolvers.cs`.
+- Backend: `Athlify.Model/Common/Equipment.cs`; `Domain/Equipment/EquipmentInterfaceType.cs`, `EquipmentCrud.cs`,
+  `EquipmentTotalsDataLoader.cs`; `Domain/Bikes/BikeCrud.cs`, `Domain/Gadgets/GadgetCrud.cs`.
 - Frontend: `features/garage/garageEquipmentFields.ts`, `garageTypes.ts`, `useGarageMutations.ts`.
 - Concept: [`data-model.md`](../../concept/data-model.md), [`GLOSSARY.md`](../../GLOSSARY.md#d--f).
 

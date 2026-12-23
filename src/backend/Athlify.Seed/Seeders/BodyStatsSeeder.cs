@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>A realistic series of body measurements that walks back from yesterday, with gaps and evening measurements.</summary>
+/// <summary>A realistic series of body measurements.</summary>
 public sealed class BodyStatsSeeder : ISeeder
 {
     public string Name => "body-stats";
@@ -50,11 +50,11 @@ public sealed class BodyStatsSeeder : ISeeder
         return entries.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.BodyStats.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.BodyStats.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.BodyStats.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.BodyStats.CountAsync(cancellationToken);
 
     private static List<DateTime> CreateMeasurementTimes(Randomizer random, DateTime today, int numberOfEntries)
     {

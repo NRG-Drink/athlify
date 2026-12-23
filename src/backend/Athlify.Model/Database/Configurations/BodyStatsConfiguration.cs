@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class BodyStatsConfiguration : IEntityTypeConfiguration<BodyStats>
+public sealed class BodyStatsConfiguration : IEntityTypeConfiguration<BodyStats>
 {
     public void Configure(EntityTypeBuilder<BodyStats> builder)
     {
