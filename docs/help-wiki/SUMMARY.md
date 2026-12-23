@@ -14,7 +14,8 @@ answer in one minute. Every feature is described, once.
 [Luca](../copilot/personas.md) shows what a rider wants: the last ride on the
 phone, trends on the laptop, no unexplained numbers. Luca is a developer, so the
 help also plans for the newcomer with a fresh account (which is German by
-default), for someone who is stuck, and for the administrator.
+default), for someone who is stuck, for the administrator, and for
+whoever hosts a server.
 [More](PLAYBOOK.md#2-readers)
 
 ## Three levels of depth
@@ -30,7 +31,7 @@ too long is split. [More](PLAYBOOK.md#3-the-idea-three-levels-of-depth)
 
 ## Structure
 
-34 pages in eleven sidebar sections; only the current section is open.
+38 pages in twelve sidebar sections; only the current section is open.
 
 | Section | Pages |
 | --- | --- |
@@ -45,6 +46,7 @@ too long is split. [More](PLAYBOOK.md#3-the-idea-three-levels-of-depth)
 | **Tables, filters and views** | Overview · Edit · Find, filter and sort · Columns and pinned rows · Saved views and presets |
 | Settings and account | Your account · Tags and types · Manage users |
 | Terms, FAQ | One page each |
+| Host Athlify | Install with Docker · HTTPS and other devices · Update and back up · Switch on Wahoo |
 
 [Site map](PLAYBOOK.md#4-site-map) ·
 [What each page covers](PLAYBOOK.md#7-what-each-page-covers)

@@ -45,6 +45,9 @@ Structure, page types and the content of each page are decided in the
   prints the German label followed by the English one.
 - Text that several pages carry is an MDX file in `src/partials/`, without
   headings.
+- The compose files in `public/` are what people download to host Athlify.
+  `<ServerFile name="docker-compose.yaml" />` shows one on a page. Try a change with
+  the official image before you publish it.
 - Write internal links with the base path, for example
   `/athlify/getting-started/`. The build rejects other forms.
 - Screenshots are generated, see [Screenshots](#screenshots).

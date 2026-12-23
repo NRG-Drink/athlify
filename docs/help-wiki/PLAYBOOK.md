@@ -38,8 +38,8 @@ that page's plan.
 
 When these conflict, 2 wins over 3, and 3 wins over 1.
 
-Not part of the help: installing and operating a server (README and
-`docs/CONFIGURATION.md`), how the app is built, training advice, and a manual for
+Not part of the help: the full list of server settings (`docs/CONFIGURATION.md`),
+building from source (README), how the app is built, training advice, and a manual for
 Wahoo's own products.
 
 ## 2. Readers
@@ -57,6 +57,7 @@ that missing part as reading situations. These are not new personas:
 | **Evening analysis** | Luca, on the laptop, half an hour | What changed compared with last year, and why? | Dashboard, Tables |
 | **Stuck** | Anyone, annoyed | Why is this empty, wrong or gone? | Common questions, search |
 | **Administrator** | A rider who also looks after the accounts | How do I add someone or reset a password? | Manage users |
+| **Host** | Someone who runs a server for themselves, family or friends, and may not know Athlify yet | How do I get it running, and keep it safe? | Host Athlify |
 
 What Luca's profile means for the help:
 
@@ -137,25 +138,33 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Tags and types
 │  └─ Manage users                      badge "Administrator"
 ├─ Terms                                reference, with the German names
-└─ FAQ
+├─ FAQ
+└─ Host Athlify                         badge "Server"
+   ├─ Install with Docker
+   ├─ HTTPS and other devices
+   ├─ Update and back up
+   └─ Switch on Wahoo
 ```
 
-34 pages. The sidebar stays calm because every section except the current one is
-collapsed: a reader sees eleven sections and, at most, five pages.
+38 pages. The sidebar stays calm because every section except the current one is
+collapsed: a reader sees twelve sections and, at most, five pages.
 
 **Why Body-Stats and Events are single pages:** everything they share with
 Activities is in "Tables, filters and views". What remains fits one page. They
 become sections when they outgrow the budget.
 
-**The first page of a section** is its Overview. Getting started and Settings are
-the exceptions: their first page is a task, so the sidebar names the task.
+**Host Athlify comes last**, because most readers never need it. It is part of the
+help since others are meant to run their own server (decided on 23 December 2026).
+
+**The first page of a section** is its Overview. Getting started, Settings and Host
+Athlify are the exceptions: their first page is a task, so the sidebar names the task.
 
 **The five areas appear in three places, with different jobs:** Home has cards to
 choose from, Sign in ends with a list of the menu entries, and the tour explains.
 Only the tour describes; the other two hold one line per area.
 
 **Addresses:** folders are `getting-started`, `connect-your-data`, `dashboard`,
-`activities`, `garage`, `body-stats`, `events`, `tables`, `settings`; single
+`activities`, `garage`, `body-stats`, `events`, `tables`, `settings`, `host`; single
 pages `terms` and `faq`. A published address never changes without a redirect.
 
 ## 5. Page types
@@ -375,8 +384,18 @@ site are described by goal, not by button.
 | Terms | Reference | Each term in one sentence, its German name in the app, a link to its page. |
 | FAQ | – | Only questions that belong to no single page: privacy (including that an administrator can set your password and then sign in as you), supported sources, export, languages, who runs the server. Everything else links to a "Common questions" block. |
 
-The first-run setup page (`/setup`) is left out: it is met once by the person
-installing the server and belongs to the installation guide.
+### Host Athlify
+
+| Page | Type | Covers |
+| --- | --- | --- |
+| Install with Docker | Task | Two files, two secrets, start, setup token, first administrator, when it does not start. **Surprises:** the database password cannot simply be changed later; `down -v` deletes everything; the token changes with every start. |
+| HTTPS and other devices | Task | Own domain with the second file, or an existing proxy. **Surprise:** plain HTTP signs you out on every reload. |
+| Update and back up | Task | Backup, update, one version, restore, move. **Surprises:** an update changes the database, so going back needs the backup; a restore replaces everything. |
+| Switch on Wahoo | Task | The encryption key. **Surprise:** a changed key disconnects everyone. |
+
+The two compose files are in `help/public/`. The pages show and offer these same files,
+so there is only one copy. Every command on these pages was run with the official image;
+do that again before changing one.
 
 ## 8. Writing rules
 
@@ -500,7 +519,7 @@ area is for and names no filter or view controls, so PR 363 changes only its
 images. A page that is not written yet stays out of the sidebar and is not
 linked: "This page is being written" costs trust.
 
-**State on 23 December 2026:** all 34 pages are written, against the app before PR 363, because waiting would
+**State on 23 December 2026:** all 38 pages are written, against the app before PR 363, because waiting would
 have left half of the wiki empty. When PR 363 is merged:
 
 1. The help build stops at every page that names a control it removes: seven pages, from "Views & filters" to
@@ -528,6 +547,7 @@ structure, shared content, and checks that notice when the app moves on.
 | `help-page` | Follows the skeleton and budget of the page type, takes labels from the app, links shared topics instead of explaining them again. "Common questions" only on task and explanation pages. |
 | `code-review`, `AGENTS.md` | Ask for the help page and its row here when user-facing behaviour changes. |
 | `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. `germanFirst` puts the German label in front. |
+| `<ServerFile name="…" />` | Shows a file from `help/public/`, which readers can also download. |
 | `<ColumnReference area="…" />` | Lists the columns of a table, see [chapter 6](#generated-reference-tables). |
 | Sidebar | Knows every section of [chapter 4](#4-site-map) and shows one as soon as it has a page. All but the current one are collapsed. |
 | Help build | Also runs when the app's texts change, on pull requests and for publishing. |
