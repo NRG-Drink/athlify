@@ -19,4 +19,3 @@
 ## Open
 
 - Remove the note, and describe the portal, once someone has connected a real account.
-- Pages for administrators do not yet say how to switch Wahoo on.
