@@ -1,0 +1,63 @@
+---
+title: Maintenance
+description: Set an interval in kilometres or days, see when the next service is due, and log a service.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+A maintenance interval reminds you of something that comes back: waxing the chain, new brake
+pads, a check of the battery. Athlify counts from the last service and tells you when it is time.
+
+## Add an interval
+
+You need a bike or gadget first.
+
+1. In the section <Ui k="garage.maintenance.title" />, select the plus button.
+2. Enter an <Ui k="garage.fields.name" /> and choose the <Ui k="garage.fields.equipment" />.
+3. Enter a <Ui k="garage.fields.intervalDistance" />, a <Ui k="garage.fields.intervalDays" />,
+   or both. With both, the one that is reached first counts.
+4. Enter the date of the <Ui k="garage.fields.lastServiceDate" /> if you know it.
+5. Select <Ui k="form.save" />.
+
+![The form for a new maintenance interval](../../../assets/screenshots/maintenance-form.png)
+
+## See what is due
+
+The list starts with the most urgent interval. The bar shows how much of it is used and what is
+left.
+
+- <Ui k="garage.status.DUE_SOON" /> appears at 90 % of the interval.
+- <Ui k="garage.status.DUE" /> appears when it is reached. The number next
+  to <Ui k="nav.garage" /> in the menu counts these.
+- <Ui k="garage.status.UNKNOWN" /> means there is no date to count from. Enter the last service,
+  or the purchase date of the bike.
+
+Select a row to see its dates and its description.
+
+## Log a service
+
+1. Select the tool icon in the row (<Ui k="garage.maintenance.logService" />).
+2. Choose the date. It is set to today.
+3. Select <Ui k="form.save" />. The bar starts again from zero.
+
+Rides on the day of the service do not count towards the next one.
+
+Athlify keeps only the latest date, not a list of all services. To keep a record, add
+an [event](/athlify/events/) of the type repair.
+
+## Change or delete an interval
+
+Open the menu with the three dots in the row. Deleting cannot be undone.
+
+## Common questions
+
+### Why does the bar not move after a ride?
+
+The ride does not name this bike or gadget. Rides imported from Wahoo have no bike until you
+choose one.
+
+### Where are the intervals of my old bike?
+
+It is out of service, so they are inactive. The box button at the section shows them.
