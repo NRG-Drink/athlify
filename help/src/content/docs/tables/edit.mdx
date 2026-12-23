@@ -1,0 +1,58 @@
+---
+title: Edit in the table
+description: Change a value in its cell with mouse or keyboard, choose from a list, and create a tag on the way.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+
+You change a value where you see it. There is no edit button and no save button.
+
+## Change a value
+
+1. Double-click the cell. In cells with a list, such as type or tags, a single click is enough.
+2. Type or choose the new value.
+3. Press Enter. The value is saved, and the next cell opens.
+
+Press Escape instead to keep the old value.
+
+## With the keyboard only
+
+| Key | What it does |
+| --- | --- |
+| Arrow keys | Move from cell to cell |
+| Enter | Open the cell; when it is open, save and go to the next one |
+| Tab, Shift + Tab | Save and go to the next or the previous cell |
+| Escape | Cancel |
+
+This is the fastest way to fill in a new row.
+
+## Choose from a list
+
+For a type, a bike, gadgets or tags, a list opens.
+
+- Type a few letters to shorten it.
+- If a tag or type does not exist yet, type its name and choose to create it.
+- To remove the bike or the type, choose <Ui k="entityPicker.none" />.
+
+## Add a row
+
+The add button above the table saves a new row at once and pins it on top. Fill it in straight
+away; until then it holds placeholders.
+
+## Delete a row
+
+Select the bin icon at the start of the row. Activities and Body-Stats ask first.
+**Events do not**: an event is gone at once.
+
+## Common questions
+
+### Why can I not change this cell?
+
+Some values are calculated: the average speed of a ride, and the period of a measurement.
+
+### Why did my value jump back?
+
+It was not valid, for example a date in the future or a text in a number field. The message at
+the edge of the screen says why.

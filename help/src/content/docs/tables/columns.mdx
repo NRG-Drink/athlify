@@ -1,0 +1,47 @@
+---
+title: Columns and pinned rows
+description: Show, hide, move and resize columns, use the full width of the screen, and keep a row on top.
+sidebar:
+  order: 4
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Show only the columns that you need. The browser remembers your choice for each table.
+
+## Show or hide columns
+
+1. Select <Ui k="activities.columnPicker.open" /> above the table.
+2. Tick the columns that you want to see.
+
+![The list of columns next to the table](../../../assets/screenshots/columns.png)
+
+On a small screen the table hides some columns by itself. You can switch them on here.
+
+## Move or resize a column
+
+- Drag the column header to another place.
+- Drag the line at the edge of the header to change the width.
+
+## Use the whole screen
+
+On a wide screen, the button with the two arrows (<Ui k="layout.fullWidth" />) stretches the table.
+
+## Keep a row on top
+
+Select the pin icon at the start of a row. The row stays above the table while you filter and
+sort, so you can compare it with others. Select the icon again to release it.
+
+Pinned rows are not saved. They are gone when you leave the page.
+
+## Common questions
+
+### How do I get the original columns back?
+
+Choose a saved view and then <Ui k="activities.views.choose" />. That also removes the filters and
+the sorting.
+
+### Why are my columns different on another device?
+
+The browser remembers them, not your account. A [saved view](/athlify/tables/saved-views/) takes
+them with you.
