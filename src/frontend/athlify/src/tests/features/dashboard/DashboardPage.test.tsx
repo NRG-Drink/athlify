@@ -161,6 +161,19 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('button', { name: 'Filter 1 aktiv' })).toBeInTheDocument()
   })
 
+  it('resets only what the filter chip holds', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: '/?period=ytd&group=month&layout=rows&compare=lastYear&tag=t1&type=a1',
+    })
+
+    const popover = await openChip(user, 'Filter')
+    await user.click(within(popover).getByRole('button', { name: 'Filter zurücksetzen' }))
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('tag='))
+    const params = new URLSearchParams(router.state.location.search)
+    expect(Object.fromEntries(params)).toEqual({ period: 'ytd', group: 'month', layout: 'rows' })
+  })
+
   it('names the dates of a custom range on the period chip', async () => {
     renderWithRelay(<DashboardPage />, handler(), { path })
 
