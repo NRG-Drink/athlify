@@ -130,18 +130,34 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
-**View bar** — The row of four chips that holds the controls of Dashboard, Activities,
-  Body-Stats and Events: the saved view (German "Ansicht"; on the Dashboard the
-  **Preset**), the period ("Zeitraum"), the filters ("Filter") and the display settings
-  ("Darstellung"). A chip names its setting and value and opens them in a popover, on a
-  phone in a sheet. On a phone the bar is a dock at the bottom of the screen.
+**View bar** — The controls of Dashboard, Activities, Body-Stats and Events: the
+  **Views line** and below it three chips for the period ("Zeitraum"), the filters
+  ("Filter") and the display settings ("Darstellung"). A chip names its setting and
+  value and opens them in a popover, on a phone in a sheet. On a phone the chips are a
+  dock at the bottom of the screen; the views line stays above the data.
 
-**Preset** — A saved view of the Dashboard, stored per user on the server: the filters
+**Views line** — The **Saved views** of a page side by side in their own line. One click
+  or one of the **View number keys** shows a view. The views that do not fit are under an
+  arrow with their number ("+2"), which also lists every view with "no view" ("Keine
+  Ansicht"), the handle to move it, and Rename, Copy and Delete for the chosen view; the
+  chosen view is always in the line. While the page differs from the chosen view, the
+  line marks it as changed and offers Save ("Speichern") and Discard ("Verwerfen").
+
+**View number keys** (German "Zahlentasten 1–9") — The keys 1 to 9 show the view at that
+  place of the order. They do nothing while the focus is in a field, a table, a list or a
+  dialog. A checkbox under the arrow of the **Views line** switches them off; the browser
+  remembers that for all pages.
+
+**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after a
+  switch that replaced unsaved settings, after Discard, Save and Delete: it brings back
+  what was there. It stays until the next such action, a new view or until it is closed.
+
+**Preset** — A **Saved view** of the Dashboard, which the application also calls
+  "Ansicht": the filters
   (period or date range, activity types, tags, Grouping, the Compare mode with its
   Comparison range and the Dashboard layout), the sort of the overview table and the
-  **Display settings**. It is managed like every saved view (New, Copy, Save with an
-  optional new name, Delete, "no preset"); choosing "no preset" returns all of it to the
-  defaults. A preset saved before it held more than filters applies those and leaves the
+  **Display settings**. It is managed like every saved view; choosing "no view" returns
+  all of it to the defaults. A preset saved before it held more than filters applies those and leaves the
   rest as it is. A new account starts with the **Initial presets**.
 
 **Display settings** — How a page shows its data, as opposed to which data it shows: on the
@@ -438,17 +454,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     content is an opaque JSON payload that the frontend owns and versions
     ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)); a date filter
     stores a Relative date as the expression, not as the date it resolved to, so
-    the view shows the new window when it is opened later. The view chip of the
-    **View bar** always offers New, Copy, Save, Reset and Delete, each enabled only where it
-    applies: New stores the current state under a name, Copy duplicates the
-    selected view with a "copy" suffix in the user language, Reset drops the
-    changes and shows the view as stored (only while modified), Save replaces the
-    selected view with the current filters and table layout (the name can be
-    changed in the same dialog) and Delete asks for a confirmation. Choosing
-    "no view" resets all filters and the table. The selected view stays
-    selected; the view chip marks it as changed while the page differs from it,
-    and choosing another view then asks before the changes are dropped. Leaving
-    the page does not, because the current filters are remembered in the browser.
+    the view shows the new window when it is opened later. The user orders the views of a page;
+    a new one goes to the end. They are shown in the **Views line**, where New stores the
+    current state under a name, Save writes the current filters and table layout into the
+    chosen view, Rename keeps what it stores, Copy duplicates it with a "copy" suffix in
+    the user language and Delete removes it. Save, Delete and a switch act at once and
+    can be taken back (**Undo of a view action**). Choosing "no view" resets all filters
+    and the table. The chosen view stays chosen while the page differs from it. Leaving
+    the page loses nothing, because the current filters are remembered in the browser.
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
     server-filtered results. Users can pin multiple activities at once and

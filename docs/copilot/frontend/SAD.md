@@ -434,30 +434,37 @@ reference is `src/features/body-stats/`.
   component can only hold a `Date`.
 - **Saved views:** `components/saved-views/useSavedViews` loads the Saved
   views of one page without suspending (`fetchQuery`, `network-only`) and saves
-  updates (with an optional new name) or deletes them through Relay mutations. Each page passes a codec that turns
+  updates (with an optional new name), deletes or reorders them through Relay mutations. A new order shows at once, the requests are sent one after the other, and a failure returns to the last order the server took. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every data page
-  renders the same `ViewBar` (below): its view chip lists the views with a "no
-  view" entry and the buttons New, Copy, Save, Reset and Delete (New and Save
-  open a `FormDialog`, Delete a `ConfirmDialog`, choosing another view while
-  changed asks first) with the page's own texts, and
-  `SavedViewsFeedback` shows the load-error (with retry) and change-error
-  states plus a polite status region that announces a change.
-  `usePageViews` builds the controls for a page from its saved views,
-  the current view state and how to show and reset it (Activities, the grid
-  pages and the Dashboard share it). `useChosenSavedView` keeps the picked view
-  selected while the page drifts from it and reports `isModified`. Leaving the
-  page loses nothing, because the filters stay in the browser
-  (`useRememberedSearch`); only choosing another view asks first.
+  renders the same `ViewBar` (below), whose views line
+  (`components/view-bar/view-line/`) shows them; `SavedViewsFeedback` shows the
+  load-error (with retry) and change-error states plus a polite status region
+  that announces a change. `usePageViews` builds the controls for a page from
+  its saved views, the current view state and how to show and reset it
+  (Activities, the grid pages and the Dashboard share it). It also holds the one
+  pending undo, in memory: the page's earlier state after a switch or a discard,
+  the earlier view after Save or Delete. A deleted view is stored again and put
+  back at its place, under a copy name if its name was taken meanwhile.
+  `useChosenSavedView` keeps the picked view selected while the page drifts from
+  it and reports `isModified`. Leaving the page loses nothing, because the
+  filters stay in the browser (`useRememberedSearch`); a view keeps no draft.
 - **View bar:** `components/view-bar/ViewBar` shows a data page's controls as
-  four chips (saved view, period, filter, display); each page passes the value
-  and the contents of the last three. Grid pages use `GridViewBar`
+  the views line and three chips (period, filter, display); each page passes the
+  value and the contents of the chips. Grid pages use `GridViewBar`
   (`components/ag-grid/`), the Dashboard `DashboardViewBar`. From `sm` the chips
-  are one row under the header; on the phone `ViewBarDock` fixes them to the
+  are one row under the line; on the phone `ViewBarDock` fixes them to the
   bottom and reserves that height in `--page-bottom-space`, which `AppLayout`
   and the toaster read. The layout is chosen in JavaScript (`useDockedLayout`),
   so only one of the two is mounted.
+- **Views line:** `useFittingViews` measures which view buttons fit
+  (`fittingViews`; the chosen one always does, and with nothing measurable all
+  are shown). `useViewShortcuts` listens for the keys 1 to 9 on the window and
+  ignores them in fields, tables, lists and dialogs; whether it is on is kept in
+  `athlify.viewShortcuts.v1`. `useViewOrder` moves the rows of the view list by
+  pointer (mouse and touch) or arrow keys, without a drag library. Each view's
+  colour is `tagColorPalette(id)`, derived and not stored.
 - **Page actions:** state such as "is a row being created" lives in the grid,
   but its button belongs beside the chips or in the phone header. `PageActions`
   (`layouts/`) renders its children into one DOM node and moves that node to the

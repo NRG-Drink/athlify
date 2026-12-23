@@ -89,7 +89,8 @@ connection).
   Names are unique per user, ignoring case and surrounding spaces.
 - **SavedView**: a named Saved view of a grid or a Dashboard Preset with
   `scope` (`Activities`, `Events`, `BodyStats`, `Dashboard`), `name`,
-  `version` and `data`. `data` is a JSON object stored as `jsonb`; the
+  `version`, `data` and `position` (the place in the user's order of the scope,
+  0 by default; equal places follow the creation date). `data` is a JSON object stored as `jsonb`; the
   frontend owns its format and `version`, and the backend does not read it
   ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)). A new user
   starts with six Dashboard rows (the Initial presets), which are ordinary

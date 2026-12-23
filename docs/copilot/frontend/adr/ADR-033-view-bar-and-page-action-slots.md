@@ -35,15 +35,19 @@ components below, and on a phone they belong in the header or a bottom bar.
 
 ## Decision
 
-**Chosen**: Option 3. `ViewBar` shows the view, period, filter and display
-chips on every data page, in a row from `sm` and in a dock at the bottom of a
-phone. A component wraps an action in `PageActions` with a slot (`header` or
+**Chosen**: Option 3. `ViewBar` shows the saved views on their own line and
+below it the period, filter and display chips on every data page, the chips in
+a row from `sm` and in a dock at the bottom of a phone. The saved view was first
+a fourth chip; it got its own line because the views were not visible there and
+switching took two actions. A component wraps an action in `PageActions` with a slot (`header` or
 `primary`), and `PageActionsTarget` marks where that slot appears.
 
 ## Consequences
 
 - A new data page supplies the contents of the chips to `ViewBar` instead of
   building its own filter layout.
+- The views line costs one row of height on every data page. It stays one row:
+  views that do not fit are under an arrow, so it never scrolls sideways.
 - A new page action goes into a slot. The row has no spare width at `7xl`, so
   an added action has to be an icon or replace another.
 - The dock reserves its height through `PAGE_BOTTOM_SPACE`, which the page,

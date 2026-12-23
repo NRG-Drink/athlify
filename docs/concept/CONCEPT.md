@@ -89,7 +89,7 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 
 ## 3. Functional project scope
 
-Dashboard, Activities, Body-Stats and Events share one row of controls above the data: the saved view (on the Dashboard the preset), the period, the filters and the display settings (for example the columns). Each names its current value and opens its settings. On a phone the controls sit at the bottom of the screen, within reach of the thumb. These pages show no title of their own, so that the data starts directly under the navigation.
+Dashboard, Activities, Body-Stats and Events share the same controls above the data. The saved views of the page have a line of their own, so that one click shows a view; the keys 1 to 9 do the same and can be switched off. The user decides the order of the views. Views that do not fit in the line are in a list behind an arrow, where views are also moved, renamed, copied and deleted. A switch that would lose unsaved settings, saving and deleting happen at once and can be undone. Below the line, the period, the filters and the display settings (for example the columns) each name their current value and open their settings; on a phone they sit at the bottom of the screen, within reach of the thumb. These pages show no title of their own, so that the data starts directly under the navigation.
 
 ### 3.1 Login and user account
 
@@ -132,7 +132,7 @@ In Compare mode the Dashboard shows two panels side by side: Range B, the compar
 
 The Dashboard offers two layouts, chosen in the display settings: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the chart stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
 
-The user can keep a Dashboard as a preset and return to it with one choice. A preset holds the filters, the grouping, the comparison and layout, the sort of the overview table, its columns, the charts and the table width; choosing no preset returns all of them to their defaults. A link carries the filters, comparison, layout and sort, but not the columns, charts or table width, which stay as the reader has them. A new account starts with six presets, one per quick period, which the user can change or delete.
+The user can keep a Dashboard as a saved view and return to it with one choice. Such a view (also called a preset) holds the filters, the grouping, the comparison and layout, the sort of the overview table, its columns, the charts and the table width; choosing no view returns all of them to their defaults. A link carries the filters, comparison, layout and sort, but not the columns, charts or table width, which stay as the reader has them. A new account starts with six such views, one per quick period, which the user can change or delete.
 
 ### 3.3 Activity management
 
@@ -541,7 +541,8 @@ The wireframes show the domain views of the application. They do not prescribe a
 │                         | Events                    │
 │ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
-│ [Preset] [Period] [Filter] [Display]                │
+│ [View 1] [View 2] [View 3] [▾] [+]                 │
+│ [Period] [Filter] [Display]                        │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
 │ [Distance] [Time] [Elevation] [Speed]              │

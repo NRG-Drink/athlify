@@ -171,15 +171,32 @@ In short:
 ## List pages
 
 Activities, Events, Body-Stats and the Dashboard keep their controls in one
-**view bar** of four chips, so the data starts right under the header.
+**view bar** of a views line and three chips, so the data starts right under the
+header.
 
-- **Chips**, always in this order: the saved view ("Ansicht", on the Dashboard
-  "Preset"), "Zeitraum", "Filter" and "Darstellung". Each names its setting in
-  `fg.muted` and its value semibold. A set chip has a `brand.subtle` fill.
+- **Views line**, above the chips: a segmented track (`bg.muted`) with one button
+  per saved view, then an arrow and "+" for a new view. Each view has a dot in
+  its tag colour, derived from its id; the chosen one has that colour's subtle
+  fill and a border, and `aria-pressed`. While the number keys are on, the first
+  nine show their digit (not on the phone). The line never wraps or scrolls:
+  what does not fit is under the arrow, which names how many ("+2"); the chosen
+  view is always shown.
+  - **Changed view.** The chosen button carries "✱" and is named "…, geändert";
+    "Speichern" and "Verwerfen" appear beside the line (below it on the phone).
+  - **Undo.** Save, Delete, Discard and a switch that loses settings act at once
+    without a dialog; a line below says what happened and offers "Rückgängig"
+    until the next such action. It has no timeout.
+  - **View list** under the arrow: "Keine Ansicht", one row per view with a grip
+    handle on its left (drag, or ↑ and ↓), then Umbenennen, Kopieren and Löschen
+    for the chosen view and the checkbox "Zahlentasten 1–9". The colour is not
+    chosen by the user, and there are no sorting modes.
+  - Naming a new view, and renaming one, happen in place: Enter stores, Escape
+    leaves the field.
+- **Chips**, always in this order: "Zeitraum", "Filter" and "Darstellung". Each
+  names its setting in `fg.muted` and its value semibold. A set chip has a
+  `brand.subtle` fill.
 - **Contents.** A chip opens a `FilterPopover`: a popover from `sm`, a bottom
   sheet on the phone, both closing with "Fertig".
-  - The view chip lists the saved views with "no view", New, Copy, Save, Reset
-    and Delete; every choice closes it.
   - "Zeitraum" holds the quick periods (Dashboard), "Von", "Bis" and "Seit
     Jahresbeginn".
   - "Filter" holds search, types, equipment, tags and, on the Dashboard, the
@@ -187,15 +204,11 @@ Activities, Events, Body-Stats and the Dashboard keep their controls in one
     can be removed there.
   - "Darstellung" holds grouping and layout (Dashboard), the columns and Full
     width.
-- **Changed view.** The view chip carries a dot, "geändert" is announced, and
-  Save and Reset appear beside the chips (above them on the phone).
-- **Row from `sm`:** chips, then Save and Reset while changed, then the page
-  actions with the primary action last. From `lg` it is one line: only the view
-  name gives way, and below `xl` Save and the add button show their icons only.
+- **Row from `sm`:** chips, then the page actions with the primary action last.
+  From `lg` it is one line, and below `xl` the add button shows its icon only.
   Wahoo, like the view toggle, is an icon at every width: the page is at most
   `7xl` wide, so more labels would cut the chips off.
-- **Dock on the phone:** a bar fixed to the bottom with the four chips in equal
-  places and the primary action; the view toggle and Wahoo sit in the header.
+- **Dock on the phone:** a bar fixed to the bottom with the three chips and the primary action; the view toggle and Wahoo sit in the header.
   The page reserves the dock's height, toasts appear above it, and it respects
   the safe area.
 - **Below the bar** grid lists show `GridToolbar` (count and the actions for
@@ -509,7 +522,7 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ViewBar` (`components/view-bar/`) | The four chips of a data page with the saved-view dialogs and the phone dock. A page passes each chip's value, whether it is set and its contents. `ToggleChips`, `ChipGroup`, `ColumnChoices` and `FullWidthChoice` are the parts of those contents. |
+| `ViewBar` (`components/view-bar/`) | The views line and the three chips of a data page, with the phone dock. A page passes each chip's value, whether it is set and its contents. `ToggleChips`, `ChipGroup`, `ColumnChoices` and `FullWidthChoice` are the parts of those contents. |
 | `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: date range, search, page filters, the column header filters, columns and Full width. |
 | `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the layout's `header` or `primary` slot, beside the chips or in the phone header and dock. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |

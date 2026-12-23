@@ -320,6 +320,11 @@ fails the suite, but it does not prove a migration applies to PostgreSQL.
 - `updateSavedView` changes a Saved view by id and optionally its name in the
   same save, so a rename is not mistaken for a new view; a taken name is reported as
   `NAME_TAKEN` (also for a concurrent unique violation).
+- A Saved view has a `Position` in the user's order of its scope, not part of
+  the schema or the payload. `savedViews` sorts by it, then by creation, so rows
+  from before the column keep their order; a new view gets the highest position
+  plus one. `reorderSavedViews` writes the positions of the listed ids and puts
+  the rest after them; unknown, repeated and foreign ids are ignored.
 - `InitialSavedViews` copies the six Initial presets into a new user's Saved
   views in the same transaction that creates the user (`createUser` and the
   development provisioner); the migration `SeedInitialDashboardViews` did so
