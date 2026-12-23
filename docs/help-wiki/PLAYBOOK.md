@@ -253,7 +253,7 @@ when [PR 363](https://github.com/NRG-Drink/athlify/pull/363) is merged.
 | --- | --- | --- |
 | The full explanation | A **link** to its home | The default |
 | The signpost, or a warning needed in several places | A **shared block**: an MDX file in `help/src/partials/`, imported by the page, with the page's words passed in | At most five sentences, **no headings** |
-| A label or a hint the app already has | A **generated text** from the app's `en.json` | English app texts only |
+| A label or a hint the app already has | A **generated text** from the app's own texts | English; labels also with the German name |
 
 The limits come from a test build with the installed Starlight version, not from
 taste. A heading inside a shared block is missing from "On this page", and the
@@ -304,7 +304,7 @@ it must be said plainly on that page, outside a `<details>` block.
 | --- | --- | --- |
 | Sign in | Task | Sign in, **then the language**, then the first password, the five areas. Exists in [PR 373](https://github.com/NRG-Drink/athlify/pull/373), which puts the language last. **Surprises:** the sign-in page is German, and so is a new account unless the administrator chose otherwise, so these steps give the German labels beside the English ones; after several failed attempts you have to wait; there is no reset by email. |
 | A tour of Athlify | Overview | Per area one picture, three sentences and one link. Ends with First steps. |
-| First steps | Task | A checklist from empty to useful: check types and tags, add your bikes, connect Wahoo or add a ride, enter a first measurement, open the Dashboard with **All data**. Each item is one sentence and a link. |
+| First steps | Task | A checklist from empty to useful: check types and tags, add your bikes, connect Wahoo or add a ride, enter a first measurement, open the Dashboard with **All data**. Each item is one sentence and a link. **Surprises:** connect Wahoo before typing old rides, or both exist; the Dashboard starts with the last 42 days, so older rides seem to be missing. |
 | On your phone | Task | Starts with "Did my ride arrive, and what did it add?": synchronize, find the ride, look at the Dashboard. Then the menu button and its due badge, where the filters are, and which columns are hidden. **Surprise:** the table hides elevation gain, speed and bike on a small screen; how to show them. |
 
 ### Connect your data
@@ -313,7 +313,7 @@ it must be said plainly on that page, outside a `<details>` block.
 | --- | --- | --- |
 | Overview | Overview | Rides from Wahoo devices and apps, or by hand. Which values come along. Not possible: other platforms, file import. No Wahoo button means the server is not set up for it: ask the administrator. **Surprises:** rides never arrive by themselves, you synchronize; imported rides have no bike; Wahoo does not share rides from other apps. |
 | Connect Wahoo | Task | Why you need your own Wahoo app, the redirect address, client ID and secret, connect, check the connection, change or delete the credentials, disconnect. A table of the messages and what to do. |
-| Import your rides | Task | Synchronize from Activities or Settings, the four choices for a possible duplicate, skipped rides, assigning bikes afterwards. **Surprises:** linking and **Never import** cannot be undone; a ride is imported once and never updated; a deleted ride does not come back. |
+| Import your rides | Task | Synchronize from Activities or Settings, the four choices for a possible duplicate, skipped rides, assigning bikes afterwards. **Surprises:** a very similar ride is already set to **Link** when the dialog opens, and linking and **Never import** cannot be undone, so check each one before confirming; new rides cannot be picked one by one, and the first time they are your whole Wahoo history; a ride is imported once and never updated; a deleted ride does not come back. |
 
 The Wahoo import has only been tested against a stand-in. Until someone has used
 it with Wahoo itself, both task pages say so in a note, and the steps on Wahoo's
@@ -343,7 +343,7 @@ site are described by goal, not by button.
 
 | Page | Type | Covers |
 | --- | --- | --- |
-| Overview | Overview | Bikes, gadgets, maintenance; picture opens the showroom, name opens the form; what the status words mean; the badge in the navigation. |
+| Overview | Overview | Bikes, gadgets, maintenance; picture opens the showroom, name opens the form; what the status words mean; the badge in the navigation. **Surprise:** a maintenance interval needs a bike or gadget first. |
 | Bikes and gadgets | Task | Add and edit, photo rules and retry, mounting from both sides, take out of service or delete. Showroom figures: age, distance, moving time, price. The preview card in the tables. **Surprise:** out of service keeps everything; deleting takes the bike off all its rides and events, and removes its photo and intervals. |
 | Maintenance | Task | Interval by distance, by days or both, log a service, due and due soon, inactive intervals. **Surprises:** only the latest service is kept, there is no service history; rides on the day of the service do not count towards the next one. |
 | How distance is counted | Explanation | Only rides that name the bike or gadget count. Example with a chain moved between two bikes. **Surprises:** mounting a gadget does not change earlier rides; there is no total per year. |
@@ -353,7 +353,7 @@ site are described by goal, not by button.
 | Page | Type | Covers |
 | --- | --- | --- |
 | Body-Stats | Task | Add a measurement, the chart and its grouping, the table signpost, generated columns. **Surprises:** **Add measurement** saves at once with the latest values; the very first one is a placeholder of 1 kg and 0 % that the chart shows until you correct it; every value needs a number, so a simple scale leaves 0 % body fat in the chart. |
-| Events | Task | What events are for, add an event, type and colour, period, link to a bike or gadget, where it shows on the Dashboard, the table signpost, generated columns. **Surprise:** deleting happens at once, without a question. |
+| Events | Task | What events are for, add an event, type and colour, period, link to a bike or gadget, where it shows on the Dashboard, the table signpost, generated columns. **Surprises:** deleting happens at once, without a question; the table is in the order of adding, not of dates. |
 
 ### Tables, filters and views
 
@@ -380,6 +380,14 @@ installing the server and belongs to the installation guide.
 
 ## 8. Writing rules
 
+Four pages set the style, approved on 23 December 2026. Read the one of the same
+kind before writing a new page:
+
+- several short tasks: [Sign in for the first time](../../help/src/content/docs/getting-started/index.mdx)
+  and [Manage users](../../help/src/content/docs/settings/manage-users.mdx);
+- an overview: [A tour of Athlify](../../help/src/content/docs/getting-started/tour.mdx);
+- an area on a single page: [Events](../../help/src/content/docs/events.mdx).
+
 - Address the reader as "you", in the present tense, in plain English for
   non-native readers. Aim at sentences below 20 words.
 - **Labels exactly as in the app**, in bold: **Add activity**. Use the label
@@ -403,7 +411,8 @@ installing the server and belongs to the installation guide.
 - An image is there to help the reader **find or recognise** something. A step
   that says "Select **Save**" needs none.
 - Overview pages show the whole screen; task pages show a part of it. One to
-  three images per page, none on reference pages.
+  three images per page, none on reference pages. The tour is the exception: one
+  image per area and one of the phone.
 - "On your phone" and the tour show phone images too.
 - Images are generated, never taken by hand, and show only sample data.
 - No text of the page may exist only in the image.
@@ -478,8 +487,8 @@ usable help early, and **shared topics before the pages that point to them**.
 | Wave | Content | Issue | Waits for |
 | --- | --- | --- | --- |
 | 0 | Merge the screenshot script, the skills and the tooling of [chapter 13](#in-place) | [#354](https://github.com/NRG-Drink/athlify/issues/354) | PR 373 |
-| 1 | Home, Getting started with the tour, and one Overview for each area, with Body-Stats and Events in a short form | [#355](https://github.com/NRG-Drink/athlify/issues/355) | Wave 0 |
-| 2 | Connect your data, Your account, Tags and types, Manage users | [#355](https://github.com/NRG-Drink/athlify/issues/355) | Wave 0 |
+| 1 | Home, Getting started with the tour, Connect Wahoo and Import your rides, because First steps leads there, and one Overview for each area, with Body-Stats and Events in a short form. **On your phone** follows after PR 363. | [#355](https://github.com/NRG-Drink/athlify/issues/355) | Wave 0 |
+| 2 | Your account, Tags and types, Manage users | [#355](https://github.com/NRG-Drink/athlify/issues/355) | Wave 0 |
 | 3 | Tables, filters and views | new | PR 363 |
 | 4 | Dashboard, Activities | new, [#356](https://github.com/NRG-Drink/athlify/issues/356) | Wave 3 |
 | 5 | Garage | [#357](https://github.com/NRG-Drink/athlify/issues/357) | Wave 1 |
@@ -490,6 +499,15 @@ can follow wave 1: from then on every area has a page. Wave 1 describes what an
 area is for and names no filter or view controls, so PR 363 changes only its
 images. A page that is not written yet stays out of the sidebar and is not
 linked: "This page is being written" costs trust.
+
+**State on 23 December 2026:** all 34 pages are written, against the app before PR 363, because waiting would
+have left half of the wiki empty. When PR 363 is merged:
+
+1. The help build stops at every page that names a control it removes: seven pages, from "Views & filters" to
+   "Columns". The type check of `src/e2e` stops at the screenshot steps in the same way.
+2. Two pages need a look although they build: "Saved views and presets", because a preset then also keeps charts
+   and columns, and "Charts and the overview table", which says that it does not.
+3. Take all screenshots again.
 
 ## 13. Tooling and skills: review and suggestions
 
@@ -509,11 +527,12 @@ structure, shared content, and checks that notice when the app moves on.
 | `help-plan` | Starts from this playbook: the page's row in [chapter 7](#7-what-each-page-covers), its type, surprises, shared topics and reading situation. |
 | `help-page` | Follows the skeleton and budget of the page type, takes labels from the app, links shared topics instead of explaining them again. "Common questions" only on task and explanation pages. |
 | `code-review`, `AGENTS.md` | Ask for the help page and its row here when user-facing behaviour changes. |
-| `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. |
+| `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. `germanFirst` puts the German label in front. |
 | `<ColumnReference area="…" />` | Lists the columns of a table, see [chapter 6](#generated-reference-tables). |
 | Sidebar | Knows every section of [chapter 4](#4-site-map) and shows one as soon as it has a page. All but the current one are collapsed. |
-| Help build | Also runs when the app's `en.json` changes, on pull requests and for publishing. |
-| Screenshots | `viewport: phone` in `shots.ts` takes an image at phone size. |
+| Help build | Also runs when the app's texts change, on pull requests and for publishing. |
+| `help/src/partials/` | Shared blocks: `new-row.mdx` for an add button that saves at once, `wahoo-untested.mdx` for the note on the two Wahoo pages. |
+| Screenshots | In `shots.ts`, `viewport: phone` takes an image at phone size `account: administrator` shows what only an administrator sees, and `signedOut` a first visit. |
 
 ### Still suggested
 
@@ -527,6 +546,8 @@ structure, shared content, and checks that notice when the app moves on.
 | Route check | A front matter field `appRoutes` per page, and a script that compares it with `src/frontend/athlify/src/navigation/paths.ts`. A new route without a page fails. Exceptions: `/` and `/setup`. Add `paths.ts` to the path filter of `ci-cd.help-test.yml` with it. | Should |
 | Numbered marks | An optional list of elements in `shots.ts` that get a number in the image, for the annotated overview pictures. | Should |
 | Wahoo screens | The throwaway stack shows the credentials form, but nothing answers as Wahoo, so the connected state and the import dialog cannot be captured. Add a stand-in, or write these pages without those images. | Before wave 2 |
+| Stable table images | Two runs of the same app can differ by one faint pixel row, the dotted line under the column headers. Keep the old file when no difference is visible. | Should |
+| Readable images | A whole window shrinks to half its size in the text column. Let the reader enlarge an image, for example with `starlight-image-zoom`, or capture smaller parts. | Should |
 | Unused images | Fail when an image is in no page. | Could |
 | Redirects | Use Astro's `redirects` when a page moves. | When needed |
 
@@ -549,6 +570,7 @@ problem. A page warns about them until they are fixed, then the sentence goes.
 | The first measurement is saved as 1 kg and 0 %, and all five body values are mandatory | Let body values be empty. Showing missing data as a real value is what Luca dislikes most. |
 | **Add activity** saves a ride of 0 km at once | Leave it out of the totals until it is filled in, or ask first. |
 | Deleting an event does not ask | Ask, as everywhere else. |
+| The Events table opens in the order of adding | Newest first, like the other tables. The [concept](../concept/CONCEPT.md#37-events) says chronological. |
 | Adding or unmerging an original drops corrections to the merged activity | Warn before it happens, as the reset does. |
 | The Events table offers filters for ID and equipment, which the query ignores | Remove or implement them. Found by reading the code, not tried in the app. |
 | No distance per bike and period | Add the bike filter to the Dashboard. The concept describes it as "follows later". |

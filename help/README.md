@@ -29,7 +29,7 @@ Structure, page types and the content of each page are decided in the
 - Pages are Markdown or MDX files in `src/content/docs/`. Every folder there is
   one sidebar section, configured in `astro.config.mjs`. A section appears in the
   sidebar with its first page.
-- Button names and column lists come from the app's English texts
+- Button names and column lists come from the app's texts
   ([`en.json`](../src/frontend/athlify/src/i18n/locales/en.json)), in MDX pages:
 
   ```mdx
@@ -41,7 +41,8 @@ Structure, page types and the content of each page are decided in the
   <ColumnReference area="events" />
   ```
 
-  The build fails when the app no longer has a text.
+  The build fails when the app no longer has a text. `<Ui k="…" germanFirst />`
+  prints the German label followed by the English one.
 - Text that several pages carry is an MDX file in `src/partials/`, without
   headings.
 - Write internal links with the base path, for example
@@ -103,7 +104,8 @@ One command regenerates every image in `src/assets/screenshots/`. Run it in the
 repository root, with Docker running, the .NET SDK and PowerShell 7:
 
 ```bash
-pwsh scripts/screenshots.ps1
+pwsh scripts/screenshots.ps1                   # every image
+pwsh scripts/screenshots.ps1 dashboard garage  # only these
 ```
 
 The images are not taken by hand. The command drives a real browser with
@@ -121,7 +123,9 @@ The images are not taken by hand. The command drives a real browser with
 
 The window is 1440x900, the app is in English and dark mode, and the browser's
 clock is set to the demo date. The photos behind the sign-in page are replaced
-by a plain colour. Unchanged screens give byte-identical files.
+by a plain colour. Most unchanged screens give byte-identical files. Images with
+a table can differ invisibly in the dotted line under the column headers; discard
+such a change with `git restore`.
 
 An entry is all a new image needs:
 
@@ -130,7 +134,9 @@ An entry is all a new image needs:
 ```
 
 `prepare` holds the steps before the capture, `crop` picks one element and
-`clip` a rectangle. `viewport: phone` takes the image at phone size. The demo account and demo date are in
+`clip` a rectangle. `viewport: phone` takes the image at phone size, and
+`account: administrator` signs in as the administrator, and `signedOut` shows a
+first visit. The demo account and demo date are in
 [`demo.ts`](../src/e2e/screenshots/demo.ts), the drawn pictures in
 [`pictures.ts`](../src/e2e/screenshots/pictures.ts).
 
@@ -152,10 +158,10 @@ Sidebar section labels are translated with a `translations` entry per section.
 The site describes the released app, so it is published from `main`:
 
 - [`ci-cd.help-test.yml`](../.github/workflows/ci-cd.help-test.yml) builds it on
-  every pull request that changes `help/` or the app's `en.json`.
+  every pull request that changes `help/` or the app's texts.
 - [`ci-cd.help-publish.yml`](../.github/workflows/ci-cd.help-publish.yml) builds
   and deploys it on every push to `main` that changes `help/` or the app's
-  `en.json`. It can also be started by hand from `main`.
+  texts. It can also be started by hand from `main`.
 
 The site does not wait for the app release. If the release fails, the site can
 describe features that no image contains until the release is fixed.

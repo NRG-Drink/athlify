@@ -64,7 +64,7 @@ request into `main`.
 ## Implementation Notes
 
 - `help/` is a standalone npm package, outside the application image. Its only
-  dependency on the application is `en.json`, from which it takes labels and
-  column descriptions, so a build needs the whole repository.
+  dependency on the application are the texts in `src/i18n/locales/`, from which
+  it takes labels and column descriptions, so a build needs the whole repository.
 - Commands, writing rules and deployment are described in
   [`help/README.md`](../../../help/README.md).

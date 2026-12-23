@@ -67,8 +67,8 @@ example that deleting an event does not ask first.
 ## Order of work
 
 1. Foundation: PR 373, sidebar, components
-2. Home, Getting started and one Overview per area; then the app can link to it
-3. Wahoo, account, tags, users
+2. Home, Getting started, Wahoo and one Overview per area; then the app can link to it
+3. Account, tags, users
 4. Tables, filters and views, **after PR 363**, which replaces those controls
 5. Dashboard and Activities
 6. Garage
@@ -96,6 +96,6 @@ section at once, and a cold reader for finished pages.
 ## Your decisions
 
 A second persona for newcomers, German names or pages, the wording of the
-"no documentation website" non-goal, a test with a real Wahoo account, and seven
+"no documentation website" non-goal, a test with a real Wahoo account, and eight
 places where [fixing the app](PLAYBOOK.md#better-fixed-than-explained) beats
 explaining it. [More](PLAYBOOK.md#14-open-decisions)

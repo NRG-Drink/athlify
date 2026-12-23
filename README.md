@@ -110,8 +110,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
 
 [`help/`](help/README.md) holds the public user wiki, published to
 <https://nrg-drink.github.io/athlify/>. It explains how to use the app; the
-documents in `docs/` are for people who build and run it. Its pages are still
-being written, following the [help wiki playbook](docs/help-wiki/PLAYBOOK.md)
+documents in `docs/` are for people who build and run it. Its structure and
+writing rules are in the [help wiki playbook](docs/help-wiki/PLAYBOOK.md)
 ([summary](docs/help-wiki/SUMMARY.md)).
 
 ## Getting Started & Installation
