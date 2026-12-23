@@ -1,5 +1,8 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.SavedViews;
+using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Athlify.Model.SavedViews;
 using static Athlify.Api.Tests.GraphQl;
 using static Athlify.Api.Tests.SavedViewGraphQl;
@@ -310,5 +313,117 @@ public class SavedViewTests : WebApiTestBase
         var update = await PostAsync(anonymous, UpdateMutation, new { id, input = UpdateInput() });
 
         await Assert.That(ErrorCodes(update)).Contains(DomainErrors.NotAuthenticatedCode);
+    }
+
+    [Test]
+    public async Task ViewsStoredBeforeTheOrderExistedStayInCreationOrder()
+    {
+        var client = await CreateUserClientAsync();
+        foreach (var name in new[] { "First", "Second", "Third" })
+        {
+            await SaveAsync(client, Input(name: name));
+        }
+
+        await ResetPositionsAsync();
+
+        await Assert.That(Names(await ListAsync(client))).IsEqualTo("First,Second,Third");
+    }
+
+    [Test]
+    public async Task ReorderStoresTheOrderOfTheList()
+    {
+        var client = await CreateUserClientAsync();
+        var first = await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        var third = await SaveViewAsync(client, "Third");
+
+        var reordered = await ReorderAsync(client, [third, first, second]);
+
+        await Assert.That(Names(reordered)).IsEqualTo("Third,First,Second");
+        await Assert.That(Names(await ListAsync(client))).IsEqualTo("Third,First,Second");
+    }
+
+    [Test]
+    public async Task ANewViewFollowsAReorderedList()
+    {
+        var client = await CreateUserClientAsync();
+        var first = await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        await ReorderAsync(client, [second, first]);
+
+        await SaveViewAsync(client, "Third");
+
+        await Assert.That(Names(await ListAsync(client))).IsEqualTo("Second,First,Third");
+    }
+
+    [Test]
+    public async Task SavingAnExistingViewAgainKeepsItsPlace()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveViewAsync(client, "First");
+        await SaveViewAsync(client, "Second");
+
+        await SaveAsync(client, Input(name: "First", data: new { query = "new" }));
+
+        await Assert.That(Names(await ListAsync(client))).IsEqualTo("First,Second");
+    }
+
+    [Test]
+    public async Task ReorderPutsUnlistedViewsLastAndIgnoresRepeatedAndUnknownIds()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        await SaveViewAsync(client, "Third");
+        var fourth = await SaveViewAsync(client, "Fourth");
+        var deleted = await SaveViewAsync(client, "Deleted");
+        await DataAsync(client, DeleteMutation, new { id = deleted });
+
+        var reordered = await ReorderAsync(client, [fourth, deleted, second, fourth]);
+
+        await Assert.That(Names(reordered)).IsEqualTo("Fourth,Second,First,Third");
+    }
+
+    [Test]
+    public async Task ReorderChangesNoViewOfAnotherUserOrScope()
+    {
+        var luca = await CreateUserClientAsync("luca@example.com");
+        var mia = await CreateUserClientAsync("mia@example.com");
+        var first = await SaveViewAsync(luca, "First");
+        var second = await SaveViewAsync(luca, "Second");
+        var weekly = (await SaveAsync(luca, Input(name: "Weekly", scope: "DASHBOARD"))).GetProperty("id").GetString();
+        await SaveAsync(luca, Input(name: "Monthly", scope: "DASHBOARD"));
+
+        var miasResult = await ReorderAsync(mia, [second, first]);
+        await ReorderAsync(luca, [weekly, second]);
+
+        await Assert.That(miasResult.Count).IsEqualTo(0);
+        await Assert.That(Names(await ListAsync(luca))).IsEqualTo("Second,First");
+        await Assert.That(Names(await ListAsync(luca, "DASHBOARD"))).IsEqualTo("Weekly,Monthly");
+    }
+
+    [Test]
+    public async Task AnonymousReorderIsRejected()
+    {
+        var anonymous = Factory.CreateClient();
+
+        var reorder = await PostAsync(anonymous, ReorderMutation, new { scope = "EVENTS", ids = Array.Empty<string>() });
+
+        await Assert.That(ErrorCodes(reorder)).Contains(DomainErrors.NotAuthenticatedCode);
+    }
+
+    private static async Task<string?> SaveViewAsync(HttpClient client, string name) =>
+        (await SaveAsync(client, Input(name: name))).GetProperty("id").GetString();
+
+    private async Task ResetPositionsAsync()
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        foreach (var view in await db.SavedViews.IgnoreQueryFilters().ToListAsync())
+        {
+            view.Position = 0;
+        }
+
+        await db.SaveChangesAsync();
     }
 }

@@ -33,6 +33,10 @@ public static class SavedViewGraphQl
         mutation($id: ID!, $input: SavedViewUpdateInput!) { updateSavedView(id: $id, savedView: $input) { {{Fields}} } }
         """;
 
+    public static readonly string ReorderMutation = $$"""
+        mutation($scope: SavedViewScope!, $ids: [ID!]!) { reorderSavedViews(scope: $scope, ids: $ids) { {{Fields}} } }
+        """;
+
     public static object UpdateInput(int version = 1, object? data = null, string? name = null) => new
     {
         name,
@@ -54,6 +58,13 @@ public static class SavedViewGraphQl
 
     public static async Task<JsonElement> SaveAsync(HttpClient client, object input) =>
         (await DataAsync(client, SaveMutation, new { input })).GetProperty("saveSavedView");
+
+    public static async Task<IReadOnlyList<JsonElement>> ReorderAsync(
+        HttpClient client, IEnumerable<string?> ids, string scope = "ACTIVITIES") =>
+        (await DataAsync(client, ReorderMutation, new { scope, ids })).GetProperty("reorderSavedViews").EnumerateArray().ToList();
+
+    public static string Names(IEnumerable<JsonElement> views) =>
+        string.Join(",", views.Select(v => v.GetProperty("name").GetString()));
 
     public static async Task<IReadOnlyList<JsonElement>> ListAsync(HttpClient client, string scope = "ACTIVITIES") =>
         (await DataAsync(client, ListQuery, new { scope })).GetProperty("savedViews").EnumerateArray().ToList();

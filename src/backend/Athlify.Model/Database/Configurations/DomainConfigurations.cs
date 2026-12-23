@@ -60,6 +60,7 @@ public class SavedViewConfiguration : IEntityTypeConfiguration<SavedView>
         builder.Property(v => v.Scope).HasMaxLength(MaxScopeLength);
         builder.Property(v => v.Name).HasMaxLength(SavedView.MaxNameLength);
         builder.Property(v => v.Data).HasColumnType("jsonb");
+        builder.Property(v => v.Position).HasDefaultValue(0);
         builder.HasIndex(v => new { v.UserId, v.Scope, v.Name }).IsUnique();
     }
 }

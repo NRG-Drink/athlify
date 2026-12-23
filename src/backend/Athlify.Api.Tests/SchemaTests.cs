@@ -96,6 +96,8 @@ public class SchemaTests : WebApiTestBase
         await Assert.That(sdl).Contains("enum SavedViewScope {\n  ACTIVITIES\n  EVENTS\n  BODY_STATS\n  DASHBOARD\n}");
         await Assert.That(sdl).Contains("savedViews(scope: SavedViewScope!): [SavedView!]!");
         await Assert.That(sdl).Contains("updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView");
+        await Assert.That(sdl).Contains("reorderSavedViews(scope: SavedViewScope!, ids: [ID!]!): [SavedView!]!");
+        await Assert.That(savedView).DoesNotContain("\n  position:");
     }
 
     [Test]
