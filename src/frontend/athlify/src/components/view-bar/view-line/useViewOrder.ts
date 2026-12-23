@@ -40,16 +40,16 @@ export function useViewOrder(
   const list = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<{ id: string; ids: string[] } | null>(null)
   const listeners = useRef<AbortController | null>(null)
-  const movedByKey = useRef<string | null>(null)
+  const handleThatLostFocus = useRef<string | null>(null)
   const storedIds = items.map(({ id }) => id)
 
   useEffect(() => () => listeners.current?.abort(), [])
 
-  // Moving a row in the document takes the focus from its handle.
-  useLayoutEffect(() => {
-    if (movedByKey.current === null) return
-    list.current?.querySelector<HTMLElement>(`[data-view-handle="${movedByKey.current}"]`)?.focus()
-    movedByKey.current = null
+  useLayoutEffect(function focusMovedHandle() {
+    const id = handleThatLostFocus.current
+    if (id === null) return
+    list.current?.querySelector<HTMLElement>(`[data-view-handle="${id}"]`)?.focus()
+    handleThatLostFocus.current = null
   })
 
   const onKeyDown = (id: string, event: KeyboardEvent) => {
@@ -58,7 +58,7 @@ export function useViewOrder(
     event.preventDefault()
     const place = storedIds.indexOf(id) + step
     if (place < 0 || place >= storedIds.length) return
-    movedByKey.current = id
+    handleThatLostFocus.current = id
     void onReorder(movedTo(storedIds, id, place))
   }
 
