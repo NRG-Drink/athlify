@@ -43,8 +43,28 @@ h3,
   font-family: 'Barlow Semi Condensed', var(--__sl-font);
 }
 
+/* Starlight sizes the menu and the table of contents with one value; here each has its own. */
 :root {
+  --sl-sidebar-width: 20.5rem;
+  --sl-content-width: 51rem;
+  --help-toc-width: 14.5rem;
   --starlight-image-zoom-backdrop-bg: var(--sl-color-black);
+}
+
+@media (min-width: 72rem) {
+  :root[data-has-sidebar][data-has-toc] :is(.header, .main-pane, .right-sidebar-container) {
+    --sl-sidebar-width: var(--help-toc-width);
+  }
+}
+
+.sidebar-pane {
+  scrollbar-color: var(--sl-color-gray-5) transparent;
+  scrollbar-width: thin;
+}
+
+/* Browsers show the address of a link in the lower left corner, on top of the last entries. */
+.sidebar-content {
+  padding-bottom: 3.5rem;
 }
 
 .sl-markdown-content img {
