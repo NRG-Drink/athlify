@@ -1,0 +1,89 @@
+---
+title: HTTPS and other devices
+description: Open Athlify on your phone or from outside with a domain and HTTPS, and why plain HTTP signs you out.
+sidebar:
+  order: 2
+---
+
+import ServerFile from '../../../components/ServerFile.astro'
+
+After the installation, only the computer itself can open Athlify. For your phone or for other people, the
+server needs an address with HTTPS.
+
+HTTPS is not optional. Over plain HTTP, the browser does not keep your sign-in, and you are signed out as
+soon as you reload the page. The only exception is `http://localhost`.
+
+## With your own domain
+
+The easiest way is to let [Caddy](https://caddyserver.com/) stand in front of Athlify. It gets the certificate and renews it
+by itself.
+
+**You need**
+
+- a domain or subdomain, such as `athlify.example.com`, that points to your server;
+- the ports 80 and 443 of your server open to the internet, and not used by anything else.
+
+**Steps**
+
+1. Download [docker-compose.override.yaml](/athlify/docker-compose.override.yaml) into the same folder.
+   Docker Compose reads it together with the first file.
+
+   <details>
+   <summary>Show the file</summary>
+
+   <ServerFile name="docker-compose.override.yaml" />
+
+   </details>
+
+2. Add your domain to the file `.env`:
+
+   ```ini title=".env"
+   ATHLIFY_DOMAIN=athlify.example.com
+   ```
+
+3. Start again:
+
+   ```bash
+   docker compose up -d --wait
+   ```
+
+4. Open `https://` and your domain. The first time, the certificate can take a minute.
+
+:::caution
+Athlify can now be reached from the internet. Use long passwords, and
+[install updates](/athlify/host/update-and-backup/).
+:::
+
+## With a proxy that you already have
+
+Do not use the second file. Instead:
+
+1. Let your proxy forward to `http://127.0.0.1:8080` on the same computer. It must handle HTTPS and pass on
+   the header `X-Forwarded-For`.
+2. In `docker-compose.yaml`, add this line under `environment` of the service `app`:
+
+   ```yaml
+         ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+   ```
+
+3. Run `docker compose up -d --wait`.
+
+Without this line, all people seem to come from the same address. After too many wrong passwords from one of them,
+nobody can sign in for a while.
+
+Use the line only with exactly one proxy, and leave the port closed to others, as it is in the file.
+
+## Common questions
+
+### I am signed out every time I reload the page.
+
+You opened Athlify over plain HTTP. Use the address with HTTPS, or `http://localhost` on the server itself.
+
+### There is no certificate.
+
+Check that the domain points to your server and that ports 80 and 443 are open.
+`docker compose logs proxy` shows what went wrong.
+
+### Can search engines find my server?
+
+Athlify asks them not to list it. Nobody sees data without signing in.

@@ -6,8 +6,8 @@ import starlightLinksValidator from 'starlight-links-validator'
 const pageExists = (path) => existsSync(new URL(`./src/content/docs/${path}`, import.meta.url))
 
 /** A sidebar entry appears with its first page, so the site never lists an empty one. */
-const section = (label, directory) =>
-  pageExists(directory) ? [{ label, collapsed: true, items: [{ autogenerate: { directory } }] }] : []
+const section = (label, directory, badge) =>
+  pageExists(directory) ? [{ label, badge, collapsed: true, items: [{ autogenerate: { directory } }] }] : []
 const page = (label, slug) =>
   pageExists(`${slug}.md`) || pageExists(`${slug}.mdx`) ? [{ label, slug }] : []
 
@@ -37,6 +37,7 @@ export default defineConfig({
         ...section('Settings and account', 'settings'),
         ...page('Terms', 'terms'),
         ...page('FAQ', 'faq'),
+        ...section('Host Athlify', 'host', 'Server'),
       ],
       // Previous and next links would only repeat the sidebar label "Overview".
       pagination: false,

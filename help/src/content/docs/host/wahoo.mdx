@@ -1,0 +1,59 @@
+---
+title: Switch on Wahoo
+description: Set the encryption key that lets people on your server connect their Wahoo account.
+sidebar:
+  order: 4
+---
+
+import Ui from '../../../components/Ui.astro'
+
+People on your server can import rides from Wahoo when Athlify has an encryption key. With it, Athlify protects
+their Wahoo access in the database. Without it, they see <Ui k="wahoo.keyMissing.title" /> in their settings.
+
+## Set the key
+
+1. Create a key. On Linux and macOS:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+   On Windows, in PowerShell:
+
+   ```powershell
+   $bytes = New-Object byte[] 32
+   [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   [Convert]::ToBase64String($bytes)
+   ```
+
+2. Add it to the file `.env`:
+
+   ```ini title=".env"
+   WAHOO_ENCRYPTION_KEY=your key
+   ```
+
+3. Start again:
+
+   ```bash
+   docker compose up -d --wait
+   ```
+
+:::caution
+Keep this key and never change it. With another key, everyone has to enter their Wahoo credentials and connect again.
+The rides stay.
+:::
+
+## What each person does
+
+The key is for the whole server. Everyone then connects their own Wahoo account, see
+[Connect Wahoo](/athlify/connect-your-data/connect-wahoo/).
+
+They need the address of your server for that. With another address than `http://localhost`, it must be
+[HTTPS](/athlify/host/https/).
+
+## Common questions
+
+### The settings still say that Wahoo is not enabled.
+
+The key must be exactly 32 random bytes in Base64, as the commands above print it. Check for missing characters, and
+start again.

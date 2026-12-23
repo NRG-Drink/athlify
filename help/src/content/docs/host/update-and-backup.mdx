@@ -1,0 +1,93 @@
+---
+title: Update and back up
+description: Save the database, install a new version, restore a backup and move Athlify to another server.
+sidebar:
+  order: 3
+---
+
+Your rides exist only in the database of your server. Make a backup regularly, and always before an update.
+
+Run all commands in the folder with `docker-compose.yaml`.
+
+## Back up
+
+```bash
+docker compose exec db pg_dump -U athlify -Fc -f /tmp/athlify.dump athlify
+docker compose cp db:/tmp/athlify.dump athlify.dump
+```
+
+The file `athlify.dump` now holds everything: accounts, rides, bikes, photos and settings. Athlify can keep
+running meanwhile.
+
+Copy it to another device, together with the file `.env`. Give it a name with the date, because the next
+backup writes over it.
+
+:::caution
+The backup contains the personal data of everyone on your server. Keep it as safe as the server.
+:::
+
+## Update
+
+1. Make a backup.
+2. Read what is new on the
+   [release page](https://github.com/NRG-Drink/athlify/releases).
+3. Get the new version and start it:
+
+   ```bash
+   docker compose pull
+   docker compose up -d --wait
+   ```
+
+Athlify adapts the database by itself at the first start. After that, **an older version may no longer work
+with it**. To go back, you need the backup.
+
+### Stay on one version
+
+Without a setting, you get the latest release. To decide yourself when to change, add the version to the file
+`.env`:
+
+```ini title=".env"
+ATHLIFY_VERSION=0.1.0
+```
+
+## Restore a backup
+
+:::caution
+This replaces everything in the database with the state of the backup. What was entered since then is lost.
+:::
+
+1. Put `athlify.dump` into the folder.
+2. Stop Athlify, restore, and start again:
+
+   ```bash
+   docker compose stop app
+   docker compose cp athlify.dump db:/tmp/athlify.dump
+   docker compose exec db pg_restore -U athlify -d athlify --clean --if-exists /tmp/athlify.dump
+   docker compose up -d --wait
+   ```
+
+## Move to another server
+
+1. Copy `docker-compose.yaml`, `.env` and `athlify.dump` into a folder on the new server.
+2. Start only the database, restore, and then start everything:
+
+   ```bash
+   docker compose up -d --wait db
+   docker compose cp athlify.dump db:/tmp/athlify.dump
+   docker compose exec db pg_restore -U athlify -d athlify --clean --if-exists /tmp/athlify.dump
+   docker compose up -d --wait
+   ```
+
+## Common questions
+
+### How often should I make a backup?
+
+As often as you could stand to enter the rides again. Once a week is a good start.
+
+### How do I know that my backup works?
+
+Restore it once on another computer, as if you moved.
+
+### What must I never do?
+
+Do not run `docker compose down -v`. It deletes the database.
