@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Internal")]
 [Category("Seed")]
 public class SeedRuntimeConfigurationTests
 {
@@ -13,7 +14,7 @@ public class SeedRuntimeConfigurationTests
             """{ "Seed": { "DefaultConnection": "local", "Connections": { "local": "Host=localhost", "compose": "Host=db.localhost" } } }""");
         var configuration = Load(directory);
 
-        await Assert.That(configuration.ConnectionNames).IsEquivalentTo(new[] { "local", "compose" });
+        await Assert.That(configuration.ConnectionNames).IsEquivalentTo(["local", "compose"]);
         await Assert.That(configuration.DefaultConnectionName).IsEqualTo("local");
         await Assert.That(configuration.GetNamedConnection("compose")).IsEqualTo("Host=db.localhost");
     }

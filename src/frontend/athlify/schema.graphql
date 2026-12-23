@@ -68,7 +68,6 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  bodyStatsById(id: ID!): BodyStats @cost(weight: "10")
   bodyStats(
     "Returns the first _n_ elements from the list."
     first: Int

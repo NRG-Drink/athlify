@@ -1,42 +1,30 @@
-using Athlify.Model.Database;
 using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Model.Activities;
 
-/// <summary>
-/// The merge rules. A merged activity is an ordinary <see cref="Activity"/> with <see cref="Source.Merged"/> that
-/// starts with the first original's type, description, bicycle, gadgets and tags and with the originals' summed values.
-/// The originals stay in the table, point to it through <see cref="Activity.MergedIntoId"/> and are hidden by the
-/// named query filter. The sums are calculated when originals are merged, added or removed and are editable
-/// afterwards; nothing recalculates them silently.
-/// </summary>
+/// <summary>Rules for merging activities.</summary>
 public sealed class ActivityMerging
 {
     public const int MinimumMembers = 2;
 
-    /// <summary>Loads the originals of a merge, whatever the user's query filters hide.</summary>
-    public Task<Activity?> LoadMergedAsync(AthlifyDbContext db, int mergedId, CancellationToken cancellationToken) =>
-        WithoutMemberFilter(db)
+    public Task<Activity?> LoadMergedAsync(AthlifyDbContext db, int mergedId, CancellationToken cancellationToken)
+        => WithoutMemberFilter(db)
             .Include(a => a.MergedActivities)
             .Include(a => a.Tags)
             .Include(a => a.Gadgets)
             .FirstOrDefaultAsync(a => a.Id == mergedId && a.Source == Source.Merged, cancellationToken);
 
-    /// <summary>
-    /// Loads the activities to merge. A merged activity among them is merged flat: it is removed and its originals
-    /// take its place. An original that already belongs to a merge cannot be picked directly.
-    /// </summary>
     public async Task<List<Activity>> LoadCandidatesAsync(
         AthlifyDbContext db,
         IEnumerable<int> activityIds,
         CancellationToken cancellationToken)
     {
-        var activities = await Links.LoadAllAsync(
-            WithoutMemberFilter(db).Include(a => a.Tags).Include(a => a.Gadgets),
-            activityIds,
-            "Activity",
-            cancellationToken);
+        var activities = await WithoutMemberFilter(db)
+            .Include(a => a.Tags)
+            .Include(a => a.Gadgets)
+            .LoadAllAsync(activityIds, "Activity", cancellationToken);
         if (activities.Any(a => a.MergedIntoId is not null))
         {
             throw DomainException.Validation("An activity is already part of a merge. Remove it there first.");
@@ -93,7 +81,6 @@ public sealed class ActivityMerging
         Recalculate(merged);
     }
 
-    /// <summary>Takes the original out; the merge dissolves when fewer than two remain, which the result tells.</summary>
     public bool Remove(AthlifyDbContext db, Activity merged, Activity original)
     {
         merged.MergedActivities.Remove(original);
@@ -113,11 +100,10 @@ public sealed class ActivityMerging
         db.Activities.Remove(merged);
     }
 
-    /// <summary>Calculates the values again from the originals, discarding manual edits of the merged activity.</summary>
     public void Reset(Activity merged) => Recalculate(merged);
 
-    public static IQueryable<Activity> WithoutMemberFilter(AthlifyDbContext db) =>
-        db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter]);
+    public static IQueryable<Activity> WithoutMemberFilter(AthlifyDbContext db)
+        => db.Activities.IgnoreQueryFilters([AthlifyDbContext.NotMergeMemberFilter]);
 
     private static void Recalculate(Activity merged)
     {
@@ -134,8 +120,8 @@ public sealed class ActivityMerging
         merged.Recalculate();
     }
 
-    private static IEnumerable<Activity> Ordered(IEnumerable<Activity> originals) =>
-        originals.OrderBy(a => a.Date).ThenBy(a => a.Id);
+    private static IEnumerable<Activity> Ordered(IEnumerable<Activity> originals)
+        => originals.OrderBy(a => a.Date).ThenBy(a => a.Id);
 
     private static int SpanOrSummedTime(IEnumerable<Activity> originals, DateTime start, int summedTime)
     {

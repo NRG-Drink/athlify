@@ -2,9 +2,7 @@ using Athlify.Api.Domain.Common;
 using Athlify.Model.Bikes;
 using Athlify.Model.Common;
 using Athlify.Model.Database;
-using Athlify.Model.Gadgets;
 using GreenDonut.Data;
-using HotChocolate.Types.Relay;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Maintenance;
@@ -74,8 +72,8 @@ public sealed partial class MaintenanceCycleMutation(
         AthlifyDbContext db,
         CancellationToken cancellationToken)
     {
-        var bike = await Links.LoadOptionalAsync(db.Bikes, input.BikeId, "Bicycle", cancellationToken);
-        var gadget = await Links.LoadOptionalAsync(db.Gadgets, input.GadgetId, "Gadget", cancellationToken);
+        var bike = await db.Bikes.LoadOptionalAsync(input.BikeId, "Bicycle", cancellationToken);
+        var gadget = await db.Gadgets.LoadOptionalAsync(input.GadgetId, "Gadget", cancellationToken);
 
         target.Bike = bike;
         target.BikeId = bike?.Id;
@@ -85,6 +83,6 @@ public sealed partial class MaintenanceCycleMutation(
         target.IntervalDistance = input.IntervalDistance;
         target.IntervalDays = input.IntervalDays;
         target.LastServiceDate = input.LastServiceDate;
-        target.Description = Text.OrNull(input.Description);
+        target.Description = input.Description.TrimToNull();
     }
 }

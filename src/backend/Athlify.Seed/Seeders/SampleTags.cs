@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Finds or creates the sample tags, so that tags the user already has are reused and never duplicated.</summary>
+/// <summary>Finds or creates the sample tags.</summary>
 public sealed class SampleTags
 {
     public static readonly string[] ActivityTagNames = ["endurance", "intervals", "commute", "hills"];

@@ -1,22 +1,16 @@
 using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-public enum FirstAdminResult
-{
-    Created,
-    AlreadyInitialized,
-    UsernameTaken,
-}
-
-/// <summary>
-/// Creates the first Administrator only while none exists. Requests in this process wait for each other; across
-/// processes a PostgreSQL advisory lock inside the saving transaction does the same.
-/// </summary>
-public sealed class FirstAdminCreator(SetupState setupState, IHashService hashService, NewUserSetup newUserSetup)
+/// <summary>Creates the first Administrator while none exists.</summary>
+public sealed class FirstAdminCreator(
+    SetupState setupState,
+    IHashService hashService,
+    NewUserSetup newUserSetup,
+    ILogger<FirstAdminCreator> logger)
 {
     /// <summary>Key of the PostgreSQL advisory lock that serializes the first-run setup.</summary>
     private const long AdvisoryLockKey = 1010101;
@@ -65,7 +59,13 @@ public sealed class FirstAdminCreator(SetupState setupState, IHashService hashSe
                 return true;
             }, cancellationToken);
 
-            return saved ? FirstAdminResult.Created : outcome;
+            if (!saved)
+            {
+                return outcome;
+            }
+
+            logger.FirstAdminCreated(user.Id);
+            return FirstAdminResult.Created;
         }
         catch (DbUpdateException)
         {
@@ -83,8 +83,8 @@ public sealed class FirstAdminCreator(SetupState setupState, IHashService hashSe
         }
     }
 
-    private static Task<bool> UsernameExistsAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken) =>
-        db.Users
+    private static Task<bool> UsernameExistsAsync(AthlifyDbContext db, string username, CancellationToken cancellationToken)
+        => db.Users
             .IgnoreQueryFilters([AthlifyDbContext.OwnerFilter])
             .AnyAsync(u => u.Username == username, cancellationToken);
 }

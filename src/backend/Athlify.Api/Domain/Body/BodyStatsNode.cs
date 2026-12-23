@@ -1,7 +1,6 @@
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Body;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Body;
 
@@ -12,8 +11,6 @@ public sealed class BodyStatsNode
         [ID<BodyStats>] int id,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
-    {
-        return await db.BodyStats
+        => await db.BodyStats
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-    }
 }

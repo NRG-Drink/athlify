@@ -3,7 +3,7 @@ using Athlify.Model.Body;
 namespace Athlify.Api.Domain.Body;
 
 /// <summary>Client input for creating or updating a <see cref="BodyStats"/> entry.</summary>
-public record BodyStatsInput
+public sealed record BodyStatsInput
 {
     public DateTime Date { get; set; }
     public double Weight { get; set; }

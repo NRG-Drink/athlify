@@ -9,14 +9,15 @@ repository. Never commit credentials or tokens.
 | --- | --- | --- |
 | Local URL | `Properties/launchSettings.json` (`http` profile) | `http://localhost:5095`, GraphQL IDE at `/graphql` |
 | Environment | `ASPNETCORE_ENVIRONMENT` in `launchSettings.json` | `Development` |
-| Logging | `appsettings.json`, `appsettings.Development.json` | `Information`; `Microsoft.AspNetCore` at `Warning` |
-| Database | `Program.cs` | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
+| Logging | `appsettings.json`; `Logging__Console__FormatterName` | `Information`; `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore` and `HotChocolate` at `Warning`. The container images set `Logging__Console__FormatterName=json` (Dockerfile `ENV`, `ContainerEnvironmentVariable` in the API project), so they write one JSON object per line; set it to `simple` for plain lines. Events and levels: [backend SAD](copilot/backend/SAD.md#logging-and-telemetry) |
+| Telemetry | `OTEL_EXPORTER_OTLP_ENDPOINT` (`Hosting/TelemetryExtensions.cs`) | Logs, traces and metrics go over OTLP only when this variable is set; the Aspire AppHost sets it for its dashboard. Unset in tests and Compose ([ADR-032](copilot/backend/adr/ADR-032-opentelemetry-and-json-logs.md)) |
+| Database | `Database:AutoMigrate` (`Database/DatabaseServiceExtensions.cs`, `DatabaseOptions`) | PostgreSQL through `AddDbContext` + `EnrichNpgsqlDbContext` (connection `postgres-db`, provided by the Aspire AppHost); pending EF Core migrations from `Database/Migrations/` are applied at startup when `Database:AutoMigrate` is `true` (`appsettings.json` sets `false`; `appsettings.Development.json` and Compose set `true`). With `false` and pending migrations the API logs them as an error and `/health/ready` answers `503` until they are applied. Tests use EF Core InMemory or in-memory SQLite and need no PostgreSQL server |
 | Development users | `Athlify:DevelopmentUser` and `Athlify:DevelopmentUser:RegularUser`, each with `FirstName`, `LastName`, `Username` and `Password` (`Domain/Users/DevelopmentUserProvisioner.cs`) | In the `Development` environment, startup creates the accounts if their username is missing: the Administrator (`admin` / `admin`) and a regular user (`user` / `user`). Requests still require authentication and use the signed-in user's owner context. Never run a reachable installation in `Development` |
 | First-run setup | `GET /auth/setup/status`, `POST /auth/setup` (`Domain/Auth/SetupState.cs`) | No setting. While no Administrator exists, the API writes a one-time setup token to the log at `Warning` on every start. See [First start](#first-start) |
 | Sign-in limit | `SignInLimit:MaxFailuresPerAccount`, `SignInLimit:MaxFailuresPerAddress` and `SignInLimit:WindowMinutes` (`Domain/Auth/SignInLimiter.cs`) | 5 failures of one account from one client address and 30 failures from one client address (failed sign-ins and wrong setup tokens) within 15 minutes; further attempts answer `429` with `Retry-After` until the window ends. There is no limit per account alone, and an IPv6 `/64` network counts as one address. Counts live in memory, so a restart lifts every block. All values must be greater than 0; environment variables such as `SignInLimit__MaxFailuresPerAccount` override them (Compose: see [Sign-in limit in Compose](#sign-in-limit-in-compose)). Behind a reverse proxy, see [Reverse proxy](#reverse-proxy). For how it works, see [Sign-in limit](copilot/backend/SAD.md#sign-in-limit) |
 | Sample data | `src/backend/Athlify.Seed` | Never written at startup. The command line tool `Athlify.Seed` inserts, clears and counts sample data of one user on demand, including the data of the [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md). It can keep named connections in the untracked `src/backend/Athlify.Seed/appsettings.json`. See [Sample data](SEEDING.md) |
 | Password policy | `PasswordPolicy:MinLength` and `PasswordPolicy:MaxLength` (`Domain/Auth/PasswordPolicy.cs`), in `appsettings.json` | 8 and 200 characters. The same rule applies to a password chosen in the settings and one set by an administrator. Environment variables `PasswordPolicy__MinLength` and `PasswordPolicy__MaxLength` override it; the frontend reads the limit from the API error, so it needs no setting |
-| GraphQL limits | `Program.cs` | Pages of at most 200 (default 100); query cost limits raised to 10,000 |
+| GraphQL limits | `Hosting/GraphQLServiceExtensions.cs` | Pages of at most 200 (default 100); field and type cost limits raised to 10,000,000; execution timeout 2 minutes |
 | Wahoo | `Wahoo:EncryptionKey` | See [Wahoo](#wahoo) |
 
 Standard ASP.NET Core configuration precedence applies. Environment
@@ -24,7 +25,7 @@ variables override `appsettings.{Environment}.json`, which overrides
 `appsettings.json`.
 
 Most endpoint tests replace the current user with `TestCurrentUser`, which
-reads the user id from `X-Test-User-Id` (`Athlify.Api.Tests/MyWebApplicationFactory.cs`).
+reads the user id from `X-Test-User-Id` (`Athlify.Api.Tests/Infrastructure/MyWebApplicationFactory.cs`).
 The default InMemory host also provisions the Development Administrator;
 `SqliteWebApplicationFactory` disables that startup provisioning and creates
 its own schema. Authentication tests use their own SQLite fixtures.
@@ -145,7 +146,7 @@ is baked into the static build.
 
 ### Dev container
 
-`.devcontainer/` provides .NET 10 SDK, Node.js, Docker-in-Docker, the Aspire
+`.devcontainer/` provides .NET 11 SDK, Node.js, Docker-in-Docker, the Aspire
 CLI, `dotnet-ef` and the `gh` and `copilot` CLIs. Aspire starts PostgreSQL
 inside the container; the host only needs Docker to run the dev container. The
 container forwards ports 5095 (API), 7096 (HTTPS frontend; 5096 is the HTTP

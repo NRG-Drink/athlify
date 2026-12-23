@@ -1,13 +1,10 @@
-using System.CommandLine;
 using Athlify.Seed.Core;
 using Athlify.Seed.Tui;
+using System.CommandLine;
 
 namespace Athlify.Seed.Cli;
 
-/// <summary>
-/// Defines the verbs <c>seed</c>, <c>clear</c>, <c>status</c> and <c>tui</c> and hands each parsed command to the handler.
-/// Without a verb it opens the interactive tool.
-/// </summary>
+/// <summary>Defines the seed tool verbs.</summary>
 public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tuiHost)
 {
     public const int DefaultSeed = 20261126;
@@ -30,9 +27,11 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
 
     public RootCommand Build()
     {
-        var root = new RootCommand("Inserts, removes and counts sample data of one Athlify user. Without a command it opens the interactive tool.");
-        root.Add(user);
-        root.Add(connectionName);
+        var root = new RootCommand("Inserts, removes and counts sample data of one Athlify user. Without a command it opens the interactive tool.")
+        {
+            user,
+            connectionName
+        };
         root.SetAction(OpenTuiAsync);
         root.Add(BuildSeed());
         root.Add(BuildClear());
@@ -48,9 +47,10 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         return command;
     }
 
-    private Task<int> OpenTuiAsync(ParseResult parseResult, CancellationToken cancellationToken) => tuiHost.RunAsync(
-        new SeedTuiOptions(parseResult.GetValue(user)!, parseResult.GetValue(connectionName)),
-        cancellationToken);
+    private Task<int> OpenTuiAsync(ParseResult parseResult, CancellationToken cancellationToken)
+        => tuiHost.RunAsync(
+            new SeedTuiOptions(parseResult.GetValue(user)!, parseResult.GetValue(connectionName)),
+            cancellationToken);
 
     private Command BuildSeed()
     {
@@ -70,8 +70,10 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         var yes = new Option<bool>("--yes") { Description = "Do not ask before clearing." };
         var common = new CommonOptions();
 
-        var command = new Command("seed", "Insert sample data. An area that already has rows of the user is skipped.");
-        command.Add(areas);
+        var command = new Command("seed", "Insert sample data. An area that already has rows of the user is skipped.")
+        {
+            areas
+        };
         foreach (var option in new Option[] { size, seed, referenceDate, reset, yes })
         {
             command.Add(option);
@@ -102,9 +104,11 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         var yes = new Option<bool>("--yes") { Description = "Do not ask for confirmation." };
         var common = new CommonOptions();
 
-        var command = new Command("clear", "Remove the named areas of the user, whether sample data or not.");
-        command.Add(areas);
-        command.Add(yes);
+        var command = new Command("clear", "Remove the named areas of the user, whether sample data or not.")
+        {
+            areas,
+            yes
+        };
         common.AddTo(command);
         command.SetAction((parseResult, cancellationToken) => handler.RunAsync(
             CreateRequest(SeedVerb.Clear, parseResult, common) with
@@ -127,18 +131,19 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
         return command;
     }
 
-    private SeedRequest CreateRequest(SeedVerb verb, ParseResult parseResult, CommonOptions common) => new(
-        verb,
-        [],
-        SeedSize.Default,
-        DefaultSeed,
-        Today(),
-        parseResult.GetValue(user)!,
-        common.Connection(parseResult),
-        Reset: false,
-        common.Force(parseResult),
-        Yes: false,
-        parseResult.GetValue(connectionName));
+    private SeedRequest CreateRequest(SeedVerb verb, ParseResult parseResult, CommonOptions common)
+        => new(
+            verb,
+            [],
+            SeedSize.Default,
+            DefaultSeed,
+            Today(),
+            parseResult.GetValue(user)!,
+            common.Connection(parseResult),
+            Reset: false,
+            common.Force(parseResult),
+            Yes: false,
+            parseResult.GetValue(connectionName));
 
     private sealed class CommonOptions
     {

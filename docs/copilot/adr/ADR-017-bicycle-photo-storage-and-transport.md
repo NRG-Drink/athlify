@@ -54,7 +54,7 @@ service-history records do not gain photos.
 Amendment (2026-12-17, issue #317, still Proposed): gadgets get the same
 treatment. A `GadgetPhoto` row per gadget, `Gadget.hasPhoto` and
 `GET`, `PUT` and `DELETE /api/gadgets/{uid}/photo` follow every rule above and
-share one validator (`PhotoUploadReader`) with the bicycle routes. The storage
+share one validator (`ImageUploadReader`) with the bicycle routes. The storage
 decision is unchanged; images are still stored as uploaded, without resizing,
 variants or metadata stripping.
 

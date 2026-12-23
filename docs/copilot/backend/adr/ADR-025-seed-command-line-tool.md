@@ -58,7 +58,7 @@ decides where the tool lives, how it targets a database and what "clear" means.
   date replace the clock.
 - It writes only to local hosts outside `Production` unless `--force` is given,
   prints the target without the password, and runs each area in one transaction.
-- Presentation is separate from the operations. `ISeedOperations` prepares a
+- Presentation is separate from the operations. `SeedOperations` prepares a
   plan (sanitized target, resolved areas, areas to clear) and runs it; destructive
   plans only run with explicit approval. The command handler and the interactive
   screen (Terminal.Gui) both call it, so target guard, owner scoping and per-area

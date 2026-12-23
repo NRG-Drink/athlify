@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Tags;
 

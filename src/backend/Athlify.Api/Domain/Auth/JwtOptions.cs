@@ -1,6 +1,6 @@
-﻿namespace Athlify.Api.Domain.Auth;
+namespace Athlify.Api.Domain.Auth;
 
-public class JwtOptions
+public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";
     public string Issuer { get; init; } = "Athlify.Api";

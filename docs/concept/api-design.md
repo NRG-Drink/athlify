@@ -246,7 +246,6 @@ build it, and `node(id:)` resolves any entity that implements `Node`.
 | Operation | Behavior |
 |---|---|
 | `bodyStats(first, after)` | Relay connection of measurements, newest first (ties by `id`); cursor paging with at most 200 per page (default 100); supports filtering and sorting. |
-| `bodyStatsById(id)` | One measurement, or `null`. |
 | `addBodyStats(bodyStats)` | Creates a measurement and returns it. |
 | `updateBodyStats(id, bodyStats)` | Replaces the measurement values, including the note; returns `null` if the measurement does not exist. |
 | `deleteBodyStats(id)` | Deletes the measurement; returns the deleted `id`, or `null` if it did not exist. |

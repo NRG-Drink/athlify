@@ -2,28 +2,32 @@ namespace Athlify.Api.Domain.Wahoo;
 
 public static class WahooServiceExtensions
 {
-    public static WebApplicationBuilder AddWahoo(this WebApplicationBuilder builder)
+    /// <summary>Timeout of one call to the Wahoo API.</summary>
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
+
+    public static IServiceCollection AddWahoo(this IServiceCollection services)
     {
-        builder.Services.Configure<WahooOptions>(builder.Configuration.GetSection(WahooOptions.SectionName));
-        builder.Services
+        services
+            .AddOptions<WahooOptions>()
+            .BindConfiguration(WahooOptions.SectionName);
+        services
             .AddHttpClient<HttpWahooApi>(client =>
             {
                 client.BaseAddress = new Uri(HttpWahooApi.BaseAddress);
-                client.Timeout = TimeSpan.FromSeconds(20);
+                client.Timeout = RequestTimeout;
             })
             .RemoveAllLoggers();
-        builder.Services
+
+        return services
             .AddSingleton<WahooSettings>()
             .AddSingleton<WahooTokenCipher>()
             .AddSingleton<WahooStateSigner>()
             .AddSingleton<WahooRefreshLocks>()
-            .AddTransient<IWahooApi>(services => services.GetRequiredService<HttpWahooApi>())
+            .AddTransient<IWahooApi>(provider => provider.GetRequiredService<HttpWahooApi>())
             .AddSingleton<WahooImportPlanner>()
             .AddScoped<WahooConnections>()
             .AddScoped<WahooSync>()
             .AddScoped<WahooQuery>()
             .AddScoped<WahooMutation>();
-
-        return builder;
     }
 }

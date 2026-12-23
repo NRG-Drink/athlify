@@ -1,13 +1,3 @@
-using Athlify.Api.Domain.Activities;
-using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Body;
-using Athlify.Api.Domain.Common;
-using Athlify.Api.Domain.Events;
-using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.SavedViews;
-using Athlify.Api.Domain.Tags;
-using Athlify.Api.Domain.Wahoo;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Activities;
 using Athlify.Model.Auth;
 using Athlify.Model.Bikes;
@@ -17,18 +7,13 @@ using Athlify.Model.Database;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
 using Athlify.Model.SavedViews;
-using Athlify.Model.Tags;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
-/// <summary>
-/// Removes a user together with everything they own. PostgreSQL would cascade through the foreign keys, but the
-/// endpoint tests run on InMemory, which has no foreign-key actions, so the owned records are removed explicitly
-/// in the same <c>SaveChanges</c> (see the backend learnings). Every entity that implements <see cref="IOwned"/>
-/// must be listed in <see cref="OwnedEntityTypes"/>; a test fails when the model has one that is missing.
-/// </summary>
+/// <summary>Deletes a user and everything they own.</summary>
 public sealed class UserDataDeletion
 {
     public static readonly Type[] OwnedEntityTypes =

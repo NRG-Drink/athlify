@@ -2,7 +2,7 @@ using Athlify.Model.Common;
 
 namespace Athlify.Model.Body;
 
-public class BodyStats : Entity, IOwned
+public sealed class BodyStats : Entity, IOwned
 {
     public const int MaxCommentLength = 2000;
 

@@ -20,7 +20,7 @@ public sealed class ActivityValidation
         errors.AddIf(!(input.Distance >= 0), "Distance must not be negative.");
         errors.AddIf(input.ElevationGain < 0, "Elevation gain must not be negative.");
         errors.AddIf(input.Tss is < 0 or > MaxTss, $"TSS must be between 0 and {MaxTss}.");
-        errors.AddIf(UtcDateTime.Normalize(input.Date) > now.AddDays(UtcDateTime.FutureToleranceDays), "The date must not be in the future.");
+        errors.AddIf(input.Date.ToUtc() > now.AddDays(UtcDateTimeExtensions.FutureToleranceDays), "The date must not be in the future.");
         errors.AddIf(input.Effort is < 1 or > 10, "Effort must be between 1 and 10.");
         errors.AddIf(input.Mood is < MinScale or > MaxScale, $"Mood must be between {MinScale} and {MaxScale}.");
         errors.AddIf(input.Wind is < MinScale or > MaxScale, $"Wind must be between {MinScale} and {MaxScale}.");

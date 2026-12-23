@@ -77,7 +77,7 @@ rules.
 ## Implementation Notes
 
 - Build validation errors only through `ValidationErrors`
-  (`src/backend/Athlify.Api/Domain/Common/DomainErrors.cs`). Use
+  (`src/backend/Athlify.Api/Domain/Common/ValidationErrors.cs`). Use
   `Text(...)` for text, which adds `TOO_LONG` + `maxLength`, and
   `AddIf(condition, message, field, rule)` for other rules.
 - Keep rule ids as public constants on the validator that raises them, for

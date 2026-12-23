@@ -3,20 +3,8 @@ using Athlify.Model.Common;
 
 namespace Athlify.Model.Users;
 
-public enum Language
-{
-    De,
-    En,
-}
-
-public enum UserRole
-{
-    User,
-    Admin,
-}
-
-/// <summary>An account. An Administrator keeps every regular-user permission and can also manage users.</summary>
-public class User : Entity
+/// <summary>A user account.</summary>
+public sealed class User : Entity
 {
     public string Username { get; set; } = string.Empty;
 
@@ -28,7 +16,7 @@ public class User : Entity
     public Language Language { get; set; } = Language.De;
     public UserRole Role { get; set; } = UserRole.User;
 
-    /// <summary>The measurements the Body stats chart draws, by key; empty until the user picks some, then the chart shows the weight.</summary>
+    /// <summary>Keys of the measurements the Body stats chart draws.</summary>
     public List<string> BodyStatsChartMetrics { get; set; } = [];
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } = [];

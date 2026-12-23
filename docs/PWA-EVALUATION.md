@@ -34,7 +34,7 @@ documentation.
   needs no store account or native build.
 - **The groundwork exists.** `index.html` sets the viewport and light and dark
   `theme-color`, the layout is responsive, and the backend's SPA fallback
-  (`SearchEngineBlocking.SpaFallbackPattern`) only matches paths without a
+  (`SearchEngineBlockingExtensions.SpaFallbackPattern`) only matches paths without a
   file extension, so `sw.js` and `manifest.webmanifest` are served as files.
 
 ## Current state
