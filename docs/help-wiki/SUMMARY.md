@@ -11,11 +11,10 @@ answer in one minute. Every feature is described, once.
 
 ## Readers
 
-[Luca](../copilot/personas.md) shows what a rider wants: the last ride on the
-phone, trends on the laptop, no unexplained numbers. Luca is a developer, so the
-help also plans for the newcomer with a fresh account (which is German by
-default), for someone who is stuck, for the administrator, and for
-whoever hosts a server.
+The two [personas](../copilot/personas.md) and the host role: Luca wants the last
+ride on the phone, trends on the laptop and no unexplained numbers. Noa was
+invited, is new, and starts with an empty account in German. The host runs the
+server and looks after the accounts. The help also plans for anyone who is stuck.
 [More](PLAYBOOK.md#2-readers)
 
 ## Three levels of depth
@@ -31,18 +30,19 @@ too long is split. [More](PLAYBOOK.md#3-the-idea-three-levels-of-depth)
 
 ## Structure
 
-38 pages in twelve sidebar sections; only the current section is open.
+41 pages in thirteen sidebar sections; only the current section is open.
 
 | Section | Pages |
 | --- | --- |
 | Home | Cards and "I want to …" links |
 | Getting started | Sign in · Tour · First steps · On your phone |
 | Connect your data | Overview · Connect Wahoo · Import your rides |
-| Dashboard | Overview · Period and filters · Charts and table · Compare · Fitness, fatigue and form |
+| Dashboard | Overview · Period and filters · Charts and table · Compare |
 | Activities | Overview · Add and edit · Calendar · Merge · Fields |
 | Garage | Overview · Bikes and gadgets · Maintenance · How distance is counted |
 | Body-Stats | One page |
 | Events | One page |
+| TSS, fitness and form | Overview · TSS · Fitness, fatigue and form · Example: a race |
 | **Tables, filters and views** | Overview · Edit · Find, filter and sort · Columns and pinned rows · Saved views and presets |
 | Settings and account | Your account · Tags and types · Manage users |
 | Terms, FAQ | One page each |
@@ -87,7 +87,8 @@ The setup from PR 373 fits and stays. Now in place on top of it:
 - A label component and a column component read the app's `en.json`; the build
   stops when a text is gone, and also runs when the app's texts change.
 - The sidebar knows all sections and shows one with its first page.
-- Screenshots can be taken at phone size.
+- Screenshots can be taken at phone size. All of them show one data set, the
+  `help` profile of the seed tool.
 - `AGENTS.md` and `code-review` ask for the help page when user-facing behaviour
   changes.
 
@@ -97,7 +98,6 @@ section at once, and a cold reader for finished pages.
 
 ## Your decisions
 
-A second persona for newcomers, German names or pages, the wording of the
-"no documentation website" non-goal, a test with a real Wahoo account, and eight
-places where [fixing the app](PLAYBOOK.md#better-fixed-than-explained) beats
+German names or pages, the wording of the "no documentation website" non-goal, a
+test with a real Wahoo account, and eight places where [fixing the app](PLAYBOOK.md#better-fixed-than-explained) beats
 explaining it. [More](PLAYBOOK.md#14-open-decisions)

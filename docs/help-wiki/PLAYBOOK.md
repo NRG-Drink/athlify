@@ -44,30 +44,37 @@ Wahoo's own products.
 
 ## 2. Readers
 
-The only defined persona is [Luca](../copilot/personas.md), a hobby cyclist who
-records with Wahoo, checks the phone right after a ride and studies weeks and
-years on the laptop in the evening. Luca is also one of the developers, so Luca
-stands for *what a rider wants*, not for *what a newcomer knows*. The help adds
-that missing part as reading situations. These are not new personas:
+The help serves the two [personas](../copilot/personas.md) and the host role:
+
+- **Luca**, one of the developers, records with Wahoo, checks the phone right after
+  a ride and studies weeks and years on the laptop. Luca stands for *what a rider
+  wants*.
+- **Noa** was invited by a friend and opens Athlify for the first time. Noa stands
+  for *what a newcomer knows*.
+- The **host** runs the server and usually looks after the accounts.
+
+What they need depends on the moment, so pages are planned for reading situations:
 
 | Situation | Who | Asks | Served by |
 | --- | --- | --- | --- |
-| **New here** | A rider who got an address and a password from an administrator, and meets the app in German, its default | What is this, what do I do first? | Home, Getting started |
+| **New here** | Noa, with an address and a password from a friend, in an app that starts in German | What is this, what do I do first? | Home, Getting started |
 | **After the ride** | Luca, on the phone, one minute | Did my ride arrive, and what did it add? | On your phone |
 | **Evening analysis** | Luca, on the laptop, half an hour | What changed compared with last year, and why? | Dashboard, Tables |
 | **Stuck** | Anyone, annoyed | Why is this empty, wrong or gone? | Common questions, search |
-| **Administrator** | A rider who also looks after the accounts | How do I add someone or reset a password? | Manage users |
-| **Host** | Someone who runs a server for themselves, family or friends, and may not know Athlify yet | How do I get it running, and keep it safe? | Host Athlify |
+| **Administrator** | Whoever looks after the accounts, usually the host | How do I add someone or reset a password? | Manage users |
+| **Host** | The host, who may not know Athlify yet | How do I get it running, and keep it safe? | Host Athlify |
 
-What Luca's profile means for the help:
+What the profiles mean for the help:
 
-| Persona | Rule |
+| Profile | Rule |
 | --- | --- |
 | Hates a "number graveyard" | A metric is explained by what it tells the reader first, by its formula last. |
-| Understands trends "without studying sports science" | Fitness, fatigue and form get one plain page. No other page assumes these terms. |
+| Understands trends "without studying sports science" | TSS, fitness, fatigue and form get their own section, in plain words and with an example. No other page assumes these terms. |
 | Missing data must not look like zero | Each page says what an empty value or an empty screen means. |
 | Phone and laptop moments | A page says where the phone differs. Steps are never written for the laptop only. |
 | No feed, no marketing | No slogans, no "powerful", no congratulations. |
+| Noa does not know the technical words | A term is explained or linked where it first appears. |
+| Noa is afraid to break something | A warning stands before the step, and says what is lost and what stays. |
 
 ## 3. The idea: three levels of depth
 
@@ -112,8 +119,7 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Overview                          read the page from top to bottom
 │  ├─ Choose period and filters
 │  ├─ Charts and the overview table
-│  ├─ Compare two periods
-│  └─ Fitness, fatigue and form         TSS, CTL, ATL, TSB in plain words
+│  └─ Compare two periods
 ├─ Activities
 │  ├─ Overview                          table, calendar, where rides come from
 │  ├─ Add and edit activities
@@ -127,6 +133,11 @@ Home                                    what Athlify is, five areas, "I want to 
 │  └─ How distance is counted
 ├─ Body-Stats                           one page
 ├─ Events                               one page
+├─ TSS, fitness and form                training values in plain words
+│  ├─ Overview                          the four values and where to find them
+│  ├─ TSS                               what it says, how to estimate it
+│  ├─ Fitness, fatigue and form         CTL, ATL, TSB and what to use them for
+│  └─ Example: a race                   half a year with all four values
 ├─ Tables, filters and views            the shared topics, see chapter 6
 │  ├─ Overview                          what you can do with every table
 │  ├─ Edit in the table
@@ -146,8 +157,8 @@ Home                                    what Athlify is, five areas, "I want to 
    └─ Switch on Wahoo
 ```
 
-38 pages. The sidebar stays calm because every section except the current one is
-collapsed: a reader sees twelve sections and, at most, five pages.
+41 pages. The sidebar stays calm because every section except the current one is
+collapsed: a reader sees thirteen sections and, at most, five pages.
 
 **Why Body-Stats and Events are single pages:** everything they share with
 Activities is in "Tables, filters and views". What remains fits one page. They
@@ -164,7 +175,7 @@ choose from, Sign in ends with a list of the menu entries, and the tour explains
 Only the tour describes; the other two hold one line per area.
 
 **Addresses:** folders are `getting-started`, `connect-your-data`, `dashboard`,
-`activities`, `garage`, `body-stats`, `events`, `tables`, `settings`, `host`; single
+`activities`, `garage`, `body-stats`, `events`, `training`, `tables`, `settings`, `host`; single
 pages `terms` and `faq`. A published address never changes without a redirect.
 
 ## 5. Page types
@@ -234,7 +245,7 @@ without a clue.
 | Saved views | Tables › Saved views and presets | Activities, Body-Stats, Events, Dashboard |
 | Chart types, legend, axes | Dashboard › Charts and the overview table | Body-Stats |
 | Tags, activity types, event types | Settings › Tags and types | Activities, Garage, Events |
-| TSS, fitness, fatigue, form | Dashboard › Fitness, fatigue and form | Calendar week summary, Activities |
+| TSS, fitness, fatigue, form | TSS, fitness and form | Calendar week summary, Activities |
 
 ### What differs between the tables
 
@@ -313,8 +324,8 @@ it must be said plainly on that page, outside a `<details>` block.
 | --- | --- | --- |
 | Sign in | Task | Sign in, **then the language**, then the first password, the five areas. Exists in [PR 373](https://github.com/NRG-Drink/athlify/pull/373), which puts the language last. **Surprises:** the sign-in page is German, and so is a new account unless the administrator chose otherwise, so these steps give the German labels beside the English ones; after several failed attempts you have to wait; there is no reset by email. |
 | A tour of Athlify | Overview | Per area one picture, three sentences and one link. Ends with First steps. |
-| First steps | Task | A checklist from empty to useful: check types and tags, add your bikes, connect Wahoo or add a ride, enter a first measurement, open the Dashboard with **All data**. Each item is one sentence and a link. **Surprises:** connect Wahoo before typing old rides, or both exist; the Dashboard starts with the last 42 days, so older rides seem to be missing. |
-| On your phone | Task | Starts with "Did my ride arrive, and what did it add?": synchronize, find the ride, look at the Dashboard. Then the menu button and its due badge, where the filters are, and which columns are hidden. **Surprise:** the table hides elevation gain, speed and bike on a small screen; how to show them. |
+| First steps | Task | From an empty account to the first ride on the Dashboard, on a phone and without Wahoo: add a bike, add a ride by hand with the form in the calendar, or connect Wahoo, open the Dashboard with **All data**. Types and tags, maintenance and weight come last as optional links. Labels are German first. **Surprises:** connect Wahoo before typing old rides, or both exist; the Dashboard starts with the last 42 days, so older rides seem to be missing. |
+| On your phone | Task | Starts with "Did my ride arrive, and what did it add?": synchronize, find the ride, look at the Dashboard. Then adding or changing a ride with the form in the calendar, the menu button and its due badge, where the filters are, and which columns are hidden. **Surprise:** the table hides elevation gain, speed and bike on a small screen; how to show them. |
 
 ### Connect your data
 
@@ -333,10 +344,18 @@ site are described by goal, not by button.
 | Page | Type | Covers |
 | --- | --- | --- |
 | Overview | Overview | Filters, charts and table, and that all follow the chosen period. **Surprise:** the Dashboard cannot show the kilometres of one bike for a period; the Garage shows its total for all time. |
-| Choose period and filters | Task | Quick periods, own dates, types, tags, grouping, layout, reset. Links to presets and relative dates. **Surprises:** type and tag filters also change fitness, fatigue and form; they do not change body values and events. |
+| Choose period and filters | Task | Quick periods, own dates, how far you rode this month and this year, types, tags, grouping, layout, reset. Links to presets and relative dates. **Surprises:** type and tag filters also change fitness, fatigue and form; they do not change body values and events. |
 | Charts and the overview table | Task | Choosing metrics, bar, line or area, adding, removing and folding charts, legend, event markers, the linked highlight between chart and table, columns, table width. |
 | Compare two periods | Task | Same period last year or previous period, range A and B, shared scales. **Surprise:** no comparison without a start date. |
-| Fitness, fatigue and form | Explanation | What each says about you, a four-week example, how to read rising and falling lines, where TSS comes from. **Surprises:** Athlify does not calculate TSS; a ride without TSS adds nothing to fitness; with a type or tag filter the values describe only the matching rides. |
+
+### TSS, fitness and form
+
+| Page | Type | Covers |
+| --- | --- | --- |
+| Overview | Overview | The question each value answers, and where they appear. **Surprises:** Athlify does not calculate TSS; the chart calls it **Training**. |
+| TSS | Explanation | What it says about a ride, four example rides, what to use it for, estimating it without a power meter. **Surprise:** a ride without TSS adds nothing to fitness. |
+| Fitness, fatigue and form | Explanation | What each says about you, what to use it for, a four-week example, the calculation. **Surprise:** with a type or tag filter the values describe only the matching rides. |
+| Example: training for a race | Explanation | Half a year of the help data with charts and numbers: build up, a cold, hard weeks, rest, race. An example of reading the values, not a training plan. The numbers are checked by `HelpProfileTests` of the seed tool. |
 
 ### Activities
 
@@ -433,7 +452,10 @@ kind before writing a new page:
   three images per page, none on reference pages. The tour is the exception: one
   image per area and one of the phone.
 - "On your phone" and the tour show phone images too.
-- Images are generated, never taken by hand, and show only sample data.
+- Images are generated, never taken by hand, and show only sample data. All of them
+  come from one data set, the `help` profile of the [seed tool](../SEEDING.md): a
+  season with a race as its goal. A page that needs other data extends this
+  profile. It never gets a data set of its own, so all pages tell the same story.
 - No text of the page may exist only in the image.
 
 ## 10. Finding the right page
@@ -456,8 +478,12 @@ be answered by the named page within two clicks from Home:
 | --- | --- |
 | Did my ride from today arrive? | On your phone, Import your rides |
 | My ride is there but my bike shows no new kilometres. | Import your rides |
+| How do I add my first ride without Wahoo? | First steps |
+| How far did I ride this month and this year? | Choose period and filters |
 | Did I ride more than last year at this time? | Compare two periods |
 | What does "Form −28" mean? | Fitness, fatigue and form |
+| I have no power meter. What do I enter as TSS? | TSS |
+| How do I arrive fresh at my race? | Example: training for a race |
 | My device was off during the coffee stop and I have two rides. | Merge activities |
 | When is my chain due? | Maintenance |
 | How do I always see just the last 30 days? | Find, filter and sort |
@@ -546,7 +572,7 @@ structure, shared content, and checks that notice when the app moves on.
 | `help-plan` | Starts from this playbook: the page's row in [chapter 7](#7-what-each-page-covers), its type, surprises, shared topics and reading situation. |
 | `help-page` | Follows the skeleton and budget of the page type, takes labels from the app, links shared topics instead of explaining them again. "Common questions" only on task and explanation pages. |
 | `code-review`, `AGENTS.md` | Ask for the help page and its row here when user-facing behaviour changes. |
-| `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. `germanFirst` puts the German label in front. |
+| `<Ui k="…" />` | Prints a label of the app. The build stops at an unknown key or a missing placeholder value. `germanFirst` puts the German label in front; use it on the pages Noa reads first: Sign in, First steps and On your phone. |
 | `<ServerFile name="…" />` | Shows a file from `help/public/`, which readers can also download. |
 | `<ColumnReference area="…" />` | Lists the columns of a table, see [chapter 6](#generated-reference-tables). |
 | Sidebar | Knows every section of [chapter 4](#4-site-map) and shows one as soon as it has a page. All but the current one are collapsed. |
@@ -575,8 +601,7 @@ structure, shared content, and checks that notice when the app moves on.
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| 1 | Should the newcomer become a second persona in `personas.md`? The file has only Luca, a developer. | Yes. It allows two, and the app's empty screens would profit too. |
-| 2 | How do people who use the app in German follow English labels? | German names on the Terms page now; German pages when there is a real reader. The label component could show both languages later without touching the pages. |
+| 2 | How do people who use the app in German follow English labels? | German names on the Terms page and German labels first in Getting started now; German pages when there is a real reader. The label component could show both languages later without touching the pages. |
 | 4 | The user stories and the frontend and backend PRD and README still exclude a public documentation website. | Reword: user help is in scope, a public project website is not. |
 | 5 | Who tries the Wahoo import with a real account? | Needed before the caution note can go. |
 
