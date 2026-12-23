@@ -33,6 +33,7 @@ export default defineConfig({
         ...section('Garage', 'garage'),
         ...page('Body-Stats', 'body-stats'),
         ...page('Events', 'events'),
+        ...section('TSS, fitness and form', 'training'),
         ...section('Tables, filters and views', 'tables'),
         ...section('Settings and account', 'settings'),
         ...page('Terms', 'terms'),

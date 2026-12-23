@@ -1,15 +1,14 @@
 ---
 title: Fitness, fatigue and form
-description: What the numbers for fitness, fatigue, form and TSS say about you, with an example.
+description: What fitness (CTL), fatigue (ATL) and form (TSB) say about you, what to use them for, and how they are calculated.
 sidebar:
-  order: 5
+  order: 3
 ---
-
-import Ui from '../../../components/Ui.astro'
 
 These three numbers show how your training adds up. Fitness is what you built over weeks. Fatigue is what
 the last days cost you. Form is the difference: are you fresh or tired?
 
+They are calculated from the [TSS](/athlify/training/tss/) of your rides, which says how hard each one was.
 You find them in the charts and the table of the Dashboard, and in the calendar.
 
 ## What the numbers say
@@ -23,7 +22,17 @@ You find them in the charts and the table of the Dashboard, and in the calendar.
 - **Form below zero:** you are tired from training. That is normal in a hard week.
 - **Form above zero:** you are rested. If it stays there for long, your fitness falls.
 
+Look at form and fitness together. After two weeks on the sofa, form is high too.
+
 There is no good or bad number. Compare with yourself, not with others.
+
+## What to use it for
+
+- **See whether you get fitter.** Look at fitness over months. If the line rises, your training adds up.
+- **Know when to rest.** Form far below zero for weeks, together with heavy legs, is a sign to take an easy week.
+- **Be fresh on the right day.** Ride less before a goal. Fatigue falls faster than fitness, so form rises.
+
+[Example: training for a race](/athlify/training/race-example/) shows all three over half a year.
 
 ## An example
 
@@ -39,13 +48,9 @@ and a normal one.
 
 Fatigue jumps and drops within days. Fitness moves slowly. That is the whole idea.
 
-## Where the numbers come from
+## How they are calculated
 
-Every ride can have a TSS (Training Stress Score). It says how hard the ride was as a whole. One hour as
-hard as you can is about 100.
-
-**Athlify does not calculate the TSS.** It comes with the ride from Wahoo, if Wahoo has it, or you enter it
-yourself. A ride without TSS does not count here, no matter how hard it was.
+A ride without TSS does not count here, no matter how hard it was.
 
 <details>
 <summary>The exact calculation</summary>
@@ -64,8 +69,7 @@ For a week or a month, you see the value of its last day.
 
 ### Why is my fitness so low?
 
-Many rides may have no TSS. In Activities, filter the column <Ui k="activities.columns.tss" />
-by <Ui k="activities.gridFilter.options.blank" /> to find them. After you start with Athlify, the number also needs
+Many rides may have no TSS. [Find them and estimate it](/athlify/training/tss/). After you start with Athlify, the number also needs
 some weeks to build up.
 
 ### Why did the numbers change when I set a filter?
