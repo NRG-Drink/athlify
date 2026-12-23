@@ -17,7 +17,7 @@ public sealed class HelpBodyStatsSeeder(HelpSeason season) : ISeeder
 
     public string Name => "help-body-stats";
     public IReadOnlyCollection<string> DependsOn => [];
-    public string? Profile => "help";
+    public string? Profile => HelpProfile.Name;
 
     public string Describe(SeedVolumes volumes) => "Two body measurements a week over the season of the help. Same for every size.";
 

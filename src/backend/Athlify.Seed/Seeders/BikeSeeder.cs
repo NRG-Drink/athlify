@@ -1,24 +1,15 @@
 using Athlify.Model.Bikes;
-using Athlify.Model.Tags;
 using Athlify.Seed.Core;
+using Bogus;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Bicycles from a fixed list; the last one is deactivated. Clearing also removes their maintenance cycles.</summary>
+/// <summary>Bicycles with tags.</summary>
 public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
 {
-    /// <summary>A bicycle of the list; <c>src/e2e/screenshots/pictures.ts</c> draws one picture per model.</summary>
-    private sealed record Sample(string Brand, string Model, string Nickname, string Tag, decimal Price, int AgeInMonths, string Description);
-
-    private static readonly Sample[] Samples =
-    [
-        new("Canyon", "Ultimate", "Blue Arrow", "Road", 3200m, 30, "Light road bike for long days and climbs."),
-        new("Specialized", "Diverge", "Dusty", "Gravel", 2600m, 18, "Gravel bike with wide tyres."),
-        new("Gazelle", "Chamonix", "Errand Runner", "Commuter", 1100m, 54, "Commuter with mudguards and a rack."),
-        new("Trek", "Domane", "Winter Steed", "Road", 2400m, 42, "Road bike for wet and cold months."),
-        new("Scott", "Addict", "Race Day", "Race", 4800m, 12, "Only for events."),
-    ];
+    private static readonly string[] Brands = ["Canyon", "Specialized", "Gazelle", "Trek", "Scott"];
+    private static readonly string[] Models = ["Ultimate", "Diverge", "Chamonix", "Domane", "Addict"];
 
     public string Name => "bikes";
     public IReadOnlyCollection<string> DependsOn => ["tags"];
@@ -30,20 +21,21 @@ public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.GarageTagNames, cancellationToken);
         var today = context.ReferenceDate;
-        var bikes = Enumerable.Range(0, context.Volumes.Bikes)
-            .Select(index => Samples[index % Samples.Length])
-            .Select(sample => new Bike
-            {
-                UserId = context.UserId,
-                Brand = sample.Brand,
-                Model = sample.Model,
-                Nickname = sample.Nickname,
-                PurchaseDate = today.AddMonths(-sample.AgeInMonths),
-                Description = sample.Description,
-                Price = sample.Price,
-                Tags = tags.Where(tag => tag.NormalizedName == Tag.Normalize(sample.Tag)).ToList(),
-            })
-            .ToList();
+        var bikes = new Faker<Bike>()
+            .UseSeed(context.SubSeed(Name))
+            .RuleFor(bike => bike.UserId, _ => context.UserId)
+            .RuleFor(bike => bike.Brand, faker => faker.PickRandom(Brands))
+            .RuleFor(bike => bike.Model, faker => faker.PickRandom(Models))
+            .RuleFor(bike => bike.Nickname, faker => faker.Random.Bool(0.7f) ? faker.Name.FirstName() : null)
+            .RuleFor(
+                bike => bike.PurchaseDate,
+                faker => faker.Random.Bool(0.85f)
+                    ? faker.Date.BetweenDateOnly(today.AddYears(-8), today.AddYears(-1))
+                    : null)
+            .RuleFor(bike => bike.Description, faker => faker.Lorem.Sentence(4))
+            .RuleFor(bike => bike.Price, faker => Math.Round(faker.Random.Decimal(500, 6000), 2))
+            .RuleFor(bike => bike.Tags, faker => [.. faker.PickRandom(tags, faker.Random.Int(1, 3))])
+            .Generate(context.Volumes.Bikes);
         bikes[^1].DeactivationDate = today.AddDays(-30);
 
         context.Db.Bikes.AddRange(bikes);
@@ -51,9 +43,9 @@ public sealed class BikeSeeder(SampleTags sampleTags) : ISeeder
         return bikes.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Bikes.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Bikes.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Bikes.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Bikes.CountAsync(cancellationToken);
 }

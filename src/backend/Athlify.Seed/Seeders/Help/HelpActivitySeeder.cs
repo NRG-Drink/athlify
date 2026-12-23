@@ -61,18 +61,16 @@ public sealed class HelpActivitySeeder(HelpSeason season, SampleTags sampleTags,
             ["Goal reached. Strong until the last climb."]),
     };
 
-    private static readonly string[] TagNames = Profiles.Values.Select(profile => profile.Tag).Distinct().ToArray();
-
     public string Name => "help-activities";
-    public IReadOnlyCollection<string> DependsOn => ["tags", "bikes", "gadgets"];
-    public string? Profile => "help";
+    public IReadOnlyCollection<string> DependsOn => ["help-tags", "help-bikes", "help-gadgets"];
+    public string? Profile => HelpProfile.Name;
 
     public string Describe(SeedVolumes volumes)
         => "A season with a race as its goal, for the pictures of the help. Same for every size.";
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
-        var tags = await sampleTags.GetOrCreateAsync(context, TagNames, cancellationToken);
+        var tags = await sampleTags.GetOrCreateAsync(context, HelpTagNames.Activity, cancellationToken);
         var types = await sampleTypes.GetActivityTypesAsync(context, cancellationToken);
         var bikes = await context.Db.Bikes.Include(bike => bike.Gadgets).OrderBy(bike => bike.Id).ToListAsync(cancellationToken);
         var random = new Randomizer(context.SubSeed(Name));

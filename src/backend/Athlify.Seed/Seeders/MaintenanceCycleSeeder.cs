@@ -5,11 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>One distance-based maintenance cycle per bicycle and per gadget of the user.</summary>
+/// <summary>One maintenance cycle per bicycle and per gadget of the user.</summary>
 public sealed class MaintenanceCycleSeeder : ISeeder
 {
-    private static readonly string[] BikeCycles = ["Chain service", "Brake pads", "Full service"];
-    private static readonly string[] GadgetCycles = ["Check and clean", "Replacement"];
+    private static readonly string[] Names = ["Chain service", "Brake pads", "Annual inspection", "Battery"];
 
     public string Name => "maintenance-cycles";
     public IReadOnlyCollection<string> DependsOn => ["bikes", "gadgets"];
@@ -19,13 +18,17 @@ public sealed class MaintenanceCycleSeeder : ISeeder
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
-        var bikes = await context.Db.Bikes.OrderBy(bike => bike.Id).ToListAsync(cancellationToken);
-        var gadgets = await context.Db.Gadgets.OrderBy(gadget => gadget.Id).ToListAsync(cancellationToken);
+        var bikes = await context.Db.Bikes.ToListAsync(cancellationToken);
+        var gadgets = await context.Db.Gadgets.ToListAsync(cancellationToken);
         var today = context.ReferenceDate;
         var cycles = new Faker<MaintenanceCycle>()
             .UseSeed(context.SubSeed(Name))
             .RuleFor(cycle => cycle.UserId, _ => context.UserId)
-            .RuleFor(cycle => cycle.IntervalDistance, faker => faker.Random.Int(2, 8) * 500)
+            .RuleFor(cycle => cycle.Name, faker => faker.PickRandom(Names))
+            .RuleFor(cycle => cycle.IntervalDistance, faker => faker.Random.Bool() ? faker.Random.Int(1, 8) * 500 : null)
+            .RuleFor(
+                cycle => cycle.IntervalDays,
+                (faker, cycle) => cycle.IntervalDistance is null || faker.Random.Bool() ? faker.Random.Int(90, 365) : null)
             .RuleFor(
                 cycle => cycle.LastServiceDate,
                 faker => faker.Random.Bool(0.85f) ? faker.Date.BetweenDateOnly(today.AddYears(-1), today) : null)
@@ -33,13 +36,11 @@ public sealed class MaintenanceCycleSeeder : ISeeder
         foreach (var (cycle, bike) in cycles.Zip(bikes))
         {
             cycle.Bike = bike;
-            cycle.Name = BikeCycles[bikes.IndexOf(bike) % BikeCycles.Length];
         }
 
         foreach (var (cycle, gadget) in cycles.Skip(bikes.Count).Zip(gadgets))
         {
             cycle.Gadget = gadget;
-            cycle.Name = GadgetCycles[gadgets.IndexOf(gadget) % GadgetCycles.Length];
         }
 
         context.Db.MaintenanceCycles.AddRange(cycles);
@@ -47,9 +48,9 @@ public sealed class MaintenanceCycleSeeder : ISeeder
         return cycles.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.MaintenanceCycles.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.MaintenanceCycles.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.MaintenanceCycles.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.MaintenanceCycles.CountAsync(cancellationToken);
 }

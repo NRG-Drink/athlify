@@ -146,11 +146,6 @@ tui                   [--user NAME] [--connection-name NAME]    (also without a 
 The same seed and reference date always produce the same rows, so a bug seen in
 sample data can be reproduced.
 
-The names and descriptions come from fixed lists, so the data reads like real
-use without being anyone's. The screenshots of the help site are taken from the
-[`help` profile](#areas): `pwsh scripts/screenshots.ps1` seeds a throwaway stack and captures them, see
-[Screenshots](../help/README.md#screenshots).
-
 ## Areas
 
 | Area | Content (default size) | Prerequisites |
@@ -160,16 +155,13 @@ use without being anyone's. The screenshots of the help site are taken from the
 | `merged-activities` | 5 merged activities of 3 originals each over 2 years; the originals stay hidden | `tags` |
 | `body-stats` | 400 measurements with gaps and evening values | none |
 | `events` | 20 events over 6 years | none |
-| `bikes` | 3 bicycles from a fixed list, the last one deactivated | `tags` |
-| `gadgets` | 5 gadgets from a fixed list, each on one bicycle | `tags`, `bikes` |
-| `maintenance-cycles` | one distance interval per bicycle and gadget | `bikes`, `gadgets` |
+| `bikes` | 3 bicycles, the last one deactivated | `tags` |
+| `gadgets` | 5 gadgets on one or two bicycles each | `tags`, `bikes` |
+| `maintenance-cycles` | one cycle per bicycle and gadget | `bikes`, `gadgets` |
 | `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `bikes`, `gadgets` |
 | `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
 | `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |
-| `help-activities` (profile `help`) | 18 months of rides that lead to a race, every ride with a bicycle and TSS | `tags`, `bikes`, `gadgets` |
-| `help-events` (profile `help`) | 9 events that explain the season, such as the race and a cold | `bikes` |
-| `help-body-stats` (profile `help`) | two measurements a week over the season | none |
-| `help-maintenance` (profile `help`) | 5 distance intervals in different states | `bikes`, `gadgets` |
+| `help-*` (profile `help`) | The demo data of the help site, see [Help site data](#help-site-data) | other `help-*` areas |
 
 Activities and events use the user's own activity and Event types of the initial
 set (by key, then by name). A missing type is created once and reused; `clear`
@@ -183,12 +175,30 @@ The `tss` profile is not part of `all`. The data of the
 `seed tss`; its activities carry the descriptions `TSS test scenario` and
 `TSS training story`.
 
-The `help` profile is not part of `all` either. `seed help` fills an account with
-everything the pictures and examples of the help site show, the same for every
-`--size`. Use it in an empty account: its areas share the tables of `activities`,
-`events`, `body-stats` and `maintenance-cycles`, so an area that already has rows is
-skipped, and `clear help` removes every row of those tables like the areas
-themselves. The race is on the Sunday of the second week before the reference date.
+### Help site data
+
+The profile `help` holds the rows behind every
+[picture of the help site](../help/README.md#screenshots) and the numbers of its
+examples: 18 months of rides that lead to a race, with names and descriptions that
+read like real use without being anyone's. `pwsh scripts/screenshots.ps1` runs
+`seed help` on a throwaway stack.
+
+| Area | Content |
+| --- | --- |
+| `help-tags`, `help-bikes`, `help-gadgets` | tags, 3 bicycles (the last one deactivated) and 5 gadgets |
+| `help-activities` | the rides of the season, each with a bicycle, its gadgets and a TSS |
+| `help-events` | 9 events that explain the season, such as the race and a cold |
+| `help-body-stats` | two measurements a week |
+| `help-maintenance-cycles` | 5 distance intervals in different states |
+
+- It is not part of `all`, shares no area with it, and is the same for every
+  `--size`. The race is on the Sunday of the second week before the reference date.
+- Its seeders are in `src/backend/Athlify.Seed/Seeders/Help/`. Change them only
+  for the help site: other rows mean other pictures and other numbers on its pages,
+  which `HelpProfileTests` checks. Development data belongs in the default areas.
+- Use it for an empty account. The areas of both sets count and clear the same
+  tables, so `seed help` skips an area in which the user has rows, and
+  `clear help` removes all of them, like `clear all`.
 
 ## Re-running, resetting and clearing
 

@@ -24,8 +24,8 @@ public sealed class HelpEventSeeder(HelpSeason season, SampleTypes sampleTypes) 
     ];
 
     public string Name => "help-events";
-    public IReadOnlyCollection<string> DependsOn => ["bikes"];
-    public string? Profile => "help";
+    public IReadOnlyCollection<string> DependsOn => ["help-bikes"];
+    public string? Profile => HelpProfile.Name;
 
     public string Describe(SeedVolumes volumes) => $"{Samples.Length} events that explain the season of the help. Same for every size.";
 

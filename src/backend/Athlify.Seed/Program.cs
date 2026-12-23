@@ -80,10 +80,13 @@ public sealed class Program
         services.AddSingleton<ISeeder, AssignmentSeeder>();
         services.AddSingleton<ISeeder, TssScenarioSeeder>();
         services.AddSingleton<ISeeder, TssStorySeeder>();
+        services.AddSingleton<ISeeder, HelpTagSeeder>();
+        services.AddSingleton<ISeeder, HelpBikeSeeder>();
+        services.AddSingleton<ISeeder, HelpGadgetSeeder>();
         services.AddSingleton<ISeeder, HelpActivitySeeder>();
         services.AddSingleton<ISeeder, HelpEventSeeder>();
         services.AddSingleton<ISeeder, HelpBodyStatsSeeder>();
-        services.AddSingleton<ISeeder, HelpMaintenanceSeeder>();
+        services.AddSingleton<ISeeder, HelpMaintenanceCycleSeeder>();
         services.AddSingleton<SeedRegistry>();
         services.AddSingleton<SeedRunner>();
         services.AddSingleton<TargetGuard>();

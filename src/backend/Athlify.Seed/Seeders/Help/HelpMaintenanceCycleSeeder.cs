@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Athlify.Seed.Seeders.Help;
 
 /// <summary>Maintenance cycles by distance only, because days would depend on the clock of the server and change the pictures.</summary>
-public sealed class HelpMaintenanceSeeder(HelpSeason season) : ISeeder
+public sealed class HelpMaintenanceCycleSeeder(HelpSeason season) : ISeeder
 {
     /// <summary>A cycle of a bicycle or gadget model; the last service lies on the Friday of a week before the race.</summary>
     private sealed record Sample(string Name, string Model, double IntervalDistance, int ServiceWeek);
@@ -21,9 +21,9 @@ public sealed class HelpMaintenanceSeeder(HelpSeason season) : ISeeder
 
     private const int Friday = 4;
 
-    public string Name => "help-maintenance";
-    public IReadOnlyCollection<string> DependsOn => ["bikes", "gadgets"];
-    public string? Profile => "help";
+    public string Name => "help-maintenance-cycles";
+    public IReadOnlyCollection<string> DependsOn => ["help-bikes", "help-gadgets"];
+    public string? Profile => HelpProfile.Name;
 
     public string Describe(SeedVolumes volumes) => "Maintenance cycles in different states for the pictures of the help. Same for every size.";
 

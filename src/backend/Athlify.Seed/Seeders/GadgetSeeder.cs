@@ -1,64 +1,54 @@
 using Athlify.Model.Gadgets;
-using Athlify.Model.Tags;
 using Athlify.Seed.Core;
+using Bogus;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Gadgets from a fixed list, each mounted on one of the user's bicycles. Clearing also removes their maintenance cycles.</summary>
+/// <summary>Gadgets with tags.</summary>
 public sealed class GadgetSeeder(SampleTags sampleTags) : ISeeder
 {
-    /// <summary>A gadget of the list; <c>src/e2e/screenshots/pictures.ts</c> draws one picture per model.</summary>
-    private sealed record Sample(string Brand, string Model, string Tag, decimal Price, int AgeInMonths, string Description);
-
-    private static readonly Sample[] Samples =
-    [
-        new("Garmin", "Edge bike computer", "Road", 380m, 20, "Navigation and ride recording."),
-        new("Wahoo", "Heart-rate strap", "Race", 80m, 28, "Chest strap for training."),
-        new("Giro", "Helmet", "Road", 160m, 14, "Everyday helmet."),
-        new("Lezyne", "Light set", "Commuter", 90m, 9, "Front and rear lights."),
-        new("Favero", "Power-meter pedals", "Race", 450m, 16, "Power on both sides."),
-        new("Continental", "Tyres", "Gravel", 95m, 6, "Puncture-resistant pair."),
-        new("KMC", "Chain", "Road", 45m, 4, "Spare chain."),
-        new("Topeak", "Saddle bag", "Gravel", 40m, 24, "Tube, levers and a multi-tool."),
-        new("Lezyne", "Mini pump", "Commuter", 35m, 33, "Fits in a jersey pocket."),
-        new("Garmin", "Radar tail light", "Road", 190m, 11, "Warns of cars from behind."),
-    ];
+    private static readonly string[] Brands = ["Garmin", "Wahoo", "Giro", "KMC", "Continental"];
+    private static readonly string[] Models = ["Computer", "Heart-rate sensor", "Helmet", "Chain", "Tyres"];
 
     public string Name => "gadgets";
     public IReadOnlyCollection<string> DependsOn => ["tags", "bikes"];
     public string? Profile => null;
 
-    public string Describe(SeedVolumes volumes) => $"{volumes.Gadgets} gadgets, each used on one bicycle.";
+    public string Describe(SeedVolumes volumes) => $"{volumes.Gadgets} gadgets, each used on one or two bicycles.";
 
     public async Task<int> SeedAsync(SeedContext context, CancellationToken cancellationToken)
     {
         var tags = await sampleTags.GetOrCreateAsync(context, SampleTags.GarageTagNames, cancellationToken);
-        var bikes = await context.Db.Bikes.OrderBy(bike => bike.Id).ToListAsync(cancellationToken);
+        var bikes = await context.Db.Bikes.ToListAsync(cancellationToken);
         var today = context.ReferenceDate;
-        var gadgets = Enumerable.Range(0, context.Volumes.Gadgets)
-            .Select(index => (Sample: Samples[index % Samples.Length], Index: index))
-            .Select(entry => new Gadget
-            {
-                UserId = context.UserId,
-                Brand = entry.Sample.Brand,
-                Model = entry.Sample.Model,
-                PurchaseDate = today.AddMonths(-entry.Sample.AgeInMonths),
-                Description = entry.Sample.Description,
-                Price = entry.Sample.Price,
-                Tags = tags.Where(tag => tag.NormalizedName == Tag.Normalize(entry.Sample.Tag)).ToList(),
-                Bikes = bikes.Count == 0 ? [] : [bikes[entry.Index % bikes.Count]],
-            })
-            .ToList();
+        var gadgets = new Faker<Gadget>()
+            .UseSeed(context.SubSeed(Name))
+            .RuleFor(gadget => gadget.UserId, _ => context.UserId)
+            .RuleFor(gadget => gadget.Brand, faker => faker.PickRandom(Brands))
+            .RuleFor(gadget => gadget.Model, faker => faker.PickRandom(Models))
+            .RuleFor(gadget => gadget.Nickname, faker => faker.Random.Bool(0.3f) ? faker.Name.FirstName() : null)
+            .RuleFor(
+                gadget => gadget.PurchaseDate,
+                faker => faker.Random.Bool(0.85f) ? faker.Date.BetweenDateOnly(today.AddYears(-4), today) : null)
+            .RuleFor(gadget => gadget.Description, faker => faker.Lorem.Sentence(4))
+            .RuleFor(gadget => gadget.Price, faker => Math.Round(faker.Random.Decimal(20, 500), 2))
+            .RuleFor(gadget => gadget.Tags, faker => [.. faker.PickRandom(tags, faker.Random.Int(1, 2))])
+            .RuleFor(
+                gadget => gadget.Bikes,
+                faker => bikes.Count == 0
+                    ? []
+                    : faker.PickRandom(bikes, Math.Min(faker.Random.Int(1, 2), bikes.Count)).ToList())
+            .Generate(context.Volumes.Gadgets);
 
         context.Db.Gadgets.AddRange(gadgets);
         await context.Db.SaveChangesAsync(cancellationToken);
         return gadgets.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Gadgets.ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Gadgets.ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        context.Db.Gadgets.CountAsync(cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => context.Db.Gadgets.CountAsync(cancellationToken);
 }
