@@ -12,7 +12,7 @@ on:
       - '.github/workflows/ci-cd.help-*.yml'
       - 'help/**'
       - '!help/README.md'
-      - 'src/frontend/athlify/src/i18n/locales/en.json'
+      - 'src/frontend/athlify/src/i18n/locales/*.json'
 
 concurrency:
   group: ci-help-publish
