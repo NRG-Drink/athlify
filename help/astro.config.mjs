@@ -1,8 +1,15 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import starlightLinksValidator from 'starlight-links-validator'
 
-const section = (label, directory) => ({ label, items: [{ autogenerate: { directory } }] })
+const pageExists = (path) => existsSync(new URL(`./src/content/docs/${path}`, import.meta.url))
+
+/** A sidebar entry appears with its first page, so the site never lists an empty one. */
+const section = (label, directory) =>
+  pageExists(directory) ? [{ label, collapsed: true, items: [{ autogenerate: { directory } }] }] : []
+const page = (label, slug) =>
+  pageExists(`${slug}.md`) || pageExists(`${slug}.mdx`) ? [{ label, slug }] : []
 
 export default defineConfig({
   // The GitHub Pages address. Change both values for a custom domain.
@@ -19,12 +26,17 @@ export default defineConfig({
         root: { label: 'English', lang: 'en' },
       },
       sidebar: [
-        section('Getting started', 'getting-started'),
-        section('Connect your data', 'connect-your-data'),
-        section('Activities', 'activities'),
-        section('Garage and equipment', 'garage'),
-        section('Settings and account', 'settings'),
-        { label: 'FAQ', slug: 'faq' },
+        ...section('Getting started', 'getting-started'),
+        ...section('Connect your data', 'connect-your-data'),
+        ...section('Dashboard', 'dashboard'),
+        ...section('Activities', 'activities'),
+        ...section('Garage', 'garage'),
+        ...page('Body-Stats', 'body-stats'),
+        ...page('Events', 'events'),
+        ...section('Tables, filters and views', 'tables'),
+        ...section('Settings and account', 'settings'),
+        ...page('Terms', 'terms'),
+        ...page('FAQ', 'faq'),
       ],
       // Previous and next links would only repeat the sidebar label "Overview".
       pagination: false,
