@@ -41,6 +41,8 @@ export default defineConfig({
         ...page('FAQ', 'faq'),
         ...section('Host Athlify', 'host', 'Server'),
       ],
+      // Both lists of the page's headings mark the same entry, also while the drop-down is in the header.
+      components: { TableOfContents: './src/components/TableOfContents.astro' },
       // Previous and next links would only repeat the sidebar label "Overview".
       pagination: false,
       customCss: [
