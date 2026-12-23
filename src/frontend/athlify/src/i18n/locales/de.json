@@ -1152,7 +1152,9 @@
         "save": "„{{name}}“ gespeichert.",
         "delete": "„{{name}}“ gelöscht."
       },
-      "numberKeys": "Zahlentasten 1–9"
+      "numberKeys": "Zahlentasten 1–9",
+      "moveView": "„{{name}}“ verschieben",
+      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden."
     },
     "wahoo": {
       "title": "Wahoo",

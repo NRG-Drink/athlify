@@ -30,7 +30,8 @@ interface PageViewsConfig<TView> {
 
 type PendingUndo<TView> =
   | { kind: 'switch' | 'discard'; name: string; viewId: string; state: TView }
-  | { kind: 'save' | 'delete'; name: string; view: StoredSavedView<TView> }
+  | { kind: 'save'; name: string; view: StoredSavedView<TView> }
+  | { kind: 'delete'; name: string; view: StoredSavedView<TView>; place: number }
 
 /**
  * The saved views of one page and their toolbar controls: which view is chosen, what New, Copy,
@@ -48,7 +49,7 @@ export function usePageViews<TView>({
 }: PageViewsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
   const { t } = useTranslation()
   const savedViews = useSavedViews(scope, codec)
-  const { items, save, update, remove } = savedViews
+  const { items, save, update, remove, reorder } = savedViews
   const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
   const selected = items.find(({ id }) => id === selectedId)
   const [pending, setPending] = useState<PendingUndo<TView> | null>(null)
@@ -117,12 +118,13 @@ export function usePageViews<TView>({
 
   const onDelete = useCallback(async () => {
     if (!selected) return false
+    const place = items.indexOf(selected)
     const removed = await remove(selected.id)
     if (!removed) return false
-    setPending({ kind: 'delete', name: selected.name, view: selected })
+    setPending({ kind: 'delete', name: selected.name, view: selected, place })
     choose('')
     return true
-  }, [choose, remove, selected])
+  }, [choose, items, remove, selected])
 
   const onUndo = useCallback(async () => {
     if (!pending) return
@@ -144,9 +146,14 @@ export function usePageViews<TView>({
         if (!id) return
         setPending(null)
         if (selectedId === '') choose(id)
+        if (pending.place < items.length) {
+          const ids = items.map((item) => item.id)
+          ids.splice(pending.place, 0, id)
+          await reorder(ids)
+        }
       }
     }
-  }, [apply, choose, items, leftBehind, pending, save, selectedId, t, update])
+  }, [apply, choose, items, leftBehind, pending, reorder, save, selectedId, t, update])
 
   const onDismissUndo = useCallback(() => setPending(null), [])
 
@@ -166,6 +173,7 @@ export function usePageViews<TView>({
     onSave,
     onRename,
     onDelete,
+    onReorder: reorder,
     onUndo,
     onDismissUndo,
     onRetry: savedViews.retry,

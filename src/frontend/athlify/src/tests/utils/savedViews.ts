@@ -5,6 +5,7 @@ export const SAVED_VIEWS_QUERY = 'useSavedViewsQuery'
 export const SAVE_SAVED_VIEW = 'useSavedViewsSaveMutation'
 export const UPDATE_SAVED_VIEW = 'useSavedViewsUpdateMutation'
 export const DELETE_SAVED_VIEW = 'useSavedViewsDeleteMutation'
+export const REORDER_SAVED_VIEWS = 'useSavedViewsReorderMutation'
 
 export type ServerSavedView = {
   id: string
@@ -79,6 +80,17 @@ export function createSavedViewsServer(initial: ServerSavedView[] = []) {
       if (index < 0) return { data: { deleteSavedView: null } }
       views.splice(index, 1)
       return { data: { deleteSavedView: variables.id } }
+    }
+    if (operation === REORDER_SAVED_VIEWS) {
+      const ids = variables.ids as string[]
+      const place = (view: ServerSavedView) =>
+        ids.includes(view.id) ? ids.indexOf(view.id) : ids.length
+      views.sort((left, right) => place(left) - place(right))
+      return {
+        data: {
+          reorderSavedViews: views.filter((view) => view.scope === variables.scope).map(shape),
+        },
+      }
     }
     return undefined
   }

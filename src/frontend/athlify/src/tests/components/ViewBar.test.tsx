@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -33,6 +33,7 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     onRename: vi.fn(async () => true),
     onUndo: vi.fn(async () => {}),
     onDismissUndo: vi.fn(),
+    onReorder: vi.fn(async () => true),
     onRetry: vi.fn(),
     ...overrides,
   } as SavedViewControls<View>
@@ -360,6 +361,83 @@ describe('ViewBar', () => {
 
       expect(views.onApply).not.toHaveBeenCalled()
       expect(segment('Monat')).not.toHaveAttribute('aria-keyshortcuts')
+    })
+  })
+
+  describe('own order', () => {
+    const items = [
+      { id: 'a', name: 'Woche' },
+      { id: 'b', name: 'Monat' },
+      { id: 'c', name: 'Jahr' },
+    ]
+
+    const openRows = async () => {
+      const views = controls({ items })
+      const { user } = renderBar(views)
+      const list = await openViewList(user)
+      const handle = (name: string) =>
+        within(list).getByRole('button', { name: `„${name}“ verschieben` })
+      return { views, user, list, handle }
+    }
+
+    it('moves a view with the arrow keys on its handle', async () => {
+      const { views, user, handle } = await openRows()
+
+      handle('Monat').focus()
+      await user.keyboard('{ArrowUp}')
+      await user.keyboard('{ArrowDown}')
+
+      expect(vi.mocked(views.onReorder).mock.calls).toEqual([[['b', 'a', 'c']], [['a', 'c', 'b']]])
+    })
+
+    it('does not move the first view up or the last one down', async () => {
+      const { views, user, handle } = await openRows()
+
+      handle('Woche').focus()
+      await user.keyboard('{ArrowUp}')
+      handle('Jahr').focus()
+      await user.keyboard('{ArrowDown}')
+
+      expect(views.onReorder).not.toHaveBeenCalled()
+    })
+
+    const layRowsOut = (list: HTMLElement) =>
+      list.querySelectorAll<HTMLElement>('[data-view-row]').forEach((row, index) => {
+        vi.spyOn(row, 'getBoundingClientRect').mockReturnValue({
+          top: index * 40,
+          height: 40,
+        } as DOMRect)
+      })
+
+    it('stores the order once a dragged row is dropped', async () => {
+      const { views, list, handle } = await openRows()
+      layRowsOut(list)
+
+      fireEvent.pointerDown(handle('Jahr'), { button: 0 })
+      fireEvent.pointerMove(window, { clientY: 5 })
+      expect(views.onReorder).not.toHaveBeenCalled()
+      fireEvent.pointerUp(window)
+
+      expect(views.onReorder).toHaveBeenCalledExactlyOnceWith(['c', 'a', 'b'])
+    })
+
+    it('stores nothing when the drag is cancelled', async () => {
+      const { views, list, handle } = await openRows()
+      layRowsOut(list)
+
+      fireEvent.pointerDown(handle('Jahr'), { button: 0 })
+      fireEvent.pointerMove(window, { clientY: 5 })
+      fireEvent.pointerCancel(window)
+
+      expect(views.onReorder).not.toHaveBeenCalled()
+    })
+
+    it('shows why a new order was not stored', () => {
+      renderBar(controls({ changeError: 'reorder' }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Die neue Reihenfolge konnte nicht gespeichert werden.',
+      )
     })
   })
 })

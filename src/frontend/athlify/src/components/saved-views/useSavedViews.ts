@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchQuery, graphql, useMutation, useRelayEnvironment } from 'react-relay'
 import type { SavedViewScope, useSavedViewsQuery } from './__generated__/useSavedViewsQuery.graphql'
 import type { useSavedViewsSaveMutation } from './__generated__/useSavedViewsSaveMutation.graphql'
 import type { useSavedViewsDeleteMutation } from './__generated__/useSavedViewsDeleteMutation.graphql'
 import type { useSavedViewsUpdateMutation } from './__generated__/useSavedViewsUpdateMutation.graphql'
+import type { useSavedViewsReorderMutation } from './__generated__/useSavedViewsReorderMutation.graphql'
 
 export type { SavedViewScope }
 
@@ -46,6 +47,17 @@ const deleteSavedViewMutation = graphql`
   }
 `
 
+const reorderSavedViewsMutation = graphql`
+  mutation useSavedViewsReorderMutation($scope: SavedViewScope!, $ids: [ID!]!) {
+    reorderSavedViews(scope: $scope, ids: $ids) {
+      id
+      name
+      version
+      data
+    }
+  }
+`
+
 /** Longest name of a saved view; the server enforces the same limit. */
 export const maxSavedViewNameLength = 80
 
@@ -70,7 +82,8 @@ export type SavedViewsStatus = 'loading' | 'ready' | 'error'
  * What went wrong with the last change; `limit` means the page already holds the most views and
  * `nameTaken` that another view of the page already has the name.
  */
-export type SavedViewsChangeError = 'save' | 'update' | 'delete' | 'limit' | 'nameTaken' | null
+export type SavedViewsChangeError =
+  'save' | 'update' | 'delete' | 'reorder' | 'limit' | 'nameTaken' | null
 
 /** The last change that succeeded and is announced to assistive technology. */
 export type SavedViewsNotice = 'created' | 'copied' | 'updated' | 'deleted' | null
@@ -91,6 +104,11 @@ export interface SavedViews<TView> {
   update: (id: string, view: TView, name?: string) => Promise<boolean>
   /** Removes a view; resolves to whether it was removed. */
   remove: (id: string) => Promise<boolean>
+  /**
+   * Puts the views in the order of the ids, at once and then on the server; views that are not
+   * listed follow. Resolves to whether the server took the order; otherwise the old one returns.
+   */
+  reorder: (ids: string[]) => Promise<boolean>
 }
 
 /** The kind of the last action that can be taken back. */
@@ -129,6 +147,8 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   onRename: (name: string) => Promise<boolean>
   /** Deletes the selected view; resolves to whether it was deleted. */
   onDelete: () => Promise<boolean>
+  /** Puts the views in the order of the ids; resolves to whether it was stored. */
+  onReorder: (ids: string[]) => Promise<boolean>
   onUndo: () => Promise<void>
   onDismissUndo: () => void
   onRetry: () => void
@@ -173,6 +193,11 @@ function hasRule(errors: readonly unknown[], rule: string) {
   return errors.some((error) => (error as ErrorWithExtensions).extensions?.rule === rule)
 }
 
+function inOrderOf(views: readonly ServerView[], ids: readonly string[]) {
+  const place = ({ id }: ServerView) => (ids.includes(id) ? ids.indexOf(id) : ids.length)
+  return [...views].sort((left, right) => place(left) - place(right))
+}
+
 function relayErrorsOf(error: Error) {
   const source = (error as { source?: { errors?: ErrorWithExtensions[] } }).source
   return source?.errors ?? []
@@ -200,6 +225,12 @@ export function useSavedViews<TView>(
     useMutation<useSavedViewsUpdateMutation>(updateSavedViewMutation)
   const [commitDelete, isDeleting] =
     useMutation<useSavedViewsDeleteMutation>(deleteSavedViewMutation)
+  const [commitReorder] = useMutation<useSavedViewsReorderMutation>(reorderSavedViewsMutation)
+  const ordering = useRef({
+    confirmed: [] as string[],
+    pending: 0,
+    sent: Promise.resolve(true),
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -351,6 +382,46 @@ export function useSavedViews<TView>(
     [commitDelete],
   )
 
+  const showOrder = useCallback(
+    (ids: readonly string[]) =>
+      setLoaded((current) =>
+        current ? { ...current, views: inOrderOf(current.views, ids) } : current,
+      ),
+    [],
+  )
+
+  const reorder = useCallback(
+    (ids: string[]) => {
+      const state = ordering.current
+      if (state.pending === 0) state.confirmed = loaded?.views.map(({ id }) => id) ?? []
+      state.pending++
+      setNotice(null)
+      setChangeError(null)
+      showOrder(ids)
+      const send = () =>
+        new Promise<boolean>((resolve) => {
+          const finish = (stored: boolean) => {
+            state.pending--
+            if (stored) {
+              state.confirmed = ids
+            } else if (state.pending === 0) {
+              showOrder(state.confirmed)
+              setChangeError('reorder')
+            }
+            resolve(stored)
+          }
+          commitReorder({
+            variables: { scope, ids },
+            onCompleted: (_, errors) => finish(!errors?.length),
+            onError: () => finish(false),
+          })
+        })
+      state.sent = state.sent.then(send)
+      return state.sent
+    },
+    [commitReorder, loaded, scope, showOrder],
+  )
+
   return {
     status,
     items,
@@ -361,5 +432,6 @@ export function useSavedViews<TView>(
     save,
     update,
     remove,
+    reorder,
   }
 }

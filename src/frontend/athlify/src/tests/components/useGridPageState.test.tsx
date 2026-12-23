@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 import { EVENTS_COLUMN_STORAGE_KEY } from '../../features/events/EventsGridState'
 import { useEventsPageState } from '../../features/events/useEventsPageState'
 import { relayHookWrapper, type Handler, createTestEnvironment } from '../utils/relay'
-import { createSavedViewsServer, SAVE_SAVED_VIEW } from '../utils/savedViews'
+import { createSavedViewsServer, REORDER_SAVED_VIEWS, SAVE_SAVED_VIEW } from '../utils/savedViews'
 import { RelayEnvironmentProvider } from 'react-relay'
 
 const columns = [{ colId: 'name', width: 200 }]
@@ -433,6 +433,66 @@ describe('undo of view actions', () => {
     expect(result.current.state.views.undo).toBeNull()
   })
 
+  const names = (views: readonly { name: string }[]) => views.map(({ name }) => name)
+
+  it('puts a deleted view back where it was', async () => {
+    const { result, server, runs } = await renderTwoViews()
+    act(() => result.current.state.views.onApply(runs.id))
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
+
+    await undo(result)
+
+    await waitFor(() => expect(names(server.of('EVENTS'))).toEqual(['Runs', 'Rides']))
+    expect(names(result.current.state.views.items)).toEqual(['Runs', 'Rides'])
+  })
+
+  it('shows a new order at once and stores one order after the other', async () => {
+    const server = createSavedViewsServer()
+    const sent: unknown[] = []
+    const { result, runs, rides } = await renderTwoViews((operation, variables) => {
+      if (operation === REORDER_SAVED_VIEWS) sent.push(variables.ids)
+      return server.handle(operation, variables)
+    }, server)
+
+    let stored: Promise<boolean[]>
+    act(() => {
+      stored = Promise.all([
+        result.current.state.views.onReorder([rides.id, runs.id]),
+        result.current.state.views.onReorder([runs.id, rides.id]),
+      ])
+    })
+    expect(names(result.current.state.views.items)).toEqual(['Runs', 'Rides'])
+    await act(async () => {
+      expect(await stored).toEqual([true, true])
+    })
+
+    expect(sent).toEqual([
+      [rides.id, runs.id],
+      [runs.id, rides.id],
+    ])
+    expect(names(server.of('EVENTS'))).toEqual(['Runs', 'Rides'])
+  })
+
+  it('returns to the old order when the new one is not stored', async () => {
+    const server = createSavedViewsServer()
+    const { result, runs, rides } = await renderTwoViews(
+      (operation, variables) =>
+        operation === REORDER_SAVED_VIEWS
+          ? Promise.reject(new Error('offline'))
+          : server.handle(operation, variables),
+      server,
+    )
+
+    await act(async () => {
+      expect(await result.current.state.views.onReorder([rides.id, runs.id])).toBe(false)
+    })
+
+    expect(names(result.current.state.views.items)).toEqual(['Runs', 'Rides'])
+    expect(result.current.state.views.changeError).toBe('reorder')
+  })
+
   it('stores a deleted view under another name when its name is taken meanwhile', async () => {
     const { result, server, runs } = await renderTwoViews()
     await act(async () => {
@@ -444,7 +504,7 @@ describe('undo of view actions', () => {
 
     await undo(result)
 
-    expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Rides', 'Rides (Kopie)'])
+    expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Rides (Kopie)', 'Rides'])
     expect(result.current.state.views.items.map(({ id }) => id)).toContain(runs.id)
   })
 

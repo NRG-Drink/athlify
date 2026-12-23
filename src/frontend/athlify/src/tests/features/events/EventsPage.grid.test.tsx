@@ -521,6 +521,36 @@ it('explains a column in a tooltip on its header', async () => {
   )
 })
 
+it('lets the user put the views in another order, which the number keys follow', async () => {
+  mockGridViewport()
+  const savedViews = createSavedViewsServer(
+    ['Alle Events', 'Reparaturen'].map((name, index) => ({
+      id: `SavedView:${index + 1}`,
+      scope: 'EVENTS' as const,
+      name,
+      version: 1,
+      data: { filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] },
+    })),
+  )
+  const { user } = renderEventsPage(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+
+  const list = await openViewList(user)
+  const handle = within(list).getByRole('button', { name: '„Reparaturen“ verschieben' })
+  handle.focus()
+  await user.keyboard('{ArrowUp}')
+  await waitFor(() =>
+    expect(savedViews.of('EVENTS').map(({ name }) => name)).toEqual(['Reparaturen', 'Alle Events']),
+  )
+  expect(handle).toHaveFocus()
+  await closeChip(user)
+  await user.keyboard('1')
+
+  await expectChosenView('Reparaturen')
+})
+
 it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
   mockGridViewport()
   const emptyFilters = { quick: '', from: '', to: '', grid: {} }

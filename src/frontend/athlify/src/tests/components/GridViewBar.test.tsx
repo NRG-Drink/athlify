@@ -44,6 +44,7 @@ const views: SavedViewControls<View> = {
   onRename: vi.fn(async () => true),
   onUndo: vi.fn(async () => {}),
   onDismissUndo: vi.fn(),
+  onReorder: vi.fn(async () => true),
   onRetry: vi.fn(),
 }
 

@@ -1152,7 +1152,9 @@
         "save": "“{{name}}” was saved.",
         "delete": "“{{name}}” was deleted."
       },
-      "numberKeys": "Number keys 1–9"
+      "numberKeys": "Number keys 1–9",
+      "moveView": "Move “{{name}}”",
+      "reorderFailed": "The new order could not be saved."
     },
     "wahoo": {
       "title": "Wahoo",

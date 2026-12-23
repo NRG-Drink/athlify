@@ -18,6 +18,7 @@ const changeErrorText = {
   update: 'updateFailed',
   nameTaken: 'nameTaken',
   delete: 'deleteFailed',
+  reorder: 'reorderFailed',
   limit: 'limitReached',
 } as const satisfies Record<NonNullable<SavedViewsChangeError>, string>
 

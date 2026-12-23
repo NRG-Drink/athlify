@@ -1,10 +1,11 @@
-import { Button, Checkbox, Flex, Stack, Text } from '@chakra-ui/react'
+import { Box, Button, Checkbox, Flex, IconButton, Stack, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCopy, LuPencil, LuTrash2 } from 'react-icons/lu'
+import { LuCopy, LuGripVertical, LuPencil, LuTrash2 } from 'react-icons/lu'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { ViewNameField } from './ViewNameField'
+import { useViewOrder } from './useViewOrder'
 
 interface ViewListProps {
   views: SavedViewControls<{ id: string; name: string }>
@@ -19,6 +20,11 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
   const selected = views.items.find(({ id }) => id === views.selectedId)
+  const { list, ids, draggedId, onKeyDown, onPointerDown } = useViewOrder(
+    views.items,
+    views.onReorder,
+  )
+  const rows = ids.flatMap((id) => views.items.filter((view) => view.id === id))
   const andClose = (action: () => void) => () => {
     close()
     action()
@@ -50,10 +56,42 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
 
   return (
     <Stack gap="3">
-      <Stack role="group" aria-label={t('savedViews.all')} gap="1" maxH="16rem" overflowY="auto">
-        <Flex flexShrink="0">{row('', t('savedViews.choose'))}</Flex>
-        {views.items.map(({ id, name }) => (
-          <Flex key={id} flexShrink="0" align="center" gap="1">
+      <Stack
+        ref={list}
+        role="group"
+        aria-label={t('savedViews.all')}
+        gap="1"
+        maxH="16rem"
+        overflowY="auto"
+      >
+        <Flex flexShrink="0" gap="1">
+          <Box w="9" flexShrink="0" />
+          {row('', t('savedViews.choose'))}
+        </Flex>
+        {rows.map(({ id, name }) => (
+          <Flex
+            key={id}
+            data-view-row={id}
+            flexShrink="0"
+            align="center"
+            gap="1"
+            rounded="l2"
+            bg={draggedId === id ? 'bg.muted' : undefined}
+          >
+            <IconButton
+              size="sm"
+              variant="ghost"
+              flexShrink="0"
+              color="fg.muted"
+              cursor={draggedId === id ? 'grabbing' : 'grab'}
+              touchAction="none"
+              aria-label={t('savedViews.moveView', { name })}
+              data-view-handle={id}
+              onKeyDown={(event) => onKeyDown(id, event)}
+              onPointerDown={(event) => onPointerDown(id, event)}
+            >
+              <LuGripVertical aria-hidden />
+            </IconButton>
             {renaming && id === views.selectedId ? (
               <ViewNameField
                 views={views.items}
