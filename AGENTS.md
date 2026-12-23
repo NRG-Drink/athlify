@@ -138,6 +138,8 @@ in the same change. At minimum, check:
   remains the terminology source for the concept documents; do not create a
   second glossary under `docs/copilot/`.
 - the relevant ADR index and ADR records for architectural decisions;
+- `help/` for user-facing behaviour: the matching help page, and its row in
+  `docs/help-wiki/PLAYBOOK.md` even when the page is not written yet;
 - links, indexes, user stories, acceptance criteria and open questions that
   may have become inconsistent.
 
