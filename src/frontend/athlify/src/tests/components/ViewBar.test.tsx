@@ -154,6 +154,24 @@ describe('ViewBar', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['sheet', () => {}],
+    ['popover', mockWideViewport],
+  ])('closes only the name field on Escape during a rename in the %s', async (_, arrange) => {
+    arrange()
+    const { user } = renderBar(controls({ selectedId: 'a' }))
+    await user.click(button('Alle Ansichten'))
+    const panel = await screen.findByRole('dialog')
+    const rename = within(panel).getByRole('button', { name: 'Umbenennen' })
+
+    await user.click(rename)
+    await user.keyboard('{Escape}')
+
+    expect(within(panel).queryByRole('textbox')).not.toBeInTheDocument()
+    expect(panel).toHaveAttribute('data-state', 'open')
+    expect(rename).toHaveFocus()
+  })
+
   it('offers no save or discard while the view is unchanged', () => {
     renderBar(controls({ selectedId: 'a' }))
 

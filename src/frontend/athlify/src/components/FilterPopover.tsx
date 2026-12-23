@@ -2,6 +2,7 @@ import { Button, Dialog, Popover, Portal } from '@chakra-ui/react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDockedLayout } from '../layouts/useDockedLayout'
+import { escapeOwnerSelector } from '../lib/escapeOwner'
 
 interface FilterPopoverProps {
   /** Heading of the bottom sheet. */
@@ -20,12 +21,17 @@ export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
   const [open, setOpen] = useState(false)
   const sheet = useDockedLayout()
   const close = () => setOpen(false)
+  const leaveEscapeToItsOwner = (event: KeyboardEvent) => {
+    const target = event.target
+    if (target instanceof Element && target.closest(escapeOwnerSelector)) event.preventDefault()
+  }
 
   if (sheet) {
     return (
       <Dialog.Root
         open={open}
         onOpenChange={(details) => setOpen(details.open)}
+        onEscapeKeyDown={leaveEscapeToItsOwner}
         placement="bottom"
         motionPreset="slide-in-bottom"
         scrollBehavior="inside"
@@ -56,6 +62,7 @@ export function FilterPopover({ title, trigger, content }: FilterPopoverProps) {
     <Popover.Root
       open={open}
       onOpenChange={(details) => setOpen(details.open)}
+      onEscapeKeyDown={leaveEscapeToItsOwner}
       positioning={{ placement: 'bottom-start', gutter: 8 }}
       // The body (for example a long option list) mounts only while the popover is open.
       lazyMount

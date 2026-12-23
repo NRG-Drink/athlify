@@ -2,6 +2,7 @@ import { Box, Flex, IconButton, Input, Text } from '@chakra-ui/react'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCheck, LuX } from 'react-icons/lu'
+import { escapeOwner } from '../../../lib/escapeOwner'
 import { isUsableSavedViewName, maxSavedViewNameLength } from '../../saved-views/useSavedViews'
 
 interface ViewNameFieldProps {
@@ -38,12 +39,7 @@ export function ViewNameField({
       event.preventDefault()
       void submit()
     }
-    if (event.key === 'Escape') {
-      // The field closes alone, not the popover around it.
-      event.preventDefault()
-      event.stopPropagation()
-      onClose()
-    }
+    if (event.key === 'Escape') onClose()
   }
 
   return (
@@ -61,6 +57,7 @@ export function ViewNameField({
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={onKeyDown}
+          {...escapeOwner}
         />
         <IconButton
           size="xs"

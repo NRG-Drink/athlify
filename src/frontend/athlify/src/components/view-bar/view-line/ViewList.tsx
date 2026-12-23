@@ -1,5 +1,5 @@
 import { Box, Button, Checkbox, Flex, IconButton, Stack, Text } from '@chakra-ui/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCopy, LuGripVertical, LuPencil, LuTrash2 } from 'react-icons/lu'
 import { TagDot } from '../../TagDot'
@@ -19,6 +19,11 @@ interface ViewListProps {
 export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
+  const renameButton = useRef<HTMLButtonElement>(null)
+  const endRenaming = () => {
+    setRenaming(false)
+    renameButton.current?.focus()
+  }
   const selected = views.items.find(({ id }) => id === views.selectedId)
   const { list, ids, draggedId, onKeyDown, onPointerDown } = useViewOrder(
     views.items,
@@ -96,7 +101,7 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
                 initialName={name}
                 busy={views.isSaving}
                 onSubmit={views.onRename}
-                onClose={() => setRenaming(false)}
+                onClose={endRenaming}
               />
             ) : (
               row(id, name)
@@ -106,6 +111,7 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
       </Stack>
       <Flex wrap="wrap" gap="2" borderTopWidth="1px" pt="3">
         <Button
+          ref={renameButton}
           size="sm"
           variant="outline"
           onClick={() => setRenaming(true)}
