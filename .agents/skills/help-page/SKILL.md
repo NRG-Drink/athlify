@@ -35,19 +35,22 @@ chapters 5, 6 and 8 before writing.
 
 - Each image is one entry of `src/e2e/screenshots/shots.ts`: `name`, `path`,
   `prepare` for steps such as opening a dialog, `crop` to capture one element or `clip` a rectangle.
-  `viewport: phone` takes the image at phone size.
+  `viewport: phone` takes the image at phone size and `account: administrator`
+  signs in as the administrator, and `signedOut` shows a first visit.
+- The build fails while an image is missing, so add the images before step 4.
 - Reuse an existing image before adding one. A page rarely needs more than four.
 - Data that an image needs belongs in the seeders of
   `src/backend/Athlify.Seed/Seeders/`, from fixed lists, never random text and
   never real or personal data.
 - Anything that depends on the server's real date, such as maintenance
   intervals in days, changes the image from day to day. Avoid it.
-- Regenerate with `pwsh scripts/screenshots.ps1` (Docker and the .NET SDK).
+- Regenerate with `pwsh scripts/screenshots.ps1` (Docker and the .NET SDK), or
+  single images with their names as arguments.
 - The capture leaves out the photos behind the sign-in page, because they may
   not be published (`src/frontend/athlify/src/assets/auth/SOURCES.md`).
 - Images are captured in dark mode. Do not add light versions.
 - Open every new or changed image and check it: English text, the state the
-  page talks about, nothing cut off, no personal data. An image that changed
+  page talks about (compare it with the sentences around it), nothing cut off, no personal data. An image that changed
   although its page did not is a real change in the app or an unstable shot;
   find out which.
 
@@ -67,6 +70,8 @@ chapters 5, 6 and 8 before writing.
   that key in `src/frontend/athlify/src/i18n/locales/en.json` in bold. Give
   placeholders a value: `<Ui k="activities.merge.action" values={{ count: 2 }} />`.
   The build stops at an unknown key. Do not type a label by hand.
+  `germanFirst` puts the German label in front, for steps taken before the reader
+  could change the language.
 - **Column lists** come from the app too: `<ColumnReference area="events" />`, with
   `activities`, `bodyStats`, `events` or `dashboard`.
 - A page that uses a component is an `.mdx` file and imports it from
@@ -74,6 +79,9 @@ chapters 5, 6 and 8 before writing.
 - **Shared topics:** do not explain what has its home on another page. Link to it
   and say only what is different here. Text that several pages must carry is an
   MDX file in `help/src/partials/`, at most five sentences and without headings.
+  Look there first: `new-row.mdx` says that an add button saves at once.
+- Link only to pages that are written. Note a missing link under **Open** in the
+  plan.
 - Address the reader as "you". Plain English, present tense, no marketing.
 - Images are relative Markdown links with an alt text that says what the image
   shows: `![The Dashboard with a distance chart](../../../assets/screenshots/dashboard.png)`.
