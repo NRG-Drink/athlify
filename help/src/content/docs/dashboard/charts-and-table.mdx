@@ -1,0 +1,62 @@
+---
+title: Charts and the overview table
+description: Choose what a chart shows, as bars, line or area, add more charts, and read the table below.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+import ColumnReference from '../../../components/ColumnReference.astro'
+
+A new Dashboard shows one chart with your distance. You can put any value into it and add more charts.
+
+## Choose what a chart shows
+
+1. Above the chart, select a group: <Ui k="dashboard.track.title" /> for riding,
+   <Ui k="dashboard.fitness.title" /> for training, <Ui k="dashboard.body.title" /> for body values.
+2. Tick the values. One always stays selected.
+3. Next to each ticked value, choose <Ui k="dashboard.chart.kind.bar" />,
+   <Ui k="dashboard.chart.kind.line" /> or <Ui k="dashboard.chart.kind.area" />.
+
+![A chart with distance as bars and fitness and form as lines](../../../assets/screenshots/dashboard-fitness.png)
+
+Values with different units get their own scale at the side. To hide a value, select its name below the
+chart.
+
+## Add or remove a chart
+
+<Ui k="dashboard.chart.add" /> creates another chart below. Use it when one chart gets crowded, for
+example one for distance and one for weight. <Ui k="dashboard.chart.remove" /> takes it away again.
+Select the title of a chart to fold it.
+
+## See events in the chart
+
+<Ui k="dashboard.chart.showEvents" /> marks your [events](/athlify/events/): a line for one day, a band
+for a longer time.
+
+## Read a value
+
+Point at a bar to see its values. The same week is highlighted in every chart and in the table. It also
+works the other way round.
+
+## Use the table
+
+The table has one row for each week, month or whatever you grouped by.
+
+- Select the name of a column to sort.
+- <Ui k="dashboard.table.columnPicker.open" /> shows or hides columns.
+  <Ui k="dashboard.table.columnPicker.reset" /> brings back the first set.
+- You cannot change values here. Do that in [Activities](/athlify/activities/) or
+  [Body-Stats](/athlify/body-stats/).
+
+The browser remembers your charts and columns. They are not part of a preset.
+
+## Columns
+
+<ColumnReference area="dashboard" />
+
+## Common questions
+
+### Why is my body weight a flat line at the top?
+
+The scale starts at zero, so a change of one kilogram looks small. The table shows the exact values.
