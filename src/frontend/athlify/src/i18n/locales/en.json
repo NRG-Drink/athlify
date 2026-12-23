@@ -1151,7 +1151,8 @@
         "discard": "Changes to “{{name}}” were discarded.",
         "save": "“{{name}}” was saved.",
         "delete": "“{{name}}” was deleted."
-      }
+      },
+      "numberKeys": "Number keys 1–9"
     },
     "wahoo": {
       "title": "Wahoo",

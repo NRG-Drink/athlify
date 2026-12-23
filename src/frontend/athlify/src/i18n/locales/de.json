@@ -1151,7 +1151,8 @@
         "discard": "Änderungen an „{{name}}“ verworfen.",
         "save": "„{{name}}“ gespeichert.",
         "delete": "„{{name}}“ gelöscht."
-      }
+      },
+      "numberKeys": "Zahlentasten 1–9"
     },
     "wahoo": {
       "title": "Wahoo",

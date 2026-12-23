@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
@@ -39,7 +40,7 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
 
 const chip = (value: string) => ({ value, isSet: false, content: () => <p>{`Inhalt ${value}`}</p> })
 
-function renderBar(views: SavedViewControls<View>) {
+function renderBar(views: SavedViewControls<View>, extra?: ReactNode) {
   const user = userEvent.setup()
   const router = createMemoryRouter([
     {
@@ -52,12 +53,13 @@ function renderBar(views: SavedViewControls<View>) {
             filter={chip('Keine')}
             display={chip('9 Spalten')}
           />
+          {extra}
         </ChakraProviderAthlify>
       ),
     },
   ])
-  render(<RouterProvider router={router} />)
-  return { user }
+  const result = render(<RouterProvider router={router} />)
+  return { user, ...result }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -70,6 +72,7 @@ describe('ViewBar', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
+    window.localStorage.clear()
   })
 
   const segment = (name: string) =>
@@ -290,5 +293,73 @@ describe('ViewBar', () => {
 
     expect(views.onUndo).toHaveBeenCalled()
     expect(views.onDismissUndo).toHaveBeenCalled()
+  })
+
+  describe('number keys', () => {
+    it('show the view at that place and name the key on each view', async () => {
+      const views = controls({ selectedId: 'a' })
+      const { user } = renderBar(views)
+
+      expect(segment('Monat')).toHaveAttribute('aria-keyshortcuts', '2')
+      await user.keyboard('2')
+
+      expect(views.onApply).toHaveBeenCalledExactlyOnceWith('b')
+    })
+
+    it.each([
+      ['the chosen view', '1', {}],
+      ['a place without a view', '3', {}],
+      ['a modifier', '{Control>}2{/Control}', {}],
+      ['loading views', '2', { status: 'loading' as const }],
+      ['a running change', '2', { isSaving: true }],
+    ])('do nothing for %s', async (_, keys, overrides) => {
+      const views = controls({ selectedId: 'a', ...overrides })
+      const { user } = renderBar(views)
+
+      await user.keyboard(keys)
+
+      expect(views.onApply).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['a text field', <input aria-label="Ziel" />],
+      [
+        'a table',
+        <div role="grid">
+          <button aria-label="Ziel" />
+        </div>,
+      ],
+      [
+        'a dialog',
+        <div role="dialog">
+          <button aria-label="Ziel" />
+        </div>,
+      ],
+    ])('do nothing while the focus is in %s', async (_, element) => {
+      const views = controls()
+      const { user } = renderBar(views, element)
+
+      screen.getByLabelText('Ziel').focus()
+      await user.keyboard('2')
+
+      expect(views.onApply).not.toHaveBeenCalled()
+    })
+
+    it('stay off once the user switched them off', async () => {
+      const views = controls()
+      const first = renderBar(views)
+      const list = await openViewList(first.user)
+      await first.user.click(within(list).getByRole('checkbox', { name: 'Zahlentasten 1–9' }))
+      await first.user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await first.user.keyboard('2')
+      first.unmount()
+
+      const { user } = renderBar(views)
+      await user.keyboard('2')
+
+      expect(views.onApply).not.toHaveBeenCalled()
+      expect(segment('Monat')).not.toHaveAttribute('aria-keyshortcuts')
+    })
   })
 })

@@ -1,4 +1,4 @@
-import { Button, Flex, Stack, Text } from '@chakra-ui/react'
+import { Button, Checkbox, Flex, Stack, Text } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCopy, LuPencil, LuTrash2 } from 'react-icons/lu'
@@ -8,12 +8,14 @@ import { ViewNameField } from './ViewNameField'
 
 interface ViewListProps {
   views: SavedViewControls<{ id: string; name: string }>
+  /** Whether the keys 1 to 9 choose a view. */
+  shortcuts: { enabled: boolean; setEnabled: (enabled: boolean) => void }
   /** Closes the popover around the list. */
   close: () => void
 }
 
 /** Every view of the page, "no view", and what can be done with the chosen one. */
-export function ViewList({ views, close }: ViewListProps) {
+export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
   const selected = views.items.find(({ id }) => id === views.selectedId)
@@ -96,6 +98,20 @@ export function ViewList({ views, close }: ViewListProps) {
           {t('savedViews.delete')}
         </Button>
       </Flex>
+      <Checkbox.Root
+        size="sm"
+        colorPalette="brand"
+        checked={shortcuts.enabled}
+        onCheckedChange={({ checked }) => shortcuts.setEnabled(checked === true)}
+        minH="10"
+        alignItems="center"
+      >
+        <Checkbox.HiddenInput />
+        <Checkbox.Control borderColor="fg.muted">
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+        <Checkbox.Label>{t('savedViews.numberKeys')}</Checkbox.Label>
+      </Checkbox.Root>
     </Stack>
   )
 }

@@ -11,6 +11,7 @@ import { useFittingViews } from './useFittingViews'
 import { ViewList } from './ViewList'
 import { ViewNameField } from './ViewNameField'
 import { ViewUndo } from './ViewUndo'
+import { useViewShortcuts } from './useViewShortcuts'
 
 interface ViewLineProps {
   views: SavedViewControls<{ id: string; name: string }>
@@ -21,12 +22,20 @@ export function ViewLine({ views }: ViewLineProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
   const [naming, setNaming] = useState(false)
+  const shortcuts = useViewShortcuts(views)
   const ready = views.status === 'ready'
   const changed = views.isModified
   const chosen = views.items.findIndex(({ id }) => id === views.selectedId)
   const { container, track, group, shown } = useFittingViews(
     chosen,
-    JSON.stringify([views.items.map(({ name }) => name), views.status, changed, naming]),
+    JSON.stringify([
+      views.items.map(({ name }) => name),
+      views.status,
+      changed,
+      naming,
+      shortcuts.enabled,
+      docked,
+    ]),
   )
   const hidden = shown ? views.items.length - shown.size : 0
 
@@ -70,6 +79,7 @@ export function ViewLine({ views }: ViewLineProps) {
                 const current = view.id === views.selectedId
                 const modified = current && changed
                 const fits = !shown || shown.has(index)
+                const key = shortcuts.enabled && index < 9 ? String(index + 1) : undefined
                 return (
                   <Button
                     key={view.id}
@@ -77,6 +87,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     variant="ghost"
                     colorPalette={tagColorPalette(view.id)}
                     aria-pressed={current}
+                    aria-keyshortcuts={key}
                     aria-label={
                       modified ? t('savedViews.changedName', { name: view.name }) : view.name
                     }
@@ -101,6 +112,11 @@ export function ViewLine({ views }: ViewLineProps) {
                     {modified && (
                       <Text as="span" aria-hidden>
                         ✱
+                      </Text>
+                    )}
+                    {key && !docked && (
+                      <Text as="span" aria-hidden fontSize="xs" color="fg.muted">
+                        {key}
                       </Text>
                     )}
                   </Button>
@@ -132,7 +148,7 @@ export function ViewLine({ views }: ViewLineProps) {
                   <LuChevronDown aria-hidden />
                 </Button>
               }
-              content={(close) => <ViewList views={views} close={close} />}
+              content={(close) => <ViewList views={views} shortcuts={shortcuts} close={close} />}
             />
             {naming ? (
               <ViewNameField
