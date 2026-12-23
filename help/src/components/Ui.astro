@@ -1,14 +1,21 @@
 ---
-import { appText, type TextValues } from '../lib/appTexts'
+import { appText, type Language, type TextValues } from '../lib/appTexts'
 
 interface Props {
   /** Key of the label in the app's `en.json`, without the leading `translation`. */
   k: string
   /** Values for the placeholders of the label, such as `count`. */
   values?: TextValues
+  /** Puts the German label first and the English one in brackets, for readers whose app is still German. */
+  germanFirst?: boolean
+  /** Prints the label in this language only. */
+  lang?: Language
 }
 
-const { k, values } = Astro.props
+const { k, values, germanFirst = false, lang = 'en' } = Astro.props
+const english = appText(k, values)
+const german = appText(k, values, 'de')
+const showGerman = germanFirst && german !== english
 ---
 
-<strong>{appText(k, values)}</strong>
+{showGerman ? <Fragment><strong lang="de">{german}</strong> ({english})</Fragment> : <strong lang={lang === 'en' ? undefined : lang}>{lang === 'de' ? german : english}</strong>}

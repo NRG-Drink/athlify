@@ -1,6 +1,9 @@
+import german from '../../../src/frontend/athlify/src/i18n/locales/de.json'
 import english from '../../../src/frontend/athlify/src/i18n/locales/en.json'
 
 type TextNode = string | { [key: string]: TextNode }
+
+export type Language = 'en' | 'de'
 
 export type TextValues = Record<string, string | number>
 
@@ -22,18 +25,23 @@ const columnKeys: Record<TableArea, { labels: string; hints: string }> = {
 /** Columns that hold buttons instead of data. */
 const buttonColumns = ['actions', 'select']
 
-function findNode(key: string): TextNode | undefined {
+const translations: Record<Language, TextNode> = {
+  en: english.translation as TextNode,
+  de: german.translation as TextNode,
+}
+
+function findNode(key: string, language: Language = 'en'): TextNode | undefined {
   return key
     .split('.')
     .reduce<TextNode | undefined>(
       (node, part) => (typeof node === 'object' ? node[part] : undefined),
-      english.translation as TextNode,
+      translations[language],
     )
 }
 
-export function appText(key: string, values: TextValues = {}): string {
-  const text = findNode(key)
-  if (typeof text !== 'string') throw new Error(`The app has no text "${key}" in en.json.`)
+export function appText(key: string, values: TextValues = {}, language: Language = 'en'): string {
+  const text = findNode(key, language)
+  if (typeof text !== 'string') throw new Error(`The app has no text "${key}" in ${language}.json.`)
   return text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
     if (!(name in values)) throw new Error(`The app text "${key}" needs a value for "${name}".`)
     return String(values[name])
