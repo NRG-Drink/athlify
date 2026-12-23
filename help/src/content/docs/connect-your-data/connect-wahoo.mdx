@@ -1,0 +1,57 @@
+---
+title: Connect Wahoo
+description: Register a Wahoo app, enter its client ID and secret in Athlify, connect, check or disconnect.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+import WahooUntested from '../../../partials/wahoo-untested.mdx'
+
+To read your rides, Athlify needs a Wahoo app that belongs to you. You register it once
+at Wahoo and enter two values in Athlify.
+
+<WahooUntested />
+
+## Register your Wahoo app
+
+1. In the user menu, open <Ui k="nav.settings" /> and go to <Ui k="wahoo.title" />.
+2. Select <Ui k="wahoo.registerLink" /> and create a developer account there.
+3. Register an app. As redirect URL, enter the address of your Athlify server followed
+   by `/settings`, for example `https://athlify.example.com/settings`.
+4. Keep the page open. You need the client ID and the client secret.
+
+![The Wahoo form in the settings, with the redirect URL and the fields for client ID and client secret](../../../assets/screenshots/wahoo-credentials.png)
+
+## Connect
+
+1. In Athlify, enter the <Ui k="wahoo.clientId" /> and the <Ui k="wahoo.clientSecret" />.
+2. Select <Ui k="wahoo.save" />. The secret is stored encrypted and never shown again.
+3. Select <Ui k="wahoo.connect" />. Sign in at Wahoo and allow access to your rides.
+4. Wahoo sends you back to the settings, which now say <Ui k="wahoo.connected" />.
+
+Next, [import your rides](/athlify/connect-your-data/import-rides/).
+
+## Check, disconnect or delete
+
+- <Ui k="wahoo.check.action" /> tells you whether Wahoo still accepts the connection.
+- <Ui k="wahoo.disconnect.action" /> stops the import. Imported rides stay.
+- <Ui k="wahoo.remove.action" /> removes client ID and secret. You can do this after
+  disconnecting. Imported rides stay.
+
+## When it does not work
+
+| Message | What to do |
+| --- | --- |
+| <Ui k="wahoo.keyMissing.title" /> | The server is not set up for Wahoo. Ask your administrator. |
+| <Ui k="wahoo.errors.credentialsRejected" /> | Enter both values again. |
+| <Ui k="wahoo.errors.scopeMissing" /> | Connect again and allow access to your rides at Wahoo. |
+| <Ui k="wahoo.errors.stateInvalid" /> | Start again with <Ui k="wahoo.connect" /> and finish within ten minutes. |
+| <Ui k="wahoo.errors.accountTaken" /> | Someone else on this server uses the same Wahoo account. It can belong to one person only. |
+| <Ui k="wahoo.errors.unavailable" /> | Wait and try again later. |
+
+## Common questions
+
+### Can other people on the server use my Wahoo app?
+
+No. Everyone registers their own and sees only their own rides.
