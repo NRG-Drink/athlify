@@ -131,6 +131,11 @@ by a plain colour. Most unchanged screens give byte-identical files. Images with
 a table can differ invisibly in the dotted line under the column headers; discard
 such a change with `git restore`.
 
+Every image on a page gets a thin frame and opens larger when a reader selects it
+([`starlight-image-zoom`](https://github.com/HiDeoo/starlight-image-zoom)). To show a
+single card of the app, use `crop` with the card itself, so that its own border is
+not a second frame inside the first.
+
 An entry is all a new image needs:
 
 ```ts

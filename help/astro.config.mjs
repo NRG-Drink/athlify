@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
+import starlightImageZoom from 'starlight-image-zoom'
 import starlightLinksValidator from 'starlight-links-validator'
 
 const pageExists = (path) => existsSync(new URL(`./src/content/docs/${path}`, import.meta.url))
@@ -47,7 +48,8 @@ export default defineConfig({
         '@fontsource/barlow-semi-condensed/600.css',
         './src/styles/theme.css',
       ],
-      plugins: [starlightLinksValidator()],
+      // A caption would cover the lower part of a tall picture.
+      plugins: [starlightLinksValidator(), starlightImageZoom({ showCaptions: false })],
     }),
   ],
 })
