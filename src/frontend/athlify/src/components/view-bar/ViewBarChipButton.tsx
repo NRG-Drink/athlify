@@ -1,15 +1,11 @@
-import { Box, Button, Text, type ButtonProps } from '@chakra-ui/react'
-import type { Ref } from 'react'
+import { Button, Text, type ButtonProps } from '@chakra-ui/react'
 
 interface ViewBarChipButtonProps extends ButtonProps {
   label: string
   value: string
   isSet: boolean
-  /** Shows a dot that marks unsaved changes. */
-  changed?: boolean
   /** Stacks label and value for the narrow dock. */
   docked: boolean
-  ref?: Ref<HTMLButtonElement>
 }
 
 /** A chip that names a setting and its value; the popover around it opens from this button. */
@@ -17,7 +13,6 @@ export function ViewBarChipButton({
   label,
   value,
   isSet,
-  changed = false,
   docked,
   ...rest
 }: ViewBarChipButtonProps) {
@@ -61,17 +56,6 @@ export function ViewBarChipButton({
       >
         {value}
       </Text>
-      {changed && (
-        <Box
-          as="span"
-          aria-hidden
-          boxSize="2"
-          rounded="full"
-          bg="colorPalette.solid"
-          flexShrink="0"
-          {...(docked && { position: 'absolute', top: '1.5', insetEnd: '1.5' })}
-        />
-      )}
     </Button>
   )
 }

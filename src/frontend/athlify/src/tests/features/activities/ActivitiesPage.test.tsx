@@ -13,7 +13,7 @@ import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
 import { createSavedViewsServer } from '../../utils/savedViews'
-import { openChip, typeQuickFilter } from '../../utils/viewBar'
+import { expectChosenView, openChip, typeQuickFilter } from '../../utils/viewBar'
 
 const activity: Record<string, unknown> & { id: string } = {
   __typename: 'Activity',
@@ -165,7 +165,7 @@ describe('ActivitiesPage', () => {
     open()
 
     await findActivitiesGrid()
-    expect(await screen.findByRole('button', { name: 'Ansicht Meine Ansicht' })).toBeInTheDocument()
+    await expectChosenView('Meine Ansicht')
   })
 
   it('shows the add action for an empty first-use grid', async () => {

@@ -123,8 +123,8 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   onCreate: (name: string) => Promise<boolean>
   /** Stores a copy of the selected view and selects the copy; resolves to whether it was stored. */
   onCopy: () => Promise<boolean>
-  /** Replaces the selected view with the current state; a name also renames it. */
-  onSave: (name?: string) => Promise<boolean>
+  /** Replaces the selected view with the current state. */
+  onSave: () => Promise<boolean>
   /** Renames the selected view and keeps what it stores. */
   onRename: (name: string) => Promise<boolean>
   /** Deletes the selected view; resolves to whether it was deleted. */

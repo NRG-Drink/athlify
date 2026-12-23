@@ -21,12 +21,13 @@ const shape = ({ id, name, version, data }: ServerSavedView) => ({ id, name, ver
 /**
  * An in-memory stand-in for the saved-view API: answers the saved-view operations like the server
  * does (upsert by scope and name, update by id) and returns `undefined` for every other operation.
+ * Changes are answered asynchronously, as over a network.
  */
 export function createSavedViewsServer(initial: ServerSavedView[] = []) {
   const views = [...initial]
   let nextId = views.length + 1
 
-  const handle = (operation: string, variables: Variables): unknown => {
+  const answer = (operation: string, variables: Variables): unknown => {
     if (operation === SAVED_VIEWS_QUERY) {
       return {
         data: { savedViews: views.filter((view) => view.scope === variables.scope).map(shape) },
@@ -80,6 +81,13 @@ export function createSavedViewsServer(initial: ServerSavedView[] = []) {
       return { data: { deleteSavedView: variables.id } }
     }
     return undefined
+  }
+
+  const handle = (operation: string, variables: Variables): unknown => {
+    const response = answer(operation, variables)
+    return response === undefined || operation === SAVED_VIEWS_QUERY
+      ? response
+      : Promise.resolve(response)
   }
 
   /** The stored views of a scope, as the server holds them. */

@@ -11,7 +11,14 @@ import { formatDateTime } from '../../../lib/dates'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { createSavedViewsServer, type ServerSavedView } from '../../utils/savedViews'
-import { clickInViewChip, closeChip, openChip, typeQuickFilter } from '../../utils/viewBar'
+import {
+  chooseView,
+  clickInViewList,
+  closeChip,
+  createView,
+  openChip,
+  typeQuickFilter,
+} from '../../utils/viewBar'
 
 const GRID = 'BodyStatsGridPageQuery'
 const UPDATE = 'useBodyStatsMutationsUpdateMutation'
@@ -209,13 +216,7 @@ describe('BodyStatsPage grid', () => {
     await user.click(grouping.getByRole('button', { name: 'Monat' }))
     expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
 
-    await clickInViewChip(user, 'Neu')
-    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    await user.type(
-      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-      'Körper',
-    )
-    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+    await createView(user, 'Körper')
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')[0]!
@@ -233,7 +234,7 @@ describe('BodyStatsPage grid', () => {
     await screen.findByRole('button', { name: 'Messwerte (1)' })
     await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
 
-    await clickInViewChip(user, 'Zurücksetzen')
+    await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
 
     expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
     expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
@@ -243,7 +244,7 @@ describe('BodyStatsPage grid', () => {
       await screen.findByRole('img', { name: /^Diagramm: Gewicht, Körperfett, / }),
     ).toBeInTheDocument()
 
-    await clickInViewChip(user, 'Keine Ansicht')
+    await clickInViewList(user, 'Keine Ansicht')
 
     expect(await screen.findByRole('button', { name: 'Messwerte (1)' })).toBeInTheDocument()
     expect(grouping.getByRole('button', { name: 'Automatisch' })).toHaveAttribute(
@@ -273,7 +274,7 @@ describe('BodyStatsPage grid', () => {
     )
     await waitForRows()
 
-    await clickInViewChip(user, 'Alt')
+    await chooseView(user, 'Alt')
 
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
@@ -315,13 +316,7 @@ describe('BodyStatsPage grid', () => {
       ).toBe(true)
     })
 
-    await clickInViewChip(user, 'Neu')
-    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    await user.type(
-      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-      'Locker',
-    )
-    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+    await createView(user, 'Locker')
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')
@@ -335,14 +330,12 @@ describe('BodyStatsPage grid', () => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hard')
     })
 
-    await clickInViewChip(user, 'Zurücksetzen')
+    await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
     })
 
-    await clickInViewChip(user, 'Löschen')
-    const deleteDialog = await screen.findByRole('alertdialog')
-    await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
+    await clickInViewList(user, 'Löschen')
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toEqual([]))
   }, 30000)
 

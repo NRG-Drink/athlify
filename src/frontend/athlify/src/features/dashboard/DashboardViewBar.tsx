@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { savedViewTexts } from '../../components/saved-views/savedViewTexts'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ViewBar } from '../../components/view-bar/ViewBar'
 import { useFormat } from '../../i18n/useFormat'
@@ -41,7 +40,6 @@ export function DashboardViewBar({ state, types, tags, views, display }: Dashboa
   return (
     <ViewBar
       views={views}
-      texts={savedViewTexts(t)}
       period={{
         value: periodValue,
         isSet: state.period !== undefined || isOwnRange,

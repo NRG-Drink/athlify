@@ -121,7 +121,7 @@ describe('useGridPageState', () => {
     expect(server.of('EVENTS')).toEqual([])
   })
 
-  it('saves the changed state and a new name under the selected view and keeps it selected', async () => {
+  it('saves the changed state under the selected view, renames it and keeps it selected', async () => {
     const server = createSavedViewsServer()
     const { result } = await renderLoaded('/?q=run', server.handle)
     act(() => result.current.state.onColumnStateChange(columns))
@@ -136,7 +136,10 @@ describe('useGridPageState', () => {
     expect(server.of('EVENTS')[0]).toMatchObject({ data: { filters: { to: '' } } })
 
     await act(async () => {
-      expect(await result.current.state.views.onSave('  Long runs ')).toBe(true)
+      expect(await result.current.state.views.onSave()).toBe(true)
+    })
+    await act(async () => {
+      expect(await result.current.state.views.onRename('  Long runs ')).toBe(true)
     })
 
     expect(server.of('EVENTS')[0]).toMatchObject({
@@ -148,7 +151,7 @@ describe('useGridPageState', () => {
     expect(result.current.state.views.notice).toBe('updated')
   })
 
-  it('does not save under a name another view has or without a selection', async () => {
+  it('does not rename to a name another view has, or save without a selection', async () => {
     const server = createSavedViewsServer()
     const { result } = await renderLoaded('/', server.handle)
     act(() => result.current.state.onColumnStateChange(columns))
@@ -158,13 +161,14 @@ describe('useGridPageState', () => {
     })
 
     await act(async () => {
-      expect(await result.current.state.views.onSave('runs')).toBe(false)
+      expect(await result.current.state.views.onRename('runs')).toBe(false)
     })
     expect(server.of('EVENTS').map(({ name }) => name)).toEqual(['Runs', 'Rides'])
 
     act(() => result.current.state.views.onApply(''))
     await act(async () => {
-      expect(await result.current.state.views.onSave('Other')).toBe(false)
+      expect(await result.current.state.views.onRename('Other')).toBe(false)
+      expect(await result.current.state.views.onSave()).toBe(false)
     })
   })
 

@@ -14,9 +14,14 @@ import { eventTypes, otherType } from '../../utils/eventTypes'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
 import {
-  clickInViewChip,
+  chooseView,
+  clickInViewList,
   closeChip,
+  createView,
+  expectChosenView,
+  expectNoChosenView,
   openChip,
+  openViewList,
   toggleColumn,
   typeQuickFilter,
 } from '../../utils/viewBar'
@@ -162,13 +167,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     expect(router.state.location.search).toContain('gridSort=')
   })
 
-  await clickInViewChip(user, 'Neu')
-  const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-  await user.type(
-    within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-    'Reiseansicht',
-  )
-  await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+  await createView(user, 'Reiseansicht')
 
   await waitFor(() => expect(savedViews.of('EVENTS')).toHaveLength(1))
   const savedView = savedViews.of('EVENTS')[0]!
@@ -192,7 +191,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
   })
-  await clickInViewChip(user, 'Zurücksetzen')
+  await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
   })
@@ -201,9 +200,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     expect(within(shown).getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
   })
   await closeChip(user)
-  await clickInViewChip(user, 'Löschen')
-  const deleteDialog = await screen.findByRole('alertdialog')
-  await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
+  await clickInViewList(user, 'Löschen')
   await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
 }, 20000)
 
@@ -504,7 +501,7 @@ it('explains a column in a tooltip on its header', async () => {
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
 
-  await screen.findByRole('button', { name: 'Ansicht Keine' })
+  await screen.findByRole('group', { name: 'Ansichten' })
 
   // The grid may render its header again while the page settles, so hover the current header.
   await waitFor(
@@ -551,35 +548,31 @@ it('selects a saved view only when the user picks it and lets the user choose no
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
-  const viewChip = (name: string) => screen.findByRole('button', { name: `Ansicht ${name}` })
   const deleteButton = async () => {
-    const popover = await openChip(user, 'Ansicht')
+    const popover = await openViewList(user)
     return within(popover).getByRole('button', { name: 'Löschen' })
   }
 
-  expect(await viewChip('Keine')).toBeInTheDocument()
+  await expectNoChosenView()
   expect(await deleteButton()).toBeDisabled()
   await closeChip(user)
 
-  await clickInViewChip(user, 'Reparaturen')
+  await chooseView(user, 'Reparaturen')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
   )
-  expect(await viewChip('Reparaturen')).toBeInTheDocument()
+  await expectChosenView('Reparaturen')
 
-  await clickInViewChip(user, 'Keine Ansicht')
-  await user.click(
-    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
-  )
-  expect(await viewChip('Keine')).toBeInTheDocument()
+  await clickInViewList(user, 'Keine Ansicht')
+  await expectNoChosenView()
   expect(await deleteButton()).toBeDisabled()
   await closeChip(user)
 
-  await clickInViewChip(user, 'Alle Events')
+  await chooseView(user, 'Alle Events')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
   )
-  expect(await viewChip('Alle Events')).toBeInTheDocument()
+  await expectChosenView('Alle Events')
   expect(await deleteButton()).toBeEnabled()
 })
 

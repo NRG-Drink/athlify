@@ -2,49 +2,13 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SavedViewTexts } from '../../components/saved-views/savedViewTexts'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
 import { ViewBar } from '../../components/view-bar/ViewBar'
-import { openChip } from '../utils/viewBar'
+import { clickInViewList, openChip, openViewList } from '../utils/viewBar'
 import { mockWideViewport } from '../utils/mockViewport'
 
 type View = { id: string; name: string }
-
-const texts: SavedViewTexts = {
-  group: 'Ansicht',
-  select: 'Ansichten',
-  none: 'Keine Ansicht',
-  loading: 'Ansichten werden geladen …',
-  name: 'Name der Ansicht',
-  duplicateName: 'Name existiert bereits.',
-  create: 'Neu',
-  createTitle: 'Neue Ansicht anlegen',
-  createSubmit: 'Anlegen',
-  copy: 'Kopieren',
-  reset: 'Zurücksetzen',
-  save: 'Speichern',
-  saveTitle: 'Ansicht speichern',
-  saveDescription: 'Die Ansicht wird überschrieben.',
-  saveSubmit: 'Überschreiben',
-  delete: 'Löschen',
-  deleteTitle: 'Ansicht löschen?',
-  deleteDescription: 'Endgültig.',
-  discardTitle: 'Nicht gespeicherte Änderungen',
-  discardDescription: 'Änderungen gehen verloren.',
-  discardSubmit: 'Verwerfen',
-  modified: 'geändert',
-  created: 'Angelegt.',
-  copied: 'Kopiert.',
-  updated: 'Gespeichert.',
-  deleted: 'Gelöscht.',
-  loadFailed: 'Laden fehlgeschlagen.',
-  saveFailed: 'Speichern fehlgeschlagen.',
-  updateFailed: 'Aktualisieren fehlgeschlagen.',
-  nameTaken: 'Name vergeben.',
-  deleteFailed: 'Löschen fehlgeschlagen.',
-  limitReached: 'Zu viele Ansichten.',
-}
 
 function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewControls<View> {
   return {
@@ -84,7 +48,6 @@ function renderBar(views: SavedViewControls<View>) {
         <ChakraProviderAthlify>
           <ViewBar
             views={views}
-            texts={texts}
             period={chip('Alle')}
             filter={chip('Keine')}
             display={chip('9 Spalten')}
@@ -99,31 +62,39 @@ function renderBar(views: SavedViewControls<View>) {
 
 const button = (name: string) => screen.getByRole('button', { name })
 
-/** Renders the bar and opens the view chip, which holds the list and its actions. */
-async function renderViews(views: SavedViewControls<View>) {
-  const { user } = renderBar(views)
-  const popover = await openChip(user, 'Ansicht')
-  return {
-    user,
-    popover,
-    inPopover: (name: string) => within(popover).getByRole('button', { name }),
-  }
+function segmentWidth(this: HTMLElement) {
+  return this instanceof HTMLButtonElement ? 100 : 0
 }
 
 describe('ViewBar', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
 
-  it('names every chip with its value and marks it as opening a dialog', () => {
+  const segment = (name: string) =>
+    within(screen.getByRole('group', { name: 'Ansichten' })).getByRole('button', { name })
+
+  it('shows every view on its own line and names every chip with its value', () => {
     renderBar(controls({ selectedId: 'a' }))
 
-    for (const name of [
-      'Ansicht Woche',
-      'Zeitraum Alle',
-      'Filter Keine',
-      'Darstellung 9 Spalten',
-    ]) {
+    expect(segment('Woche')).toHaveAttribute('aria-pressed', 'true')
+    expect(segment('Monat')).toHaveAttribute('aria-pressed', 'false')
+    for (const name of ['Zeitraum Alle', 'Filter Keine', 'Darstellung 9 Spalten']) {
       expect(button(name)).toHaveAttribute('aria-haspopup', 'dialog')
     }
+    expect(screen.queryByRole('button', { name: /^Ansicht / })).not.toBeInTheDocument()
+  })
+
+  it('saves once and switches with one click on a wide screen too', async () => {
+    mockWideViewport()
+    const views = controls({ selectedId: 'a', isModified: true })
+    const { user } = renderBar(views)
+
+    expect(screen.getAllByRole('button', { name: 'Speichern' })).toHaveLength(1)
+    await user.click(segment('Monat'))
+
+    expect(views.onApply).toHaveBeenCalledWith('b')
   })
 
   it('opens a chip, closes it with Escape and returns the focus to the chip', async () => {
@@ -137,10 +108,76 @@ describe('ViewBar', () => {
     expect(button('Filter Keine')).toHaveFocus()
   })
 
-  it('disables the view chip and names the loading state while the views load', async () => {
+  it('shows a view with one click and does nothing for the chosen one', async () => {
+    const views = controls({ selectedId: 'a' })
+    const { user } = renderBar(views)
+
+    await user.click(segment('Woche'))
+    expect(views.onApply).not.toHaveBeenCalled()
+    await user.click(segment('Monat'))
+
+    expect(views.onApply).toHaveBeenCalledWith('b')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('moves the views that do not fit under the arrow, but never the chosen one', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(250)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(segmentWidth)
+
+    renderBar(
+      controls({
+        selectedId: 'c',
+        items: [
+          { id: 'a', name: 'Woche' },
+          { id: 'b', name: 'Monat' },
+          { id: 'c', name: 'Jahr' },
+        ],
+      }),
+    )
+
+    const line = screen.getByRole('group', { name: 'Ansichten' })
+    expect(
+      within(line)
+        .getAllByRole('button')
+        .map((view) => view.title),
+    ).toEqual(['Woche', 'Jahr'])
+    expect(button('+1, alle Ansichten')).toBeInTheDocument()
+  })
+
+  it('marks a modified view and saves or discards without asking', async () => {
+    const views = controls({ selectedId: 'a', isModified: true })
+    const { user } = renderBar(views)
+
+    expect(segment('Woche, geändert')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(button('Speichern'))
+    await user.click(button('Verwerfen'))
+
+    expect(views.onSave).toHaveBeenCalled()
+    expect(views.onApply).toHaveBeenCalledWith('a')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('offers no save or discard while the view is unchanged', () => {
+    renderBar(controls({ selectedId: 'a' }))
+
+    expect(screen.queryByRole('button', { name: 'Speichern' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Verwerfen' })).not.toBeInTheDocument()
+  })
+
+  it('names the loading state and keeps the chips usable', async () => {
     const { user } = renderBar(controls({ status: 'loading', items: [] }))
 
-    expect(button('Ansicht Ansichten werden geladen …')).toBeDisabled()
+    expect(screen.getByText('Ansichten werden geladen …')).toBeInTheDocument()
+    expect(button('Alle Ansichten')).toBeDisabled()
+    expect(button('Neue Ansicht')).toBeDisabled()
     expect(await openChip(user, 'Zeitraum')).toBeInTheDocument()
   })
 
@@ -148,188 +185,110 @@ describe('ViewBar', () => {
     const views = controls({ status: 'error', items: [] })
     const { user } = renderBar(views)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Laden fehlgeschlagen.')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Die gespeicherten Ansichten konnten nicht geladen werden.',
+    )
     await user.click(button('Erneut versuchen'))
 
     expect(views.onRetry).toHaveBeenCalled()
-    expect(button('Ansicht Keine')).toBeDisabled()
   })
 
-  it('enables only New without a selected view', async () => {
-    const { inPopover } = await renderViews(controls())
+  it('offers only "no view" without a chosen view', async () => {
+    const { user } = renderBar(controls())
 
-    expect(inPopover('Neu')).toBeEnabled()
-    expect(inPopover('Kopieren')).toBeDisabled()
-    expect(inPopover('Zurücksetzen')).toBeDisabled()
-    expect(inPopover('Speichern')).toBeDisabled()
-    expect(inPopover('Löschen')).toBeDisabled()
+    const list = await openViewList(user)
+
+    expect(within(list).getByRole('button', { name: 'Keine Ansicht' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    for (const name of ['Umbenennen', 'Kopieren', 'Löschen']) {
+      expect(within(list).getByRole('button', { name })).toBeDisabled()
+    }
   })
 
-  it('enables Copy, Save and Delete for a selected view', async () => {
-    const { inPopover } = await renderViews(controls({ selectedId: 'a' }))
-
-    expect(inPopover('Kopieren')).toBeEnabled()
-    expect(inPopover('Speichern')).toBeEnabled()
-    expect(inPopover('Löschen')).toBeEnabled()
-  })
-
-  it('blocks New and Save while the page cannot be stored', async () => {
-    const { inPopover } = await renderViews(controls({ selectedId: 'a', canSave: false }))
-
-    expect(inPopover('Neu')).toBeDisabled()
-    expect(inPopover('Speichern')).toBeDisabled()
-    expect(inPopover('Kopieren')).toBeEnabled()
-  })
-
-  it('applies the chosen view and the "no view" entry, and closes', async () => {
+  it('copies, deletes and leaves the chosen view from the list', async () => {
     const views = controls({ selectedId: 'a' })
-    const { user, inPopover } = await renderViews(views)
+    const { user } = renderBar(views)
 
-    await user.click(inPopover('Keine Ansicht'))
+    for (const name of ['Kopieren', 'Löschen', 'Keine Ansicht']) {
+      await clickInViewList(user, name)
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
 
+    expect(views.onCopy).toHaveBeenCalled()
+    expect(views.onDelete).toHaveBeenCalled()
     expect(views.onApply).toHaveBeenCalledWith('')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('creates a view from a name and rejects a duplicate one', async () => {
+  it('blocks a new view while the page cannot be stored', () => {
+    renderBar(controls({ canSave: false }))
+
+    expect(button('Neue Ansicht')).toBeDisabled()
+  })
+
+  it('names a new view in the line, rejects a duplicate and leaves with Escape', async () => {
     const views = controls()
-    const { user, inPopover } = await renderViews(views)
+    const { user } = renderBar(views)
 
-    await user.click(inPopover('Neu'))
-    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    const name = within(dialog).getByRole('textbox', { name: 'Name der Ansicht' })
-    await user.type(name, 'woche')
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Name existiert bereits.')
-    expect(within(dialog).getByRole('button', { name: 'Anlegen' })).toBeDisabled()
+    await user.click(button('Neue Ansicht'))
+    const name = screen.getByRole('textbox', { name: 'Name der Ansicht' })
+    await user.type(name, 'woche{Enter}')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Eine Ansicht mit diesem Namen gibt es bereits.',
+    )
+    expect(views.onCreate).not.toHaveBeenCalled()
 
-    await user.clear(name)
-    await user.type(name, 'Jahr{Enter}')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+    await user.click(button('Neue Ansicht'))
+    await user.type(screen.getByRole('textbox', { name: 'Name der Ansicht' }), ' Jahr {Enter}')
 
     expect(views.onCreate).toHaveBeenCalledWith('Jahr')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
   })
 
-  it('keeps the dialog open when the view could not be created', async () => {
+  it('keeps the name when the view could not be created', async () => {
     const views = controls({ onCreate: vi.fn(async () => false) })
-    const { user, inPopover } = await renderViews(views)
+    const { user } = renderBar(views)
 
-    await user.click(inPopover('Neu'))
-    const dialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name der Ansicht' }), 'Jahr')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
+    await user.click(button('Neue Ansicht'))
+    await user.type(screen.getByRole('textbox', { name: 'Name der Ansicht' }), 'Jahr{Enter}')
 
     expect(views.onCreate).toHaveBeenCalled()
-    expect(screen.getByRole('dialog', { name: 'Neue Ansicht anlegen' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name der Ansicht' })).toHaveValue('Jahr')
   })
 
-  it('offers save and reset beside the chips only while the view is modified', () => {
-    renderBar(controls({ selectedId: 'a' }))
-
-    expect(screen.queryByRole('button', { name: 'Speichern' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Zurücksetzen' })).not.toBeInTheDocument()
-  })
-
-  it('restores the stored view without asking', async () => {
-    const views = controls({ selectedId: 'a', isModified: true })
-    const { user } = renderBar(views)
-
-    await user.click(button('Zurücksetzen'))
-
-    expect(views.onApply).toHaveBeenCalledWith('a')
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-  })
-
-  it('keeps unsaved changes when the selected view is picked again', async () => {
-    const views = controls({ selectedId: 'a', isModified: true })
-    const { user, inPopover } = await renderViews(views)
-
-    await user.click(inPopover('Woche'))
-
-    expect(views.onApply).not.toHaveBeenCalled()
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-  })
-
-  it('copies the selected view without asking', async () => {
+  it('renames the chosen view inside the list', async () => {
     const views = controls({ selectedId: 'a' })
-    const { user, inPopover } = await renderViews(views)
-
-    await user.click(inPopover('Kopieren'))
-
-    expect(views.onCopy).toHaveBeenCalledTimes(1)
-  })
-
-  it('saves under the selected view after the name was edited and the overwrite confirmed', async () => {
-    const views = controls({ selectedId: 'a', isModified: true })
     const { user } = renderBar(views)
 
-    await user.click(button('Speichern'))
-    const dialog = await screen.findByRole('dialog', { name: 'Ansicht speichern' })
-    expect(within(dialog).getByText('Die Ansicht wird überschrieben.')).toBeInTheDocument()
-    const name = within(dialog).getByRole('textbox', { name: 'Name der Ansicht' })
+    await clickInViewList(user, 'Umbenennen')
+    const name = screen.getByRole('textbox', { name: 'Name der Ansicht' })
     expect(name).toHaveValue('Woche')
     await user.clear(name)
-    await user.type(name, 'Woche neu')
-    await user.click(within(dialog).getByRole('button', { name: 'Überschreiben' }))
+    await user.type(name, 'Morgen{Enter}')
 
-    expect(views.onSave).toHaveBeenCalledWith('Woche neu')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(views.onRename).toHaveBeenCalledWith('Morgen')
   })
 
-  it('does not accept the name of another view when saving', async () => {
-    const { user, inPopover } = await renderViews(controls({ selectedId: 'a' }))
+  it.each([
+    ['switch', 'Woche', 'Änderungen an „Woche“ nicht gespeichert.'],
+    ['switch', '', 'Die vorherigen Einstellungen wurden ersetzt.'],
+    ['discard', 'Woche', 'Änderungen an „Woche“ verworfen.'],
+    ['save', 'Woche', '„Woche“ gespeichert.'],
+    ['delete', 'Woche', '„Woche“ gelöscht.'],
+  ] as const)('offers to take back a %s of "%s"', async (kind, name, text) => {
+    const views = controls({ undo: { kind, name } })
+    const { user } = renderBar(views)
 
-    await user.click(inPopover('Speichern'))
-    const dialog = await screen.findByRole('dialog', { name: 'Ansicht speichern' })
-    const name = within(dialog).getByRole('textbox', { name: 'Name der Ansicht' })
-    await user.clear(name)
-    await user.type(name, 'monat')
+    expect(screen.getByText(text)).toHaveAttribute('role', 'status')
+    await user.click(button('Rückgängig'))
+    await user.click(button('Hinweis schliessen'))
 
-    expect(within(dialog).getByRole('button', { name: 'Überschreiben' })).toBeDisabled()
-  })
-
-  it('deletes only after a confirmation and returns the focus to the view chip', async () => {
-    const views = controls({ selectedId: 'a' })
-    const { user, inPopover } = await renderViews(views)
-
-    await user.click(inPopover('Löschen'))
-    const cancelDialog = await screen.findByRole('alertdialog')
-    await user.click(within(cancelDialog).getByRole('button', { name: 'Abbrechen' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(views.onDelete).not.toHaveBeenCalled()
-
-    const popover = await openChip(user, 'Ansicht')
-    await user.click(within(popover).getByRole('button', { name: 'Löschen' }))
-    const dialog = await screen.findByRole('alertdialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Löschen' }))
-
-    expect(views.onDelete).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(button('Ansicht Woche')).toHaveFocus())
-  })
-
-  it('marks a modified view in the dock and in the row', () => {
-    renderBar(controls({ selectedId: 'a', isModified: true }))
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain('geändert')
-
-    mockWideViewport()
-    renderBar(controls({ selectedId: 'a', isModified: true }))
-    expect(screen.getAllByRole('button', { name: 'Speichern' })).toHaveLength(2)
-  })
-
-  it('asks before another view replaces unsaved changes', async () => {
-    const views = controls({ selectedId: 'a', isModified: true })
-    const { user, inPopover } = await renderViews(views)
-
-    await user.click(inPopover('Monat'))
-    const cancelDialog = await screen.findByRole('alertdialog')
-    await user.click(within(cancelDialog).getByRole('button', { name: 'Abbrechen' }))
-    expect(views.onApply).not.toHaveBeenCalled()
-
-    const popover = await openChip(user, 'Ansicht')
-    await user.click(within(popover).getByRole('button', { name: 'Monat' }))
-    const dialog = await screen.findByRole('alertdialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Verwerfen' }))
-
-    expect(views.onApply).toHaveBeenCalledWith('b')
+    expect(views.onUndo).toHaveBeenCalled()
+    expect(views.onDismissUndo).toHaveBeenCalled()
   })
 })

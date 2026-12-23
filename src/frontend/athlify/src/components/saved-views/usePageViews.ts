@@ -96,17 +96,12 @@ export function usePageViews<TView>({
     return true
   }, [choose, items, save, selected, t])
 
-  const onSave = useCallback(
-    async (rawName?: string) => {
-      if (!selected || current === undefined) return false
-      const name = rawName?.trim() ?? selected.name
-      if (!isUsableSavedViewName(name, items, selected.id)) return false
-      const saved = await update(selected.id, current, name === selected.name ? undefined : name)
-      if (saved) setPending({ kind: 'save', name: selected.name, view: selected })
-      return saved
-    },
-    [current, items, selected, update],
-  )
+  const onSave = useCallback(async () => {
+    if (!selected || current === undefined) return false
+    const saved = await update(selected.id, current)
+    if (saved) setPending({ kind: 'save', name: selected.name, view: selected })
+    return saved
+  }, [current, selected, update])
 
   const onRename = useCallback(
     async (rawName: string) => {

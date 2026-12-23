@@ -1,7 +1,6 @@
 import { Stack } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { savedViewTexts } from '../saved-views/savedViewTexts'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
 import { ColumnChoices } from '../view-bar/ColumnChoices'
 import { FullWidthChoice } from '../view-bar/FullWidthChoice'
@@ -57,7 +56,6 @@ export function GridViewBar({
   return (
     <ViewBar
       views={views}
-      texts={savedViewTexts(t)}
       period={{
         value: periodValue,
         isSet: Boolean(filters.fromFilter || filters.toFilter),
