@@ -464,10 +464,9 @@ kind before writing a new page:
   the reader has in mind. Task titles start with a verb.
 - **Descriptions** use the words a reader would search for, including those the
   app does not use: "weight", "service", "Strava".
-- **From the app:** one Help entry opens the home page
-  ([#359](https://github.com/NRG-Drink/athlify/issues/359)). Each page names the
-  app routes it explains in its front matter, so the entry can later open the
-  matching page without a restructuring.
+- **From the app:** the Help entry in the user menu opens the home page in a new tab
+  ([#359](https://github.com/NRG-Drink/athlify/issues/359)). It could later open the
+  page that matches the current route.
 - **Every page is linked** from its section's Overview, not only the sidebar.
 - Previous and next links stay off; the pages are not a book.
 
@@ -545,10 +544,10 @@ area is for and names no filter or view controls, so PR 363 changes only its
 images. A page that is not written yet stays out of the sidebar and is not
 linked: "This page is being written" costs trust.
 
-**State on 23 December 2026:** all 38 pages are written, against the app before PR 363, because waiting would
+**State on 23 December 2026:** all 41 pages are written, against the app before PR 363, because waiting would
 have left half of the wiki empty. When PR 363 is merged:
 
-1. The help build stops at every page that names a control it removes: seven pages, from "Views & filters" to
+1. The help build stops at every page that names a control it removes: eight pages, from "Views & filters" to
    "Columns". The type check of `src/e2e` stops at the screenshot steps in the same way.
 2. Two pages need a look although they build: "Saved views and presets", because a preset then also keeps charts
    and columns, and "Charts and the overview table", which says that it does not.

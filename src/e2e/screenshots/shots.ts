@@ -125,7 +125,7 @@ export const shots: Shot[] = [
     name: 'user-menu',
     path: '/dashboard',
     prepare: openUserMenu,
-    clip: { x: 960, y: 0, width: 480, height: 320 },
+    clip: { x: 960, y: 0, width: 480, height: 360 },
   },
   { name: 'dashboard-filters', path: '/dashboard', clip: { x: 80, y: 160, width: 1280, height: 520 } },
   { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, clip: chartClip },
