@@ -4,7 +4,7 @@ using Athlify.Model.Tags;
 namespace Athlify.Model.Events;
 
 /// <summary>A kind of Event each user defines for themselves; an Event may have none.</summary>
-public class EventType : UserListEntry
+public sealed class EventType : UserListEntry
 {
     public const string CrashKey = "crash";
     public const string InjuryKey = "injury";
@@ -15,7 +15,7 @@ public class EventType : UserListEntry
     public const string OtherKey = "other";
     public const int MaxSystemKeyLength = 20;
 
-    /// <summary>Stable key of a type from the initial set; it survives a rename. Empty for the user's own types.</summary>
+    /// <summary>Stable key of an initial type; empty for the user's own types.</summary>
     public string? SystemKey { get; set; }
 
     /// <summary>The colour of the type's markers in the Dashboard charts.</summary>

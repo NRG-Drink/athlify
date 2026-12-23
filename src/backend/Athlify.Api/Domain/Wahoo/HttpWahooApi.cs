@@ -2,10 +2,8 @@ using Microsoft.AspNetCore.WebUtilities;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Athlify.Model.Auth;
 
 namespace Athlify.Api.Domain.Wahoo;
 
@@ -15,29 +13,30 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
     public const string BaseAddress = "https://api.wahooligan.com/";
     private const string Scopes = "user_read workouts_read";
 
-    public Uri AuthorizeUrl(string clientId, string redirectUri, string state) => new(QueryHelpers.AddQueryString(
-        $"{BaseAddress}oauth/authorize",
-        new Dictionary<string, string?>
-        {
-            ["client_id"] = clientId,
-            ["redirect_uri"] = redirectUri,
-            ["scope"] = Scopes,
-            ["response_type"] = "code",
-            ["state"] = state,
-        }));
+    public Uri AuthorizeUrl(string clientId, string redirectUri, string state)
+        => new(QueryHelpers.AddQueryString(
+            $"{BaseAddress}oauth/authorize",
+            new Dictionary<string, string?>
+            {
+                ["client_id"] = clientId,
+                ["redirect_uri"] = redirectUri,
+                ["scope"] = Scopes,
+                ["response_type"] = "code",
+                ["state"] = state,
+            }));
 
     public Task<WahooTokens> ExchangeCodeAsync(
         WahooApp app,
         string redirectUri,
         string code,
-        CancellationToken cancellationToken) =>
-        RequestTokensAsync(
+        CancellationToken cancellationToken)
+        => RequestTokensAsync(
             app,
             new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = redirectUri },
             cancellationToken);
 
-    public Task<WahooTokens> RefreshAsync(WahooApp app, string refreshToken, CancellationToken cancellationToken) =>
-        RequestTokensAsync(
+    public Task<WahooTokens> RefreshAsync(WahooApp app, string refreshToken, CancellationToken cancellationToken)
+        => RequestTokensAsync(
             app,
             new() { ["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken },
             cancellationToken);
@@ -74,24 +73,25 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
             Authorized(HttpMethod.Delete, "v1/permissions", accessToken), cancellationToken);
     }
 
-    private WahooWorkout ToWorkout(WorkoutResponse workout) => new(
-        workout.Id,
-        workout.Starts,
-        workout.TypeId,
-        workout.Name,
-        workout.Summary is { } summary
-            ? new WahooWorkoutSummary(
-                Number(summary.MovingSeconds),
-                Number(summary.ElapsedSeconds),
-                Number(summary.DistanceMeters),
-                Number(summary.AscentMeters),
-                Number(summary.HeartRateAverage),
-                Number(summary.Tss),
-                summary.TimeZone)
-            : null);
+    private WahooWorkout ToWorkout(WorkoutResponse workout)
+        => new(
+            workout.Id,
+            workout.Starts,
+            workout.TypeId,
+            workout.Name,
+            workout.Summary is { } summary
+                ? new WahooWorkoutSummary(
+                    Number(summary.MovingSeconds),
+                    Number(summary.ElapsedSeconds),
+                    Number(summary.DistanceMeters),
+                    Number(summary.AscentMeters),
+                    Number(summary.HeartRateAverage),
+                    Number(summary.Tss),
+                    summary.TimeZone)
+                : null);
 
-    private double? Number(string? text) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+    private double? Number(string? text)
+        => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
             ? value
             : null;
 
@@ -160,8 +160,8 @@ public sealed class HttpWahooApi(HttpClient client) : IWahooApi
         }
     }
 
-    private HttpRequestMessage Authorized(HttpMethod method, string path, string accessToken) =>
-        new(method, path) { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", accessToken) } };
+    private HttpRequestMessage Authorized(HttpMethod method, string path, string accessToken)
+        => new(method, path) { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", accessToken) } };
 
     private sealed record UserResponse([property: JsonPropertyName("id")] long Id);
 

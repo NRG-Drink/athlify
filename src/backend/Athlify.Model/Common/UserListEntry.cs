@@ -1,6 +1,6 @@
 namespace Athlify.Model.Common;
 
-/// <summary>An entry of a list each user manages themselves: its name is unique per user and orders the list.</summary>
+/// <summary>An entry of a per-user list with a unique name.</summary>
 public abstract class UserListEntry : Entity, IOwned
 {
     public const int MaxNameLength = 50;
@@ -9,7 +9,7 @@ public abstract class UserListEntry : Entity, IOwned
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Upper-case <see cref="Name"/>; its unique index makes names unique per user, ignoring case.</summary>
+    /// <summary>Upper-case <see cref="Name"/> for the case-insensitive unique index.</summary>
     public string NormalizedName { get; set; } = string.Empty;
 
     public void Rename(string name)

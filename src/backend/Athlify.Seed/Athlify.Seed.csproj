@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<RootNamespace>Athlify.Seed</RootNamespace>
@@ -10,9 +10,8 @@
 
 	<ItemGroup>
 		<PackageReference Include="Bogus" Version="35.6.5" />
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
-		<PackageReference Include="System.CommandLine" Version="3.0.0" />
-		<PackageReference Include="System.Text.Json" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+		<PackageReference Include="System.CommandLine" Version="3.0.1" />
 		<PackageReference Include="Terminal.Gui" Version="2.6.0" />
 	</ItemGroup>
 

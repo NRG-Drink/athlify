@@ -1,9 +1,6 @@
 namespace Athlify.Seed.Core;
 
-/// <summary>
-/// Knows every seeder, orders them by their prerequisites and turns the names from the command line into an
-/// ordered list. Adding an area is one class plus one registration.
-/// </summary>
+/// <summary>All seeders, ordered by their prerequisites.</summary>
 public sealed class SeedRegistry
 {
     public const string AllAlias = "all";
@@ -31,14 +28,13 @@ public sealed class SeedRegistry
     public IReadOnlyList<ISeeder> All => ordered;
 
     /// <summary>The names that a command accepts: the aliases, the profiles and the areas.</summary>
-    public IReadOnlyList<string> KnownNames =>
-    [
+    public IReadOnlyList<string> KnownNames
+    => [
         AllAlias,
         .. ordered.Select(seeder => seeder.Profile).OfType<string>().Distinct(),
         .. ordered.Select(seeder => seeder.Name),
     ];
 
-    /// <summary>The seeders for the names, prerequisites first, with the prerequisites of each area added when asked.</summary>
     public IReadOnlyList<ISeeder> Resolve(IReadOnlyCollection<string> names, bool includePrerequisites)
     {
         var selected = new HashSet<string>();
@@ -79,10 +75,10 @@ public sealed class SeedRegistry
 
     private static string Names(IEnumerable<ISeeder> seeders) => string.Join(", ", seeders.Select(seeder => seeder.Name));
 
-    private List<ISeeder> Expand(string name) =>
-        name == AllAlias
-            ? ordered.Where(seeder => seeder.Profile is null).ToList()
-            : ordered.Where(seeder => seeder.Name == name || seeder.Profile == name).ToList();
+    private List<ISeeder> Expand(string name)
+        => name == AllAlias
+            ? [.. ordered.Where(seeder => seeder.Profile is null)]
+            : [.. ordered.Where(seeder => seeder.Name == name || seeder.Profile == name)];
 
     private void Add(ISeeder seeder, HashSet<string> selected, bool includePrerequisites)
     {

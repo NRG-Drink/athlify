@@ -1,9 +1,16 @@
 using Athlify.AppHost;
 
-// Docs: https://aspire.dev/get-started/first-app/?aspire-lang=csharp
 internal class Program
 {
+    /// <summary>Fixed so the dev container can forward it to the host.</summary>
+    private const int PostgresHostPort = 5094;
+
+    /// <summary>Fixed so the dev container can forward it to the host.</summary>
+    private const int PgWebHostPort = 5050;
+
     private static readonly string _frontendDir = Path.Combine("..", "..", "frontend", "athlify");
+
+    private static readonly string _apiProject = Path.Combine("..", "Athlify.Api", "Athlify.Api.csproj");
 
     private static void Main(string[] args)
     {
@@ -16,12 +23,9 @@ internal class Program
 
         var postgres = builder
             .AddPostgres("postgres-container")
-            //.WithImageTag("latest")
-            //.WithLifetime(ContainerLifetime.Persistent)
             .WithDataVolume("athlify-postgres-data")
-            .WithHostPort(5094)
-            // Fixed port so the dev container can forward it to the host
-            .WithPgWeb(pgweb => pgweb.WithHostPort(5050))
+            .WithHostPort(PostgresHostPort)
+            .WithPgWeb(pgweb => pgweb.WithHostPort(PgWebHostPort))
             .AddDatabase("postgres-db");
 
         var launchProfile = args.IndexOf("--api-lp") switch
@@ -30,8 +34,7 @@ internal class Program
             var i => args.ElementAtOrDefault(i + 1) ?? "http"
         };
         var api = builder
-            .AddProject<Projects.Athlify_Api>("cs-api", launchProfile)
-            //.WithHttpHealthCheck("/health")
+            .AddDotnetProject("cs-api", _apiProject, options => options.LaunchProfileName = launchProfile)
             .WithExternalHttpEndpoints()
             .WithReference(postgres)
             .WaitFor(postgres);

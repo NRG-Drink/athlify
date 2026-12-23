@@ -26,6 +26,8 @@ If a requirement is not supported by these sources, do not invent a function. Do
 |---|---|
 | [`PRD.md`](PRD.md) | Product scope, priorities, acceptance criteria and explicit non-goals |
 | [`SAD.md`](SAD.md) | Current technical state, target architecture and boundaries for code changes |
+| [`CODE-STRUCTURE.md`](CODE-STRUCTURE.md) | Folder layout and what each file name suffix means |
+| [`TESTING.md`](TESTING.md) | Test projects, the `#Unit`/`#Internal`/`#External` tags and area categories, running a subset |
 | [`../../GLOSSARY.md`](../../GLOSSARY.md) | Shared binding terminology; update it in the same change when adding terminology |
 | [`LEARNINGS.md`](LEARNINGS.md) | Verified findings and recurring pitfalls, recorded as dated one-line entries; actively review it at the end of every task and maintain it when new durable learnings arise |
 | [`../adr/README.md`](../adr/README.md) | Shared cross-cutting architecture decisions |
@@ -69,4 +71,4 @@ See [`SAD.md`](SAD.md) for the layout and known gaps compared with the concept.
 Run the API with `dotnet run --project src/backend/Athlify.Api`. Run the
 tests with `dotnet run --project src/backend/Athlify.Api.Tests` and
 `dotnet run --project src/backend/Athlify.Seed.Tests` (TUnit test projects are
-executables).
+executables); [`TESTING.md`](TESTING.md) explains the test categories and filters.

@@ -1,10 +1,9 @@
 using Athlify.Model.Activities;
 using Athlify.Seed.Core;
-using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Creates and finds the activities of the TSS profile, which carry a known description and TSS.</summary>
+/// <summary>Activities of the TSS profile.</summary>
 public sealed class TssActivities
 {
     public Activity Create(SeedContext context, ActivityType type, DateTime date, double? tss, string description)
@@ -24,7 +23,7 @@ public sealed class TssActivities
         return activity;
     }
 
-    public IQueryable<Activity> WithDescription(SeedContext context, string description) =>
-        context.AllActivities
+    public IQueryable<Activity> WithDescription(SeedContext context, string description)
+        => context.AllActivities
             .Where(activity => activity.Description == description);
 }

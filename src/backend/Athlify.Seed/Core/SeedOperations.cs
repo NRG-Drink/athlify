@@ -10,7 +10,7 @@ public sealed class SeedOperations(
     SeedRunner runner,
     TargetGuard guard,
     ISeedTargetProvider targetProvider,
-    ISeedRuntimeConfiguration runtimeConfiguration) : ISeedOperations
+    ISeedRuntimeConfiguration runtimeConfiguration)
 {
     public SeedOperationPlan Prepare(SeedRequest request)
     {

@@ -1,8 +1,7 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
 using Athlify.Seed.Cli;
 using Athlify.Seed.Core;
-using Terminal.Gui.App;
+using System.Collections.ObjectModel;
+using System.Globalization;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
@@ -12,7 +11,7 @@ namespace Athlify.Seed.Tui;
 public sealed class SeedTuiWindow : Runnable
 {
     private readonly SeedRegistry registry;
-    private readonly ISeedOperations operations;
+    private readonly SeedOperations operations;
     private readonly ConnectionChoices connections;
     private readonly CancellationToken cancellationToken;
     private readonly TextField userField;
@@ -41,7 +40,7 @@ public sealed class SeedTuiWindow : Runnable
     public SeedTuiWindow(
         SeedTuiOptions options,
         SeedRegistry registry,
-        ISeedOperations operations,
+        SeedOperations operations,
         ConnectionChoices connections,
         CancellationToken cancellationToken)
     {
@@ -51,7 +50,7 @@ public sealed class SeedTuiWindow : Runnable
         this.cancellationToken = cancellationToken;
         Title = "Athlify Sample Data";
 
-        areaNames = registry.KnownNames.ToArray();
+        areaNames = [.. registry.KnownNames];
 
         userField = new TextField
         {
@@ -87,8 +86,8 @@ public sealed class SeedTuiWindow : Runnable
             MarkMultiple = true,
             ShowMarks = true,
             Source = new ListWrapper<string>(new ObservableCollection<string>(areaNames)),
+            SelectedItem = 0
         };
-        areasList.SelectedItem = 0;
         areasList.ValueChanged += (_, _) => ShowDescription();
 
         sizeSelector = new OptionSelector
@@ -101,8 +100,8 @@ public sealed class SeedTuiWindow : Runnable
             Orientation = Orientation.Horizontal,
             Values = Enum.GetValues<SeedSize>().Select(size => (int)size).ToArray(),
             Labels = Enum.GetNames<SeedSize>().Select(name => name.ToLowerInvariant()).ToArray(),
+            Value = (int)SeedSize.Default
         };
-        sizeSelector.Value = (int)SeedSize.Default;
         sizeSelector.ValueChanged += (_, _) => ShowDescription();
         seedField = new TextField
         {
@@ -400,9 +399,10 @@ public sealed class SeedTuiWindow : Runnable
             WithPartialNotice);
     }
 
-    private string WithPartialNotice(string message) => currentProgress.Count == 0
-        ? message
-        : $"{message} Areas listed above were already committed.";
+    private string WithPartialNotice(string message)
+        => currentProgress.Count == 0
+            ? message
+            : $"{message} Areas listed above were already committed.";
 
     private async Task<IReadOnlyList<AreaResult>?> TryReadStatusAsync(SeedRequest completed)
     {
@@ -456,36 +456,39 @@ public sealed class SeedTuiWindow : Runnable
         };
     }
 
-    private SeedRequest CreateRequest(SeedVerb verb, IReadOnlyList<string> areas, bool reset, string user) => new(
-        verb,
-        areas,
-        SeedSize.Default,
-        SeedCommandLine.DefaultSeed,
-        DateOnly.FromDateTime(DateTime.UtcNow),
-        user,
-        Connection: null,
-        Reset: reset,
-        Force: false,
-        Yes: false,
-        ConnectionName: CurrentConnectionName());
+    private SeedRequest CreateRequest(SeedVerb verb, IReadOnlyList<string> areas, bool reset, string user)
+        => new(
+            verb,
+            areas,
+            SeedSize.Default,
+            SeedCommandLine.DefaultSeed,
+            DateOnly.FromDateTime(DateTime.UtcNow),
+            user,
+            Connection: null,
+            Reset: reset,
+            Force: false,
+            Yes: false,
+            ConnectionName: CurrentConnectionName());
 
     private void ShowTarget(SeedOperationPlan plan) => targetLabel.Text = $"DB: {plan.Target}\nUser: {plan.Request.User}";
 
     private string CurrentUser() => userField.Text?.ToString() ?? string.Empty;
 
-    private string? CurrentConnectionName() =>
-        connections.All.FirstOrDefault(choice => choice.Label == connectionList?.Text)?.Name;
+    private string? CurrentConnectionName()
+        => connections.All.FirstOrDefault(choice => choice.Label == connectionList?.Text)?.Name;
 
     private SeedSize SelectedSize() => (SeedSize)(sizeSelector.Value ?? (int)SeedSize.Default);
 
-    private void ShowDescription() => descriptionLabel.Text = registry.Describe(
-        areaNames[areasList.SelectedItem ?? 0],
-        SeedVolumes.For(SelectedSize()));
+    private void ShowDescription()
+        => descriptionLabel.Text = registry.Describe(
+            areaNames[areasList.SelectedItem ?? 0],
+            SeedVolumes.For(SelectedSize()));
 
-    private IReadOnlyList<string> SelectedAreas() => areasList.GetAllMarkedItems()
-        .Where(index => index >= 0 && index < areaNames.Length)
-        .Select(index => areaNames[index])
-        .ToArray();
+    private IReadOnlyList<string> SelectedAreas()
+        => areasList.GetAllMarkedItems()
+            .Where(index => index >= 0 && index < areaNames.Length)
+            .Select(index => areaNames[index])
+            .ToArray();
 
     private bool ConfirmDestructive(SeedOperationPlan plan)
     {

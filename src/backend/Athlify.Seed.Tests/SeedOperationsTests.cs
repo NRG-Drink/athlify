@@ -3,10 +3,10 @@ using Athlify.Seed.Core;
 using Athlify.Seed.Safety;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Athlify.Model.Users;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Unit")]
 [Category("Seed")]
 public class SeedOperationsTests
 {
@@ -180,12 +180,13 @@ public class SeedOperationsTests
     private static SeedOperations CreateOperations(
         IServiceProvider services,
         SeedTestDatabase database,
-        ISeedRuntimeConfiguration runtimeConfiguration) => new(
-        services.GetRequiredService<SeedRegistry>(),
-        services.GetRequiredService<SeedRunner>(),
-        new TargetGuard(),
-        database,
-        runtimeConfiguration);
+        ISeedRuntimeConfiguration runtimeConfiguration)
+        => new(
+            services.GetRequiredService<SeedRegistry>(),
+            services.GetRequiredService<SeedRunner>(),
+            new TargetGuard(),
+            database,
+            runtimeConfiguration);
 
     private static SeedRequest Request(
         SeedVerb verb,
@@ -193,15 +194,16 @@ public class SeedOperationsTests
         IReadOnlyList<string>? areas = null,
         bool reset = false,
         string? connection = null,
-        bool force = false) => new(
-        verb,
-        areas ?? [],
-        SeedSize.Small,
-        SeedCommandLine.DefaultSeed,
-        SeedTestDatabase.ReferenceDate,
-        user,
-        connection ?? Connection,
-        reset,
-        force,
-        Yes: false);
+        bool force = false)
+        => new(
+            verb,
+            areas ?? [],
+            SeedSize.Small,
+            SeedCommandLine.DefaultSeed,
+            SeedTestDatabase.ReferenceDate,
+            user,
+            connection ?? Connection,
+            reset,
+            force,
+            Yes: false);
 }

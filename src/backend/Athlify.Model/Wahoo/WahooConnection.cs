@@ -2,16 +2,8 @@ using Athlify.Model.Common;
 
 namespace Athlify.Model.Wahoo;
 
-/// <summary>Outcome of the latest synchronization.</summary>
-public enum SyncStatus
-{
-    Never,
-    Success,
-    Failed,
-}
-
-/// <summary>A user's Wahoo connection. Never exposed through the API: the tokens never leave the backend.</summary>
-public class WahooConnection : Entity, IOwned
+/// <summary>A user's Wahoo connection; never exposed through the API.</summary>
+public sealed class WahooConnection : Entity, IOwned
 {
     public int UserId { get; set; }
 

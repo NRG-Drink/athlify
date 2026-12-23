@@ -5,11 +5,8 @@ using Athlify.Model.Tags;
 
 namespace Athlify.Model.Events;
 
-/// <summary>
-/// A personal, dated record such as a crash, an injury or a goal. Events are not linked to activities; the
-/// Dashboard timeline relates them by date. An Event may concern one piece of equipment, a bicycle or a gadget.
-/// </summary>
-public class Event : Entity, IOwned
+/// <summary>A dated personal record such as a crash, an injury or a goal.</summary>
+public sealed class Event : Entity, IOwned
 {
     public const int MaxNameLength = 100;
     public const int MaxDescriptionLength = 2000;
@@ -25,7 +22,7 @@ public class Event : Entity, IOwned
     /// <summary>Empty for a single-day Event.</summary>
     public DateOnly? EndDate { get; set; }
 
-    /// <summary>The bicycle the Event concerns; at most one of <see cref="BikeId"/> and <see cref="GadgetId"/> is set.</summary>
+    /// <summary>The bicycle the Event concerns.</summary>
     public int? BikeId { get; set; }
 
     public Bike? Bike { get; set; }

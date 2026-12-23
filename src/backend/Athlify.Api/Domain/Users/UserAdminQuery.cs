@@ -1,7 +1,7 @@
-using HotChocolate.Authorization;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using HotChocolate.Authorization;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 

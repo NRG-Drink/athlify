@@ -1,6 +1,6 @@
 # Athlify
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)
 ![GraphQL](https://img.shields.io/badge/GraphQL-Hot%20Chocolate-E10098?logo=graphql&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
@@ -73,7 +73,7 @@ Wahoo itself**.
 | Area     | Technology                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------- |
 | Frontend | React 19, TypeScript, Vite, Relay, Chakra UI v3 (custom theme), AG Grid, react-router-dom, i18next, Recharts, self-hosted Inter and Barlow Semi Condensed |
-| Backend  | .NET 10, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
+| Backend  | .NET 11, ASP.NET Core, Hot Chocolate GraphQL 16, EF Core + PostgreSQL (Aspire)              |
 | Testing  | TUnit (backend); Vitest + React Testing Library, ESLint, Prettier and `tsc` (frontend); Playwright + axe (end to end) |
 
 ```text
@@ -94,6 +94,10 @@ are recorded as ADRs (see [Documentation](#documentation)).
   frontend/backend context, ADRs and learnings for AI-assisted work.
 - [Glossary](docs/GLOSSARY.md): shared domain and UI terminology.
 - [Personas](docs/copilot/personas.md): who the UI is designed for.
+- [Backend code structure](docs/copilot/backend/CODE-STRUCTURE.md): folder
+  layout and file name suffixes of the backend.
+- [Backend testing](docs/copilot/backend/TESTING.md): test categories
+  (`#Unit`, `#Internal`, `#External` and areas) and how to run a subset.
 - [Configuration](docs/CONFIGURATION.md): ports, settings and tooling
   configuration.
 - [Sample data](docs/SEEDING.md): insert, clear and count sample data with the
@@ -158,7 +162,7 @@ upgrades, backups and the optional Wahoo key.
 
 ### Develop locally
 
-Needs the .NET 10 SDK, Node.js 24 LTS with npm, Docker and the
+Needs the .NET 11 SDK, Node.js 24 LTS with npm, Docker and the
 [Aspire CLI](https://aspire.dev/get-started/install-cli/).
 
 ```bash
@@ -201,7 +205,7 @@ tools, installs the dependencies and generates the Relay files; then run
    **Settings** and the color mode in the user menu.
 
 To fill an account with sample data instead, follow
-[Sample data](docs/SEEDING.md) (needs the .NET 10 SDK).
+[Sample data](docs/SEEDING.md) (needs the .NET 11 SDK).
 
 In development, `http://localhost:5095/graphql` opens the GraphQL IDE.
 

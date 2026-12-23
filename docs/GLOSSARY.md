@@ -196,6 +196,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   every start while no Administrator exists and that the first-run setup
   requires. It lives in memory only and stops working when the setup completes.
 
+**Security event** — A sign-in, failed sign-in, sign-out, detected refresh token
+  reuse, password change, first-run setup or Administrator action on a user
+  account. The API logs each one once with the user ids involved and never with a
+  password, token or unknown username. See
+  [backend SAD](copilot/backend/SAD.md#logging-and-telemetry).
+
 **Development user** — The Administrator account that the backend creates at
   startup in the Development environment. It is a local account for
   development and does not bypass authentication or owner-scoped access. See

@@ -1,26 +1,14 @@
-using GreenDonut.Data;
-using HotChocolate.Types.Pagination;
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Body;
 using Athlify.Model.Database;
+using GreenDonut.Data;
+using HotChocolate.Types.Pagination;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Body;
 
 [QueryType]
 public sealed partial class BodyStatsQuery
 {
-    public async Task<BodyStats?> GetBodyStatsById(
-        [ID<BodyStats>] int id,
-        AthlifyDbContext db,
-        CancellationToken cancellationToken)
-    {
-        var result = await db.BodyStats
-            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-
-        return result;
-    }
-
     private static readonly Func<SortDefinition<BodyStats>, SortDefinition<BodyStats>> DefaultOrder =
         sort => sort.AddDescending(b => b.Date).AddDescending(b => b.Id);
 

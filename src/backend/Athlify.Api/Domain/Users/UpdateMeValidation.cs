@@ -14,8 +14,16 @@ public sealed class UpdateMeValidation(PasswordPolicy passwordPolicy)
     public void ThrowIfInvalid(UpdateMeInput input)
     {
         var errors = new ValidationErrors();
-        if (input.FirstName is not null) errors.Text(input.FirstName, "firstName", MaxNameLength, required: true);
-        if (input.LastName is not null) errors.Text(input.LastName, "lastName", MaxNameLength, required: true);
+        if (input.FirstName is not null)
+        {
+            errors.Text(input.FirstName, "firstName", MaxNameLength, required: true);
+        }
+
+        if (input.LastName is not null)
+        {
+            errors.Text(input.LastName, "lastName", MaxNameLength, required: true);
+        }
+
         if (input.BodyStatsChartMetrics is { } metrics)
         {
             errors.AddIf(metrics.Count == 0, "At least one chart metric is required.", "bodyStatsChartMetrics", "REQUIRED");

@@ -414,7 +414,6 @@ FodyWeavers.xsd
 .obsidian
 Athlify.Api/**/appsettings.*.json
 !Athlify.Api/**/appsettings.Development.json
-Athlify.Api.Tests/**/appsettings.json
 
 # AI stuff
 .agents/planning

@@ -41,7 +41,9 @@ and deletion of photos with their bicycle, gadget or account. SQLite tests use
 `EnsureCreated` from the EF model; `MigrationsMatchModelTests` checks offline
 that migrations cover the model. The regular test suite does not apply
 migrations to a live PostgreSQL database. EF Core InMemory does not enforce
-foreign keys; SQLite tests do.
+foreign keys; SQLite tests do. Every backend test class is tagged `#Unit`,
+`#Internal` or `#External` for what it needs, plus an area; CI skips
+`#External`. See [backend testing](../copilot/backend/TESTING.md).
 
 ### Coverage reports
 

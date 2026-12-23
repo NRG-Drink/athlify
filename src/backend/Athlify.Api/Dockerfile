@@ -11,7 +11,7 @@ RUN npm run relay && npm run build
 
 
 # =========================== Stage 2: Build the Backend ===========================
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /backend
 
 # Check changes on dependencies first
@@ -29,7 +29,7 @@ RUN dotnet publish "Athlify.Api.csproj" \
 
 
 # =========================== Stage 3: Runtime ======================================
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes curl \
     && rm -rf /var/lib/apt/lists/*
@@ -40,7 +40,8 @@ COPY --from=frontend-build /frontend/dist ./wwwroot
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_GENERATE_ASPNET_CERTIFICATE=false \
-    DOTNET_NOLOGO=true
+    DOTNET_NOLOGO=true \
+    Logging__Console__FormatterName=json
 EXPOSE 8080
 
 USER $APP_UID

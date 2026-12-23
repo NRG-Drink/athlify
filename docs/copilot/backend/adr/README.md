@@ -20,6 +20,7 @@ considered before creating a backend-specific ADR.
 | [ADR-024](ADR-024-first-run-setup.md) | First-run setup derives its state from the data and is protected by an in-memory setup token | Proposed |
 | [ADR-025](ADR-025-seed-command-line-tool.md) | Sample data comes from a separate command line tool that clears areas, not markers | Proposed |
 | [ADR-028](ADR-028-model-as-its-own-library.md) | The data model is its own library, shared by the API and the tools | Proposed |
+| [ADR-032](ADR-032-opentelemetry-and-json-logs.md) | Telemetry goes through OpenTelemetry; the container logs JSON | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md). Ownership

@@ -1,14 +1,14 @@
 using Athlify.Api.Domain.Auth;
 using Athlify.Api.Domain.Common;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Users;
 
 [MutationType]
-public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
+public sealed partial class UserMutation(UpdateMeValidation updateMeValidation, ILogger<UserMutation> logger)
 {
     public async Task<User> UpdateMe(
         UpdateMeInput input,
@@ -16,11 +16,11 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         AthlifyDbContext db,
         IHashService hashService,
         PasswordChangeCommit passwordChangeCommit,
-        IIpService ipService,
+        IpService ipService,
         IHttpContextAccessor httpContextAccessor,
         CancellationToken cancellationToken)
     {
-        var userId = currentUser.UserId ?? throw DomainErrors.NotAuthenticated();
+        var userId = currentUser.UserId ?? throw DomainGraphQLException.NotAuthenticated();
         updateMeValidation.ThrowIfInvalid(input);
 
         var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken);
@@ -29,7 +29,7 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         if (change is not null
             && hashService.VerifyPassword(change.CurrentPassword, user.PasswordHash) == PasswordVerificationResult.Failed)
         {
-            throw DomainErrors.CurrentPasswordIncorrect();
+            throw DomainGraphQLException.CurrentPasswordIncorrect();
         }
 
         user.FirstName = input.FirstName?.Trim() ?? user.FirstName;
@@ -54,6 +54,12 @@ public sealed partial class UserMutation(UpdateMeValidation updateMeValidation)
         user.PasswordHash = hashService.HashPassword(change.NewPassword);
         var saved = await passwordChangeCommit.TrySaveAndRevokeSessionsAsync(
             db, userId, ipService.GetIpAddress(httpContextAccessor.HttpContext), verifiedHash, cancellationToken);
-        return saved ? user : throw DomainErrors.CurrentPasswordIncorrect();
+        if (!saved)
+        {
+            throw DomainGraphQLException.CurrentPasswordIncorrect();
+        }
+
+        logger.PasswordChanged(userId);
+        return user;
     }
 }

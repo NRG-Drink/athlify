@@ -1,9 +1,8 @@
-using HotChocolate.Types.Relay;
 using Athlify.Model.Bikes;
 
 namespace Athlify.Api.Domain.Maintenance;
 
-/// <summary>The GraphQL shape of <see cref="MaintenanceCycle"/>: a Relay node without the internal fields.</summary>
+/// <summary>GraphQL shape of <see cref="MaintenanceCycle"/>.</summary>
 [ObjectType<MaintenanceCycle>]
 public static partial class MaintenanceCycleObjectType
 {

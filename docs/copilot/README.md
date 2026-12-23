@@ -101,7 +101,7 @@ ownership guidance instead so that the concept remains authoritative.
 
 ```text
 src/
-├── backend/            # .NET 10 solution Athlify.slnx
+├── backend/            # .NET 11 solution Athlify.slnx
 │   ├── Athlify.Api/         # ASP.NET Core + Hot Chocolate GraphQL
 │   ├── Athlify.Model/       # entities, EF Core context and migrations (PostgreSQL)
 │   ├── Athlify.Seed/        # command line tool for sample data

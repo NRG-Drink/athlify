@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Unit")]
 [Category("Seed")]
 public class SeedRunnerTests
 {
@@ -15,8 +16,8 @@ public class SeedRunnerTests
 
     private SeedRunner Runner => host.Services.GetRequiredService<SeedRunner>();
 
-    private async Task<Dictionary<string, int>> CountsAsync(SeedContext context) =>
-        (await Runner.StatusAsync(context, CancellationToken.None)).ToDictionary(result => result.Area, result => result.Rows);
+    private async Task<Dictionary<string, int>> CountsAsync(SeedContext context)
+        => (await Runner.StatusAsync(context, CancellationToken.None)).ToDictionary(result => result.Area, result => result.Rows);
 
     [Test]
     public async Task SeedingAllInsertsTheDefaultVolumes()
@@ -28,7 +29,7 @@ public class SeedRunnerTests
         var counts = await CountsAsync(context);
 
         await Assert.That(counts["tags"]).IsEqualTo(8);
-        await Assert.That(counts["activities"]).IsEqualTo(720 + 5 * 3 + 5);
+        await Assert.That(counts["activities"]).IsEqualTo(720 + (5 * 3) + 5);
         await Assert.That(counts["merged-activities"]).IsEqualTo(5);
         await Assert.That(counts["body-stats"]).IsEqualTo(400);
         await Assert.That(counts["events"]).IsEqualTo(20);
@@ -82,7 +83,7 @@ public class SeedRunnerTests
 
         await Runner.ClearAsync(target, All, CancellationToken.None);
 
-        await Assert.That((await CountsAsync(target)).Where(pair => pair.Key != "tss-scenario" && pair.Key != "tss-story").Sum(pair => pair.Value))
+        await Assert.That((await CountsAsync(target)).Where(pair => pair.Key is not "tss-scenario" and not "tss-story").Sum(pair => pair.Value))
             .IsEqualTo(0);
         await Assert.That(await CountsAsync(other)).IsEquivalentTo(otherBefore);
     }

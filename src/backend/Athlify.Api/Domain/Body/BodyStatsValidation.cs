@@ -3,7 +3,7 @@ using Athlify.Model.Body;
 
 namespace Athlify.Api.Domain.Body;
 
-/// <summary>Server-side validation of <see cref="BodyStatsInput"/>; the frontend validation is only feedback.</summary>
+/// <summary>Validates <see cref="BodyStatsInput"/>.</summary>
 public sealed class BodyStatsValidation
 {
     public void ThrowIfInvalid(BodyStatsInput input)

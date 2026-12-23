@@ -1,4 +1,3 @@
-using HotChocolate.Types.Relay;
 using Athlify.Model.Events;
 
 namespace Athlify.Api.Domain.Events;
@@ -18,10 +17,9 @@ public static partial class EventTypeObjectType
         descriptor.Ignore(x => x.Events);
     }
 
-    /// <summary>How many Events have this type.</summary>
     public static async Task<int> GetEventCountAsync(
         [Parent(requires: nameof(EventType.Id))] EventType type,
         EventCountByTypeDataLoader counts,
-        CancellationToken cancellationToken) =>
-        await counts.LoadRequiredAsync(type.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await counts.LoadRequiredAsync(type.Id, cancellationToken);
 }
