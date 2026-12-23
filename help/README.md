@@ -117,7 +117,8 @@ The images are not taken by hand. The command drives a real browser with
 1. It builds the app and starts a throwaway stack with an empty database. Your
    own stack and data are not touched.
 2. It creates the administrator and the demo user.
-3. It seeds [sample data](../docs/SEEDING.md) with a fixed seed and date.
+3. It seeds the `help` profile of the [sample data](../docs/SEEDING.md#areas) with a
+   fixed seed and date. Every image and example uses this one data set.
 4. It uploads drawn pictures of the bicycles and gadgets.
 5. It signs in as the demo user and takes one image for each entry of
    [`shots.ts`](../src/e2e/screenshots/shots.ts): open the page, run the entry's

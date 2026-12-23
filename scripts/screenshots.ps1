@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Regenerates the screenshots of the help site from demo data on a throwaway Compose stack.
+# Regenerates the screenshots of the help site from the help profile of the seed tool on a throwaway Compose stack.
 # Needs Docker and the .NET SDK. Writes to help/src/assets/screenshots/.
 # With names from src/e2e/screenshots/shots.ts it captures only those images.
 param([Parameter(ValueFromRemainingArguments)] [string[]] $OnlyImages)
@@ -57,7 +57,7 @@ try {
     Invoke-Playwright account
 
     $databasePort = ((Invoke-Compose port db 5432) -split ':')[-1]
-    dotnet run --project src/backend/Athlify.Seed -- seed `
+    dotnet run --project src/backend/Athlify.Seed -- seed help `
         --user alex --seed $randomSeed --reference-date $referenceDate `
         --connection "Host=127.0.0.1;Port=$databasePort;Database=athlify;Username=athlify;Password=$env:POSTGRES_PASSWORD"
 

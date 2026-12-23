@@ -61,25 +61,45 @@ async function openColumns(page: Page) {
   await page.getByRole('button', { name: texts.activities.columnPicker.open, exact: true }).click()
 }
 
+async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
+  await page.getByRole('button', { name: new RegExp(`^${topic} \\(\\d\\)$`) }).click()
+  const list = page.getByRole('dialog', { name: topic })
+  for (const metric of metrics) await list.getByText(metric, { exact: true }).click()
+  await page.keyboard.press('Escape')
+}
+
+async function chooseFilters(page: Page, names: string[]) {
+  for (const name of names) await page.getByRole('button', { name, exact: true }).click()
+  await collapseFilters(page)
+}
+
 async function addFitnessToChart(page: Page) {
   await collapseFilters(page)
-  await page.getByRole('button', { name: `${texts.dashboard.fitness.title} (0)` }).click()
-  const metrics = page.getByRole('dialog', { name: texts.dashboard.fitness.title })
-  for (const metric of [texts.dashboard.table.ctl, texts.dashboard.table.tsb])
-    await metrics.getByText(metric, { exact: true }).click()
-  await page.keyboard.press('Escape')
+  await toggleMetrics(page, texts.dashboard.fitness.title, [ctl, tsb])
   await page.evaluate(() => window.scrollTo(0, 0))
 }
 
-async function compareWithLastYear(page: Page) {
-  const { periods, compareModes } = texts.dashboard.filters
-  for (const name of [periods.ytd, compareModes.lastYear, texts.dashboard.grouping.month])
-    await page.getByRole('button', { name, exact: true }).click()
-  await collapseFilters(page)
+/** The chart without the distance that it shows at first; it goes last, because a chart keeps at least one value. */
+function trainingChart(filters: string[], metrics: string[]) {
+  return async (page: Page) => {
+    await chooseFilters(page, filters)
+    await toggleMetrics(page, texts.dashboard.fitness.title, metrics)
+    await toggleMetrics(page, texts.dashboard.track.title, [texts.dashboard.metrics.distance])
+    await page.evaluate(() => window.scrollTo(0, 0))
+  }
 }
 
-/** Rows of the sample data with two rides of the same day and type. */
-const SAME_DAY_ROWS = [3, 4]
+const { ctl, atl, tsb } = texts.dashboard.table
+
+const chartClip = { x: 80, y: 240, width: 1280, height: 390 }
+
+async function compareWithLastYear(page: Page) {
+  const { periods, compareModes } = texts.dashboard.filters
+  await chooseFilters(page, [periods.ytd, compareModes.lastYear, texts.dashboard.grouping.month])
+}
+
+/** Rows of the help data with the two recordings of the newest ride. */
+const SAME_DAY_ROWS = [0, 1]
 
 async function previewMerge(page: Page) {
   const label = texts.activities.merge.select.split('{{date}}')[0]
@@ -104,11 +124,24 @@ export const shots: Shot[] = [
     clip: { x: 960, y: 0, width: 480, height: 320 },
   },
   { name: 'dashboard-filters', path: '/dashboard', clip: { x: 80, y: 160, width: 1280, height: 520 } },
+  { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, clip: chartClip },
   {
-    name: 'dashboard-fitness',
+    name: 'training-tss',
     path: '/dashboard',
-    prepare: addFitnessToChart,
-    clip: { x: 80, y: 240, width: 1280, height: 390 },
+    prepare: trainingChart([texts.dashboard.filters.periods.ytd], [`${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`]),
+    clip: chartClip,
+  },
+  {
+    name: 'training-season',
+    path: '/dashboard',
+    prepare: trainingChart([texts.dashboard.filters.periods.ytd], [ctl, atl]),
+    clip: chartClip,
+  },
+  {
+    name: 'training-race',
+    path: '/dashboard',
+    prepare: trainingChart([texts.dashboard.grouping.day], [ctl, atl, tsb]),
+    clip: chartClip,
   },
   { name: 'dashboard-compare', path: '/dashboard', prepare: compareWithLastYear },
   { name: 'dashboard-phone', path: '/dashboard', viewport: phone },
