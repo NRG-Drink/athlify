@@ -1,0 +1,58 @@
+---
+title: First steps
+description: From an empty account to your own rides on the Dashboard.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Your account is new and empty. Follow these steps in order and you will see your own
+rides on the Dashboard. You need either Wahoo or a ride added by hand, not both.
+
+## 1. Add your bikes
+
+1. Open <Ui k="nav.garage" /> and select the plus button (<Ui k="garage.bicycles.add" />).
+2. Enter brand and model. Everything else can wait.
+
+More in [Garage](/athlify/garage/).
+
+## 2. Check your types and tags
+
+A new account has a small set of activity types, such as road and gravel, and a few
+tags. To change them, open <Ui k="nav.settings" /> and
+select <Ui k="tagsAndTypes.manage" />. More in
+[Tags and types](/athlify/settings/tags-and-types/).
+
+## 3. Bring in your rides
+
+**With Wahoo:** [connect your account](/athlify/connect-your-data/connect-wahoo/),
+then [import your rides](/athlify/connect-your-data/import-rides/). The first time,
+Athlify offers your whole Wahoo history at once.
+
+Do this before you type in old rides by hand. Otherwise you have them twice and must
+compare each one.
+
+**By hand:** open <Ui k="nav.activities" />, select <Ui k="activities.add.open" /> and
+fill in the new row. It is saved at once, so do not leave it empty. More in
+[Add and edit activities](/athlify/activities/add-and-edit/).
+
+## 4. Give your rides a bike
+
+Imported rides have no bike. Choose one in the column <Ui k="activities.columns.bike" />,
+or the Garage shows no distance for it.
+
+## 5. Look at the Dashboard
+
+Open <Ui k="nav.dashboard" />. It starts with the last 42 days, so older rides are not
+shown yet. Choose <Ui k="dashboard.filters.periods.all" /> to see everything.
+
+If you want to follow your weight as well, continue with
+[Body-Stats](/athlify/body-stats/).
+
+## Common questions
+
+### Why is my Dashboard still empty?
+
+The chosen period does not include your rides, or a filter for type or tags is on.
+Reset the filters and choose <Ui k="dashboard.filters.periods.all" />.
