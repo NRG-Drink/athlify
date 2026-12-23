@@ -5,6 +5,7 @@ using Athlify.Seed.Core;
 using Athlify.Seed.Database;
 using Athlify.Seed.Safety;
 using Athlify.Seed.Seeders;
+using Athlify.Seed.Seeders.Help;
 using Athlify.Seed.Tui;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,7 @@ public sealed class Program
         services.AddSingleton<InitialTagsAndTypes>();
         services.AddSingleton<ActivityFaker>();
         services.AddSingleton<TssActivities>();
+        services.AddSingleton<HelpSeason>();
         services.AddSingleton<ISeeder, TagSeeder>();
         services.AddSingleton<ISeeder, ActivitySeeder>();
         services.AddSingleton<ISeeder, MergedActivitySeeder>();
@@ -78,6 +80,10 @@ public sealed class Program
         services.AddSingleton<ISeeder, AssignmentSeeder>();
         services.AddSingleton<ISeeder, TssScenarioSeeder>();
         services.AddSingleton<ISeeder, TssStorySeeder>();
+        services.AddSingleton<ISeeder, HelpActivitySeeder>();
+        services.AddSingleton<ISeeder, HelpEventSeeder>();
+        services.AddSingleton<ISeeder, HelpBodyStatsSeeder>();
+        services.AddSingleton<ISeeder, HelpMaintenanceSeeder>();
         services.AddSingleton<SeedRegistry>();
         services.AddSingleton<SeedRunner>();
         services.AddSingleton<TargetGuard>();

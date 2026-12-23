@@ -29,12 +29,13 @@ public class SeedRegistryTests
     }
 
     [Test]
-    public async Task AllLeavesOutTheTssProfile()
+    public async Task AllLeavesOutTheProfiles()
     {
         var names = Names(CreateRegistry().Resolve(["all"], includePrerequisites: true));
 
         await Assert.That(names).Contains("activities");
         await Assert.That(names).DoesNotContain("tss-scenario");
         await Assert.That(names).DoesNotContain("tss-story");
+        await Assert.That(names.Any(name => name.StartsWith("help-"))).IsFalse();
     }
 }

@@ -94,7 +94,7 @@ The screen shows:
 
 - a **Connection** drop-down with the saved connections, and `environment` when
   the variable is set (hidden when nothing is saved);
-- the area list (`all`, `tss` and every area) with a description of the
+- the area list (`all`, `tss`, `help` and every area) with a description of the
   highlighted entry: what it inserts at the chosen size and which areas it needs;
 - the seed options (size, seed, reference date, reset);
 - the target (never the password) and the row count of every area for the user,
@@ -132,7 +132,7 @@ tui                   [--user NAME] [--connection-name NAME]    (also without a 
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `areas` | `all` | One or more areas, a profile (`tss`) or `all`. Prerequisites of a seeded area are added |
+| `areas` | `all` | One or more areas, a profile (`tss`, `help`) or `all`. Prerequisites of a seeded area are added |
 | `--user` | `user` | Username whose rows are read and written. Every query is scoped to this user |
 | `--connection` | see [Connections](#connections) | PostgreSQL connection string |
 | `--connection-name` | `DefaultConnection` | Name of a connection in `appsettings.json` |
@@ -147,8 +147,8 @@ The same seed and reference date always produce the same rows, so a bug seen in
 sample data can be reproduced.
 
 The names and descriptions come from fixed lists, so the data reads like real
-use without being anyone's. The screenshots of the help site are taken from it:
-`pwsh scripts/screenshots.ps1` seeds a throwaway stack and captures them, see
+use without being anyone's. The screenshots of the help site are taken from the
+[`help` profile](#areas): `pwsh scripts/screenshots.ps1` seeds a throwaway stack and captures them, see
 [Screenshots](../help/README.md#screenshots).
 
 ## Areas
@@ -166,6 +166,10 @@ use without being anyone's. The screenshots of the help site are taken from it:
 | `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `bikes`, `gadgets` |
 | `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
 | `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |
+| `help-activities` (profile `help`) | 18 months of rides that lead to a race, every ride with a bicycle and TSS | `tags`, `bikes`, `gadgets` |
+| `help-events` (profile `help`) | 9 events that explain the season, such as the race and a cold | `bikes` |
+| `help-body-stats` (profile `help`) | two measurements a week over the season | none |
+| `help-maintenance` (profile `help`) | 5 distance intervals in different states | `bikes`, `gadgets` |
 
 Activities and events use the user's own activity and Event types of the initial
 set (by key, then by name). A missing type is created once and reused; `clear`
@@ -178,6 +182,13 @@ The `tss` profile is not part of `all`. The data of the
 [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) is
 `seed tss`; its activities carry the descriptions `TSS test scenario` and
 `TSS training story`.
+
+The `help` profile is not part of `all` either. `seed help` fills an account with
+everything the pictures and examples of the help site show, the same for every
+`--size`. Use it in an empty account: its areas share the tables of `activities`,
+`events`, `body-stats` and `maintenance-cycles`, so an area that already has rows is
+skipped, and `clear help` removes every row of those tables like the areas
+themselves. The race is on the Sunday of the second week before the reference date.
 
 ## Re-running, resetting and clearing
 
