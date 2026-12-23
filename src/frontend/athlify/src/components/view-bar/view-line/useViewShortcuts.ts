@@ -7,7 +7,7 @@ const STORAGE_KEY = 'athlify.viewShortcuts.v1'
 
 /** Where a typed digit belongs to the focused element and not to the views line. */
 const KEEPS_DIGITS = [
-  'input',
+  'input:not([type="checkbox"]):not([type="radio"])',
   'textarea',
   'select',
   '[contenteditable]:not([contenteditable="false"])',

@@ -346,6 +346,16 @@ describe('ViewBar', () => {
       expect(views.onApply).not.toHaveBeenCalled()
     })
 
+    it('work after a checkbox of the page was ticked', async () => {
+      const views = controls()
+      const { user } = renderBar(views, <input type="checkbox" aria-label="Ziel" />)
+
+      await user.click(screen.getByLabelText('Ziel'))
+      await user.keyboard('2')
+
+      expect(views.onApply).toHaveBeenCalledWith('b')
+    })
+
     it('stay off once the user switched them off', async () => {
       const views = controls()
       const first = renderBar(views)

@@ -389,6 +389,19 @@ describe('undo of view actions', () => {
     expect(result.current.state.views.selectedId).toBe('')
   })
 
+  it('brings a changed view back after "no view"', async () => {
+    const { result, rides } = await renderTwoViews()
+    await change(result)
+
+    act(() => result.current.state.views.onApply(''))
+    await waitFor(() => expect(params(result.current.search).has('q')).toBe(false))
+    await undo(result)
+
+    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-03-01'))
+    expect(params(result.current.search).get('q')).toBe('ride')
+    expect(result.current.state.views.selectedId).toBe(rides.id)
+  })
+
   it('brings discarded changes back', async () => {
     const { result, rides } = await renderTwoViews()
     await change(result)
