@@ -62,10 +62,13 @@ async function openColumns(page: Page) {
 }
 
 async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
-  await page.getByRole('button', { name: new RegExp(`^${topic} \\(\\d\\)$`) }).click()
+  const trigger = page.getByRole('button', { name: new RegExp(`^${topic} \\(\\d\\)$`) })
+  await trigger.click()
   const list = page.getByRole('dialog', { name: topic })
   for (const metric of metrics) await list.getByText(metric, { exact: true }).click()
   await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.blur()
 }
 
 async function chooseFilters(page: Page, names: string[]) {
@@ -95,7 +98,15 @@ function trainingChart(filters: string[], metrics: string[]) {
 
 const { ctl, atl, tsb } = texts.dashboard.table
 
-const chartClip = { x: 80, y: 240, width: 1280, height: 390 }
+/** The bordered card of a section that can be folded, without the page around it. */
+const card = (title: string) => (page: Page) =>
+  page
+    .locator('[data-scope="collapsible"][data-part="root"]')
+    .filter({ has: page.getByText(title, { exact: true }) })
+    .locator('xpath=./div')
+    .first()
+
+const chartCard = card(texts.dashboard.chart.title)
 
 async function compareWithLastYear(page: Page) {
   const { periods, compareModes } = texts.dashboard.filters
@@ -127,25 +138,25 @@ export const shots: Shot[] = [
     prepare: openUserMenu,
     clip: { x: 960, y: 0, width: 480, height: 360 },
   },
-  { name: 'dashboard-filters', path: '/dashboard', clip: { x: 80, y: 160, width: 1280, height: 520 } },
-  { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, clip: chartClip },
+  { name: 'dashboard-filters', path: '/dashboard', crop: card(texts.pageControls.title) },
+  { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, crop: chartCard },
   {
     name: 'training-tss',
     path: '/dashboard',
     prepare: trainingChart([texts.dashboard.filters.periods.ytd], [`${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`]),
-    clip: chartClip,
+    crop: chartCard,
   },
   {
     name: 'training-season',
     path: '/dashboard',
     prepare: trainingChart([texts.dashboard.filters.periods.ytd], [ctl, atl]),
-    clip: chartClip,
+    crop: chartCard,
   },
   {
     name: 'training-race',
     path: '/dashboard',
     prepare: trainingChart([texts.dashboard.grouping.day], [ctl, atl, tsb]),
-    clip: chartClip,
+    crop: chartCard,
   },
   { name: 'dashboard-compare', path: '/dashboard', prepare: compareWithLastYear },
   { name: 'dashboard-phone', path: '/dashboard', viewport: phone },
