@@ -79,6 +79,7 @@ test.beforeAll(() => mkdirSync(directory, { recursive: true }))
 
 for (const shot of shots) {
   test(shot.name, async ({ page }) => {
+    if (shot.viewport) await page.setViewportSize(shot.viewport)
     await page.clock.install({ time: new Date(demoTime) })
     await useSeededRandom(page)
     await useDemoExpiry(page)

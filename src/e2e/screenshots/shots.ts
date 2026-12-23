@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page, type ViewportSize } from '@playwright/test'
 import { texts } from './demo'
 
 export interface Shot {
@@ -6,6 +6,8 @@ export interface Shot {
   name: string
   /** Route that is opened after signing in. */
   path: string
+  /** Size of the window when it differs from the default, for example `phone`. */
+  viewport?: ViewportSize
   /** Steps after the route is loaded, such as opening a dialog. */
   prepare?: (page: Page) => Promise<void>
   /** The part to capture; the whole window when not set. */
@@ -13,6 +15,9 @@ export interface Shot {
   /** A rectangle of the window to capture, where no single element covers the part. */
   clip?: { x: number; y: number; width: number; height: number }
 }
+
+/** The window of a common phone. */
+export const phone: ViewportSize = { width: 390, height: 844 }
 
 async function collapseFilters(page: Page) {
   await page.getByRole('button', { name: texts.pageControls.title }).click()
