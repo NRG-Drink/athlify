@@ -46,6 +46,7 @@ export default defineConfig({
       customCss: [
         '@fontsource-variable/inter',
         '@fontsource/barlow-semi-condensed/600.css',
+        '@fontsource/barlow-semi-condensed/700.css',
         './src/styles/theme.css',
         './src/styles/code.css',
       ],
