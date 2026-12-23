@@ -3,7 +3,6 @@ import { PAGE_BOTTOM_SPACE } from '../../lib/pageBottomSpace'
 
 /** Smallest height of a grid that fills the viewport; below it the page scrolls. */
 const MIN_HEIGHT = '24rem'
-/** Space kept under the grid, matching the page's bottom padding. */
 
 /**
  * The height that makes the element end at the bottom of the viewport, whatever stands above it.
@@ -21,8 +20,9 @@ export function useViewportFillHeight(enabled: boolean) {
       setHeight(`max(${MIN_HEIGHT}, calc(100dvh - ${top}px - ${PAGE_BOTTOM_SPACE}))`)
     }
     measure()
-    // The body resizes whenever something above the element appears, folds or wraps.
     const observer = new ResizeObserver(measure)
+    const pageContent = element.closest('main')
+    if (pageContent) observer.observe(pageContent)
     observer.observe(document.body)
     window.addEventListener('resize', measure)
     return () => {
