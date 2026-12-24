@@ -451,12 +451,12 @@ describe('ActivitiesViewToggle', () => {
       <ActivitiesViewToggle current="table" />,
       () => ({ data: {} }),
       {
-        path: '/activities?type=type-road&q=a&from=2026-01-01&sort=-tss',
+        path: '/activities?type=type-road&q=a&filter.name.filter=x&from=2026-01-01&sort=-tss',
         routePath: '/activities',
       },
     )
     await user.click(screen.getByRole('button', { name: 'Kalender' }))
     expect(router.state.location.pathname).toBe('/activities/calendar')
-    expect(router.state.location.search).toBe('?type=type-road&q=a')
+    expect(router.state.location.search).toBe('?type=type-road&q=a&filter.name.filter=x')
   })
 })

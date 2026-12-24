@@ -217,7 +217,8 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   await waitFor(() => {
     expect(router.state.location.search).toContain('filter.name.filter=trail')
     expect(router.state.location.search).toContain('filter.type.values=type-repair')
-    expect(router.state.location.search).toContain('gridSort=')
+    expect(router.state.location.search).toContain('sort=-name')
+    expect(router.state.location.search).not.toContain('grid')
   })
 
   await createView(user, 'Reiseansicht')
@@ -552,7 +553,7 @@ it('pins a new event through active filters until the user unpins it', async () 
     expect(parseEventsFilterModel(search)).toMatchObject({
       name: { filter: 'unmatched', type: 'contains' },
     })
-    expect(search.get('gridSort')).toBe(filters.get('gridSort'))
+    expect(search.getAll('sort')).toEqual(['-name'])
   })
   expect(calls('EventsGridCreateMutation')).toEqual([
     {

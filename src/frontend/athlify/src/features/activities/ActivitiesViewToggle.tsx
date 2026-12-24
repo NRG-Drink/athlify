@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCalendarDays, LuTable } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ACTIVITY_GRID_FILTERS_PARAM } from './activityQuery'
+import { LEGACY_JSON_PARAMS } from '../../components/ag-grid/flatFilterParams'
+import { ACTIVITY_FILTER_PREFIX } from './activityQuery'
 import { activityFilterFields } from './activityFilters'
 import {
   activitiesViewPaths,
@@ -12,7 +13,7 @@ import {
 } from './lastActivitiesView'
 
 /** The URL parameters both views understand; the others (dates, sort, month) belong to one view. */
-const sharedFilterParams = [...Object.keys(activityFilterFields), 'q', ACTIVITY_GRID_FILTERS_PARAM]
+const sharedFilterParams = [...Object.keys(activityFilterFields), 'q', LEGACY_JSON_PARAMS.filters]
 
 const viewIcons = { table: LuTable, calendar: LuCalendarDays }
 
@@ -27,8 +28,10 @@ export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
     if (view === current) return
     const source = new URLSearchParams(search)
     const next = new URLSearchParams()
-    for (const key of sharedFilterParams) {
-      for (const value of source.getAll(key)) next.append(key, value)
+    for (const [key, value] of source) {
+      if (sharedFilterParams.includes(key) || key.startsWith(ACTIVITY_FILTER_PREFIX)) {
+        next.append(key, value)
+      }
     }
     const query = next.toString()
     navigate(query ? `${activitiesViewPaths[view]}?${query}` : activitiesViewPaths[view])

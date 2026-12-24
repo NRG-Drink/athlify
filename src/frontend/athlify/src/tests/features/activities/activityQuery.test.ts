@@ -21,6 +21,29 @@ describe('activity query', () => {
     expect(parseActivityQuery(new URLSearchParams('sort=bike')).sort).toEqual(defaultActivitySort)
   })
 
+  it('writes column filters as readable parameters and reads their numbers back', () => {
+    const gridFilters = {
+      distance: { filterType: 'number', type: 'inRange', filter: 10, filterTo: 20 },
+      name: { filterType: 'text', type: 'contains', filter: '42' },
+      mood: { values: ['4'] },
+    }
+    const params = applyActivityQuery(new URLSearchParams(), {
+      ...parseActivityQuery(new URLSearchParams()),
+      gridFilters,
+    })
+
+    expect(params.has('gridFilters')).toBe(false)
+    expect(params.get('filter.distance.filterTo')).toBe('20')
+    expect(parseActivityQuery(params).gridFilters).toEqual(gridFilters)
+  })
+
+  it('reads the column filters that an older link holds as JSON', () => {
+    const gridFilters = { distance: { type: 'greaterThan', filter: 10 } }
+    const params = new URLSearchParams({ gridFilters: JSON.stringify(gridFilters) })
+
+    expect(parseActivityQuery(params).gridFilters).toEqual(gridFilters)
+  })
+
   it('round-trips external filters, column filters, sorting and keeps unrelated parameters', () => {
     const query = {
       filters: { typeIds: ['type-road'] },

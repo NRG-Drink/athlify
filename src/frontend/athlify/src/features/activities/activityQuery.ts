@@ -6,6 +6,13 @@ import {
   setActivityFilterValues,
   type ActivityFilters,
 } from './activityFilters'
+import {
+  coerceNumberFilters,
+  LEGACY_JSON_PARAMS,
+  readFlatFilters,
+  writeFlatFilters,
+} from '../../components/ag-grid/flatFilterParams'
+import { parseJson } from '../../lib/json'
 import { DEFAULT_FROM, resolveDateKey } from '../../lib/period'
 import { appendSortList, parseSortList, parseSortListValue } from '../../lib/sort'
 import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
@@ -30,7 +37,7 @@ export type ActivitySort = SortModelItem[]
 export type ActivityGridFilterModel = Record<string, unknown>
 
 export const defaultActivitySort: ActivitySort = [{ colId: 'date', sort: 'desc' }]
-export const ACTIVITY_GRID_FILTERS_PARAM = 'gridFilters'
+export const ACTIVITY_FILTER_PREFIX = 'filter.'
 
 const gridFilterColumnIds = [
   'date',
@@ -75,13 +82,13 @@ function knownGridFilters(parsed: unknown): ActivityGridFilterModel {
   )
 }
 
-function parseGridFilters(raw: string | null): ActivityGridFilterModel {
-  if (!raw) return {}
-  try {
-    return knownGridFilters(JSON.parse(raw))
-  } catch {
-    return {}
-  }
+function parseGridFilters(params: URLSearchParams): ActivityGridFilterModel {
+  const flat = readFlatFilters(params, ACTIVITY_FILTER_PREFIX, gridFilterColumnIds, ['values'])
+  return knownGridFilters(
+    flat
+      ? coerceNumberFilters(flat, ['name', 'description'])
+      : parseJson(params.get(LEGACY_JSON_PARAMS.filters)),
+  )
 }
 
 function parseSortModel(params: URLSearchParams): ActivitySort {
@@ -93,7 +100,7 @@ function parseSortModel(params: URLSearchParams): ActivitySort {
 export function parseActivityQuery(params: URLSearchParams): ActivityQuery {
   return {
     filters: parseActivityFilters(params),
-    gridFilters: parseGridFilters(params.get(ACTIVITY_GRID_FILTERS_PARAM)),
+    gridFilters: parseGridFilters(params),
     quickFilter: params.get('q') ?? '',
     fromFilter: params.get('from') ?? DEFAULT_FROM,
     toFilter: params.get('to') ?? '',
@@ -104,13 +111,11 @@ export function parseActivityQuery(params: URLSearchParams): ActivityQuery {
 /** Writes query state while preserving unrelated URL parameters and legacy filter links. */
 export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery) {
   const next = applyActivityFilters(params, query.filters)
-  for (const key of ['q', 'from', 'to', ACTIVITY_GRID_FILTERS_PARAM, 'sort']) next.delete(key)
+  for (const key of ['q', 'from', 'to', LEGACY_JSON_PARAMS.filters, 'sort']) next.delete(key)
   if (query.quickFilter.trim()) next.set('q', query.quickFilter.trim())
   if (query.fromFilter !== DEFAULT_FROM) next.set('from', query.fromFilter)
   if (query.toFilter) next.set('to', query.toFilter)
-  if (Object.keys(query.gridFilters).length > 0) {
-    next.set(ACTIVITY_GRID_FILTERS_PARAM, JSON.stringify(query.gridFilters))
-  }
+  writeFlatFilters(next, ACTIVITY_FILTER_PREFIX, query.gridFilters)
   const sort = query.sort.length === 0 ? defaultActivitySort : query.sort
   if (
     sort.length !== defaultActivitySort.length ||

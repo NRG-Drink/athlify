@@ -252,7 +252,10 @@ deleted entries once the complete lists are loaded (`pruneActivityFilters`,
 The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
-the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
+the AG Grid filter menus. No grid page puts JSON into the URL: the other column filters are
+`filter.<column>.<key>` parameters and the sort is repeated `sort` parameters (`sort=-distance`).
+`gridFilters` and `gridSort` of older links and remembered searches are still read and rewritten
+(`components/ag-grid/flatFilterParams.ts`). The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
 add creates a pinned row immediately for inline completion. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are rating scales defined once in `features/activities/ratingScales.ts` (range, emoji per step, colour, legacy names; texts in i18n), which table, filters, sorting and the calendar dialog read. They are edited with the `ScaleSlider` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value), in the grid through `ScaleCellEditor` and in the dialog through `ScaleField`, and shown as `ScaleChip`s (number, emoji and text). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
@@ -312,7 +315,7 @@ and stays on the current one inside Activities.
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
 | `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
 | `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
-| `/body-stats` | Body-Stats (domain page; `?q=`, `?tableFrom=`, `?tableTo=`, `?filter.*` and `?gridSort=` select the view)                        | Primary Navigation |
+| `/body-stats` | Body-Stats (domain page; `?q=`, `?tableFrom=`, `?tableTo=`, `?filter.*` and `?sort=` select the view)                        | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |
 | `/admin/users` | User management (Administrators only; others see the "no access" page)                  | User Menu (Admin)  |

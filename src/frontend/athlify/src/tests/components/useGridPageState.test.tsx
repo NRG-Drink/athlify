@@ -8,7 +8,6 @@ import { createSavedViewsServer, REORDER_SAVED_VIEWS, SAVE_SAVED_VIEW } from '..
 import { RelayEnvironmentProvider } from 'react-relay'
 
 const columns = [{ colId: 'name', width: 200 }]
-const sort = JSON.stringify([{ colId: 'name', sort: 'asc' }])
 
 function renderState(url = '/', handler: Handler = createSavedViewsServer().handle) {
   const { wrapper, calls } = relayHookWrapper(handler, { path: url })
@@ -52,19 +51,19 @@ describe('useGridPageState', () => {
 
   it('resets the filters but keeps the time range and the sort', async () => {
     const { result } = renderState(
-      `/?${new URLSearchParams({ q: 'run', from: '2026-01-01', gridSort: sort })}`,
+      `/?${new URLSearchParams({ q: 'run', from: '2026-01-01', sort: 'name' })}`,
     )
 
     act(() => result.current.state.filters.onResetFilters())
 
     await waitFor(() => expect(params(result.current.search).has('q')).toBe(false))
     expect(params(result.current.search).get('from')).toBe('2026-01-01')
-    expect(params(result.current.search).get('gridSort')).toBe(sort)
+    expect(params(result.current.search).get('sort')).toBe('name')
   })
 
   it('resets the table, its stored columns and the sort', async () => {
     localStorage.setItem(EVENTS_COLUMN_STORAGE_KEY, JSON.stringify(columns))
-    const { result } = renderState(`/?${new URLSearchParams({ q: 'run', gridSort: sort })}`)
+    const { result } = renderState(`/?${new URLSearchParams({ q: 'run', sort: 'name' })}`)
 
     act(() => result.current.state.views.onApply(''))
 
@@ -697,11 +696,6 @@ describe('quick filter', () => {
 
 describe('persistence', () => {
   const columns = [{ colId: 'name', width: 200 }]
-  const sort = JSON.stringify([{ colId: 'name', sort: 'asc' }])
-  const filterModel = JSON.stringify({
-    name: { filterType: 'text', type: 'contains', filter: 'x' },
-  })
-
   function visit(url: string, server = createSavedViewsServer()) {
     const { wrapper } = relayHookWrapper(server.handle, { path: url })
     return renderHook(() => ({ state: useEventsPageState(), search: useLocation().search }), {
@@ -719,8 +713,10 @@ describe('persistence', () => {
         q: 'run',
         from: '2026-01-01',
         to: '2026-03-01',
-        gridSort: sort,
-        gridFilters: filterModel,
+        sort: 'name',
+        'filter.name.filterType': 'text',
+        'filter.name.type': 'contains',
+        'filter.name.filter': 'x',
       })
       const first = visit(`/?${query}`)
       await waitFor(() => expect(first.result.current.state.views.status).toBe('ready'))
@@ -734,6 +730,20 @@ describe('persistence', () => {
       expect(second.result.current.state.filters.quickFilter).toBe('run')
       expect(second.result.current.state.filters.fromFilter).toBe('2026-01-01')
       expect(second.result.current.state.filters.toFilter).toBe('2026-03-01')
+    })
+
+    it('rewrites the JSON parameters of an older link as readable ones', async () => {
+      const link = new URLSearchParams({
+        gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
+        gridFilters: JSON.stringify({ name: { type: 'contains', filter: 'x' } }),
+      })
+      const page = visit(`/?${link}`)
+
+      await waitFor(() =>
+        expect(params(page.result.current.search).toString()).toBe(
+          'filter.name.type=contains&filter.name.filter=x&sort=-name',
+        ),
+      )
     })
 
     it('keeps a quick filter that was typed just before the page was left', async () => {

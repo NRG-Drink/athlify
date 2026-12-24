@@ -1,8 +1,15 @@
 import type { SortModelItem } from 'ag-grid-community'
-import { parseSortListValue } from '../../lib/sort'
+import {
+  appendSortList,
+  parseSortList,
+  parseSortListValue,
+  SORT_PARAM,
+  type SortList,
+} from '../../lib/sort'
 import { createPageViewCodec } from '../saved-views/createPageViewCodec'
 import type { PageViewData, ValueCodec } from '../saved-views/pageView'
 import type { StoredSavedView } from '../saved-views/useSavedViews'
+import { LEGACY_JSON_PARAMS, readFlatFilters, writeFlatFilters } from './flatFilterParams'
 import type { GridColumnState } from './useGridColumnPreferences'
 import { isRecord, parseJson } from '../../lib/json'
 
@@ -38,9 +45,6 @@ export interface GridStateConfig {
   sortableColumnIds: readonly string[]
   /** URL prefix of the flattened filter model, for example `filter.name.type`. */
   filterPrefix?: string
-  /** URL parameter that holds the whole filter model as JSON. */
-  filtersParam?: string
-  sortParam?: string
   /** Filter model keys whose value is always a list, even when the URL holds a single entry. */
   listLeaves?: readonly string[]
   /** Fixes up a filter model read from flattened URL entries, for example turns numbers from text. */
@@ -113,8 +117,6 @@ export function createGridStateCodec<
   filterColumnIds,
   sortableColumnIds,
   filterPrefix = 'filter.',
-  filtersParam = 'gridFilters',
-  sortParam = 'gridSort',
   listLeaves = [],
   normalizeFilterModel = (model) => model,
   normalizeColumnState,
@@ -135,38 +137,19 @@ export function createGridStateCodec<
   }
 
   const parseFilterModel = (params: URLSearchParams): GridFilterModel => {
-    const flattened = [...params.entries()].filter(([key]) => key.startsWith(filterPrefix))
-    if (flattened.length === 0) return parseFilterModelValue(parseJson(params.get(filtersParam)))
-
-    const result: Record<string, unknown> = {}
-    for (const [key, value] of flattened) {
-      const path = key.slice(filterPrefix.length).split('.')
-      if (!path.length || !filterColumnIds.includes(path[0] ?? '')) continue
-
-      let current: Record<string, unknown> = result
-      for (const segment of path.slice(0, -1)) {
-        if (!isRecord(current[segment])) current[segment] = {}
-        current = current[segment] as Record<string, unknown>
-      }
-      const leaf = path[path.length - 1]
-      if (leaf === undefined) continue
-      const previous = current[leaf]
-      if (listLeaves.includes(leaf)) {
-        current[leaf] = [...(Array.isArray(previous) ? previous : []), value]
-      } else if (previous === undefined) {
-        current[leaf] = value
-      } else {
-        current[leaf] = Array.isArray(previous) ? [...previous, value] : [previous, value]
-      }
-    }
-    return parseFilterModelValue(normalizeFilterModel(result))
+    const flat = readFlatFilters(params, filterPrefix, filterColumnIds, listLeaves)
+    return parseFilterModelValue(
+      flat ? normalizeFilterModel(flat) : parseJson(params.get(LEGACY_JSON_PARAMS.filters)),
+    )
   }
 
   const parseSortModelValue = (parsed: unknown): GridSortModel =>
     parseSortListValue(parsed, sortableColumnIds)
 
   const parseSortModel = (params: URLSearchParams): GridSortModel =>
-    parseSortModelValue(parseJson(params.get(sortParam)))
+    params.has(SORT_PARAM)
+      ? parseSortList(params, sortableColumnIds)
+      : parseSortModelValue(parseJson(params.get(LEGACY_JSON_PARAMS.sort)))
 
   const applyGridState = (
     params: URLSearchParams,
@@ -174,27 +157,11 @@ export function createGridStateCodec<
     sortModel: GridSortModel,
   ): URLSearchParams => {
     const next = new URLSearchParams(params)
-    for (const key of [...next.keys()]) {
-      if (key.startsWith(filterPrefix) || key === filtersParam) next.delete(key)
+    for (const key of [LEGACY_JSON_PARAMS.filters, LEGACY_JSON_PARAMS.sort, SORT_PARAM]) {
+      next.delete(key)
     }
-
-    const flatten = (value: unknown, path: string[]) => {
-      if (isRecord(value)) {
-        for (const [key, nested] of Object.entries(value)) flatten(nested, [...path, key])
-      } else if (Array.isArray(value)) {
-        for (const item of value) flatten(item, path)
-      } else if (
-        typeof value === 'string' ||
-        typeof value === 'number' ||
-        typeof value === 'boolean'
-      ) {
-        next.append(`${filterPrefix}${path.join('.')}`, String(value))
-      }
-    }
-    for (const [column, model] of Object.entries(filterModel)) flatten(model, [column])
-
-    if (sortModel.length > 0) next.set(sortParam, JSON.stringify(sortModel))
-    else next.delete(sortParam)
+    writeFlatFilters(next, filterPrefix, filterModel)
+    appendSortList(next, sortModel as SortList)
     return next
   }
 

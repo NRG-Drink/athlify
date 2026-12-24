@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DEFAULT_FROM } from '../../lib/period'
 import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
@@ -9,6 +9,7 @@ import type {
   SavedViewControls,
   SavedViewScope,
 } from '../saved-views/useSavedViews'
+import { LEGACY_JSON_PARAMS } from './flatFilterParams'
 import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
 import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
 import { withColumnVisible, type GridColumnState } from './useGridColumnPreferences'
@@ -147,6 +148,14 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
     setColumnState((current) => withColumnVisible(current, columnId, visible))
   }, [])
+
+  useEffect(() => {
+    if (!Object.values(LEGACY_JSON_PARAMS).some((name) => searchParams.has(name))) return
+    updateSearchParams((params) => {
+      const { filters, sort } = url.read(params)
+      return url.write(params, { grid: filters.grid, sort })
+    })
+  }, [searchParams, updateSearchParams, url])
 
   const onResetFilters = useCallback(() => {
     showWrittenValue('')

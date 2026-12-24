@@ -39,7 +39,7 @@ Fitness, fatigue and form of a week are computed in the browser from the filtere
 ## Consequences
 
 - A change of the filter parameters belongs to one place; the toggle carries `type`, `bike`,
-  `tag`, `wind`, `q` and `gridFilters`.
+  `tag`, `wind`, `q` and the `filter.*` column filters.
 - A week with very many activities loads in pages of 200 and is not capped; only the weeks near the scroll position are loaded.
 - One load is one GraphQL request: the weeks and the warm-up days with a TSS are combined with `or` and split by date in the browser. Loading starts two viewport heights before an edge, and each week row only renders again when its own data changes.
 - Fitness values differ from the Dashboard's unfiltered values when filters are active.
