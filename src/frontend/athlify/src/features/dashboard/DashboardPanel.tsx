@@ -1,6 +1,7 @@
 import { Box, Grid, Stack, Text } from '@chakra-ui/react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PageErrorState } from '../../components/Page'
 import { useFormat } from '../../i18n/useFormat'
 import { dateFromKey } from '../../lib/period'
 import { bucketIndexOf, dashboardPanelRows, type ValueDomains } from './dashboardCompare'
@@ -88,11 +89,17 @@ export function DashboardPanel({
     </Text>
   )
 
+  const eventsNotice = result.events.status === 'failed' && (
+    <PageErrorState message={t('dashboard.eventsFailed')} onRetry={result.events.retry} />
+  )
+  const dataFailed = result.activities.status === 'failed' || result.bodyStats.status === 'failed'
+
   const header = compare && (
     <Stack gap="2">
       <Text fontFamily="heading" fontWeight="semibold" fontSize={{ base: 'xl', md: '2xl' }}>
         {rangeText}
       </Text>
+      {eventsNotice}
       {emptyHint}
     </Stack>
   )
@@ -131,7 +138,7 @@ export function DashboardPanel({
   )
 
   const table = (fill: boolean, title?: string) =>
-    result.tableRows && (
+    !dataFailed && (
       <DashboardTable
         rows={result.tableRows}
         open={preferences.cardsOpen.table}
@@ -155,9 +162,10 @@ export function DashboardPanel({
   }
 
   if (layout === 'rows') {
-    const tableOpen = preferences.cardsOpen.table && result.tableRows !== undefined
+    const tableOpen = preferences.cardsOpen.table && !dataFailed
     return (
       <Stack {...sectionProps} gap="4">
+        {eventsNotice}
         {compare && emptyHint}
         <Grid
           data-layout="rows"
@@ -195,7 +203,7 @@ export function DashboardPanel({
         gridRow: `span ${dashboardPanelRows(chartConfigs.length)}`,
       })}
     >
-      {header}
+      {compare ? header : eventsNotice}
       {charts}
       {table(false)}
     </Stack>

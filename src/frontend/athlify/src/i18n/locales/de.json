@@ -17,6 +17,7 @@
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
+      "eventsFailed": "Die Events konnten nicht geladen werden. Diagramme und Tabelle zeigen keine Events.",
       "filters": {
         "reset": "Filter zurücksetzen",
         "periods": {

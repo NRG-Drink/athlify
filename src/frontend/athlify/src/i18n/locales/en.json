@@ -17,6 +17,7 @@
     },
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
+      "eventsFailed": "The events could not be loaded. Charts and table show no events.",
       "filters": {
         "reset": "Reset filters",
         "periods": {
