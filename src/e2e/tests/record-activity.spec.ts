@@ -44,7 +44,7 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
   })
 
   await test.step('add an activity', async () => {
-    await page.getByRole('button', { name: activities.add.open }).click()
+    await page.getByRole('button', { name: activities.add.open, exact: true }).click()
 
     await expect(toast(page, activities.add.success)).toBeVisible()
     await expect(oneActivity).toBeVisible()
