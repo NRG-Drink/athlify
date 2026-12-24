@@ -19,7 +19,6 @@ interface DashboardViewBarProps {
   display: DashboardDisplay
 }
 
-/** The view bar of the Dashboard: view, period, filters and display settings. */
 export function DashboardViewBar({ state, types, tags, views, display }: DashboardViewBarProps) {
   const { t } = useTranslation()
   const format = useFormat()

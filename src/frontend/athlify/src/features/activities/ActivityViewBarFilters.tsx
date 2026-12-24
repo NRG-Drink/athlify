@@ -14,7 +14,6 @@ interface ActivityViewBarFiltersProps {
   onChange: (key: ActivityFilterKey, values: string[]) => void
 }
 
-/** The type, bicycle, tag and wind filters inside the filter chip of the Activities table. */
 export function ActivityViewBarFilters({
   filters,
   types,

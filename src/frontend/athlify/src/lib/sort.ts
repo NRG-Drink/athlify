@@ -50,7 +50,6 @@ export function sortToOrder<C extends string>(
 /** Columns a table is sorted by, the first one first. */
 export type SortList = { colId: string; sort: 'asc' | 'desc' }[]
 
-/** Reads a stored sort list; entries with an unknown column or direction are dropped. */
 export function parseSortListValue(raw: unknown, columns: readonly string[]): SortList {
   return (Array.isArray(raw) ? raw : []).flatMap((item: unknown): SortList => {
     if (typeof item !== 'object' || item === null) return []
@@ -60,7 +59,6 @@ export function parseSortListValue(raw: unknown, columns: readonly string[]): So
   })
 }
 
-/** Reads repeated `sort` parameters (`sort=-distance&sort=name`); each column counts once. */
 export function parseSortList(params: URLSearchParams, columns: readonly string[]): SortList {
   const items = params.getAll(SORT_PARAM).map((raw) => {
     const desc = raw.startsWith('-')

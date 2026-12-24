@@ -6,7 +6,6 @@ interface ChipGroupProps {
   children: ReactNode
 }
 
-/** A small label above its toggle buttons, which wrap. */
 export function ChipGroup({ label, children }: ChipGroupProps) {
   return (
     <Flex role="group" aria-label={label} align="center" wrap="wrap" gap="1.5">

@@ -74,6 +74,12 @@ describe('Activities grid state', () => {
     })
   })
 
+  it('keeps a version 1 view without a start date open to every activity', () => {
+    const parsed = activitiesSavedViewCodec.parse({ query: 'q=morning', columns: [] }, 1)
+
+    expect(parsed?.filters.from).toBe('')
+  })
+
   it('validates restored column state and serializes only known columns', () => {
     const raw = JSON.stringify([
       { colId: 'date', width: 180, hide: false, pinned: 'left' },

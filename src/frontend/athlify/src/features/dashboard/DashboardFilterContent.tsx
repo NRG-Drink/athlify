@@ -15,7 +15,6 @@ interface DashboardFilterContentProps {
 
 const compareOptions: readonly (CompareMode | 'off')[] = ['off', ...compareModes]
 
-/** The filter chip of the Dashboard: activity types, tags and the comparison range. */
 export function DashboardFilterContent({ state, types, tags }: DashboardFilterContentProps) {
   const { t } = useTranslation()
   const unbounded = state.range.from === ALL_SINCE

@@ -224,10 +224,6 @@ interface BodyStatsRequest {
   fields: readonly BodyMetricKey[]
 }
 
-/**
- * Without a measurement to show, a bounded range loads nothing. A range without a start still loads
- * the dates, because they tell where it begins.
- */
 async function loadBodyStats(
   environment: Environment,
   { range, fields }: BodyStatsRequest,
@@ -312,7 +308,6 @@ export function useDashboardActivities(
   )
 }
 
-/** The range's measurements, reloaded when the range changes or a shown measurement is missing. */
 export function useDashboardBodyStats(
   range: DateRange | undefined,
   fields: readonly BodyMetricKey[],

@@ -1,7 +1,7 @@
 import type { ColumnState, GridApi } from 'ag-grid-community'
 import { useCallback, useEffect } from 'react'
 
-export type GridColumnState = Pick<ColumnState, 'colId' | 'width' | 'hide' | 'pinned'>
+export type GridColumnState = Pick<ColumnState, 'colId' | 'width' | 'hide' | 'pinned' | 'flex'>
 
 export const visibleColumnIds = (columns: readonly GridColumnState[]) =>
   columns.filter(({ hide }) => !hide).map(({ colId }) => colId)

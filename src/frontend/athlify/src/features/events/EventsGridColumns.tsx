@@ -63,7 +63,7 @@ type EventsColumnOptions = {
   isCreatingTag: boolean
 }
 
-function formatEventDate(
+export function formatEventDate(
   value: string | null | undefined,
   formatDate: (date: Date) => string,
   emptyValue: string,

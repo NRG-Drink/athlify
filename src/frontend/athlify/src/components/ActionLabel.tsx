@@ -7,7 +7,6 @@ interface ActionLabelProps {
   children: ReactNode
 }
 
-/** The text beside the icon of a page action, which gives way to the icon where the row is full. */
 export function ActionLabel({ collapsible = true, children }: ActionLabelProps) {
   return (
     <Box as="span" hideBelow={collapsible ? 'xl' : undefined}>

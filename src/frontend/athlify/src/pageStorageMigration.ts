@@ -17,7 +17,28 @@ const renamedKeys = [
   ['athlify.bodystats.preferences.v1', 'athlify.bodyStats.preferences.v1'],
 ] as const
 
-/** The Dashboard's charts and table width move out of its preferences into a key of their own. */
+/** Set once the filters remembered beside a chosen view say that they have no start date. */
+const TIME_RANGE_MARKER = 'athlify.timeRangeDefault.v1'
+
+/** The keys of each grid page for its chosen view and its remembered filters. */
+const chosenViewSearches = [
+  ['athlify.activities.view.v1', 'athlify.activities.search.v1'],
+  ['athlify.bodyStats.view.v1', 'athlify.bodyStats.search.v1'],
+  ['athlify.events.view.v1', 'athlify.events.search.v1'],
+] as const
+
+function keepChosenViewsUnbounded(storage: Storage) {
+  if (storage.getItem(TIME_RANGE_MARKER) !== null) return
+  for (const [viewKey, searchKey] of chosenViewSearches) {
+    if (storage.getItem(viewKey) === null) continue
+    const search = new URLSearchParams(storage.getItem(searchKey) ?? '')
+    if (search.has('from')) continue
+    search.set('from', '')
+    storage.setItem(searchKey, search.toString())
+  }
+  storage.setItem(TIME_RANGE_MARKER, 'done')
+}
+
 function splitDashboardPreferences(storage: Storage) {
   const raw = storage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY)
   if (raw === null || storage.getItem(DASHBOARD_EXTRA_STORAGE_KEY) !== null) return
@@ -25,10 +46,6 @@ function splitDashboardPreferences(storage: Storage) {
   storage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, JSON.stringify(parseDashboardPreferences(raw)))
 }
 
-/**
- * The Body-Stats chart types and grouping move into a key of their own. The other preferences stay,
- * including the single metric that an older version stored there.
- */
 function splitBodyStatsPreferences(storage: Storage) {
   const raw = storage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY)
   if (raw === null || storage.getItem(BODY_STATS_EXTRA_STORAGE_KEY) !== null) return
@@ -38,10 +55,6 @@ function splitBodyStatsPreferences(storage: Storage) {
   storage.setItem(BODY_STATS_PREFERENCES_STORAGE_KEY, JSON.stringify(others))
 }
 
-/**
- * Moves what the browser remembers to the current keys, so nobody loses a layout. It keeps a value
- * that already exists under the new key, and running it again changes nothing.
- */
 export function migratePageStorage() {
   try {
     const storage = window.localStorage
@@ -53,6 +66,7 @@ export function migratePageStorage() {
     }
     splitDashboardPreferences(storage)
     splitBodyStatsPreferences(storage)
+    keepChosenViewsUnbounded(storage)
   } catch (error) {
     console.error('Could not move the remembered page settings.', error)
   }

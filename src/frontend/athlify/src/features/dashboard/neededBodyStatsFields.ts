@@ -4,7 +4,6 @@ import { bodyFieldAliases } from '../body-stats/bodyFieldVariables'
 import { chartMetricIdOf } from '../body-stats/bodyStatsMetrics'
 import type { DashboardChartConfig } from './dashboardPreferences'
 
-/** The measurements that an open chart or a shown table column displays. */
 export function neededBodyStatsFields(
   charts: readonly DashboardChartConfig[],
   columns: readonly GridColumnState[],

@@ -50,7 +50,7 @@ describe('useGridPageState', () => {
     expect(result.current.state.filters.columnFilterIds).toHaveLength(1)
   })
 
-  it('resets the filters but keeps the sort', async () => {
+  it('resets the filters but keeps the time range and the sort', async () => {
     const { result } = renderState(
       `/?${new URLSearchParams({ q: 'run', from: '2026-01-01', gridSort: sort })}`,
     )
@@ -58,7 +58,7 @@ describe('useGridPageState', () => {
     act(() => result.current.state.filters.onResetFilters())
 
     await waitFor(() => expect(params(result.current.search).has('q')).toBe(false))
-    expect(params(result.current.search).has('from')).toBe(false)
+    expect(params(result.current.search).get('from')).toBe('2026-01-01')
     expect(params(result.current.search).get('gridSort')).toBe(sort)
   })
 
@@ -353,20 +353,45 @@ describe('undo of view actions', () => {
     })
   }
 
-  it('brings back the left view and its changes after a switch', async () => {
+  it('asks before it leaves a changed view, and stays on cancel', async () => {
     const { result, runs, rides } = await renderTwoViews()
     await change(result)
 
     act(() => result.current.state.views.onApply(runs.id))
-    await waitFor(() => expect(params(result.current.search).has('to')).toBe(false))
-    expect(result.current.state.views.undo).toEqual({ kind: 'switch', name: 'Rides' })
 
-    await undo(result)
-
-    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-03-01'))
-    expect(params(result.current.search).get('q')).toBe('ride')
+    expect(result.current.state.views.switchQuestion).toEqual({ name: 'Rides' })
     expect(result.current.state.views.selectedId).toBe(rides.id)
-    expect(result.current.state.views.isModified).toBe(true)
+    act(() => result.current.state.views.onStay())
+    expect(result.current.state.views.switchQuestion).toBeNull()
+    expect(params(result.current.search).get('to')).toBe('2026-03-01')
+  })
+
+  it('saves the changes and then switches', async () => {
+    const { result, server, runs } = await renderTwoViews()
+    await change(result)
+    act(() => result.current.state.views.onApply(runs.id))
+
+    await act(async () => {
+      await result.current.state.views.onSaveAndSwitch()
+    })
+
+    expect(server.of('EVENTS')[1]).toMatchObject({ data: { filters: { to: '2026-03-01' } } })
+    await waitFor(() => expect(params(result.current.search).get('q')).toBe('run'))
+    expect(result.current.state.views.selectedId).toBe(runs.id)
+    expect(result.current.state.views.undo).toEqual({ kind: 'save', name: 'Rides' })
+  })
+
+  it('switches without the changes and offers no undo for them', async () => {
+    const { result, server, runs } = await renderTwoViews()
+    await change(result)
+    act(() => result.current.state.views.onApply(runs.id))
+
+    act(() => result.current.state.views.onDiscardAndSwitch())
+
+    await waitFor(() => expect(params(result.current.search).get('q')).toBe('run'))
+    expect(result.current.state.views.selectedId).toBe(runs.id)
+    expect(server.of('EVENTS')[1]).toMatchObject({ data: { filters: { to: '' } } })
+    expect(result.current.state.views.undo).toBeNull()
   })
 
   it('offers no undo after a switch that loses nothing', async () => {
@@ -393,16 +418,13 @@ describe('undo of view actions', () => {
     expect(result.current.state.views.selectedId).toBe('')
   })
 
-  it('brings a changed view back after "no view"', async () => {
+  it('asks before "no view" drops the changes to a view', async () => {
     const { result, rides } = await renderTwoViews()
     await change(result)
 
     act(() => result.current.state.views.onApply(''))
-    await waitFor(() => expect(params(result.current.search).has('q')).toBe(false))
-    await undo(result)
 
-    await waitFor(() => expect(params(result.current.search).get('to')).toBe('2026-03-01'))
-    expect(params(result.current.search).get('q')).toBe('ride')
+    expect(result.current.state.views.switchQuestion).toEqual({ name: 'Rides' })
     expect(result.current.state.views.selectedId).toBe(rides.id)
   })
 

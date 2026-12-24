@@ -16,7 +16,6 @@ interface ViewNameFieldProps {
   onClose: () => void
 }
 
-/** The name of a new or renamed view, typed where the view is shown. */
 export function ViewNameField({
   views,
   exceptId,

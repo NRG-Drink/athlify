@@ -29,7 +29,6 @@ export function fetchAllPages<Q extends OperationType, T>(
   query: GraphQLTaggedNode,
   where: Q['variables'] extends { where?: infer W } ? W | undefined : never,
   selectConnection: (response: Q['response']) => Connection<T> | undefined | null,
-  /** Further variables of the query, the same for every page. */
   variables: object = {},
 ): Promise<T[]> {
   return loadAll(async (after) => {

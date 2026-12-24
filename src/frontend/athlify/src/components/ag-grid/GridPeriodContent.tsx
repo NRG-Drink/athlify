@@ -1,9 +1,8 @@
-import { Button, Flex, Stack } from '@chakra-ui/react'
+import { Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { DateBoundField } from '../DateBoundField'
 import type { GridPageFilterControls } from './useGridPageState'
 
-/** The period chip of a grid page: from, to and the shortcuts. */
 export function GridPeriodContent({ filters }: { filters: GridPageFilterControls }) {
   const { t } = useTranslation()
   const invalidDateText = t('pageControls.invalidDate')
@@ -24,14 +23,6 @@ export function GridPeriodContent({ filters }: { filters: GridPageFilterControls
         commitEmpty
         onCommit={filters.onToFilterChange}
       />
-      <Flex wrap="wrap" gap="2">
-        <Button size="sm" variant="outline" onClick={filters.onFilterYearToDate}>
-          {t('pageControls.filterYtd')}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={filters.onClearPeriod}>
-          {t('viewBar.all')}
-        </Button>
-      </Flex>
     </Stack>
   )
 }

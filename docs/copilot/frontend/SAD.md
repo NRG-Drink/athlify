@@ -416,10 +416,20 @@ reference is `src/features/body-stats/`.
   `useBodyStatsChartRows`, pages of 200 with `fetchQuery` and `network-only`, oldest
   first. The page renders filters, chart and grid at once, without a page
   skeleton: each part loads its own data. A small query
-  (`useBodyStatsOverview`) runs next to them and supplies the empty state
-  (shown instead of the page when no measurement exists) and the latest values
+  (`useBodyStatsOverview`) runs next to them and tells whether a measurement
+  exists (the table's empty hint then differs) and the latest values
   for a new measurement. After an add, edit or delete the
   page loads both again.
+- **Default time range:** `DEFAULT_FROM` (`now-7d`, `lib/period.ts`) is where
+  Activities, Body-Stats and Events start. A URL without `from` means that
+  default, `from=` means no start, and the URL formats
+  (`createFlatGridUrlFormat`, `activityQuery`) leave the default out. Version 1
+  Activities views have no default: one without a date stays open. For the same
+  reason `migratePageStorage` writes `from=` once beside a view that was already
+  chosen. A reset in the Filter chip leaves the range alone. Each page
+  offers "Alle anzeigen" on an empty table (`onShowAll`). `DateBoundField` sets
+  `pastOnly` on `RelativeDateField`, which refuses a later date without touching
+  one that is already stored.
 - **Relative dates:** `lib/relativeDate.ts` parses and resolves expressions
   (`now`, `now-3d`, `now/w`; units `m h d w M y`, calendar arithmetic so that
   daylight saving does not shift days, Monday as week start) and `resolveDateKey`
@@ -443,15 +453,18 @@ reference is `src/features/body-stats/`.
   load-error (with retry) and change-error states plus a polite status region
   that announces a change. `usePageViews` builds the controls for a page from
   its saved views, the current view state and how to show and reset it
-  (Activities, the grid pages and the Dashboard share it). It also holds the one
-  pending undo, in memory: the page's earlier state after a switch or a discard,
-  the earlier view after Save or Delete. A deleted view is stored again and put
+  (Activities, the grid pages and the Dashboard share it). Every switch goes
+  through it: from a changed view it first asks (`switchQuestion`, shown by
+  `ViewSwitchDialog`). It also holds the one
+  pending undo, in memory: the page's earlier state after a switch or a discard
+  on the views line (none after Discard in the question), the earlier view after
+  Save or Delete. A deleted view is stored again and put
   back at its place, under a copy name if its name was taken meanwhile.
   `useChosenSavedView` keeps the picked view selected while the page drifts from
   it and reports `isModified`. Leaving the page loses nothing, because the
   filters stay in the browser (`useRememberedSearch`); a view keeps no draft.
 - **View bar:** `components/view-bar/ViewBar` shows a data page's controls as
-  the views line and three chips (period, filter, display); each page passes the
+  the views line and three chips (time range, filter, display); each page passes the
   value and the contents of the chips. Grid pages use `GridViewBar`
   (`components/ag-grid/`), the Dashboard `DashboardViewBar`. From `sm` the chips
   are one row under the line; on the phone `ViewBarDock` fixes them to the
@@ -495,7 +508,7 @@ reference is `src/features/body-stats/`.
   column visibility, order, width and pinning are also saved locally. A saved view
   also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
   itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the "Darstellung" chip toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
-  preserves sort and layout, while choosing "no view" restores the defaults. A newly
+  keeps the time range, sort and layout, while choosing "no view" restores the defaults. A newly
   created Activity is temporarily pinned above the server results until
   unpinned. Users can also pin multiple existing rows and unpin them
   independently. The "Darstellung" chip provides the column visibility controls on every

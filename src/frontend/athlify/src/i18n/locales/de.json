@@ -19,7 +19,6 @@
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
       "filters": {
         "reset": "Filter zurücksetzen",
-        "period": "Zeitraum",
         "periods": {
           "42d": "42 Tage",
           "ytd": "YTD",
@@ -232,7 +231,8 @@
       "date": "Datum",
       "rangeFrom": "Von",
       "rangeTo": "Bis",
-      "invalidDate": "Ungültiges Datum"
+      "invalidDate": "Ungültiges Datum",
+      "future": "Liegt in der Zukunft. Wähle heute oder ein früheres Datum."
     },
     "form": {
       "cancel": "Abbrechen",
@@ -658,8 +658,7 @@
         "bike": "Fahrrad",
         "tag": "Tag",
         "wind": "Wind",
-        "done": "Fertig",
-        "reset": "Filter zurücksetzen"
+        "done": "Fertig"
       },
       "gridFilter": {
         "type": "Filterart",
@@ -737,7 +736,8 @@
         "title": "Noch keine Aktivitäten",
         "message": "Sobald du eine Aktivität erfasst oder importierst, erscheint sie hier.",
         "filteredTitle": "Keine passenden Aktivitäten",
-        "filteredMessage": "Passe die Filter an oder setze sie zurück."
+        "filteredMessage": "Passe Zeitraum oder Filter an.",
+        "action": "Erste Aktivität erfassen"
       },
       "add": {
         "open": "Aktivität erfassen",
@@ -992,7 +992,9 @@
       "empty": {
         "title": "Noch keine Messungen",
         "message": "Erfasse deine erste Messung, um Gewicht und Körperwerte über die Zeit zu sehen.",
-        "action": "Erste Messung erfassen"
+        "action": "Erste Messung erfassen",
+        "filteredTitle": "Keine passenden Messungen",
+        "filteredMessage": "Passe Zeitraum oder Filter an."
       },
       "loadFailed": "Body-Stats konnten nicht geladen werden.",
       "resultCount_one": "{{count}} Messung",
@@ -1102,6 +1104,13 @@
         "tags": "Stichwörter des Events, durch Kommas getrennt.",
         "equipment": "Das Fahrrad oder Gadget, um das es im Event geht, z. B. eine Reparatur oder ein Sturz.",
         "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
+      },
+      "empty": {
+        "title": "Noch keine Events",
+        "message": "Halte Unfälle, Verletzungen, Reparaturen, Pausen oder Ziele fest. Sie erscheinen auch im Dashboard.",
+        "action": "Erstes Event erfassen",
+        "filteredTitle": "Keine passenden Events",
+        "filteredMessage": "Passe Zeitraum oder Filter an."
       }
     },
     "trend": {
@@ -1158,7 +1167,11 @@
         "save": "„{{name}}“ gespeichert.",
         "delete": "„{{name}}“ gelöscht."
       },
-      "numberKeys": "Zahlentasten 1–9",
+      "numberKeys": "Schnellwechsel mit Tasten 1–9",
+      "switchDialog": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Die Änderungen an „{{name}}“ vor dem Wechseln speichern?"
+      },
       "moveView": "„{{name}}“ verschieben",
       "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden."
     },
@@ -1331,7 +1344,8 @@
       "filterYtd": "Seit Jahresbeginn",
       "resetFilters": "Filter zurücksetzen",
       "invalidDate": "Bitte ein gültiges Datum eingeben.",
-      "noRows": "Keine Einträge"
+      "noRows": "Keine Einträge",
+      "showAll": "Alle anzeigen"
     },
     "viewBar": {
       "period": "Zeitraum",
@@ -1349,7 +1363,8 @@
       "until": "bis {{date}}",
       "range": "{{from}} – {{to}}",
       "headerFilters": "Spaltenfilter",
-      "removeFilter": "Filter {{column}} entfernen"
+      "removeFilter": "Filter {{column}} entfernen",
+      "lastWeek": "Letzte 7 Tage"
     }
   }
 }

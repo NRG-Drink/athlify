@@ -16,10 +16,7 @@ export interface BodyStatsPagePreferences {
   chartOpen: boolean
 }
 
-/**
- * The chart's display settings; a saved view holds them. The metrics of the chart are not among
- * them: they belong to the account (see `useBodyStatsChartMetrics`).
- */
+/** The chart's display settings of a view; the chart metrics belong to the account. */
 export interface BodyStatsViewExtra {
   /** Chart type the user picked per metric id (`body.<key>`); metrics without an entry use their default. */
   chartKinds: Record<string, ChartKind>
@@ -74,7 +71,6 @@ function readPreferences(): BodyStatsPreferences {
   }
 }
 
-/** The remembered page choices and chart settings, and a setter that stores a change at once. */
 export function useBodyStatsPreferences() {
   const [preferences, setPreferences] = useState(readPreferences)
 

@@ -4,7 +4,6 @@ import {
   useGridPageState,
   type GridPageStateConfig,
 } from '../../components/ag-grid/useGridPageState'
-import { localDateKey, yearStartKey } from '../../lib/period'
 import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesSavedViewCodec,
@@ -33,10 +32,8 @@ const config: GridPageStateConfig<ActivitiesColumnState, never> = {
   savedViewScope: 'ACTIVITIES',
   storageLabel: 'Activities',
   widthKey: 'activities',
-  yearToDate: (now) => ({ from: yearStartKey(now), to: localDateKey(now) }),
 }
 
-/** The Activities table's filters and saved views: the shared grid page state plus the checklists. */
 export function useActivitiesPageState(known: KnownActivityIds) {
   const pruneGridFilters = useCallback(
     (model: Record<string, unknown>) => {

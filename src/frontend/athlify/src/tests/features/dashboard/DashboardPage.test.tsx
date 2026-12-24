@@ -206,41 +206,33 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers 42 days, YTD, both halves, the full year and all data as quick ranges', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const popover = await openChip(user, 'Zeitraum')
-    const periods = within(popover).getByRole('group', { name: 'Zeitraum' })
-
-    expect(
-      within(periods)
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr', 'Alle Daten'])
-
-    for (const [label, period] of [
-      ['42 Tage', '42d'],
-      ['YTD', 'ytd'],
-      ['2. Halbjahr', 'secondHalf'],
-      ['Ganzes Jahr', 'fullYear'],
-      ['Alle Daten', 'all'],
-    ]) {
-      await user.click(within(periods).getByRole('button', { name: label }))
-
-      await waitFor(() => expect(router.state.location.search).toContain(`period=${period}`))
-      expect(within(periods).getByRole('button', { name: label })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      )
-    }
-  })
-
-  it('shows the half years of this year in the date fields', async () => {
-    const year = new Date().getFullYear()
+  it('offers only a start and an end date for the time range', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     const popover = await openChip(user, 'Zeitraum')
-    const periods = within(popover).getByRole('group', { name: 'Zeitraum' })
 
-    await user.click(within(periods).getByRole('button', { name: '1. Halbjahr' }))
+    expect(within(popover).getByRole('textbox', { name: 'Von' })).toBeInTheDocument()
+    expect(within(popover).getByRole('textbox', { name: 'Bis' })).toBeInTheDocument()
+    expect(
+      within(popover).queryByRole('button', { name: /42 Tage|YTD|Halbjahr|Jahr|Alle Daten/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows all data once the start date is cleared', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const popover = await openChip(user, 'Zeitraum')
+
+    await user.clear(within(popover).getByRole('textbox', { name: 'Von' }))
+
+    await waitFor(() => expect(router.state.location.search).toContain('from=1900-01-01'))
+    expect(within(popover).getByRole('textbox', { name: 'Von' })).toHaveValue('')
+  })
+
+  it('shows the dates of the half year a link names in the date fields', async () => {
+    const year = new Date().getFullYear()
+    const { user } = renderWithRelay(<DashboardPage />, handler(), {
+      path: '/?period=firstHalf',
+    })
+    await openChip(user, 'Zeitraum')
 
     await waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
@@ -1003,6 +995,10 @@ describe('DashboardPage layouts', () => {
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
     expect(await screen.findByRole('button', { name: 'Verwerfen' })).toBeInTheDocument()
     await clickInViewList(user, 'Keine Ansicht')
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     await chooseView(user, 'Zeilen')
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
@@ -1076,7 +1072,7 @@ describe('DashboardPage layouts', () => {
     await expectChosenView('Zeilen')
   })
 
-  it('leaves a modified view without asking and returns to the changes with undo', async () => {
+  it('asks before it leaves a modified view and says nothing more after discard', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
       path: rowsPath,
     })
@@ -1087,16 +1083,14 @@ describe('DashboardPage layouts', () => {
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
 
     await chooseView(user, 'Zeilen')
+    const question = await screen.findByRole('alertdialog', { name: 'Ungespeicherte Änderungen' })
+    expect(router.state.location.search).not.toContain('layout')
+    await user.click(within(question).getByRole('button', { name: 'Verwerfen' }))
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(screen.getByText('Änderungen an „Zweite“ nicht gespeichert.')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Rückgängig' }))
-
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-    await expectChosenView('Zweite')
-    expect(screen.getByRole('button', { name: 'Verwerfen' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    await expectChosenView('Zeilen')
+    expect(screen.queryByRole('button', { name: 'Rückgängig' })).not.toBeInTheDocument()
   })
 })
 

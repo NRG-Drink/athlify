@@ -32,7 +32,6 @@ const readDisplay = (key: string) =>
 const storeDisplay = (key: string, value: string | null) =>
   writeStored(key, value, 'Could not save the dashboard display settings.')
 
-/** Table columns, charts and table width: what the browser remembers and a preset holds. */
 export function useDashboardDisplay(): DashboardDisplay {
   const [columns, setColumnState] = useState(() =>
     withDefaultColumns(parseDashboardColumnState(readDisplay(DASHBOARD_COLUMN_STORAGE_KEY))),

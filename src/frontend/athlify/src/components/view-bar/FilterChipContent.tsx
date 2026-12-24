@@ -8,7 +8,6 @@ interface FilterChipContentProps {
   children: ReactNode
 }
 
-/** The contents of a filter chip: the filters, which scroll, above the reset button. */
 export function FilterChipContent({ resetLabel, onReset, children }: FilterChipContentProps) {
   return (
     <Stack gap="3">

@@ -45,6 +45,19 @@ describe('pageViewMatches', () => {
     expect(pageViewMatches(shown, { ...shown, columns: [date!, later, name!] })).toBe(true)
   })
 
+  it('ignores the width of a column that stretches with the screen', () => {
+    const stretched = { columns: [date!, { ...name!, width: 900, flex: 1 }] }
+
+    expect(pageViewMatches(shown, { ...shown, ...stretched })).toBe(true)
+  })
+
+  it('counts the width of a stretched column once the view holds one set by hand', () => {
+    const saved = { columns: [date!, { ...name!, flex: null }] }
+    const stretched = { columns: [date!, { ...name!, width: 900, flex: 1 }] }
+
+    expect(pageViewMatches({ ...shown, ...saved }, { ...shown, ...stretched })).toBe(false)
+  })
+
   it('treats a missing hide and pin like false and none', () => {
     const bare = shown.columns!.map(({ colId, width }) => ({ colId, width }))
 

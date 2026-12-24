@@ -12,11 +12,6 @@ const sameSet = (left: ReadonlySet<number> | null, right: ReadonlySet<number> | 
     left.size === right.size &&
     [...left].every((index) => right.has(index)))
 
-/**
- * Which segments of the views line fit. `container` is the room the line may use, `track` the
- * control inside it and `group` the part of the track that holds one element per view. `shown` is
- * `null` while nothing can be measured, and then every view is shown.
- */
 export function useFittingViews(chosen: number) {
   const container = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)

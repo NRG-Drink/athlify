@@ -10,12 +10,11 @@ interface DateBoundFieldProps {
   onCommit: (value: string) => void
 }
 
-/** A labelled bound of a date range inside a chip's popover or sheet. */
 export function DateBoundField({ label, ...field }: DateBoundFieldProps) {
   return (
     <Field.Root>
       <Field.Label>{label}</Field.Label>
-      <RelativeDateField label={label} portalled={false} {...field} />
+      <RelativeDateField label={label} pastOnly {...field} />
     </Field.Root>
   )
 }

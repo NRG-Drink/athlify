@@ -52,7 +52,6 @@ const extraCodec: ValueCodec<DashboardViewExtra> = {
   serialize: (extra) => extra,
 }
 
-/** Version 1 stored only the URL parameters of the filters. */
 function readSearchPayload(data: unknown): DashboardViewData | null {
   if (!isRecord(data) || typeof data.search !== 'string') return null
   return { filters: readDashboardUrl(new URLSearchParams(data.search), new Date()).filters }

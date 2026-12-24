@@ -1,3 +1,5 @@
+import { dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
+import { DEFAULT_FROM } from '../../../lib/period'
 import { GRID_PAGE_SIZE } from '../../../components/ag-grid/gridPaging'
 import { formatDateTime } from '../../../lib/dates'
 import userEvent from '@testing-library/user-event'
@@ -11,7 +13,7 @@ import {
 import { mockGridViewport } from '../../utils/gridViewport'
 import { createTestEnvironment, renderWithRelay } from '../../utils/relay'
 import { activityTypes, roadType } from '../../utils/activityTypes'
-import { mockWideViewport } from '../../utils/mockViewport'
+import { mockResizableViewport, mockWideViewport } from '../../utils/mockViewport'
 import { createSavedViewsServer } from '../../utils/savedViews'
 import { expectChosenView, openChip, typeQuickFilter } from '../../utils/viewBar'
 
@@ -98,7 +100,7 @@ afterEach(() => {
 })
 
 describe('ActivitiesPage', () => {
-  it('renders an activity and requests the default server order without filters', async () => {
+  it('renders an activity and requests the last 7 days in the default server order', async () => {
     showColumns('date', 'type')
     const { calls } = renderWithRelay(<ActivitiesPage />, () => response(), {
       path: '/activities',
@@ -110,7 +112,7 @@ describe('ActivitiesPage', () => {
     await waitFor(() => expect(calls('ActivitiesTablePageQuery')).toHaveLength(1))
     expect(calls('ActivitiesTablePageQuery')[0]).toMatchObject({
       first: GRID_PAGE_SIZE,
-      where: null,
+      where: { date: { gte: dayStartIso(DEFAULT_FROM) } },
       order: [{ date: 'DESC' }, { id: 'DESC' }],
     })
   })
@@ -168,6 +170,32 @@ describe('ActivitiesPage', () => {
     await expectChosenView('Meine Ansicht')
   })
 
+  it.each([
+    ['keeps the columns of a chosen view', 'view-1', true],
+    ['hides the wide-screen columns without a view', '', false],
+  ])('%s when the screen gets narrower', async (_, chosen, stillShown) => {
+    const resize = mockResizableViewport(100)
+    showColumns('date', 'type', 'heartRate')
+    window.localStorage.setItem('athlify.activities.view.v1', chosen)
+    const savedViews = createSavedViewsServer([
+      { id: 'view-1', scope: 'ACTIVITIES', name: 'Puls', version: 1, data: { query: '' } },
+    ])
+    const { user } = renderWithRelay(
+      <ActivitiesPage />,
+      (operation, variables) => savedViews.handle(operation, variables) ?? response(),
+      { path: '/activities', routePath: '/activities' },
+    )
+    const grid = await findActivitiesGrid()
+    await columnHeader(grid, 'Datum')
+    if (chosen) await expectChosenView('Puls')
+
+    act(() => resize(80))
+
+    const popover = await openChip(user, 'Darstellung')
+    const heartRate = within(popover).getByRole('checkbox', { name: 'Ø Herzfrequenz' })
+    await waitFor(() => expect(heartRate).toHaveProperty('checked', stillShown))
+  })
+
   it('shows the add action for an empty first-use grid', async () => {
     renderWithRelay(<ActivitiesPage />, () => response([]), {
       path: '/activities',
@@ -190,7 +218,7 @@ describe('ActivitiesPage', () => {
 
   it('shows the filtered empty state and resets filters without changing the sort', async () => {
     const { calls, router, user } = renderWithRelay(<ActivitiesPage />, () => response([]), {
-      path: '/activities?type=type-indoor&sort=-distance',
+      path: '/activities?from=&type=type-indoor&sort=-distance',
       routePath: '/activities',
     })
 
@@ -200,9 +228,9 @@ describe('ActivitiesPage', () => {
         where: { type: { id: { in: ['type-indoor'] } } },
       }),
     )
-    const resetButtons = await screen.findAllByRole('button', { name: 'Filter zurücksetzen' })
+    const resetButtons = await screen.findAllByRole('button', { name: 'Alle anzeigen' })
     await user.click(resetButtons[0])
-    expect(router.state.location.search).toBe('?sort=-distance')
+    expect(router.state.location.search).toBe('?from=&sort=-distance')
     expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
   })
 
@@ -376,7 +404,7 @@ describe('ActivitiesPage', () => {
   it('filters the duration as typed h:mm:ss and sends seconds', async () => {
     showColumns('time')
     const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
-      path: '/activities',
+      path: '/activities?from=',
       routePath: '/activities',
     })
 
@@ -399,7 +427,7 @@ describe('ActivitiesPage', () => {
   it('lists the activity types in the type filter and filters by the selection', async () => {
     showColumns('type')
     const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
-      path: '/activities',
+      path: '/activities?from=',
       routePath: '/activities',
     })
 
@@ -421,11 +449,13 @@ describe('ActivitiesPage', () => {
         where: { type: { id: { in: ['type-road', 'type-mountain', 'type-gravel'] } } },
       }),
     )
-    expect(router.state.location.search).toBe('?type=type-road&type=type-mountain&type=type-gravel')
+    expect(router.state.location.search).toBe(
+      '?type=type-road&type=type-mountain&type=type-gravel&from=',
+    )
     await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
 
     await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
-    await waitFor(() => expect(router.state.location.search).toBe(''))
+    await waitFor(() => expect(router.state.location.search).toBe('?from='))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({ where: null }),
     )
@@ -448,12 +478,12 @@ describe('ActivitiesPage', () => {
 
   it('writes the description search to the URL and sends it to the server', async () => {
     const { calls, router, user } = renderWithRelay(<ActivitiesPage />, () => response(), {
-      path: '/activities',
+      path: '/activities?from=',
       routePath: '/activities',
     })
 
     await typeQuickFilter(user, 'See')
-    await waitFor(() => expect(router.state.location.search).toBe('?q=See'))
+    await waitFor(() => expect(router.state.location.search).toBe('?q=See&from='))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
         where: { or: [{ name: { contains: 'See' } }, { description: { contains: 'See' } }] },

@@ -13,11 +13,6 @@ export function parseGroupingParam(raw: string | null): ChartGrouping | null | u
   return chartGroupings.find((grouping) => grouping === raw)
 }
 
-/**
- * The grouping the user chose for the chart, null while the span decides. A `chartGrouping` URL
- * parameter wins for the view that an older link shows; otherwise the choice remembered in the browser
- * applies, and choosing removes the parameter.
- */
 export function useBodyStatsChartGrouping(
   remembered: ChartGrouping | null,
   remember: (grouping: ChartGrouping | null) => void,

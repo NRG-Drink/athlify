@@ -178,17 +178,22 @@ header.
   per saved view, then an arrow and "+" for a new view. Each view has a dot in
   its tag colour, derived from its id; the chosen one has that colour's subtle
   fill and a border, and `aria-pressed`. While the number keys are on, the first
-  nine show their digit (not on the phone). The line never wraps or scrolls:
+  nine show their digit here and in the list (not on the phone); switched off,
+  the digit keeps its space, so nothing moves. The line never wraps or scrolls:
   what does not fit is under the arrow, which names how many ("+2"); the chosen
   view is always shown.
   - **Changed view.** The chosen button carries "✱" and is named "…, geändert";
     "Speichern" and "Verwerfen" appear beside the line (below it on the phone).
-  - **Undo.** Save, Delete, Discard and a switch that loses settings act at once
-    without a dialog; a line below says what happened and offers "Rückgängig"
-    until the next such action. It has no timeout.
+  - **Leaving changes.** Switching away from a changed view asks in a dialog:
+    "Abbrechen" (focused), "Verwerfen", "Speichern". An unchanged view switches
+    with one click.
+  - **Undo.** Save, Delete, Discard and a switch that replaces settings of no
+    view act without a further question; a line below says what happened and
+    offers "Rückgängig" until the next such action. It has no timeout. "Verwerfen"
+    in the dialog is already an answer, so no line follows it.
   - **View list** under the arrow: "Keine Ansicht", one row per view with a grip
     handle on its left (drag, or ↑ and ↓), then Umbenennen, Kopieren and Löschen
-    for the chosen view and the checkbox "Zahlentasten 1–9". The colour is not
+    for the chosen view and the checkbox "Schnellwechsel mit Tasten 1–9". The colour is not
     chosen by the user, and there are no sorting modes.
   - Naming a new view, and renaming one, happen in place: Enter stores, Escape
     leaves the field.
@@ -197,8 +202,11 @@ header.
   `brand.subtle` fill.
 - **Contents.** A chip opens a `FilterPopover`: a popover from `sm`, a bottom
   sheet on the phone, both closing with "Fertig".
-  - "Zeitraum" holds the quick periods (Dashboard), "Von", "Bis" and "Seit
-    Jahresbeginn".
+  - "Zeitraum" (time range) holds "Von" and "Bis" only; rolling periods come with
+    views, not with buttons. It is filled from the start: the last 7 days
+    ("Letzte 7 Tage") on the grid pages, the last 42 on the Dashboard. A date
+    after today cannot be picked (the calendar ends today) or typed (the field
+    says why); a later date that a view or link holds stays.
   - "Filter" holds search, types, equipment, tags and, on the Dashboard, the
     comparison. Filters set in grid column headers are counted on the chip and
     can be removed there.
@@ -373,6 +381,16 @@ from Wahoo, focus moves to the panel heading.
   and an unknown value shows the first tab. The tab list stays visible while the
   content loads or fails.
 
+## Empty tables
+
+A table without rows says what to do, with the icon of its page: how to create
+the first entry, with a button that does it, or, while the time range or a
+filter hides entries, that nothing matches, with "Alle anzeigen". The default
+time range counts as such a filter as soon as an entry exists. Activities,
+Events and Body-Stats show this inside the table (`emptyHint` of
+`InfiniteAgGridTable`), so the view bar, the chart and the toolbar stay. No data
+page replaces itself with the hint.
+
 ## Garage equipment
 
 The Garage is a gallery that fits its equipment on one desktop screen. Its
@@ -537,7 +555,7 @@ Before designing something new, check whether one of these already covers it
 | `ScaleSlider`, `ScaleField` | A rating as a row of steps (`role="slider"`; arrows, Home, End, digits, Delete, click) with number, emoji and text below; a mouse over a step previews it, and clearing returns the focus to the slider; `ScaleField` adds the label, "Leeren", the error and Enter to submit. The grid's `ScaleCellEditor` wraps the same slider. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms, `xl` for sectioned ones) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
-| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
+| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; the calendar floats over a dialog or popup and stays in its focus trap), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | `FormSection`, `FormColumns` | The titled groups and field columns of the edit dialogs for activities and Garage items. |

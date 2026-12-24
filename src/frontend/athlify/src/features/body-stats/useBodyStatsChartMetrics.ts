@@ -33,14 +33,6 @@ const metricsMutation = graphql`
   }
 `
 
-/**
- * The measurements of the Body stats chart. They are stored with the account, so they follow the user
- * to every browser. A `metric` URL parameter (one key or a comma-separated list) wins for the view
- * that an older link shows; choosing metrics writes the account and removes the parameter. An account
- * that has not chosen yet starts with the measurement an older version kept in the browser, else the
- * weight. `metrics` is undefined until the stored choice is known. `setMetrics` removes the parameter
- * from `params` when it is given, for a caller that already changes the URL in the same update.
- */
 export function useBodyStatsChartMetrics() {
   const { t } = useTranslation()
   const environment = useRelayEnvironment()

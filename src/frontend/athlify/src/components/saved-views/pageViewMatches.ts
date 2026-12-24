@@ -14,17 +14,22 @@ const sameValue = (left: unknown, right: unknown) =>
 
 function columnsMatch(saved: readonly GridColumnState[], shown: readonly GridColumnState[]) {
   const known = new Set(saved.map(({ colId }) => colId))
+  const resizedByHand = new Set(saved.filter(({ flex }) => flex === null).map(({ colId }) => colId))
+  const sizedByScreen = new Set(
+    shown.filter(({ colId, flex }) => flex && !resizedByHand.has(colId)).map(({ colId }) => colId),
+  )
   const comparable = (columns: readonly GridColumnState[]) =>
     columns
       .filter(({ colId }) => known.has(colId))
-      .map(({ colId, width, hide, pinned }) => [colId, width, hide ?? false, pinned ?? null])
+      .map(({ colId, width, hide, pinned }) => [
+        colId,
+        sizedByScreen.has(colId) ? null : width,
+        hide ?? false,
+        pinned ?? null,
+      ])
   return sameValue(comparable(saved), comparable(shown))
 }
 
-/**
- * Whether the page shows the saved view. Only the parts the view stores count, and a part the page
- * does not know yet (columns or extra before they are loaded) does not count either.
- */
 export function pageViewMatches<TFilters, TExtra>(
   saved: PageViewData<TFilters, TExtra>,
   shown: PageViewData<TFilters, TExtra>,

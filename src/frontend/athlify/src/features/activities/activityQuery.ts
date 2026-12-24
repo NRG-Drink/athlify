@@ -6,7 +6,7 @@ import {
   setActivityFilterValues,
   type ActivityFilters,
 } from './activityFilters'
-import { resolveDateKey } from '../../lib/period'
+import { DEFAULT_FROM, resolveDateKey } from '../../lib/period'
 import { appendSortList, parseSortList, parseSortListValue } from '../../lib/sort'
 import { parseRating, ratingScales, ratingValues, type RatingScale } from './ratingScales'
 
@@ -95,7 +95,7 @@ export function parseActivityQuery(params: URLSearchParams): ActivityQuery {
     filters: parseActivityFilters(params),
     gridFilters: parseGridFilters(params.get(ACTIVITY_GRID_FILTERS_PARAM)),
     quickFilter: params.get('q') ?? '',
-    fromFilter: params.get('from') ?? '',
+    fromFilter: params.get('from') ?? DEFAULT_FROM,
     toFilter: params.get('to') ?? '',
     sort: parseSortModel(params),
   }
@@ -106,7 +106,7 @@ export function applyActivityQuery(params: URLSearchParams, query: ActivityQuery
   const next = applyActivityFilters(params, query.filters)
   for (const key of ['q', 'from', 'to', ACTIVITY_GRID_FILTERS_PARAM, 'sort']) next.delete(key)
   if (query.quickFilter.trim()) next.set('q', query.quickFilter.trim())
-  if (query.fromFilter) next.set('from', query.fromFilter)
+  if (query.fromFilter !== DEFAULT_FROM) next.set('from', query.fromFilter)
   if (query.toFilter) next.set('to', query.toFilter)
   if (Object.keys(query.gridFilters).length > 0) {
     next.set(ACTIVITY_GRID_FILTERS_PARAM, JSON.stringify(query.gridFilters))
@@ -373,14 +373,12 @@ export function activityFilterModel(query: Pick<ActivityQuery, 'filters' | 'grid
   return model
 }
 
-/** A stored grid filter model, checklists included, without filters this page does not know. */
 export function parseActivityFilterModelValue(raw: unknown): ActivityGridFilterModel {
   if (!isRecord(raw)) return {}
   const { filters, gridFilters } = splitActivityFilterModel(raw)
   return activityFilterModel({ filters, gridFilters: knownGridFilters(gridFilters) })
 }
 
-/** A stored sort model; without a usable entry it is the default sort. */
 export function parseActivitySortValue(raw: unknown): ActivitySort {
   const items = parseSortListValue(raw, activitySortColumns)
   return items.length > 0 ? items : defaultActivitySort

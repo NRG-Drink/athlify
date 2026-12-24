@@ -26,6 +26,10 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     canSave: true,
     onApply: vi.fn(),
     onDiscard: vi.fn(),
+    switchQuestion: null,
+    onSaveAndSwitch: vi.fn(async () => {}),
+    onDiscardAndSwitch: vi.fn(),
+    onStay: vi.fn(),
     onCreate: vi.fn(async () => true),
     onCopy: vi.fn(async () => true),
     onSave: vi.fn(async () => true),
@@ -299,6 +303,38 @@ describe('ViewBar', () => {
     expect(views.onDismissUndo).toHaveBeenCalled()
   })
 
+  it.each([
+    ['Speichern', 'onSaveAndSwitch'],
+    ['Verwerfen', 'onDiscardAndSwitch'],
+    ['Abbrechen', 'onStay'],
+  ] as const)('asks before it leaves unsaved changes and takes "%s"', async (name, action) => {
+    const views = controls({
+      selectedId: 'a',
+      isModified: true,
+      switchQuestion: { name: 'Woche' },
+    })
+    const { user } = renderBar(views)
+
+    const question = await screen.findByRole('alertdialog', { name: 'Ungespeicherte Änderungen' })
+    expect(question).toHaveTextContent('Die Änderungen an „Woche“ vor dem Wechseln speichern?')
+    await waitFor(() =>
+      expect(within(question).getByRole('button', { name: 'Abbrechen' })).toHaveFocus(),
+    )
+    await user.click(within(question).getByRole('button', { name }))
+
+    expect(views[action]).toHaveBeenCalled()
+  })
+
+  it('names the number key of each view in the list too', async () => {
+    mockWideViewport()
+    const { user } = renderBar(controls({ selectedId: 'a' }))
+
+    const list = await openViewList(user)
+
+    const row = within(list).getByRole('button', { name: 'Monat' })
+    expect(row).toHaveAttribute('aria-keyshortcuts', '2')
+  })
+
   describe('number keys', () => {
     it('show the view at that place and name the key on each view', async () => {
       const views = controls({ selectedId: 'a' })
@@ -363,7 +399,9 @@ describe('ViewBar', () => {
       const views = controls()
       const first = renderBar(views)
       const list = await openViewList(first.user)
-      await first.user.click(within(list).getByRole('checkbox', { name: 'Zahlentasten 1–9' }))
+      await first.user.click(
+        within(list).getByRole('checkbox', { name: 'Schnellwechsel mit Tasten 1–9' }),
+      )
       await first.user.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       await first.user.keyboard('2')

@@ -8,8 +8,10 @@ import { FilterPopover } from '../../FilterPopover'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { useFittingViews } from './useFittingViews'
+import { ViewKey } from './ViewKey'
 import { ViewList } from './ViewList'
 import { ViewNameField } from './ViewNameField'
+import { ViewSwitchDialog } from './ViewSwitchDialog'
 import { ViewUndo } from './ViewUndo'
 import { useViewShortcuts } from './useViewShortcuts'
 
@@ -17,7 +19,6 @@ interface ViewLineProps {
   views: SavedViewControls<{ id: string; name: string }>
 }
 
-/** The saved views of a page on their own line: one click shows a view. */
 export function ViewLine({ views }: ViewLineProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
@@ -64,7 +65,7 @@ export function ViewLine({ views }: ViewLineProps) {
                 const current = view.id === views.selectedId
                 const modified = current && changed
                 const fits = !shown || shown.has(index)
-                const key = shortcuts.enabled && index < 9 ? String(index + 1) : undefined
+                const key = shortcuts.keyOf(index)
                 return (
                   <Button
                     key={view.id}
@@ -97,11 +98,7 @@ export function ViewLine({ views }: ViewLineProps) {
                         ✱
                       </Text>
                     )}
-                    {key && !docked && (
-                      <Text as="span" aria-hidden fontSize="xs" color="fg.muted">
-                        {key}
-                      </Text>
-                    )}
+                    <ViewKey place={index} enabled={shortcuts.enabled} />
                   </Button>
                 )
               })}
@@ -159,6 +156,7 @@ export function ViewLine({ views }: ViewLineProps) {
       </Flex>
       {docked && changedActions}
       <ViewUndo views={views} />
+      <ViewSwitchDialog views={views} />
       <VisuallyHidden role="status">{changed ? t('savedViews.modified') : ''}</VisuallyHidden>
     </Stack>
   )

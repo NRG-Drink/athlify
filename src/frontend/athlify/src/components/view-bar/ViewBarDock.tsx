@@ -5,10 +5,6 @@ import { PAGE_BOTTOM_SPACE_PROPERTY } from '../../lib/pageBottomSpace'
 /** Space kept between the page content and the dock. */
 const GAP = '0.5rem'
 
-/**
- * The bar at the bottom of a phone. While it is shown, the page and the toasts keep its height free
- * through `--page-bottom-space`.
- */
 export function ViewBarDock({ children }: { children: ReactNode }) {
   const reserveSpace = useCallback((element: HTMLDivElement | null) => {
     if (!element) return
@@ -26,7 +22,6 @@ export function ViewBarDock({ children }: { children: ReactNode }) {
 
   return (
     <Portal>
-      {/* Portals leave the app's brand palette, so the dock sets it again. */}
       <Box
         ref={reserveSpace}
         colorPalette="brand"

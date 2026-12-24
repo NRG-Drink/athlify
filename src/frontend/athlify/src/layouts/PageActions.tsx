@@ -21,10 +21,6 @@ function createActionsNode(order: number) {
   return node
 }
 
-/**
- * Shows buttons of a page or of its grid in the slot of the surrounding layout. Without a target
- * they stay where they are declared. The buttons stay mounted when the target changes.
- */
 export function PageActions({ slot, order = 0, children }: PageActionsProps) {
   const registry = useContext(PageActionsContext)
   const target = registry?.targets[slot]

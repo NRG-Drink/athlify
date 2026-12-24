@@ -14,7 +14,9 @@ has only been tested against a local stand-in.
   screens it also shows average heart rate, effort, mood, wind, gadgets and
   tags (as chips). The source is not a column. Missing values are shown as
   "—", never as 0. Users can search names and descriptions and filter by an inclusive
-  date range or year-to-date from the view bar above the grid. Each bound of
+  date range from the view bar above the grid. The range starts
+  as the last 7 days (`now-7d` to open end); clearing the start shows every
+  activity, and a bound cannot be chosen in the future. Each bound of
   the date range and each date column filter takes either a fixed date or a
   relative date such as `now-30d/d` (see the glossary), which is resolved
   each time the list is loaded. Column filters
@@ -32,8 +34,8 @@ has only been tested against a local stand-in.
 - Saved views store the URL-backed filters and sort order together with column
   order, visibility, width and pinning on the server, per user, so they are
   available on every device. Reset Filters
-  clears filters while keeping the current sort and column layout. Choosing "no
-  view" clears filters, restores the default sort and column layout, and leaves
+  clears the filters while keeping the time range, the current sort and the column
+  layout. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
   saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
 - A user can temporarily pin multiple activities above the filtered results.

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import {
   activityFilterModel,
   activityQueryVariables,
@@ -40,7 +41,7 @@ describe('activity query', () => {
       filters: {},
       gridFilters: {},
       quickFilter: '',
-      fromFilter: '',
+      fromFilter: DEFAULT_FROM,
       toFilter: '',
       sort: defaultActivitySort,
     })
@@ -82,7 +83,7 @@ describe('activity query', () => {
     const where = (values: string[]) =>
       activityQueryVariables(
         parseActivityQuery(
-          new URLSearchParams({ gridFilters: JSON.stringify({ merge: { values } }) }),
+          new URLSearchParams({ from: '', gridFilters: JSON.stringify({ merge: { values } }) }),
         ),
       ).where
 
@@ -189,7 +190,7 @@ describe('activity query', () => {
   })
 
   it('sends ticked efforts as numbers', () => {
-    const query = parseActivityQuery(new URLSearchParams())
+    const query = parseActivityQuery(new URLSearchParams({ from: '' }))
     const variables = activityQueryVariables({
       ...query,
       gridFilters: { effort: { values: ['7', '10'] } },
@@ -199,17 +200,21 @@ describe('activity query', () => {
   })
 
   it('sends mood filters as numbers and reads old names', () => {
-    expect(activityQueryVariables({
+    expect(
+      activityQueryVariables({
         filters: {},
         gridFilters: { mood: { values: ['4', 'VERY_GOOD'] } },
         quickFilter: '',
         fromFilter: '',
         toFilter: '',
         sort: defaultActivitySort,
-      }).where).toEqual({
+      }).where,
+    ).toEqual({
       mood: { in: [4, 5] },
     })
-    expect(activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } })).toEqual({
+    expect(
+      activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } }),
+    ).toEqual({
       mood: { values: ['4'] },
     })
   })
@@ -228,7 +233,12 @@ describe('relative dates', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 9, 10, 15))
     const variables = () =>
-      activityQueryVariables({ ...query, gridFilters: {}, fromFilter: 'now-7d/d', toFilter: 'now/d' })
+      activityQueryVariables({
+        ...query,
+        gridFilters: {},
+        fromFilter: 'now-7d/d',
+        toFilter: 'now/d',
+      })
     expect(variables().where).toEqual({
       and: [
         { date: { gte: new Date(2026, 9, 3).toISOString() } },

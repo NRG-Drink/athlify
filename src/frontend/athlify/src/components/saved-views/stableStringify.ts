@@ -1,4 +1,3 @@
-/** JSON text that does not depend on the order of object keys and leaves out undefined values. */
 export function stableStringify(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
   if (value !== null && typeof value === 'object') {

@@ -1,10 +1,9 @@
-import { Button, Stack } from '@chakra-ui/react'
+import { Stack } from '@chakra-ui/react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuActivity, LuPlus } from 'react-icons/lu'
 import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
-import { Page, PageEmptyState } from '../../components/Page'
+import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
@@ -36,7 +35,6 @@ interface ContentProps {
 }
 
 function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
-  const { t } = useTranslation()
   const overview = useBodyStatsOverview(refreshKey)
   const [gridRefreshVersion, setGridRefreshVersion] = useState(0)
   const [createdRow, setCreatedRow] = useState<BodyStatsRow | null>(null)
@@ -104,63 +102,47 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
 
   return (
     <Stack gap="4">
-      {overview.isEmpty && (
-        <PageEmptyState
-          icon={LuActivity}
-          title={t('bodyStats.empty.title')}
-          message={t('bodyStats.empty.message')}
-          action={
-            <Button onClick={createMeasurement} loading={mutations.isSaving}>
-              <LuPlus aria-hidden />
-              {t('bodyStats.empty.action')}
-            </Button>
-          }
-        />
-      )}
-
-      {!overview.isEmpty && (
-        <Stack gap="4">
-          <GridViewBar
-            namespace="bodyStats"
-            filters={state.filters}
-            views={state.views}
-            columnIds={bodyStatsToolbarColumnIds}
-            columnState={state.columnState}
-            onColumnVisibleChange={state.onColumnVisibleChange}
-          />
-          <BodyStatsChart
-            data={chartData}
-            view={chartView}
-            activeKey={activeKey}
-            onActiveKeyChange={setActiveKey}
-            metrics={chartMetrics.metrics}
-            onMetricsChange={chartMetrics.setMetrics}
-            kinds={preferences.chartKinds}
-            onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
-            chosenGrouping={grouping.chosen}
-            onChosenGroupingChange={grouping.setChosen}
-            open={preferences.chartOpen}
-            onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
-          />
-          <BodyStatsGrid
-            where={state.where}
-            filterModel={state.filterModel}
-            sortModel={state.sortModel}
-            columnState={state.columnState}
-            resetTableVersion={state.resetTableVersion}
-            refreshVersion={gridRefreshVersion}
-            createdRow={createdRow}
-            isCreating={mutations.isSaving || !overview.isLoaded}
-            onCreate={createMeasurement}
-            onDataChanged={onDataChanged}
-            onColumnStateChange={state.onColumnStateChange}
-            onGridStateChange={state.onGridStateChange}
-            grouping={chartView.grouping}
-            activeKey={activeKey}
-            onActiveKeyChange={setActiveKey}
-          />
-        </Stack>
-      )}
+      <GridViewBar
+        namespace="bodyStats"
+        filters={state.filters}
+        views={state.views}
+        columnIds={bodyStatsToolbarColumnIds}
+        columnState={state.columnState}
+        onColumnVisibleChange={state.onColumnVisibleChange}
+      />
+      <BodyStatsChart
+        data={chartData}
+        view={chartView}
+        activeKey={activeKey}
+        onActiveKeyChange={setActiveKey}
+        metrics={chartMetrics.metrics}
+        onMetricsChange={chartMetrics.setMetrics}
+        kinds={preferences.chartKinds}
+        onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
+        chosenGrouping={grouping.chosen}
+        onChosenGroupingChange={grouping.setChosen}
+        open={preferences.chartOpen}
+        onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
+      />
+      <BodyStatsGrid
+        where={state.where}
+        filterModel={state.filterModel}
+        sortModel={state.sortModel}
+        columnState={state.columnState}
+        resetTableVersion={state.resetTableVersion}
+        refreshVersion={gridRefreshVersion}
+        createdRow={createdRow}
+        isCreating={mutations.isSaving || !overview.isLoaded}
+        onCreate={createMeasurement}
+        filtered={state.narrowed || !overview.isEmpty}
+        onShowAll={state.filters.onShowAll}
+        onDataChanged={onDataChanged}
+        onColumnStateChange={state.onColumnStateChange}
+        onGridStateChange={state.onGridStateChange}
+        grouping={chartView.grouping}
+        activeKey={activeKey}
+        onActiveKeyChange={setActiveKey}
+      />
     </Stack>
   )
 }

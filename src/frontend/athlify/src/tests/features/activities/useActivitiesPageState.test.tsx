@@ -2,7 +2,6 @@ import { act, render, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest'
 import { RelayEnvironmentProvider } from 'react-relay'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { localDateKey } from '../../../lib/period'
 import { activitiesSavedViewCodec } from '../../../features/activities/ActivitiesGridState'
 import {
   useActivitiesPageState,
@@ -51,30 +50,19 @@ beforeEach(() => {
 })
 
 describe('Activities page state', () => {
-  it('sets the inclusive year-to-date range through today', async () => {
-    const { result, params } = renderState('/?sort=-distance')
-    const today = new Date()
-
-    act(() => result.current.filters.onFilterYearToDate())
-
-    await waitFor(() => expect(params().get('from')).toBe(`${today.getFullYear()}-01-01`))
-    expect(params().get('to')).toBe(localDateKey(today))
-    expect(params().get('sort')).toBe('-distance')
-  })
-
   it('counts the ticked category filters as filtered columns', () => {
     const { result } = renderState('/?type=type-road&wind=2')
 
     expect(result.current.filters.columnFilterIds).toHaveLength(2)
   })
 
-  it('resets filters without changing the sort or unrelated URL parameters', async () => {
+  it('resets filters without changing the time range, the sort or unrelated URL parameters', async () => {
     const { result, params } = renderState('/?q=ride&from=2026-01-01&sort=-distance&tab=history')
 
     act(() => result.current.filters.onResetFilters())
 
     await waitFor(() => expect(params().get('q')).toBeNull())
-    expect(params().get('from')).toBeNull()
+    expect(params().get('from')).toBe('2026-01-01')
     expect(params().get('sort')).toBe('-distance')
     expect(params().get('tab')).toBe('history')
   })
@@ -130,6 +118,10 @@ describe('Activities page state', () => {
     expect(result.current.views.isModified).toBe(true)
 
     act(() => result.current.views.onApply(''))
+    expect(result.current.views.switchQuestion).toEqual({ name: 'Distance view' })
+    expect(result.current.views.selectedId).toBe('distance-view')
+
+    act(() => result.current.views.onDiscardAndSwitch())
     expect(result.current.views.selectedId).toBe('')
   })
 

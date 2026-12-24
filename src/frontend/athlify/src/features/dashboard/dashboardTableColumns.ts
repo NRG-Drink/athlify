@@ -69,7 +69,6 @@ export const parseDashboardColumnState = columnStateCodec.parse
 export const parseDashboardColumnStateValue = columnStateCodec.parseValue
 export const serializeDashboardColumnState = columnStateCodec.serialize
 
-/** All columns in their stored order, with the defaults for whatever a stored state leaves out. */
 export function withDefaultColumns(columns: readonly GridColumnState[]): GridColumnState[] {
   const remaining = new Map(defaultDashboardColumns.map((column) => [column.colId, column]))
   const known = columns.flatMap((column): GridColumnState[] => {

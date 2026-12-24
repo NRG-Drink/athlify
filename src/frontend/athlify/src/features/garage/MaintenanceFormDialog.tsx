@@ -176,8 +176,6 @@ export function MaintenanceFormDialog({
                 value={values.lastServiceDate}
                 onChange={(value) => change('lastServiceDate', value)}
                 invalid={!!errors.lastServiceDate}
-                portalled={false}
-                floating
               />
               <Field.ErrorText>{errors.lastServiceDate}</Field.ErrorText>
             </Field.Root>

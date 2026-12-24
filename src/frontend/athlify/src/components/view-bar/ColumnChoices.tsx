@@ -10,7 +10,6 @@ interface ColumnChoicesProps {
   onVisibleChange: (columnId: string, visible: boolean) => void
 }
 
-/** Shows or hides the columns of a table. */
 export function ColumnChoices({
   columns,
   visibleColumns,

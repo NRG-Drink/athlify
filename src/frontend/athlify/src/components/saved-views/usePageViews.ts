@@ -34,11 +34,6 @@ type PendingUndo<TView> =
   | { kind: 'save'; name: string; view: StoredSavedView<TView> }
   | { kind: 'delete'; name: string; view: StoredSavedView<TView>; place: number }
 
-/**
- * The saved views of one page and their toolbar controls: which view is chosen, what New, Copy,
- * Rename, Save, Delete and "no view" do, and how the last of them is taken back. The page only says
- * how to read, show and reset its state.
- */
 export function usePageViews<TView>({
   scope,
   codec,
@@ -54,6 +49,7 @@ export function usePageViews<TView>({
   const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
   const selected = items.find(({ id }) => id === selectedId)
   const [pending, setPending] = useState<PendingUndo<TView> | null>(null)
+  const [wantedId, setWantedId] = useState<string | null>(null)
 
   const leftBehind = useCallback(
     (kind: Extract<SavedViewUndoKind, 'switch' | 'discard'>): PendingUndo<TView> | null =>
@@ -63,17 +59,51 @@ export function usePageViews<TView>({
     [current, isModified, selected, selectedId],
   )
 
-  const onApply = useCallback(
+  const show = useCallback(
     (id: string) => {
       const view = items.find((item) => item.id === id)
-      if (id !== '' && (!view || id === selectedId)) return
-      setPending(leftBehind('switch'))
       choose(id)
       if (view) apply(view)
       else reset()
     },
-    [apply, choose, items, leftBehind, reset, selectedId],
+    [apply, choose, items, reset],
   )
+
+  const onApply = useCallback(
+    (id: string) => {
+      if (id !== '' && (id === selectedId || !items.some((item) => item.id === id))) return
+      if (isModified) {
+        setWantedId(id)
+        return
+      }
+      setPending(leftBehind('switch'))
+      show(id)
+    },
+    [isModified, items, leftBehind, selectedId, show],
+  )
+
+  const onSave = useCallback(async () => {
+    if (!selected || current === undefined) return false
+    const saved = await update(selected.id, current)
+    if (saved) setPending({ kind: 'save', name: selected.name, view: selected })
+    return saved
+  }, [current, selected, update])
+
+  const onSaveAndSwitch = useCallback(async () => {
+    if (wantedId === null) return
+    const saved = await onSave()
+    setWantedId(null)
+    if (saved) show(wantedId)
+  }, [onSave, show, wantedId])
+
+  const onDiscardAndSwitch = useCallback(() => {
+    if (wantedId === null) return
+    setWantedId(null)
+    setPending(null)
+    show(wantedId)
+  }, [show, wantedId])
+
+  const onStay = useCallback(() => setWantedId(null), [])
 
   const onDiscard = useCallback(() => {
     if (!selected) return
@@ -103,13 +133,6 @@ export function usePageViews<TView>({
     choose(id)
     return true
   }, [choose, items, save, selected, t])
-
-  const onSave = useCallback(async () => {
-    if (!selected || current === undefined) return false
-    const saved = await update(selected.id, current)
-    if (saved) setPending({ kind: 'save', name: selected.name, view: selected })
-    return saved
-  }, [current, selected, update])
 
   const onRename = useCallback(
     async (rawName: string) => {
@@ -174,6 +197,10 @@ export function usePageViews<TView>({
     canSave: current !== undefined,
     undo: pending && { kind: pending.kind, name: pending.name },
     onApply,
+    switchQuestion: wantedId !== null && selected ? { name: selected.name } : null,
+    onSaveAndSwitch,
+    onDiscardAndSwitch,
+    onStay,
     onDiscard,
     onCreate,
     onCopy,

@@ -9,7 +9,11 @@ describe('CalendarMonthPicker', () => {
     const user = userEvent.setup()
     render(
       <ChakraProviderAthlify>
-        <CalendarMonthPicker label="November 2026" current={new Date(2026, 10, 1)} onPick={() => {}} />
+        <CalendarMonthPicker
+          label="November 2026"
+          current={new Date(2026, 10, 1)}
+          onPick={() => {}}
+        />
       </ChakraProviderAthlify>,
     )
     await user.click(screen.getByRole('button', { name: 'Monat wählen, November 2026' }))

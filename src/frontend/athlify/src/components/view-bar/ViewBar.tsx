@@ -17,11 +17,6 @@ interface ViewBarProps {
   display: ViewBarChip
 }
 
-/**
- * The controls of a data page: the saved views on their own line, then three chips for the period,
- * the filters and the display settings. The chips are a row from `sm` and a dock at the bottom of a
- * phone.
- */
 export function ViewBar({ views, period, filter, display }: ViewBarProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()

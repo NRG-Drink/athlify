@@ -10,13 +10,14 @@ vi.mock('ag-grid-react', () => ({ useGridFilter: vi.fn() }))
 
 const commits: string[] = []
 
-function Harness({ initial = '' }: { initial?: string }) {
+function Harness({ initial = '', pastOnly }: { initial?: string; pastOnly?: boolean }) {
   const [value, setValue] = useState(initial)
   return (
     <RelativeDateField
       label="Von"
       value={value}
       commitEmpty
+      pastOnly={pastOnly}
       invalidDateText="Ungültiges Datum"
       onCommit={(next) => {
         commits.push(next)
@@ -26,10 +27,10 @@ function Harness({ initial = '' }: { initial?: string }) {
   )
 }
 
-const renderField = (initial?: string) =>
+const renderField = (initial?: string, pastOnly?: boolean) =>
   render(
     <ChakraProviderAthlify>
-      <Harness initial={initial} />
+      <Harness initial={initial} pastOnly={pastOnly} />
     </ChakraProviderAthlify>,
   )
 
@@ -42,6 +43,61 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('RelativeDateField', () => {
+  it.each([
+    ['', '11.10.2026'],
+    ['now-1d', 'now+1d'],
+  ])('refuses a future date when only the past counts', async (initial, typed) => {
+    const user = userEvent.setup()
+    renderField(initial, true)
+
+    const field = screen.getByRole('textbox', { name: 'Von' })
+    await user.clear(field)
+    commits.length = 0
+    await user.type(field, typed)
+
+    expect(commits.filter((value) => value === typed || value === '2026-10-11')).toEqual([])
+    expect(screen.getByText(/Liegt in der Zukunft\./)).toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it.each(['', '2026-03-01', 'now-7d'])(
+    'commits nothing when the field with %s is only focused and left',
+    async (initial) => {
+      const user = userEvent.setup()
+      renderField(initial)
+
+      await user.click(screen.getByRole('textbox', { name: 'Von' }))
+      await user.tab()
+
+      expect(commits).toEqual([])
+    },
+  )
+
+  it('keeps a stored future date when the calendar opens and closes', async () => {
+    const user = userEvent.setup()
+    renderField('2026-12-31', true)
+
+    await user.click(screen.getByRole('button', { name: 'Kalender öffnen' }))
+    await screen.findByRole('grid')
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue('31.12.2026')
+    expect(commits).toEqual([])
+  })
+
+  it('accepts today and shows a stored future date without an error', async () => {
+    const user = userEvent.setup()
+    renderField('2026-12-31', true)
+
+    expect(screen.queryByText(/Liegt in der Zukunft\./)).not.toBeInTheDocument()
+    const field = screen.getByRole('textbox', { name: 'Von' })
+    await user.clear(field)
+    await user.type(field, '10.10.2026')
+
+    expect(commits.at(-1)).toBe('2026-10-10')
+    expect(screen.queryByText(/Liegt in der Zukunft\./)).not.toBeInTheDocument()
+  })
+
   it('commits an absolute date once it is complete', async () => {
     const user = userEvent.setup()
     renderField()

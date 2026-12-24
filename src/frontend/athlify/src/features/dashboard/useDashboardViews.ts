@@ -14,13 +14,11 @@ import {
 import type { DashboardDisplay } from './useDashboardDisplay'
 import type { DashboardState, DashboardStateActions } from './useDashboardPageState'
 
-/** A preset's filters without deleted types and tags, to compare them with the shown ones. */
 function withoutDeletedIds(filters: DashboardViewFilters, known: KnownActivityIds | undefined) {
   const { typeIds, tagIds } = pruneActivityFilters(filters, known ?? {})
   return { ...filters, typeIds: typeIds ?? [], tagIds: tagIds ?? [] }
 }
 
-/** Chart cards count by their content and order, not by their ids. */
 function sameDisplay(saved: DashboardViewExtra, shown: DashboardViewExtra) {
   const comparable = ({ charts, tableWidth }: DashboardViewExtra) =>
     stableStringify({
@@ -35,7 +33,6 @@ function sameDisplay(saved: DashboardViewExtra, shown: DashboardViewExtra) {
   return comparable(saved) === comparable(shown)
 }
 
-/** The user's saved presets as the controls of the preset picker. */
 export function useDashboardViews(
   { viewFilters, sort, applyFilters, resetAll }: DashboardState & DashboardStateActions,
   { columns, extra, applyColumns, setExtra, reset: resetDisplay }: DashboardDisplay,

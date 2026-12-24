@@ -8,7 +8,6 @@ interface ViewBarChipButtonProps extends ButtonProps {
   docked: boolean
 }
 
-/** A chip that names a setting and its value; the popover around it opens from this button. */
 export function ViewBarChipButton({
   label,
   value,

@@ -101,10 +101,7 @@ export interface SavedViews<TView> {
   update: (id: string, view: TView, name?: string) => Promise<boolean>
   /** Removes a view; resolves to whether it was removed. */
   remove: (id: string) => Promise<boolean>
-  /**
-   * Puts the views in the order of the ids, at once and then on the server; views that are not
-   * listed follow. Resolves to whether the server took the order; otherwise the old one returns.
-   */
+  /** Orders the views at once and on the server; resolves to false if the order is put back. */
   reorder: (ids: string[]) => Promise<boolean>
 }
 
@@ -124,16 +121,18 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   notice: SavedViewsNotice
   /** Whether the page can be stored as a view now, for example not while it has no columns. */
   canSave: boolean
-  /**
-   * The last action that can be taken back, with the name of the view it concerned; the name is
-   * empty when no view was chosen.
-   */
+  /** The last action that can be taken back; the name is empty when no view was chosen. */
   undo: { kind: SavedViewUndoKind; name: string } | null
-  /**
-   * Shows the view with the id; an empty id chooses no view and resets all settings. The chosen
-   * view's own id does nothing.
-   */
+  /** Shows a view, or none for an empty id; asks first when there are unsaved changes. */
   onApply: (id: string) => void
+  /** The view with unsaved changes while the user is asked about them before a switch. */
+  switchQuestion: { name: string } | null
+  /** Saves the changes, then shows the view that was asked for. */
+  onSaveAndSwitch: () => Promise<void>
+  /** Shows the view that was asked for and drops the changes. */
+  onDiscardAndSwitch: () => void
+  /** Cancels the switch. */
+  onStay: () => void
   /** Drops the changes to the chosen view. */
   onDiscard: () => void
   /** Stores the current state as a new view and selects it; resolves to whether it was stored. */

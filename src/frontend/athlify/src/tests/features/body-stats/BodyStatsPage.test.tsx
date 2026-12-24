@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats/bodyStatsPreferences'
 import { dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
@@ -149,7 +150,14 @@ describe('BodyStatsPage', () => {
       await screen.findByRole('img', { name: /4 Messungen/ })
 
       expect(calls(QUERY)).toHaveLength(1)
-      expect(calls(CHART)).toEqual([{ first: 200, after: null, where: null, ...only('weight') }])
+      expect(calls(CHART)).toEqual([
+        {
+          first: 200,
+          after: null,
+          where: { date: { gte: dayStartIso(DEFAULT_FROM) } },
+          ...only('weight'),
+        },
+      ])
     })
 
     it('asks only for the measurements in the chart, and asks again for a further one', async () => {
@@ -532,15 +540,19 @@ describe('BodyStatsPage', () => {
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
     })
 
-    it('shows an empty state with the add action instead of an empty grid', async () => {
-      const { user, calls } = page((operation) =>
-        operation === ADD
-          ? { data: { addBodyStats: entry('bs-new', '2026-10-03T10:00:00Z', 1) } }
-          : okQuery([]),
+    it('offers the first measurement inside the empty grid', async () => {
+      const { user, calls } = page(
+        (operation) =>
+          operation === ADD
+            ? { data: { addBodyStats: entry('bs-new', '2026-10-03T10:00:00Z', 1) } }
+            : okQuery([]),
+        '/body-stats',
+        [],
       )
 
       expect(await screen.findByText('Noch keine Messungen')).toBeInTheDocument()
-      expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+      expect(screen.getByRole('grid')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
 
       await user.click(screen.getByRole('button', { name: 'Erste Messung erfassen' }))
       await waitFor(() => expect(calls(ADD)).toHaveLength(1))
@@ -589,8 +601,10 @@ describe('BodyStatsPage', () => {
     })
 
     it('creates a first measurement with valid placeholders from the empty state', async () => {
-      const { user, calls } = page((operation) =>
-        operation === ADD ? { data: { addBodyStats: added } } : okQuery([]),
+      const { user, calls } = page(
+        (operation) => (operation === ADD ? { data: { addBodyStats: added } } : okQuery([])),
+        '/body-stats',
+        [],
       )
       await user.click(await screen.findByRole('button', { name: 'Erste Messung erfassen' }))
 

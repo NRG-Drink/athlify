@@ -12,9 +12,7 @@ import type { GridPageFilterControls } from './useGridPageState'
 import { usePeriodValue } from './usePeriodValue'
 
 interface GridViewBarProps {
-  /**
-   * Translation namespace holding `columns.*`; it also names the page for its remembered width.
-   */
+  /** Namespace of `columns.*`; it also names the page for its remembered width. */
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
   views: SavedViewControls<{ id: string; name: string }>
@@ -28,7 +26,6 @@ interface GridViewBarProps {
   pageFilters?: { columnIds: readonly string[]; content: ReactNode }
 }
 
-/** The view bar of a grid page. */
 export function GridViewBar({
   namespace,
   filters,

@@ -4,10 +4,6 @@ import { PAGE_BOTTOM_SPACE } from '../../lib/pageBottomSpace'
 /** Smallest height of a grid that fills the viewport; below it the page scrolls. */
 const MIN_HEIGHT = '24rem'
 
-/**
- * The height that makes the element end at the bottom of the viewport, whatever stands above it.
- * Attach `ref` to the element; `height` stays undefined while disabled.
- */
 export function useViewportFillHeight(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<string>()

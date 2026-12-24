@@ -11,7 +11,6 @@ export const bodyFieldAliases = {
 
 type BodyFieldAlias = (typeof bodyFieldAliases)[BodyMetricKey]
 
-/** The `@include` variables of a body stats query: one switch per measurement. */
 export function bodyFieldVariables(fields: readonly BodyMetricKey[]) {
   return Object.fromEntries(
     bodyMetricKeys.map((key) => [bodyFieldAliases[key], fields.includes(key)]),

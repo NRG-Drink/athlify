@@ -7,7 +7,9 @@ export type ChipLabel = 'Zeitraum' | 'Filter' | 'Darstellung'
 
 /** Opens the chip with this label and returns its popover, or its sheet on a phone. */
 export async function openChip(user: UserEvent, label: ChipLabel) {
-  const chip = await screen.findByRole('button', { name: new RegExp(`^${label} `) })
+  const chip = await screen.findByRole('button', {
+    name: new RegExp(`^${label} (?!zurücksetzen)`),
+  })
   await waitFor(() => expect(chip).toBeEnabled())
   await user.click(chip)
   return screen.findByRole('dialog', { name: label })

@@ -28,11 +28,6 @@ function scrollNearEdge(list: HTMLElement, clientY: number) {
   else if (clientY > bottom - SCROLL_EDGE) list.scrollTop += SCROLL_STEP
 }
 
-/**
- * The order of the rows in the view list. A row is moved by dragging its handle, with mouse or
- * finger, or with the arrow keys on the handle. `ids` is the order to show, which follows a drag
- * before it is stored.
- */
 export function useViewOrder(
   items: readonly { id: string }[],
   onReorder: (ids: string[]) => Promise<boolean>,

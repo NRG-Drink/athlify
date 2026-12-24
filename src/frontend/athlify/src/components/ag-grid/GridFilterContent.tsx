@@ -15,7 +15,6 @@ interface GridFilterContentProps {
   children?: ReactNode
 }
 
-/** The filter chip of a grid page: search, the page's filters and the column filters. */
 export function GridFilterContent({ filters, headerFilters, children }: GridFilterContentProps) {
   const { t } = useTranslation()
 

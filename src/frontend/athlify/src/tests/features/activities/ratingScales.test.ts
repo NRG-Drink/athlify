@@ -13,14 +13,17 @@ import en from '../../../i18n/locales/en.json'
 const { effort, mood, wind } = ratingScales
 
 describe('rating scales', () => {
-  it.each([effort, mood, wind])('has an emoji and a German and English text for every $key step', (scale) => {
-    const steps = ratingValues(scale).map(String)
+  it.each([effort, mood, wind])(
+    'has an emoji and a German and English text for every $key step',
+    (scale) => {
+      const steps = ratingValues(scale).map(String)
 
-    expect(scale.emojis).toHaveLength(steps.length)
-    expect(new Set(scale.emojis).size).toBe(steps.length)
-    expect(Object.keys(de.translation.activities.ratings[scale.key])).toEqual(steps)
-    expect(Object.keys(en.translation.activities.ratings[scale.key])).toEqual(steps)
-  })
+      expect(scale.emojis).toHaveLength(steps.length)
+      expect(new Set(scale.emojis).size).toBe(steps.length)
+      expect(Object.keys(de.translation.activities.ratings[scale.key])).toEqual(steps)
+      expect(Object.keys(en.translation.activities.ratings[scale.key])).toEqual(steps)
+    },
+  )
 
   it.each([
     [effort, 7, '7 🥵 Hart'],

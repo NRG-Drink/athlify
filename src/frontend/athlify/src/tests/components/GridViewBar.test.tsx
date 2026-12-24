@@ -17,12 +17,11 @@ function filterControls(): GridPageFilterControls {
     toFilter: '',
     columnFilterIds: [],
     onRemoveColumnFilter: vi.fn(),
-    onClearPeriod: vi.fn(),
     onQuickFilterChange: vi.fn(),
     onFromFilterChange: vi.fn(),
     onToFilterChange: vi.fn(),
-    onFilterYearToDate: vi.fn(),
     onResetFilters: vi.fn(),
+    onShowAll: vi.fn(),
   }
 }
 
@@ -37,6 +36,10 @@ const views: SavedViewControls<View> = {
   canSave: true,
   onApply: vi.fn(),
   onDiscard: vi.fn(),
+  switchQuestion: null,
+  onSaveAndSwitch: vi.fn(async () => {}),
+  onDiscardAndSwitch: vi.fn(),
+  onStay: vi.fn(),
   onCreate: vi.fn(async () => true),
   onCopy: vi.fn(async () => true),
   onSave: vi.fn(async () => true),
@@ -118,20 +121,20 @@ describe('GridViewBar', () => {
     expect(filters.onResetFilters).toHaveBeenCalledOnce()
   })
 
-  it('commits each date bound and the shortcuts to the page', async () => {
+  it('commits each date bound to the page and offers no quick range', async () => {
     const { user, filters } = renderBar()
 
     const popover = await openChip(user, 'Zeitraum')
     await user.type(within(popover).getByRole('textbox', { name: 'Von' }), '01.02.2026')
     await user.tab()
     await user.type(within(popover).getByRole('textbox', { name: 'Bis' }), '28.02.2026')
-    await user.click(within(popover).getByRole('button', { name: 'Seit Jahresbeginn' }))
-    await user.click(within(popover).getByRole('button', { name: 'Alle' }))
+    await user.tab()
 
     expect(filters.onFromFilterChange).toHaveBeenLastCalledWith('2026-02-01')
     expect(filters.onToFilterChange).toHaveBeenLastCalledWith('2026-02-28')
-    expect(filters.onFilterYearToDate).toHaveBeenCalledOnce()
-    expect(filters.onClearPeriod).toHaveBeenCalledOnce()
+    expect(
+      within(popover).queryByRole('button', { name: /Seit Jahresbeginn|^Alle$/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('keeps a date that is typed right before the chip is closed', async () => {

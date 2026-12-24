@@ -17,7 +17,6 @@ export interface PageViewCodecConfig<TFilters, TExtra, TColumnState extends Grid
   >
 }
 
-/** The saved-view payload that every page writes: `filters`, `sort`, `columns` and `extra`. */
 export function createPageViewCodec<
   TFilters,
   TExtra = undefined,

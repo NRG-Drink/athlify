@@ -7,7 +7,6 @@ interface ViewUndoProps {
   views: SavedViewControls<{ id: string; name: string }>
 }
 
-/** Says what the last action replaced and takes it back; it stays until the next action. */
 export function ViewUndo({ views }: ViewUndoProps) {
   const { t } = useTranslation()
   const { undo } = views

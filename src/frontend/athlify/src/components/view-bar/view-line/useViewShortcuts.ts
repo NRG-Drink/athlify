@@ -22,13 +22,14 @@ const KEEPS_DIGITS = [
   '.ag-root-wrapper',
 ].join(',')
 
+export const viewKeyAt = (place: number) => (place < 9 ? String(place + 1) : undefined)
+
 const isPlainPress = (event: KeyboardEvent) =>
   !event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey
 
 const keepsDigits = (target: EventTarget | null) =>
   target instanceof Element && target.closest(KEEPS_DIGITS) !== null
 
-/** The keys 1 to 9 show the view at that place of the list, unless the user switched them off. */
 export function useViewShortcuts({
   items,
   selectedId,
@@ -56,6 +57,7 @@ export function useViewShortcuts({
 
   return {
     enabled,
+    keyOf: (place: number) => (enabled ? viewKeyAt(place) : undefined),
     setEnabled: (on: boolean) => {
       setEnabled(on)
       writeStored(STORAGE_KEY, on ? null : 'off', 'Could not save the number key setting.')

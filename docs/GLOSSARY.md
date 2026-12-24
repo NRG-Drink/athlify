@@ -131,7 +131,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **View bar** — The controls of Dashboard, Activities, Body-Stats and Events: the
-  **Views line** and below it three chips for the period ("Zeitraum"), the filters
+  **Views line** and below it three chips for the time range ("Zeitraum"), the filters
   ("Filter") and the display settings ("Darstellung"). A chip names its setting and
   value and opens them in a popover, on a phone in a sheet. On a phone the chips are a
   dock at the bottom of the screen; the views line stays above the data.
@@ -141,16 +141,23 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   arrow with their number ("+2"), which also lists every view with "no view" ("Keine
   Ansicht"), the handle to move it, and Rename, Copy and Delete for the chosen view; the
   chosen view is always in the line. While the page differs from the chosen view, the
-  line marks it as changed and offers Save ("Speichern") and Discard ("Verwerfen").
+  line marks it as changed and offers Save ("Speichern") and Discard ("Verwerfen"), and
+  switching away asks first (**Switch question**).
 
-**View number keys** (German "Zahlentasten 1–9") — The keys 1 to 9 show the view at that
-  place of the order. They do nothing while the focus is in a field, a table, a list or a
-  dialog. A checkbox under the arrow of the **Views line** switches them off; the browser
-  remembers that for all pages.
+**View number keys** (German "Schnellwechsel mit Tasten 1–9") — The keys 1 to 9 show the
+  view at that place of the order; the line and the list name the key of each view (not on a
+  phone). They do nothing while the focus is in a field, a table, a list or a dialog. A
+  checkbox under the arrow of the **Views line** switches them off; the browser remembers
+  that for all pages.
 
-**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after a
-  switch that replaced unsaved settings, after Discard, Save and Delete: it brings back
-  what was there. It stays until the next such action, a new view or until it is closed.
+**Switch question** (German "Ungespeicherte Änderungen") — Before a switch that would leave
+  unsaved changes to the chosen view, the page asks whether to save them, discard them or
+  stay ("Speichern", "Verwerfen", "Abbrechen"). A view without changes switches at once.
+
+**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after Discard
+  on the line, Save, Delete and a switch that replaced settings belonging to no view: it
+  brings back what was there. Discard in the **Switch question** offers none. It stays until the next such action,
+  a new view or until it is closed.
 
 **Preset** — A **Saved view** of the Dashboard, which the application also calls
   "Ansicht": the filters
@@ -426,20 +433,30 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   slow, one-way value that records its own work factor. See
   [ADR-023](copilot/backend/adr/ADR-023-password-hashing.md).
 
-  **Period** — A quick Dashboard range resolved against today: the last 42 days, this
+  **Period** — A rolling Dashboard range resolved against today: the last 42 days, this
   year to date (YTD), the first half (1 January – 30 June), the second half
   (1 July – 31 December) or the full year (1 January – 31 December) of this year, or all
-  data up to today. The
-  Dashboard shows the last 42 days by default.
+  data up to today. A
+  Preset or a link names a Period; the time range chip offers no button for one, only the
+  start and end of a Date range. The Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
   that defines the exact interval shown by the Body-Stats chart and KPI
     comparisons. Activities also use an inclusive date range in their URL-backed
     list filters. Either bound of a Date range can be a Relative date, which the
     Dashboard, Activities, Events and Body-Stats resolve to a calendar date each
-    time they load their data; the URL keeps the expression.
+    time they load their data; the URL keeps the expression. A bound of the time
+    range chip cannot be typed or picked in the future; a view or a link that
+    holds a later date, such as a full year, keeps it.
     On the Events page, as on the Dashboard, an Event is in the range when it
     overlaps it; an Event without an end date counts on its start date.
+
+**Default time range** (chip "Letzte 7 Tage") — Activities, Body-Stats and
+  Events start with "Von" set to the **Relative date** `now-7d` and no "Bis".
+  Choosing "no view" returns to it; resetting the filters in the Filter chip
+  leaves the time range as it is. Clearing "Von", or
+  "Alle anzeigen" on a table that the filters leave empty, shows every entry; the
+  URL then holds `from=`. The Dashboard starts with the last 42 days instead.
 
 **Relative date** — A date given relative to now instead of a fixed day,
   written as `now`, optionally followed by an offset (`-` or `+`, a whole
@@ -466,9 +483,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     a new one goes to the end. They are shown in the **Views line**, where New stores the
     current state under a name, Save writes the current filters and table layout into the
     chosen view, Rename keeps what it stores, Copy duplicates it with a "copy" suffix in
-    the user language and Delete removes it. Save, Delete and a switch act at once and
-    can be taken back (**Undo of a view action**). Choosing "no view" resets all filters
-    and the table. The chosen view stays chosen while the page differs from it. Leaving
+    the user language and Delete removes it. Save and Delete act at once and can be
+    taken back (**Undo of a view action**); a switch asks first when the chosen view has
+    unsaved changes (**Switch question**). Choosing "no view" resets all filters
+    to their defaults (**Default time range**) and the table. The chosen view stays chosen while the page differs from it. Leaving
     the page loses nothing, because the current filters are remembered in the browser.
 
   **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the

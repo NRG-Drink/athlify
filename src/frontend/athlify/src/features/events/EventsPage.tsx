@@ -18,6 +18,11 @@ import type { EventsPageQuery } from './__generated__/EventsPageQuery.graphql'
 
 const pageQuery = graphql`
   query EventsPageQuery {
+    latest: events(first: 1) {
+      nodes {
+        id
+      }
+    }
     eventTypes(first: 200) {
       __id
       nodes {
@@ -66,7 +71,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
-  useRefetchOnFocus(pageQuery)
+  const refetch = useRefetchOnFocus(pageQuery)
   const known = useMemo(() => knownIds(data.eventTypes), [data.eventTypes])
   const state = useEventsPageState(known)
   const typeMutation = useCreateEventType(data.eventTypes?.__id)
@@ -104,6 +109,9 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         isCreatingTag={tagMutation.isCreating}
         onColumnStateChange={state.onColumnStateChange}
         onGridStateChange={state.onGridStateChange}
+        filtered={state.narrowed || Boolean(data.latest?.nodes?.length)}
+        onShowAll={state.filters.onShowAll}
+        onAddedOrRemoved={refetch}
       />
     </Box>
   )

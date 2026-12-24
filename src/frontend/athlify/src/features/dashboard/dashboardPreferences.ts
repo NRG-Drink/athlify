@@ -135,7 +135,6 @@ export function parseDashboardPreferences(raw: string | null): DashboardPreferen
   return { cardsOpen: { table: typeof table === 'boolean' ? table : true } }
 }
 
-/** Reads the display settings, also from the preference formats that held them before. */
 export function parseDashboardExtraValue(value: unknown): DashboardViewExtra {
   const { cardsOpen, charts, chartMetrics, chartKinds, trackMetric, tableWidth } = asRecord(value)
   const storedCards = asRecord(cardsOpen)

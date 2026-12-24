@@ -3,6 +3,8 @@ import i18n from 'i18next'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
+import { toGraphQLDate } from '../../../features/events/useEventsPageState'
+import { DEFAULT_FROM } from '../../../lib/period'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
   parseEventsColumnState,
@@ -36,6 +38,7 @@ function renderEventsPage(
   ui: ReactElement,
   handler: Handler,
   options?: Parameters<typeof renderWithRelay>[2],
+  hasEvents: boolean | (() => boolean) = false,
 ) {
   return renderWithRelay(
     ui,
@@ -47,6 +50,11 @@ function renderEventsPage(
               tags: { __id: 'tags', nodes: eventTags },
               bikes: { nodes: [roadBike, oldBike] },
               gadgets: { nodes: [bikeComputer] },
+              latest: {
+                nodes: (typeof hasEvents === 'function' ? hasEvents() : hasEvents)
+                  ? [{ id: 'RXZlbnQ6MQ==' }]
+                  : [],
+              },
             },
           }
         : handler(operation, variables),
@@ -87,12 +95,52 @@ const emptyEvents = () => ({
   },
 })
 
-it('says in the interface language that the table has no rows', async () => {
+it('starts with the last 7 days', async () => {
+  mockGridViewport()
+  const { calls, user } = renderEventsPage(<EventsPage />, emptyEvents)
+
+  await waitFor(() =>
+    expect(calls('EventsManagementPageQuery')[0]).toMatchObject({
+      where: {
+        or: [
+          { endDate: { gte: toGraphQLDate(DEFAULT_FROM) } },
+          { and: [{ endDate: { eq: null } }, { startDate: { gte: toGraphQLDate(DEFAULT_FROM) } }] },
+        ],
+      },
+    }),
+  )
+  expect(await screen.findByRole('button', { name: 'Zeitraum Letzte 7 Tage' })).toBeInTheDocument()
+  const period = await openChip(user, 'Zeitraum')
+  expect(within(period).getByRole('textbox', { name: 'Von' })).toHaveValue('now-7d')
+})
+
+it('tells apart no events at all from none in the last 7 days', async () => {
+  mockGridViewport()
+  const { user, router } = renderEventsPage(<EventsPage />, emptyEvents, { path: '/' }, true)
+
+  expect(await screen.findByText('Keine passenden Events')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Alle anzeigen' }))
+
+  expect(router.state.location.search).toBe('?from=')
+})
+
+it('says how to make the first event when there is none', async () => {
   mockGridViewport()
   renderEventsPage(<EventsPage />, emptyEvents)
 
-  expect(await screen.findByText('Keine Einträge')).toBeInTheDocument()
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Erstes Event erfassen' })).toBeInTheDocument()
   expect(screen.queryByText('No Rows To Show')).not.toBeInTheDocument()
+})
+
+it('offers to show every event when filters hide them all', async () => {
+  mockGridViewport()
+  const { user } = renderEventsPage(<EventsPage />, emptyEvents, { path: '/?q=sturz' })
+
+  expect(await screen.findByText('Keine passenden Events')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Alle anzeigen' }))
+
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
 })
 
 it('restores URL filters and sorting plus locally saved column visibility', async () => {
@@ -242,7 +290,7 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
       }
     },
     {
-      path: `/?gridFilters=${encodeURIComponent(JSON.stringify({ name: { filter: 'Deleted event', type: 'contains' } }))}&gridSort=${encodeURIComponent(JSON.stringify([{ colId: 'name', sort: 'desc' }]))}`,
+      path: `/?from=&gridFilters=${encodeURIComponent(JSON.stringify({ name: { filter: 'Deleted event', type: 'contains' } }))}&gridSort=${encodeURIComponent(JSON.stringify([{ colId: 'name', sort: 'desc' }]))}`,
     },
   )
 
@@ -265,6 +313,50 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
       where: { name: { contains: 'Deleted event' } },
     })
   })
+})
+
+it('offers the first event again after the last one is deleted', async () => {
+  mockGridViewport()
+  let deleted = false
+  const only = {
+    id: 'RXZlbnQ6MQ==',
+    name: 'Only event',
+    startDate: '2026-01-01',
+    endDate: null,
+    description: null,
+    type: otherType,
+    tags: [],
+  }
+  const { user } = renderEventsPage(
+    <EventsPage />,
+    (operation) => {
+      if (operation === 'EventsGridDeleteMutation') {
+        deleted = true
+        return { data: { deleteEvent: only.id } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: deleted ? 0 : 1,
+            nodes: deleted ? [] : [only],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    },
+    undefined,
+    () => !deleted,
+  )
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Event «Only event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  await user.click(within(confirmation).getByRole('button', { name: 'Löschen' }))
+
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
+  // The row is gone, so the count line takes the focus.
+  await waitFor(() => expect(screen.getByText('0 Events')).toHaveFocus())
 })
 
 it('keeps the event when deleting it is cancelled', async () => {
@@ -345,7 +437,7 @@ it('refreshes server-filtered rows after a successful cell edit', async () => {
       }
     },
     {
-      path: '/?filter.name.filter=Matching&filter.name.type=contains',
+      path: '/?from=&filter.name.filter=Matching&filter.name.type=contains',
     },
   )
 
@@ -377,7 +469,7 @@ it('accepts localized date filters and writes ISO dates to the URL', async () =>
         },
       },
     }),
-    { path: '/' },
+    { path: '/?from=' },
   )
 
   await screen.findByRole('grid')
@@ -612,13 +704,14 @@ it('lets the user put the views in another order, which the number keys follow',
 it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
   mockGridViewport()
   const emptyFilters = { quick: '', from: '', to: '', grid: {} }
+  const nameColumn = { colId: 'name', width: 300, pinned: 'left' }
   const savedViews = createSavedViewsServer([
     {
       id: 'SavedView:1',
       scope: 'EVENTS',
       name: 'Alle Events',
       version: 1,
-      data: { filters: emptyFilters, sort: [], columns: [{ colId: 'name', width: 300 }] },
+      data: { filters: emptyFilters, sort: [], columns: [nameColumn] },
     },
     {
       id: 'SavedView:2',
@@ -628,7 +721,7 @@ it('selects a saved view only when the user picks it and lets the user choose no
       data: {
         filters: { ...emptyFilters, quick: 'repair' },
         sort: [],
-        columns: [{ colId: 'name', width: 300 }],
+        columns: [nameColumn],
       },
     },
   ])

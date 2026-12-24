@@ -1,3 +1,4 @@
+import { DEFAULT_FROM } from '../../lib/period'
 import type { createGridStateCodec } from './gridStateCodec'
 import type { GridUrlFormat } from './gridUrlFormat'
 
@@ -6,7 +7,6 @@ type GridStateUrlCodec = Pick<
   'parseFilterModel' | 'parseSortModel' | 'applyGridState'
 >
 
-/** One parameter each for the quick filter and the range, the grid filters flattened beside them. */
 export function createFlatGridUrlFormat(
   codec: GridStateUrlCodec,
   names: { quick: string; from: string; to: string },
@@ -15,7 +15,7 @@ export function createFlatGridUrlFormat(
     read: (params) => ({
       filters: {
         quick: params.get(names.quick) ?? '',
-        from: params.get(names.from) ?? '',
+        from: params.get(names.from) ?? DEFAULT_FROM,
         to: params.get(names.to) ?? '',
         grid: codec.parseFilterModel(params),
       },
@@ -23,11 +23,13 @@ export function createFlatGridUrlFormat(
     }),
     write: (params, change) => {
       const next = new URLSearchParams(params)
-      for (const key of ['quick', 'from', 'to'] as const) {
+      for (const key of ['quick', 'to'] as const) {
         const value = change[key]
         if (value) next.set(names[key], value)
         else if (value === '') next.delete(names[key])
       }
+      if (change.from === DEFAULT_FROM) next.delete(names.from)
+      else if (change.from !== undefined) next.set(names.from, change.from)
       if (change.grid === undefined && change.sort === undefined) return next
       return codec.applyGridState(
         next,

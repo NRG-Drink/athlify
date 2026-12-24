@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { dayEndIso, dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import {
@@ -116,7 +117,10 @@ describe('BodyStatsPage grid', () => {
 
     expect(await screen.findByText(formatDateTime(new Date(newest.date)))).toBeInTheDocument()
     expect(screen.getByText(formatDateTime(new Date(older.date)))).toBeInTheDocument()
-    expect(calls(GRID)[0]).toMatchObject({ order: [{ date: 'DESC' }, { id: 'DESC' }], where: null })
+    expect(calls(GRID)[0]).toMatchObject({
+      order: [{ date: 'DESC' }, { id: 'DESC' }],
+      where: { date: { gte: dayStartIso(DEFAULT_FROM) } },
+    })
     expect(await screen.findByText('2 Messungen')).toBeInTheDocument()
   })
 
@@ -190,7 +194,7 @@ describe('BodyStatsPage grid', () => {
   })
 
   it('applies the to-date as the end of that day', async () => {
-    const { calls } = page(undefined, '/body-stats?tableTo=2026-10-01')
+    const { calls } = page(undefined, '/body-stats?tableFrom=&tableTo=2026-10-01')
 
     await waitFor(() => {
       expect(calls(GRID)).toContainEqual(
@@ -357,20 +361,6 @@ describe('BodyStatsPage grid', () => {
     })
   }, 20000)
 
-  it('sets the from-date to the start of the year', async () => {
-    const { user, router } = page()
-    await waitForRows()
-
-    const period = await openChip(user, 'Zeitraum')
-    await user.click(within(period).getByRole('button', { name: 'Seit Jahresbeginn' }))
-
-    await waitFor(() => {
-      expect(new URLSearchParams(router.state.location.search).get('tableFrom')).toBe(
-        `${new Date().getFullYear()}-01-01`,
-      )
-    })
-  })
-
   it('saves an edited cell and reloads the rows', async () => {
     const { user, calls } = page((operation) =>
       operation === UPDATE ? { data: { updateBodyStats: { ...newest, weight: 69.5 } } } : undefined,
@@ -449,6 +439,8 @@ describe('BodyStatsPage grid', () => {
     await waitFor(() => expect(calls(DELETE)).toEqual([{ id: 'bs-a' }]))
     expect(await screen.findByText('Messung gelöscht.')).toBeInTheDocument()
     await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
+    // The row is gone, so the count line takes the focus.
+    await waitFor(() => expect(screen.getByText(/^\d+ Messung(en)?$/)).toHaveFocus())
   }, 20000)
 
   it('pins a newly created measurement and reloads the rows', async () => {

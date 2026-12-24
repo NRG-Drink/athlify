@@ -1,10 +1,7 @@
 import type { GridSortModel } from '../ag-grid/gridStateCodec'
 import type { GridColumnState } from '../ag-grid/useGridColumnPreferences'
 
-/**
- * What a saved view stores of a page, the same for every page. A part that is undefined is not
- * stored: applying the view leaves it as it is, and it does not count for "changed".
- */
+/** What a saved view stores of a page; an undefined part is not stored or compared. */
 export interface PageViewData<
   TFilters,
   TExtra = undefined,

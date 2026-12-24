@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { DEFAULT_FROM } from '../../lib/period'
 import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
-import { yearStartKey } from '../../lib/period'
 import { pageViewMatches } from '../saved-views/pageViewMatches'
 import { usePageViews } from '../saved-views/usePageViews'
 import type {
@@ -22,12 +22,12 @@ export type GridPageFilterControls = {
   /** The ids of the grid columns that are filtered. */
   columnFilterIds: readonly string[]
   onRemoveColumnFilter: (columnId: string) => void
-  onClearPeriod: () => void
   onQuickFilterChange: (value: string) => void
   onFromFilterChange: (value: string) => void
   onToFilterChange: (value: string) => void
-  onFilterYearToDate: () => void
   onResetFilters: () => void
+  /** Like the reset, but with the whole time range instead of the default one. */
+  onShowAll: () => void
 }
 
 export type GridSavedViewControls<
@@ -68,13 +68,9 @@ export interface GridPageStateConfig<
   widthKey: string
   /** The server filter of the range and the quick filter, for pages that build it here. */
   buildWhere?: (filters: { from: string; to: string; term: string }) => TWhere | null
-  /** The range of "this year"; by default it stays open towards the future. */
-  yearToDate?: (now: Date) => { from: string; to: string }
 }
 
 const keepGridFilters = (model: Record<string, unknown>) => model
-
-const openYearToDate = (now: Date) => ({ from: yearStartKey(now), to: '' })
 
 /**
  * The URL-backed state of a grid page: quick filter, date range, grid filters and sort, the column
@@ -97,7 +93,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     storageLabel,
     buildWhere,
     widthKey,
-    yearToDate = openYearToDate,
   } = config
   useRememberedSearch(searchStorageKey, ignoredSearchParams)
   const [fullWidth, setFullWidth] = usePageFullWidth(widthKey)
@@ -142,11 +137,6 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
 
   const onFromFilterChange = useCallback((from: string) => writeUrl({ from }), [writeUrl])
   const onToFilterChange = useCallback((to: string) => writeUrl({ to }), [writeUrl])
-  const onFilterYearToDate = useCallback(
-    () => writeUrl(yearToDate(new Date())),
-    [writeUrl, yearToDate],
-  )
-  const onClearPeriod = useCallback(() => writeUrl({ from: '', to: '' }), [writeUrl])
   const onRemoveColumnFilter = useCallback(
     (columnId: string) => {
       const grid = Object.fromEntries(Object.entries(filterModel).filter(([id]) => id !== columnId))
@@ -159,6 +149,10 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   }, [])
 
   const onResetFilters = useCallback(() => {
+    showWrittenValue('')
+    writeUrl({ quick: '', grid: {} })
+  }, [showWrittenValue, writeUrl])
+  const onShowAll = useCallback(() => {
     showWrittenValue('')
     writeUrl({ quick: '', from: '', to: '', grid: {} })
   }, [showWrittenValue, writeUrl])
@@ -174,7 +168,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     }
     updateSearchParams((params) => {
       extra?.reset(params)
-      return url.write(params, { quick: '', from: '', to: '', grid: {}, sort: [] })
+      return url.write(params, { quick: '', from: DEFAULT_FROM, to: '', grid: {}, sort: [] })
     })
   }, [columnStorageKey, extra, showWrittenValue, storageLabel, updateSearchParams, url])
 
@@ -238,8 +232,16 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     reset: onResetTable,
   })
 
+  const narrowed =
+    urlQuickFilter.trim() !== '' ||
+    Object.keys(filterModel).length > 0 ||
+    toFilter !== '' ||
+    (fromFilter !== '' && fromFilter !== DEFAULT_FROM)
+
   return {
     where,
+    /** Whether anything but the default time range narrows the rows. */
+    narrowed,
     filterModel,
     sortModel,
     columnState,
@@ -253,12 +255,11 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       toFilter,
       columnFilterIds: Object.keys(filterModel),
       onRemoveColumnFilter,
-      onClearPeriod,
       onQuickFilterChange,
       onFromFilterChange,
       onToFilterChange,
-      onFilterYearToDate,
       onResetFilters,
+      onShowAll,
     } satisfies GridPageFilterControls,
     views,
   }

@@ -73,6 +73,36 @@ describe('migratePageStorage', () => {
     })
   })
 
+  describe('default time range', () => {
+    const viewKey = 'athlify.events.view.v1'
+    const searchKey = 'athlify.events.search.v1'
+
+    it.each([
+      [null, 'from='],
+      ['q=Lauf', 'q=Lauf&from='],
+      ['from=2026-01-01', 'from=2026-01-01'],
+    ])('keeps what a chosen view showed for the remembered filters %s', (search, expected) => {
+      localStorage.clear()
+      localStorage.setItem(viewKey, 'view-1')
+      if (search) localStorage.setItem(searchKey, search)
+
+      migratePageStorage()
+
+      expect(localStorage.getItem(searchKey)).toBe(expected)
+    })
+
+    it('starts everyone else on the default range, also a view chosen later', () => {
+      localStorage.clear()
+      localStorage.setItem(searchKey, 'q=Lauf')
+
+      migratePageStorage()
+      localStorage.setItem(viewKey, 'view-1')
+      migratePageStorage()
+
+      expect(localStorage.getItem(searchKey)).toBe('q=Lauf')
+    })
+  })
+
   it('does not stop the app when the storage fails', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked')

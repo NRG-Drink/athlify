@@ -17,10 +17,7 @@ export interface GridFilters {
   grid: GridFilterModel
 }
 
-/**
- * The stored payload of a grid's saved view; `extra` is the page-specific state that a page keeps
- * next to its grid (for example the chart selection).
- */
+/** A grid's saved view as stored; `extra` is the page's own state beside the grid. */
 export type GridSavedViewData<
   TColumnState extends GridColumnState = GridColumnState,
   TExtra = undefined,
@@ -72,6 +69,9 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
       if (item.pinned === 'left' || item.pinned === 'right' || item.pinned === null) {
         state.pinned = item.pinned
       }
+      if (item.flex === null || (typeof item.flex === 'number' && item.flex > 0)) {
+        state.flex = item.flex
+      }
       return [state as TColumnState]
     })
     return normalize(columns)
@@ -83,13 +83,12 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
     JSON.stringify(
       columns
         .filter(({ colId }) => columnIds.includes(colId))
-        .map(({ colId, width, hide, pinned }) => ({ colId, width, hide, pinned })),
+        .map(({ colId, width, hide, pinned, flex }) => ({ colId, width, hide, pinned, flex })),
     )
 
   return { parse, parseValue, serialize }
 }
 
-/** The stored form of a grid page's filters; `parseGrid` keeps the filters the grid knows. */
 export function createGridFiltersCodec(
   parseGrid: (raw: unknown) => GridFilterModel,
 ): ValueCodec<GridFilters> {

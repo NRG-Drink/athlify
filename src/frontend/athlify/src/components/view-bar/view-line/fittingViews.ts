@@ -1,7 +1,3 @@
-/**
- * The indexes of the views that fit into the line, in their order. The chosen view is always among
- * them, and at least one view is shown however narrow the line is.
- */
 export function fittingViews(
   widths: readonly number[],
   available: number,

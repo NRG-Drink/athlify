@@ -13,7 +13,6 @@ export const ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY = 'athlify.activities.calend
 
 type ReplaceParams = (params: URLSearchParams) => void
 
-/** The URL-backed activity filters of the calendar. */
 export function useActivityFilterState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,

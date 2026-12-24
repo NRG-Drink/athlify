@@ -41,7 +41,6 @@ export function parseDashboardLayout(raw: unknown): DashboardLayout {
 /** The table sort while the URL and a preset name none. */
 export const defaultDashboardSort: SortList = [{ colId: 'period', sort: 'desc' }]
 
-/** The default order is kept as an empty list, so it stays out of links and presets. */
 export function canonicalDashboardSort(sort: SortList): SortList {
   return stableStringify(sort) === stableStringify(defaultDashboardSort) ? [] : sort
 }
@@ -116,7 +115,6 @@ export function readDashboardUrl(params: URLSearchParams, today: Date): Dashboar
   }
 }
 
-/** Returns a copy of `params` with the filters and sort written and unrelated parameters kept. */
 export function writeDashboardUrl(
   params: URLSearchParams,
   { period, from, to, grouping, typeIds, tagIds, compare, layout }: DashboardViewFilters,

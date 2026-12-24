@@ -17,7 +17,6 @@ type GridToolbarProps = {
   actions?: ReactNode
 }
 
-/** Result count above a grid; its add button is the primary action of the page. */
 export function GridToolbar({
   namespace,
   resultCount,

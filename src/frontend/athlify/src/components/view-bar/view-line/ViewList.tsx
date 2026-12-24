@@ -4,18 +4,19 @@ import { useTranslation } from 'react-i18next'
 import { LuCopy, LuGripVertical, LuPencil, LuTrash2 } from 'react-icons/lu'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
+import { ViewKey } from './ViewKey'
 import { ViewNameField } from './ViewNameField'
 import { useViewOrder } from './useViewOrder'
+import type { useViewShortcuts } from './useViewShortcuts'
 
 interface ViewListProps {
   views: SavedViewControls<{ id: string; name: string }>
   /** Whether the keys 1 to 9 choose a view. */
-  shortcuts: { enabled: boolean; setEnabled: (enabled: boolean) => void }
+  shortcuts: ReturnType<typeof useViewShortcuts>
   /** Closes the popover around the list. */
   close: () => void
 }
 
-/** Every view of the page, "no view", and what can be done with the chosen one. */
 export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
@@ -37,11 +38,12 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
 
   const choose = (id: string) => andClose(() => views.onApply(id))
 
-  const row = (id: string, name: string) => (
+  const row = (id: string, name: string, place?: number) => (
     <Button
       size="sm"
       variant={id === views.selectedId ? 'subtle' : 'ghost'}
       aria-pressed={id === views.selectedId}
+      aria-keyshortcuts={place === undefined ? undefined : shortcuts.keyOf(place)}
       justifyContent="flex-start"
       flex="1"
       minW="0"
@@ -50,9 +52,10 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
       onClick={choose(id)}
     >
       {id !== '' && <TagDot id={id} />}
-      <Text as="span" truncate title={name}>
+      <Text as="span" flex="1" textAlign="start" truncate title={name}>
         {name}
       </Text>
+      {place !== undefined && <ViewKey place={place} enabled={shortcuts.enabled} />}
     </Button>
   )
 
@@ -70,7 +73,7 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
           <Box w="9" flexShrink="0" />
           {row('', t('savedViews.choose'))}
         </Flex>
-        {rows.map(({ id, name }) => (
+        {rows.map(({ id, name }, place) => (
           <Flex
             key={id}
             data-view-row={id}
@@ -104,7 +107,7 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
                 onClose={endRenaming}
               />
             ) : (
-              row(id, name)
+              row(id, name, place)
             )}
           </Flex>
         ))}

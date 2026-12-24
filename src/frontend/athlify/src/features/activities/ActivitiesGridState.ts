@@ -64,15 +64,15 @@ export const parseActivitiesColumnState = columnStateCodec.parse
 export const parseActivitiesColumnStateValue = columnStateCodec.parseValue
 export const serializeActivitiesColumnState = columnStateCodec.serialize
 
-/** Version 1 stored the query as the URL parameters of the page. */
 function readQueryPayload(data: unknown): ActivitiesSavedViewData | null {
   if (!isRecord(data) || typeof data.query !== 'string') return null
-  const query = parseActivityQuery(new URLSearchParams(data.query))
+  const params = new URLSearchParams(data.query)
+  const query = parseActivityQuery(params)
   const columns = parseActivitiesColumnStateValue(data.columns)
   return {
     filters: {
       quick: query.quickFilter,
-      from: query.fromFilter,
+      from: params.get('from') ?? '',
       to: query.toFilter,
       grid: activityFilterModel(query),
     },

@@ -33,7 +33,7 @@ export interface DashboardState {
   range: DateRange
   /** The range as stored in the URL, where a bound may be a relative date such as `now-7d`. */
   rangeInput: DateRange
-  /** The quick range that is active; undefined for a custom range. */
+  /** The rolling range a view or link names; undefined for a chosen time range. */
   period: Period | undefined
   grouping: Grouping
   /** Only the activity type and tag filters apply to the dashboard. */
@@ -50,7 +50,6 @@ export interface DashboardState {
 }
 
 export interface DashboardStateActions {
-  setPeriod: (period: Period) => void
   setFrom: (from: string) => void
   setTo: (to: string) => void
   setGrouping: (grouping: Grouping) => void
@@ -67,7 +66,6 @@ export interface DashboardStateActions {
   resetAll: () => void
 }
 
-/** The dashboard's filters and table sort, as read from and written to the URL. */
 export function useDashboardPageState(
   known?: KnownActivityIds,
 ): DashboardState & DashboardStateActions {
@@ -145,12 +143,6 @@ export function useDashboardPageState(
 
   return {
     ...state,
-    setPeriod: (period) =>
-      update((next) => {
-        next.set(DASHBOARD_PERIOD_PARAM, period)
-        next.delete(DASHBOARD_FROM_PARAM)
-        next.delete(DASHBOARD_TO_PARAM)
-      }),
     setFrom: (from) =>
       update((next) => {
         next.set(DASHBOARD_FROM_PARAM, from || ALL_SINCE)

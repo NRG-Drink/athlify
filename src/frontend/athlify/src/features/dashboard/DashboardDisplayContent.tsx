@@ -17,7 +17,6 @@ interface DashboardDisplayContentProps {
   display: DashboardDisplay
 }
 
-/** The display chip of the Dashboard: grouping, layout and the table columns. */
 export function DashboardDisplayContent({ state, display }: DashboardDisplayContentProps) {
   const { t } = useTranslation()
 

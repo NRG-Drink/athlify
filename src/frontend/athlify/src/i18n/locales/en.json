@@ -19,7 +19,6 @@
       "loadFailed": "The dashboard could not be loaded.",
       "filters": {
         "reset": "Reset filters",
-        "period": "Period",
         "periods": {
           "42d": "42 days",
           "ytd": "YTD",
@@ -232,7 +231,8 @@
       "date": "Date",
       "rangeFrom": "From",
       "rangeTo": "To",
-      "invalidDate": "Invalid date"
+      "invalidDate": "Invalid date",
+      "future": "This is in the future. Pick today or an earlier date."
     },
     "form": {
       "cancel": "Cancel",
@@ -658,8 +658,7 @@
         "bike": "Bike",
         "tag": "Tag",
         "wind": "Wind",
-        "done": "Done",
-        "reset": "Reset filters"
+        "done": "Done"
       },
       "gridFilter": {
         "type": "Filter type",
@@ -737,7 +736,8 @@
         "title": "No activities yet",
         "message": "Activities you enter or import will appear here.",
         "filteredTitle": "No matching activities",
-        "filteredMessage": "Adjust or reset the filters."
+        "filteredMessage": "Adjust the time range or the filters.",
+        "action": "Add first activity"
       },
       "add": {
         "open": "Add activity",
@@ -992,7 +992,9 @@
       "empty": {
         "title": "No measurements yet",
         "message": "Add your first measurement to see weight and body values over time.",
-        "action": "Add first measurement"
+        "action": "Add first measurement",
+        "filteredTitle": "No matching measurements",
+        "filteredMessage": "Adjust the time range or the filters."
       },
       "loadFailed": "Body stats could not be loaded.",
       "resultCount_one": "{{count}} measurement",
@@ -1102,6 +1104,13 @@
         "tags": "Keywords of the event, separated by commas.",
         "equipment": "The bike or gadget the event is about, for example a repair or a crash.",
         "description": "Your note on the event. Hover over long text to see all of it."
+      },
+      "empty": {
+        "title": "No events yet",
+        "message": "Record accidents, injuries, repairs, breaks or goals. They also show on the Dashboard.",
+        "action": "Add first event",
+        "filteredTitle": "No matching events",
+        "filteredMessage": "Adjust the time range or the filters."
       }
     },
     "trend": {
@@ -1158,7 +1167,11 @@
         "save": "“{{name}}” was saved.",
         "delete": "“{{name}}” was deleted."
       },
-      "numberKeys": "Number keys 1–9",
+      "numberKeys": "Quick switch with keys 1–9",
+      "switchDialog": {
+        "title": "Unsaved changes",
+        "description": "Save the changes to “{{name}}” before switching?"
+      },
       "moveView": "Move “{{name}}”",
       "reorderFailed": "The new order could not be saved."
     },
@@ -1331,10 +1344,11 @@
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
       "invalidDate": "Enter a valid date.",
-      "noRows": "No entries"
+      "noRows": "No entries",
+      "showAll": "Show all"
     },
     "viewBar": {
-      "period": "Period",
+      "period": "Time range",
       "filter": "Filter",
       "display": "Display",
       "none": "None",
@@ -1349,7 +1363,8 @@
       "until": "until {{date}}",
       "range": "{{from}} – {{to}}",
       "headerFilters": "Column filters",
-      "removeFilter": "Remove filter {{column}}"
+      "removeFilter": "Remove filter {{column}}",
+      "lastWeek": "Last 7 days"
     }
   }
 }

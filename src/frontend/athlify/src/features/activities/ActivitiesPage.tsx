@@ -1,17 +1,16 @@
-import { Button, Stack } from '@chakra-ui/react'
+import { Stack } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
 import { useTranslation } from 'react-i18next'
-import { LuBike, LuRotateCcw } from 'react-icons/lu'
-import { Page, PageEmptyState } from '../../components/Page'
+import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { PageActions } from '../../layouts/PageActions'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
-import { hasActivityFilters, knownIds, type FilterOption } from './activityFilters'
+import { knownIds, type FilterOption } from './activityFilters'
 import { activityFilterColumns } from './activityQuery'
 import { activitiesColumnLabelKeys, activitiesToolbarColumnIds } from './ActivitiesGridState'
 import { ActivityViewBarFilters } from './ActivityViewBarFilters'
@@ -109,13 +108,12 @@ interface ContentProps {
 }
 
 function ActivitiesContent({ fetchKey }: ContentProps) {
-  const { t } = useTranslation()
   const queryData = useLazyLoadQuery<ActivitiesPageQuery>(
     pageQuery,
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
-  useRefetchOnFocus(pageQuery)
+  const refetch = useRefetchOnFocus(pageQuery)
   const known = useMemo(
     () => ({ typeIds: knownIds(queryData.activityTypes), tagIds: knownIds(queryData.tags) }),
     [queryData.activityTypes, queryData.tags],
@@ -137,35 +135,6 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
   const hasMoreGadgets = queryData.gadgets?.pageInfo.hasNextPage ?? false
   const hasMoreTags = queryData.tags?.pageInfo.hasNextPage ?? false
   const latest = queryData.latest?.nodes?.[0]
-
-  const filtered =
-    hasActivityFilters(query.filters) ||
-    Object.keys(query.gridFilters).length > 0 ||
-    Boolean(query.quickFilter || query.fromFilter || query.toFilter)
-
-  const emptyMessage = useMemo(
-    () =>
-      filtered ? (
-        <PageEmptyState
-          icon={LuBike}
-          title={t('activities.empty.filteredTitle')}
-          message={t('activities.empty.filteredMessage')}
-          action={
-            <Button onClick={pageState.filters.onResetFilters}>
-              <LuRotateCcw aria-hidden />
-              {t('activities.filters.reset')}
-            </Button>
-          }
-        />
-      ) : (
-        <PageEmptyState
-          icon={LuBike}
-          title={t('activities.empty.title')}
-          message={t('activities.empty.message')}
-        />
-      ),
-    [filtered, pageState.filters.onResetFilters, t],
-  )
 
   return (
     <Stack gap="4">
@@ -216,7 +185,10 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         resetTableVersion={pageState.resetTableVersion}
         onColumnStateChange={pageState.onColumnStateChange}
         latestTypeId={latest?.type?.id}
-        emptyMessage={emptyMessage}
+        filtered={pageState.narrowed || latest !== undefined}
+        onShowAll={pageState.filters.onShowAll}
+        onAddedOrRemoved={refetch}
+        viewChosen={pageState.views.selectedId !== ''}
       />
     </Stack>
   )

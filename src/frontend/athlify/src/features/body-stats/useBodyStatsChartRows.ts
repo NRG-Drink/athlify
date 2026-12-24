@@ -55,12 +55,6 @@ function toRows(rows: readonly Row[]): BodyRow[] {
 
 const NOTHING_LOADED: LoadResult = { status: 'loading', rows: [], fields: [] }
 
-/**
- * Every measurement that matches the table's filters, oldest first, with the values of `fields`.
- * The dates always load: the chart's grouping and the grid's period column come from them. Loads
- * again when the filters or `refreshKey` change or a field is missing; while `fields` is undefined,
- * nothing loads.
- */
 export function useBodyStatsChartRows(
   where: BodyStatsFilterInput | null,
   fields: readonly BodyMetricKey[] | undefined,

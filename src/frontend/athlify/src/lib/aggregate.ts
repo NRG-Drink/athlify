@@ -161,7 +161,6 @@ export function aggregateActivities(
     }))
 }
 
-/** One bucket per period that has measurements, oldest first; each metric is the mean of its values. */
 export function aggregateBodyStats(
   rows: readonly BodyRow[],
   grouping: ChartGrouping,
