@@ -874,7 +874,8 @@
         },
         "errors": {
           "createFailed": "Zusammenführen fehlgeschlagen. Bitte versuche es nochmals.",
-          "saveFailed": "Der Merge konnte nicht geändert werden. Bitte versuche es nochmals."
+          "saveFailed": "Der Merge konnte nicht geändert werden. Bitte versuche es nochmals.",
+          "loadFailed": "Die ursprünglichen Aktivitäten konnten nicht geladen werden."
         },
         "filter": {
           "merged": "Zusammengeführt",

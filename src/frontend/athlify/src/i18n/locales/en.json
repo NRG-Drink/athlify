@@ -874,7 +874,8 @@
         },
         "errors": {
           "createFailed": "Merging failed. Please try again.",
-          "saveFailed": "Could not change the merge. Please try again."
+          "saveFailed": "Could not change the merge. Please try again.",
+          "loadFailed": "The original activities could not be loaded."
         },
         "filter": {
           "merged": "Merged",

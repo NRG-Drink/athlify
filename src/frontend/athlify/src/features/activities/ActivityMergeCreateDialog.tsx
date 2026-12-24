@@ -1,9 +1,12 @@
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react'
-import { Suspense } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { FormDialog } from '../../components/FormDialog'
+import { LoadingIndicator } from '../../components/Page'
+import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFormat } from '../../i18n/useFormat'
+import { useFetchKey } from '../../relay/useFetchKey'
 import type { ActivityMergeCreateDialogQuery } from './__generated__/ActivityMergeCreateDialogQuery.graphql'
 import type { ActivityRow } from './ActivitiesGridTypes'
 import { formatDuration, formatOptionalNumber } from './activityFormatting'
@@ -54,25 +57,47 @@ type MergeCreateDialogProps = {
 
 /** Shows the merged activity as it will be created and saves nothing until the user confirms. */
 export function ActivityMergeCreateDialog(props: MergeCreateDialogProps) {
+  const { t } = useTranslation()
+  const [fetchKey, retry] = useFetchKey()
   const mergedIds = props.activities.filter((row) => row.source === 'MERGED').map(({ id }) => id)
   if (mergedIds.length === 0) {
     return <MergePreview {...props} originals={props.activities} flat={false} />
   }
+  const frame = (state: ReactNode) => (
+    <FormDialog
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      title={t('activities.merge.create.title')}
+      submitLabel={t('activities.merge.create.submit')}
+      busy={false}
+      submitDisabled
+      onSubmit={props.onSubmit}
+      size="xl"
+    >
+      {state}
+    </FormDialog>
+  )
   return (
-    <Suspense fallback={null}>
-      <MergePreviewWithOriginals {...props} mergedIds={mergedIds} />
-    </Suspense>
+    <QueryBoundary
+      onRetry={retry}
+      fallback={frame(<LoadingIndicator />)}
+      errorFrame={frame}
+      errorMessage={t('activities.merge.errors.loadFailed')}
+    >
+      <MergePreviewWithOriginals {...props} mergedIds={mergedIds} fetchKey={fetchKey} />
+    </QueryBoundary>
   )
 }
 
 function MergePreviewWithOriginals({
   mergedIds,
+  fetchKey,
   ...props
-}: MergeCreateDialogProps & { mergedIds: string[] }) {
+}: MergeCreateDialogProps & { mergedIds: string[]; fetchKey: number }) {
   const data = useLazyLoadQuery<ActivityMergeCreateDialogQuery>(
     originalsQuery,
     { ids: mergedIds },
-    { fetchPolicy: 'network-only' },
+    { fetchKey, fetchPolicy: 'network-only' },
   )
   const flattened = data.nodes.flatMap((node) => node?.mergedActivities ?? [])
   const plain = props.activities.filter((row) => row.source !== 'MERGED')

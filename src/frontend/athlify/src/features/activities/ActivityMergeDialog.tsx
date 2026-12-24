@@ -1,13 +1,24 @@
 import { Box, Button, Dialog, Flex, Portal, Stack, Text } from '@chakra-ui/react'
 import type { CellValueChangedEvent, ColDef, GridApi, ICellRendererParams } from 'ag-grid-community'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { LuMaximize2, LuMinimize2, LuRotateCcw, LuUnlink, LuX } from 'react-icons/lu'
 import { useFittedGridHeight } from '../../components/ag-grid/useFittedGridHeight'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { LoadingIndicator } from '../../components/Page'
+import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFormat } from '../../i18n/useFormat'
+import { useFetchKey } from '../../relay/useFetchKey'
 import type { ActivityMergeDialogQuery } from './__generated__/ActivityMergeDialogQuery.graphql'
 import type { ActivityRow } from './ActivitiesGridTypes'
 import { useActivityMergeMutations } from './useActivityMergeMutations'
@@ -123,11 +134,90 @@ const originalColDef = { resizable: true, minWidth: 100 }
 /** A table of the original activities of a merged activity, with adding, removing, resetting and splitting. */
 export function ActivityMergeDialog(props: ActivityMergeDialogProps) {
   if (!props.mergedId) return null
-  return (
-    <Suspense fallback={null}>
-      <ActivityMergeDialogContent key={props.mergedId} {...props} mergedId={props.mergedId} />
-    </Suspense>
+  return <ActivityMergeDialogFrame key={props.mergedId} {...props} mergedId={props.mergedId} />
+}
+
+/** The dialog itself, which stays open while the originals load or could not be loaded. */
+function ActivityMergeDialogFrame(props: ActivityMergeDialogProps & { mergedId: string }) {
+  const { t } = useTranslation()
+  const [fetchKey, retry] = useFetchKey()
+  const [fullscreen, setFullscreen] = useState(false)
+  const gridApiRef = useRef<GridApi<ActivityRow> | null>(null)
+  const [content, setContent] = useState<HTMLDivElement | null>(null)
+  const mutations = useActivityMergeMutations()
+  const withoutOriginals = (state: ReactNode) => (
+    <>
+      <Dialog.Header>
+        <Dialog.Title>{t('activities.merge.detail.title')}</Dialog.Title>
+      </Dialog.Header>
+      <Dialog.Body pb="6">{state}</Dialog.Body>
+      <Dialog.CloseTrigger asChild>
+        <Button size="xs" variant="ghost" aria-label={t('activities.merge.detail.close')}>
+          <LuX aria-hidden />
+        </Button>
+      </Dialog.CloseTrigger>
+    </>
   )
+
+  return (
+    <Dialog.Root
+      open
+      onEscapeKeyDown={(event) => {
+        const api = gridApiRef.current
+        const cell = api?.getEditingCells()[0]
+        if (!api || !cell?.column) return
+        event.preventDefault()
+        api.stopEditing(true)
+        api.setFocusedCell(cell.rowIndex, cell.column, cell.rowPinned)
+      }}
+      onOpenChange={(details) => {
+        if (!mutations.isSaving && !details.open) props.onClose()
+      }}
+      placement={{ base: 'bottom', sm: 'center' }}
+      motionPreset="slide-in-bottom"
+      scrollBehavior="inside"
+      size={fullscreen ? 'full' : { mdDown: 'full', md: 'cover' }}
+    >
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content
+            ref={setContent}
+            colorPalette="brand"
+            height="auto"
+            maxH={fullscreen ? '100dvh' : { base: '100dvh', md: 'calc(100dvh - 5rem)' }}
+          >
+            <QueryBoundary
+              onRetry={retry}
+              fallback={withoutOriginals(<LoadingIndicator />)}
+              errorFrame={withoutOriginals}
+              errorMessage={t('activities.merge.errors.loadFailed')}
+            >
+              <ActivityMergeDialogContent
+                {...props}
+                loadKey={fetchKey}
+                fullscreen={fullscreen}
+                onToggleFullscreen={() => setFullscreen((value) => !value)}
+                gridApiRef={gridApiRef}
+                dialogElement={content}
+                mutations={mutations}
+              />
+            </QueryBoundary>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  )
+}
+
+type ActivityMergeDialogContentProps = ActivityMergeDialogProps & {
+  mergedId: string
+  loadKey: number
+  fullscreen: boolean
+  onToggleFullscreen: () => void
+  gridApiRef: RefObject<GridApi<ActivityRow> | null>
+  dialogElement: HTMLDivElement | null
+  mutations: ReturnType<typeof useActivityMergeMutations>
 }
 
 function ActivityMergeDialogContent({
@@ -138,24 +228,26 @@ function ActivityMergeDialogContent({
   onClose,
   onChanged,
   onRowsGone,
-}: ActivityMergeDialogProps & { mergedId: string }) {
+  loadKey,
+  fullscreen,
+  onToggleFullscreen,
+  gridApiRef,
+  dialogElement,
+  mutations,
+}: ActivityMergeDialogContentProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const [fetchKey, setFetchKey] = useState(0)
+  const [changeCount, setChangeCount] = useState(0)
   const data = useLazyLoadQuery<ActivityMergeDialogQuery>(
     dialogQuery,
     { id: mergedId },
-    { fetchKey, fetchPolicy: 'network-only' },
+    { fetchKey: `${loadKey}:${changeCount}`, fetchPolicy: 'network-only' },
   )
   const merged = data.node?.__typename === 'Activity' ? data.node : null
-  const [fullscreen, setFullscreen] = useState(false)
   const { containerRef, gridRef, fixedHeight } = useFittedGridHeight(
     `${merged?.mergedActivities.length ?? 0}:${fullscreen}`,
   )
   const [confirming, setConfirming] = useState<'split' | 'reset' | null>(null)
-  const gridApi = useRef<GridApi<ActivityRow> | null>(null)
-  const [content, setContent] = useState<HTMLDivElement | null>(null)
-  const mutations = useActivityMergeMutations()
   const parentRows = useMemo<ActivityRow[] | undefined>(
     () => (merged ? [{ ...merged }] : undefined),
     [merged],
@@ -170,8 +262,13 @@ function ActivityMergeDialogContent({
     if (missing) onClose()
   }, [missing, onClose])
 
+  const focusDialogIfFocusLeft = () => {
+    if (document.activeElement === document.body) dialogElement?.focus()
+  }
+  useEffect(focusDialogIfFocusLeft, [dialogElement])
+
   const refresh = () => {
-    setFetchKey((key) => key + 1)
+    startTransition(() => setChangeCount((count) => count + 1))
     onChanged()
   }
 
@@ -234,145 +331,114 @@ function ActivityMergeDialogContent({
 
   return (
     <>
-      <Dialog.Root
-        open
-        onEscapeKeyDown={(event) => {
-          const api = gridApi.current
-          const cell = api?.getEditingCells()[0]
-          if (!api || !cell?.column) return
-          event.preventDefault()
-          api.stopEditing(true)
-          api.setFocusedCell(cell.rowIndex, cell.column, cell.rowPinned)
+      <Dialog.Header
+        display="grid"
+        gridTemplateColumns={{ base: 'minmax(0, 1fr) auto', md: '1fr auto 1fr' }}
+        gridTemplateAreas={{
+          base: '"title window" "actions actions"',
+          md: '"title actions window"',
         }}
-        onOpenChange={(details) => {
-          if (!mutations.isSaving && !details.open) onClose()
-        }}
-        placement={{ base: 'bottom', sm: 'center' }}
-        motionPreset="slide-in-bottom"
-        scrollBehavior="inside"
-        size={fullscreen ? 'full' : { mdDown: 'full', md: 'cover' }}
+        alignItems="center"
+        gap="3"
       >
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content
-              ref={setContent}
-              colorPalette="brand"
-              height="auto"
-              maxH={fullscreen ? '100dvh' : { base: '100dvh', md: 'calc(100dvh - 5rem)' }}
+        <Dialog.Title gridArea="title">{t('activities.merge.detail.title')}</Dialog.Title>
+        <Flex
+          gridArea="actions"
+          gap="2"
+          wrap="wrap"
+          justifyContent={{ base: 'flex-start', md: 'center' }}
+        >
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={addable.length === 0 || mutations.isSaving}
+            onClick={() =>
+              mutations.add(
+                mergedId,
+                addable.map(({ id }) => id),
+                {
+                  onSuccess: () => {
+                    onRowsGone(addable.map((row) => row.id))
+                    refresh()
+                  },
+                },
+              )
+            }
+          >
+            {t('activities.merge.detail.addSelected', { count: addable.length })}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={mutations.isSaving}
+            onClick={() => setConfirming('reset')}
+          >
+            <LuRotateCcw aria-hidden />
+            {t('activities.merge.reset.action')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            colorPalette="red"
+            disabled={mutations.isSaving}
+            onClick={() => setConfirming('split')}
+          >
+            <LuUnlink aria-hidden />
+            {t('activities.merge.split.action')}
+          </Button>
+        </Flex>
+        <Flex gridArea="window" gap="1" justifyContent="flex-end">
+          <Button
+            size="xs"
+            variant="ghost"
+            hideBelow="md"
+            aria-pressed={fullscreen}
+            aria-label={t(
+              fullscreen
+                ? 'activities.merge.detail.exitFullscreen'
+                : 'activities.merge.detail.fullscreen',
+            )}
+            onClick={onToggleFullscreen}
+          >
+            {fullscreen ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
+          </Button>
+          <Dialog.ActionTrigger asChild>
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={mutations.isSaving}
+              aria-label={t('activities.merge.detail.close')}
             >
-              <Dialog.Header
-                display="grid"
-                gridTemplateColumns={{ base: 'minmax(0, 1fr) auto', md: '1fr auto 1fr' }}
-                gridTemplateAreas={{
-                  base: '"title window" "actions actions"',
-                  md: '"title actions window"',
-                }}
-                alignItems="center"
-                gap="3"
-              >
-                <Dialog.Title gridArea="title">{t('activities.merge.detail.title')}</Dialog.Title>
-                <Flex
-                  gridArea="actions"
-                  gap="2"
-                  wrap="wrap"
-                  justifyContent={{ base: 'flex-start', md: 'center' }}
-                >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={addable.length === 0 || mutations.isSaving}
-                    onClick={() =>
-                      mutations.add(
-                        mergedId,
-                        addable.map(({ id }) => id),
-                        {
-                          onSuccess: () => {
-                            onRowsGone(addable.map((row) => row.id))
-                            refresh()
-                          },
-                        },
-                      )
-                    }
-                  >
-                    {t('activities.merge.detail.addSelected', { count: addable.length })}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={mutations.isSaving}
-                    onClick={() => setConfirming('reset')}
-                  >
-                    <LuRotateCcw aria-hidden />
-                    {t('activities.merge.reset.action')}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    colorPalette="red"
-                    disabled={mutations.isSaving}
-                    onClick={() => setConfirming('split')}
-                  >
-                    <LuUnlink aria-hidden />
-                    {t('activities.merge.split.action')}
-                  </Button>
-                </Flex>
-                <Flex gridArea="window" gap="1" justifyContent="flex-end">
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    hideBelow="md"
-                    aria-pressed={fullscreen}
-                    aria-label={t(
-                      fullscreen
-                        ? 'activities.merge.detail.exitFullscreen'
-                        : 'activities.merge.detail.fullscreen',
-                    )}
-                    onClick={() => setFullscreen((value) => !value)}
-                  >
-                    {fullscreen ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
-                  </Button>
-                  <Dialog.ActionTrigger asChild>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      disabled={mutations.isSaving}
-                      aria-label={t('activities.merge.detail.close')}
-                    >
-                      <LuX aria-hidden />
-                    </Button>
-                  </Dialog.ActionTrigger>
-                </Flex>
-              </Dialog.Header>
-              <Dialog.Body ref={containerRef} overflow={{ base: 'auto', md: 'hidden' }} minH="0">
-                <Stack gap="3">
-                  <Text textStyle="sm" color="fg.muted">
-                    {t('activities.merge.detail.description')}
-                  </Text>
-                  <Box ref={gridRef}>
-                    <AgGridTable<ActivityRow>
-                      ariaLabel={t('activities.merge.detail.members')}
-                      height={fixedHeight === null ? 'auto' : `${fixedHeight}px`}
-                      domLayout={fixedHeight === null ? 'autoHeight' : 'normal'}
-                      busy={mutations.isSaving}
-                      rowData={originals}
-                      pinnedTopRowData={parentRows}
-                      columnDefs={originalColumns}
-                      getRowId={({ data: row }) => row.id}
-                      defaultColDef={originalColDef}
-                      onCellValueChanged={onCellValueChanged}
-                      popupParent={content}
-                      onGridReady={({ api }) => {
-                        gridApi.current = api
-                      }}
-                    />
-                  </Box>
-                </Stack>
-              </Dialog.Body>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
+              <LuX aria-hidden />
+            </Button>
+          </Dialog.ActionTrigger>
+        </Flex>
+      </Dialog.Header>
+      <Dialog.Body ref={containerRef} overflow={{ base: 'auto', md: 'hidden' }} minH="0">
+        <Stack gap="3">
+          <Text textStyle="sm" color="fg.muted">
+            {t('activities.merge.detail.description')}
+          </Text>
+          <Box ref={gridRef}>
+            <AgGridTable<ActivityRow>
+              ariaLabel={t('activities.merge.detail.members')}
+              height={fixedHeight === null ? 'auto' : `${fixedHeight}px`}
+              domLayout={fixedHeight === null ? 'autoHeight' : 'normal'}
+              busy={mutations.isSaving}
+              rowData={originals}
+              pinnedTopRowData={parentRows}
+              columnDefs={originalColumns}
+              getRowId={({ data: row }) => row.id}
+              defaultColDef={originalColDef}
+              onCellValueChanged={onCellValueChanged}
+              popupParent={dialogElement}
+              onGridReady={({ api }) => {
+                gridApiRef.current = api
+              }}
+            />
+          </Box>
+        </Stack>
+      </Dialog.Body>
       <ConfirmDialog
         open={confirming === 'split'}
         onOpenChange={(open) => !open && setConfirming(null)}

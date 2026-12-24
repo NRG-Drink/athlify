@@ -462,4 +462,71 @@ describe('merging activities in the table', () => {
 
     expect(await mergeButton(0)).toBeInTheDocument()
   })
+
+  const failingUntilRepaired = (failing: string, nodes: Activity[], success: unknown) => {
+    const server = {
+      repaired: false,
+      handler: (operation: string) => {
+        if (operation !== failing) return handlerFor(nodes)(operation)
+        return server.repaired ? success : { data: null, errors: [{ message: 'boom' }] }
+      },
+    }
+    return server
+  }
+
+  it('offers a retry in the originals dialog when they cannot be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    showColumns('merge', 'date')
+    const server = failingUntilRepaired(DETAIL, [merged], detail)
+    const { user } = page(server.handler)
+
+    const dialog = await openOriginals(user)
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Die ursprünglichen Aktivitäten konnten nicht geladen werden.',
+    )
+    server.repaired = true
+    await user.click(within(dialog).getByRole('button', { name: 'Erneut versuchen' }))
+
+    expect((await within(dialog).findAllByText(/Teil eins/)).length).toBeGreaterThan(0)
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+  })
+
+  it('offers a retry in the merge preview when the originals cannot be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    showColumns('merge', 'date')
+    const originals = [original('original-1', 'Teil eins')]
+    const server = failingUntilRepaired('ActivityMergeCreateDialogQuery', [merged, other], {
+      data: { nodes: [{ __typename: 'Activity', id: merged.id, mergedActivities: originals }] },
+    })
+    const { user } = page(server.handler)
+
+    await tickBoth(user)
+    await user.click(screen.getByRole('button', { name: 'Merge (2)' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Merge speichern' })).toBeDisabled()
+    server.repaired = true
+    await user.click(within(dialog).getByRole('button', { name: 'Erneut versuchen' }))
+
+    expect(
+      (await within(await screen.findByRole('dialog')).findAllByText(/Teil eins/)).length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('returns the focus to the originals button when the dialog is closed', async () => {
+    showColumns('merge', 'date')
+    const { user } = page(handlerFor([merged]))
+    const [button] = await screen.findAllByRole('button', {
+      name: 'Ursprüngliche Aktivitäten anzeigen',
+    })
+
+    await user.click(button)
+    await within(await screen.findByRole('dialog')).findAllByText(/Teil eins/)
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAccessibleName('Ursprüngliche Aktivitäten anzeigen'),
+    )
+  })
 })
