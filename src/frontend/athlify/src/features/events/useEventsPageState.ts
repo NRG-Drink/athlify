@@ -6,7 +6,7 @@ import {
   type GridSavedViewControls,
 } from '../../components/ag-grid/useGridPageState'
 import { useCallback } from 'react'
-import { localDateKey } from '../../lib/period'
+import { localDateKey, resolveDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
@@ -20,10 +20,10 @@ export type EventsSavedViewControls = GridSavedViewControls<EventsColumnState>
 
 export function toGraphQLDate(dateString: string): string | undefined {
   if (!dateString) return undefined
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString
+  const key = resolveDateKey(dateString)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) return key
 
-  const date = new Date(dateString)
-  return localDateKey(date)
+  return localDateKey(new Date(key))
 }
 
 function buildEventsWhere({

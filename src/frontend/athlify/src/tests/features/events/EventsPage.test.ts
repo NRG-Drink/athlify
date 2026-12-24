@@ -29,6 +29,16 @@ describe('EventsPage grid type filter', () => {
     }
   })
 
+  it('resolves a relative date before it reaches the server', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 10, 15))
+    try {
+      expect(toGraphQLDate('now-7d')).toBe('2026-10-03')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('sends selected event types to the server while retaining other filters', () => {
     const baseWhere = { name: { contains: 'service' } }
     const query = getGridQuery([], { type: { values: ['REPAIR', 'GOAL'] } }, baseWhere)
