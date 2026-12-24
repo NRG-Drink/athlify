@@ -463,7 +463,13 @@ describe('merging activities in the table', () => {
     expect(await mergeButton(0)).toBeInTheDocument()
   })
 
+  /** React reports a load error it recovers from as a window error, which fails the whole run. */
+  const ignoreRecoveredError = (event: ErrorEvent) => event.preventDefault()
+  afterEach(() => window.removeEventListener('error', ignoreRecoveredError))
+
   const failingUntilRepaired = (failing: string, nodes: Activity[], success: unknown) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    window.addEventListener('error', ignoreRecoveredError)
     const server = {
       repaired: false,
       handler: (operation: string) => {
@@ -475,7 +481,6 @@ describe('merging activities in the table', () => {
   }
 
   it('offers a retry in the originals dialog when they cannot be loaded', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
     showColumns('merge', 'date')
     const server = failingUntilRepaired(DETAIL, [merged], detail)
     const { user } = page(server.handler)
@@ -492,7 +497,6 @@ describe('merging activities in the table', () => {
   })
 
   it('offers a retry in the merge preview when the originals cannot be loaded', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
     showColumns('merge', 'date')
     const originals = [original('original-1', 'Teil eins')]
     const server = failingUntilRepaired('ActivityMergeCreateDialogQuery', [merged, other], {
