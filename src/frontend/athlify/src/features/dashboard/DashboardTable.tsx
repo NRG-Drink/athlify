@@ -37,6 +37,7 @@ import type { TableScroll, TableSync } from './useTableSync'
 export interface DashboardTableProps {
   /** Undefined while loading. */
   rows: DashboardTableRow[] | undefined
+  busy: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Key of the row that matches the bucket hovered in a chart or in another table. */
@@ -106,6 +107,7 @@ const FILL_CONTENT_STYLE = {
 /** One row per bucket with activities, body values, fitness and events; columns can be hidden and resized. */
 export function DashboardTable({
   rows,
+  busy,
   open,
   onOpenChange,
   activeKey,
@@ -283,6 +285,7 @@ export function DashboardTable({
                     ariaLabel={t('dashboard.table.caption')}
                     height={fill ? '100%' : 'clamp(20rem, 60dvh, 36rem)'}
                     rowData={rows}
+                    busy={busy}
                     columnDefs={columnDefs}
                     defaultColDef={defaultColDef}
                     getRowId={({ data }) => data.key}

@@ -23,6 +23,8 @@ export const DASHBOARD_CHART_HEIGHT = 240
 interface DashboardMetricCardProps {
   title: string
   status: 'loading' | 'failed' | 'ready'
+  /** The shown content is out of date and about to be replaced. */
+  busy?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   onRetry: () => void
@@ -39,6 +41,7 @@ interface DashboardMetricCardProps {
 export function DashboardMetricCard({
   title,
   status,
+  busy,
   open,
   onOpenChange,
   onRetry,
@@ -142,7 +145,15 @@ export function DashboardMetricCard({
               />
             )}
 
-            {status === 'ready' && chartDrawn && children}
+            {status === 'ready' && chartDrawn && (
+              <Box
+                aria-busy={busy || undefined}
+                opacity={busy ? 0.6 : undefined}
+                transition="opacity 0.15s"
+              >
+                {children}
+              </Box>
+            )}
           </Stack>
         </Collapsible.Content>
       </Box>

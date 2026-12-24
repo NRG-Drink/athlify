@@ -40,6 +40,8 @@ export interface DashboardRangeResult {
   range: DateRange
   activities: Source
   bodyStats: Pick<Source, 'status' | 'retry'>
+  /** The shown data belongs to an earlier range or filter while the new one loads. */
+  refreshing: boolean
   /** The measurements that the loaded rows hold values for. */
   loadedBodyFields: readonly BodyMetricKey[]
   events: Pick<Source, 'status' | 'retry'>
@@ -101,6 +103,7 @@ export function useDashboardRange({
     range: viewRange,
     activities,
     bodyStats,
+    refreshing: activities.refreshing || bodyStats.refreshing || events.refreshing,
     loadedBodyFields,
     events,
     view,

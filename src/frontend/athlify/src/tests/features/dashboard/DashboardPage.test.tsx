@@ -370,6 +370,32 @@ describe('DashboardPage', () => {
     expect(table).toHaveAttribute('aria-expanded', 'true')
   })
 
+  it('marks the data of the previous range as busy until the new range has loaded', async () => {
+    let release: (() => void) | undefined
+    const loaded = handler()
+    const { router } = renderWithRelay(
+      <DashboardPage />,
+      (operation, variables) => {
+        const response = loaded(operation, variables)
+        if (operation !== EVENTS || !JSON.stringify(variables).includes('2026-10-01')) {
+          return response
+        }
+        return new Promise((resolve) => (release = () => resolve(response)))
+      },
+      { path },
+    )
+    const grid = await screen.findByRole('grid')
+    expect(grid.closest('[aria-busy]')).toBeNull()
+
+    await router.navigate('/?from=2026-10-01&to=2026-11-30&group=week')
+
+    await waitFor(() =>
+      expect(screen.getByRole('grid').closest('[aria-busy="true"]')).not.toBeNull(),
+    )
+    release?.()
+    await waitFor(() => expect(screen.getByRole('grid').closest('[aria-busy]')).toBeNull())
+  })
+
   it('hides the chart panel and remembers it in the browser', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')

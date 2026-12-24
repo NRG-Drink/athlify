@@ -263,10 +263,11 @@ export function useSource<R, T>(
   request: R | undefined,
   load: (environment: Environment, request: R) => Promise<T>,
   refreshKey: number,
-): LoadState<T> & { retry: () => void } {
+): LoadState<T> & { refreshing: boolean; retry: () => void } {
   const environment = useRelayEnvironment()
   const [retryCount, setRetryCount] = useState(0)
   const [result, setResult] = useState<LoadState<T>>({ status: 'loading' })
+  const [loadedKey, setLoadedKey] = useState<string>()
   const requestKey = request === undefined ? undefined : JSON.stringify(request)
 
   useEffect(() => {
@@ -274,11 +275,15 @@ export function useSource<R, T>(
     let cancelled = false
     load(environment, JSON.parse(requestKey) as R).then(
       (data) => {
-        if (!cancelled) setResult({ status: 'ready', data })
+        if (cancelled) return
+        setLoadedKey(requestKey)
+        setResult({ status: 'ready', data })
       },
       (error) => {
         console.error('Could not load the dashboard.', error)
-        if (!cancelled) setResult({ status: 'failed' })
+        if (cancelled) return
+        setLoadedKey(requestKey)
+        setResult({ status: 'failed' })
       },
     )
     return () => {
@@ -290,7 +295,9 @@ export function useSource<R, T>(
     setResult({ status: 'loading' })
     setRetryCount((count) => count + 1)
   }, [])
-  return { ...(requestKey === undefined ? LOADING : result), retry }
+  const shown = requestKey === undefined ? LOADING : result
+  const refreshing = shown.status !== 'loading' && loadedKey !== requestKey
+  return { ...shown, refreshing, retry }
 }
 
 const LOADING = { status: 'loading' } as const

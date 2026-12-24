@@ -141,6 +141,7 @@ export function DashboardPanel({
     !dataFailed && (
       <DashboardTable
         rows={result.tableRows}
+        busy={result.refreshing}
         open={preferences.cardsOpen.table}
         onOpenChange={(open) => setCardOpen('table', open)}
         activeKey={activeKey}
