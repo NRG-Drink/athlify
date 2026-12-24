@@ -111,6 +111,8 @@ type ActivityMergeDialogProps = {
   onClose: () => void
   /** The merge changed on the server, so the table reloads its rows. */
   onChanged: () => void
+  /** Called with the activities that are no longer rows of their own. */
+  onRowsGone: (ids: readonly string[]) => void
 }
 
 const hiddenColumns = new Set(['merge', 'actions', 'name'])
@@ -135,6 +137,7 @@ function ActivityMergeDialogContent({
   onCellValueChanged,
   onClose,
   onChanged,
+  onRowsGone,
 }: ActivityMergeDialogProps & { mergedId: string }) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -173,6 +176,7 @@ function ActivityMergeDialogContent({
   }
 
   const finish = () => {
+    onRowsGone([mergedId])
     onChanged()
     onClose()
   }
@@ -282,7 +286,12 @@ function ActivityMergeDialogContent({
                       mutations.add(
                         mergedId,
                         addable.map(({ id }) => id),
-                        { onSuccess: refresh },
+                        {
+                          onSuccess: () => {
+                            onRowsGone(addable.map((row) => row.id))
+                            refresh()
+                          },
+                        },
                       )
                     }
                   >

@@ -24,6 +24,7 @@ const RESET = 'useActivityMergeMutationsResetMutation'
 const REMOVE = 'useActivityMergeMutationsRemoveMutation'
 const SPLIT = 'useActivityMergeMutationsSplitMutation'
 const DETAIL = 'ActivityMergeDialogQuery'
+const DELETE = 'useActivityMutationsDeleteMutation'
 
 type Activity = Record<string, unknown> & { id: string }
 
@@ -401,5 +402,64 @@ describe('merging activities in the table', () => {
 
     const confirm = await screen.findByRole('alertdialog')
     expect(confirm).toHaveTextContent('ursprünglichen Aktivitäten werden ebenfalls gelöscht')
+  })
+
+  const mergeButton = (count: number) =>
+    screen.findByRole('button', { name: `Merge (${count})`, hidden: true })
+
+  const tickBoth = async (user: ReturnType<typeof page>['user']) => {
+    for (const index of [0, 1]) {
+      await user.click((await checkboxes())[index])
+      await mergeButton(index + 1)
+    }
+  }
+
+  it('unticks a deleted activity', async () => {
+    showColumns('actions', 'merge', 'date')
+    const { user } = page(
+      handlerFor([base, other], { [DELETE]: { data: { deleteActivity: base.id } } }),
+    )
+
+    await tickBoth(user)
+    const [remove] = await screen.findAllByRole('button', { name: 'Löschen' })
+    await user.click(remove)
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Löschen' }),
+    )
+
+    expect(await mergeButton(1)).toBeInTheDocument()
+  })
+
+  it('unticks the activities that were added to a merge', async () => {
+    showColumns('merge', 'date')
+    const { user } = page(
+      handlerFor([merged, other], {
+        [ADD]: { data: { addActivitiesToMerge: { __typename: 'Activity', id: merged.id } } },
+      }),
+    )
+
+    await user.click((await checkboxes())[1])
+    await mergeButton(1)
+    const dialog = await openOriginals(user)
+    await user.click(
+      await within(dialog).findByRole('button', { name: 'Ausgewählte Aktivität hinzufügen' }),
+    )
+
+    expect(await mergeButton(0)).toBeInTheDocument()
+  })
+
+  it('unticks a merged activity that was split', async () => {
+    showColumns('merge', 'date')
+    const { user } = page(handlerFor([merged], { [SPLIT]: { data: { splitActivity: merged.id } } }))
+
+    await user.click((await checkboxes())[0])
+    await mergeButton(1)
+    const dialog = await openOriginals(user)
+    await user.click(await within(dialog).findByRole('button', { name: 'Merge aufteilen' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Aufteilen' }),
+    )
+
+    expect(await mergeButton(0)).toBeInTheDocument()
   })
 })
