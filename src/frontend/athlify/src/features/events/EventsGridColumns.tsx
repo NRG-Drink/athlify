@@ -52,7 +52,7 @@ type EventsColumnOptions = {
   isDeleting: boolean
   isUpdating: boolean
   pinnedEventIds: ReadonlySet<string>
-  onDelete: (id: string) => void
+  onDelete: (row: EventsRow) => void
   onTogglePin: (row: EventsRow) => void
   types: readonly EventTypeRecord[]
   onCreateType: (name: string, onCreated: (id: string) => void) => void
@@ -123,6 +123,10 @@ export function createEventsColumnDefs({
       cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => {
         if (!data) return null
         const isPinned = pinnedEventIds.has(data.id)
+        const named = {
+          name: data.name,
+          date: formatEventDate(data.startDate, formatDate, emptyValue),
+        }
 
         return (
           <Box
@@ -136,7 +140,7 @@ export function createEventsColumnDefs({
               <Button
                 size="xs"
                 variant="ghost"
-                aria-label={t(isPinned ? 'events.pin.unpinRow' : 'events.pin.pinRow')}
+                aria-label={t(isPinned ? 'events.pin.unpinNamed' : 'events.pin.pinNamed', named)}
                 aria-pressed={isPinned}
                 disabled={isUpdating}
                 onClick={() => onTogglePin(data)}
@@ -149,9 +153,9 @@ export function createEventsColumnDefs({
                 size="xs"
                 variant="ghost"
                 colorPalette="red"
-                aria-label={t('events.delete.action')}
+                aria-label={t('events.delete.named', named)}
                 disabled={isDeleting}
-                onClick={() => onDelete(data.id)}
+                onClick={() => onDelete(data)}
               >
                 <LuTrash2 aria-hidden />
               </Button>

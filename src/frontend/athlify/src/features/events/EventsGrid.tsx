@@ -12,10 +12,11 @@ import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumn
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
 import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { toaster } from '../../components/ui/toaster'
 import { useFormat } from '../../i18n/useFormat'
 import { equipmentLabel } from '../../lib/equipment'
-import { localDateKey } from '../../lib/period'
+import { dateFromKey, localDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import type { EventsGridDeleteMutation } from './__generated__/EventsGridDeleteMutation.graphql'
 import type { EventsGridCreateMutation } from './__generated__/EventsGridCreateMutation.graphql'
@@ -158,6 +159,7 @@ export function EventsGrid({
   const [loadFailed, setLoadFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [resultCount, setResultCount] = useState<number | null>(null)
+  const [deleting, setDeleting] = useState<EventsRow | null>(null)
   const [gridApi, setGridApi] = useState<GridApi<EventsRow> | null>(null)
   const {
     rows: pinnedRows,
@@ -229,26 +231,27 @@ export function EventsGrid({
     onReset: persistColumnState,
   })
 
-  const deleteEvent = useCallback(
-    (id: string) => {
-      commitDelete({
-        variables: { id },
-        onCompleted: (_response, errors) => {
-          if (errors?.length) {
-            toaster.create({ type: 'error', title: t('events.delete.failed') })
-            return
-          }
-          removePinned(id)
-          reloadRows()
-          toaster.create({ type: 'success', title: t('events.delete.success') })
-        },
-        onError: () => {
+  const confirmDelete = useCallback(() => {
+    if (!deleting) return
+    const { id } = deleting
+    commitDelete({
+      variables: { id },
+      onCompleted: (_response, errors) => {
+        setDeleting(null)
+        if (errors?.length) {
           toaster.create({ type: 'error', title: t('events.delete.failed') })
-        },
-      })
-    },
-    [commitDelete, removePinned, reloadRows, t],
-  )
+          return
+        }
+        removePinned(id)
+        reloadRows()
+        toaster.create({ type: 'success', title: t('events.delete.success') })
+      },
+      onError: () => {
+        setDeleting(null)
+        toaster.create({ type: 'error', title: t('events.delete.failed') })
+      },
+    })
+  }, [deleting, commitDelete, removePinned, reloadRows, t])
 
   const createEvent = useCallback(() => {
     commitCreate({
@@ -288,7 +291,7 @@ export function EventsGrid({
         isDeleting,
         isUpdating,
         pinnedEventIds: pinnedIds,
-        onDelete: deleteEvent,
+        onDelete: setDeleting,
         onTogglePin: togglePinned,
         types,
         onCreateType,
@@ -299,7 +302,6 @@ export function EventsGrid({
         isCreatingTag,
       }),
     [
-      deleteEvent,
       format.date,
       isCreatingTag,
       isCreatingType,
@@ -368,6 +370,22 @@ export function EventsGrid({
           }}
         />
       </FullWidthBleed>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={t('events.delete.title')}
+        description={
+          deleting
+            ? t('events.delete.description', {
+                name: deleting.name,
+                date: format.date(dateFromKey(deleting.startDate)),
+              })
+            : ''
+        }
+        confirmLabel={t('events.delete.confirm')}
+        busy={isDeleting}
+        onConfirm={confirmDelete}
+      />
     </Box>
   )
 }

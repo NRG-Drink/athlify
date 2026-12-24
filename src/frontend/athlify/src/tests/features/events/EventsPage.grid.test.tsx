@@ -243,7 +243,15 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
 
   await screen.findByText('Deleted event', {}, { timeout: 5000 })
   const eventRow = screen.getByText('Deleted event').closest<HTMLElement>('[role="row"]')!
-  await user.click(within(eventRow).getByRole('button', { name: 'Löschen' }))
+  await user.click(
+    within(eventRow).getByRole('button', { name: 'Event «Deleted event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  expect(confirmation).toHaveTextContent(
+    'Das Event «Deleted event» vom 01.01.2026 wird endgültig gelöscht.',
+  )
+  expect(calls('EventsGridDeleteMutation')).toEqual([])
+  await user.click(within(confirmation).getByRole('button', { name: 'Löschen' }))
   await waitFor(() => expect(screen.queryByText('Deleted event')).not.toBeInTheDocument())
   expect(calls('EventsGridDeleteMutation')).toEqual([{ id: 'RXZlbnQ6MQ==' }])
   await waitFor(() => {
@@ -252,6 +260,39 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
       where: { name: { contains: 'Deleted event' } },
     })
   })
+})
+
+it('keeps the event when deleting it is cancelled', async () => {
+  mockGridViewport()
+  const { calls, user } = renderEventsPage(<EventsPage />, () => ({
+    data: {
+      events: {
+        totalCount: 1,
+        nodes: [
+          {
+            id: 'RXZlbnQ6MQ==',
+            name: 'Kept event',
+            startDate: '2026-01-01',
+            endDate: null,
+            description: null,
+            type: otherType,
+            tags: [],
+          },
+        ],
+        pageInfo: { endCursor: null, hasNextPage: false },
+      },
+    },
+  }))
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Event «Kept event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  await user.click(within(confirmation).getByRole('button', { name: 'Abbrechen' }))
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  expect(screen.getByText('Kept event')).toBeInTheDocument()
+  expect(calls('EventsGridDeleteMutation')).toEqual([])
 })
 
 it('refreshes server-filtered rows after a successful cell edit', async () => {
@@ -403,7 +444,9 @@ it('pins a new event through active filters until the user unpins it', async () 
   await user.click(screen.getByRole('button', { name: 'Event hinzufügen' }))
 
   await screen.findByText('Neues Event')
-  expect(screen.getByRole('button', { name: 'Anheftung lösen' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('button', { name: /^Anheftung von «Neues Event» vom .+ lösen$/ }),
+  ).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Event hinzufügen' })).toBeEnabled()
   await waitFor(() => {
     const search = new URLSearchParams(router.state.location.search)
@@ -452,7 +495,11 @@ it('pins a new event through active filters until the user unpins it', async () 
   })
   expect(await screen.findByText('Überarbeitetes Event')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Anheftung lösen' }))
+  await user.click(
+    await screen.findByRole('button', {
+      name: /^Anheftung von «Überarbeitetes Event» vom .+ lösen$/,
+    }),
+  )
   await waitFor(() => {
     expect(screen.queryByText('Überarbeitetes Event')).not.toBeInTheDocument()
   })
@@ -482,12 +529,18 @@ it('lets the user pin and unpin an existing event row', async () => {
   }))
 
   await screen.findByText('Existing event')
-  await user.click(screen.getByRole('button', { name: 'Event anheften' }))
+  await user.click(
+    screen.getByRole('button', { name: 'Event «Existing event» vom 01.01.2026 anheften' }),
+  )
   await waitFor(() => {
     expect(screen.getAllByText('Existing event')).toHaveLength(2)
   })
 
-  await user.click(screen.getAllByRole('button', { name: 'Anheftung lösen' })[0])
+  await user.click(
+    screen.getAllByRole('button', {
+      name: 'Anheftung von «Existing event» vom 01.01.2026 lösen',
+    })[0],
+  )
   await waitFor(() => {
     expect(screen.getAllByText('Existing event')).toHaveLength(1)
   })

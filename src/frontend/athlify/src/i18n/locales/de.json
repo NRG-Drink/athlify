@@ -1069,10 +1069,16 @@
         "selectAll": "Alle auswählen"
       },
       "pin": {
+        "pinNamed": "Event «{{name}}» vom {{date}} anheften",
+        "unpinNamed": "Anheftung von «{{name}}» vom {{date}} lösen",
         "pinRow": "Event anheften",
         "unpinRow": "Anheftung lösen"
       },
       "delete": {
+        "named": "Event «{{name}}» vom {{date}} löschen",
+        "title": "Event löschen?",
+        "description": "Das Event «{{name}}» vom {{date}} wird endgültig gelöscht.",
+        "confirm": "Löschen",
         "action": "Löschen",
         "success": "Event gelöscht.",
         "failed": "Event konnte nicht gelöscht werden."

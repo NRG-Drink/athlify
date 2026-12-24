@@ -391,7 +391,8 @@ Each Event contains:
   that crashed). Deleting the equipment keeps the Event and clears the link;
   deactivating it keeps the link.
 
-Events can be created, viewed, updated and deleted by their owner. They remain
+Events can be created, viewed, updated and deleted by their owner; deleting
+asks for confirmation and names the Event and its start date. They remain
 associated with the owning user's personal context and are shown in
 chronological order on the Events page. Relevant Events are also included in
 the Dashboard timeline so that users can interpret activity and training

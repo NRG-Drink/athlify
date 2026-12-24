@@ -1069,10 +1069,16 @@
         "selectAll": "Select all"
       },
       "pin": {
+        "pinNamed": "Pin event “{{name}}” from {{date}}",
+        "unpinNamed": "Unpin event “{{name}}” from {{date}}",
         "pinRow": "Pin event",
         "unpinRow": "Unpin event"
       },
       "delete": {
+        "named": "Delete event “{{name}}” from {{date}}",
+        "title": "Delete event?",
+        "description": "The event “{{name}}” from {{date}} will be deleted permanently.",
+        "confirm": "Delete",
         "action": "Delete",
         "success": "Event deleted.",
         "failed": "Could not delete event."
