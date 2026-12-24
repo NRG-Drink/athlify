@@ -15,7 +15,7 @@ import {
   parseEventsSortModel,
   serializeEventsColumnState,
 } from '../../../features/events/EventsGridState'
-import { toGraphQLDate } from '../../../features/events/useEventsPageState'
+import { buildEventsWhere, toGraphQLDate } from '../../../features/events/useEventsPageState'
 import { pruneEventTypeFilter } from '../../../features/events/pruneEventTypeFilter'
 
 describe('EventsPage grid type filter', () => {
@@ -37,6 +37,26 @@ describe('EventsPage grid type filter', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  const endsOnOrAfter = (date: string) => ({
+    or: [
+      { endDate: { gte: date } },
+      { and: [{ endDate: { eq: null } }, { startDate: { gte: date } }] },
+    ],
+  })
+
+  it.each([
+    ['To', '', '2026-10-31', { startDate: { lte: '2026-10-31' } }],
+    ['From', '2026-10-01', '', endsOnOrAfter('2026-10-01')],
+    [
+      'From and To',
+      '2026-10-01',
+      '2026-10-31',
+      { and: [endsOnOrAfter('2026-10-01'), { startDate: { lte: '2026-10-31' } }] },
+    ],
+  ])('keeps events without an end date in a range set by %s', (_, from, to, expected) => {
+    expect(buildEventsWhere({ from, to, term: '' })).toEqual(expected)
   })
 
   it('sends selected event types to the server while retaining other filters', () => {

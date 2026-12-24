@@ -26,7 +26,7 @@ export function toGraphQLDate(dateString: string): string | undefined {
   return localDateKey(new Date(key))
 }
 
-function buildEventsWhere({
+export function buildEventsWhere({
   from,
   to,
   term,
@@ -36,8 +36,16 @@ function buildEventsWhere({
   term: string
 }): EventFilterInput | null {
   const clauses: EventFilterInput[] = []
-  if (from) clauses.push({ startDate: { gte: toGraphQLDate(from) } })
-  if (to) clauses.push({ endDate: { lte: toGraphQLDate(to) } })
+  if (from) {
+    const start = toGraphQLDate(from)
+    clauses.push({
+      or: [
+        { endDate: { gte: start } },
+        { and: [{ endDate: { eq: null } }, { startDate: { gte: start } }] },
+      ],
+    })
+  }
+  if (to) clauses.push({ startDate: { lte: toGraphQLDate(to) } })
   if (term)
     clauses.push({ or: [{ name: { contains: term } }, { description: { contains: term } }] })
   return clauses.length === 0 ? null : clauses.length === 1 ? clauses[0]! : { and: clauses }

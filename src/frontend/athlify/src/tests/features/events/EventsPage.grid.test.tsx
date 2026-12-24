@@ -135,7 +135,12 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
           and: [
             {
               and: [
-                { startDate: { gte: '2026-01-01' } },
+                {
+                  or: [
+                    { endDate: { gte: '2026-01-01' } },
+                    { and: [{ endDate: { eq: null } }, { startDate: { gte: '2026-01-01' } }] },
+                  ],
+                },
                 {
                   or: [{ name: { contains: 'journey' } }, { description: { contains: 'journey' } }],
                 },

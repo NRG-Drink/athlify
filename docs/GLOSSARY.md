@@ -438,6 +438,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     list filters. Either bound of a Date range can be a Relative date, which the
     Dashboard, Activities, Events and Body-Stats resolve to a calendar date each
     time they load their data; the URL keeps the expression.
+    On the Events page, as on the Dashboard, an Event is in the range when it
+    overlaps it; an Event without an end date counts on its start date.
 
 **Relative date** — A date given relative to now instead of a fixed day,
   written as `now`, optionally followed by an offset (`-` or `+`, a whole

@@ -392,7 +392,9 @@ Each Event contains:
   deactivating it keeps the link.
 
 Events can be created, viewed, updated and deleted by their owner; deleting
-asks for confirmation and names the Event and its start date. They remain
+asks for confirmation and names the Event and its start date. A time range on
+the Events page shows every Event that overlaps it, as on the Dashboard; an Event
+without an end date counts on its start date. They remain
 associated with the owning user's personal context and are shown in
 chronological order on the Events page. Relevant Events are also included in
 the Dashboard timeline so that users can interpret activity and training
