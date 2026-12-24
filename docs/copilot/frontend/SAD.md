@@ -238,7 +238,11 @@ The `layout` URL parameter (`rows`; absent means columns) switches `DashboardPan
 arrangement: per range a grid with the table (`DashboardTable fill`, stretched to the row height and,
 in compare mode, titled with the range's dates instead of a separate date header),
 a `DashboardSplitter` and the stacked chart cards, with Range A above Range B. The table share of
-the row is the browser-local `tableWidth` preference (25–70 %), so all rows resize together. The `/events` view is a backend-backed domain page for
+the row is the browser-local `tableWidth` preference (25–70 %), so all rows resize together.
+Activities, body values and Events load separately (`useSource`). While a source still shows the
+result of an earlier range or filter it reports `refreshing`, and charts and table are dimmed and
+marked busy. A failed Events load only adds a notice with a retry: charts and table stay, without
+Events. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
@@ -386,7 +390,10 @@ reference is `src/features/body-stats/`.
   originals are hidden by the server, so no client filter exists. The table
   ticks rows through `useSelectedRows`, and `ActivityMergeDialog` (a
   `node(id:)` query plus `useActivityMergeMutations`) shows the originals in an AG Grid table built from the page's column definitions, edited through the page's `onCellValueChanged`; the grid gets copies of the
-  Relay rows because it writes an edited value into the row object; see
+  Relay rows because it writes an edited value into the row object. Loading and
+  a failed load of the originals are shown inside the dialog, with a retry, both
+  here and in the merge preview. Activities that are no longer rows of their own
+  (deleted, added to a merge, split) are dropped from the ticked rows; see
   [ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md).
 - **Lists:** a list is a Relay connection (`@connection` in a `@refetchable`
   fragment on the page) with cursor paging from the API. A page that only needs
