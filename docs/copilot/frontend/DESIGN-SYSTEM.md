@@ -274,7 +274,8 @@ header.
 - **Row actions.** Activities, Events and Body-Stats are edited directly in
   cells; clicking a row does not open a form. Their actions live in the leftmost
   pinned column as ghost icon buttons for "Show details" (the item form) and
-  delete. Delete opens a confirmation dialog.
+  delete. Delete opens a confirmation dialog. The column can be hidden in the
+  columns menu, moved and pinned like any other.
 - **Item form.** One `FormDialog` per kind of item adds and edits it
   (`fullScreenOnPhone`, `size="xl"`, sections with `FormSection`); an existing
   item has a red outline Delete button at the start of the footer.

@@ -41,7 +41,8 @@ has only been tested against a local stand-in.
   layout. From the `md` width up, each column of the column menu can be pinned
   left or right, so that it stays in view while the others scroll; a pin that
   would leave less than a third of the table to scroll is refused. The row
-  actions stay pinned on the left. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
+  actions are a column like any other: pinned left until the user unpins,
+  moves or hides it. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
   saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
 - "Add activity" and the "Show details" action of a row open the same form as
