@@ -95,6 +95,9 @@ const pageQuery = graphql`
   }
 `
 
+/** The table starts with the actions pinned; the originals dialog also pins merge and date. */
+const TABLE_PINS = { leftColIds: ['actions'], rightColIds: [] }
+
 /** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
 const responsiveColumns = [
   ['showMd', ['description', 'bike']],
@@ -169,9 +172,9 @@ export const ActivitiesTable = memo(function ActivitiesTable({
 }: ActivitiesTableProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const showMd = useBreakpointValue({ base: false, md: true }) ?? true
-  const showLg = useBreakpointValue({ base: false, lg: true }) ?? true
-  const show2xl = useBreakpointValue({ base: false, '2xl': true }) ?? true
+  const showMd = useBreakpointValue({ base: false, md: true }, { ssr: false }) ?? true
+  const showLg = useBreakpointValue({ base: false, lg: true }, { ssr: false }) ?? true
+  const show2xl = useBreakpointValue({ base: false, '2xl': true }, { ssr: false }) ?? true
   const [gridApi, setGridApi] = useState<GridApi<ActivityRow> | null>(null)
   const shownByBreakpoint = useRef({ showMd, showLg, show2xl })
   const countRef = useRef<HTMLParagraphElement>(null)
@@ -319,9 +322,10 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   })
 
   const [initialState] = useState<GridState>(() => ({
+    partialColumnState: true,
+    columnPinning: TABLE_PINS,
     sort: { sortModel: sort.map(({ colId, sort: direction }) => ({ colId, sort: direction })) },
     filter: { filterModel: filterModel as FilterModel },
-    columnVisibility: { hiddenColIds: ['elapsedTime'] },
   }))
 
   const defaultColDef = useMemo<ColDef<ActivityRow>>(

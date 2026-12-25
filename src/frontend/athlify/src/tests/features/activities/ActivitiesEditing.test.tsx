@@ -248,6 +248,24 @@ describe('ActivitiesPage editing', () => {
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
     })
 
+    it.each([
+      ['a wide', true, ['Name', 'Beschreibung', 'Gadgets']],
+      ['a narrow', false, ['Name']],
+    ])('starts a new browser on %s screen with the default columns', async (_, wide, shown) => {
+      if (wide) mockWideViewport()
+      const { user } = page(okQuery)
+      await activityCell(base.date as string)
+
+      const popover = await openChip(user, 'Darstellung')
+      const ticked = (name: string) =>
+        (within(popover).getByRole('checkbox', { name }) as HTMLInputElement).checked
+      await waitFor(() => expect(ticked('Name')).toBe(true))
+      for (const name of ['Name', 'Beschreibung', 'Gadgets']) {
+        expect(ticked(name)).toBe(shown.includes(name))
+      }
+      for (const name of ['Gesamtzeit', 'Min. Herzfrequenz']) expect(ticked(name)).toBe(false)
+    })
+
     it('reloads server-filtered rows after an edit no longer matches', async () => {
       mockWideViewport()
       window.localStorage.setItem(
