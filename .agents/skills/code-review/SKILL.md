@@ -52,6 +52,12 @@ Failure classes that survive CI:
    interface) or **shallow** (interface nearly matches the implementation)?
    Systemic architectural findings are not bugs; flag them.
 
+8. **User help** — does the change alter something a user sees or can do? Then
+   the matching page in `help/` and its row in
+   [`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md) must
+   follow in the same change. A page that does not exist yet is not a finding,
+   but its row in the playbook still has to be right.
+
 Classify each finding:
 
 - **[AUTO-FIXED]** — obvious, safe; fix it with a focused edit and note it.

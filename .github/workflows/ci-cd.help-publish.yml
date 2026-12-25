@@ -1,7 +1,7 @@
 name: ci-cd.help-publish
 
 # Publishes the user help site (help/) to GitHub Pages on every push to main that
-# changes it. Only main may deploy to the github-pages environment.
+# changes it or the app's English texts, which it shows. Only main may deploy to the github-pages environment.
 on:
   workflow_dispatch:
 
@@ -12,6 +12,7 @@ on:
       - '.github/workflows/ci-cd.help-*.yml'
       - 'help/**'
       - '!help/README.md'
+      - 'src/frontend/athlify/src/i18n/locales/*.json'
 
 concurrency:
   group: ci-help-publish

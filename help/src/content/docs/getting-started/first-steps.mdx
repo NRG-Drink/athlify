@@ -1,0 +1,73 @@
+---
+title: First steps
+description: From an empty account to your own rides on the Dashboard.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Your account is new and empty. These steps lead from there to your first ride on the
+Dashboard. You can add a ride by hand; Wahoo is not needed for it.
+
+The steps work on the phone and on the computer. Labels appear in German first, because a
+new account usually starts in German, with the English one in brackets.
+
+## 1. Add your bike
+
+1. Open <Ui k="nav.garage" germanFirst /> and select the plus button (<Ui k="garage.bicycles.add" germanFirst />).
+2. Enter brand and model, then select <Ui k="form.save" germanFirst />. Everything else can wait.
+
+More in [Garage](/athlify/garage/).
+
+## 2. Bring in your rides
+
+Choose one way. If you want to use Wahoo, connect it before you type in old rides.
+Otherwise you have them twice and must compare each one.
+
+### By hand
+
+1. Open <Ui k="nav.activities" germanFirst /> and select <Ui k="activities.add.open" germanFirst />. A ride with
+   one minute and 0 km is saved at once. You correct it in the next steps.
+2. Select <Ui k="activities.view.calendar" germanFirst /> at the top. The new ride is on today's date.
+3. Select the ride. A form opens.
+4. Enter the date, <Ui k="activities.columns.duration" germanFirst />
+   and <Ui k="activities.columns.distance" germanFirst />, and choose your <Ui k="activities.columns.bike" germanFirst />.
+5. Select <Ui k="form.save" germanFirst />.
+
+Added one by mistake? Open it in the same way and select <Ui k="activities.delete.action" germanFirst />.
+More in [Add and edit activities](/athlify/activities/add-and-edit/).
+
+### With Wahoo
+
+[Connect your account](/athlify/connect-your-data/connect-wahoo/), then
+[import your rides](/athlify/connect-your-data/import-rides/). You first register an app at
+Wahoo, which is easier on a computer. The first time, Athlify offers your whole Wahoo
+history at once.
+
+Imported rides have no bike, so the Garage shows no distance for them. Select a ride in the
+calendar and choose its bike in the form.
+
+## 3. Look at the Dashboard
+
+Open <Ui k="nav.dashboard" germanFirst />. It starts with the last 42 days, so older rides are not
+shown yet. To see everything, open <Ui k="pageControls.title" germanFirst /> and
+choose <Ui k="dashboard.filters.periods.all" germanFirst />.
+
+Next, see [how far you rode this month and this
+year](/athlify/dashboard/period-and-filters/#how-far-did-i-ride-this-month-and-this-year).
+
+## Later, if you like
+
+- [Set a service interval](/athlify/garage/maintenance/), and Athlify tells you when your bike needs
+  a service.
+- [Follow your weight](/athlify/body-stats/).
+- [Change your types and tags](/athlify/settings/tags-and-types/). A new account already has a few,
+  such as road and gravel.
+
+## Common questions
+
+### Why is my Dashboard still empty?
+
+The chosen period does not include your rides, or a filter for type or tags is on.
+Reset the filters and choose <Ui k="dashboard.filters.periods.all" germanFirst />.

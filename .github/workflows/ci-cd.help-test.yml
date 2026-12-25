@@ -1,6 +1,7 @@
 name: ci-cd.help-test
 
-# Builds the user help site (help/) and checks its internal links. Runs on pull
+# Builds the user help site (help/) and checks its internal links and the app
+# texts it shows, so it also runs when the app's English texts change. Runs on pull
 # requests and is reused by ci-cd.help-publish.yml before every publish.
 on:
   pull_request:
@@ -12,6 +13,7 @@ on:
       - '.github/workflows/ci-cd.help-*.yml'
       - 'help/**'
       - '!help/README.md'
+      - 'src/frontend/athlify/src/i18n/locales/*.json'
 
   workflow_call:
     inputs:

@@ -1,7 +1,7 @@
 # Athlify design system
 
 The brand book for the "Night Ride" theme. It turns the decisions in
-[ADR-005](adr/ADR-005-theme-tokens.md), the [persona](../personas.md) and the
+[ADR-005](adr/ADR-005-theme-tokens.md), the [personas](../personas.md) and the
 existing UI into usage rules that name tokens. Build agents and
 `plan-design-review` load it before UI work.
 

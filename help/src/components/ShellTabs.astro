@@ -1,0 +1,11 @@
+---
+import { TabItem, Tabs } from '@astrojs/starlight/components'
+---
+
+{/* One command for both shells; the choice applies to every page. */}
+<div class="shell-tabs">
+  <Tabs syncKey="shell">
+    <TabItem label="Bash"><slot name="bash" /></TabItem>
+    <TabItem label="PowerShell"><slot name="powershell" /></TabItem>
+  </Tabs>
+</div>

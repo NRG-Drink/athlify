@@ -1,0 +1,74 @@
+---
+title: Bikes and gadgets
+description: Add bikes and gadgets with a photo, put a gadget on a bike, take it out of service or delete it.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+
+A gadget is anything you use on the bike: a bike computer, a heart-rate strap, lights or
+pedals. Bikes and gadgets work the same way.
+
+## Add a bike or gadget
+
+1. In the section <Ui k="garage.bicycles.title" /> or <Ui k="garage.gadgets.title" />, select
+   the plus button.
+2. Enter <Ui k="garage.fields.brand" /> and <Ui k="garage.fields.model" />.
+3. Add what you like: a <Ui k="garage.fields.nickname" />, a photo, the purchase date, the
+   price, tags or a description.
+4. Select <Ui k="form.save" />.
+
+The purchase date is worth entering. Maintenance by days counts from it until you log the
+first service.
+
+A photo can be a JPEG, PNG or WebP image of up to 5 MiB. If only the photo cannot be saved,
+the bike is saved anyway, and you can try the photo again.
+
+## See everything about one bike
+
+Select its picture. The showroom opens with distance, moving time, age and price, the gadgets on
+the bike and its maintenance. The arrow at the top left leads back to the Garage.
+
+![The showroom of a bike with its figures and gadgets](../../../assets/screenshots/garage-showroom.png)
+
+In the tables, the name of a bike or gadget opens a small card with its next service. From there you
+get to the showroom too.
+
+## Put a gadget on a bike
+
+1. Open the showroom of the bike and select the plus button
+   (<Ui k="garage.showroom.mount.bike.add" />).
+2. Choose its gadgets and select <Ui k="form.save" />.
+
+It also works from the gadget: open its showroom and choose its bikes. A gadget can be on
+several bikes.
+
+From then on, choosing the bike for a ride also adds its gadgets to the ride. Earlier rides do
+not change.
+
+## Take something out of service
+
+Sold or broken? Open the menu with the three dots in the showroom and
+select <Ui k="garage.actions.takeOutOfService" />.
+
+The bike keeps its rides and its distance. It disappears from the overview, its maintenance
+stops, and the box button at its section shows it again. To use it again, open its form and
+clear <Ui k="garage.fields.deactivationDate" />.
+
+## Delete a bike or gadget
+
+:::caution
+Deleting takes the bike off **all** its rides and events. Its photo and its maintenance
+intervals are deleted too. This cannot be undone. To keep the history, take it out of service
+instead.
+:::
+
+Open the menu with the three dots in the showroom and select <Ui k="garage.actions.delete" />.
+
+## Common questions
+
+### Why does my gadget show 0 km?
+
+It counts only the rides that list it. See
+[How distance is counted](/athlify/garage/how-distance-is-counted/).

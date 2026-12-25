@@ -1,0 +1,69 @@
+---
+title: Add and edit activities
+description: Add a ride by hand, enter a duration, rate how it felt, choose bike and gadgets, or delete a ride.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+import NewRow from '../../../partials/new-row.mdx'
+
+You add rides that did not come from Wahoo, and complete the ones that did.
+
+## Add a ride
+
+<NewRow button="activities.add.open" row="ride" />
+
+1. Select <Ui k="activities.add.open" />. The new ride starts now, lasts one minute and has 0 km.
+2. Double-click <Ui k="activities.columns.date" /> and enter when you started.
+3. Enter <Ui k="activities.columns.duration" /> and <Ui k="activities.columns.distance" />.
+4. Fill in what else you want to keep: a name, the type, the bike.
+
+You can also select the new ride in the calendar and fill in a form. On a phone, that is the
+easier way.
+
+## Enter a duration
+
+All of these work:
+
+| You type | Athlify saves |
+| --- | --- |
+| `1:30` | 1 hour 30 minutes |
+| `1:30:15` | 1 hour 30 minutes 15 seconds |
+| `1.5` | 1 hour 30 minutes |
+| `3` | 3 hours |
+
+The duration is the time in motion. <Ui k="activities.columns.elapsedTime" /> also includes your stops. Its
+column is hidden at first.
+
+## Choose bike and gadgets
+
+Choosing a bike also adds the gadgets that are on it. When you change the bike, the gadgets of the old one
+are removed. You can correct them afterwards.
+
+## Say how it felt
+
+<Ui k="activities.columns.effort" />, <Ui k="activities.columns.mood" />
+and <Ui k="activities.columns.wind" /> are scales with a slider. They are optional, and you can filter by
+them later.
+
+## Change a ride
+
+Change any value in its cell, see [Edit in the table](/athlify/tables/edit/). In the calendar, select the
+ride to open a form with all its values. Your changes to a Wahoo ride are kept when you synchronize.
+
+## Delete a ride
+
+Select the bin icon at the start of the row and confirm. The ride disappears from all totals. You cannot
+bring it back, and Wahoo does not import it again.
+
+## Common questions
+
+### Where is the ride that I just added?
+
+It stays pinned on top until you leave the page. After that, a filter may hide it: the message when you
+added it says so. Reset the filters.
+
+### Can I add several rides at once?
+
+Only by importing them from Wahoo. There is no import from a file.

@@ -1,0 +1,52 @@
+---
+title: Your account
+description: Change your name, language and password, switch between dark and light mode, or sign out.
+sidebar:
+  label: Your account
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Your name, language and password are in the settings. Open the user icon at the top right
+and select <Ui k="nav.settings" />.
+
+![The settings with panels for the profile, the password, Wahoo, and tags and types](../../../assets/screenshots/settings.png)
+
+## Change your name or language
+
+1. Under <Ui k="settings.profile.title" />, change <Ui k="settings.profile.firstName" />,
+   <Ui k="settings.profile.lastName" /> or <Ui k="settings.profile.language" />.
+2. Select <Ui k="settings.profile.save" />.
+
+The language belongs to your account and applies on every device. You cannot change your
+username.
+
+## Change your password
+
+1. Under <Ui k="settings.password.title" />, enter the <Ui k="settings.password.current" />.
+2. Enter the <Ui k="settings.password.new" /> twice.
+3. Select <Ui k="settings.password.submit" />. You are signed out on all devices.
+4. Sign in with the new password.
+
+## Switch between dark and light
+
+Open the user icon at the top right and select the sun or moon next
+to <Ui k="layout.colorMode" />. This browser remembers your choice.
+
+## Sign out
+
+Open the user icon and select <Ui k="auth.logout.label" />. Do this on a computer that you
+share with others.
+
+## Also in the settings
+
+- [Connect Wahoo](/athlify/connect-your-data/connect-wahoo/)
+- [Tags and types](/athlify/settings/tags-and-types/)
+
+## Common questions
+
+### How do I delete my account?
+
+You cannot do it yourself. Ask an administrator of your server; all your data is deleted
+with the account.

@@ -1,0 +1,66 @@
+---
+title: Events
+description: Record goals, repairs, crashes, illness and breaks, and see them in the Dashboard charts.
+---
+
+import Ui from '../../components/Ui.astro'
+import ColumnReference from '../../components/ColumnReference.astro'
+import NewRow from '../../partials/new-row.mdx'
+import TableSignpost from '../../partials/table-signpost.mdx'
+
+An event is something that explains your numbers: a goal, a repair, a crash, an
+illness or a break. It appears as a mark in the Dashboard charts, so you see later
+why a month looks different.
+
+![The Events page with a table of events](../../assets/screenshots/events.png)
+
+## Add an event
+
+<NewRow button="events.add.open" row="event" />
+
+1. Select <Ui k="events.add.open" />. The new event starts today and has no type.
+2. Double-click its <Ui k="events.columns.name" /> and enter what happened.
+3. Set <Ui k="events.columns.startDate" />. For an illness or a break, also
+   set <Ui k="events.columns.endDate" />; leave it empty for a single day.
+4. Select the cell under <Ui k="events.columns.type" /> and choose one. Type a new
+   name to create your own type. More in [Tags and types](/athlify/settings/tags-and-types/).
+5. If the event is about a bike or a gadget, choose it
+   under <Ui k="events.columns.equipment" />.
+
+Every cell is saved as soon as you confirm it with Enter. To change an event later,
+edit its cells in the same way.
+
+<TableSignpost rows="events" />
+
+The table lists events in the order you added them. Select the
+header <Ui k="events.columns.startDate" /> to sort them by date.
+
+## Delete an event
+
+:::caution
+An event is deleted at once. Athlify does not ask first, and you cannot undo it.
+:::
+
+Select the bin icon at the start of the row (<Ui k="events.delete.action" />).
+
+## See events on the Dashboard
+
+An event of one day is a line in the chart, a longer one a band. Its colour comes
+from its type. <Ui k="dashboard.chart.showEvents" /> in the header of a chart hides
+or shows the marks. The Dashboard shows every event of the period, also when you
+filter by activity type or tag.
+
+## Columns
+
+<ColumnReference area="events" />
+
+## Common questions
+
+### Why is my event not in the chart?
+
+Check that the Dashboard's period includes its date and that
+<Ui k="dashboard.chart.showEvents" /> is switched on for that chart.
+
+### What happens to an event when I delete the bike?
+
+The event stays and loses the link to the bike.

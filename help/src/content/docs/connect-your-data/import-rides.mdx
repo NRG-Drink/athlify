@@ -1,0 +1,68 @@
+---
+title: Import your rides
+description: Synchronize Wahoo, decide about possible duplicates, and give the new rides a bike.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+import WahooUntested from '../../../partials/wahoo-untested.mdx'
+
+Synchronizing asks Wahoo for rides that Athlify does not have yet. Nothing is saved
+until you confirm. Rides never arrive by themselves, so do this after a ride.
+
+<WahooUntested />
+
+## Synchronize
+
+1. Open <Ui k="nav.activities" /> and select <Ui k="wahoo.sync.action" />. In the
+   settings, under <Ui k="wahoo.title" />, the button is called <Ui k="wahoo.sync.now" />.
+2. Check the number of new rides and their distance.
+3. If there are possible duplicates, decide about each one, see below.
+4. Select the import button, then <Ui k="wahoo.sync.done" />.
+
+You import all new rides or none; you cannot pick single ones. The first time, that is
+your whole Wahoo history.
+
+## Decide about possible duplicates
+
+A Wahoo ride can look like one that you typed in yourself. Athlify shows both next to
+each other, and you choose:
+
+| Choice | What happens |
+| --- | --- |
+| <Ui k="wahoo.sync.choice.LINK" /> | They are the same ride. Your values stay, and Wahoo's are not taken over. |
+| <Ui k="wahoo.sync.choice.IMPORT" /> | They are two rides. The one from Wahoo is added. |
+| <Ui k="wahoo.sync.choice.SKIP" /> | You do not want this ride. It is not offered again. |
+| <Ui k="wahoo.sync.choice.LATER" /> | You are asked again the next time. |
+
+:::caution
+<Ui k="wahoo.sync.choice.LINK" /> and <Ui k="wahoo.sync.choice.SKIP" /> cannot be undone. When
+two rides are very similar, <Ui k="wahoo.sync.choice.LINK" /> is already chosen. Check it
+before you confirm.
+:::
+
+## Give the new rides a bike
+
+Imported rides have no bike. Choose one in the column <Ui k="activities.columns.bike" />.
+Only then do the ride and its distance count for the bike and its maintenance.
+
+## Common questions
+
+### My ride from today is missing. Why?
+
+It must be uploaded to Wahoo first. Then synchronize again. Rides without a duration
+are skipped, and so are rides that other apps recorded.
+
+### Does a deleted ride come back?
+
+No. A ride that you deleted in Athlify is not imported again.
+
+### I corrected a ride at Wahoo. Why is it unchanged here?
+
+A ride is imported once. Correct it in Athlify too.
+
+### I refused a ride by mistake. What now?
+
+After <Ui k="wahoo.sync.choice.SKIP" />, Athlify does not offer the ride again. Add it by
+hand with <Ui k="activities.add.open" />.

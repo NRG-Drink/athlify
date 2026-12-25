@@ -1,0 +1,20 @@
+---
+import Default from '@astrojs/starlight/components/TableOfContents.astro'
+---
+
+<Default />
+
+<script>
+  /** The part of Starlight's elements that decides which heading counts as the current one. */
+  interface TableOfContents extends HTMLElement {
+    getRootMargin(): string
+  }
+
+  const list = document.querySelector<TableOfContents>('starlight-toc')
+  const dropDown = document.querySelector<TableOfContents>('mobile-starlight-toc')
+  if (list && dropDown) {
+    const belowTheHeader = dropDown.getRootMargin.bind(dropDown)
+    const isInTheHeader = window.matchMedia('(min-width: 72rem)')
+    dropDown.getRootMargin = () => (isInTheHeader.matches ? list.getRootMargin() : belowTheHeader())
+  }
+</script>

@@ -13,5 +13,5 @@
     "noUnusedParameters": true,
     "skipLibCheck": true
   },
-  "include": ["playwright.config.ts", "support", "tests"]
+  "include": ["playwright.config.ts", "playwright.screenshots.config.ts", "screenshots", "support", "tests"]
 }

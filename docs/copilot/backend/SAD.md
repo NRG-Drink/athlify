@@ -218,7 +218,8 @@ src/backend/
   [`SEEDING.md`](../../SEEDING.md)) inserts, clears and counts random Events, Activities (with tags; merged
   activities with hidden originals), Garage equipment (bicycles, one of them
   deactivated, gadgets and maintenance cycles; assigned to activities without a
-  bicycle) and Body-Stats for the user named by `--user`. It runs against any
+  bicycle) and Body-Stats for the user named by `--user`. The profile `help` inserts one planned
+  season instead, which every picture and example of the help site shows. It runs against any
   PostgreSQL connection, uses `AthlifyDbContext` with the target user as current
   user, skips areas that already have rows and refuses non-local hosts without
   `--force`. Its `seed`, `clear` and `status` commands and the interactive screen

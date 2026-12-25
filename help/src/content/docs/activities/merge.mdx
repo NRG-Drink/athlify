@@ -1,0 +1,69 @@
+---
+title: Merge activities
+description: Turn a ride that was recorded in several parts into one, change the parts, or split it again.
+sidebar:
+  order: 4
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Your bike computer was off during the coffee stop, and now one ride is two. Merging makes it one again. The parts
+are kept, hidden, and count only once.
+
+## Merge rides
+
+1. In the table, tick the parts in the column <Ui k="activities.columns.merge" />.
+2. Select <Ui k="activities.merge.action" values={{ count: 2 }} />. The number says how many are ticked.
+3. Check the preview. Nothing is saved yet.
+4. Select <Ui k="activities.merge.create.submit" />.
+
+![The preview of a merge with the values of the new ride and its two parts](../../../assets/screenshots/merge-preview.png)
+
+If the rides differ in day, type or bike, the preview says so. You can still merge them.
+
+## What the merged ride contains
+
+- Time, distance, elevation gain and [TSS](/athlify/training/tss/) are
+  added together. TSS says how hard a ride was as a whole.
+- The elapsed time runs from the first start to the last end, with the stop in between.
+- The average heart rate takes into account how long each part was.
+- Name, description, type, bike, gadgets, tags and ratings come from the first part.
+
+You can change every value afterwards, as with any ride.
+
+## Look at the parts
+
+A merged ride has a button in the column <Ui k="activities.columns.merge" />. It opens the original rides.
+There you can:
+
+| Button | What it does |
+| --- | --- |
+| <Ui k="activities.merge.detail.remove" /> | Takes one ride out. It appears in the table again. |
+| <Ui k="activities.merge.detail.addSelected_one" values={{ count: 1 }} /> | Adds the rides that you ticked in the table. |
+| <Ui k="activities.merge.reset.action" /> | Calculates the values from the parts again. |
+| <Ui k="activities.merge.split.action" /> | Ends the merge. All parts appear again. |
+
+:::caution
+Taking a ride out or adding one calculates the merged ride again, like a reset. **Your own corrections** to its time,
+distance, elevation gain, TSS and heart rate **are lost**, and Athlify does not warn you.
+:::
+
+If only one ride would remain, the merge ends.
+
+When you change a part, the merged ride stays as it is until you reset it.
+
+## Delete a merged ride
+
+:::caution
+Deleting a merged ride also deletes its original rides. To keep them, split the merge instead.
+:::
+
+## Common questions
+
+### I cannot find the column for merging.
+
+It is hidden. Switch it on under <Ui k="activities.columnPicker.open" />.
+
+### Can I merge a merged ride with another one?
+
+Yes. All parts then belong to the new ride.

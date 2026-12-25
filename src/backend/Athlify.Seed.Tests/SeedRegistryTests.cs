@@ -30,7 +30,18 @@ public class SeedRegistryTests
     }
 
     [Test]
-    public async Task AllLeavesOutTheTssProfile()
+    public async Task TheHelpProfileSharesNoAreaWithTheDefaultSet()
+    {
+        var all = Names(CreateRegistry().Resolve(["all"], includePrerequisites: true));
+        var help = Names(CreateRegistry().Resolve(["help"], includePrerequisites: true));
+
+        await Assert.That(help).IsNotEmpty();
+        await Assert.That(help.All(name => name.StartsWith("help-", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(help.Intersect(all).Count()).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task AllLeavesOutTheProfiles()
     {
         var names = Names(CreateRegistry().Resolve(["all"], includePrerequisites: true));
 

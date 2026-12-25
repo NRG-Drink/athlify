@@ -124,6 +124,7 @@ with "relation already exists". Delete the Aspire data volume once:
 | --- | --- | --- |
 | Dev server | `vite.config.ts` | Vite defaults (`http://localhost:5173`) |
 | UI language | `src/i18n/index.js` | Starts in `de`, fallback `en`. After sign-in and after a reload the language of the account applies (`src/auth/useAccountLanguage.ts`); it is chosen under Settings. Also sets `html lang` and the meta description (`meta.description`) |
+| Help link | `src/lib/helpSite.ts` | The Help entry of the User Menu opens `https://nrg-drink.github.io/athlify/`. Set `VITE_HELP_SITE_URL` when building the frontend to use another address, for example after a move to a custom domain; the published image is built with the default |
 | Crawler blocking | `public/robots.txt`, `index.html` | `Disallow: /` for every crawler and `noindex, nofollow, noarchive`; not configurable |
 | Color mode | `src/components/ui/color-mode.tsx` | `next-themes`, class-based light/dark; follows the system until the user picks a mode, which is stored in `localStorage` (`theme`) |
 | Theme | `src/theme/` | Colors, gradients, radii, text styles and self-hosted fonts ([ADR-005](copilot/frontend/adr/ADR-005-theme-tokens.md)) |
