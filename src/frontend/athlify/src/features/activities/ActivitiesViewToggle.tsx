@@ -1,7 +1,7 @@
 import { Button, Flex } from '@chakra-ui/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarDays, LuTable } from 'react-icons/lu'
+import { LuCalendar, LuPanelsTopLeft } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LEGACY_JSON_PARAMS } from '../../components/ag-grid/flatFilterParams'
 import { ACTIVITY_FILTER_PREFIX } from './activityQuery'
@@ -15,7 +15,7 @@ import {
 /** The URL parameters both views understand; the others (dates, sort, month) belong to one view. */
 const sharedFilterParams = [...Object.keys(activityFilterFields), 'q', LEGACY_JSON_PARAMS.filters]
 
-const viewIcons = { table: LuTable, calendar: LuCalendarDays }
+const viewIcons = { table: LuPanelsTopLeft, calendar: LuCalendar }
 
 export function ActivitiesViewToggle({ current }: { current: ActivitiesView }) {
   const { t } = useTranslation()
