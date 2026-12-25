@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 
-/** Where page actions appear: beside the view chips or in the phone header, or as the primary action. */
-export type PageActionSlot = 'header' | 'primary'
+/** Where page actions appear: at the end of the views line, of the filter line, or last on it. */
+export type PageActionSlot = 'view' | 'header' | 'primary'
 
 export interface PageActionsRegistry {
   /** The mounted target of each slot; null while the current layout has none. */

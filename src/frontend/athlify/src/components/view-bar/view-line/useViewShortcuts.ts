@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { readStored, writeStored } from '../../../lib/browserStorage'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 
-/** Where the browser remembers that the number keys are switched off, for all pages. */
+/** Where the browser remembers that the view keys are switched off, for all pages. */
 const STORAGE_KEY = 'athlify.viewShortcuts.v1'
 
-/** Where a typed digit belongs to the focused element and not to the views line. */
-const KEEPS_DIGITS = [
+/** Where a key press belongs to the focused element and not to the views line. */
+const KEEPS_KEYS = [
   'input:not([type="checkbox"]):not([type="radio"])',
   'textarea',
   'select',
@@ -17,18 +17,26 @@ const KEEPS_DIGITS = [
   '[role="menu"]',
   '[role="dialog"]',
   '[role="alertdialog"]',
-  '[role="grid"]',
-  '[role="treegrid"]',
-  '.ag-root-wrapper',
 ].join(',')
 
 export const viewKeyAt = (place: number) => (place < 9 ? String(place + 1) : undefined)
 
-const isPlainPress = (event: KeyboardEvent) =>
-  !event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey
+/** The shortcut of the view at this place, as `aria-keyshortcuts` names it. */
+const SHORTCUT_PREFIX = 'Alt+Shift+'
 
-const keepsDigits = (target: EventTarget | null) =>
-  target instanceof Element && target.closest(KEEPS_DIGITS) !== null
+/** The physical digit key, because Shift changes the typed character with the keyboard layout. */
+const DIGIT_CODE = /^Digit([1-9])$/
+
+const isViewPress = (event: KeyboardEvent) =>
+  !event.defaultPrevented &&
+  !event.repeat &&
+  event.altKey &&
+  event.shiftKey &&
+  !event.ctrlKey &&
+  !event.metaKey
+
+const keepsKeys = (target: EventTarget | null) =>
+  target instanceof Element && target.closest(KEEPS_KEYS) !== null
 
 export function useViewShortcuts({
   items,
@@ -45,8 +53,9 @@ export function useViewShortcuts({
   useEffect(() => {
     if (!listening) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!/^[1-9]$/.test(event.key) || !isPlainPress(event) || keepsDigits(event.target)) return
-      const view = items[Number(event.key) - 1]
+      const digit = DIGIT_CODE.exec(event.code)?.[1]
+      if (!digit || !isViewPress(event) || keepsKeys(event.target)) return
+      const view = items[Number(digit) - 1]
       if (!view || view.id === selectedId) return
       event.preventDefault()
       onApply(view.id)
@@ -57,7 +66,10 @@ export function useViewShortcuts({
 
   return {
     enabled,
-    keyOf: (place: number) => (enabled ? viewKeyAt(place) : undefined),
+    keyOf: (place: number) => {
+      const digit = viewKeyAt(place)
+      return enabled && digit ? `${SHORTCUT_PREFIX}${digit}` : undefined
+    },
     setEnabled: (on: boolean) => {
       setEnabled(on)
       writeStored(STORAGE_KEY, on ? null : 'off', 'Could not save the number key setting.')

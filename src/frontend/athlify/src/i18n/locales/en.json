@@ -1169,13 +1169,14 @@
         "save": "“{{name}}” was saved.",
         "delete": "“{{name}}” was deleted."
       },
-      "numberKeys": "Quick switch with keys 1–9",
+      "numberKeys": "Switch views with Alt+Shift+1–9",
       "switchDialog": {
         "title": "Unsaved changes",
         "description": "Save the changes to “{{name}}” before switching?"
       },
       "moveView": "Move “{{name}}”",
-      "reorderFailed": "The new order could not be saved."
+      "reorderFailed": "The new order could not be saved.",
+      "restore": "Restore"
     },
     "wahoo": {
       "title": "Wahoo",

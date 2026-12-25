@@ -1169,13 +1169,14 @@
         "save": "„{{name}}“ gespeichert.",
         "delete": "„{{name}}“ gelöscht."
       },
-      "numberKeys": "Schnellwechsel mit Tasten 1–9",
+      "numberKeys": "Schnellwechsel mit Alt+Shift+1–9",
       "switchDialog": {
         "title": "Ungespeicherte Änderungen",
         "description": "Die Änderungen an „{{name}}“ vor dem Wechseln speichern?"
       },
       "moveView": "„{{name}}“ verschieben",
-      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden."
+      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden.",
+      "restore": "Wiederherstellen"
     },
     "wahoo": {
       "title": "Wahoo",

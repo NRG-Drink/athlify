@@ -1,7 +1,7 @@
 import { Box, Button, Checkbox, Flex, IconButton, Stack, Text } from '@chakra-ui/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCopy, LuGripVertical, LuPencil, LuTrash2 } from 'react-icons/lu'
+import { LuCopy, LuGripVertical, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { ViewKey } from './ViewKey'
@@ -11,7 +11,7 @@ import type { useViewShortcuts } from './useViewShortcuts'
 
 interface ViewListProps {
   views: SavedViewControls<{ id: string; name: string }>
-  /** Whether the keys 1 to 9 choose a view. */
+  /** Whether Alt+Shift with a digit chooses a view. */
   shortcuts: ReturnType<typeof useViewShortcuts>
   /** Closes the popover around the list. */
   close: () => void
@@ -20,7 +20,13 @@ interface ViewListProps {
 export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
+  const [adding, setAdding] = useState(false)
   const renameButton = useRef<HTMLButtonElement>(null)
+  const newButton = useRef<HTMLButtonElement>(null)
+  const endAdding = () => {
+    setAdding(false)
+    newButton.current?.focus()
+  }
   const endRenaming = () => {
     setRenaming(false)
     renameButton.current?.focus()
@@ -111,8 +117,29 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
             )}
           </Flex>
         ))}
+        {adding && (
+          <Flex flexShrink="0" gap="1">
+            <Box w="9" flexShrink="0" />
+            <ViewNameField
+              views={views.items}
+              busy={views.isSaving}
+              onSubmit={views.onCreate}
+              onClose={endAdding}
+            />
+          </Flex>
+        )}
       </Stack>
       <Flex wrap="wrap" gap="2" borderTopWidth="1px" pt="3">
+        <Button
+          ref={newButton}
+          size="sm"
+          variant="outline"
+          onClick={() => setAdding(true)}
+          disabled={views.status !== 'ready' || !views.canSave || views.isSaving}
+        >
+          <LuPlus aria-hidden />
+          {t('savedViews.new')}
+        </Button>
         <Button
           ref={renameButton}
           size="sm"

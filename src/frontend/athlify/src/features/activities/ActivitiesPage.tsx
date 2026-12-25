@@ -204,7 +204,7 @@ export function ActivitiesPage() {
 
   return (
     <Page title={t('nav.activities')} hideTitle>
-      <PageActions slot="header" order={1}>
+      <PageActions slot="view">
         <ActivitiesViewToggle current="table" />
       </PageActions>
       <QueryBoundary

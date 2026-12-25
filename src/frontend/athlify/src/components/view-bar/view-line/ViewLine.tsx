@@ -1,7 +1,7 @@
 import { Button, Flex, IconButton, Stack, Text, VisuallyHidden } from '@chakra-ui/react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronDown, LuPlus, LuSave } from 'react-icons/lu'
+import { LuChevronDown, LuSave, LuRotateCcw } from 'react-icons/lu'
+import { PageActionsTarget } from '../../../layouts/PageActionsTarget'
 import { useDockedLayout } from '../../../layouts/useDockedLayout'
 import { tagColorPalette } from '../../../lib/tagColors'
 import { FilterPopover } from '../../FilterPopover'
@@ -10,7 +10,6 @@ import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { useFittingViews } from './useFittingViews'
 import { ViewKey } from './ViewKey'
 import { ViewList } from './ViewList'
-import { ViewNameField } from './ViewNameField'
 import { ViewSwitchDialog } from './ViewSwitchDialog'
 import { ViewUndo } from './ViewUndo'
 import { useViewShortcuts } from './useViewShortcuts'
@@ -22,7 +21,6 @@ interface ViewLineProps {
 export function ViewLine({ views }: ViewLineProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
-  const [naming, setNaming] = useState(false)
   const shortcuts = useViewShortcuts(views)
   const ready = views.status === 'ready'
   const changed = views.isModified
@@ -30,21 +28,8 @@ export function ViewLine({ views }: ViewLineProps) {
   const { container, track, group, shown } = useFittingViews(chosen)
   const hidden = shown ? views.items.length - shown.size : 0
 
-  const changedActions = changed && (
-    <Flex align="center" gap="2" flexShrink="0">
-      <Button
-        size="sm"
-        onClick={() => void views.onSave()}
-        disabled={!views.canSave || views.isSaving}
-      >
-        <LuSave aria-hidden />
-        {t('savedViews.save')}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={views.onDiscard} disabled={views.isSaving}>
-        {t('savedViews.discard')}
-      </Button>
-    </Flex>
-  )
+  const saveLabel = t('savedViews.save')
+  const restoreLabel = t('savedViews.restore')
 
   return (
     <Stack gap="2" minW="0">
@@ -130,31 +115,34 @@ export function ViewLine({ views }: ViewLineProps) {
               }
               content={(close) => <ViewList views={views} shortcuts={shortcuts} close={close} />}
             />
-            {naming ? (
-              <ViewNameField
-                views={views.items}
-                busy={views.isSaving}
-                onSubmit={views.onCreate}
-                onClose={() => setNaming(false)}
-              />
-            ) : (
-              <IconButton
-                size="sm"
-                variant="ghost"
-                flexShrink="0"
-                aria-label={t('savedViews.new')}
-                title={t('savedViews.new')}
-                onClick={() => setNaming(true)}
-                disabled={!ready || !views.canSave || views.isSaving}
-              >
-                <LuPlus aria-hidden />
-              </IconButton>
+            {(!docked || changed) && (
+              <Flex align="center" gap="0.5" flexShrink="0" ps="1" borderStartWidth="1px">
+                <IconButton
+                  size="sm"
+                  variant={changed ? 'solid' : 'ghost'}
+                  aria-label={saveLabel}
+                  title={saveLabel}
+                  onClick={() => void views.onSave()}
+                  disabled={!changed || !views.canSave || views.isSaving}
+                >
+                  <LuSave aria-hidden />
+                </IconButton>
+                <IconButton
+                  size="sm"
+                  variant={changed ? 'subtle' : 'ghost'}
+                  aria-label={restoreLabel}
+                  title={restoreLabel}
+                  onClick={views.onDiscard}
+                  disabled={!changed || views.isSaving}
+                >
+                  <LuRotateCcw aria-hidden />
+                </IconButton>
+              </Flex>
             )}
           </Flex>
         </Flex>
-        {!docked && changedActions}
+        <PageActionsTarget slot="view" />
       </Flex>
-      {docked && changedActions}
       <ViewUndo views={views} />
       <ViewSwitchDialog views={views} />
       <VisuallyHidden role="status">{changed ? t('savedViews.modified') : ''}</VisuallyHidden>
