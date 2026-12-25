@@ -56,7 +56,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
     {
         var areas = new Argument<string[]>("areas")
         {
-            Description = "Areas, a profile (tss) or all. Prerequisites are added. Default: all.",
+            Description = "Areas, a profile (tss, help) or all. Prerequisites are added. Default: all.",
             Arity = ArgumentArity.ZeroOrMore,
         };
         var size = new Option<SeedSize>("--size") { Description = "Amount of data: small, default or large.", DefaultValueFactory = _ => SeedSize.Default };
@@ -98,7 +98,7 @@ public sealed class SeedCommandLine(ISeedCommandHandler handler, ISeedTuiHost tu
     {
         var areas = new Argument<string[]>("areas")
         {
-            Description = "Areas, a profile (tss) or all. Every row of the area of the user is removed.",
+            Description = "Areas, a profile (tss, help) or all. Every row of the area of the user is removed.",
             Arity = ArgumentArity.OneOrMore,
         };
         var yes = new Option<bool>("--yes") { Description = "Do not ask for confirmation." };

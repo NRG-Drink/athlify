@@ -1,0 +1,55 @@
+---
+title: Garage
+description: Keep your bikes and gadgets, see how far each was ridden and when the next service is due.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+The Garage holds your bikes and the gadgets on them, adds up how far each was ridden, and
+tells you when a service is due.
+
+![The Garage with the sections Bikes, Gadgets and Maintenance](../../../assets/screenshots/garage.png)
+
+## The three sections
+
+- <Ui k="garage.bicycles.title" />: each bike with its distance and its gadgets.
+- <Ui k="garage.gadgets.title" />: bike computer, lights, sensors and other equipment.
+- <Ui k="garage.maintenance.title" />: what needs a service, the most urgent first.
+
+The plus button adds an entry to its section. The box button below it shows what is out
+of service.
+
+Select the **picture** of a bike or gadget to see everything about it. Select
+its **name** to change it.
+
+## What the status means
+
+| Status | Meaning |
+| --- | --- |
+| <Ui k="garage.status.OK" /> | Nothing to do yet. |
+| <Ui k="garage.status.DUE_SOON" /> | 90 % of the interval is used. |
+| <Ui k="garage.status.DUE" /> | The interval is reached or exceeded. |
+| <Ui k="garage.status.UNKNOWN" /> | There is no date to count from. Enter the last service or the purchase date. |
+| <Ui k="garage.status.INACTIVE" /> | The bike or gadget is out of service. |
+
+## What you can do here
+
+- [Bikes and gadgets](/athlify/garage/bikes-and-gadgets/): add them, put a gadget on a bike, or take
+  something out of service without losing its history.
+- [Maintenance](/athlify/garage/maintenance/): set an interval by distance, by days, or both, and log
+  a service.
+- [How distance is counted](/athlify/garage/how-distance-is-counted/): why a number can be different
+  from what you expect.
+
+## Good to know
+
+- Only rides that name the bike count for it. Rides
+  [imported from Wahoo](/athlify/connect-your-data/import-rides/) have no bike until you
+  choose one.
+- Putting a gadget on a bike does not change earlier rides.
+- You need a bike or a gadget before you can add a maintenance interval.
+- The number next to <Ui k="nav.garage" /> in the menu counts services that are due, not
+  those due soon.

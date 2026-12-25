@@ -1,0 +1,75 @@
+---
+title: Sign in for the first time
+description: Sign in to Athlify, choose your language, set your own password and find your way around.
+sidebar:
+  label: Sign in
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+You need three things from the administrator of your Athlify server: its address,
+your username and your first password. If you want to run your own server, follow
+[Install with Docker](/athlify/host/) instead.
+
+The sign-in page is German, and so is a new account unless your administrator
+chose English. Until you change the language, this page shows the German label
+first and the English one in brackets.
+
+## Sign in
+
+1. Open the address of your Athlify server in the browser.
+2. Enter your <Ui k="auth.login.username" germanFirst /> and
+   your <Ui k="auth.login.password" germanFirst />.
+3. Select <Ui k="auth.login.submit" germanFirst />.
+
+![The German sign-in page with fields for Benutzername and Passwort and the button Anmelden](../../../assets/screenshots/sign-in.png)
+
+## Choose your language
+
+1. Select the user icon at the top right, then <Ui k="nav.settings" germanFirst />.
+2. Under <Ui k="settings.profile.title" germanFirst />, choose
+   your <Ui k="settings.profile.language" germanFirst />.
+3. Select <Ui k="settings.profile.save" germanFirst />. The app changes at once and
+   remembers the language for your account.
+
+![The user menu in English, opened from the icon at the top right, with the entries Settings and Help](../../../assets/screenshots/user-menu.png)
+
+## Set your own password
+
+Whoever created your account knows your first password, so replace it.
+
+1. In <Ui k="nav.settings" />, go to <Ui k="settings.password.title" /> and enter
+   the <Ui k="settings.password.current" />.
+2. Enter a <Ui k="settings.password.new" /> and repeat it
+   in <Ui k="settings.password.confirm" />.
+3. Select <Ui k="settings.password.submit" />. You are signed out on all devices.
+4. Sign in again with the new password.
+
+## Find your way around
+
+The bar at the top leads to the five areas. On a phone, open them with the menu
+button at the top left.
+
+- <Ui k="nav.dashboard" />: totals and charts for a period.
+- <Ui k="nav.activities" />: your rides, as a table or a calendar.
+- <Ui k="nav.garage" />: your bikes, gadgets and their maintenance.
+- <Ui k="nav.bodyStats" />: your weight and other body values.
+- <Ui k="nav.events" />: goals, repairs, illness and breaks.
+
+<Ui k="layout.help" /> behind the user icon opens this help in a new tab.
+
+[A tour of Athlify](/athlify/getting-started/tour/) shows what each one looks like
+with data. Yours are still empty; [First steps](/athlify/getting-started/first-steps/)
+helps you fill them.
+
+## Common questions
+
+### I forgot my password. What can I do?
+
+Ask an administrator of your server to reset it. There is no reset by email.
+
+### Why does it say that I tried too often?
+
+After several failed attempts, the app makes you wait. The message says for how
+long. Your account is not blocked.

@@ -146,6 +146,7 @@
       "openMenuWithDue_other": "Menü öffnen, {{count}} Wartungsintervalle fällig",
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
+      "help": "Hilfe",
       "colorMode": "Farbmodus wechseln",
       "fullWidth": "Volle Bildschirmbreite",
       "fullScreen": {

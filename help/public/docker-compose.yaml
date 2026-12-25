@@ -1,0 +1,53 @@
+# Athlify with the official image. How to use it: https://nrg-drink.github.io/athlify/host/
+# Needs a file named .env next to it with POSTGRES_PASSWORD and JWT_SIGNING_KEY.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: athlify
+      POSTGRES_USER: athlify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the file .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U athlify -d athlify"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  app:
+    image: ghcr.io/nrg-drink/athlify:${ATHLIFY_VERSION:-latest}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__postgres-db: Host=db;Database=athlify;Username=athlify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the file .env}
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in the file .env}
+      Wahoo__EncryptionKey: ${WAHOO_ENCRYPTION_KEY:-}
+      Database__AutoMigrate: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Only this computer can reach the port. Other devices need HTTPS.
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      # The image has no curl, so bash asks for the health page itself.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /health/ready HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          grep -q ' 200 ' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

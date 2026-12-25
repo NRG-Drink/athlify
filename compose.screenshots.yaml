@@ -1,0 +1,9 @@
+# Used by scripts/screenshots.ps1 only, on top of compose.yaml and compose.e2e.yaml.
+services:
+  db:
+    ports:
+      - "127.0.0.1::5432"
+
+  e2e:
+    volumes:
+      - ./help/src/assets/screenshots:/repo/help/src/assets/screenshots

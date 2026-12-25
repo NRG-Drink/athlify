@@ -291,7 +291,7 @@ All views render inside the App Layout (`src/layouts/AppLayout.tsx`): a skip
 link, a sticky header with the brand, the Primary Navigation and the User
 Menu, and the `main` content area. Below the `md` breakpoint the Primary
 Navigation moves into a drawer opened by a menu button. The User Menu holds
-Settings and the color-mode toggle. Render errors of a
+Settings, a Help link that opens the help site in a new tab, and the color-mode toggle. Render errors of a
 view are shown inside the layout through the route `errorElement`
 ([ADR-004](adr/ADR-004-react-router-data-mode.md)).
 

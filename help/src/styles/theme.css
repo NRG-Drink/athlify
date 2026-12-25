@@ -38,7 +38,158 @@
 
 h1,
 h2,
-h3,
 .site-title {
   font-family: 'Barlow Semi Condensed', var(--__sl-font);
+}
+
+/* Each heading level is about one and a half times the next, and has a second difference besides its size. */
+:root {
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.625rem;
+  --sl-text-h3: 1.125rem;
+}
+
+@media (min-width: 50rem) {
+  :root {
+    --sl-text-h1: 2.875rem;
+    --sl-text-h2: 1.875rem;
+    --sl-text-h3: 1.1875rem;
+  }
+}
+
+.content-panel h1 {
+  font-weight: 700;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2:not(:first-child) {
+  margin-top: 3.25rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: 2rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 + .sl-heading-wrapper.level-h3 {
+  margin-top: 1.25rem;
+}
+
+:root {
+  --sl-sidebar-width: clamp(20.5rem, 23vw, 22rem);
+  --sl-content-width: 55rem;
+  --help-toc-width: 0rem;
+  --starlight-image-zoom-backdrop-bg: var(--sl-color-black);
+}
+
+/*
+ * Table of contents: the drop-down is there at every width, from 72rem on in the header next to the search. From 107rem
+ * on, where menu, text and list fit next to each other at their full widths, the list is also shown on the right.
+ */
+
+@media (min-width: 107rem) {
+  :root[data-has-toc] {
+    --help-toc-width: 26rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  :root[data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: calc(100% - var(--help-toc-width));
+  }
+
+  /* Above the header, because the drop-down inside it is placed there. */
+  :root[data-has-sidebar][data-has-toc] .right-sidebar-container {
+    --help-search-width: 22rem;
+    --help-header-icons-width: 12rem;
+    --help-menu-width: var(--sl-content-inline-start);
+    z-index: calc(var(--sl-z-index-navbar) + 1);
+    width: var(--help-toc-width);
+  }
+
+  .right-sidebar > div:has(mobile-starlight-toc) {
+    display: block;
+  }
+
+  mobile-starlight-toc nav {
+    top: calc((var(--sl-nav-height) - 3rem) / 2);
+    inset-inline-start: calc(
+      var(--help-menu-width) +
+        max(
+          var(--sl-content-pad-x),
+          (100% - var(--help-menu-width) - var(--help-toc-width) - var(--sl-content-width)) / 2
+        ) + var(--help-search-width) + 1rem
+    );
+    inset-inline-end: var(--help-header-icons-width);
+    border: 0;
+    background: none;
+  }
+
+  mobile-starlight-toc summary {
+    height: 3rem;
+    border: 0;
+    padding-inline: 0;
+  }
+
+  /* As tall as the search. */
+  mobile-starlight-toc .toggle {
+    height: 2.5rem;
+  }
+
+  mobile-starlight-toc .dropdown {
+    position: absolute;
+    width: min(28rem, 100% + var(--help-header-icons-width) - 1rem);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+  }
+
+  .right-sidebar {
+    top: var(--sl-nav-height);
+    height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+
+  .right-sidebar-panel {
+    --sl-sidebar-width: var(--help-toc-width);
+  }
+
+  /* Starlight limits the list to a quarter of the window, which would leave a wide column half empty. */
+  .right-sidebar-panel .sl-container {
+    max-width: none;
+  }
+
+  /* Keeps the search above the left edge of the text; Starlight derives its place from this value. */
+  :root[data-has-sidebar][data-has-toc] .header {
+    --sl-sidebar-width: calc(var(--help-toc-width) - 2 * var(--sl-content-pad-x));
+  }
+}
+
+@media (min-width: 72rem) and (max-width: 106.99rem) {
+  .right-sidebar {
+    position: static;
+    height: auto;
+    border: 0;
+  }
+
+  .right-sidebar-panel {
+    display: none;
+  }
+}
+
+.sidebar-pane {
+  scrollbar-color: var(--sl-color-gray-5) transparent;
+  scrollbar-width: thin;
+}
+
+/* Browsers show the address of a link in the lower left corner, on top of the last entries. */
+.sidebar-content {
+  padding-bottom: 3.5rem;
+}
+
+.sl-markdown-content img {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
 }

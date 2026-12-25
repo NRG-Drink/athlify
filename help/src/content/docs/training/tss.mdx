@@ -1,0 +1,81 @@
+---
+title: TSS
+description: What the Training Stress Score says about a ride, example values, and how to estimate it without a power meter.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+
+TSS (Training Stress Score) says how hard a ride was as a whole. It puts time and effort into one number:
+an hour as hard as you can is 100.
+
+A long easy ride and a short hard one can have the same TSS. That is the point: you can compare rides that
+have little in common.
+
+## An example
+
+| Ride | Time | TSS |
+| --- | --- | --- |
+| Easy ride with a coffee stop | 1 h | 45 |
+| Intervals in the evening | 1 h | 75 |
+| Long Sunday ride | 3 h | 165 |
+| Race over 113 km | 4 h | 285 |
+
+The Sunday ride is easier than the intervals in every single minute. It still costs more, because it is
+three times as long.
+
+## What to use it for
+
+- **Compare weeks.** 200 km in the hills are not 200 km on the flat. The TSS of the week shows the difference.
+- **Increase slowly.** If the bars grow a little from week to week, your body can follow. A sudden jump is
+  a reason to be careful.
+- **Plan easy weeks.** They show up as low bars, and you see whether you really took them.
+
+![Bars with the TSS of each week, which grow over half a year with an easier week every month](../../../assets/screenshots/training-tss.png)
+
+To get this chart, group the [Dashboard](/athlify/dashboard/charts-and-table/) by week. Under
+<Ui k="dashboard.fitness.title" />, tick <Ui k="dashboard.metrics.tss" /> (TSS).
+
+## Where it comes from
+
+**Athlify does not calculate the TSS.** It comes with the ride from Wahoo, if Wahoo has it, or you enter it
+yourself in the column <Ui k="activities.columns.tss" />.
+
+## Estimate it yourself
+
+Without a power meter, a rough number is enough. Multiply the hours by the value that fits:
+
+| How it felt | TSS for one hour |
+| --- | --- |
+| Easy, you can talk all the time | 45 |
+| Steady, you talk in short sentences | 60 |
+| Hard, only single words | 80 |
+| As hard as you can for an hour | 100 |
+
+Two hours at a steady pace are about 120. Estimate in the same way every time; then your weeks can be
+compared, even if a single number is not exact.
+
+<details>
+<summary>The exact calculation with a power meter</summary>
+
+Your device calculates it:
+
+TSS = hours × intensity × intensity × 100
+
+The intensity is the power of the ride divided by the power that you can hold for about an hour. A ride of two hours at
+75 % is 2 × 0.75 × 0.75 × 100 = 113.
+
+</details>
+
+## Common questions
+
+### What happens to a ride without TSS?
+
+It counts for distance and time, but not for [fitness, fatigue and
+form](/athlify/training/fitness-fatigue-form/), no matter how hard it was. In Activities, filter the
+column <Ui k="activities.columns.tss" /> by <Ui k="activities.gridFilter.options.blank" /> to find these rides.
+
+### What is a good TSS for a week?
+
+There is none. It depends on your time and your history. Compare a week with your own weeks before it.

@@ -1,0 +1,84 @@
+---
+title: "Example: training for a race"
+description: Half a year of TSS, fitness (CTL), fatigue (ATL) and form (TSB), from the first week of training to the race.
+sidebar:
+  label: "Example: a race"
+  order: 4
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Alex wants to ride the Lake Gran Fondo on 7 June, 113 km. The training starts in January, with four rides a week.
+This page follows the numbers and says what each one tells Alex.
+
+It is an example of how to read the values, not a training plan. The rides are sample data.
+
+## The whole season
+
+![Fitness and fatigue from January to June, with marks for the cold in March and the race in June](../../../assets/screenshots/training-season.png)
+
+Fitness rises slowly to more than twice its value. Fatigue jumps around it. The marks are
+[events](/athlify/events/).
+
+| End of the day | What happened | Fitness (CTL) | Fatigue (ATL) | Form (TSB) |
+| --- | --- | --- | --- | --- |
+| 4 January | Little riding in winter | 19 | 18 | +1 |
+| 1 March | Eight weeks of training | 28 | 34 | −6 |
+| 8 March | A cold, five days without a ride | 24 | 14 | +10 |
+| 24 May | The hardest week | 47 | 72 | −25 |
+| 6 June | The day before the race | 41 | 29 | +12 |
+| 7 June | The race | 47 | 66 | −19 |
+| 14 June | An easy week later | 42 | 36 | +6 |
+
+## What the numbers tell Alex
+
+### January to March: build up
+
+The TSS of a week grows from 180 to 270, and every fourth week is easier. Form stays a little below zero.
+**That is what training looks like:** a bit tired, but not more every week.
+
+### March: the cold
+
+Form jumps to +10. Alex is rested, but not better prepared: fitness fell from 28 to 24. **A high form alone says
+nothing. Always look at fitness too.**
+
+Three weeks later, fitness is back where it was. That is worth knowing for the next cold: a week off does not ruin
+a season.
+
+### April and May: the hard weeks
+
+The TSS of a week reaches 440, and form falls to −25. For a few weeks before a goal, Alex accepts that. **If form
+stayed this low for longer, or the legs felt bad, it would be time for an easy week.**
+
+### The last two weeks: rest
+
+![Fitness, fatigue and form of each day in the last six weeks, in which form rises above zero before the race](../../../assets/screenshots/training-race.png)
+
+Now Alex rides much less. Fatigue drops from 72 to 29, because it forgets quickly. Fitness only falls from 47 to
+41, because it forgets slowly. **The gap between the two is form, and it is +12 on the day before the race:** still
+fit, and fresh again.
+
+### The race and after
+
+The race has a TSS of 285, more than a whole week in January. Form falls to −19 in one day. An easy week later it is
+back above zero, and Alex can train again.
+
+## Try it with your own rides
+
+1. On the [Dashboard](/athlify/dashboard/), choose <Ui k="dashboard.filters.periods.ytd" />.
+2. Above the chart, select <Ui k="dashboard.fitness.title" /> and tick <Ui k="dashboard.table.ctl" />
+   and <Ui k="dashboard.table.atl" />.
+3. Add your goal as an [event](/athlify/events/), so you see it in the chart.
+4. For the weeks around the goal, choose <Ui k="dashboard.filters.periods.42d" />, group
+   by <Ui k="dashboard.grouping.day" /> and tick <Ui k="dashboard.table.tsb" /> as well.
+
+## Common questions
+
+### Which form should I have on the day of my race?
+
+There is no number that fits everyone. Many riders feel good a little above zero. Look at the days on which you
+rode well before, and note which form you had.
+
+### Can Athlify show the form of a day in the future?
+
+No. It only knows the rides that you have done.

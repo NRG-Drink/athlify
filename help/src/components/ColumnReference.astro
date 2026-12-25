@@ -1,0 +1,29 @@
+---
+import { columnTexts, type TableArea } from '../lib/appTexts'
+
+interface Props {
+  /** The table of the app whose columns are listed. */
+  area: TableArea
+}
+
+const columns = columnTexts(Astro.props.area)
+---
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Column</th>
+      <th scope="col">What it shows</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      columns.map(({ label, hint }) => (
+        <tr>
+          <th scope="row">{label}</th>
+          <td>{hint}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

@@ -1,0 +1,68 @@
+---
+title: Choose period and filters
+description: Show the last 42 days, this year or your own dates, filter by type and tag, and group by week or month.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+
+The panel <Ui k="pageControls.title" /> at the top decides what the whole page shows. When it is
+folded, its title still names the period.
+
+![The open panel with preset, period, comparison, type, grouping, layout and tags](../../../assets/screenshots/dashboard-filters.png)
+
+## Choose a period
+
+Select one of the buttons:
+
+| Button | Shows |
+| --- | --- |
+| <Ui k="dashboard.filters.periods.42d" /> | The last six weeks. The Dashboard starts with this. |
+| <Ui k="dashboard.filters.periods.ytd" /> | 1 January until today |
+| <Ui k="dashboard.filters.periods.firstHalf" />, <Ui k="dashboard.filters.periods.secondHalf" /> | Half of this year |
+| <Ui k="dashboard.filters.periods.fullYear" /> | This year, including the days to come |
+| <Ui k="dashboard.filters.periods.all" /> | Everything since your first entry |
+
+For any other period, enter <Ui k="dashboard.filters.from" /> and <Ui k="dashboard.filters.to" />.
+These fields also take
+[relative dates](/athlify/tables/find/#always-the-last-30-days).
+
+## Choose how to group
+
+<Ui k="dashboard.filters.grouping" /> decides what one bar and one row stand for: a day, a week, a
+month or a year. For a whole year, month is a good start.
+
+## How far did I ride this month and this year?
+
+1. Open the panel and select <Ui k="dashboard.filters.periods.ytd" />. It stands for "year to date".
+2. Under <Ui k="dashboard.filters.grouping" germanFirst />, select <Ui k="dashboard.grouping.month" germanFirst />. The first row of the
+   table is this month. Its distance is in the column <Ui k="dashboard.table.distance" germanFirst />; on a phone, move
+   the table sideways.
+3. Select <Ui k="dashboard.grouping.year" germanFirst /> instead. The table now has one row, with the distance of this year.
+
+## Show only certain rides
+
+Select one or more types or tags. With none selected, you see all rides.
+
+- Several types: rides of any of them count.
+- **Fitness, fatigue and form follow these filters too.** They then describe only the selected
+  rides, not your whole training.
+- Body values and events do not change.
+
+## Change the layout
+
+<Ui k="dashboard.filters.layouts.columns" /> puts the chart above the table.
+<Ui k="dashboard.filters.layouts.rows" /> puts the table to the left of the chart, and you can drag
+the line between them.
+
+## Keep or remove your settings
+
+- Save them as a [preset](/athlify/tables/saved-views/).
+- <Ui k="dashboard.filters.reset" /> returns to the last 42 days without filters.
+
+## Common questions
+
+### Why can I not filter by bike?
+
+The Dashboard has no such filter yet. The [Garage](/athlify/garage/) shows the total of each bike.

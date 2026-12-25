@@ -524,7 +524,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Sample data** — Synthetic Activities, Body-Stats, Events and Garage equipment that the
   seed tool inserts for one user on demand, never at startup. It is not part of the
   **Initial presets** and not a **Development user**. Re-running skips areas that
-  already have rows; clearing an area removes every row of that user in it. See
+  already have rows; clearing an area removes every row of that user in it. The profile
+  `help` holds the season with a race that all pictures and examples of the help site show. See
   [Sample data](SEEDING.md) and [ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
 
 **Seed tool** — The command line project `Athlify.Seed` (`seed`, `clear`, `status`)

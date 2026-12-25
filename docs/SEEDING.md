@@ -94,7 +94,7 @@ The screen shows:
 
 - a **Connection** drop-down with the saved connections, and `environment` when
   the variable is set (hidden when nothing is saved);
-- the area list (`all`, `tss` and every area) with a description of the
+- the area list (`all`, `tss`, `help` and every area) with a description of the
   highlighted entry: what it inserts at the chosen size and which areas it needs;
 - the seed options (size, seed, reference date, reset);
 - the target (never the password) and the row count of every area for the user,
@@ -132,7 +132,7 @@ tui                   [--user NAME] [--connection-name NAME]    (also without a 
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `areas` | `all` | One or more areas, a profile (`tss`) or `all`. Prerequisites of a seeded area are added |
+| `areas` | `all` | One or more areas, a profile (`tss`, `help`) or `all`. Prerequisites of a seeded area are added |
 | `--user` | `user` | Username whose rows are read and written. Every query is scoped to this user |
 | `--connection` | see [Connections](#connections) | PostgreSQL connection string |
 | `--connection-name` | `DefaultConnection` | Name of a connection in `appsettings.json` |
@@ -161,6 +161,7 @@ sample data can be reproduced.
 | `assignments` | a bicycle and a gadget on the 40 newest activities without a bicycle | `activities`, `bikes`, `gadgets` |
 | `tss-scenario` (profile `tss`) | 11 days of activities with known TSS | none |
 | `tss-story` (profile `tss`) | 182 days of training for the fitness charts | none |
+| `help-*` (profile `help`) | The demo data of the help site, see [Help site data](#help-site-data) | other `help-*` areas |
 
 Activities and events use the user's own activity and Event types of the initial
 set (by key, then by name). A missing type is created once and reused; `clear`
@@ -173,6 +174,31 @@ The `tss` profile is not part of `all`. The data of the
 [TSS manual test](copilot/frontend/TSS-MANUAL-TEST.md) is
 `seed tss`; its activities carry the descriptions `TSS test scenario` and
 `TSS training story`.
+
+### Help site data
+
+The profile `help` holds the rows behind every
+[picture of the help site](../help/README.md#screenshots) and the numbers of its
+examples: 18 months of rides that lead to a race, with names and descriptions that
+read like real use without being anyone's. `pwsh scripts/screenshots.ps1` runs
+`seed help` on a throwaway stack.
+
+| Area | Content |
+| --- | --- |
+| `help-tags`, `help-bikes`, `help-gadgets` | tags, 3 bicycles (the last one deactivated) and 5 gadgets |
+| `help-activities` | the rides of the season, each with a bicycle, its gadgets and a TSS |
+| `help-events` | 9 events that explain the season, such as the race and a cold |
+| `help-body-stats` | two measurements a week |
+| `help-maintenance-cycles` | 5 distance intervals in different states |
+
+- It is not part of `all`, shares no area with it, and is the same for every
+  `--size`. The race is on the Sunday of the second week before the reference date.
+- Its seeders are in `src/backend/Athlify.Seed/Seeders/Help/`. Change them only
+  for the help site: other rows mean other pictures and other numbers on its pages,
+  which `HelpProfileTests` checks. Development data belongs in the default areas.
+- Use it for an empty account. The areas of both sets count and clear the same
+  tables, so `seed help` skips an area in which the user has rows, and
+  `clear help` removes all of them, like `clear all`.
 
 ## Re-running, resetting and clearing
 
