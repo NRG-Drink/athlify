@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toaster } from '../../components/ui/toaster'
 import type { ActivityRow } from './ActivitiesGridTypes'
-import { activityInputFromCellChange } from './activityCellEdit'
+import { activityInputFromCellChange, savesNothingNew } from './activityCellEdit'
 import type { MountableGadget } from './mountedGadgets'
 import { newActivityValues, toInput, validate, type ActivityInputValues } from './activityInput'
 import { useActivityMutations } from './useActivityMutations'
@@ -107,6 +107,12 @@ export function useActivityRowActions({
           ),
           description: change?.error,
         })
+        return
+      }
+
+      const { field: rowField, valueSetter } = column.getColDef()
+      if (rowField && !valueSetter && savesNothingNew({ ...row, [field]: oldValue }, change.input)) {
+        restoreCell()
         return
       }
 

@@ -222,6 +222,32 @@ describe('ActivitiesPage editing', () => {
   })
 
   describe('inline editing', () => {
+    it('saves nothing when the date cell is left unchanged, and saves a new date', async () => {
+      showColumns('date')
+      const server = serve([base])
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: base } } : server.handler(operation),
+      )
+      const openEditor = async () => {
+        ;(await activityCell(base.date as string)).focus()
+        await user.keyboard('{Enter}')
+        const field = await screen.findByDisplayValue('16.10.2026')
+        await waitFor(() => expect(field).toHaveFocus())
+        return field
+      }
+
+      await openEditor()
+      await user.tab()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(screen.queryByDisplayValue('16.10.2026')).not.toBeInTheDocument())
+      expect(calls(UPDATE)).toHaveLength(0)
+
+      const field = await openEditor()
+      await user.clear(field)
+      await user.type(field, '15.10.2026{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+    })
+
     it('reloads server-filtered rows after an edit no longer matches', async () => {
       mockWideViewport()
       window.localStorage.setItem(
