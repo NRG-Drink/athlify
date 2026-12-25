@@ -85,6 +85,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Table | Calendar toggle** — The switch on the Activities page and the calendar page that
   moves between both views and keeps the shared filter parameters.
 
+**Pinned column** — A table column the user keeps at the left or right edge
+  while the other columns scroll, set in the column menu (German **angeheftet**).
+  Not to be confused with a Pinned Activity, which is a row.
+
 **Column hint** — The tooltip of a data table column header that explains the column: its
   unit, how the value is calculated and, on the Dashboard, how periods are grouped.
   Every column of the Dashboard, Activities, Body-Stats and Events tables has one.
@@ -667,7 +671,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md).
 
 **Wahoo workout ID** — Wahoo's identifier of a ride, stored on the imported or
-  linked activity or on a skipped ride, never used as an Athlify ID. See
+  linked activity or on a skipped ride, never used as an Athlify ID. The
+  Activities table shows it in the **Sync ID** (German **Sync-ID**) column. See
   [`data-model.md`](concept/data-model.md).
 
 **Wind** — The wind conditions of an activity, stored as an integer from 1

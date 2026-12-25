@@ -516,7 +516,11 @@ reference is `src/features/body-stats/`.
   Its native text/date/number column filters and categorical checklist filters
   are combined with description and date-range controls above the grid. Saved
   views are presets of URL query state and column layout stored per user;
-  column visibility, order, width and pinning are also saved locally. A saved view
+  column visibility, order, width and pinning are also saved locally. The column
+  menu pins a column through the same column state (`ColumnPinMenu`, from `md` up;
+  `pinLeavesRoomToScroll` keeps a third of the grid free to scroll), and every grid
+  with a column menu persists `onColumnPinned`. `CursorInfiniteDatasource` sends one
+  request for a block that AG Grid asks for again while it loads. A saved view
   also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
   itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the button beside "Spalten" (`FullWidthToggle`) toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
   keeps the time range, sort and layout, while choosing "no view" restores the defaults. A newly

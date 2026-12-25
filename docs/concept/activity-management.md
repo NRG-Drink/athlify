@@ -12,7 +12,10 @@ has only been tested against a local stand-in.
 - List/table view. The list shows the date and start time, name, type, description,
   duration, distance, bicycle, elevation gain, average speed and TSS; on wide
   screens it also shows average heart rate, effort, mood, wind, gadgets and
-  tags (as chips). The source is not a column. Missing values are shown as
+  tags (as chips). The source is not a column. The **Sync ID** column (`*`),
+  hidden by default, shows the Wahoo workout ID of an imported ride in a
+  fixed-width font, can be sorted and filtered (equals, blank, not blank) and is
+  empty for manual and merged activities. Missing values are shown as
   "—", never as 0. Users can search names and descriptions and filter by an inclusive
   date range from the line above the grid. The range starts
   as the last 7 days (`now-7d` to open end); clearing the start shows every
@@ -35,7 +38,10 @@ has only been tested against a local stand-in.
   order, visibility, width and pinning on the server, per user, so they are
   available on every device. Reset Filters
   clears the filters while keeping the time range, the current sort and the column
-  layout. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
+  layout. From the `md` width up, each column of the column menu can be pinned
+  left or right, so that it stays in view while the others scroll; a pin that
+  would leave less than a third of the table to scroll is refused. The row
+  actions stay pinned on the left. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
   saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
 - A user can temporarily pin multiple activities above the filtered results.
