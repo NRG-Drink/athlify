@@ -59,9 +59,8 @@ Structure, page types and the content of each page are decided in the
 
 Two skills for AI agents do the work:
 [`help-plan`](../.agents/skills/help-plan/SKILL.md) decides what a page says,
-[`help-page`](../.agents/skills/help-page/SKILL.md) builds it. In Claude Code,
-type `/help-plan` or `/help-page` followed by the topic. With another agent, ask
-it to follow the linked file.
+[`help-page`](../.agents/skills/help-page/SKILL.md) builds it. To run one, ask
+your agent to follow the linked file and name the topic.
 
 ### A new page or a new topic
 
