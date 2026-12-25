@@ -339,7 +339,7 @@ describe('ViewBar', () => {
     const views = controls({
       selectedId: 'a',
       isModified: true,
-      switchQuestion: { name: 'Woche' },
+      switchQuestion: { id: 'b', name: 'Woche' },
     })
     const { user } = renderBar(views)
 

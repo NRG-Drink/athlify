@@ -149,7 +149,7 @@ export interface SavedViewControls<
   /** Shows a view, or none for an empty id; asks first when there are unsaved changes. */
   onApply: (id: string) => void
   /** The view with unsaved changes while the user is asked about them before a switch. */
-  switchQuestion: { name: string } | null
+  switchQuestion: { id: string; name: string } | null
   /** Saves the changes, then shows the view that was asked for. */
   onSaveAndSwitch: () => Promise<void>
   /** Shows the view that was asked for and drops the changes. */

@@ -118,7 +118,7 @@ describe('Activities page state', () => {
     expect(result.current.views.isModified).toBe(true)
 
     act(() => result.current.views.onApply(''))
-    expect(result.current.views.switchQuestion).toEqual({ name: 'Distance view' })
+    expect(result.current.views.switchQuestion).toMatchObject({ name: 'Distance view' })
     expect(result.current.views.selectedId).toBe('distance-view')
 
     act(() => result.current.views.onDiscardAndSwitch())

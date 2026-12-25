@@ -194,17 +194,14 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const applyView = useCallback(
     (view: GridSavedViewData<TColumnState, TExtra>) => {
       showWrittenValue(view.filters.quick)
-      updateSearchParams(
-        (params) => {
-          if (extra && view.extra !== undefined) extra.apply(view.extra, params)
-          return url.write(params, {
-            ...view.filters,
-            grid: pruneGridFilters(view.filters.grid),
-            sort: view.sort,
-          })
-        },
-        { flushSync: true },
-      )
+      updateSearchParams((params) => {
+        if (extra && view.extra !== undefined) extra.apply(view.extra, params)
+        return url.write(params, {
+          ...view.filters,
+          grid: pruneGridFilters(view.filters.grid),
+          sort: view.sort,
+        })
+      })
       if (view.columns) setColumnState(view.columns)
       if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
     },

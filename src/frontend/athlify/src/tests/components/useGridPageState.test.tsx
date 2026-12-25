@@ -352,13 +352,57 @@ describe('undo of view actions', () => {
     })
   }
 
+  it('never shows the view being applied as changed', async () => {
+    const server = createSavedViewsServer()
+    const shown: { selectedId: string; isModified: boolean }[] = []
+    const { wrapper } = relayHookWrapper(server.handle, { path: '/?q=run' })
+    const { result } = renderHook(
+      () => {
+        const state = useEventsPageState()
+        shown.push({ selectedId: state.views.selectedId, isModified: state.views.isModified })
+        return state
+      },
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.views.status).toBe('ready'))
+    act(() => result.current.onColumnStateChange(columns))
+    await act(async () => {
+      await result.current.views.onCreate('Runs')
+    })
+    act(() => result.current.filters.onToFilterChange('2026-03-01'))
+    await act(async () => {
+      await result.current.views.onCreate('Later')
+    })
+    const [runs, later] = result.current.views.items
+    shown.length = 0
+
+    act(() => result.current.views.onApply(runs!.id))
+    act(() => result.current.views.onApply(later!.id))
+    act(() => result.current.views.onApply(''))
+
+    expect(result.current.views.selectedId).toBe('')
+    expect(shown.filter(({ isModified }) => isModified)).toEqual([])
+  })
+
+  it('shows the last of two clicks that follow before the first is shown', async () => {
+    const { result, runs, rides } = await renderTwoViews()
+
+    act(() => {
+      result.current.state.views.onApply(runs.id)
+      result.current.state.views.onApply(rides.id)
+    })
+
+    expect(result.current.state.views.selectedId).toBe(rides.id)
+    await waitFor(() => expect(params(result.current.search).get('q')).toBe('ride'))
+  })
+
   it('asks before it leaves a changed view, and stays on cancel', async () => {
     const { result, runs, rides } = await renderTwoViews()
     await change(result)
 
     act(() => result.current.state.views.onApply(runs.id))
 
-    expect(result.current.state.views.switchQuestion).toEqual({ name: 'Rides' })
+    expect(result.current.state.views.switchQuestion).toMatchObject({ name: 'Rides' })
     expect(result.current.state.views.selectedId).toBe(rides.id)
     act(() => result.current.state.views.onStay())
     expect(result.current.state.views.switchQuestion).toBeNull()
@@ -423,7 +467,7 @@ describe('undo of view actions', () => {
 
     act(() => result.current.state.views.onApply(''))
 
-    expect(result.current.state.views.switchQuestion).toEqual({ name: 'Rides' })
+    expect(result.current.state.views.switchQuestion).toMatchObject({ name: 'Rides' })
     expect(result.current.state.views.selectedId).toBe(rides.id)
   })
 

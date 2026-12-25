@@ -1,4 +1,5 @@
 import { Button, Flex, IconButton, Stack, Text, VisuallyHidden } from '@chakra-ui/react'
+import { startTransition, useOptimistic } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuSave, LuRotateCcw } from 'react-icons/lu'
 import { PageActionsTarget } from '../../../layouts/PageActionsTarget'
@@ -21,10 +22,25 @@ interface ViewLineProps {
 export function ViewLine({ views }: ViewLineProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
-  const shortcuts = useViewShortcuts(views)
+  /** The clicked view, shown as chosen until the page shows it. */
+  const [shownId, showAsChosen] = useOptimistic(views.selectedId)
+  const highlight = (id: string) => startTransition(() => showAsChosen(id))
+  const shownViews = {
+    ...views,
+    selectedId: shownId,
+    onApply: (id: string) => {
+      if (!views.isModified) highlight(id)
+      views.onApply(id)
+    },
+    onDiscardAndSwitch: () => {
+      if (views.switchQuestion) highlight(views.switchQuestion.id)
+      views.onDiscardAndSwitch()
+    },
+  }
+  const shortcuts = useViewShortcuts(shownViews)
   const ready = views.status === 'ready'
-  const changed = views.isModified
-  const chosen = views.items.findIndex(({ id }) => id === views.selectedId)
+  const changed = views.isModified && shownId === views.selectedId
+  const chosen = views.items.findIndex(({ id }) => id === shownId)
   const { container, track, group, shown } = useFittingViews(chosen)
   const hidden = shown ? views.items.length - shown.size : 0
 
@@ -47,7 +63,7 @@ export function ViewLine({ views }: ViewLineProps) {
               position="relative"
             >
               {views.items.map((view, index) => {
-                const current = view.id === views.selectedId
+                const current = view.id === shownId
                 const modified = current && changed
                 const fits = !shown || shown.has(index)
                 const key = shortcuts.keyOf(index)
@@ -72,7 +88,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     color={current ? 'fg' : 'fg.muted'}
                     fontWeight={current ? 'bold' : 'medium'}
                     {...(!fits && { visibility: 'hidden', position: 'absolute' })}
-                    onClick={() => views.onApply(view.id)}
+                    onClick={() => shownViews.onApply(view.id)}
                   >
                     <TagDot id={view.id} color={view.color} />
                     <Text as="span" truncate>
@@ -113,7 +129,9 @@ export function ViewLine({ views }: ViewLineProps) {
                   <LuChevronDown aria-hidden />
                 </Button>
               }
-              content={(close) => <ViewList views={views} shortcuts={shortcuts} close={close} />}
+              content={(close) => (
+                <ViewList views={shownViews} shortcuts={shortcuts} close={close} />
+              )}
             />
             {(!docked || changed) && (
               <Flex align="center" gap="0.5" flexShrink="0" ps="1" borderStartWidth="1px">
@@ -144,7 +162,7 @@ export function ViewLine({ views }: ViewLineProps) {
         <PageActionsTarget slot="view" />
       </Flex>
       <ViewUndo views={views} />
-      <ViewSwitchDialog views={views} />
+      <ViewSwitchDialog views={shownViews} />
       <VisuallyHidden role="status">{changed ? t('savedViews.modified') : ''}</VisuallyHidden>
     </Stack>
   )

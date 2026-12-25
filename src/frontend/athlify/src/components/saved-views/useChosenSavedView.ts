@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 function readChosenId(storageKey: string): string {
   try {
@@ -30,17 +30,22 @@ export function useChosenSavedView<TItem extends { id: string }>(
   storageKey: string,
 ) {
   const [chosenId, setChosenId] = useState(() => readChosenId(storageKey))
+  /** The last choice made, which is ahead of `selectedId` while a transition applies it. */
+  const latestId = useRef(chosenId)
   const choose = useCallback(
     (id: string) => {
+      latestId.current = id
       setChosenId(id)
       writeChosenId(storageKey, id)
     },
     [storageKey],
   )
+  const isLatestChoice = useCallback((id: string) => latestId.current === id, [])
   const chosen = items.find(({ id }) => id === chosenId)
   return {
     selectedId: chosen?.id ?? '',
     isModified: chosen !== undefined && !matches(chosen),
     choose,
+    isLatestChoice,
   }
 }

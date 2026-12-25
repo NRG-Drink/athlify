@@ -135,10 +135,7 @@ export function useDashboardPageState(
 
   const applyFilters = useCallback(
     (filters: DashboardViewFilters, sort: SortList) =>
-      setParams(writeDashboardUrl(new URLSearchParams(), filters, sort), {
-        replace: true,
-        flushSync: true,
-      }),
+      setParams(writeDashboardUrl(new URLSearchParams(), filters, sort), { replace: true }),
     [setParams],
   )
 

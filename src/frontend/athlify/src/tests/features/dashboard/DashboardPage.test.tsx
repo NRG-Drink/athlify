@@ -1340,6 +1340,47 @@ describe('DashboardPage presets', () => {
     expect(grid).toBeDefined()
   })
 
+  /** Every accessible name a view button had, also for a single commit. */
+  const recordViewNames = () => {
+    const names: string[] = []
+    const observer = new MutationObserver((records) => {
+      for (const { target, oldValue } of records) {
+        names.push(oldValue ?? '', (target as Element).getAttribute('aria-label') ?? '')
+      }
+    })
+    observer.observe(screen.getByRole('group', { name: 'Ansichten' }), {
+      subtree: true,
+      attributeFilter: ['aria-label'],
+      attributeOldValue: true,
+    })
+    return () => {
+      observer.disconnect()
+      return names
+    }
+  }
+
+  it('never marks a view as changed while it switches to another one', async () => {
+    savedViews = createSavedViewsServer(
+      initialPresets.map(({ germanName, data }) => ({
+        id: germanName,
+        scope: 'DASHBOARD',
+        name: germanName,
+        version: 2,
+        data,
+      })),
+    )
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const [first, second] = initialPresets
+    await choose(user, first!.germanName)
+    const stopRecording = recordViewNames()
+
+    await choose(user, second!.germanName)
+    await choose(user, first!.germanName)
+
+    expect(stopRecording().filter((name) => name.endsWith(', geändert'))).toEqual([])
+  })
+
   it.each(initialPresets)(
     'does not show the freshly chosen preset $germanName as changed',
     async ({ germanName, data }) => {
