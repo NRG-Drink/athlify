@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { LuColumns3 } from 'react-icons/lu'
 import { DEFAULT_FROM } from '../../lib/period'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
+import { ColumnChoices } from '../view-bar/ColumnChoices'
 import { DisplayButton } from '../view-bar/DisplayButton'
+import { FullWidthToggle } from '../view-bar/FullWidthToggle'
 import { RangeFilterField } from '../view-bar/RangeFilterField'
 import { ViewBar } from '../view-bar/ViewBar'
-import { GridDisplayContent } from './GridDisplayContent'
 import { GridPeriodContent } from './GridPeriodContent'
 import { GridQuickFilter } from './GridQuickFilter'
 import { visibleColumnIds, type GridColumnState } from './useGridColumnPreferences'
@@ -44,8 +45,7 @@ export function GridViewBar({
   const columnFilters = filters.columnFilterIds.length
 
   const display = (
-    <GridDisplayContent
-      page={namespace}
+    <ColumnChoices
       columns={columnIds.map((id) => ({
         id,
         label: t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`),
@@ -94,11 +94,14 @@ export function GridViewBar({
       }}
       display={{
         row: (
-          <DisplayButton
-            label={t('viewBar.columns')}
-            icon={<LuColumns3 aria-hidden />}
-            content={display}
-          />
+          <>
+            <FullWidthToggle page={namespace} />
+            <DisplayButton
+              label={t('viewBar.columns')}
+              icon={<LuColumns3 aria-hidden />}
+              content={display}
+            />
+          </>
         ),
         sheet: display,
       }}
