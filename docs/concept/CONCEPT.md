@@ -362,11 +362,12 @@ filters on the server across all pages (newest first by default). Filters are
 a note search, a date range, and column filters for date, each measurement and the note; the chosen filters
 and order are kept in the URL, and a view (filters, order and column layout)
 can be saved in the browser and applied again. Columns can be shown, hidden,
-resized, moved and pinned, and rows can be pinned above the results. Values
+resized, moved and pinned. Values
 and the note are edited directly in their cells; deleting asks for
 confirmation. The button for a new measurement is the page's primary action in
-the view bar; it saves a measurement at once, with the latest known values and no
-note, and pins it above the results so the user can fill in the cells. Body-Stats are private data and are available only
+the view bar; it opens a form that starts with the current time and the latest
+known values and saves the measurement. A row's "Show details" action opens the
+same form for an existing measurement. Body-Stats are private data and are available only
 within the owning user's personal context. The final list of supported
 measurements may be extended, but any additional values must remain consistent
 with the Dashboard's Body Metrics.
@@ -584,9 +585,9 @@ The wireframes show the domain views of the application. They do not prescribe a
 └──────────────────────────────────────────────────────────┘
 ```
 
-Users edit supported values directly in their cells. Add immediately creates a
-row with valid minimum values, a localized default description and pins it for
-inline completion. Calculated and system-managed fields are not editable. The
+Users edit supported values directly in their cells. Add, and the "Show
+details" action of a row, open a form with every editable value; nothing is
+stored until it is saved. Calculated and system-managed fields are not editable. The
 list loads further rows while the user scrolls.
 
 ### 8.5 Activity calendar

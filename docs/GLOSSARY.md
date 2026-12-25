@@ -87,7 +87,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Pinned column** — A table column the user keeps at the left or right edge
   while the other columns scroll, set in the column menu (German **angeheftet**).
-  Not to be confused with a Pinned Activity, which is a row.
+  Rows cannot be pinned.
 
 **Column hint** — The tooltip of a data table column header that explains the column: its
   unit, how the value is calculated and, on the Dashboard, how periods are grouped.
@@ -506,10 +506,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     to their defaults (**Default time range**) and the table. The chosen view stays chosen while the page differs from it. Leaving
     the page loses nothing, because the current filters are remembered in the browser.
 
-  **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
-    server-filtered results. Users can pin multiple activities at once and
-    unpin them independently; creation pins the new activity until it is
-    unpinned.
+**Item form** — The dialog that adds an activity, Event or measurement, or
+  shows and edits every value of an existing one (German **Details**). It opens
+  from the add button and from a row's "Show details" action, and stores
+  nothing until it is saved.
 
 **Primary Navigation** — The header navigation between the personal areas
   Dashboard, Activities, Garage, Body-Stats and Events. On small screens it

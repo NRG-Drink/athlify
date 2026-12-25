@@ -44,10 +44,11 @@ has only been tested against a local stand-in.
   actions stay pinned on the left. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
   saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
-- A user can temporarily pin multiple activities above the filtered results.
-  Newly created activities are pinned while the server refreshes the sorted and
-  filtered list; the user can also pin existing rows. Unpinning removes only
-  that activity from the pinned area without changing the server-owned list.
+- "Add activity" and the "Show details" action of a row open the same form as
+  the calendar. It adds an activity or shows and edits every value of an
+  existing one; nothing is stored until it is saved. The table then loads the
+  server's sorted and filtered list again. If the new activity is not in it, a
+  message says so and offers to open it.
 - Table cells are directly editable for every functional input field,
   including date and start time, tags, gadgets and minimum/average/maximum
   heart rate. Date and start time and the duration are typed or picked in
@@ -61,10 +62,8 @@ has only been tested against a local stand-in.
   same way and must not be shorter than the duration; an empty value means the
   same as the duration.
   Calculated and system-managed values remain read-only. "Add
-  activity" immediately creates a row with the most recent activity type (or
-  none), the current date and time, a one-minute duration, zero distance and a
-  localized "New Activity" description.
-  The row is pinned while the user completes it through inline cell editing.
+  activity" opens the form with the most recent activity type (or none) and the
+  current date and time; duration and distance are filled in by the user.
   There is no copy function. Type, bicycle,
   gadgets and tags are chosen with a searchable entity picker that one click or
   Enter opens, in the table and in the edit dialog of the calendar: type and

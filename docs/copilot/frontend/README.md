@@ -66,14 +66,13 @@ entry with the newest date. The Activities calendar is a second page for the sam
 `activities` connection, with URL-backed description/date/column filters and
 multi-column server sorting, saved views stored per user, configurable columns,
 separate filter/table resets and cursor pages that load while scrolling.
-New activities are temporarily pinned above current results; input values are
-edited directly in their grid cells, while add creates a pinned row for inline
-completion; delete uses a confirmation
+Input values are edited directly in their grid cells; add and a row's details
+action open the item form; delete uses a confirmation
 ([ADR-013](adr/ADR-013-grid-lists-fetch-outside-the-relay-store.md)). The Dashboard aggregates activities, Body-Stats and Events in the browser
 ([ADR-014](adr/ADR-014-dashboard-client-side-aggregation.md)); the Garage
 presents bicycles, gadgets and maintenance together, with CRUD flows and
 optional bicycle and gadget photos. The Settings page lets the signed-in user edit their own
-profile, language and password. The Body-Stats history is an AG Grid with URL-backed filters, saved views stored per user, configurable columns, pinned rows, form-free creation of a pinned measurement and inline editing ([ADR-013](adr/ADR-013-grid-lists-fetch-outside-the-relay-store.md)). The Events page uses the backend API to list,
+profile, language and password. The Body-Stats history is an AG Grid with URL-backed filters, saved views stored per user, configurable columns, the item form and inline editing ([ADR-013](adr/ADR-013-grid-lists-fetch-outside-the-relay-store.md)). The Events page uses the backend API to list,
 create, edit and delete personal events, with URL-backed filters and saved
 views. The backend is under `../../../src/backend/`. See
 [`SAD.md`](SAD.md) for the folder layout and open decisions. Check the source code before describing a function as implemented.
