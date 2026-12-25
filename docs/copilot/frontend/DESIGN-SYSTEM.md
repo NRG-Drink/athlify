@@ -201,6 +201,11 @@ header.
     There are no sorting modes.
   - Naming a new view (a draft row at the end of the list) and renaming one
     happen in place: Enter stores, Escape leaves the field.
+  - **Filter chips** in the menu and the phone sheet are pills: outlined and muted
+    until chosen, then with the subtle fill and solid border of their colour. A tag
+    chip carries the tag's dot and colour, any other the brand colour. The count on
+    the "Filter" button is a badge, and "Filter zurücksetzen" shares the footer with
+    "Fertig".
 - **Filter line**, two looks in this order:
   - **Filters** change which data shows: outlined fields and buttons, highlighted
     while set. Grid pages have "Von", "Bis" and the search; the Dashboard has
