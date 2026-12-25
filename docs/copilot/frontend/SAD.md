@@ -518,13 +518,19 @@ reference is `src/features/body-stats/`.
   views are presets of URL query state and column layout stored per user;
   column visibility, order, width and pinning are also saved locally. A saved view
   also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
-  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the "Darstellung" chip toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
+  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the button beside "Spalten" (`FullWidthToggle`) toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
   keeps the time range, sort and layout, while choosing "no view" restores the defaults. A newly
   created Activity is temporarily pinned above the server results until
   unpinned. Users can also pin multiple existing rows and unpin them
-  independently. The "Darstellung" chip provides the column visibility controls on every
+  independently. The "Spalten" button provides the column visibility controls on every
   grid page. `AgGridTable` owns the accessible region, busy state and theme;
   each domain grid retains its own columns, renderers, filters and row actions.
+- **Full screen view:** `useTableFullScreen` reads `fullscreen=1` on the four table pages.
+  Entering adds a history entry, leaving replaces it, so the filters changed inside stay.
+  `AppLayout` then drops the header and the width limit, `ViewBar` adds `FullScreenBar`, and
+  the grids fill the viewport. The same components stay mounted. `useRememberedSearch` never
+  remembers the parameter, and URL writers that start from empty parameters call
+  `keepFullScreen`.
 - **Dialogs:** `FormDialog` (a bottom sheet on phones) and `ConfirmDialog`
   (`alertdialog`, Cancel focused). Neither can be dismissed while a request is
   in flight.

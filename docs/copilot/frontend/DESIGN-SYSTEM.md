@@ -217,9 +217,18 @@ header.
     view or link holds stays.
   - **Display settings** change only how data shows: borderless buttons on
     `bg.muted` with an icon, each opening a list in a `FilterPopover` (comparison,
-    grouping and layout as radio lists, columns as checkboxes with Full width). To
+    grouping and layout as radio lists, columns as checkboxes). To
     save width, comparison shows its chosen mode in place of its name while one is
     chosen, and grouping reads "nach Woche"; the tooltip names the setting.
+  - **Full width** is an icon button before "Spalten" on the grid pages, shown from
+    1280 px, with `aria-pressed` and the subtle brand colour while it is on.
+  - **Full screen** (`FullScreenButton`) sits beside "Spalten", on the Dashboard in the title
+    row of the table card, and on phones in the grid pages' "Darstellung" sheet. In the view,
+    `FullScreenBar` replaces the header: page name, "Filter (n)" to fold the views and filter
+    lines (not on phones, where the views line is hidden) and "Vollbild verlassen" with `Esc`.
+    Escape stays with a field, a cell editor or an open popup. The table ends at the bottom of
+    the window; the Dashboard shows its table only, both tables when it compares. The focus
+    moves to the exit button on entering and back to the Full screen button on leaving.
 - **Row from `sm`:** filters, reset, then the display settings and the page
   actions with the primary action last; it wraps when it has to.
 - **Dashboard from `sm`:** "Von" and "Bis", then a "Filter" button (types,
@@ -550,8 +559,8 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ViewBar` (`components/view-bar/`) | The views line and the filter line of a data page. A page passes its filters and display settings, each for the row and for the phone's sheet. `DisplayButton`, `RangeFilterField`, `FilterMenu`, `DisplayMenu`, `ChoiceList`, `ColumnChoices`, `ToggleChips` and `FullWidthChoice` are their parts. |
-| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: search, date range, columns and Full width; page filters in the phone sheet. |
+| `ViewBar` (`components/view-bar/`) | The views line and the filter line of a data page. A page passes its filters and display settings, each for the row and for the phone's sheet. `DisplayButton`, `RangeFilterField`, `FilterMenu`, `DisplayMenu`, `ChoiceList`, `ColumnChoices`, `ToggleChips` and `FullWidthToggle` are their parts. |
+| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: search, date range, columns and the Full width button; page filters in the phone sheet. |
 | `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the `view` slot of the views line or the `header` or `primary` slot of the filter line. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |

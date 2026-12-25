@@ -312,7 +312,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`data-model.md`](concept/data-model.md) and
   [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
-**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it in the "Darstellung" chip of the
+**Full screen view** (German "Vollbildansicht") — A data table (Dashboard, Activities,
+  Body-Stats, Events) on the whole window: the navigation, the charts and the calendar switch are
+  hidden, and a bar shows the page's name, a fold for the views and filters, and the way out
+  (also Escape). The URL holds it (`fullscreen=1`), so a reload keeps it and the back button
+  leaves it. It is neither remembered nor part of a saved view. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
+
+**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it with the button beside "Spalten" on the
   **View bar**, from 1280 px; the browser remembers it per page, and a Saved View also
   stores it. Views saved earlier leave the width as it is. See
   [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
