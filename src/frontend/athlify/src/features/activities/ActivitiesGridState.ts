@@ -37,6 +37,7 @@ export const activitiesColumnIds = [
   'gadgets',
   'tags',
   'merge',
+  'wahooWorkoutId',
   'actions',
 ] as const
 
@@ -98,4 +99,8 @@ export const activitiesSavedViewCodec = createPageViewCodec<
 export const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
 
 /** The `columns.*` translation keys of the columns whose key differs from their id. */
-export const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
+export const activitiesColumnLabelKeys = {
+  time: 'duration',
+  averageSpeed: 'speed',
+  wahooWorkoutId: 'syncId',
+}

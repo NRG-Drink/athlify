@@ -28,6 +28,7 @@ const activity: Record<string, unknown> & { id: string } = {
   elevationGain: null,
   tss: null,
   source: null,
+  wahooWorkoutId: null,
   merge: null,
   description: null,
   heartRateMin: null,
@@ -399,6 +400,37 @@ describe('ActivitiesPage', () => {
     await user.click(header)
     expect(router.state.location.search).toBe('')
     expect(header).not.toHaveAttribute('aria-sort')
+  })
+
+  it('shows the sync ID of imported rides, sorts by it and filters for the ones without', async () => {
+    showColumns('wahooWorkoutId')
+    const { calls, user } = renderWithRelay(
+      <ActivitiesPage />,
+      () => response([{ ...activity, wahooWorkoutId: 123456789012 }, richActivity]),
+      { path: '/activities?from=', routePath: '/activities' },
+    )
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Sync-ID *')
+    expect(await within(grid).findByText('123456789012')).toBeInTheDocument()
+    expect(within(grid).getByText('—')).toBeInTheDocument()
+
+    await user.click(within(header).getByText('Sync-ID *'))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        order: [{ wahooWorkoutId: 'ASC' }, { id: 'DESC' }],
+      }),
+    )
+
+    await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
+    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    expect(screen.queryByRole('option', { name: 'Grösser als' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('option', { name: 'Leer' }))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { wahooWorkoutId: { eq: null } },
+      }),
+    )
   })
 
   it('filters the duration as typed h:mm:ss and sends seconds', async () => {

@@ -127,9 +127,18 @@ const ratingText = (value: number | null | undefined) => (value == null ? '' : S
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
 
 /** The hint of a column, which is stored under another key for some columns. */
-const hintKeyOf: Record<string, string> = { time: 'duration', averageSpeed: 'speed' }
+const hintKeyOf: Record<string, string> = {
+  time: 'duration',
+  averageSpeed: 'speed',
+  wahooWorkoutId: 'syncId',
+}
 
 const numericCellStyle = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' } as const
+
+const identifierCellStyle = {
+  fontFamily: 'var(--chakra-fonts-mono)',
+  userSelect: 'text',
+} as const
 
 export function useActivitiesGridColumns({
   t,
@@ -179,6 +188,15 @@ export function useActivitiesGridColumns({
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
+  const identifierFilterParams = useMemo(
+    () => ({
+      ...numberFilterParams,
+      filterOptions: numberFilterParams.filterOptions.filter(
+        (option) => typeof option !== 'string' || ['equals', 'blank', 'notBlank'].includes(option),
+      ),
+    }),
+    [numberFilterParams],
+  )
   const durationFilterParams = useMemo(
     () => ({
       ...numberFilterParams,
@@ -724,6 +742,19 @@ export function useActivitiesGridColumns({
           )
         },
       },
+      {
+        colId: 'wahooWorkoutId',
+        field: 'wahooWorkoutId',
+        headerName: `${t('activities.columns.syncId')} *`,
+        initialWidth: 140,
+        minWidth: 120,
+        initialHide: true,
+        sortable: true,
+        filter: 'agNumberColumnFilter',
+        filterParams: identifierFilterParams,
+        valueFormatter: ({ value }) => (value == null ? '—' : String(value)),
+        cellStyle: identifierCellStyle,
+      },
     ]
     return withHeaderHints(columns, (columnId) =>
       t(`activities.columnHints.${hintKeyOf[columnId] ?? columnId}`),
@@ -734,6 +765,7 @@ export function useActivitiesGridColumns({
     durationFilterParams,
     format,
     gadgetRecords,
+    identifierFilterParams,
     isUpdating,
     numberFilterParams,
     onDelete,

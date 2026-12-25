@@ -687,6 +687,7 @@
         }
       },
       "columnHints": {
+        "syncId": "Wahoo workout ID of an imported ride. * System value, cannot be edited.",
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
         "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elapsedTime": "From start to end, stops included.",
@@ -731,6 +732,7 @@
         "wind": "Wind",
         "gadgets": "Gadgets",
         "tags": "Tags",
+        "syncId": "Sync ID",
         "select": "Select"
       },
       "table": {

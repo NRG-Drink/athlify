@@ -30,6 +30,7 @@ export const activitySortColumns = [
   'effort',
   'mood',
   'wind',
+  'wahooWorkoutId',
 ] as const
 
 export type ActivitySortColumn = (typeof activitySortColumns)[number]
@@ -53,6 +54,7 @@ const gridFilterColumnIds = [
   'mood',
   'gadgets',
   'merge',
+  'wahooWorkoutId',
 ] as const
 type GridFilterColumn = (typeof gridFilterColumnIds)[number]
 
@@ -257,7 +259,8 @@ function gridFilterClauses(gridFilters: ActivityGridFilterModel): Record<string,
       column === 'tss' ||
       column === 'heartRate' ||
       column === 'heartRateMin' ||
-      column === 'heartRateMax'
+      column === 'heartRateMax' ||
+      column === 'wahooWorkoutId'
     ) {
       const field =
         column === 'heartRate'

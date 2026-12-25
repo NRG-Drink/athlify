@@ -687,6 +687,7 @@
         }
       },
       "columnHints": {
+        "syncId": "Wahoo-Workout-ID einer importierten Fahrt. * Systemwert, nicht bearbeitbar.",
         "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
         "duration": "Fahrzeit als Std:Min:Sek, Std:Min oder in Stunden, z. B. 1:05:09, 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elapsedTime": "Vom Start bis zum Ende, inklusive Pausen.",
@@ -731,6 +732,7 @@
         "wind": "Wind",
         "gadgets": "Gadgets",
         "tags": "Tags",
+        "syncId": "Sync-ID",
         "select": "Auswahl"
       },
       "table": {

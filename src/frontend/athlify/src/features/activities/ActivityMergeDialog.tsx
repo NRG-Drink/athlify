@@ -49,6 +49,7 @@ const dialogQuery = graphql`
         effort
         wind
         source
+        wahooWorkoutId
         bike {
           id
           brand
@@ -88,6 +89,7 @@ const dialogQuery = graphql`
           effort
           wind
           source
+          wahooWorkoutId
           bike {
             id
             brand

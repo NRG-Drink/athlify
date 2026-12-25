@@ -8,6 +8,7 @@
     "UUID": "string",
     "LocalDate": "string",
     "Decimal": "number",
+    "Long": "number",
     "Any": "unknown"
   }
 }

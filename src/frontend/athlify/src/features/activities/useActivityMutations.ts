@@ -31,6 +31,7 @@ const createMutation = graphql`
       effort
       wind
       source
+      wahooWorkoutId
       bike {
         id
         brand
@@ -76,6 +77,7 @@ const updateMutation = graphql`
       effort
       wind
       source
+      wahooWorkoutId
       bike {
         id
         brand

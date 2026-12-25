@@ -69,6 +69,7 @@ const pageQuery = graphql`
         effort
         wind
         source
+        wahooWorkoutId
         bike {
           id
           brand
