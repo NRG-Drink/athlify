@@ -970,7 +970,8 @@
         "success": "Messung gespeichert.",
         "errors": {
           "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es nochmals."
-        }
+        },
+        "hiddenByFilters": "Messung gespeichert. Die aktiven Filter blenden sie aus."
       },
       "edit": {
         "success": "Messung aktualisiert.",
@@ -1018,14 +1019,21 @@
           "after": "Nach"
         }
       },
-      "pin": {
-        "pinRow": "Messung anheften",
-        "unpinRow": "Anheftung lösen"
-      },
       "table": {
         "caption": "Messungen"
       },
-      "emptyValue": "—"
+      "emptyValue": "—",
+      "details": {
+        "action": "Details anzeigen"
+      },
+      "form": {
+        "editTitle": "Messung bearbeiten",
+        "sections": {
+          "measurement": "Messung",
+          "body": "Körperwerte",
+          "notes": "Notizen"
+        }
+      }
     },
     "events": {
       "gridFilter": {

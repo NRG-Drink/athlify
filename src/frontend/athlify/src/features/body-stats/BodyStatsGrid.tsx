@@ -12,13 +12,14 @@ import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChan
 import { getGridSortModel } from '../../components/ag-grid/gridSortModel'
 import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumnPreferences'
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
-import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { useAddedNotice } from '../../components/ag-grid/useAddedNotice'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { bucketKey, type ChartGrouping } from '../../lib/aggregate'
 import { ACTIVE_ROW_CLASS } from '../dashboard/DashboardTable'
 import { useFormat } from '../../i18n/useFormat'
 import type { BodyStatsFilterInput } from './__generated__/BodyStatsGridPageQuery.graphql'
 import { BodyStatsDataSource } from './BodyStatsDataSource'
+import { BodyStatsFormDialog, type LatestBodyValues } from './BodyStatsFormDialog'
 import { useBucketLabels } from '../dashboard/useBucketLabels'
 import { createBodyStatsColumnDefs } from './BodyStatsGridColumns'
 import { defaultOrder, getGridQuery } from './BodyStatsGridQuery'
@@ -30,7 +31,7 @@ import {
   type BodyStatsFilterModel,
   type BodyStatsSortModel,
 } from './BodyStatsGridState'
-import { copyBodyStatsRow, type BodyStatsRow } from './BodyStatsGridTypes'
+import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsCellEdit } from './useBodyStatsCellEdit'
 import { useBodyStatsMutations } from './useBodyStatsMutations'
 
@@ -40,14 +41,13 @@ type BodyStatsGridProps = {
   sortModel: BodyStatsSortModel
   columnState: BodyStatsColumnState[]
   resetTableVersion: number
-  refreshVersion: number
-  createdRow: BodyStatsRow | null
-  isCreating: boolean
-  onCreate: () => void
+  latestValues: LatestBodyValues
+  /** False until the latest values are known, so a new measurement can start with them. */
+  latestLoaded: boolean
   /** Whether measurements exist that the table does not show. */
   filtered: boolean
   onShowAll: () => void
-  /** Called after a measurement was edited or deleted, so other views of the data can refresh. */
+  /** Called after a measurement was added, edited or deleted, so other views of the data can refresh. */
   onDataChanged: () => void
   onColumnStateChange: (columns: BodyStatsColumnState[]) => void
   onGridStateChange: (filters: BodyStatsFilterModel, sort: BodyStatsSortModel) => void
@@ -92,10 +92,8 @@ export function BodyStatsGrid({
   sortModel,
   columnState,
   resetTableVersion,
-  refreshVersion,
-  createdRow,
-  isCreating,
-  onCreate,
+  latestValues,
+  latestLoaded,
   filtered,
   onShowAll,
   onDataChanged,
@@ -111,10 +109,15 @@ export function BodyStatsGrid({
   const mutations = useBodyStatsMutations()
   const [loadFailed, setLoadFailed] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [resultCount, setResultCount] = useState<number | null>(null)
+  const [result, setResult] = useState<{ count: number } | null>(null)
+  const onResultCountChange = useCallback((count: number) => setResult({ count }), [])
+  /** The open form: without a row it adds a measurement. */
+  const [form, setForm] = useState<{ row?: BodyStatsRow } | null>(null)
+  const openAddForm = useCallback(() => setForm({}), [])
+  const openDetails = useCallback((row: BodyStatsRow) => setForm({ row }), [])
+  const noteAdded = useAddedNotice(result, 'bodyStats', openDetails)
   const [deleting, setDeleting] = useState<BodyStatsRow | null>(null)
   const [gridApi, setGridApi] = useState<GridApi<BodyStatsRow> | null>(null)
-  const handledRefreshVersion = useRef(refreshVersion)
   const gridRootRef = useRef<HTMLDivElement>(null)
   const activeKeyRef = useRef(activeKey)
   const groupingRef = useRef(grouping)
@@ -151,21 +154,6 @@ export function BodyStatsGrid({
         .forEach((element) => element.classList.toggle(ACTIVE_ROW_CLASS, is))
     })
   }, [activeKey, grouping, gridApi])
-  const {
-    rows: pinnedRows,
-    ids: pinnedIds,
-    toggle: togglePinned,
-    add: addPinned,
-    update: updatePinned,
-    remove: removePinned,
-  } = usePinnedRows<BodyStatsRow>(copyBodyStatsRow)
-
-  const [pinnedCreatedRow, setPinnedCreatedRow] = useState<BodyStatsRow | null>(null)
-  if (createdRow && createdRow !== pinnedCreatedRow) {
-    setPinnedCreatedRow(createdRow)
-    addPinned(createdRow)
-  }
-
   const datasource = useMemo(
     () =>
       new BodyStatsDataSource({
@@ -176,9 +164,9 @@ export function BodyStatsGrid({
         getQuery: (sort, filters) => getGridQuery(sort, filters, where),
         onLoadFailed: setLoadFailed,
         onLoadStateChange: setLoading,
-        onResultCountChange: setResultCount,
+        onResultCountChange,
       }),
-    [environment, where],
+    [environment, onResultCountChange, where],
   )
 
   const reloadRows = useCallback(() => {
@@ -186,32 +174,14 @@ export function BodyStatsGrid({
     gridApi?.refreshInfiniteCache()
   }, [datasource, gridApi])
 
-  const onBodyStatsUpdated = useCallback(
-    (row: BodyStatsRow) => {
-      updatePinned(row.id, () => copyBodyStatsRow(row))
-      reloadRows()
-      onDataChanged()
-    },
-    [onDataChanged, reloadRows, updatePinned],
-  )
-  const onBodyStatsGone = useCallback(
-    (row: BodyStatsRow) => {
-      removePinned(row.id)
-      reloadRows()
-      onDataChanged()
-    },
-    [onDataChanged, reloadRows, removePinned],
-  )
-  const { isUpdating, onCellValueChanged } = useBodyStatsCellEdit(
-    onBodyStatsUpdated,
-    onBodyStatsGone,
-  )
-
-  useEffect(() => {
-    if (handledRefreshVersion.current === refreshVersion) return
-    handledRefreshVersion.current = refreshVersion
+  const onBodyStatsChanged = useCallback(() => {
     reloadRows()
-  }, [refreshVersion, reloadRows])
+    onDataChanged()
+  }, [onDataChanged, reloadRows])
+  const { isUpdating, onCellValueChanged } = useBodyStatsCellEdit(
+    onBodyStatsChanged,
+    onBodyStatsChanged,
+  )
 
   const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
     BodyStatsRow,
@@ -243,13 +213,12 @@ export function BodyStatsGrid({
     mutations.remove(id, {
       onDeleted: () => {
         deleted.current = true
-        removePinned(id)
-        reloadRows()
-        onDataChanged()
+        setForm(null)
+        onBodyStatsChanged()
       },
       onSettled: () => setDeleting(null),
     })
-  }, [deleting, mutations, onDataChanged, reloadRows, removePinned])
+  }, [deleting, mutations, onBodyStatsChanged])
 
   const columnDefs = useMemo(
     () =>
@@ -259,13 +228,12 @@ export function BodyStatsGrid({
         emptyValue: t('bodyStats.emptyValue'),
         isDeleting: mutations.isDeleting,
         isUpdating,
-        pinnedBodyStatsIds: pinnedIds,
         grouping,
         bucketLabel: labels.full,
         onDelete: setDeleting,
-        onTogglePin: togglePinned,
+        onOpenDetails: openDetails,
       }),
-    [format, grouping, isUpdating, labels.full, mutations.isDeleting, pinnedIds, t, togglePinned],
+    [format, grouping, isUpdating, labels.full, mutations.isDeleting, openDetails, t],
   )
 
   const saveGridState = useCallback(
@@ -286,9 +254,9 @@ export function BodyStatsGrid({
       <GridToolbar
         namespace="bodyStats"
         countRef={countRef}
-        resultCount={resultCount}
-        isCreating={isCreating}
-        onCreate={onCreate}
+        resultCount={result?.count ?? null}
+        isCreating={!latestLoaded}
+        onCreate={openAddForm}
       />
       <FullWidthBleed page="bodyStats">
         <Box
@@ -312,15 +280,14 @@ export function BodyStatsGrid({
                   : bucketKeyOfRow(api.getDisplayedRowAtIndex(rowIndex)?.data),
               )
             }
-            pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
             emptyHint={
               <GridEmptyHint
                 namespace="bodyStats"
                 icon={LuActivity}
                 filtered={filtered}
                 onShowAll={onShowAll}
-                onCreate={onCreate}
-                isCreating={isCreating}
+                onCreate={openAddForm}
+                isCreating={!latestLoaded}
               />
             }
             onGridReady={({ api }) => {
@@ -346,6 +313,20 @@ export function BodyStatsGrid({
           />
         </Box>
       </FullWidthBleed>
+      {form && (
+        <BodyStatsFormDialog
+          row={form.row}
+          latestValues={latestValues}
+          hidden={deleting !== null}
+          onClose={() => setForm(null)}
+          onSaved={(added) => {
+            if (added) noteAdded(added)
+            onBodyStatsChanged()
+          }}
+          onGone={onBodyStatsChanged}
+          onDelete={setDeleting}
+        />
+      )}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => {

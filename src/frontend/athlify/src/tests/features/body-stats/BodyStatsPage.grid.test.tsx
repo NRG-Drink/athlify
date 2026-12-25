@@ -443,7 +443,7 @@ describe('BodyStatsPage grid', () => {
     await waitFor(() => expect(screen.getByText(/^\d+ Messung(en)?$/)).toHaveFocus())
   }, 20000)
 
-  it('pins a newly created measurement and reloads the rows', async () => {
+  it('adds a measurement through the form and reloads the rows', async () => {
     const created = entry('bs-new', '2026-10-03T10:00:00Z', 70.5)
     const { user, calls } = page((operation) =>
       operation === 'useBodyStatsMutationsAddMutation'
@@ -454,24 +454,29 @@ describe('BodyStatsPage grid', () => {
     const loadsBefore = calls(GRID).length
 
     await user.click(screen.getByRole('button', { name: 'Messung erfassen' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Messung erfassen' })
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-    const unpin = await screen.findAllByRole('button', { name: 'Anheftung lösen' })
-    expect(unpin.length).toBeGreaterThan(0)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(loadsBefore))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   }, 20000)
 
-  it('pins a row to the top and unpins it again', async () => {
-    const { user } = page()
+  it('shows and saves every value of a row in the form', async () => {
+    const { user, calls } = page((operation) =>
+      operation === 'useBodyStatsMutationsUpdateMutation'
+        ? { data: { updateBodyStats: entry('bs-2', '2026-10-02T10:00:00Z', 71) } }
+        : undefined,
+    )
     await waitForRows()
 
-    await user.click(screen.getAllByRole('button', { name: 'Messung anheften' })[1]!)
+    await user.click(screen.getAllByRole('button', { name: 'Details anzeigen' })[0]!)
+    const dialog = await screen.findByRole('dialog', { name: 'Messung bearbeiten' })
+    const weight = within(dialog).getByRole('textbox', { name: /^Gewicht/ })
+    await user.clear(weight)
+    await user.type(weight, '71')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-    const unpin = await screen.findAllByRole('button', { name: 'Anheftung lösen' })
-    expect(unpin[0]).toHaveAttribute('aria-pressed', 'true')
-    await user.click(unpin[0]!)
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Anheftung lösen' })).not.toBeInTheDocument()
-    })
+    await waitFor(() => expect(calls('useBodyStatsMutationsUpdateMutation')).toHaveLength(1))
+    expect(calls('useBodyStatsMutationsUpdateMutation')[0]).toMatchObject({ input: { weight: 71 } })
   }, 20000)
 })

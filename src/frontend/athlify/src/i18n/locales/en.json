@@ -970,7 +970,8 @@
         "success": "Measurement saved.",
         "errors": {
           "saveFailed": "Saving failed. Please try again."
-        }
+        },
+        "hiddenByFilters": "Measurement saved. The active filters hide it."
       },
       "edit": {
         "success": "Measurement updated.",
@@ -1018,14 +1019,21 @@
           "after": "After"
         }
       },
-      "pin": {
-        "pinRow": "Pin measurement",
-        "unpinRow": "Unpin measurement"
-      },
       "table": {
         "caption": "Measurements"
       },
-      "emptyValue": "—"
+      "emptyValue": "—",
+      "details": {
+        "action": "Show details"
+      },
+      "form": {
+        "editTitle": "Edit measurement",
+        "sections": {
+          "measurement": "Measurement",
+          "body": "Body values",
+          "notes": "Notes"
+        }
+      }
     },
     "events": {
       "gridFilter": {

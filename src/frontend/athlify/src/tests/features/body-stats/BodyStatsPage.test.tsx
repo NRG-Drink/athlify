@@ -555,8 +555,8 @@ describe('BodyStatsPage', () => {
       expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
 
       await user.click(screen.getByRole('button', { name: 'Erste Messung erfassen' }))
-      await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(await screen.findByRole('dialog', { name: 'Messung erfassen' })).toBeInTheDocument()
+      expect(calls(ADD)).toHaveLength(0)
     })
 
     it('tells the user when the overview fails and keeps the page', async () => {
@@ -573,15 +573,27 @@ describe('BodyStatsPage', () => {
   describe('adding', () => {
     const added = entry('bs-new', '2026-10-03T10:00:00Z', 70.5)
 
-    it('creates a measurement at once from the latest values, without a form', async () => {
+    const openAddForm = async (
+      user: ReturnType<typeof page>['user'],
+      button = 'Messung erfassen',
+    ) => {
+      await user.click(await screen.findByRole('button', { name: button }))
+      return screen.findByRole('dialog', { name: 'Messung erfassen' })
+    }
+    const saveButton = (dialog: HTMLElement) =>
+      within(dialog).getByRole('button', { name: 'Speichern' })
+
+    it('starts the form with the latest values and creates on save', async () => {
       const { user, calls } = page((operation) =>
         operation === ADD ? { data: { addBodyStats: added } } : okQuery(),
       )
       await screen.findByRole('grid')
-      await user.click(await screen.findByRole('button', { name: 'Messung erfassen' }))
+      const dialog = await openAddForm(user)
+      expect(calls(ADD)).toHaveLength(0)
+
+      await user.click(saveButton(dialog))
 
       await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(calls(ADD)).toEqual([
         {
           input: {
@@ -595,59 +607,36 @@ describe('BodyStatsPage', () => {
           },
         },
       ])
-      expect(await screen.findByText('Messung gespeichert.')).toBeInTheDocument()
       await waitFor(() => expect(calls(QUERY)).toHaveLength(2))
       await waitFor(() => expect(calls(CHART)).toHaveLength(2))
-    })
+    }, 20000)
 
-    it('creates a first measurement with valid placeholders from the empty state', async () => {
-      const { user, calls } = page(
-        (operation) => (operation === ADD ? { data: { addBodyStats: added } } : okQuery([])),
-        '/body-stats',
-        [],
+    it('leaves the first measurement empty until the user fills it in', async () => {
+      const { user, calls } = page(() => okQuery([]), '/body-stats', [])
+      const dialog = await openAddForm(user, 'Erste Messung erfassen')
+
+      await user.click(saveButton(dialog))
+
+      expect(within(dialog).getByRole('textbox', { name: /^Gewicht/ })).toHaveAttribute(
+        'aria-invalid',
+        'true',
       )
-      await user.click(await screen.findByRole('button', { name: 'Erste Messung erfassen' }))
+      expect(calls(ADD)).toHaveLength(0)
+    }, 20000)
 
-      await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(calls(ADD)[0]).toMatchObject({
-        input: {
-          weight: 1,
-          bodyFatPercentage: 0,
-          musclePercentage: 0,
-          waterPercentage: 0,
-          boneMass: 1,
-          comment: null,
-        },
-      })
-    })
-
-    it('tells the user when saving fails', async () => {
+    it('tells the user when saving fails and keeps the form', async () => {
       const { user, calls } = page((operation) =>
         operation === ADD ? { data: null, errors: [{ message: 'boom' }] } : okQuery(),
       )
-      await user.click(await screen.findByRole('button', { name: 'Messung erfassen' }))
+      await screen.findByRole('grid')
+      const dialog = await openAddForm(user)
+      await user.click(saveButton(dialog))
 
       expect(
         await screen.findByText('Speichern fehlgeschlagen. Bitte versuche es nochmals.'),
       ).toBeInTheDocument()
       expect(calls(ADD)).toHaveLength(1)
-    })
-
-    it('sends one request when the button is pressed twice', async () => {
-      let finish: (value: unknown) => void = () => {}
-      const pending = new Promise((resolve) => {
-        finish = resolve
-      })
-      const { user, calls } = page((operation) =>
-        operation === ADD ? (pending as never) : okQuery(),
-      )
-      const button = await screen.findByRole('button', { name: 'Messung erfassen' })
-
-      await user.click(button)
-      await user.click(button)
-
-      expect(calls(ADD)).toHaveLength(1)
-      await act(async () => finish({ data: { addBodyStats: added } }))
-    })
+      expect(dialog).toBeInTheDocument()
+    }, 20000)
   })
 })
