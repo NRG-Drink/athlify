@@ -1290,22 +1290,22 @@
       "createFailed": "Der Typ konnte nicht erstellt werden. Gibt es ihn schon?"
     },
     "colorPicker": {
-    "choose": "Farbe von {{name}} wählen",
-    "automatic": "Automatisch",
-    "names": {
-      "GRAY": "Grau",
-      "RED": "Rot",
-      "ORANGE": "Orange",
-      "YELLOW": "Gelb",
-      "GREEN": "Grün",
-      "TEAL": "Türkis",
-      "CYAN": "Cyan",
-      "BLUE": "Blau",
-      "PURPLE": "Violett",
-      "PINK": "Pink"
-    }
-  },
-  "tagsAndTypes": {
+      "choose": "Farbe von {{name}} wählen",
+      "automatic": "Automatisch",
+      "names": {
+        "GRAY": "Grau",
+        "RED": "Rot",
+        "ORANGE": "Orange",
+        "YELLOW": "Gelb",
+        "GREEN": "Grün",
+        "TEAL": "Türkis",
+        "CYAN": "Cyan",
+        "BLUE": "Blau",
+        "PURPLE": "Violett",
+        "PINK": "Pink"
+      }
+    },
+    "tagsAndTypes": {
       "title": "Tags und Typen",
       "intro": "Eigene Aktivitätstypen, Eventtypen und Tags anlegen, umbenennen und löschen und Eventtypen und Tags eine Farbe geben.",
       "manage": "Tags und Typen verwalten",

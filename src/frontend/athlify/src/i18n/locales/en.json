@@ -1290,22 +1290,22 @@
       "createFailed": "The type could not be created. Does it already exist?"
     },
     "colorPicker": {
-    "choose": "Choose the colour of {{name}}",
-    "automatic": "Automatic",
-    "names": {
-      "GRAY": "Gray",
-      "RED": "Red",
-      "ORANGE": "Orange",
-      "YELLOW": "Yellow",
-      "GREEN": "Green",
-      "TEAL": "Teal",
-      "CYAN": "Cyan",
-      "BLUE": "Blue",
-      "PURPLE": "Purple",
-      "PINK": "Pink"
-    }
-  },
-  "tagsAndTypes": {
+      "choose": "Choose the colour of {{name}}",
+      "automatic": "Automatic",
+      "names": {
+        "GRAY": "Gray",
+        "RED": "Red",
+        "ORANGE": "Orange",
+        "YELLOW": "Yellow",
+        "GREEN": "Green",
+        "TEAL": "Teal",
+        "CYAN": "Cyan",
+        "BLUE": "Blue",
+        "PURPLE": "Purple",
+        "PINK": "Pink"
+      }
+    },
+    "tagsAndTypes": {
       "title": "Tags and types",
       "intro": "Create, rename and delete your own activity types, event types and tags, and give event types and tags a colour.",
       "manage": "Manage tags and types",
