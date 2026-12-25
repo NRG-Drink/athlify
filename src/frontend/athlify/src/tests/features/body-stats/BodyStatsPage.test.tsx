@@ -476,7 +476,7 @@ describe('BodyStatsPage', () => {
       page(() => okQuery())
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
     })
 
     it('falls back to weight for an invalid measurement in the URL', async () => {
@@ -535,7 +535,7 @@ describe('BodyStatsPage', () => {
       page((operation) => (operation === QUERY ? new Promise(() => {}) : undefined))
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
       expect(await screen.findByRole('grid')).toBeInTheDocument()
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
     })
@@ -552,7 +552,7 @@ describe('BodyStatsPage', () => {
 
       expect(await screen.findByText('Noch keine Messungen')).toBeInTheDocument()
       expect(screen.getByRole('grid')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Filter Keine' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
 
       await user.click(screen.getByRole('button', { name: 'Erste Messung erfassen' }))
       await waitFor(() => expect(calls(ADD)).toHaveLength(1))

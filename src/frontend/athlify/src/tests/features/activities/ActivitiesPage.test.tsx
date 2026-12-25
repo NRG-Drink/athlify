@@ -496,7 +496,7 @@ describe('ActivitiesPage', () => {
       path: '/activities?q=See&from=2026-01-01',
       routePath: '/activities',
     })
-    await screen.findByRole('button', { name: 'Filter 1 aktiv' })
+    await screen.findByRole('button', { name: /^Filter( \d+)?$/ })
     await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).not.toBeNull())
     first.unmount()
 
@@ -505,8 +505,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
     })
 
-    const filter = await openChip(second.user, 'Filter')
-    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
+    expect(await screen.findByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(second.router.state.location.search).toContain('q=See')
     expect(localStorage.getItem('athlify.activities.search.v1')).toContain('q=See')
@@ -527,8 +526,7 @@ describe('ActivitiesPage', () => {
     await screen.findByText('Andere Seite')
     await act(() => router.navigate('/activities'))
 
-    const filter = await openChip(userEvent.setup(), 'Filter')
-    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
+    expect(await screen.findByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(router.state.location.search).toBe('?q=See')
   })

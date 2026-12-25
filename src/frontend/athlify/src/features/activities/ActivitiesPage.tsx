@@ -11,7 +11,6 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
 import { knownIds, type FilterOption } from './activityFilters'
-import { activityFilterColumns } from './activityQuery'
 import { activitiesColumnLabelKeys, activitiesToolbarColumnIds } from './ActivitiesGridState'
 import { ActivityViewBarFilters } from './ActivityViewBarFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
@@ -146,20 +145,17 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         columnLabelKeys={activitiesColumnLabelKeys}
         columnState={pageState.columnState}
         onColumnVisibleChange={pageState.onColumnVisibleChange}
-        pageFilters={{
-          columnIds: activityFilterColumns,
-          content: (
-            <ActivityViewBarFilters
-              filters={query.filters}
-              types={types}
-              bikes={bikes}
-              tags={tags}
-              hasMoreBikes={hasMoreBikes}
-              hasMoreTags={hasMoreTags}
-              onChange={pageState.filters.onActivityFilterChange}
-            />
-          ),
-        }}
+        phoneFilters={
+          <ActivityViewBarFilters
+            filters={query.filters}
+            types={types}
+            bikes={bikes}
+            tags={tags}
+            hasMoreBikes={hasMoreBikes}
+            hasMoreTags={hasMoreTags}
+            onChange={pageState.filters.onActivityFilterChange}
+          />
+        }
       />
       <ActivitiesTable
         query={query}

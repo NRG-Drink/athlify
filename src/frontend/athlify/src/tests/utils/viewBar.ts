@@ -2,17 +2,18 @@ import { screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { expect } from 'vitest'
 
-/** The labels of the view bar's chips, German as in the tests. */
-export type ChipLabel = 'Zeitraum' | 'Filter' | 'Darstellung'
+/** The buttons of the phone's filter line, German as in the tests. */
+export type ChipLabel = 'Filter' | 'Darstellung'
 
 /** Opens the chip with this label and returns its popover, or its sheet on a phone. */
 export async function openChip(user: UserEvent, label: ChipLabel) {
-  const chip = await screen.findByRole('button', {
-    name: new RegExp(`^${label} (?!zurücksetzen)`),
-  })
+  // The wide grid pages offer their columns directly instead of a display menu.
+  const name = label === 'Darstellung' ? /^(Darstellung|Spalten)$/ : /^Filter( \d+)?$/
+  const chips = await screen.findAllByRole('button', { name })
+  const chip = chips.find((button) => button.textContent !== 'Spalten') ?? chips[0]!
   await waitFor(() => expect(chip).toBeEnabled())
   await user.click(chip)
-  return screen.findByRole('dialog', { name: label })
+  return screen.findByRole('dialog', { name: label === 'Darstellung' ? name : label })
 }
 
 /** Closes the open popover or sheet with "Fertig" and waits until it is gone. */
@@ -67,32 +68,43 @@ export async function clickInViewList(user: UserEvent, name: string) {
 
 /** Stores the shown state as a new view. */
 export async function createView(user: UserEvent, name: string) {
-  const add = await screen.findByRole('button', { name: 'Neue Ansicht' })
-  await waitFor(() => expect(add).toBeEnabled())
-  await user.click(add)
+  await clickInViewList(user, 'Neue Ansicht')
   await user.type(screen.getByRole('textbox', { name: 'Name der Ansicht' }), `${name}{Enter}`)
+  await waitFor(() =>
+    expect(screen.queryByRole('textbox', { name: 'Name der Ansicht' })).toBeNull(),
+  )
+  await closeChip(user)
   await findViewSegment(name)
 }
 
-/** Ticks or unticks a column in the display chip and closes it again. */
+/** Ticks or unticks a column and closes the picker again. */
 export async function toggleColumn(user: UserEvent, name: string) {
-  const popover = await openChip(user, 'Darstellung')
+  const [button] = screen.queryAllByRole('button', { name: 'Spalten' })
+  if (button) await user.click(button)
+  const popover = button
+    ? await screen.findByRole('dialog', { name: 'Spalten' })
+    : await openChip(user, 'Darstellung')
   await user.click(within(popover).getByRole('checkbox', { name }))
   await closeChip(user)
 }
 
-/** Replaces the text of the quick filter in the filter chip and closes it again. */
+/** Replaces the text of the quick filter on the filter line. */
 export async function typeQuickFilter(user: UserEvent, text: string) {
-  const popover = await openChip(user, 'Filter')
-  const field = within(popover).getByRole('textbox', { name: 'Schnellfilter' })
+  const field = await screen.findByRole('textbox', { name: 'Schnellfilter' })
   await user.clear(field)
   await user.type(field, text)
-  await closeChip(user)
 }
 
 /** Clicks a button in a chip's popover and closes it again. */
 export async function clickInChip(user: UserEvent, label: ChipLabel, name: string) {
   const popover = await openChip(user, label)
   await user.click(within(popover).getByRole('button', { name }))
+  await closeChip(user)
+}
+
+/** Chooses an entry of a display setting, such as a layout, and closes the sheet. */
+export async function chooseSetting(user: UserEvent, name: string) {
+  const sheet = await openChip(user, 'Darstellung')
+  await user.click(within(sheet).getByRole('radio', { name }))
   await closeChip(user)
 }

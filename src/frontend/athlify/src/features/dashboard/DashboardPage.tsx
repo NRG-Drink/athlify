@@ -150,7 +150,6 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
         types={options.types}
         tags={options.tags}
         views={savedViews}
-        display={display}
       />
 
       {comparing && state.layout === 'columns' && (

@@ -238,7 +238,7 @@ describe('BodyStatsPage grid', () => {
     await screen.findByRole('button', { name: 'Messwerte (1)' })
     await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
 
-    await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
+    await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
 
     expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
     expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
@@ -334,7 +334,7 @@ describe('BodyStatsPage grid', () => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hard')
     })
 
-    await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
+    await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
     })

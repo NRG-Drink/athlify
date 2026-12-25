@@ -109,8 +109,7 @@ it('starts with the last 7 days', async () => {
       },
     }),
   )
-  expect(await screen.findByRole('button', { name: 'Zeitraum Letzte 7 Tage' })).toBeInTheDocument()
-  const period = await openChip(user, 'Zeitraum')
+  const period = await openChip(user, 'Filter')
   expect(within(period).getByRole('textbox', { name: 'Von' })).toHaveValue('now-7d')
 })
 
@@ -245,7 +244,7 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
   })
-  await user.click(screen.getByRole('button', { name: 'Verwerfen' }))
+  await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
   })
@@ -474,7 +473,7 @@ it('accepts localized date filters and writes ISO dates to the URL', async () =>
   )
 
   await screen.findByRole('grid')
-  const period = await openChip(user, 'Zeitraum')
+  const period = await openChip(user, 'Filter')
   const fromFilter = within(period).getByRole('textbox', { name: 'Von' })
   expect(fromFilter).toHaveValue('')
   await user.type(fromFilter, '12.02.2026')
@@ -672,7 +671,7 @@ it('explains a column in a tooltip on its header', async () => {
   )
 })
 
-it('lets the user put the views in another order, which the number keys follow', async () => {
+it('lets the user put the views in another order, which the view shortcuts follow', async () => {
   mockGridViewport()
   const savedViews = createSavedViewsServer(
     ['Alle Events', 'Reparaturen'].map((name, index) => ({
@@ -697,7 +696,7 @@ it('lets the user put the views in another order, which the number keys follow',
   )
   expect(handle).toHaveFocus()
   await closeChip(user)
-  await user.keyboard('1')
+  await user.keyboard('{Alt>}{Shift>}[Digit1]{/Shift}{/Alt}')
 
   await expectChosenView('Reparaturen')
 })
