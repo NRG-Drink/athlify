@@ -23,6 +23,7 @@ const originalsQuery = graphql`
           type {
             id
             name
+            color
           }
           name
           description

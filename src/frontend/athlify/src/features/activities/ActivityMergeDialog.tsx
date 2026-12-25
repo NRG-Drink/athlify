@@ -33,6 +33,7 @@ const dialogQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description
@@ -73,6 +74,7 @@ const dialogQuery = graphql`
           type {
             id
             name
+            color
           }
           name
           description

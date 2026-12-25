@@ -61,6 +61,7 @@ const pageQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description

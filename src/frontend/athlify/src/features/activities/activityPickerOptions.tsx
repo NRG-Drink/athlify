@@ -1,5 +1,5 @@
-import { LuShapes } from 'react-icons/lu'
 import type { PickerOption } from '../../components/entity-picker/pickerRows'
+import { TagChips } from '../../components/TagChips'
 import { TagDot } from '../../components/TagDot'
 import { equipmentLabel } from '../../lib/equipment'
 import { EquipmentThumbnail } from '../garage/EquipmentThumbnail'
@@ -15,9 +15,18 @@ export function selectionOptions<T extends { id: string }>(
   return options.map((record) => ({ id: record.id, ...optionFor(record) }))
 }
 
-export const typeOption = ({ name }: { name: string }) => ({
+export const typeOption = ({
+  id,
+  name,
+  color,
+}: {
+  id: string
+  name: string
+  color?: string | null
+}) => ({
   label: name,
-  visual: <LuShapes aria-hidden />,
+  visual: <TagDot id={id} color={color} />,
+  chip: <TagChips tags={[{ id, name, color }]} />,
 })
 
 export const bikeOption = (bike: {
@@ -55,6 +64,7 @@ export const tagOption = ({
   visual: <TagDot id={id} color={color} />,
 })
 
-export const createdTypeVisual = () => <LuShapes aria-hidden />
+/** A type created in a picker starts gray, as the server creates it. */
+export const createdTypeVisual = (id: string) => <TagDot id={id} color="GRAY" />
 
 export const createdTagVisual = (id: string) => <TagDot id={id} />

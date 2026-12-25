@@ -227,7 +227,9 @@ export function createEventsColumnDefs({
         createdVisual: createdTypeVisual,
         footer: <ManageTagsAndTypesLink />,
       }),
-      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => data?.type?.name ?? emptyValue,
+      cellStyle: chipCellStyle,
+      cellRenderer: ({ data }: ICellRendererParams<EventsRow>) =>
+        data?.type ? <TagChips tags={[data.type]} limit={1} /> : emptyValue,
     },
     {
       colId: 'tags',

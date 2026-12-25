@@ -25,6 +25,7 @@ const activitiesQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description

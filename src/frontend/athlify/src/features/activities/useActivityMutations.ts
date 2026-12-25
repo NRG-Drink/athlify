@@ -15,6 +15,7 @@ const createMutation = graphql`
       type {
         id
         name
+        color
       }
       name
       description
@@ -61,6 +62,7 @@ const updateMutation = graphql`
       type {
         id
         name
+        color
       }
       name
       description

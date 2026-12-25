@@ -2,6 +2,7 @@ const activityType = (key: string, name: string) => ({
   __typename: 'ActivityType',
   id: `type-${key}`,
   name,
+  color: 'BLUE',
 })
 
 export const roadType = activityType('road', 'Strasse')

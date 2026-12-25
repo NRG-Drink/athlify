@@ -397,8 +397,9 @@ export function useActivitiesGridColumns({
           createdVisual: createdTypeVisual,
           footer: <ManageTagsAndTypesLink />,
         }),
+        cellStyle: chipCellStyle,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.type ? <TruncatedText text={data.type.name} /> : '—',
+          data?.type ? <TagChips tags={[data.type]} limit={1} /> : '—',
       },
       {
         colId: 'description',
