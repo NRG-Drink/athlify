@@ -240,6 +240,7 @@ type Mutation {
   deleteSavedView(id: ID!): ID @cost(weight: "10")
   updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
     @cost(weight: "10")
+  setSavedViewColor(id: ID!, color: TagColor): SavedView @cost(weight: "10")
   reorderSavedViews(scope: SavedViewScope!, ids: [ID!]!): [SavedView!]!
     @cost(weight: "10")
   restoreInitialTagsAndTypes: Boolean! @cost(weight: "10")
@@ -581,6 +582,7 @@ type SavedView implements Node {
   data: Any! @cost(weight: "10")
   scope: SavedViewScope!
   name: String!
+  color: TagColor
   version: Int!
   uid: UUID!
   createdAt: DateTime!
@@ -1209,6 +1211,7 @@ input ResetUserPasswordInput {
 input SavedViewInput {
   scope: SavedViewScope!
   name: String!
+  color: TagColor
   version: Int!
   data: Any!
 }

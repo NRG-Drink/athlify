@@ -60,6 +60,53 @@ public class SavedViewTests : WebApiTestBase
     }
 
     [Test]
+    public async Task ColorIsSetAndResetWithoutChangingThePayload()
+    {
+        var client = await CreateUserClientAsync();
+        var saved = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(data: new { query = "kept" }));
+        var id = saved.GetProperty("id").GetString();
+
+        var colored = await _savedViewGraphQl.SetColorAsync(client, id, "TEAL");
+        var listed = (await _savedViewGraphQl.ListAsync(client))[0];
+        var reset = await _savedViewGraphQl.SetColorAsync(client, id, null);
+
+        await Assert.That(_graphQl.IsNull(saved.GetProperty("color"))).IsTrue();
+        await Assert.That(colored.GetProperty("color").GetString()).IsEqualTo("TEAL");
+        await Assert.That(listed.GetProperty("color").GetString()).IsEqualTo("TEAL");
+        await Assert.That(listed.GetProperty("data").GetProperty("query").GetString()).IsEqualTo("kept");
+        await Assert.That(_graphQl.IsNull(reset.GetProperty("color"))).IsTrue();
+    }
+
+    [Test]
+    public async Task OnlyANewViewTakesTheColorOfTheInput()
+    {
+        var client = await CreateUserClientAsync();
+        var created = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(color: "RED"));
+        var id = created.GetProperty("id").GetString();
+
+        var replaced = await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(color: "BLUE"));
+        var updated = (await _graphQl.DataAsync(client, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput() }))
+            .GetProperty("updateSavedView");
+
+        await Assert.That(created.GetProperty("color").GetString()).IsEqualTo("RED");
+        await Assert.That(replaced.GetProperty("color").GetString()).IsEqualTo("RED");
+        await Assert.That(updated.GetProperty("color").GetString()).IsEqualTo("RED");
+    }
+
+    [Test]
+    public async Task AnotherUserCannotSetTheColorOfAView()
+    {
+        var luca = await CreateUserClientAsync("luca@example.com");
+        var mia = await CreateUserClientAsync("mia@example.com");
+        var id = (await _savedViewGraphQl.SaveAsync(luca, _savedViewGraphQl.Input())).GetProperty("id").GetString();
+
+        var miasChange = await _savedViewGraphQl.SetColorAsync(mia, id, "PINK");
+
+        await Assert.That(_graphQl.IsNull(miasChange)).IsTrue();
+        await Assert.That(_graphQl.IsNull((await _savedViewGraphQl.ListAsync(luca))[0].GetProperty("color"))).IsTrue();
+    }
+
+    [Test]
     public async Task DeleteRemovesTheView()
     {
         var client = await CreateUserClientAsync();

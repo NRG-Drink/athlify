@@ -1,5 +1,6 @@
 using Athlify.Model.Database;
 using Athlify.Model.SavedViews;
+using Athlify.Model.Tags;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -28,7 +29,7 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
             var lastPosition = await db.SavedViews
                 .Where(v => v.Scope == savedView.Scope)
                 .MaxAsync(v => (int?)v.Position, cancellationToken);
-            existing = new SavedView { Scope = savedView.Scope, Name = name, Position = (lastPosition ?? 0) + 1 };
+            existing = new SavedView { Scope = savedView.Scope, Name = name, Color = savedView.Color, Position = (lastPosition ?? 0) + 1 };
             db.SavedViews.Add(existing);
         }
 
@@ -107,6 +108,23 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
             savedViewValidation.ThrowNameTaken();
         }
 
+        return existing;
+    }
+
+    public async Task<SavedView?> SetSavedViewColor(
+        [ID<SavedView>] int id,
+        TagColor? color,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var existing = await db.SavedViews.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        existing.Color = color;
+        await db.SaveChangesAsync(cancellationToken);
         return existing;
     }
 

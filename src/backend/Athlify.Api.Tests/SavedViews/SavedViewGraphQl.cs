@@ -11,6 +11,7 @@ public sealed class SavedViewGraphQl
         id
         scope
         name
+        color
         version
         data
         createdAt
@@ -37,6 +38,10 @@ public sealed class SavedViewGraphQl
         mutation($scope: SavedViewScope!, $ids: [ID!]!) { reorderSavedViews(scope: $scope, ids: $ids) { {{Fields}} } }
         """;
 
+    public static readonly string SetColorMutation = $$"""
+        mutation($id: ID!, $color: TagColor) { setSavedViewColor(id: $id, color: $color) { {{Fields}} } }
+        """;
+
     public object UpdateInput(int version = 1, object? data = null, string? name = null)
         => new
         {
@@ -49,17 +54,22 @@ public sealed class SavedViewGraphQl
         string name = "Long rides",
         string scope = "ACTIVITIES",
         int version = 1,
-        object? data = null)
+        object? data = null,
+        string? color = null)
         => new
         {
             scope,
             name,
+            color,
             version,
             data = data ?? new { query = "type=RIDE", columns = new[] { new { colId = "date", width = 120 } } },
         };
 
     public async Task<JsonElement> SaveAsync(HttpClient client, object input)
         => (await _graphQl.DataAsync(client, SaveMutation, new { input })).GetProperty("saveSavedView");
+
+    public async Task<JsonElement> SetColorAsync(HttpClient client, string? id, string? color)
+        => (await _graphQl.DataAsync(client, SetColorMutation, new { id, color })).GetProperty("setSavedViewColor");
 
     public async Task<IReadOnlyList<JsonElement>> ReorderAsync(
         HttpClient client, IEnumerable<string?> ids, string scope = "ACTIVITIES")
