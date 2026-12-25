@@ -62,9 +62,6 @@ export function GridViewBar({
       filters={{
         row: (
           <>
-            <Box w="15rem">
-              <GridQuickFilter filters={filters} />
-            </Box>
             <RangeFilterField
               label={t('pageControls.from')}
               value={filters.fromFilter}
@@ -79,6 +76,9 @@ export function GridViewBar({
               commitEmpty
               onCommit={filters.onToFilterChange}
             />
+            <Box w="15rem">
+              <GridQuickFilter filters={filters} />
+            </Box>
           </>
         ),
         phoneRow: <GridQuickFilter filters={filters} />,
