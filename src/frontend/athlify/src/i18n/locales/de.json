@@ -20,14 +20,6 @@
       "eventsFailed": "Die Events konnten nicht geladen werden. Diagramme und Tabelle zeigen keine Events.",
       "filters": {
         "reset": "Filter zurücksetzen",
-        "periods": {
-          "42d": "42 Tage",
-          "ytd": "YTD",
-          "firstHalf": "1. Halbjahr",
-          "secondHalf": "2. Halbjahr",
-          "fullYear": "Ganzes Jahr",
-          "all": "Alle Daten"
-        },
         "from": "Von",
         "to": "Bis",
         "invalidDate": "Bitte ein gültiges Datum eingeben.",

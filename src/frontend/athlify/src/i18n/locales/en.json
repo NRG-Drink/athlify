@@ -20,14 +20,6 @@
       "eventsFailed": "The events could not be loaded. Charts and table show no events.",
       "filters": {
         "reset": "Reset filters",
-        "periods": {
-          "42d": "42 days",
-          "ytd": "YTD",
-          "firstHalf": "First half",
-          "secondHalf": "Second half",
-          "fullYear": "Full year",
-          "all": "All data"
-        },
         "from": "From",
         "to": "To",
         "invalidDate": "Please enter a valid date.",
