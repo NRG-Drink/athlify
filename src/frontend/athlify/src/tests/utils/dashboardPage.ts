@@ -75,7 +75,6 @@ export const hoverBucket = (chart: HTMLElement, index: number, bucketCount: numb
 export const tooltipOf = (chart: HTMLElement) =>
   chart.closest('[role="img"]')?.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
 
-/** The mocked server of the dashboard; saved views go to the server of the running test. */
 export function dashboardHandlers(savedViews: () => ReturnType<typeof createSavedViewsServer>) {
   const handler =
     (overrides: Record<string, unknown> = {}) =>

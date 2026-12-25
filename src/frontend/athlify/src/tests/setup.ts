@@ -34,7 +34,6 @@ if (!globalThis.ResizeObserver) {
 Element.prototype.scrollTo ??= () => {}
 Element.prototype.scrollIntoView ??= () => {}
 
-// A reused worker still holds what the file before left in the page.
 beforeAll(() => {
   document.body.innerHTML = ''
   window.localStorage.clear()
