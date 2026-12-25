@@ -96,4 +96,4 @@ export const parseBodyStatsColumnStateValue = bodyStatsGridStateCodec.columns.pa
 export const serializeBodyStatsColumnState = bodyStatsGridStateCodec.columns.serialize
 
 /** The columns the user can show or hide. */
-export const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')
+export const bodyStatsToolbarColumnIds = bodyStatsColumnIds

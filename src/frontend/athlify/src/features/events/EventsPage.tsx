@@ -91,6 +91,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         filters={state.filters}
         views={state.views}
         columnIds={eventsToolbarColumnIds}
+        columnLabelKeys={{ delete: 'actions' }}
         columnState={state.columnState}
         onColumnVisibleChange={state.onColumnVisibleChange}
         onColumnPinChange={state.onColumnPinChange}

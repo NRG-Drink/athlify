@@ -726,7 +726,8 @@
         "gadgets": "Gadgets",
         "tags": "Tags",
         "syncId": "Sync ID",
-        "select": "Select"
+        "select": "Select",
+        "actions": "Actions"
       },
       "table": {
         "caption": "Activities"

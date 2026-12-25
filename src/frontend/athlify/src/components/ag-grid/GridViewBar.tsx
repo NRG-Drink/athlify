@@ -21,7 +21,7 @@ interface GridViewBarProps {
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
   views: SavedViewControls<{ id: string; name: string }>
-  /** The columns the user can show or hide; leave out the action column. */
+  /** The columns the user can show or hide. */
   columnIds: readonly string[]
   /** The `columns.*` translation key of a column whose key differs from its id. */
   columnLabelKeys?: Readonly<Record<string, string>>

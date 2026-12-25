@@ -44,4 +44,4 @@ export const parseEventsColumnStateValue = eventsGridStateCodec.columns.parseVal
 export const serializeEventsColumnState = eventsGridStateCodec.columns.serialize
 
 /** The columns the user can show or hide. */
-export const eventsToolbarColumnIds = eventsColumnIds.filter((column) => column !== 'delete')
+export const eventsToolbarColumnIds = eventsColumnIds

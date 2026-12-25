@@ -204,6 +204,18 @@ describe('ActivitiesPage editing', () => {
       expect(calls(UPDATE)).toHaveLength(0)
     }, 15000)
 
+    it('can be hidden in the columns menu', async () => {
+      const { user } = page(okQuery)
+      expect(await rowActionButton('16.10.2026', 'Löschen')).toBeInTheDocument()
+
+      const menu = await openChip(user, 'Darstellung')
+      await user.click(within(menu).getByRole('checkbox', { name: 'Aktionen' }))
+
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Details anzeigen' })).not.toBeInTheDocument(),
+      )
+    }, 20000)
+
     it('works with the keyboard alone', async () => {
       const { user } = page(okQuery)
       await waitFor(async () => {
@@ -262,7 +274,9 @@ describe('ActivitiesPage editing', () => {
         await user.click(await screen.findByRole('menuitemradio', { name: choice }))
       }
 
-      expect(within(popover).queryByRole('button', { name: /^Aktionen/ })).not.toBeInTheDocument()
+      expect(
+        within(popover).getByRole('button', { name: 'Aktionen: links angeheftet' }),
+      ).toBeInTheDocument()
       await choose('Beschreibung: nicht angeheftet', 'Rechts anheften')
       await waitFor(() => expect(stored()).toBe('right'))
       await choose('Beschreibung: rechts angeheftet', 'Links anheften')
