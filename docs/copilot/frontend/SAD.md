@@ -316,7 +316,7 @@ and stays on the current one inside Activities.
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
 | `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
-| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
+| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags, activity types and Event types, restore the initial set | Via Settings and the cell editors |
 | `/body-stats` | Body-Stats (domain page; `?q=`, `?tableFrom=`, `?tableTo=`, `?filter.*` and `?sort=` select the view)                        | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |

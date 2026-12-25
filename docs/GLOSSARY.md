@@ -18,7 +18,8 @@
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Activity type** (German "Typ") — A kind of ride that the user defines, such
-  as road, gravel or indoor. An activity has at most one. See
+  as road, gravel or indoor, with one of the predefined tag colours. An
+  activity has at most one. Tables and pickers show it in that colour. See
   [`data-model.md`](concept/data-model.md).
 
 **Activity name** — The optional short title of an activity (`name`, German

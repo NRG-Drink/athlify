@@ -55,7 +55,8 @@ The frontend provides domain functions through an understandable, responsive use
   photo per bicycle or gadget;
 - manage their own activity types, Event types and tags (initial set, create,
   rename, delete with a confirmation that says where a used one is used) and
-  give tags and Event types a predefined colour;
+  give tags, activity types and Event types a predefined colour, shown as
+  a coloured chip in tables and pickers;
 - record bicycles and gadgets completely (brand, model, nickname, purchase and
   deactivation date, price, description and tags, creating new tags in place),
   see invalid input under its field and learn what a delete removes;

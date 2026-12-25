@@ -81,7 +81,7 @@ connection).
   `systemKey`
   ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 - **ActivityType**: a kind of ride defined per user, with a name (unique like
-  tag names) and, for the initial set, an internal
+  tag names), a predefined `color` and, for the initial set, an internal
   `systemKey`
   ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 - **Tag**: a label defined per user, with an optional predefined `color`. One tag can be assigned to activities,
