@@ -23,10 +23,6 @@ export interface Shot {
 /** The window of a common phone. */
 export const phone: ViewportSize = { width: 390, height: 844 }
 
-async function collapseFilters(page: Page) {
-  await page.getByRole('button', { name: texts.pageControls.title }).click()
-}
-
 /** Time for the calendar to scroll by one week. */
 const SCROLL_MS = 1000
 
@@ -57,8 +53,12 @@ async function openMaintenanceForm(page: Page) {
 }
 
 async function openColumns(page: Page) {
-  await collapseFilters(page)
-  await page.getByRole('button', { name: texts.activities.columnPicker.open, exact: true }).click()
+  await page.getByRole('button', { name: texts.viewBar.columns, exact: true }).click()
+}
+
+async function openFilterMenu(page: Page) {
+  await page.getByRole('button', { name: texts.viewBar.filter }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 }
 
 async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
@@ -71,25 +71,14 @@ async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
   await trigger.blur()
 }
 
-async function chooseFilters(page: Page, names: string[]) {
-  for (const name of names) {
-    const filter = page.getByRole('button', { name, exact: true })
-    await filter.click()
-    await expect(filter).toHaveAttribute('aria-pressed', 'true')
-  }
-  await collapseFilters(page)
-}
-
 async function addFitnessToChart(page: Page) {
-  await collapseFilters(page)
   await toggleMetrics(page, texts.dashboard.fitness.title, [ctl, tsb])
   await page.evaluate(() => window.scrollTo(0, 0))
 }
 
 /** The chart without the distance that it shows at first; it goes last, because a chart keeps at least one value. */
-function trainingChart(filters: string[], metrics: string[]) {
+function trainingChart(metrics: string[]) {
   return async (page: Page) => {
-    await chooseFilters(page, filters)
     await toggleMetrics(page, texts.dashboard.fitness.title, metrics)
     await toggleMetrics(page, texts.dashboard.track.title, [texts.dashboard.metrics.distance])
     await page.evaluate(() => window.scrollTo(0, 0))
@@ -108,11 +97,6 @@ const card = (title: string) => (page: Page) =>
 
 const chartCard = card(texts.dashboard.chart.title)
 
-async function compareWithLastYear(page: Page) {
-  const { periods, compareModes } = texts.dashboard.filters
-  await chooseFilters(page, [periods.ytd, compareModes.lastYear, texts.dashboard.grouping.month])
-}
-
 /** Rows of the help data with the two recordings of the newest ride. */
 const SAME_DAY_ROWS = [0, 1]
 
@@ -129,47 +113,51 @@ async function openPhoneMenu(page: Page) {
 
 const dialog = (page: Page) => page.getByRole('dialog')
 
+/** The tables start with the last 7 days, which hold too few rows of the sample data. */
+const SINCE_JANUARY = 'from=2026-01-01'
+const ACTIVITIES = `/activities?${SINCE_JANUARY}`
+
 export const shots: Shot[] = [
   { name: 'sign-in', path: '/login', signedOut: true, clip: { x: 360, y: 200, width: 720, height: 500 } },
-  { name: 'dashboard', path: '/dashboard', prepare: collapseFilters },
+  { name: 'dashboard', path: '/dashboard' },
   {
     name: 'user-menu',
     path: '/dashboard',
     prepare: openUserMenu,
     clip: { x: 960, y: 0, width: 480, height: 360 },
   },
-  { name: 'dashboard-filters', path: '/dashboard', crop: card(texts.pageControls.title) },
+  { name: 'dashboard-filters', path: '/dashboard', prepare: openFilterMenu, clip: { x: 0, y: 0, width: 1440, height: 420 } },
   { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, crop: chartCard },
   {
     name: 'training-tss',
-    path: '/dashboard',
-    prepare: trainingChart([texts.dashboard.filters.periods.ytd], [`${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`]),
+    path: '/dashboard?period=ytd&group=week',
+    prepare: trainingChart([`${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`]),
     crop: chartCard,
   },
   {
     name: 'training-season',
-    path: '/dashboard',
-    prepare: trainingChart([texts.dashboard.filters.periods.ytd], [ctl, atl]),
+    path: '/dashboard?period=ytd&group=week',
+    prepare: trainingChart([ctl, atl]),
     crop: chartCard,
   },
   {
     name: 'training-race',
-    path: '/dashboard',
-    prepare: trainingChart([texts.dashboard.grouping.day], [ctl, atl, tsb]),
+    path: '/dashboard?period=42d&group=day',
+    prepare: trainingChart([ctl, atl, tsb]),
     crop: chartCard,
   },
-  { name: 'dashboard-compare', path: '/dashboard', prepare: compareWithLastYear },
+  { name: 'dashboard-compare', path: '/dashboard?period=ytd&group=month&compare=lastYear' },
   { name: 'dashboard-phone', path: '/dashboard', viewport: phone },
-  { name: 'activities', path: '/activities', prepare: collapseFilters },
-  { name: 'activities-filters', path: '/activities' },
+  { name: 'activities', path: ACTIVITIES },
+  { name: 'activities-filters', path: ACTIVITIES },
   {
     name: 'columns',
-    path: '/activities',
+    path: ACTIVITIES,
     prepare: openColumns,
-    clip: { x: 720, y: 240, width: 640, height: 640 },
+    clip: { x: 720, y: 120, width: 640, height: 640 },
   },
-  { name: 'merge-preview', path: '/activities', prepare: previewMerge, crop: dialog },
-  { name: 'activities-phone', path: '/activities', viewport: phone },
+  { name: 'merge-preview', path: ACTIVITIES, prepare: previewMerge, crop: dialog },
+  { name: 'activities-phone', path: ACTIVITIES, viewport: phone },
   { name: 'menu-phone', path: '/dashboard', viewport: phone, prepare: openPhoneMenu },
   { name: 'activities-calendar', path: '/activities/calendar', prepare: showWeeksWithRides },
   { name: 'garage', path: '/garage' },
@@ -182,7 +170,7 @@ export const shots: Shot[] = [
     path: '/settings',
     crop: (page) => page.getByRole('region', { name: texts.wahoo.title, exact: true }),
   },
-  { name: 'body-stats', path: '/body-stats', prepare: collapseFilters },
-  { name: 'events', path: '/events', prepare: collapseFilters },
+  { name: 'body-stats', path: '/body-stats?tableFrom=2026-01-01' },
+  { name: 'events', path: `/events?${SINCE_JANUARY}` },
   { name: 'manage-users', path: '/admin/users', account: administrator, clip: { x: 0, y: 0, width: 1440, height: 420 } },
 ]
