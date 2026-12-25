@@ -1,10 +1,10 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { pageViewMatches } from '../../../components/saved-views/pageViewMatches'
 import { defaultDashboardExtra } from '../../../features/dashboard/dashboardPreferences'
 import { defaultDashboardColumns } from '../../../features/dashboard/dashboardTableColumns'
-import { writeDashboardUrl } from '../../../features/dashboard/dashboardUrlFormat'
 import { dashboardViewCodec } from '../../../features/dashboard/dashboardViewCodec'
 import { useDashboardPageState } from '../../../features/dashboard/useDashboardPageState'
 import { periods } from '../../../lib/period'
@@ -25,16 +25,25 @@ describe('initial Dashboard presets', () => {
     expect(view?.extra).toEqual(defaultDashboardExtra)
   })
 
-  it.each(initialPresets)('$germanName selects its period and grouping', ({ data }) => {
+  it.each(initialPresets)('$germanName is not changed once the page shows it', ({ data }) => {
     const view = dashboardViewCodec.parse(data, dashboardViewCodec.version)!
-    const search = writeDashboardUrl(new URLSearchParams(), view.filters, []).toString()
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <MemoryRouter initialEntries={[`/?${search}`]}>{children}</MemoryRouter>
+      <MemoryRouter>{children}</MemoryRouter>
     )
-
     const { result } = renderHook(() => useDashboardPageState(), { wrapper })
 
-    expect(result.current.viewFilters).toEqual(view.filters)
-    expect(result.current.sort).toEqual(view.sort)
+    act(() => result.current.applyFilters(view.filters, view.sort ?? []))
+
+    const { viewFilters, sort } = result.current
+    expect(viewFilters).toEqual(view.filters)
+    expect(sort).toEqual(view.sort)
+    expect(
+      pageViewMatches(view, {
+        filters: viewFilters,
+        sort,
+        columns: [...defaultDashboardColumns],
+        extra: defaultDashboardExtra,
+      }),
+    ).toBe(true)
   })
 })

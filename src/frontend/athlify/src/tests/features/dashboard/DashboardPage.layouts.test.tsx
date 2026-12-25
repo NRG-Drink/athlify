@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import type { UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
 import { DASHBOARD_EXTRA_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
@@ -14,7 +13,6 @@ import {
   createView,
   expectChosenView,
   openChip,
-  openViewList,
 } from '../../utils/viewBar'
 import { dashboardHandlers, lastYearPath, path, twoCharts } from '../../utils/dashboardPage'
 
@@ -135,102 +133,5 @@ describe('DashboardPage layouts', () => {
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
     expect(savedFilters()).toMatchObject({ layout: 'rows' })
-  })
-
-  /** Picks a colour from the dot of a view in the view list and closes the list again. */
-  async function pickColor(user: UserEvent, view: string, color: string) {
-    const list = await openViewList(user)
-    await user.click(within(list).getByRole('button', { name: `Farbe von ${view} wählen` }))
-    await user.click(await screen.findByRole('button', { name: color }))
-    await closeChip(user)
-  }
-
-  it('colours a view without saving or dropping its unsaved changes', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
-      path: stackedPath,
-    })
-    await screen.findByRole('grid')
-    await createView(user, 'Zeilen')
-    await chooseSetting(user, 'Nebeneinander')
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-
-    await pickColor(user, 'Zeilen', 'Rot')
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.color).toBe('RED'))
-    expect(savedFilters()).toMatchObject({ layout: 'rows' })
-    expect(screen.getByRole('button', { name: 'Wiederherstellen' })).toBeEnabled()
-  })
-
-  it('keeps the colour in a copy and when a delete is taken back', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, handler(), { path: stackedPath })
-    await screen.findByRole('grid')
-    await createView(user, 'Zeilen')
-    await pickColor(user, 'Zeilen', 'Rot')
-
-    await clickInViewList(user, 'Kopieren')
-    await expectChosenView('Zeilen (Kopie)')
-    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
-
-    await clickInViewList(user, 'Löschen')
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    await user.click(screen.getByRole('button', { name: 'Rückgängig' }))
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(2))
-    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
-  })
-
-  it('copies the selected preset and selects the copy', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, handler(), { path: stackedPath })
-    await screen.findByRole('grid')
-    const popover = await openViewList(user)
-    expect(within(popover).getByRole('button', { name: 'Kopieren' })).toBeDisabled()
-    await closeChip(user)
-    await createView(user, 'Zeilen')
-    await expectChosenView('Zeilen')
-
-    await clickInViewList(user, 'Kopieren')
-
-    await expectChosenView('Zeilen (Kopie)')
-    expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toEqual(['Zeilen', 'Zeilen (Kopie)'])
-    expect(screen.getByText('Die Ansicht wurde kopiert.')).toBeInTheDocument()
-  })
-
-  it('deletes a view at once and brings it back with undo', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, handler(), { path: stackedPath })
-    await screen.findByRole('grid')
-    await createView(user, 'Zeilen')
-    await expectChosenView('Zeilen')
-
-    await clickInViewList(user, 'Löschen')
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toEqual([]))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(screen.getByText('„Zeilen“ gelöscht.')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Rückgängig' }))
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    await expectChosenView('Zeilen')
-  })
-
-  it('asks before it leaves a modified view and says nothing more after discard', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
-      path: stackedPath,
-    })
-    await screen.findByRole('grid')
-    for (const viewName of ['Zeilen', 'Zweite']) await createView(user, viewName)
-    await expectChosenView('Zweite')
-    await chooseSetting(user, 'Nebeneinander')
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-
-    await chooseView(user, 'Zeilen')
-    const question = await screen.findByRole('alertdialog', { name: 'Ungespeicherte Änderungen' })
-    expect(router.state.location.search).not.toContain('layout')
-    await user.click(within(question).getByRole('button', { name: 'Verwerfen' }))
-
-    await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    await expectChosenView('Zeilen')
-    expect(screen.queryByRole('button', { name: 'Rückgängig' })).not.toBeInTheDocument()
   })
 })

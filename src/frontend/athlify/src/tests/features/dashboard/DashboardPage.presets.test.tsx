@@ -143,25 +143,23 @@ describe('DashboardPage presets', () => {
     expect(stopRecording().filter((name) => name.endsWith(', geändert'))).toEqual([])
   })
 
-  it.each(initialPresets)(
-    'does not show the freshly chosen preset $germanName as changed',
-    async ({ germanName, data }) => {
-      savedViews = createSavedViewsServer([
-        { id: 'initial', scope: 'DASHBOARD', name: germanName, version: 2, data },
-      ])
-      const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-      await screen.findByRole('grid')
+  it('does not show a freshly chosen initial preset as changed', async () => {
+    const { germanName, data } = initialPresets[0]!
+    savedViews = createSavedViewsServer([
+      { id: 'initial', scope: 'DASHBOARD', name: germanName, version: 2, data },
+    ])
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
 
-      await choose(user, germanName)
+    await choose(user, germanName)
 
-      await waitFor(() =>
-        expect(router.state.location.search).toContain(`period=${data.filters.period}`),
-      )
-      await screen.findByRole('grid')
-      await expectChosenView(germanName)
-      expect(screen.queryByText('geändert')).not.toBeInTheDocument()
-    },
-  )
+    await waitFor(() =>
+      expect(router.state.location.search).toContain(`period=${data.filters.period}`),
+    )
+    await screen.findByRole('grid')
+    await expectChosenView(germanName)
+    expect(screen.queryByText('geändert')).not.toBeInTheDocument()
+  })
 
   it('applies the filters of a version 1 preset and keeps sort, columns and charts', async () => {
     window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
