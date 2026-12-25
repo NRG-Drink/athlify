@@ -1363,7 +1363,24 @@
       "display": "Display",
       "columns": "Columns",
       "reset": "Reset",
-      "groupedBy": "by {{grouping}}"
+      "groupedBy": "by {{grouping}}",
+      "pin": {
+        "state": {
+          "none": "{{column}}: not pinned",
+          "left": "{{column}}: pinned left",
+          "right": "{{column}}: pinned right"
+        },
+        "choice": {
+          "none": "Not pinned",
+          "left": "Pin left",
+          "right": "Pin right"
+        },
+        "short": {
+          "left": "Left",
+          "right": "Right"
+        },
+        "noRoom": "Not enough space: a third of the table must stay free to scroll."
+      }
     }
   }
 }

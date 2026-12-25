@@ -77,6 +77,7 @@ function renderBar({
             columnIds={['name', 'date']}
             columnState={columnState}
             onColumnVisibleChange={onColumnVisibleChange}
+            onColumnPinChange={vi.fn()}
           />
         </ChakraProviderAthlify>
       ),

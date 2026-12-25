@@ -392,6 +392,7 @@ export function EventsGrid({
           onCellValueChanged={onCellValueChanged}
           onColumnMoved={({ api }) => persistColumnState(api)}
           onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnPinned={({ api }) => persistColumnState(api)}
           onColumnResized={({ api, finished }) => {
             if (finished) persistColumnState(api)
           }}

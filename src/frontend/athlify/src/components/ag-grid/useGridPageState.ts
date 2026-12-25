@@ -12,7 +12,12 @@ import type {
 import { LEGACY_JSON_PARAMS } from './flatFilterParams'
 import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
 import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
-import { withColumnVisible, type GridColumnState } from './useGridColumnPreferences'
+import {
+  withColumnPinned,
+  withColumnVisible,
+  type ColumnPin,
+  type GridColumnState,
+} from './useGridColumnPreferences'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
 
@@ -152,6 +157,9 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
     setColumnState((current) => withColumnVisible(current, columnId, visible))
   }, [])
+  const onColumnPinChange = useCallback((columnId: string, pin: ColumnPin) => {
+    setColumnState((current) => withColumnPinned(current, columnId, pin))
+  }, [])
 
   useEffect(() => {
     if (!Object.values(LEGACY_JSON_PARAMS).some((name) => searchParams.has(name))) return
@@ -262,6 +270,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     resetTableVersion,
     onColumnStateChange: setColumnState,
     onColumnVisibleChange,
+    onColumnPinChange,
     onGridStateChange,
     filters: {
       quickFilter,

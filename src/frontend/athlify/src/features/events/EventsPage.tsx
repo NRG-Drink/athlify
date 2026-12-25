@@ -93,6 +93,7 @@ function EventsContent({ fetchKey }: { fetchKey: number }) {
         columnIds={eventsToolbarColumnIds}
         columnState={state.columnState}
         onColumnVisibleChange={state.onColumnVisibleChange}
+        onColumnPinChange={state.onColumnPinChange}
       />
       <EventsGrid
         where={state.where}

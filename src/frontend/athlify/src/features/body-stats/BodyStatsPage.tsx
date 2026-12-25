@@ -111,6 +111,7 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
         columnIds={bodyStatsToolbarColumnIds}
         columnState={state.columnState}
         onColumnVisibleChange={state.onColumnVisibleChange}
+        onColumnPinChange={state.onColumnPinChange}
       />
       {!fullScreen && (
         <BodyStatsChart

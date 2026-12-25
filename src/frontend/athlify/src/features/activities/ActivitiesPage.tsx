@@ -146,6 +146,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         columnLabelKeys={activitiesColumnLabelKeys}
         columnState={pageState.columnState}
         onColumnVisibleChange={pageState.onColumnVisibleChange}
+        onColumnPinChange={pageState.onColumnPinChange}
         phoneFilters={
           <ActivityViewBarFilters
             filters={query.filters}

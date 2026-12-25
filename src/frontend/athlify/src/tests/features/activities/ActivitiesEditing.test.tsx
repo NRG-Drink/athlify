@@ -248,6 +248,32 @@ describe('ActivitiesPage editing', () => {
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
     })
 
+    it('pins a column from the column menu, stores the pin and unpins it again', async () => {
+      showColumns('date', 'name', 'description')
+      const { user } = page(okQuery)
+      await activityCell(base.date as string)
+      const popover = await openChip(user, 'Darstellung')
+      const stored = () =>
+        (
+          JSON.parse(window.localStorage.getItem(ACTIVITIES_COLUMN_STORAGE_KEY)!) as {
+            colId: string
+            pinned?: string | null
+          }[]
+        ).find(({ colId }) => colId === 'description')?.pinned
+      const choose = async (current: string, choice: string) => {
+        await user.click(await within(popover).findByRole('button', { name: current }))
+        await user.click(await screen.findByRole('menuitemradio', { name: choice }))
+      }
+
+      expect(within(popover).queryByRole('button', { name: /^Aktionen/ })).not.toBeInTheDocument()
+      await choose('Beschreibung: nicht angeheftet', 'Rechts anheften')
+      await waitFor(() => expect(stored()).toBe('right'))
+      await choose('Beschreibung: rechts angeheftet', 'Links anheften')
+      await waitFor(() => expect(stored()).toBe('left'))
+      await choose('Beschreibung: links angeheftet', 'Nicht angeheftet')
+      await waitFor(() => expect(stored()).toBeNull())
+    }, 15000)
+
     it.each([
       ['a wide', true, ['Name', 'Beschreibung', 'Gadgets']],
       ['a narrow', false, ['Name']],

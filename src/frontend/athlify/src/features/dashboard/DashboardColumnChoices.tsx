@@ -1,7 +1,7 @@
 import { Button, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import {
-  visibleColumnIds,
+  withColumnPinned,
   withColumnVisible,
 } from '../../components/ag-grid/useGridColumnPreferences'
 import { ColumnChoices } from '../../components/view-bar/ColumnChoices'
@@ -30,8 +30,11 @@ export function DashboardColumnChoices({ onResetSort, display }: DashboardColumn
         columns={dashboardColumnIds
           .filter((id) => id !== 'period')
           .map((id) => ({ id, label: t(`dashboard.table.${id}`) }))}
-        visibleColumns={visibleColumnIds(display.columns)}
+        columnState={display.columns}
         onVisibleChange={setColumnVisible}
+        onPinChange={(columnId, pin) =>
+          display.applyColumns(withColumnPinned(display.columns, columnId, pin))
+        }
       />
       <Button size="sm" variant="outline" alignSelf="start" onClick={resetColumns}>
         {t('dashboard.table.columnPicker.reset')}

@@ -1363,7 +1363,24 @@
       "display": "Darstellung",
       "columns": "Spalten",
       "reset": "Zurücksetzen",
-      "groupedBy": "nach {{grouping}}"
+      "groupedBy": "nach {{grouping}}",
+      "pin": {
+        "state": {
+          "none": "{{column}}: nicht angeheftet",
+          "left": "{{column}}: links angeheftet",
+          "right": "{{column}}: rechts angeheftet"
+        },
+        "choice": {
+          "none": "Nicht angeheftet",
+          "left": "Links anheften",
+          "right": "Rechts anheften"
+        },
+        "short": {
+          "left": "Links",
+          "right": "Rechts"
+        },
+        "noRoom": "Zu wenig Platz: Ein Drittel der Tabelle muss zum Scrollen frei bleiben."
+      }
     }
   }
 }

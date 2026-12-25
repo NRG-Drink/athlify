@@ -13,7 +13,7 @@ import { RangeFilterField } from '../view-bar/RangeFilterField'
 import { ViewBar } from '../view-bar/ViewBar'
 import { GridPeriodContent } from './GridPeriodContent'
 import { GridQuickFilter } from './GridQuickFilter'
-import { visibleColumnIds, type GridColumnState } from './useGridColumnPreferences'
+import type { ColumnPin, GridColumnState } from './useGridColumnPreferences'
 import type { GridPageFilterControls } from './useGridPageState'
 
 interface GridViewBarProps {
@@ -27,6 +27,7 @@ interface GridViewBarProps {
   columnLabelKeys?: Readonly<Record<string, string>>
   columnState: readonly GridColumnState[]
   onColumnVisibleChange: (columnId: string, visible: boolean) => void
+  onColumnPinChange: (columnId: string, pin: ColumnPin) => void
   /** The page's own filters, which the phone's sheet offers beside the time range. */
   phoneFilters?: ReactNode
 }
@@ -39,6 +40,7 @@ export function GridViewBar({
   columnLabelKeys = {},
   columnState,
   onColumnVisibleChange,
+  onColumnPinChange,
   phoneFilters,
 }: GridViewBarProps) {
   const { t } = useTranslation()
@@ -53,9 +55,10 @@ export function GridViewBar({
         id,
         label: t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`),
       }))}
-      visibleColumns={visibleColumnIds(columnState)}
+      columnState={columnState}
       disabled={columnState.length === 0}
       onVisibleChange={onColumnVisibleChange}
+      onPinChange={onColumnPinChange}
     />
   )
 
