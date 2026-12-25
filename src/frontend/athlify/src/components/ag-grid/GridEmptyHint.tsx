@@ -12,7 +12,7 @@ type GridEmptyHintProps = {
   filtered: boolean
   onShowAll: () => void
   onCreate: () => void
-  isCreating: boolean
+  isCreating?: boolean
 }
 
 export function GridEmptyHint({

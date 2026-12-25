@@ -259,7 +259,8 @@
       "choose": "Bitte wählen",
       "clear": "Leeren",
       "clearValue": "{{field}} leeren",
-      "infoAbout": "Hinweis zu {{field}}"
+      "infoAbout": "Hinweis zu {{field}}",
+      "open": "Öffnen"
     },
     "period": {
       "label": "Zeitraum",
@@ -742,7 +743,6 @@
       },
       "add": {
         "open": "Aktivität erfassen",
-        "defaultDescription": "Neue Aktivität",
         "success": "Aktivität gespeichert.",
         "hiddenByFilters": "Aktivität gespeichert. Die aktiven Filter blenden sie aus.",
         "errors": {
@@ -769,11 +769,8 @@
         }
       },
       "row": {
-        "actionsColumn": "Aktionen"
-      },
-      "pin": {
-        "action": "Aktivität anheften",
-        "unpin": "Anheftung lösen"
+        "actionsColumn": "Aktionen",
+        "details": "Details anzeigen"
       },
       "form": {
         "date": "Datum und Startzeit",
@@ -797,7 +794,8 @@
           "feeling": "Befinden und Bedingungen",
           "equipment": "Ausrüstung und Tags",
           "notes": "Notizen"
-        }
+        },
+        "addTitle": "Aktivität erfassen"
       },
       "view": {
         "label": "Ansicht",

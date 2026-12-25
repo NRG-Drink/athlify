@@ -172,8 +172,6 @@ const findRowActionButton = (date: string, name: string) => {
 }
 const rowActionButton = (date: string, name: string) =>
   waitFor(() => findRowActionButton(date, name))
-const expectRowAction = (date: string, name: string) =>
-  waitFor(() => expect(findRowActionButton(date, name).isConnected).toBe(true))
 const clickRowAction = (date: string, name: string) =>
   waitFor(() => fireEvent.click(findRowActionButton(date, name)))
 
@@ -186,26 +184,25 @@ describe('ActivitiesPage editing', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
       expect(screen.queryByRole('button', { name: 'Duplizieren' })).not.toBeInTheDocument()
-      expect(await rowActionButton('16.10.2026', 'Aktivität anheften')).toBeInTheDocument()
+      expect(await rowActionButton('16.10.2026', 'Details anzeigen')).toBeInTheDocument()
       expect(await rowActionButton('16.10.2026', 'Löschen')).toBeInTheDocument()
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     }, 15000)
 
-    it('pins multiple existing rows above results and can unpin them independently', async () => {
-      page(okQuery)
-      await clickRowAction('16.10.2026', 'Aktivität anheften')
-      await clickRowAction('14.10.2026', 'Aktivität anheften')
+    it('opens every value of a row in the form and returns the focus on cancel', async () => {
+      const { user, calls } = page(okQuery)
+      await clickRowAction('16.10.2026', 'Details anzeigen')
 
-      await expectRowAction('16.10.2026', 'Anheftung lösen')
-      await expectRowAction('14.10.2026', 'Anheftung lösen')
+      const dialog = await screen.findByRole('dialog', { name: 'Aktivität bearbeiten' })
+      expect(within(dialog).getByRole('textbox', { name: /^Distanz/ })).toHaveValue(
+        String(base.distance),
+      )
+      expect(within(dialog).getByRole('button', { name: 'Löschen' })).toBeInTheDocument()
 
-      await clickRowAction('16.10.2026', 'Anheftung lösen')
-      await expectRowAction('14.10.2026', 'Anheftung lösen')
-      await clickRowAction('14.10.2026', 'Anheftung lösen')
-
-      await expectRowAction('16.10.2026', 'Aktivität anheften')
-      await expectRowAction('14.10.2026', 'Aktivität anheften')
-    })
+      await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(calls(UPDATE)).toHaveLength(0)
+    }, 15000)
 
     it('works with the keyboard alone', async () => {
       const { user } = page(okQuery)
@@ -1008,56 +1005,67 @@ describe('ActivitiesPage editing', () => {
       }
     }
 
-    it('creates with minimal valid values and the latest type, then pins the row', async () => {
-      const { user, calls } = page(creating([second, base], [created, second, base], second))
+    const openAddForm = async (user: ReturnType<typeof page>['user']) => {
       await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      return screen.findByRole('dialog', { name: 'Aktivität erfassen' })
+    }
+
+    const save = async (user: ReturnType<typeof page>['user'], dialog: HTMLElement) => {
+      await user.type(within(dialog).getByRole('textbox', { name: /^Dauer/ }), '1')
+      await user.type(within(dialog).getByRole('textbox', { name: /^Distanz/ }), '30')
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    }
+
+    it('creates nothing until the form is saved with a duration and a distance', async () => {
+      const { user, calls } = page(creating([base, second], [created, base, second]))
+      const dialog = await openAddForm(user)
+      expect(within(dialog).queryByRole('button', { name: 'Löschen' })).not.toBeInTheDocument()
+
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+      expect(within(dialog).getByRole('textbox', { name: /^Dauer/ })).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      )
+      await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(calls(CREATE)).toHaveLength(0)
+      expect(screen.getByRole('button', { name: 'Aktivität erfassen' })).toHaveFocus()
+    }, 20000)
+
+    it('creates on save with the latest type, then reloads, keeping filter and order', async () => {
+      const { user, calls } = page(
+        creating([second, base], [created, second, base], second),
+        '/activities?sort=-distance',
+      )
+      await save(user, await openAddForm(user))
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
         typeId: 'type-gravel',
-        time: 60,
-        distance: 0,
-        bikeId: null,
-        gadgetIds: [],
-        tagIds: [],
-      })
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(await rowActionButton('20.10.2026', 'Anheftung lösen')).toBeInTheDocument()
-    })
-
-    it('creates immediately, then reloads the rows, keeping filter and order', async () => {
-      const { user, calls } = page(
-        creating([base, second], [created, base, second]),
-        '/activities?sort=-distance',
-      )
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
-
-      await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
-      expect(calls(CREATE)[0].input).toMatchObject({
-        typeId: 'type-road',
-        time: 60,
-        distance: 0,
-        description: 'Neue Aktivität',
+        time: 3600,
+        distance: 30,
+        description: null,
         bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
       expect(await screen.findByText('Aktivität gespeichert.')).toBeInTheDocument()
-      await waitFor(() => expect(calls(GRID)).toHaveLength(2))
-      expect(calls(GRID).at(-1)).toMatchObject({
-        first: GRID_PAGE_SIZE,
-        order: [{ distance: 'DESC' }, { id: 'DESC' }],
-      })
+      await waitFor(() =>
+        expect(calls(GRID).at(-1)).toMatchObject({
+          first: GRID_PAGE_SIZE,
+          order: [{ distance: 'DESC' }, { id: 'DESC' }],
+        }),
+      )
       await waitFor(() => expect(screen.getByText('3 Aktivitäten')).toBeInTheDocument())
-      expect(await rowActionButton('20.10.2026', 'Anheftung lösen')).toBeInTheDocument()
-    })
+    }, 20000)
 
-    it('says so when the active filters hide the new activity', async () => {
+    it('says so when the active filters hide the new activity and offers to open it', async () => {
       const { user, calls, router } = page(
         creating([base, second], [base, second]),
         '/activities?from=&type=type-gravel',
       )
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      await save(user, await openAddForm(user))
 
       expect(
         await screen.findByText('Aktivität gespeichert. Die aktiven Filter blenden sie aus.'),
@@ -1065,20 +1073,19 @@ describe('ActivitiesPage editing', () => {
       await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
       expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { id: { in: ['type-gravel'] } } } })
       expect(router.state.location.search).toBe('?type=type-gravel&from=')
-    })
+
+      await user.click(screen.getByRole('button', { name: 'Öffnen' }))
+      expect(
+        await screen.findByRole('dialog', { name: 'Aktivität bearbeiten' }),
+      ).toBeInTheDocument()
+    }, 20000)
 
     it('can add the first activity from the empty state', async () => {
       const { user, calls } = page(creating([], [created]))
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      await save(user, await openAddForm(user))
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
-      expect(calls(CREATE)[0].input).toMatchObject({
-        typeId: 'type-road',
-        time: 60,
-        distance: 0,
-        bikeId: null,
-      })
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
+      expect(calls(CREATE)[0].input).toMatchObject({ typeId: 'type-road', distance: 30 })
+    }, 20000)
   })
 })

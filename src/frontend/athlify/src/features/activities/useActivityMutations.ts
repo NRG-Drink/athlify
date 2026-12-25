@@ -106,7 +106,7 @@ const deleteMutation = graphql`
 `
 
 interface Callbacks {
-  /** Called with the confirmed row so callers can update temporary pinned-row state. */
+  /** Called with the confirmed row. */
   onSuccess: (row: ActivityMutationRow) => void
 }
 

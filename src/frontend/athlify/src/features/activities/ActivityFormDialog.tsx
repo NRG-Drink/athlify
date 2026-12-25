@@ -1,34 +1,42 @@
 import { Box, Button, Field, HStack, Input, Textarea } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFormat } from '../../../i18n/useFormat'
-import { ConfirmDialog } from '../../../components/ConfirmDialog'
-import { DateTimeField } from '../../../components/DateTimeField'
-import { FieldInfo } from '../../../components/FieldInfo'
-import { FormColumns } from '../../../components/FormColumns'
-import { FormDialog } from '../../../components/FormDialog'
-import { FormSection } from '../../../components/FormSection'
-import { NumberField } from '../../../components/NumberField'
-import { ScaleField } from '../../../components/ScaleField'
-import { EntityPickerField } from '../../../components/entity-picker/EntityPickerField'
-import type { PickerOption } from '../../../components/entity-picker/pickerRows'
-import { ManageTagsAndTypesLink } from '../../../components/ManageTagsAndTypesLink'
-import { DurationField } from '../DurationField'
+import { useFormat } from '../../i18n/useFormat'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { DateTimeField } from '../../components/DateTimeField'
+import { FieldInfo } from '../../components/FieldInfo'
+import { FormColumns } from '../../components/FormColumns'
+import { FormDialog } from '../../components/FormDialog'
+import { FormSection } from '../../components/FormSection'
+import { NumberField } from '../../components/NumberField'
+import { ScaleField } from '../../components/ScaleField'
+import { EntityPickerField } from '../../components/entity-picker/EntityPickerField'
+import type { PickerOption } from '../../components/entity-picker/pickerRows'
+import { ManageTagsAndTypesLink } from '../../components/ManageTagsAndTypesLink'
+import { DurationField } from './DurationField'
 import {
   activityToValues,
+  newActivityValues,
   toInput,
   validate,
   type ActivityInputErrors,
+  type ActivityInputSource,
   type ActivityInputValues,
-} from '../activityInput'
-import { gadgetIdsAfterBikeChange, type MountableGadget } from '../mountedGadgets'
-import { parseDateTime } from '../../../lib/dates'
-import { ratingControl, ratingScales } from '../ratingScales'
-import { useActivityMutations } from '../useActivityMutations'
-import type { CalendarNode } from './useCalendarData'
+} from './activityInput'
+import { gadgetIdsAfterBikeChange, type MountableGadget } from './mountedGadgets'
+import { parseDateTime } from '../../lib/dates'
+import { ratingControl, ratingScales } from './ratingScales'
+import { useActivityMutations } from './useActivityMutations'
+import type { ActivityRow } from './ActivitiesGridTypes'
+
+/** What the form reads from an existing activity, whether it comes from the table or the calendar. */
+export type ActivityFormSource = ActivityInputSource & { id: string; date: string; source: string }
 
 interface Props {
-  activity: CalendarNode
+  /** The activity to show and edit; without it the form adds a new one. */
+  activity?: ActivityFormSource
+  /** The type of the most recent activity: a new one starts with it. */
+  latestTypeId?: string | null
   types: readonly PickerOption[]
   bikes: readonly PickerOption[]
   gadgets: readonly PickerOption[]
@@ -36,25 +44,33 @@ interface Props {
   mountable: readonly MountableGadget[]
   tags: readonly PickerOption[]
   onClose: () => void
-  /** The activity was saved or deleted: the calendar reloads. */
-  onChanged: () => void
+  /** The activity was added or saved; `added` is the new one. */
+  onSaved: (added?: ActivityRow) => void
+  onDeleted: () => void
+  /** Where the focus goes after a delete, since the button that opened the form is gone. */
+  focusAfterDelete?: () => HTMLElement | null
 }
 
-/** Edits every value of an activity that the table lets you change. */
-export function ActivityEditDialog({
+/** Adds an activity, or shows and edits every value of an existing one. */
+export function ActivityFormDialog({
   activity,
+  latestTypeId,
   types,
   bikes,
   gadgets,
   mountable,
   tags,
   onClose,
-  onChanged,
+  onSaved,
+  onDeleted,
+  focusAfterDelete,
 }: Props) {
   const { t } = useTranslation()
   const format = useFormat()
   const mutations = useActivityMutations()
-  const [values, setValues] = useState<ActivityInputValues>(() => activityToValues(activity))
+  const [values, setValues] = useState<ActivityInputValues>(() =>
+    activity ? activityToValues(activity) : newActivityValues({ typeId: latestTypeId }),
+  )
   const [errors, setErrors] = useState<ActivityInputErrors>({})
   const [failedSaves, setFailedSaves] = useState(0)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -79,7 +95,7 @@ export function ActivityEditDialog({
         nextBikeId: bikeId,
         gadgetIds: current.gadgetIds,
         gadgets: mountable,
-        activityDate: parseDateTime(current.date) ?? new Date(activity.date),
+        activityDate: parseDateTime(current.date) ?? new Date(),
       }),
     }))
 
@@ -90,18 +106,31 @@ export function ActivityEditDialog({
       setFailedSaves((count) => count + 1)
       return
     }
+    if (!activity) {
+      mutations.create(toInput(values), {
+        onSuccess: (added) => {
+          onSaved(added)
+          onClose()
+        },
+      })
+      return
+    }
     mutations.update(activity.id, toInput(values), {
       onSuccess: () => {
-        onChanged()
+        onSaved()
+        onClose()
+      },
+      onGone: () => {
+        onDeleted()
         onClose()
       },
     })
   }
 
   const name =
-    activity.name?.trim() ||
-    activity.description?.trim() ||
-    activity.type?.name ||
+    activity?.name?.trim() ||
+    activity?.description?.trim() ||
+    types.find((type) => type.id === activity?.type?.id)?.label ||
     t('activities.untyped')
 
   return (
@@ -109,16 +138,18 @@ export function ActivityEditDialog({
       <FormDialog
         open={!confirmingDelete}
         onOpenChange={(open) => !open && onClose()}
-        title={t('activities.calendar.editTitle')}
+        title={t(activity ? 'activities.calendar.editTitle' : 'activities.form.addTitle')}
         submitLabel={t('form.save')}
-        busy={mutations.isUpdating}
+        busy={mutations.isSaving}
         onSubmit={submit}
         size="xl"
         fullScreenOnPhone
         footerStart={
-          <Button variant="outline" colorPalette="red" onClick={() => setConfirmingDelete(true)}>
-            {t('activities.delete.action')}
-          </Button>
+          activity && (
+            <Button variant="outline" colorPalette="red" onClick={() => setConfirmingDelete(true)}>
+              {t('activities.delete.action')}
+            </Button>
+          )
         }
       >
         <Box ref={form}>
@@ -284,31 +315,34 @@ export function ActivityEditDialog({
           </FormSection>
         </Box>
       </FormDialog>
-      <ConfirmDialog
-        open={confirmingDelete}
-        onOpenChange={(open) => setConfirmingDelete(open)}
-        title={t('activities.delete.title')}
-        description={t(
-          activity.source === 'MERGED'
-            ? 'activities.delete.description_merged'
-            : 'activities.delete.description',
-          { date: format.date(new Date(activity.date)), name },
-        )}
-        confirmLabel={t('activities.delete.confirm')}
-        busy={mutations.isDeleting}
-        onConfirm={() =>
-          mutations.remove(activity.id, {
-            onSettled: (removed) => {
-              if (!removed) {
-                setConfirmingDelete(false)
-                return
-              }
-              onChanged()
-              onClose()
-            },
-          })
-        }
-      />
+      {activity && (
+        <ConfirmDialog
+          open={confirmingDelete}
+          onOpenChange={(open) => setConfirmingDelete(open)}
+          title={t('activities.delete.title')}
+          description={t(
+            activity.source === 'MERGED'
+              ? 'activities.delete.description_merged'
+              : 'activities.delete.description',
+            { date: format.date(new Date(activity.date)), name },
+          )}
+          confirmLabel={t('activities.delete.confirm')}
+          busy={mutations.isDeleting}
+          finalFocusEl={focusAfterDelete}
+          onConfirm={() =>
+            mutations.remove(activity.id, {
+              onSettled: (removed) => {
+                if (!removed) {
+                  setConfirmingDelete(false)
+                  return
+                }
+                onDeleted()
+                onClose()
+              },
+            })
+          }
+        />
+      )}
     </>
   )
 }

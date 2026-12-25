@@ -45,6 +45,10 @@ test('a signed-in user records an activity and edits it', async ({ page }) => {
 
   await test.step('add an activity', async () => {
     await page.getByRole('button', { name: activities.add.open, exact: true }).click()
+    const form = page.getByRole('dialog', { name: activities.form.addTitle })
+    await form.getByRole('textbox', { name: activities.columns.duration }).fill('1')
+    await form.getByRole('textbox', { name: activities.columns.distance }).fill('10')
+    await form.getByRole('button', { name: texts.form.save, exact: true }).click()
 
     await expect(toast(page, activities.add.success)).toBeVisible()
     await expect(oneActivity).toBeVisible()
