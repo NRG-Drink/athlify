@@ -142,8 +142,8 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Overview                          what you can do with every table
 │  ├─ Edit in the table
 │  ├─ Find, filter and sort             includes relative dates
-│  ├─ Columns and pinned rows
-│  └─ Saved views and presets
+│  ├─ Columns and full screen
+│  └─ Saved views
 ├─ Settings and account
 │  ├─ Your account                      profile, language, password, dark mode
 │  ├─ Tags and types
@@ -241,8 +241,8 @@ without a clue.
 | --- | --- | --- |
 | Editing cells, adding rows, keys | Tables › Edit in the table | Activities, Body-Stats, Events |
 | Quick filter, column filters, sorting, relative dates | Tables › Find, filter and sort | Activities, Body-Stats, Events; dates also on the Dashboard |
-| Choosing, moving and sizing columns, pinning rows, full width | Tables › Columns and pinned rows | Activities, Body-Stats, Events; columns also on the Dashboard |
-| Saved views | Tables › Saved views and presets | Activities, Body-Stats, Events, Dashboard |
+| Choosing, moving and sizing columns, pinning columns, full width and full screen | Tables › Columns and full screen | Activities, Body-Stats, Events; columns also on the Dashboard |
+| Saved views | Tables › Saved views | Activities, Body-Stats, Events, Dashboard |
 | Chart types, legend, axes | Dashboard › Charts and the overview table | Body-Stats |
 | Tags, activity types, event types | Settings › Tags and types | Activities, Garage, Events |
 | TSS, fitness, fatigue, form | TSS, fitness and form | Calendar week summary, Activities |
@@ -344,7 +344,7 @@ site are described by goal, not by button.
 | Page | Type | Covers |
 | --- | --- | --- |
 | Overview | Overview | Filters, charts and table, and that all follow the chosen period. **Surprise:** the Dashboard cannot show the kilometres of one bike for a period; the Garage shows its total for all time. |
-| Choose period and filters | Task | Quick periods, own dates, how far you rode this month and this year, types, tags, grouping, layout, reset. Links to presets and relative dates. **Surprises:** type and tag filters also change fitness, fatigue and form; they do not change body values and events. |
+| Choose period and filters | Task | Initial views, own dates, how far you rode this month and this year, types, tags, grouping, layout, reset. Links to saved views and relative dates. **Surprises:** type and tag filters also change fitness, fatigue and form; they do not change body values and events. |
 | Charts and the overview table | Task | Choosing metrics, bar, line or area, adding, removing and folding charts, legend, event markers, the linked highlight between chart and table, columns, table width. |
 | Compare two periods | Task | Same period last year or previous period, range A and B, shared scales. **Surprise:** no comparison without a start date. |
 
@@ -362,7 +362,7 @@ site are described by goal, not by button.
 | Page | Type | Covers |
 | --- | --- | --- |
 | Overview | Overview | Table and calendar, sources, the table signpost, the empty list. |
-| Add and edit activities | Task | **Add activity** and the pinned new row, durations such as `1:30` or `1.5`, rating effort, mood and wind, choosing a bike and its gadgets, deleting. **Surprises:** **Add activity** saves at once, as a ride of one minute and 0 km, so fill in the row straight away; filters can hide a new ride; choosing another bike adds its mounted gadgets and removes those of the old one. |
+| Add and edit activities | Task | **Add activity** and the add form, durations such as `1:30` or `1.5`, rating effort, mood and wind, choosing a bike and its gadgets, deleting. **Surprises:** the table starts with the last 7 days, so it and other filters can hide a new ride; choosing another bike adds its mounted gadgets and removes those of the old one. |
 | Use the calendar | Task | Weeks, jump to a month, week summary, editing a card. **Surprises:** switching between table and calendar keeps the filters but not the dates; with a filter, fitness and form count only the matching rides. |
 | Merge activities | Task | When to merge, tick and preview, original activities, add or unmerge, reset, split. **Surprises:** deleting a merged activity deletes its originals; adding or unmerging an original calculates the values again, like a reset, and **your own corrections to them are lost** (a caution before those steps); unmerging the second last original ends the merge; editing an original alone changes nothing in the merged activity. |
 | Activity fields | Reference | Generated column table, valid ranges, what is calculated. |
@@ -380,8 +380,8 @@ site are described by goal, not by button.
 
 | Page | Type | Covers |
 | --- | --- | --- |
-| Body-Stats | Task | Add a measurement, the chart and its grouping, the table signpost, generated columns. **Surprises:** **Add measurement** saves at once with the latest values; the very first one is a placeholder of 1 kg and 0 % that the chart shows until you correct it; every value needs a number, so a simple scale leaves 0 % body fat in the chart. |
-| Events | Task | What events are for, add an event, type and colour, period, link to a bike or gadget, where it shows on the Dashboard, the table signpost, generated columns. **Surprises:** deleting happens at once, without a question; the table is in the order of adding, not of dates. |
+| Body-Stats | Task | Add a measurement, the chart and its grouping, the table signpost, generated columns. **Surprises:** the add form starts with the latest values; every value needs a number, so a simple scale leaves 0 % body fat in the chart. |
+| Events | Task | What events are for, add an event, type and colour, period, link to a bike or gadget, where it shows on the Dashboard, the table signpost, generated columns. **Surprises:** the table is in the order of adding, not of dates. |
 
 ### Tables, filters and views
 
@@ -390,8 +390,8 @@ site are described by goal, not by button.
 | Overview | Overview | One picture with numbered parts: quick filter, column header, row, column choice, saved view. One sentence and a link for each. |
 | Edit in the table (`edit`) | Task | Select, type, confirm; Enter, Tab, Shift+Tab, Escape; pickers and creating a tag in place; what is read-only; a rejected value. |
 | Find, filter and sort (`find`) | Task | Quick filter, column filters, period, relative dates with five recipes, sorting, reset, "Why do I see nothing?" |
-| Columns and pinned rows (`columns`) | Task | Show, move, size; full width; pin a row. |
-| Saved views and presets (`saved-views`) | Task | Create, copy, overwrite, reset, delete, "modified". A table of what is remembered where: account, browser, address, or only until you leave. **Surprise:** presets are the Dashboard's saved views. |
+| Columns and full screen (`columns`) | Task | Show, move, size; pin a column; full width and full screen. |
+| Saved views (`saved-views`) | Task | Create, copy, overwrite, reset, delete, "modified". A table of what is remembered where: account, browser, address, or only until you leave. **Surprise:** on the Dashboard a view also keeps the table and the charts. |
 
 ### Settings and account, Terms, FAQ
 
@@ -487,7 +487,7 @@ be answered by the named page within two clicks from Home:
 | When is my chain due? | Maintenance |
 | How do I always see just the last 30 days? | Find, filter and sort |
 | Where did the ride go that I just added? | Add and edit activities |
-| Is the filter I saved also on my phone? | Saved views and presets |
+| Is the filter I saved also on my phone? | Saved views |
 | A friend wants an account. | Manage users |
 | Why is everything in German? | Sign in |
 | How far did I ride on this bike this year? | How distance is counted: not possible today |
@@ -544,14 +544,8 @@ area is for and names no filter or view controls, so PR 363 changes only its
 images. A page that is not written yet stays out of the sidebar and is not
 linked: "This page is being written" costs trust.
 
-**State on 23 December 2026:** all 41 pages are written, against the app before PR 363, because waiting would
-have left half of the wiki empty. When PR 363 is merged:
-
-1. The help build stops at every page that names a control it removes: eight pages, from "Views & filters" to
-   "Columns". The type check of `src/e2e` stops at the screenshot steps in the same way.
-2. Two pages need a look although they build: "Saved views and presets", because a preset then also keeps charts
-   and columns, and "Charts and the overview table", which says that it does not.
-3. Take all screenshots again.
+**State on 25 December 2026:** all 41 pages are written and describe the app after PR 363 and
+[PR 385](https://github.com/NRG-Drink/athlify/pull/385), with screenshots taken from that state.
 
 ## 13. Tooling and skills: review and suggestions
 

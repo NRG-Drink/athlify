@@ -43,7 +43,7 @@ too long is split. [More](PLAYBOOK.md#3-the-idea-three-levels-of-depth)
 | Body-Stats | One page |
 | Events | One page |
 | TSS, fitness and form | Overview · TSS · Fitness, fatigue and form · Example: a race |
-| **Tables, filters and views** | Overview · Edit · Find, filter and sort · Columns and pinned rows · Saved views and presets |
+| **Tables, filters and views** | Overview · Edit · Find, filter and sort · Columns and full screen · Saved views |
 | Settings and account | Your account · Tags and types · Manage users |
 | Terms, FAQ | One page each |
 | Host Athlify | Install with Docker · HTTPS and other devices · Update and back up · Switch on Wahoo |
