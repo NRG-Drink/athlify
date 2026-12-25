@@ -443,6 +443,7 @@ describe('ActivitiesPage', () => {
       expect(within(group).getByRole('checkbox', { name: label })).toBeChecked()
     }
 
+    const loaded = calls('ActivitiesTablePageQuery').length
     await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
@@ -453,6 +454,7 @@ describe('ActivitiesPage', () => {
       '?type=type-road&type=type-mountain&type=type-gravel&from=',
     )
     await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
+    expect(calls('ActivitiesTablePageQuery')).toHaveLength(loaded + 1)
 
     await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
     await waitFor(() => expect(router.state.location.search).toBe('?from='))

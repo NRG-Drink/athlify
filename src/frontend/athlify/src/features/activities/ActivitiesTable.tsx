@@ -230,14 +230,18 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   const [creatingMerge, setCreatingMerge] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const openMergeId = searchParams.get(MERGE_PARAM)
+  const setSearchParamsRef = useRef(setSearchParams)
+  useEffect(() => {
+    setSearchParamsRef.current = setSearchParams
+  }, [setSearchParams])
   const openMerge = useCallback(
     (id: string) =>
-      setSearchParams((params) => {
+      setSearchParamsRef.current((params) => {
         const next = new URLSearchParams(params)
         next.set(MERGE_PARAM, id)
         return next
       }),
-    [setSearchParams],
+    [],
   )
   const mergeMutations = useActivityMergeMutations()
   const closeMerge = useCallback(
