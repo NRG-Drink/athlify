@@ -1,3 +1,5 @@
+import { LuColumns3 } from 'react-icons/lu'
+import { DisplayButton } from '../../components/view-bar/DisplayButton'
 import { Box, Grid, Stack, Text } from '@chakra-ui/react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +17,7 @@ import {
 } from './dashboardPreferences'
 import type { DashboardLayout } from './dashboardUrlFormat'
 import { DashboardSplitter } from './DashboardSplitter'
+import { DashboardColumnChoices } from './DashboardColumnChoices'
 import { DashboardTable } from './DashboardTable'
 import type { DashboardDisplay } from './useDashboardDisplay'
 import { ALL_SINCE } from './useDashboardPageState'
@@ -153,6 +156,15 @@ export function DashboardPanel({
         sync={compare?.tableSync}
         fill={fill}
         title={title}
+        columnPicker={
+          <DisplayButton
+            label={t('viewBar.columns')}
+            icon={<LuColumns3 aria-hidden />}
+            content={
+              <DashboardColumnChoices display={display} onResetSort={() => onSortChange([])} />
+            }
+          />
+        }
       />
     )
 

@@ -8,7 +8,7 @@ import type {
   RowClassRules,
   SortChangedEvent,
 } from 'ag-grid-community'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { getGridSortModel, sortModelToColumnState } from '../../components/ag-grid/gridSortModel'
@@ -55,6 +55,8 @@ export interface DashboardTableProps {
   fill?: boolean
   /** Heading of the card; the stacked layout shows the range's dates here instead of the default. */
   title?: string
+  /** The button that chooses the columns, at the end of the card's title row. */
+  columnPicker: ReactNode
 }
 
 const FALLBACK_VISIBLE_EVENTS = 1
@@ -119,6 +121,7 @@ export function DashboardTable({
   sync,
   fill = false,
   title,
+  columnPicker,
 }: DashboardTableProps) {
   const { t, i18n } = useTranslation()
   const format = useFormat()
@@ -246,6 +249,7 @@ export function DashboardTable({
               {title ?? t('dashboard.table.title')}
             </Collapsible.Trigger>
           </Heading>
+          {columnPicker}
         </Flex>
         <Collapsible.Content
           _open={{ animation: 'none' }}
