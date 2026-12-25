@@ -317,6 +317,7 @@ type ActivityEdge {
 type ActivityType implements Node {
   activityCount: Int! @cost(weight: "10")
   id: ID!
+  color: TagColor!
   name: String!
   uid: UUID!
   createdAt: DateTime!
@@ -802,6 +803,7 @@ input ActivitySortInput {
 input ActivityTypeFilterInput {
   and: [ActivityTypeFilterInput!]
   or: [ActivityTypeFilterInput!]
+  color: TagColorOperationFilterInput
   name: StringOperationFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
@@ -811,9 +813,11 @@ input ActivityTypeFilterInput {
 
 input ActivityTypeInput {
   name: String!
+  color: TagColor
 }
 
 input ActivityTypeSortInput {
+  color: SortEnumType @cost(weight: "10")
   name: SortEnumType @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")

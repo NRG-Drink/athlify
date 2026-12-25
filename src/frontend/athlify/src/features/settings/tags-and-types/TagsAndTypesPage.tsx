@@ -24,6 +24,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
         activityCount
       }
     }
@@ -92,6 +93,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
   const types = (data.activityTypes?.nodes ?? []).map((type) => ({
     id: type.id,
     name: type.name,
+    color: type.color as TagColor,
     usage:
       type.activityCount > 0
         ? t('tagsAndTypes.usage.activities', { count: type.activityCount })
@@ -118,10 +120,19 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             entries={types}
             busy={mutations.busy}
             newLabel={t('activityTypes.new')}
+            renderName={(type) => <TagChips tags={[type]} />}
+            renderActions={(type) => (
+              <ColorPicker
+                item={type}
+                disabled={mutations.busy}
+                allowAutomatic={false}
+                onChange={(color) => mutations.updateType(type.id, type.name, color)}
+              />
+            )}
             deleteTitle={(name) => t('tagsAndTypes.deleteTypeTitle', { name })}
             deleteDescription={({ usage }) => t('tagsAndTypes.deleteTypeDescription', { usage })}
             onCreate={mutations.createType}
-            onRename={({ id }, name, onSuccess) => mutations.renameType(id, name, onSuccess)}
+            onRename={({ id }, name, onSuccess) => mutations.updateType(id, name, null, onSuccess)}
             onDelete={mutations.deleteType}
           />
         </SettingsPanel>
@@ -130,6 +141,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             entries={eventTypes}
             busy={mutations.busy}
             newLabel={t('eventTypes.new')}
+            renderName={(type) => <TagChips tags={[type]} />}
             renderActions={(type) => (
               <ColorPicker
                 item={type}
