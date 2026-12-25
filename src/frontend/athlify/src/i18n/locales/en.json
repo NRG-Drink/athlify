@@ -17,6 +17,7 @@
     },
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
+      "eventsFailed": "The events could not be loaded. Charts and table show no events.",
       "filters": {
         "reset": "Reset filters",
         "periods": {
@@ -875,7 +876,8 @@
         },
         "errors": {
           "createFailed": "Merging failed. Please try again.",
-          "saveFailed": "Could not change the merge. Please try again."
+          "saveFailed": "Could not change the merge. Please try again.",
+          "loadFailed": "The original activities could not be loaded."
         },
         "filter": {
           "merged": "Merged",

@@ -339,6 +339,63 @@ describe('DashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
   })
 
+  it('says that the events could not be loaded and shows the table without them', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    let repaired = false
+    const failed = handler({ [EVENTS]: { data: null, errors: [{ message: 'boom' }] } })
+    const loaded = handler()
+    const { user } = renderWithRelay(
+      <DashboardPage />,
+      (operation, variables) => (repaired ? loaded : failed)(operation, variables),
+      { path },
+    )
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Die Events konnten nicht geladen werden.')
+    const grid = await screen.findByRole('grid')
+    expect(within(grid).queryByText('Sturz am Pass')).not.toBeInTheDocument()
+
+    repaired = true
+    await user.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
+
+    expect(await screen.findByText('Sturz am Pass')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps the place of the table with a skeleton while the data loads', async () => {
+    renderWithRelay(<DashboardPage />, handler({ [EVENTS]: new Promise(() => {}) }), { path })
+
+    const table = await screen.findByRole('button', { name: 'Aggregierte Daten' })
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+    expect(table).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('marks the data of the previous range as busy until the new range has loaded', async () => {
+    let release: (() => void) | undefined
+    const loaded = handler()
+    const { router } = renderWithRelay(
+      <DashboardPage />,
+      (operation, variables) => {
+        const response = loaded(operation, variables)
+        if (operation !== EVENTS || !JSON.stringify(variables).includes('2026-10-01')) {
+          return response
+        }
+        return new Promise((resolve) => (release = () => resolve(response)))
+      },
+      { path },
+    )
+    const grid = await screen.findByRole('grid')
+    expect(grid.closest('[aria-busy]')).toBeNull()
+
+    await router.navigate('/?from=2026-10-01&to=2026-11-30&group=week')
+
+    await waitFor(() =>
+      expect(screen.getByRole('grid').closest('[aria-busy="true"]')).not.toBeNull(),
+    )
+    release?.()
+    await waitFor(() => expect(screen.getByRole('grid').closest('[aria-busy]')).toBeNull())
+  })
+
   it('hides the chart panel and remembers it in the browser', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')

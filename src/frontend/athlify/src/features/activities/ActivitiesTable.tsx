@@ -200,21 +200,30 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     onAddedOrRemoved()
   }, [onAddedOrRemoved, reloadRows])
 
+  const {
+    rows: selectedRows,
+    ids: selectedIds,
+    toggle: toggleSelected,
+    deselect,
+    clear: clearSelection,
+  } = useSelectedRows<ActivityRow>()
+  const forgetActivity = useCallback(
+    (id: string) => {
+      removePinnedActivity(id)
+      deselect([id])
+    },
+    [deselect, removePinnedActivity],
+  )
+
   const actions = useActivityRowActions({
     latestTypeId,
     result,
     reloadRows,
     onAddedOrRemoved,
-    pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: removePinnedActivity },
+    pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: forgetActivity },
     mountable,
   })
 
-  const {
-    rows: selectedRows,
-    ids: selectedIds,
-    toggle: toggleSelected,
-    clear: clearSelection,
-  } = useSelectedRows<ActivityRow>()
   const [creatingMerge, setCreatingMerge] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const openMergeId = searchParams.get(MERGE_PARAM)
@@ -450,6 +459,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
         onCellValueChanged={actions.onCellValueChanged}
         onClose={closeMerge}
         onChanged={reloadRows}
+        onRowsGone={deselect}
       />
       <ConfirmDialog
         open={actions.deleting !== null}

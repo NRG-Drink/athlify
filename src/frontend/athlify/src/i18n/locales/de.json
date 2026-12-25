@@ -17,6 +17,7 @@
     },
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
+      "eventsFailed": "Die Events konnten nicht geladen werden. Diagramme und Tabelle zeigen keine Events.",
       "filters": {
         "reset": "Filter zurücksetzen",
         "periods": {
@@ -875,7 +876,8 @@
         },
         "errors": {
           "createFailed": "Zusammenführen fehlgeschlagen. Bitte versuche es nochmals.",
-          "saveFailed": "Der Merge konnte nicht geändert werden. Bitte versuche es nochmals."
+          "saveFailed": "Der Merge konnte nicht geändert werden. Bitte versuche es nochmals.",
+          "loadFailed": "Die ursprünglichen Aktivitäten konnten nicht geladen werden."
         },
         "filter": {
           "merged": "Zusammengeführt",

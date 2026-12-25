@@ -100,6 +100,7 @@ export function DashboardChartCard({
     <DashboardMetricCard
       title={title}
       status={status}
+      busy={result.refreshing}
       open={config.open}
       onOpenChange={(open) => onChange({ open })}
       onRetry={() => {

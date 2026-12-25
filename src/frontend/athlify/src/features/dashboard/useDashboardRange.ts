@@ -40,11 +40,13 @@ export interface DashboardRangeResult {
   range: DateRange
   activities: Source
   bodyStats: Pick<Source, 'status' | 'retry'>
+  /** The shown data belongs to an earlier range or filter while the new one loads. */
+  refreshing: boolean
   /** The measurements that the loaded rows hold values for. */
   loadedBodyFields: readonly BodyMetricKey[]
-  eventsReady: boolean
+  events: Pick<Source, 'status' | 'retry'>
   view: DashboardView
-  /** Undefined until all sources are loaded. */
+  /** Undefined while loading or after activities or body values failed; failed events leave it set. */
   tableRows: DashboardTableRow[] | undefined
   buckets: TrendBucket[]
   markers: readonly TrendMarker[]
@@ -62,8 +64,8 @@ export function useDashboardRange({
   const bodyStats = useDashboardBodyStats(range, bodyFields, refreshKey)
   const events = useDashboardEvents(range, refreshKey)
   const viewRange = range ?? IDLE_RANGE
-  const allReady =
-    activities.status === 'ready' && bodyStats.status === 'ready' && events.status === 'ready'
+  const tableReady =
+    activities.status === 'ready' && bodyStats.status === 'ready' && events.status !== 'loading'
 
   const activityRows = activities.status === 'ready' ? activities.data : NO_ACTIVITIES
   const bodyRows = bodyStats.status === 'ready' ? bodyStats.data.rows : NO_BODY_STATS
@@ -79,8 +81,8 @@ export function useDashboardRange({
   }, [activityRows, bodyRows, eventRows, viewRange, grouping])
 
   const tableRows = useMemo(
-    () => (allReady ? buildTableRows(view, grouping, labels) : undefined),
-    [allReady, view, grouping, labels],
+    () => (tableReady ? buildTableRows(view, grouping, labels) : undefined),
+    [tableReady, view, grouping, labels],
   )
 
   const buckets = useMemo(
@@ -97,17 +99,16 @@ export function useDashboardRange({
     [view, labels, grouping],
   )
 
-  const eventsReady = events.status === 'ready'
-
   return {
     range: viewRange,
     activities,
     bodyStats,
+    refreshing: activities.refreshing || bodyStats.refreshing || events.refreshing,
     loadedBodyFields,
-    eventsReady,
+    events,
     view,
     tableRows,
     buckets,
-    markers: eventsReady ? view.markers : NO_MARKERS,
+    markers: events.status === 'ready' ? view.markers : NO_MARKERS,
   }
 }
