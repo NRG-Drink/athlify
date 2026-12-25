@@ -119,7 +119,8 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   )
 
   const writeUrl = useCallback(
-    (change: GridUrlChange) => updateSearchParams((params) => url.write(params, change)),
+    (change: GridUrlChange, options?: { flushSync?: boolean }) =>
+      updateSearchParams((params) => url.write(params, change), options),
     [updateSearchParams, url],
   )
   const commitQuickFilter = useCallback((quick: string) => writeUrl({ quick }), [writeUrl])
@@ -185,7 +186,8 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   }, [columnStorageKey, extra, showWrittenValue, storageLabel, updateSearchParams, url])
 
   const onGridStateChange = useCallback(
-    (grid: Record<string, unknown>, sort: GridSortModel) => writeUrl({ grid, sort }),
+    (grid: Record<string, unknown>, sort: GridSortModel, options?: { flushSync?: boolean }) =>
+      writeUrl({ grid, sort }, options),
     [writeUrl],
   )
 

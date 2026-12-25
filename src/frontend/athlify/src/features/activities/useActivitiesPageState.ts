@@ -55,7 +55,7 @@ export function useActivitiesPageState(known: KnownActivityIds) {
   const onActivityFilterChange = useCallback(
     (key: ActivityFilterKey, values: string[]) => {
       const filters = setActivityFilterValues(query.filters, key, values)
-      onGridStateChange(activityFilterModel({ ...query, filters }), query.sort)
+      onGridStateChange(activityFilterModel({ ...query, filters }), query.sort, { flushSync: true })
     },
     [onGridStateChange, query],
   )

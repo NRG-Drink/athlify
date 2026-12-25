@@ -103,23 +103,26 @@ export function useDashboardPageState(
   }, [paramsKey, today, deletedIds])
 
   const update = useCallback(
-    (change: (next: URLSearchParams) => void) =>
+    (change: (next: URLSearchParams) => void, { flushSync = false } = {}) =>
       setParams(
         (current) => {
           const next = new URLSearchParams(current)
           change(next)
           return next
         },
-        { replace: true },
+        { replace: true, flushSync },
       ),
     [setParams],
   )
 
   const setIds = (param: string, ids: string[]) =>
-    update((next) => {
-      next.delete(param)
-      for (const id of ids) next.append(param, id)
-    })
+    update(
+      (next) => {
+        next.delete(param)
+        for (const id of ids) next.append(param, id)
+      },
+      { flushSync: true },
+    )
 
   const setSort = useCallback(
     (sort: SortList) =>
