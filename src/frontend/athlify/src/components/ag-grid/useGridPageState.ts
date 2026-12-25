@@ -109,8 +109,11 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const [resetTableVersion, setResetTableVersion] = useState(0)
 
   const updateSearchParams = useCallback(
-    (update: (params: URLSearchParams) => URLSearchParams) => {
-      setSearchParams((current) => update(new URLSearchParams(current)), { replace: true })
+    (update: (params: URLSearchParams) => URLSearchParams, { flushSync = false } = {}) => {
+      setSearchParams((current) => update(new URLSearchParams(current)), {
+        replace: true,
+        flushSync,
+      })
     },
     [setSearchParams],
   )
@@ -189,14 +192,17 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const applyView = useCallback(
     (view: GridSavedViewData<TColumnState, TExtra>) => {
       showWrittenValue(view.filters.quick)
-      updateSearchParams((params) => {
-        if (extra && view.extra !== undefined) extra.apply(view.extra, params)
-        return url.write(params, {
-          ...view.filters,
-          grid: pruneGridFilters(view.filters.grid),
-          sort: view.sort,
-        })
-      })
+      updateSearchParams(
+        (params) => {
+          if (extra && view.extra !== undefined) extra.apply(view.extra, params)
+          return url.write(params, {
+            ...view.filters,
+            grid: pruneGridFilters(view.filters.grid),
+            sort: view.sort,
+          })
+        },
+        { flushSync: true },
+      )
       if (view.columns) setColumnState(view.columns)
       if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
     },
