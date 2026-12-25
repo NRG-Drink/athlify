@@ -143,7 +143,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   or one of the **View shortcuts** shows a view. The views that do not fit are under an
   arrow with their number ("+2"), which also lists every view with "no view" ("Keine
   Ansicht"), the handle to move it, New, and Rename, Copy and Delete for the chosen view;
-  the chosen view is always in the line. Beside the arrow are Save ("Speichern") and
+  the chosen view is always in the line. A view has a colour: automatic, or one the user
+  picks from the tag colours by clicking its dot in that list. Beside the arrow are Save ("Speichern") and
   Restore ("Wiederherstellen"), greyed out while the page matches the chosen view (on a
   phone shown only when it differs). Switching away from a changed view asks first
   (**Switch question**).
@@ -484,7 +485,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)); a date filter
     stores a Relative date as the expression, not as the date it resolved to, so
     the view shows the new window when it is opened later. The user orders the views of a page;
-    a new one goes to the end. They are shown in the **Views line**, where New stores the
+    a new one goes to the end. A view can have a colour of its own, which a copy keeps.
+    They are shown in the **Views line**, where New stores the
     current state under a name, Save writes the current filters and table layout into the
     chosen view, Rename keeps what it stores, Copy duplicates it with a "copy" suffix in
     the user language and Delete removes it. Save and Delete act at once and can be

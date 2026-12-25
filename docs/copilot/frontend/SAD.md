@@ -454,7 +454,7 @@ reference is `src/features/body-stats/`.
   component can only hold a `Date`.
 - **Saved views:** `components/saved-views/useSavedViews` loads the Saved
   views of one page without suspending (`fetchQuery`, `network-only`) and saves
-  updates (with an optional new name), deletes or reorders them through Relay mutations. A new order shows at once, the requests are sent one after the other, and a failure returns to the last order the server took. Each page passes a codec that turns
+  updates (with an optional new name), colours, deletes or reorders them through Relay mutations. The colour is kept beside the payload, shows at once and is put back if it cannot be stored. A new order shows at once, the requests are sent one after the other, and a failure returns to the last order the server took. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
   ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every data page
@@ -485,7 +485,7 @@ reference is `src/features/body-stats/`.
   (`event.code`) on the window and ignores it in fields, lists and dialogs; whether it is on is kept in
   `athlify.viewShortcuts.v1`. `useViewOrder` moves the rows of the view list by
   pointer (mouse and touch) or arrow keys, without a drag library. Each view's
-  colour is `tagColorPalette(id)`, derived and not stored.
+  colour is `tagColorPalette(id, color)`: the stored colour, or one derived from the id.
 - **Page actions:** state such as "is a row being created" lives in the grid,
   but its button belongs on one of the lines of the view bar. `PageActions`
   (`layouts/`) renders its children into one DOM node and moves that node to the

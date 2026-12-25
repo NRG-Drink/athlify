@@ -101,7 +101,7 @@ follows the operating system. Every rule below holds in both modes.
   tag (`TAG_COLORS`, picked from swatches, never a free colour code) or, without
   a choice, one derived from the tag's id, orange included, so one tag looks the
   same everywhere. Event types use the same swatches (without the automatic
-  choice) for their chart markers.
+  choice) for their chart markers, and saved views use them like tags.
 - **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients
@@ -177,8 +177,8 @@ header.
 - **Views line**, above the filter line: a segmented track (`bg.muted`) with one
   button per saved view, an arrow, a divider, and the icon buttons "Speichern"
   and "Wiederherstellen"; on Activities the table and calendar switch sits at the
-  right end of the line. Each view has a dot in its tag colour, derived from its
-  id; the chosen one has that colour's subtle fill and a border, and
+  right end of the line. Each view has a dot in its colour, the one the user chose
+  or else one derived from its id; the chosen one has that colour's subtle fill and a border, and
   `aria-pressed`. While the shortcuts are on, the first nine show their digit
   here and in the list (not on the phone); switched off, the digit keeps its
   space, so nothing moves. The line never wraps or scrolls: what does not fit is
@@ -193,15 +193,17 @@ header.
     view act without a further question; a line below says what happened and
     offers "Rückgängig" until the next such action. It has no timeout. "Verwerfen"
     in the dialog is already an answer, so no line follows it.
+  - **View colour.** In the view list the dot is a button that opens the
+    swatches of `ColorPicker` (the tag colours and "Automatisch").
   - **View list** under the arrow: "Keine Ansicht", one row per view with a grip
     handle on its left (drag, or ↑ and ↓), then Neue Ansicht, Umbenennen,
     Kopieren and Löschen and the checkbox "Schnellwechsel mit Alt+Shift+1–9".
-    The colour is not chosen by the user, and there are no sorting modes.
+    There are no sorting modes.
   - Naming a new view (a draft row at the end of the list) and renaming one
     happen in place: Enter stores, Escape leaves the field.
 - **Filter line**, two looks in this order:
   - **Filters** change which data shows: outlined fields and buttons, highlighted
-    while set. Grid pages have the search, "Von" and "Bis"; the Dashboard has
+    while set. Grid pages have "Von", "Bis" and the search; the Dashboard has
     "Von", "Bis", types and tags. One "Zurücksetzen" clears them, also the column
     header filters, and returns to the default time range; it is disabled when
     there is nothing to clear. Column header filters get no chips of their own.
