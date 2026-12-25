@@ -131,30 +131,34 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   can be related to the data.
 
 **View bar** — The controls of Dashboard, Activities, Body-Stats and Events: the
-  **Views line** and below it three chips for the time range ("Zeitraum"), the filters
-  ("Filter") and the display settings ("Darstellung"). A chip names its setting and
-  value and opens them in a popover, on a phone in a sheet. On a phone the chips are a
-  dock at the bottom of the screen; the views line stays above the data.
+  **Views line** and below it the filter line. The filters come first (search,
+  "Von", "Bis", and types and tags on the Dashboard) with one "Zurücksetzen", then
+  the **Display settings** and the page actions. On the Dashboard only "Von" and
+  "Bis" stay on the line; its other filters and its display settings are behind
+  "Filter" and "Darstellung", and the table's columns are chosen on the table. On a phone the filters and the
+  display settings each open in a sheet ("Filter", "Darstellung"); the search stays
+  on the line, and nothing is pinned to the screen.
 
 **Views line** — The **Saved views** of a page side by side in their own line. One click
-  or one of the **View number keys** shows a view. The views that do not fit are under an
+  or one of the **View shortcuts** shows a view. The views that do not fit are under an
   arrow with their number ("+2"), which also lists every view with "no view" ("Keine
-  Ansicht"), the handle to move it, and Rename, Copy and Delete for the chosen view; the
-  chosen view is always in the line. While the page differs from the chosen view, the
-  line marks it as changed and offers Save ("Speichern") and Discard ("Verwerfen"), and
-  switching away asks first (**Switch question**).
+  Ansicht"), the handle to move it, New, and Rename, Copy and Delete for the chosen view;
+  the chosen view is always in the line. Beside the arrow are Save ("Speichern") and
+  Restore ("Wiederherstellen"), greyed out while the page matches the chosen view (on a
+  phone shown only when it differs). Switching away from a changed view asks first
+  (**Switch question**).
 
-**View number keys** (German "Schnellwechsel mit Tasten 1–9") — The keys 1 to 9 show the
-  view at that place of the order; the line and the list name the key of each view (not on a
-  phone). They do nothing while the focus is in a field, a table, a list or a dialog. A
-  checkbox under the arrow of the **Views line** switches them off; the browser remembers
-  that for all pages.
+**View shortcuts** (German "Schnellwechsel mit Alt+Shift+1–9") — Alt+Shift with a digit
+  shows the view at that place of the order; the line and the list name the digit of each
+  view (not on a phone). They do nothing while the focus is in a field, a list or a
+  dialog; they do work in a table. A checkbox under the arrow of the **Views line**
+  switches them off; the browser remembers that for all pages.
 
 **Switch question** (German "Ungespeicherte Änderungen") — Before a switch that would leave
   unsaved changes to the chosen view, the page asks whether to save them, discard them or
   stay ("Speichern", "Verwerfen", "Abbrechen"). A view without changes switches at once.
 
-**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after Discard
+**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after Restore
   on the line, Save, Delete and a switch that replaced settings belonging to no view: it
   brings back what was there. Discard in the **Switch question** offers none. It stays until the next such action,
   a new view or until it is closed.
@@ -167,11 +171,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   all of it to the defaults. A preset saved before it held more than filters applies those and leaves the
   rest as it is. A new account starts with the **Initial presets**.
 
-**Display settings** — How a page shows its data, as opposed to which data it shows: on the
+**Display settings** (German "Darstellung") — How a page shows its data, as opposed to which data it shows: on the
   grid pages the columns and **Full width**, on the
   Dashboard the table columns (order, width, hidden, pinned), the charts with their metrics
   and chart types, and the table width. The browser remembers them and a saved view stores
-  them; they are not part of the URL, so a shared link leaves the reader's own in place.
+  them; they are not part of the URL, so a shared link leaves the reader's own in place. They include the Dashboard comparison, each opens as a list, and a reset of
+  the filters leaves them as they are.
 
 **Initial presets** — The six Dashboard Presets, each with a Grouping that suits its period
   (42 days by day; YTD, first half and second half by week; full year by month; all data by
@@ -437,7 +442,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   year to date (YTD), the first half (1 January – 30 June), the second half
   (1 July – 31 December) or the full year (1 January – 31 December) of this year, or all
   data up to today. A
-  Preset or a link names a Period; the time range chip offers no button for one, only the
+  Preset or a link names a Period; the filters offer no button for one, only the
   start and end of a Date range. The Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
@@ -446,15 +451,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     list filters. Either bound of a Date range can be a Relative date, which the
     Dashboard, Activities, Events and Body-Stats resolve to a calendar date each
     time they load their data; the URL keeps the expression. A bound of the time
-    range chip cannot be typed or picked in the future; a view or a link that
+    range fields cannot be typed or picked in the future; a view or a link that
     holds a later date, such as a full year, keeps it.
     On the Events page, as on the Dashboard, an Event is in the range when it
     overlaps it; an Event without an end date counts on its start date.
 
-**Default time range** (chip "Letzte 7 Tage") — Activities, Body-Stats and
+**Default time range** ("Von" `now-7d`) — Activities, Body-Stats and
   Events start with "Von" set to the **Relative date** `now-7d` and no "Bis".
-  Choosing "no view" returns to it; resetting the filters in the Filter chip
-  leaves the time range as it is. Clearing "Von", or
+  Choosing "no view" returns to it; resetting the filters returns to it too. Clearing "Von", or
   "Alle anzeigen" on a table that the filters leave empty, shows every entry; the
   URL then holds `from=`. The Dashboard starts with the last 42 days instead.
 

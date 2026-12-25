@@ -436,7 +436,7 @@ reference is `src/features/body-stats/`.
   (`createFlatGridUrlFormat`, `activityQuery`) leave the default out. Version 1
   Activities views have no default: one without a date stays open. For the same
   reason `migratePageStorage` writes `from=` once beside a view that was already
-  chosen. A reset in the Filter chip leaves the range alone. Each page
+  chosen. A reset of the filters returns to the default. Each page
   offers "Alle anzeigen" on an empty table (`onShowAll`). `DateBoundField` sets
   `pastOnly` on `RelativeDateField`, which refuses a later date without touching
   one that is already stored.
@@ -466,7 +466,7 @@ reference is `src/features/body-stats/`.
   (Activities, the grid pages and the Dashboard share it). Every switch goes
   through it: from a changed view it first asks (`switchQuestion`, shown by
   `ViewSwitchDialog`). It also holds the one
-  pending undo, in memory: the page's earlier state after a switch or a discard
+  pending undo, in memory: the page's earlier state after a switch or a restore
   on the views line (none after Discard in the question), the earlier view after
   Save or Delete. A deleted view is stored again and put
   back at its place, under a copy name if its name was taken meanwhile.
@@ -474,24 +474,22 @@ reference is `src/features/body-stats/`.
   it and reports `isModified`. Leaving the page loses nothing, because the
   filters stay in the browser (`useRememberedSearch`); a view keeps no draft.
 - **View bar:** `components/view-bar/ViewBar` shows a data page's controls as
-  the views line and three chips (time range, filter, display); each page passes the
-  value and the contents of the chips. Grid pages use `GridViewBar`
-  (`components/ag-grid/`), the Dashboard `DashboardViewBar`. From `sm` the chips
-  are one row under the line; on the phone `ViewBarDock` fixes them to the
-  bottom and reserves that height in `--page-bottom-space`, which `AppLayout`
-  and the toaster read. The layout is chosen in JavaScript (`useDockedLayout`),
-  so only one of the two is mounted.
+  the views line and a filter line; each page passes its filters and display
+  settings, once for the row and once for the phone's sheets. Grid pages use
+  `GridViewBar` (`components/ag-grid/`), the Dashboard `DashboardViewBar`.
+  Nothing is pinned on the phone. The layout is chosen in JavaScript
+  (`useDockedLayout`), so only one of the two is mounted.
 - **Views line:** `useFittingViews` measures which view buttons fit
   (`fittingViews`; the chosen one always does, and with nothing measurable all
-  are shown). `useViewShortcuts` listens for the keys 1 to 9 on the window and
-  ignores them in fields, tables, lists and dialogs; whether it is on is kept in
+  are shown). `useViewShortcuts` listens for Alt+Shift with a physical digit key
+  (`event.code`) on the window and ignores it in fields, lists and dialogs; whether it is on is kept in
   `athlify.viewShortcuts.v1`. `useViewOrder` moves the rows of the view list by
   pointer (mouse and touch) or arrow keys, without a drag library. Each view's
   colour is `tagColorPalette(id)`, derived and not stored.
 - **Page actions:** state such as "is a row being created" lives in the grid,
-  but its button belongs beside the chips or in the phone header. `PageActions`
+  but its button belongs on one of the lines of the view bar. `PageActions`
   (`layouts/`) renders its children into one DOM node and moves that node to the
-  mounted `PageActionsTarget` of its slot (`header` or `primary`), so the
+  mounted `PageActionsTarget` of its slot (`view`, `header` or `primary`), so the
   buttons stay mounted when the layout changes. Without a target or provider
   they render where they are declared. `order` sorts actions within one slot.
 - **Grid page state:** Activities, Events and the Body-Stats history share

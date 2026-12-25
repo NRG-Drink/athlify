@@ -14,7 +14,7 @@ has only been tested against a local stand-in.
   screens it also shows average heart rate, effort, mood, wind, gadgets and
   tags (as chips). The source is not a column. Missing values are shown as
   "—", never as 0. Users can search names and descriptions and filter by an inclusive
-  date range from the view bar above the grid. The range starts
+  date range from the line above the grid. The range starts
   as the last 7 days (`now-7d` to open end); clearing the start shows every
   activity, and a bound cannot be chosen in the future. Each bound of
   the date range and each date column filter takes either a fixed date or a

@@ -171,63 +171,65 @@ In short:
 ## List pages
 
 Activities, Events, Body-Stats and the Dashboard keep their controls in one
-**view bar** of a views line and three chips, so the data starts right under the
+**view bar** of a views line and a filter line, so the data starts right under the
 header.
 
-- **Views line**, above the chips: a segmented track (`bg.muted`) with one button
-  per saved view, then an arrow and "+" for a new view. Each view has a dot in
-  its tag colour, derived from its id; the chosen one has that colour's subtle
-  fill and a border, and `aria-pressed`. While the number keys are on, the first
-  nine show their digit here and in the list (not on the phone); switched off,
-  the digit keeps its space, so nothing moves. The line never wraps or scrolls:
-  what does not fit is under the arrow, which names how many ("+2"); the chosen
-  view is always shown.
+- **Views line**, above the filter line: a segmented track (`bg.muted`) with one
+  button per saved view, an arrow, a divider, and the icon buttons "Speichern"
+  and "Wiederherstellen"; on Activities the table and calendar switch sits at the
+  right end of the line. Each view has a dot in its tag colour, derived from its
+  id; the chosen one has that colour's subtle fill and a border, and
+  `aria-pressed`. While the shortcuts are on, the first nine show their digit
+  here and in the list (not on the phone); switched off, the digit keeps its
+  space, so nothing moves. The line never wraps or scrolls: what does not fit is
+  under the arrow, which names how many ("+2"); the chosen view is always shown.
   - **Changed view.** The chosen button carries "✱" and is named "…, geändert";
-    "Speichern" and "Verwerfen" appear beside the line (below it on the phone).
+    "Speichern" turns solid and "Wiederherstellen" subtle. Unchanged, both are
+    greyed out from `sm` and hidden on the phone.
   - **Leaving changes.** Switching away from a changed view asks in a dialog:
     "Abbrechen" (focused), "Verwerfen", "Speichern". An unchanged view switches
     with one click.
-  - **Undo.** Save, Delete, Discard and a switch that replaces settings of no
+  - **Undo.** Save, Delete, Restore and a switch that replaces settings of no
     view act without a further question; a line below says what happened and
     offers "Rückgängig" until the next such action. It has no timeout. "Verwerfen"
     in the dialog is already an answer, so no line follows it.
   - **View list** under the arrow: "Keine Ansicht", one row per view with a grip
-    handle on its left (drag, or ↑ and ↓), then Umbenennen, Kopieren and Löschen
-    for the chosen view and the checkbox "Schnellwechsel mit Tasten 1–9". The colour is not
-    chosen by the user, and there are no sorting modes.
-  - Naming a new view, and renaming one, happen in place: Enter stores, Escape
-    leaves the field.
-- **Chips**, always in this order: "Zeitraum", "Filter" and "Darstellung". Each
-  names its setting in `fg.muted` and its value semibold. A set chip has a
-  `brand.subtle` fill.
-- **Contents.** A chip opens a `FilterPopover`: a popover from `sm`, a bottom
-  sheet on the phone, both closing with "Fertig".
-  - "Zeitraum" (time range) holds "Von" and "Bis" only; rolling periods come with
-    views, not with buttons. It is filled from the start: the last 7 days
-    ("Letzte 7 Tage") on the grid pages, the last 42 on the Dashboard. A date
-    after today cannot be picked (the calendar ends today) or typed (the field
-    says why); a later date that a view or link holds stays.
-  - "Filter" holds search, types, equipment, tags and, on the Dashboard, the
-    comparison. Filters set in grid column headers are counted on the chip and
-    can be removed there.
-  - "Darstellung" holds grouping and layout (Dashboard), the columns and Full
-    width.
-- **Row from `sm`:** chips, then the page actions with the primary action last.
-  From `lg` it is one line, and below `xl` the add button shows its icon only.
-  Wahoo, like the view toggle, is an icon at every width: the page is at most
-  `7xl` wide, so more labels would cut the chips off.
-- **Dock on the phone:** a bar fixed to the bottom with the three chips and the primary action; the view toggle and Wahoo sit in the header.
-  The page reserves the dock's height, toasts appear above it, and it respects
-  the safe area.
+    handle on its left (drag, or ↑ and ↓), then Neue Ansicht, Umbenennen,
+    Kopieren and Löschen and the checkbox "Schnellwechsel mit Alt+Shift+1–9".
+    The colour is not chosen by the user, and there are no sorting modes.
+  - Naming a new view (a draft row at the end of the list) and renaming one
+    happen in place: Enter stores, Escape leaves the field.
+- **Filter line**, two looks in this order:
+  - **Filters** change which data shows: outlined fields and buttons, highlighted
+    while set. Grid pages have the search, "Von" and "Bis"; the Dashboard has
+    "Von", "Bis", types and tags. One "Zurücksetzen" clears them, also the column
+    header filters, and returns to the default time range; it is disabled when
+    there is nothing to clear. Column header filters get no chips of their own.
+  - "Von" and "Bis" are `RelativeDateField`s (fixed or relative) with their name
+    in front. A date after today cannot be picked or typed; a later date that a
+    view or link holds stays.
+  - **Display settings** change only how data shows: borderless buttons on
+    `bg.muted` with an icon, each opening a list in a `FilterPopover` (comparison,
+    grouping and layout as radio lists, columns as checkboxes with Full width). To
+    save width, comparison shows its chosen mode in place of its name while one is
+    chosen, and grouping reads "nach Woche"; the tooltip names the setting.
+- **Row from `sm`:** filters, reset, then the display settings and the page
+  actions with the primary action last; it wraps when it has to.
+- **Dashboard from `sm`:** "Von" and "Bis", then a "Filter" button (types,
+  tags and the reset) and a "Darstellung" button (comparison, grouping and
+  layout), all on one line. The table's columns are chosen in the title row of
+  the "Aggregierte Daten" card, on every width.
+- **Phone:** nothing is pinned. One row holds the search (grid pages), "Filter",
+  "Darstellung" and the page actions; "Filter" and "Darstellung" open bottom
+  sheets that close with "Fertig". The Filter sheet of Activities also holds
+  type, bicycle, tag and wind chips.
 - **Below the bar** grid lists show `GridToolbar` (count and the actions for
   ticked rows) and the grid.
 
 ## Shape, depth and motion
 
-- Radii: `l2` (0.5rem) for buttons, inputs, drawer items and the chips of the
-  phone dock; `l3` (0.75rem) for KPI tiles, panels, empty states and icon
-  chips; `l1` (0.125rem) for tight corners; `full` for view bar chips from
-  `sm`. Corners stay small and precise. `npm run lint` rejects any
+- Radii: `l2` (0.5rem) for buttons, inputs and drawer items; `l3` (0.75rem) for KPI tiles, panels, empty states and icon
+  chips; `l1` (0.125rem) for tight corners; `full` for pills. Corners stay small and precise. `npm run lint` rejects any
   other radius value except `full` and `none`.
 - Depth of in-page surfaces comes from surface steps and hairline borders, not
   shadows. Only floating layers (popovers, menus, chart hover details, cell
@@ -357,7 +359,7 @@ from Wahoo, focus moves to the panel heading.
 ### Synchronization
 
 - **Activities view bar:** an outline icon button "Wahoo synchronisieren" among
-  the page actions (in the header on phones). "Zuletzt: …" is its tooltip and
+  the page actions of the filter line. "Zuletzt: …" is its tooltip and
   stays readable for screen readers. After a failed synchronization the button
   stays, so that the user can retry, and its tooltip says why it failed. From
   `xl` an error icon linking to Settings ("Details") precedes it; below, where
@@ -541,9 +543,9 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ViewBar` (`components/view-bar/`) | The views line and the three chips of a data page, with the phone dock. A page passes each chip's value, whether it is set and its contents. `ToggleChips`, `ChipGroup`, `ColumnChoices` and `FullWidthChoice` are the parts of those contents. |
-| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: date range, search, page filters, the column header filters, columns and Full width. |
-| `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the layout's `header` or `primary` slot, beside the chips or in the phone header and dock. |
+| `ViewBar` (`components/view-bar/`) | The views line and the filter line of a data page. A page passes its filters and display settings, each for the row and for the phone's sheet. `DisplayButton`, `RangeFilterField`, `FilterMenu`, `DisplayMenu`, `ChoiceList`, `ColumnChoices`, `ToggleChips` and `FullWidthChoice` are their parts. |
+| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: search, date range, columns and Full width; page filters in the phone sheet. |
+| `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the `view` slot of the views line or the `header` or `primary` slot of the filter line. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
