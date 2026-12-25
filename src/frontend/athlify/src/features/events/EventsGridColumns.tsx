@@ -3,7 +3,7 @@ import { DateCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
-import { LuBike, LuPackage, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuBike, LuFileText, LuPackage, LuTrash2 } from 'react-icons/lu'
 import { parseDate } from '../../lib/dates'
 import { EquipmentPreviewCard } from '../garage/EquipmentPreviewCard'
 import { equipmentOptionLabel } from '../../lib/equipment'
@@ -51,9 +51,8 @@ type EventsColumnOptions = {
   emptyValue: string
   isDeleting: boolean
   isUpdating: boolean
-  pinnedEventIds: ReadonlySet<string>
   onDelete: (row: EventsRow) => void
-  onTogglePin: (row: EventsRow) => void
+  onOpenDetails: (row: EventsRow) => void
   types: readonly EventTypeRecord[]
   onCreateType: (name: string, onCreated: (id: string) => void) => void
   isCreatingType: boolean
@@ -90,9 +89,8 @@ export function createEventsColumnDefs({
   emptyValue,
   isDeleting,
   isUpdating,
-  pinnedEventIds,
   onDelete,
-  onTogglePin,
+  onOpenDetails,
   types,
   onCreateType,
   isCreatingType,
@@ -122,7 +120,6 @@ export function createEventsColumnDefs({
       sortable: false,
       cellRenderer: ({ data }: ICellRendererParams<EventsRow>) => {
         if (!data) return null
-        const isPinned = pinnedEventIds.has(data.id)
         const named = {
           name: data.name,
           date: formatEventDate(data.startDate, formatDate, emptyValue),
@@ -136,16 +133,14 @@ export function createEventsColumnDefs({
             justifyContent="center"
             gap="1"
           >
-            <TableTooltip content={t(isPinned ? 'events.pin.unpinRow' : 'events.pin.pinRow')}>
+            <TableTooltip content={t('events.details.action')}>
               <Button
                 size="xs"
                 variant="ghost"
-                aria-label={t(isPinned ? 'events.pin.unpinNamed' : 'events.pin.pinNamed', named)}
-                aria-pressed={isPinned}
-                disabled={isUpdating}
-                onClick={() => onTogglePin(data)}
+                aria-label={t('events.details.named', named)}
+                onClick={() => onOpenDetails(data)}
               >
-                {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+                <LuFileText aria-hidden />
               </Button>
             </TableTooltip>
             <TableTooltip content={t('events.delete.action')}>

@@ -1059,9 +1059,9 @@
       "resultCount_other": "{{count}} Events",
       "add": {
         "open": "Event hinzufügen",
-        "defaultName": "Neues Event",
         "success": "Event hinzugefügt.",
-        "failed": "Event konnte nicht hinzugefügt werden."
+        "failed": "Event konnte nicht hinzugefügt werden.",
+        "hiddenByFilters": "Event gespeichert. Die aktiven Filter blenden es aus."
       },
       "columns": {
         "actions": "Aktionen",
@@ -1077,12 +1077,6 @@
       "typeFilter": {
         "ariaLabel": "Nach Eventtyp filtern",
         "selectAll": "Alle auswählen"
-      },
-      "pin": {
-        "pinNamed": "Event «{{name}}» vom {{date}} anheften",
-        "unpinNamed": "Anheftung von «{{name}}» vom {{date}} lösen",
-        "pinRow": "Event anheften",
-        "unpinRow": "Anheftung lösen"
       },
       "delete": {
         "named": "Event «{{name}}» vom {{date}} löschen",
@@ -1119,6 +1113,23 @@
         "action": "Erstes Event erfassen",
         "filteredTitle": "Keine passenden Events",
         "filteredMessage": "Passe Zeitraum oder Filter an."
+      },
+      "details": {
+        "action": "Details anzeigen",
+        "named": "Details zum Event «{{name}}» vom {{date}} anzeigen"
+      },
+      "form": {
+        "editTitle": "Event bearbeiten",
+        "sections": {
+          "event": "Event",
+          "equipment": "Ausrüstung & Tags",
+          "notes": "Notizen"
+        },
+        "errors": {
+          "nameLength": "Höchstens {{max}} Zeichen.",
+          "descriptionLength": "Höchstens {{max}} Zeichen.",
+          "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen."
+        }
       }
     },
     "trend": {

@@ -19,7 +19,7 @@ export type EventsGridRow = {
   equipment: { __typename: string; id: string } | null
 }
 
-const updateEventMutation = graphql`
+export const updateEventMutation = graphql`
   mutation EventsGridUpdateMutation($id: ID!, $event: EventInput!) {
     updateEvent(id: $id, event: $event) {
       id

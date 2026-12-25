@@ -1059,9 +1059,9 @@
       "resultCount_other": "{{count}} events",
       "add": {
         "open": "Add event",
-        "defaultName": "New event",
         "success": "Event added.",
-        "failed": "Could not add event."
+        "failed": "Could not add event.",
+        "hiddenByFilters": "Event saved. The active filters hide it."
       },
       "columns": {
         "actions": "Actions",
@@ -1077,12 +1077,6 @@
       "typeFilter": {
         "ariaLabel": "Filter by event type",
         "selectAll": "Select all"
-      },
-      "pin": {
-        "pinNamed": "Pin event “{{name}}” from {{date}}",
-        "unpinNamed": "Unpin event “{{name}}” from {{date}}",
-        "pinRow": "Pin event",
-        "unpinRow": "Unpin event"
       },
       "delete": {
         "named": "Delete event “{{name}}” from {{date}}",
@@ -1119,6 +1113,23 @@
         "action": "Add first event",
         "filteredTitle": "No matching events",
         "filteredMessage": "Adjust the time range or the filters."
+      },
+      "details": {
+        "action": "Show details",
+        "named": "Show details of event “{{name}}” from {{date}}"
+      },
+      "form": {
+        "editTitle": "Edit event",
+        "sections": {
+          "event": "Event",
+          "equipment": "Equipment & tags",
+          "notes": "Notes"
+        },
+        "errors": {
+          "nameLength": "At most {{max}} characters.",
+          "descriptionLength": "At most {{max}} characters.",
+          "endBeforeStart": "The end date must not be before the start date."
+        }
       }
     },
     "trend": {
