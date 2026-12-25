@@ -56,13 +56,13 @@ describe('Activities page state', () => {
     expect(result.current.filters.columnFilterIds).toHaveLength(2)
   })
 
-  it('resets filters without changing the time range, the sort or unrelated URL parameters', async () => {
+  it('resets filters and the time range, not the sort or unrelated URL parameters', async () => {
     const { result, params } = renderState('/?q=ride&from=2026-01-01&sort=-distance&tab=history')
 
     act(() => result.current.filters.onResetFilters())
 
     await waitFor(() => expect(params().get('q')).toBeNull())
-    expect(params().get('from')).toBe('2026-01-01')
+    expect(params().get('from')).toBeNull()
     expect(params().get('sort')).toBe('-distance')
     expect(params().get('tab')).toBe('history')
   })

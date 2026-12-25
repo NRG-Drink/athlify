@@ -49,7 +49,7 @@ describe('useGridPageState', () => {
     expect(result.current.state.filters.columnFilterIds).toHaveLength(1)
   })
 
-  it('resets the filters but keeps the time range and the sort', async () => {
+  it('resets the filters and the time range but keeps the sort', async () => {
     const { result } = renderState(
       `/?${new URLSearchParams({ q: 'run', from: '2026-01-01', sort: 'name' })}`,
     )
@@ -57,7 +57,7 @@ describe('useGridPageState', () => {
     act(() => result.current.state.filters.onResetFilters())
 
     await waitFor(() => expect(params(result.current.search).has('q')).toBe(false))
-    expect(params(result.current.search).get('from')).toBe('2026-01-01')
+    expect(params(result.current.search).has('from')).toBe(false)
     expect(params(result.current.search).get('sort')).toBe('name')
   })
 

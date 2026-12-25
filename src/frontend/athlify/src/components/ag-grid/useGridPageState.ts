@@ -159,7 +159,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
 
   const onResetFilters = useCallback(() => {
     showWrittenValue('')
-    writeUrl({ quick: '', grid: {} })
+    writeUrl({ quick: '', from: DEFAULT_FROM, to: '', grid: {} })
   }, [showWrittenValue, writeUrl])
   const onShowAll = useCallback(() => {
     showWrittenValue('')

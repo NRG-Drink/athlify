@@ -60,7 +60,7 @@ export interface DashboardStateActions {
   setLayout: (layout: DashboardLayout) => void
   setSort: (sort: SortList) => void
   applyFilters: (filters: DashboardViewFilters, sort: SortList) => void
-  /** Removes types, tags and the comparison; period, grouping and layout stay. */
+  /** Removes types and tags and goes back to the default range; the display settings stay. */
   resetFilters: () => void
   /** Clears the filters and the table sort. */
   resetAll: () => void
@@ -174,7 +174,9 @@ export function useDashboardPageState(
       update((next) => {
         next.delete(DASHBOARD_TYPE_PARAM)
         next.delete(DASHBOARD_TAG_PARAM)
-        next.delete(DASHBOARD_COMPARE_PARAM)
+        next.delete(DASHBOARD_FROM_PARAM)
+        next.delete(DASHBOARD_TO_PARAM)
+        next.delete(DASHBOARD_PERIOD_PARAM)
       }),
     resetAll,
   }
