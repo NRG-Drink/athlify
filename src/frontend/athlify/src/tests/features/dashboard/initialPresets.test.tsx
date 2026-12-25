@@ -2,11 +2,11 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { pageViewMatches } from '../../../components/saved-views/pageViewMatches'
 import { defaultDashboardExtra } from '../../../features/dashboard/dashboardPreferences'
 import { defaultDashboardColumns } from '../../../features/dashboard/dashboardTableColumns'
 import { dashboardViewCodec } from '../../../features/dashboard/dashboardViewCodec'
 import { useDashboardPageState } from '../../../features/dashboard/useDashboardPageState'
+import { dashboardViewMatches } from '../../../features/dashboard/useDashboardViews'
 import { periods } from '../../../lib/period'
 /** The presets the backend stores for a new user; its test compares `InitialSavedViews.cs` with it. */
 import initialPresets from './initialPresets.fixture.json'
@@ -38,7 +38,7 @@ describe('initial Dashboard presets', () => {
     expect(viewFilters).toEqual(view.filters)
     expect(sort).toEqual(view.sort)
     expect(
-      pageViewMatches(view, {
+      dashboardViewMatches(view, {
         filters: viewFilters,
         sort,
         columns: [...defaultDashboardColumns],
