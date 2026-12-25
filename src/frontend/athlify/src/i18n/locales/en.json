@@ -693,7 +693,7 @@
         "mood": "How you felt during the ride, from “Very bad” to “Very good”.",
         "wind": "Wind conditions during the ride, from “Calm” to “Stormy”.",
         "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap.",
-        "actions": "Pin or delete the ride.",
+        "actions": "Show details or delete the ride.",
         "date": "Start of the ride. The list is sorted by this date by default.",
         "type": "Kind of activity, for example road ride or indoor.",
         "name": "The title of the ride, like the name Wahoo gives it. Optional.",
@@ -935,7 +935,7 @@
         "musclePercentage": "Share of muscle mass in your weight, estimated by the body composition scale.",
         "waterPercentage": "Share of body water in your weight. It varies with the time of day and how much you drank.",
         "boneMass": "Estimated weight of your bones. It barely changes over months.",
-        "actions": "Pin or delete the measurement.",
+        "actions": "Show details or delete the measurement.",
         "id": "Sequence number of the measurement.",
         "date": "When the measurement was taken.",
         "bucket": "The period of the chart this measurement belongs to. The chart shows the mean of each period.",
@@ -1099,7 +1099,7 @@
         "caption": "Events"
       },
       "columnHints": {
-        "actions": "Pin or delete the event.",
+        "actions": "Show details or delete the event.",
         "id": "Sequence number of the event.",
         "name": "Name of the event, for example a race or a training block.",
         "startDate": "First day of the event.",

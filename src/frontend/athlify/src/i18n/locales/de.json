@@ -693,7 +693,7 @@
         "mood": "Wie du dich auf der Fahrt gefühlt hast, von «Sehr schlecht» bis «Sehr gut».",
         "wind": "Windverhältnisse während der Fahrt, von «Windstill» bis «Stürmisch».",
         "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Fahrradcomputer oder Pulsgurt.",
-        "actions": "Fahrt anheften oder löschen.",
+        "actions": "Details anzeigen oder die Fahrt löschen.",
         "date": "Beginn der Fahrt. Die Liste ist standardmässig nach diesem Datum sortiert.",
         "type": "Art der Aktivität, z. B. Strassenfahrt oder Indoor.",
         "name": "Der Titel der Fahrt, wie ihn auch Wahoo vergibt. Optional.",
@@ -935,7 +935,7 @@
         "musclePercentage": "Anteil der Muskelmasse an deinem Gewicht, geschätzt von der Körperanalysewaage.",
         "waterPercentage": "Anteil des Körperwassers an deinem Gewicht. Er schwankt mit Tageszeit und Trinkmenge.",
         "boneMass": "Geschätztes Gewicht deiner Knochen. Es ändert sich über Monate kaum.",
-        "actions": "Messung anheften oder löschen.",
+        "actions": "Details anzeigen oder die Messung löschen.",
         "id": "Laufnummer der Messung.",
         "date": "Zeitpunkt der Messung.",
         "bucket": "Der Zeitraum im Diagramm, zu dem diese Messung gehört. Das Diagramm zeigt den Mittelwert je Zeitraum.",
@@ -1099,7 +1099,7 @@
         "caption": "Events"
       },
       "columnHints": {
-        "actions": "Event anheften oder löschen.",
+        "actions": "Details anzeigen oder das Event löschen.",
         "id": "Laufnummer des Events.",
         "name": "Name des Events, z. B. ein Rennen oder eine Trainingsphase.",
         "startDate": "Erster Tag des Events.",
