@@ -27,6 +27,7 @@ export default mergeConfig(
           test: {
             name: 'shared',
             isolate: false,
+            setupFiles: ['src/tests/setup.shared.ts'],
             include: ['src/**/*.test.{ts,tsx}'],
             exclude: mockingTestFiles,
           },
