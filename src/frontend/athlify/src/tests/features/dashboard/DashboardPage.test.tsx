@@ -1082,6 +1082,48 @@ describe('DashboardPage layouts', () => {
     expect(savedFilters()).toMatchObject({ layout: 'rows' })
   })
 
+  /** Picks a colour from the dot of a view in the view list and closes the list again. */
+  async function pickColor(user: UserEvent, view: string, color: string) {
+    const list = await openViewList(user)
+    await user.click(within(list).getByRole('button', { name: `Farbe von ${view} wählen` }))
+    await user.click(await screen.findByRole('button', { name: color }))
+    await closeChip(user)
+  }
+
+  it('colours a view without saving or dropping its unsaved changes', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: rowsPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await createView(user, 'Zeilen')
+    await chooseSetting(user, 'Nebeneinander')
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+
+    await pickColor(user, 'Zeilen', 'Rot')
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.color).toBe('RED'))
+    expect(savedFilters()).toMatchObject({ layout: 'rows' })
+    expect(screen.getByRole('button', { name: 'Wiederherstellen' })).toBeEnabled()
+  })
+
+  it('keeps the colour in a copy and when a delete is taken back', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await createView(user, 'Zeilen')
+    await pickColor(user, 'Zeilen', 'Rot')
+
+    await clickInViewList(user, 'Kopieren')
+    await expectChosenView('Zeilen (Kopie)')
+    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
+
+    await clickInViewList(user, 'Löschen')
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
+    await user.click(screen.getByRole('button', { name: 'Rückgängig' }))
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(2))
+    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
+  })
+
   it('copies the selected preset and selects the copy', async () => {
     const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
     await screen.findByRole('region', { name: /Zeitraum B/ })

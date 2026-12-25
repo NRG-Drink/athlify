@@ -7,6 +7,7 @@ import {
 } from '../../components/saved-views/useSavedViews'
 import { relayHookWrapper, type Handler } from '../utils/relay'
 import {
+  COLOR_SAVED_VIEW,
   createSavedViewsServer,
   DELETE_SAVED_VIEW,
   UPDATE_SAVED_VIEW,
@@ -58,7 +59,9 @@ describe('useSavedViews', () => {
     expect(result.current.status).toBe('loading')
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
-    expect(result.current.items).toEqual([{ id: 'a', name: 'Week', search: '?name=Week' }])
+    expect(result.current.items).toEqual([
+      { id: 'a', name: 'Week', search: '?name=Week', color: null },
+    ])
     expect(calls(SAVED_VIEWS_QUERY)).toEqual([{ scope: 'DASHBOARD' }])
   })
 
@@ -112,7 +115,13 @@ describe('useSavedViews', () => {
 
     expect(calls(SAVE_SAVED_VIEW)).toEqual([
       {
-        input: { scope: 'DASHBOARD', name: 'Month', version: 2, data: { search: '?period=month' } },
+        input: {
+          scope: 'DASHBOARD',
+          name: 'Month',
+          color: null,
+          version: 2,
+          data: { search: '?period=month' },
+        },
       },
     ])
     expect(result.current.items).toMatchObject([{ name: 'Month', search: '?period=month' }])
@@ -128,7 +137,46 @@ describe('useSavedViews', () => {
       await result.current.save('Week', { search: '?changed' })
     })
 
-    expect(result.current.items).toEqual([{ id: 'SavedView:1', name: 'Week', search: '?changed' }])
+    expect(result.current.items).toEqual([
+      { id: 'SavedView:1', name: 'Week', search: '?changed', color: null },
+    ])
+  })
+
+  it('sets a colour at once and resets it to automatic', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week')])
+    const { result, calls } = renderViews(server.handle)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.recolor('a', 'TEAL')).toBe(true)
+    })
+    expect(result.current.items[0]?.color).toBe('TEAL')
+    await act(async () => {
+      await result.current.recolor('a', null)
+    })
+
+    expect(result.current.items[0]?.color).toBeNull()
+    expect(calls(COLOR_SAVED_VIEW)).toEqual([
+      { id: 'a', color: 'TEAL' },
+      { id: 'a', color: null },
+    ])
+  })
+
+  it('puts the colour back when it cannot be stored', async () => {
+    const server = createSavedViewsServer([stored('a', 'Week', { color: 'RED' })])
+    const { result } = renderViews((operation, variables) =>
+      operation === COLOR_SAVED_VIEW
+        ? Promise.resolve(failure)
+        : server.handle(operation, variables),
+    )
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.recolor('a', 'BLUE')).toBe(false)
+    })
+
+    expect(result.current.items[0]?.color).toBe('RED')
+    expect(result.current.changeError).toBe('update')
   })
 
   it('deletes a view', async () => {
@@ -193,8 +241,8 @@ describe('useSavedViews', () => {
       { id: 'a', input: { name: null, version: 2, data: { search: '?changed' } } },
     ])
     expect(result.current.items).toEqual([
-      { id: 'a', name: 'Week', search: '?changed' },
-      { id: 'b', name: 'Month', search: '?name=Month' },
+      { id: 'a', name: 'Week', search: '?changed', color: null },
+      { id: 'b', name: 'Month', search: '?name=Month', color: null },
     ])
     expect(result.current.notice).toBe('updated')
     expect(result.current.changeError).toBeNull()
@@ -212,7 +260,9 @@ describe('useSavedViews', () => {
     expect(calls(UPDATE_SAVED_VIEW)).toEqual([
       { id: 'a', input: { name: 'Weekly', version: 2, data: { search: '?changed' } } },
     ])
-    expect(result.current.items).toEqual([{ id: 'a', name: 'Weekly', search: '?changed' }])
+    expect(result.current.items).toEqual([
+      { id: 'a', name: 'Weekly', search: '?changed', color: null },
+    ])
     expect(result.current.notice).toBe('updated')
   })
 
@@ -272,7 +322,9 @@ describe('useSavedViews', () => {
       expect(await result.current.update('missing', { search: '' })).toBe(false)
     })
     expect(result.current.changeError).toBe('update')
-    expect(result.current.items).toEqual([{ id: 'a', name: 'Week', search: '?name=Week' }])
+    expect(result.current.items).toEqual([
+      { id: 'a', name: 'Week', search: '?name=Week', color: null },
+    ])
   })
 })
 

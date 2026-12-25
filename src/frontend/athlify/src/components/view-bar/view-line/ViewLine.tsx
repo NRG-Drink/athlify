@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuSave, LuRotateCcw } from 'react-icons/lu'
 import { PageActionsTarget } from '../../../layouts/PageActionsTarget'
 import { useDockedLayout } from '../../../layouts/useDockedLayout'
-import { tagColorPalette } from '../../../lib/tagColors'
+import { tagColorPalette, type TagColor } from '../../../lib/tagColors'
 import { FilterPopover } from '../../FilterPopover'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
@@ -15,7 +15,7 @@ import { ViewUndo } from './ViewUndo'
 import { useViewShortcuts } from './useViewShortcuts'
 
 interface ViewLineProps {
-  views: SavedViewControls<{ id: string; name: string }>
+  views: SavedViewControls<{ id: string; name: string; color?: TagColor | null }>
 }
 
 export function ViewLine({ views }: ViewLineProps) {
@@ -56,7 +56,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     key={view.id}
                     size="sm"
                     variant="ghost"
-                    colorPalette={tagColorPalette(view.id)}
+                    colorPalette={tagColorPalette(view.id, view.color)}
                     aria-pressed={current}
                     aria-keyshortcuts={key}
                     aria-label={
@@ -74,7 +74,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     {...(!fits && { visibility: 'hidden', position: 'absolute' })}
                     onClick={() => views.onApply(view.id)}
                   >
-                    <TagDot id={view.id} />
+                    <TagDot id={view.id} color={view.color} />
                     <Text as="span" truncate>
                       {view.name}
                     </Text>

@@ -45,7 +45,7 @@ export function usePageViews<TView>({
 }: PageViewsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
   const { t } = useTranslation()
   const savedViews = useSavedViews(scope, codec)
-  const { items, save, update, remove, reorder } = savedViews
+  const { items, save, update, remove, reorder, recolor } = savedViews
   const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
   const selected = items.find(({ id }) => id === selectedId)
   const [pending, setPending] = useState<PendingUndo<TView> | null>(null)
@@ -127,7 +127,7 @@ export function usePageViews<TView>({
   const onCopy = useCallback(async () => {
     if (!selected) return false
     const name = copiedSavedViewName(selected.name, t('savedViews.copySuffix'), items)
-    const id = await save(name, selected, 'copied')
+    const id = await save(name, selected, 'copied', selected.color)
     if (!id) return false
     setPending(null)
     choose(id)
@@ -172,7 +172,7 @@ export function usePageViews<TView>({
         const name = isUsableSavedViewName(pending.view.name, items)
           ? pending.view.name
           : copiedSavedViewName(pending.view.name, t('savedViews.copySuffix'), items)
-        const id = await save(name, pending.view)
+        const id = await save(name, pending.view, 'created', pending.view.color)
         if (!id) return
         setPending(null)
         if (selectedId === '') choose(id)
@@ -208,6 +208,7 @@ export function usePageViews<TView>({
     onRename,
     onDelete,
     onReorder: reorder,
+    onRecolor: recolor,
     onUndo,
     onDismissUndo,
     onRetry: savedViews.retry,

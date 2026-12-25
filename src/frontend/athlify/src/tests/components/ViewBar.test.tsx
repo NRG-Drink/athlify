@@ -39,6 +39,7 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     onUndo: vi.fn(async () => {}),
     onDismissUndo: vi.fn(),
     onReorder: vi.fn(async () => true),
+    onRecolor: vi.fn(async () => true),
     onRetry: vi.fn(),
     ...overrides,
   }
@@ -114,6 +115,19 @@ describe('ViewBar', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(button('Filter')).toHaveFocus()
+  })
+
+  it('picks the colour of any view from its dot and keeps the list open', async () => {
+    const views = controls({ selectedId: 'a' })
+    const { user } = renderBar(views)
+    const list = await openViewList(user)
+
+    await user.click(within(list).getByRole('button', { name: 'Farbe von Monat wählen' }))
+    await user.click(await screen.findByRole('button', { name: 'Türkis' }))
+
+    expect(views.onRecolor).toHaveBeenCalledWith('b', 'TEAL')
+    expect(views.onApply).not.toHaveBeenCalled()
+    expect(list).toBeVisible()
   })
 
   it('shows a view with one click', async () => {
