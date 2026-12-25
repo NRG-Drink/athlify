@@ -11,27 +11,30 @@ import Ui from '../../../components/Ui.astro'
 Activities, Body-Stats and Events are tables, and they work the same way. Learn it once and you
 know all three.
 
-![The Activities page with the panel for views and filters above the table](../../../assets/screenshots/activities-filters.png)
+![The Activities page with the saved views and the filters above the table](../../../assets/screenshots/activities-filters.png)
 
 ## From top to bottom
 
-1. **The panel <Ui k="pageControls.title" />** holds your saved views, a quick search and the
-   period. Select its title to fold it. On a phone it starts folded.
-2. **The line above the table** shows how many rows match. Here you add a row and choose the
-   columns.
-3. **The column header** sorts when you select its name. The icon next to it opens a filter. Point
+1. **The views line** holds your saved views. Select one to use it.
+2. **The filter line** has <Ui k="pageControls.from" />, <Ui k="pageControls.to" /> and a quick search,
+   and the buttons for columns and for adding a row. On a phone, open <Ui k="viewBar.filter" /> and
+   <Ui k="viewBar.display" />.
+3. **The line above the table** shows how many rows match.
+4. **The column header** sorts when you select its name. The icon next to it opens a filter. Point
    at the name to read what the column means.
-4. **The rows** are changed directly in their cells. The icons at the start pin or delete a row.
+5. **The rows** are changed directly in their cells. The icons at the start show a row as a form or
+   delete it.
 
 ## What you can do here
 
 - [Edit in the table](/athlify/tables/edit/): change values, with mouse or keyboard.
 - [Find, filter and sort](/athlify/tables/find/): get from hundreds of rows to the right ones.
-- [Columns and pinned rows](/athlify/tables/columns/): show what you need.
-- [Saved views and presets](/athlify/tables/saved-views/): keep a set of filters and columns.
+- [Columns and full screen](/athlify/tables/columns/): show what you need.
+- [Saved views](/athlify/tables/saved-views/): keep a set of filters and columns.
 
 ## Good to know
 
+- **A table starts with the last 7 days.** Change <Ui k="pageControls.from" /> to see older rows.
 - The table loads more rows while you scroll.
 - A dash means that there is no value. It does not mean zero.
 - The table on the Dashboard is simpler: you can sort it and choose its columns, but not edit or

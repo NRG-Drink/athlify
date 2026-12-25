@@ -8,7 +8,7 @@
 ## Shared topics
 
 - Relative dates: Find, filter and sort.
-- Presets: Saved views and presets.
+- Views: Saved views.
 
 ## Decisions
 
@@ -17,7 +17,3 @@
 ## Leave out
 
 - The exact limits of a half year.
-
-## Open
-
-- PR 363 replaces the panel for views and filters. The build then fails here; describe the new controls.

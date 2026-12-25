@@ -7,7 +7,7 @@ sidebar:
 
 import Ui from '../../../components/Ui.astro'
 
-You change a value where you see it. There is no edit button and no save button.
+You change a value where you see it. There is no save button.
 
 ## Change a value
 
@@ -41,13 +41,16 @@ For a type, a bike, gadgets or tags, a list opens.
 
 ## Add a row
 
-The add button above the table saves a new row at once and pins it on top. Fill it in straight
-away; until then it holds placeholders.
+The add button above the table opens a form. The row is saved when you select <Ui k="form.save" />.
+
+## See all values of a row
+
+Select the file icon at the start of the row (<Ui k="activities.row.details" />). A form shows every
+value, also those of hidden columns. You can change them there.
 
 ## Delete a row
 
-Select the bin icon at the start of the row. Activities and Body-Stats ask first.
-**Events do not**: an event is gone at once.
+Select the bin icon at the start of the row and confirm.
 
 ## Common questions
 

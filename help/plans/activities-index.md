@@ -12,7 +12,6 @@
 ## Leave out
 
 - The columns: Activity fields.
-- Names of filter buttons: PR 363 changes them.
 
 ## Open
 

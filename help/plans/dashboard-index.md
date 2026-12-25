@@ -12,7 +12,6 @@
 ## Leave out
 
 - CTL, ATL, TSB and TSS: named as "fitness and form" only, explained on their own page.
-- Names of filter buttons: PR 363 changes them.
 
 ## Open
 
