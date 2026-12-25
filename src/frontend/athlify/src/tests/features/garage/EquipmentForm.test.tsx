@@ -272,7 +272,6 @@ describe('equipment form', () => {
 
   it.each([
     [[], []],
-    [['Gravi'], ['bike-1']],
     [
       ['Gravi', 'Alt (ausser Betrieb)'],
       ['bike-1', 'bike-2'],

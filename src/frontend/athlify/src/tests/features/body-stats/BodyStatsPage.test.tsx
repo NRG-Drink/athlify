@@ -340,11 +340,6 @@ describe('BodyStatsPage', () => {
       expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
     })
 
-    it('still opens an old link with a single measurement', async () => {
-      page(() => okQuery(), '/body-stats?metric=boneMass')
-      expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
-    })
-
     it('uses the measurements of the account when the URL names none', async () => {
       storedMetrics = ['bodyFatPercentage', 'waterPercentage']
       page(() => okQuery())

@@ -197,23 +197,15 @@ describe('ActivitiesPage', () => {
     await waitFor(() => expect(heartRate).toHaveProperty('checked', stillShown))
   })
 
-  it('shows the add action for an empty first-use grid', async () => {
+  it('tells an account without activities that there are none yet and offers to add one', async () => {
     renderWithRelay(<ActivitiesPage />, () => response([]), {
       path: '/activities',
       routePath: '/activities',
     })
 
     await findActivitiesGrid()
-    expect(await screen.findByRole('button', { name: 'Aktivität erfassen' })).toBeInTheDocument()
-  })
-
-  it('tells an account without activities that there are none yet', async () => {
-    renderWithRelay(<ActivitiesPage />, () => response([]), {
-      path: '/activities',
-      routePath: '/activities',
-    })
-
     expect(await screen.findByText('Noch keine Aktivitäten')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Aktivität erfassen' })).toBeInTheDocument()
     expect(screen.queryByText('Keine passenden Aktivitäten')).not.toBeInTheDocument()
   })
 
@@ -303,9 +295,9 @@ describe('ActivitiesPage', () => {
     expect(await within(grid).findByText('142')).toHaveAttribute('title', '120–170')
   })
 
-  it('renders effort and mood with their accessible labels', async () => {
+  it('renders effort, mood and wind with their accessible labels', async () => {
     mockWideViewport()
-    showColumns('effort', 'mood')
+    showColumns('effort', 'mood', 'wind')
     renderWithRelay(<ActivitiesPage />, () => response([richActivity]), {
       path: '/activities',
       routePath: '/activities',
@@ -315,18 +307,7 @@ describe('ActivitiesPage', () => {
     expect(await within(grid).findByTitle('Hart')).toHaveTextContent('7🥵Hart')
     expect(within(grid).getByTitle('Gut')).toHaveTextContent('4🙂Gut')
     expect(within(grid).getByTitle('Gut')).toHaveAttribute('aria-label', 'Gut (4)')
-  })
-
-  it('renders wind with its accessible label', async () => {
-    mockWideViewport()
-    showColumns('wind')
-    renderWithRelay(<ActivitiesPage />, () => response([richActivity]), {
-      path: '/activities',
-      routePath: '/activities',
-    })
-
-    const grid = await findActivitiesGrid()
-    expect(await within(grid).findByTitle('Leicht')).toHaveTextContent('2🍃Leicht')
+    expect(within(grid).getByTitle('Leicht')).toHaveTextContent('2🍃Leicht')
   })
 
   it('renders gadgets and tag chips, folding the tags that do not fit into +N', async () => {
