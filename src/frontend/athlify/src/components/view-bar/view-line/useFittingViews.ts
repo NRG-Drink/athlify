@@ -1,0 +1,36 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useElementWidth } from '../../../hooks/useElementWidth'
+import { fittingViews } from './fittingViews'
+
+/** The gap between segments in pixels, which is Chakra spacing 0.5. */
+const SEGMENT_GAP = 2
+
+const sameSet = (left: ReadonlySet<number> | null, right: ReadonlySet<number> | null) =>
+  left === right ||
+  (left !== null &&
+    right !== null &&
+    left.size === right.size &&
+    [...left].every((index) => right.has(index)))
+
+export function useFittingViews(chosen: number) {
+  const container = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const group = useRef<HTMLDivElement>(null)
+  const width = useElementWidth(container)
+  const [shown, setShown] = useState<ReadonlySet<number> | null>(null)
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!track.current || !group.current) return
+    const segments = Array.from(group.current.children) as HTMLElement[]
+    const widths = segments.map((segment) => segment.offsetWidth)
+    const around = track.current.offsetWidth - group.current.offsetWidth
+    const next =
+      width > 0 && widths.some((segmentWidth) => segmentWidth > 0)
+        ? fittingViews(widths, width - around, chosen, SEGMENT_GAP)
+        : null
+    setShown((current) => (sameSet(current, next) ? current : next))
+  })
+
+  return { container, track, group, shown }
+}

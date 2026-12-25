@@ -5,11 +5,11 @@ import {
   activitiesColumnIds,
 } from '../../../features/activities/ActivitiesGridState'
 import { ActivitiesPage } from '../../../features/activities/ActivitiesPage'
-import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
+import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 
-beforeEach(() => mockAgGridViewport())
+beforeEach(() => mockGridViewport())
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

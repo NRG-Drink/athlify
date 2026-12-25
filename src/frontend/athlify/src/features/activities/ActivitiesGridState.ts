@@ -1,7 +1,18 @@
-import { createColumnStateCodec } from '../../components/ag-grid/gridStateCodec'
-import type { SavedViewCodec, StoredSavedView } from '../../components/saved-views/useSavedViews'
+import {
+  createColumnStateCodec,
+  createGridFiltersCodec,
+  type GridFilters,
+  type GridSavedViewData,
+} from '../../components/ag-grid/gridStateCodec'
+import { createPageViewCodec } from '../../components/saved-views/createPageViewCodec'
+import type { StoredSavedView } from '../../components/saved-views/useSavedViews'
 import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
-import { applyActivityQuery, parseActivityQuery, type ActivityQuery } from './activityQuery'
+import {
+  activityFilterModel,
+  parseActivityFilterModelValue,
+  parseActivityQuery,
+  parseActivitySortValue,
+} from './activityQuery'
 
 export const ACTIVITIES_COLUMN_STORAGE_KEY = 'athlify.activities.columns.v1'
 
@@ -31,13 +42,7 @@ export const activitiesColumnIds = [
 
 export type ActivitiesColumnState = GridColumnState
 
-/** The stored payload of an Activities saved view: the query and the column layout. */
-export type ActivitiesSavedViewData = {
-  query: ActivityQuery
-  columns: ActivitiesColumnState[]
-  /** Whether the page uses the full screen width; undefined for views saved before the option. */
-  fullWidth?: boolean
-}
+export type ActivitiesSavedViewData = GridSavedViewData<ActivitiesColumnState>
 
 export type ActivitiesSavedView = StoredSavedView<ActivitiesSavedViewData>
 
@@ -59,20 +64,38 @@ export const parseActivitiesColumnState = columnStateCodec.parse
 export const parseActivitiesColumnStateValue = columnStateCodec.parseValue
 export const serializeActivitiesColumnState = columnStateCodec.serialize
 
-/** Stores the query as URL parameters, so the payload follows the URL format of the page. */
-export const activitiesSavedViewCodec: SavedViewCodec<ActivitiesSavedViewData> = {
-  version: 1,
-  parse: (data) => {
-    if (!isRecord(data) || typeof data.query !== 'string') return null
-    return {
-      query: parseActivityQuery(new URLSearchParams(data.query)),
-      columns: parseActivitiesColumnStateValue(data.columns),
-      fullWidth: typeof data.fullWidth === 'boolean' ? data.fullWidth : undefined,
-    }
-  },
-  serialize: ({ query, columns, fullWidth }) => ({
-    query: applyActivityQuery(new URLSearchParams(), query).toString(),
-    columns,
-    ...(fullWidth !== undefined && { fullWidth }),
-  }),
+function readQueryPayload(data: unknown): ActivitiesSavedViewData | null {
+  if (!isRecord(data) || typeof data.query !== 'string') return null
+  const params = new URLSearchParams(data.query)
+  const query = parseActivityQuery(params)
+  const columns = parseActivitiesColumnStateValue(data.columns)
+  return {
+    filters: {
+      quick: query.quickFilter,
+      from: params.get('from') ?? '',
+      to: query.toFilter,
+      grid: activityFilterModel(query),
+    },
+    sort: query.sort,
+    columns: columns.length > 0 ? columns : undefined,
+    fullWidth: typeof data.fullWidth === 'boolean' ? data.fullWidth : undefined,
+  }
 }
+
+export const activitiesSavedViewCodec = createPageViewCodec<
+  GridFilters,
+  undefined,
+  ActivitiesColumnState
+>({
+  version: 2,
+  filters: createGridFiltersCodec(parseActivityFilterModelValue),
+  parseColumns: parseActivitiesColumnStateValue,
+  parseSort: parseActivitySortValue,
+  legacy: { 1: readQueryPayload },
+})
+
+/** The columns the user can show or hide. */
+export const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
+
+/** The `columns.*` translation keys of the columns whose key differs from their id. */
+export const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }

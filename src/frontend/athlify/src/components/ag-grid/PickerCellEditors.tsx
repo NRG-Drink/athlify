@@ -64,7 +64,6 @@ export function DateCellEditor<TData>({
       <DateField
         label={label}
         value={text}
-        portalled={false}
         onChange={(next) => {
           setText(next)
           const date = parseDate(next)

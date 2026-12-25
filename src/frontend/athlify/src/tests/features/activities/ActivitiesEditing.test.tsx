@@ -6,12 +6,13 @@ import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesColumnIds,
 } from '../../../features/activities/ActivitiesGridState'
-import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
+import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
+import { openChip } from '../../utils/viewBar'
 
-beforeEach(() => mockAgGridViewport())
+beforeEach(() => mockGridViewport())
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -236,7 +237,7 @@ describe('ActivitiesPage editing', () => {
           return { data: { updateActivity: { ...base, description: 'No longer matching' } } }
         }
         return server.handler(operation)
-      }, '/activities?q=Feierabendrunde')
+      }, '/activities?from=&q=Feierabendrunde')
 
       await screen.findByText('Feierabendrunde')
       const descriptionCell = within(table()).getByRole('gridcell', { name: 'Feierabendrunde' })
@@ -268,7 +269,7 @@ describe('ActivitiesPage editing', () => {
           ],
         },
       })
-      expect(router.state.location.search).toBe('?q=Feierabendrunde')
+      expect(router.state.location.search).toBe('?q=Feierabendrunde&from=')
       expect(await screen.findByText('Keine passenden Aktivitäten')).toBeInTheDocument()
       expect(screen.queryByText('Feierabendrunde')).not.toBeInTheDocument()
     })
@@ -471,7 +472,9 @@ describe('ActivitiesPage editing', () => {
       await user.keyboard('grail{Enter}')
 
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
-      expect(calls(UPDATE)[0]).toMatchObject({ input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] } })
+      expect(calls(UPDATE)[0]).toMatchObject({
+        input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] },
+      })
     })
 
     it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
@@ -655,7 +658,7 @@ describe('ActivitiesPage editing', () => {
       mockWideViewport()
       const { user } = render()
 
-      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+      await openChip(user, 'Darstellung')
 
       const elapsed = await screen.findByRole('checkbox', { name: 'Gesamtzeit' })
       await waitFor(() => expect(elapsed).not.toBeChecked())
@@ -850,7 +853,8 @@ describe('ActivitiesPage editing', () => {
       // The row and its menu are gone; the count line takes the focus.
       await waitFor(() => expect(screen.getByText('1 Aktivität')).toHaveFocus())
       expect(calls(GRID)).toHaveLength(2)
-      expect(calls(QUERY)).toHaveLength(1)
+      // The page asks again whether any activity is left.
+      expect(calls(QUERY)).toHaveLength(2)
     })
 
     it('keeps the row when the server refuses the delete', async () => {
@@ -981,7 +985,7 @@ describe('ActivitiesPage editing', () => {
     it('says so when the active filters hide the new activity', async () => {
       const { user, calls, router } = page(
         creating([base, second], [base, second]),
-        '/activities?type=type-gravel',
+        '/activities?from=&type=type-gravel',
       )
       await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
 
@@ -990,7 +994,7 @@ describe('ActivitiesPage editing', () => {
       ).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
       expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { id: { in: ['type-gravel'] } } } })
-      expect(router.state.location.search).toBe('?type=type-gravel')
+      expect(router.state.location.search).toBe('?type=type-gravel&from=')
     })
 
     it('can add the first activity from the empty state', async () => {

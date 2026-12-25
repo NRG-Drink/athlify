@@ -2,8 +2,10 @@ import { Box, Text } from '@chakra-ui/react'
 import type { GridApi, RowClassRules } from 'ag-grid-community'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LuActivity } from 'react-icons/lu'
 import { graphql, useRelayEnvironment } from 'react-relay'
 import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
+import { GridEmptyHint } from '../../components/ag-grid/GridEmptyHint'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -22,7 +24,6 @@ import { createBodyStatsColumnDefs } from './BodyStatsGridColumns'
 import { defaultOrder, getGridQuery } from './BodyStatsGridQuery'
 import {
   BODY_STATS_COLUMN_STORAGE_KEY,
-  bodyStatsColumnIds,
   parseBodyStatsColumnState,
   serializeBodyStatsColumnState,
   type BodyStatsColumnState,
@@ -43,6 +44,9 @@ type BodyStatsGridProps = {
   createdRow: BodyStatsRow | null
   isCreating: boolean
   onCreate: () => void
+  /** Whether measurements exist that the table does not show. */
+  filtered: boolean
+  onShowAll: () => void
   /** Called after a measurement was edited or deleted, so other views of the data can refresh. */
   onDataChanged: () => void
   onColumnStateChange: (columns: BodyStatsColumnState[]) => void
@@ -54,8 +58,6 @@ type BodyStatsGridProps = {
   /** Called with the bucket key of the hovered or focused row, and with undefined when it ends. */
   onActiveKeyChange: (key: string | undefined) => void
 }
-
-const bodyStatsToolbarColumnIds = bodyStatsColumnIds.filter((column) => column !== 'actions')
 
 const pageQuery = graphql`
   query BodyStatsGridPageQuery(
@@ -94,6 +96,8 @@ export function BodyStatsGrid({
   createdRow,
   isCreating,
   onCreate,
+  filtered,
+  onShowAll,
   onDataChanged,
   onColumnStateChange,
   onGridStateChange,
@@ -209,17 +213,18 @@ export function BodyStatsGrid({
     reloadRows()
   }, [refreshVersion, reloadRows])
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<BodyStatsRow, BodyStatsColumnState>({
-      gridApi,
-      columnIds: bodyStatsColumnIds,
-      storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
-      storageLabel: 'Body-Stats',
-      columnState,
-      parse: parseBodyStatsColumnState,
-      serialize: serializeBodyStatsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    BodyStatsRow,
+    BodyStatsColumnState
+  >({
+    gridApi,
+    storageKey: BODY_STATS_COLUMN_STORAGE_KEY,
+    storageLabel: 'Body-Stats',
+    columnState,
+    parse: parseBodyStatsColumnState,
+    serialize: serializeBodyStatsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<BodyStatsRow>({
     gridApi,
@@ -229,11 +234,15 @@ export function BodyStatsGrid({
     onReset: persistColumnState,
   })
 
+  const deleted = useRef(false)
+  const countRef = useRef<HTMLParagraphElement>(null)
   const confirmDelete = useCallback(() => {
     if (!deleting) return
     const { id } = deleting
+    deleted.current = false
     mutations.remove(id, {
       onDeleted: () => {
+        deleted.current = true
         removePinned(id)
         reloadRows()
         onDataChanged()
@@ -276,12 +285,10 @@ export function BodyStatsGrid({
       )}
       <GridToolbar
         namespace="bodyStats"
-        columnIds={bodyStatsToolbarColumnIds}
+        countRef={countRef}
         resultCount={resultCount}
-        visibleColumns={visibleColumns}
         isCreating={isCreating}
         onCreate={onCreate}
-        onColumnVisibleChange={setColumnVisible}
       />
       <FullWidthBleed page="bodyStats">
         <Box
@@ -306,6 +313,16 @@ export function BodyStatsGrid({
               )
             }
             pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+            emptyHint={
+              <GridEmptyHint
+                namespace="bodyStats"
+                icon={LuActivity}
+                filtered={filtered}
+                onShowAll={onShowAll}
+                onCreate={onCreate}
+                isCreating={isCreating}
+              />
+            }
             onGridReady={({ api }) => {
               setGridApi(api)
               restoreColumnState(api)
@@ -330,7 +347,11 @@ export function BodyStatsGrid({
       </FullWidthBleed>
       <ConfirmDialog
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(open) => {
+          if (open) return
+          deleted.current = false
+          setDeleting(null)
+        }}
         title={t('bodyStats.delete.title')}
         description={
           deleting
@@ -343,6 +364,7 @@ export function BodyStatsGrid({
         confirmLabel={t('bodyStats.delete.confirm')}
         busy={mutations.isDeleting}
         onConfirm={confirmDelete}
+        finalFocusEl={() => (deleted.current ? countRef.current : null)}
       />
     </Box>
   )

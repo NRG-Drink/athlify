@@ -25,7 +25,10 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
                 savedViewValidation.ThrowLimitReached();
             }
 
-            existing = new SavedView { Scope = savedView.Scope, Name = name };
+            var lastPosition = await db.SavedViews
+                .Where(v => v.Scope == savedView.Scope)
+                .MaxAsync(v => (int?)v.Position, cancellationToken);
+            existing = new SavedView { Scope = savedView.Scope, Name = name, Position = (lastPosition ?? 0) + 1 };
             db.SavedViews.Add(existing);
         }
 
@@ -105,6 +108,25 @@ public sealed partial class SavedViewMutation(SavedViewValidation savedViewValid
         }
 
         return existing;
+    }
+
+    public async Task<IReadOnlyList<SavedView>> ReorderSavedViews(
+        SavedViewScope scope,
+        [ID<SavedView>] int[] ids,
+        AthlifyDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var views = await SavedView.InUserOrder(db.SavedViews.Where(v => v.Scope == scope))
+            .ToListAsync(cancellationToken);
+        var viewsById = views.ToDictionary(v => v.Id);
+        var ordered = ids.Select(id => viewsById.GetValueOrDefault(id)).OfType<SavedView>().Union(views).ToList();
+        for (var position = 0; position < ordered.Count; position++)
+        {
+            ordered[position].Position = position;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return ordered;
     }
 
     private static Task<SavedView?> FindAsync(

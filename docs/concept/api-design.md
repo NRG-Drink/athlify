@@ -27,7 +27,7 @@ those rules.
 | Tags, activity types and Event types | List, create, change, delete and restore the initial set | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
-| Saved views | List per page, save (create or replace by name), update (with optional rename) and delete | Implemented |
+| Saved views | List per page in the user's order, save (create or replace by name), update (with optional rename), delete and reorder | Implemented |
 | Dashboard | Metrics, charts and analyses | Aggregated in the frontend; no dedicated endpoint (planned) |
 
 All personal endpoints verify authentication and ownership of the requested
@@ -164,10 +164,11 @@ operation is added.
 
 | Operation | Behavior |
 |---|---|
-| `savedViews(scope)` | The views of one page (`ACTIVITIES`, `EVENTS`, `BODY_STATS`, `DASHBOARD`), oldest first. |
-| `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. |
+| `savedViews(scope)` | The views of one page (`ACTIVITIES`, `EVENTS`, `BODY_STATS`, `DASHBOARD`) in the user's order; views that were never reordered follow their creation date. |
+| `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. A new view goes to the end of the order, a replaced one keeps its place. |
 | `updateSavedView(id, savedView)` | Replaces `version` and `data` of the view and keeps its id and scope; returns it, or `null` when the id is unknown or belongs to someone else. `savedView` is a `SavedViewUpdateInput` (`version`, `data`, optional `name`): with a `name` (trimmed, compared exactly within the scope) the view is renamed in the same save. |
 | `deleteSavedView(id)` | Deletes the view; returns the deleted `id`, or `null`. |
+| `reorderSavedViews(scope, ids)` | Puts the views of the scope in the order of `ids` and returns all of them; views that are not listed follow in their old order. Repeated and unknown ids, and ids of another scope or user, are ignored. |
 
 Saved-view validation (`extensions.field` → `extensions.rule`):
 

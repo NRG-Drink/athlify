@@ -9,12 +9,10 @@ import {
   type KnownActivityIds,
 } from './activityFilters'
 
-export const ACTIVITIES_SEARCH_STORAGE_KEY = 'athlify.activities.search.v1'
 export const ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY = 'athlify.activities.calendar.search.v1'
 
-export type ReplaceParams = (params: URLSearchParams) => void
+type ReplaceParams = (params: URLSearchParams) => void
 
-/** The URL-backed activity filters that the table and the calendar share. */
 export function useActivityFilterState(
   searchParams: URLSearchParams,
   replaceParams: ReplaceParams,
@@ -65,10 +63,8 @@ export function useActivityFilterState(
   return {
     query,
     currentQuery,
-    changeQuery,
     quickFilter,
     onQuickFilterChange,
-    showWrittenValue,
     onActivityFilterChange,
     onResetCategoryFilters,
   }

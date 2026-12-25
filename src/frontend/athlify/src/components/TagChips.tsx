@@ -1,6 +1,7 @@
 import { Flex, Popover, Portal, Tag, Text, chakra } from '@chakra-ui/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useElementWidth } from '../hooks/useElementWidth'
 import { tagColorPalette } from '../lib/tagColors'
 
 /** A chip: the label text is used for the overflow listing and the text alternative. */
@@ -56,16 +57,7 @@ function useFittingChips(labels: string, itemCount: number, fallback: number | u
   const chips = useRef<(HTMLElement | null)[]>([])
   const more = useRef<HTMLElement | null>(null)
   const [fit, setFit] = useState<Fit>(unmeasuredFit(fallback ?? itemCount))
-  const [width, setWidth] = useState(0)
-
-  useLayoutEffect(() => {
-    const element = container.current
-    if (!element || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth))
-    observer.observe(element)
-    setWidth(element.clientWidth)
-    return () => observer.disconnect()
-  }, [])
+  const width = useElementWidth(container)
 
   useLayoutEffect(() => {
     const unmeasured = unmeasuredFit(fallback ?? itemCount)

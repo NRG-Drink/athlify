@@ -126,7 +126,9 @@ describe('WahooSyncAction', () => {
     render({ [STATUS]: status({ lastSyncError: 'WAHOO_RATE_LIMITED' }) })
 
     expect(await screen.findByRole('link', { name: 'Details' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Wahoo synchronisieren' })).toBeVisible()
+    const sync = screen.getByRole('button', { name: 'Wahoo synchronisieren' })
+    expect(sync).toBeVisible()
+    expect(sync.getAttribute('title')).not.toMatch(/Zuletzt|synchronisieren/)
   })
 
   it('imports the new rides and the preselected link', async () => {

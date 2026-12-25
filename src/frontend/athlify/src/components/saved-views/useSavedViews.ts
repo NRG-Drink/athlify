@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchQuery, graphql, useMutation, useRelayEnvironment } from 'react-relay'
 import type { SavedViewScope, useSavedViewsQuery } from './__generated__/useSavedViewsQuery.graphql'
 import type { useSavedViewsSaveMutation } from './__generated__/useSavedViewsSaveMutation.graphql'
 import type { useSavedViewsDeleteMutation } from './__generated__/useSavedViewsDeleteMutation.graphql'
 import type { useSavedViewsUpdateMutation } from './__generated__/useSavedViewsUpdateMutation.graphql'
+import type { useSavedViewsReorderMutation } from './__generated__/useSavedViewsReorderMutation.graphql'
 
 export type { SavedViewScope }
 
@@ -46,6 +47,14 @@ const deleteSavedViewMutation = graphql`
   }
 `
 
+const reorderSavedViewsMutation = graphql`
+  mutation useSavedViewsReorderMutation($scope: SavedViewScope!, $ids: [ID!]!) {
+    reorderSavedViews(scope: $scope, ids: $ids) {
+      id
+    }
+  }
+`
+
 /** Longest name of a saved view; the server enforces the same limit. */
 export const maxSavedViewNameLength = 80
 
@@ -54,10 +63,10 @@ export const maxSavedViewsPerScope = 100
 
 /** Turns the payload of one page's saved views into its view type and back. */
 export interface SavedViewCodec<TView> {
-  /** Version of the payload format this page writes; entries with another version are skipped. */
+  /** Version of the payload format this page writes. */
   version: number
-  /** The view of a stored payload, or `null` when the payload is not usable. */
-  parse: (data: unknown) => TView | null
+  /** The view of a stored payload, or `null` when its version or content is not usable. */
+  parse: (data: unknown, version: number) => TView | null
   serialize: (view: TView) => Record<string, unknown>
 }
 
@@ -70,7 +79,8 @@ export type SavedViewsStatus = 'loading' | 'ready' | 'error'
  * What went wrong with the last change; `limit` means the page already holds the most views and
  * `nameTaken` that another view of the page already has the name.
  */
-export type SavedViewsChangeError = 'save' | 'update' | 'delete' | 'limit' | 'nameTaken' | null
+export type SavedViewsChangeError =
+  'save' | 'update' | 'delete' | 'reorder' | 'limit' | 'nameTaken' | null
 
 /** The last change that succeeded and is announced to assistive technology. */
 export type SavedViewsNotice = 'created' | 'copied' | 'updated' | 'deleted' | null
@@ -91,7 +101,12 @@ export interface SavedViews<TView> {
   update: (id: string, view: TView, name?: string) => Promise<boolean>
   /** Removes a view; resolves to whether it was removed. */
   remove: (id: string) => Promise<boolean>
+  /** Orders the views at once and on the server; resolves to false if the order is put back. */
+  reorder: (ids: string[]) => Promise<boolean>
 }
+
+/** The kind of the last action that can be taken back. */
+export type SavedViewUndoKind = 'switch' | 'discard' | 'save' | 'delete'
 
 /** The saved-view controls a page hands to its toolbar. */
 export interface SavedViewControls<TItem extends { id: string; name: string }> {
@@ -106,16 +121,34 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   notice: SavedViewsNotice
   /** Whether the page can be stored as a view now, for example not while it has no columns. */
   canSave: boolean
-  /** Shows the view with the id; an empty id chooses no view and resets all settings. */
+  /** The last action that can be taken back; the name is empty when no view was chosen. */
+  undo: { kind: SavedViewUndoKind; name: string } | null
+  /** Shows a view, or none for an empty id; asks first when there are unsaved changes. */
   onApply: (id: string) => void
+  /** The view with unsaved changes while the user is asked about them before a switch. */
+  switchQuestion: { name: string } | null
+  /** Saves the changes, then shows the view that was asked for. */
+  onSaveAndSwitch: () => Promise<void>
+  /** Shows the view that was asked for and drops the changes. */
+  onDiscardAndSwitch: () => void
+  /** Cancels the switch. */
+  onStay: () => void
+  /** Drops the changes to the chosen view. */
+  onDiscard: () => void
   /** Stores the current state as a new view and selects it; resolves to whether it was stored. */
   onCreate: (name: string) => Promise<boolean>
   /** Stores a copy of the selected view and selects the copy; resolves to whether it was stored. */
   onCopy: () => Promise<boolean>
-  /** Replaces the selected view with the current state and the name; resolves to whether it was. */
-  onSave: (name: string) => Promise<boolean>
+  /** Replaces the selected view with the current state. */
+  onSave: () => Promise<boolean>
+  /** Renames the selected view and keeps what it stores. */
+  onRename: (name: string) => Promise<boolean>
   /** Deletes the selected view; resolves to whether it was deleted. */
   onDelete: () => Promise<boolean>
+  /** Puts the views in the order of the ids; resolves to whether it was stored. */
+  onReorder: (ids: string[]) => Promise<boolean>
+  onUndo: () => Promise<void>
+  onDismissUndo: () => void
   onRetry: () => void
 }
 
@@ -158,6 +191,11 @@ function hasRule(errors: readonly unknown[], rule: string) {
   return errors.some((error) => (error as ErrorWithExtensions).extensions?.rule === rule)
 }
 
+function inOrderOf(views: readonly ServerView[], ids: readonly string[]) {
+  const place = ({ id }: ServerView) => (ids.includes(id) ? ids.indexOf(id) : ids.length)
+  return [...views].sort((left, right) => place(left) - place(right))
+}
+
 function relayErrorsOf(error: Error) {
   const source = (error as { source?: { errors?: ErrorWithExtensions[] } }).source
   return source?.errors ?? []
@@ -185,6 +223,12 @@ export function useSavedViews<TView>(
     useMutation<useSavedViewsUpdateMutation>(updateSavedViewMutation)
   const [commitDelete, isDeleting] =
     useMutation<useSavedViewsDeleteMutation>(deleteSavedViewMutation)
+  const [commitReorder] = useMutation<useSavedViewsReorderMutation>(reorderSavedViewsMutation)
+  const ordering = useRef({
+    confirmed: [] as string[],
+    pending: 0,
+    sent: Promise.resolve(true),
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -217,8 +261,7 @@ export function useSavedViews<TView>(
     () =>
       (status === 'ready' ? (loaded?.views ?? []) : []).flatMap(
         (view): StoredSavedView<TView>[] => {
-          if (view.version !== codec.version) return []
-          const parsed = codec.parse(view.data)
+          const parsed = codec.parse(view.data, view.version)
           return parsed === null ? [] : [{ ...parsed, id: view.id, name: view.name }]
         },
       ),
@@ -337,6 +380,46 @@ export function useSavedViews<TView>(
     [commitDelete],
   )
 
+  const showOrder = useCallback(
+    (ids: readonly string[]) =>
+      setLoaded((current) =>
+        current ? { ...current, views: inOrderOf(current.views, ids) } : current,
+      ),
+    [],
+  )
+
+  const reorder = useCallback(
+    (ids: string[]) => {
+      const state = ordering.current
+      if (state.pending === 0) state.confirmed = loaded?.views.map(({ id }) => id) ?? []
+      state.pending++
+      setNotice(null)
+      setChangeError(null)
+      showOrder(ids)
+      const send = () =>
+        new Promise<boolean>((resolve) => {
+          const finish = (stored: boolean) => {
+            state.pending--
+            if (stored) {
+              state.confirmed = ids
+            } else if (state.pending === 0) {
+              showOrder(state.confirmed)
+              setChangeError('reorder')
+            }
+            resolve(stored)
+          }
+          commitReorder({
+            variables: { scope, ids },
+            onCompleted: (_, errors) => finish(!errors?.length),
+            onError: () => finish(false),
+          })
+        })
+      state.sent = state.sent.then(send)
+      return state.sent
+    },
+    [commitReorder, loaded, scope, showOrder],
+  )
+
   return {
     status,
     items,
@@ -347,5 +430,6 @@ export function useSavedViews<TView>(
     save,
     update,
     remove,
+    reorder,
   }
 }

@@ -1,0 +1,758 @@
+[
+  {
+    "germanName": "42 Tage",
+    "englishName": "42 days",
+    "data": {
+      "filters": {
+        "period": "42d",
+        "grouping": "day",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  },
+  {
+    "germanName": "YTD",
+    "englishName": "YTD",
+    "data": {
+      "filters": {
+        "period": "ytd",
+        "grouping": "week",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  },
+  {
+    "germanName": "1. Halbjahr",
+    "englishName": "First half",
+    "data": {
+      "filters": {
+        "period": "firstHalf",
+        "grouping": "week",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  },
+  {
+    "germanName": "2. Halbjahr",
+    "englishName": "Second half",
+    "data": {
+      "filters": {
+        "period": "secondHalf",
+        "grouping": "week",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  },
+  {
+    "germanName": "Ganzes Jahr",
+    "englishName": "Full year",
+    "data": {
+      "filters": {
+        "period": "fullYear",
+        "grouping": "month",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  },
+  {
+    "germanName": "Alle Daten",
+    "englishName": "All data",
+    "data": {
+      "filters": {
+        "period": "all",
+        "grouping": "year",
+        "typeIds": [],
+        "tagIds": [],
+        "layout": "columns"
+      },
+      "sort": [],
+      "columns": [
+        {
+          "colId": "period",
+          "width": 150,
+          "hide": false,
+          "pinned": "left"
+        },
+        {
+          "colId": "count",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "hours",
+          "width": 100,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "distance",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "elevationGain",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "tss",
+          "width": 90,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "speed",
+          "width": 110,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "weight",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "bodyFat",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "muscle",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "water",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "bone",
+          "width": 120,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "ctl",
+          "width": 120,
+          "hide": false,
+          "pinned": null
+        },
+        {
+          "colId": "atl",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "tsb",
+          "width": 100,
+          "hide": true,
+          "pinned": null
+        },
+        {
+          "colId": "events",
+          "width": 240,
+          "hide": false,
+          "pinned": null
+        }
+      ],
+      "extra": {
+        "charts": [
+          {
+            "id": "chart-1",
+            "open": true,
+            "metrics": [
+              "track.distance"
+            ],
+            "kinds": {},
+            "showEvents": true
+          }
+        ],
+        "tableWidth": 40
+      }
+    }
+  }
+]

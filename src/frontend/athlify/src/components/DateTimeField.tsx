@@ -48,7 +48,6 @@ export function DateTimeField({
           value={date}
           onChange={(next) => onChange(joinDateTime(next, time))}
           invalid={!!error}
-          portalled={false}
         />
         <Field.Item value="time">
           <TimeField

@@ -60,8 +60,6 @@ export function EquipmentFields({
         value={values[field]}
         onChange={(value) => onChange(field, value)}
         invalid={!!errors[field]}
-        portalled={false}
-        floating
       />
       {dateHints && <Field.HelperText srOnly>{dateHints[field]}</Field.HelperText>}
       <Field.ErrorText>{errors[field]}</Field.ErrorText>

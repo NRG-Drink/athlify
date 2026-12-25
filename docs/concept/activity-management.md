@@ -14,7 +14,9 @@ has only been tested against a local stand-in.
   screens it also shows average heart rate, effort, mood, wind, gadgets and
   tags (as chips). The source is not a column. Missing values are shown as
   "—", never as 0. Users can search names and descriptions and filter by an inclusive
-  date range or year-to-date from the controls above the grid. Each bound of
+  date range from the view bar above the grid. The range starts
+  as the last 7 days (`now-7d` to open end); clearing the start shows every
+  activity, and a bound cannot be chosen in the future. Each bound of
   the date range and each date column filter takes either a fixed date or a
   relative date such as `now-30d/d` (see the glossary), which is resolved
   each time the list is loaded. Column filters
@@ -32,9 +34,9 @@ has only been tested against a local stand-in.
 - Saved views store the URL-backed filters and sort order together with column
   order, visibility, width and pinning on the server, per user, so they are
   available on every device. Reset Filters
-  clears filters while keeping the current sort and column layout. Reset Table
-  clears filters, restores the default sort and column layout, and leaves saved
-  views intact. The grid loads further cursor pages automatically when the user
+  clears the filters while keeping the time range, the current sort and the column
+  layout. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
+  saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
 - A user can temporarily pin multiple activities above the filtered results.
   Newly created activities are pinned while the server refreshes the sorted and
@@ -134,7 +136,7 @@ The values of a merged activity and **Reset to originals** are defined in the
 - **Merge column.** One `Merge` column holds the checkbox of every row and, on
   a merged activity, the button that opens its originals. The column is
   filterable (merged, not merged). Users who do not merge hide the column in
-  the column picker; the `Merge (n)` button is hidden with it and ticked rows
+  the display settings; the `Merge (n)` button is hidden with it and ticked rows
   are cleared.
 - **Create.** With at least two rows ticked in the merge column, `Merge (n)`
   opens a preview of the merged activity (start, duration, elapsed time,

@@ -4,46 +4,38 @@ import type { ChartGrouping } from '../../lib/aggregate'
 import { parseChartKinds } from '../dashboard/dashboardPreferences'
 import type { ChartKind } from '../dashboard/dashboardMetrics'
 import { bodyStatsMetrics, type BodyStatsMetricKey } from './bodyStatsMetrics'
+import { readStored, writeStored } from '../../lib/browserStorage'
+import { asRecord, parseJson } from '../../lib/json'
 
-export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodystats.preferences.v1'
+export const BODY_STATS_PREFERENCES_STORAGE_KEY = 'athlify.bodyStats.preferences.v1'
+export const BODY_STATS_EXTRA_STORAGE_KEY = 'athlify.bodyStats.extra.v1'
 
-/**
- * Page choices that the browser remembers; filters stay in the URL so a link reproduces a view.
- * The metrics of the chart are not among them: they belong to the account (see
- * `useBodyStatsChartMetrics`).
- */
-export interface BodyStatsPreferences {
-  /** Whether the filter and view panel above the chart is expanded; null while the user has not chosen. */
-  controlsOpen: boolean | null
+/** What the browser remembers about the page itself; no saved view holds it. */
+export interface BodyStatsPagePreferences {
   /** Whether the chart panel is expanded. */
   chartOpen: boolean
+}
+
+/** The chart's display settings of a view; the chart metrics belong to the account. */
+export interface BodyStatsViewExtra {
   /** Chart type the user picked per metric id (`body.<key>`); metrics without an entry use their default. */
   chartKinds: Record<string, ChartKind>
   /** The grouping the user picked for the chart; null lets the span decide. */
   chartGrouping: ChartGrouping | null
 }
 
-export const defaultBodyStatsPreferences: BodyStatsPreferences = {
-  controlsOpen: null,
-  chartOpen: true,
-  chartKinds: {},
-  chartGrouping: null,
+export type BodyStatsPreferences = BodyStatsPagePreferences & BodyStatsViewExtra
+
+export function parseBodyStatsPreferences(raw: string | null): BodyStatsPagePreferences {
+  const { chartOpen } = asRecord(parseJson(raw))
+  return { chartOpen: typeof chartOpen === 'boolean' ? chartOpen : true }
 }
 
-export function parseBodyStatsPreferences(raw: string | null): BodyStatsPreferences {
-  if (!raw) return defaultBodyStatsPreferences
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (typeof value !== 'object' || value === null) return defaultBodyStatsPreferences
-    const { controlsOpen, chartOpen, chartKinds, chartGrouping } = value as Record<string, unknown>
-    return {
-      controlsOpen: typeof controlsOpen === 'boolean' ? controlsOpen : null,
-      chartOpen: typeof chartOpen === 'boolean' ? chartOpen : defaultBodyStatsPreferences.chartOpen,
-      chartKinds: parseChartKinds(chartKinds),
-      chartGrouping: chartGroupings.find((grouping) => grouping === chartGrouping) ?? null,
-    }
-  } catch {
-    return defaultBodyStatsPreferences
+export function parseBodyStatsExtra(raw: string | null): BodyStatsViewExtra {
+  const { chartKinds, chartGrouping } = asRecord(parseJson(raw))
+  return {
+    chartKinds: parseChartKinds(chartKinds),
+    chartGrouping: chartGroupings.find((grouping) => grouping === chartGrouping) ?? null,
   }
 }
 
@@ -72,28 +64,27 @@ export function readLegacyMetric(): BodyStatsMetricKey | undefined {
 }
 
 function readPreferences(): BodyStatsPreferences {
-  try {
-    return parseBodyStatsPreferences(
-      window.localStorage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY),
-    )
-  } catch (error) {
-    console.error('Could not restore Body-Stats preferences.', error)
-    return defaultBodyStatsPreferences
+  const failureMessage = 'Could not restore Body-Stats preferences.'
+  return {
+    ...parseBodyStatsPreferences(readStored(BODY_STATS_PREFERENCES_STORAGE_KEY, failureMessage)),
+    ...parseBodyStatsExtra(readStored(BODY_STATS_EXTRA_STORAGE_KEY, failureMessage)),
   }
 }
 
-/** The remembered page choices and a setter that stores a change at once. */
 export function useBodyStatsPreferences() {
   const [preferences, setPreferences] = useState(readPreferences)
 
   const updatePreferences = useCallback((change: Partial<BodyStatsPreferences>) => {
     setPreferences((current) => {
       const next = { ...current, ...change }
-      try {
-        window.localStorage.setItem(BODY_STATS_PREFERENCES_STORAGE_KEY, JSON.stringify(next))
-      } catch (error) {
-        console.error('Could not save Body-Stats preferences.', error)
-      }
+      const { chartOpen, chartKinds, chartGrouping } = next
+      const failureMessage = 'Could not save Body-Stats preferences.'
+      writeStored(BODY_STATS_PREFERENCES_STORAGE_KEY, JSON.stringify({ chartOpen }), failureMessage)
+      writeStored(
+        BODY_STATS_EXTRA_STORAGE_KEY,
+        JSON.stringify({ chartKinds, chartGrouping }),
+        failureMessage,
+      )
       return next
     })
   }, [])

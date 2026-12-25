@@ -19,8 +19,8 @@ type View = { search: string }
 
 const codec: SavedViewCodec<View> = {
   version: 2,
-  parse: (data) =>
-    typeof (data as { search?: unknown })?.search === 'string'
+  parse: (data, version) =>
+    version === 2 && typeof (data as { search?: unknown })?.search === 'string'
       ? { search: (data as View).search }
       : null,
   serialize: ({ search }) => ({ search }),

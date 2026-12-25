@@ -27,6 +27,7 @@ considered before creating a frontend-specific ADR.
 | [ADR-024](ADR-024-chakra-only-styling.md) | Chakra UI is the only styling system | Proposed |
 | [ADR-025](ADR-025-grid-keyboard-model.md) | Editable grid cells share one keyboard model and one editor frame | Proposed |
 | [ADR-031](ADR-031-installable-app-shell-without-offline-data.md) | Installable app shell without offline data | Proposed |
+| [ADR-033](ADR-033-view-bar-and-page-action-slots.md) | One view bar for data pages, with page actions placed by portal | Proposed |
 
 The API style is a shared decision; see
 [shared ADR-001](../../adr/ADR-001-graphql-api-contract.md), and the

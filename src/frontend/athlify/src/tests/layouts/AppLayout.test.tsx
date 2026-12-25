@@ -44,6 +44,20 @@ describe('AppLayout', () => {
     expect(document.title).toBe('Events · Athlify')
   })
 
+  test('the header names the current page for narrow screens', async () => {
+    renderRoute(paths.events)
+    await screen.findByRole('heading', { level: 1, name: 'Events' })
+    const banner = within(screen.getByRole('banner'))
+    expect(banner.getByText('Events', { selector: 'p' })).toBeInTheDocument()
+  })
+
+  test('a page outside the navigation gets no page name in the header', async () => {
+    renderRoute(paths.settings)
+    await screen.findByRole('heading', { level: 1, name: 'Einstellungen' })
+    const banner = within(screen.getByRole('banner'))
+    expect(banner.queryByText('Einstellungen', { selector: 'p' })).not.toBeInTheDocument()
+  })
+
   test('brand link is named only by its wordmark and leads to the Dashboard', async () => {
     renderRoute(paths.garage)
     await screen.findByRole('heading', { level: 1 })

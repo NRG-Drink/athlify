@@ -1,6 +1,6 @@
 import { Button, Dialog, Portal } from '@chakra-ui/react'
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCancelFocus } from './useCancelFocus'
 
 export interface ConfirmDialogProps {
   open: boolean
@@ -29,15 +29,7 @@ export function ConfirmDialog({
   finalFocusEl,
 }: ConfirmDialogProps) {
   const { t } = useTranslation()
-  const cancelRef = useRef<HTMLButtonElement>(null)
-
-  // `initialFocusEl` below covers browsers; focusing explicitly keeps the safe default where the
-  // focus trap cannot tell that the button is tabbable (for example jsdom).
-  useEffect(() => {
-    if (!open) return
-    const frame = requestAnimationFrame(() => cancelRef.current?.focus())
-    return () => cancelAnimationFrame(frame)
-  }, [open])
+  const cancelRef = useCancelFocus(open)
 
   return (
     <Dialog.Root

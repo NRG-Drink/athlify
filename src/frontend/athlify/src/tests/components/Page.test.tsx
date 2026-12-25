@@ -22,6 +22,17 @@ describe('Page', () => {
     expect(document.title).toBe('Garage · Athlify')
   })
 
+  test('a hidden title keeps the heading and the document title, and shows the actions', () => {
+    renderPage(
+      <Page title="Garage" hideTitle actions={<button type="button">Neu</button>}>
+        <p>content</p>
+      </Page>,
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Garage' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Neu' })).toBeInTheDocument()
+    expect(document.title).toBe('Garage · Athlify')
+  })
+
   test('loading shows a status and hides children', () => {
     renderPage(
       <Page title="Garage" status="loading">

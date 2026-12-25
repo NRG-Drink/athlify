@@ -1,9 +1,11 @@
 import { Box, Text } from '@chakra-ui/react'
 import type { GridApi } from 'ag-grid-community'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LuCalendarDays } from 'react-icons/lu'
 import { graphql, useMutation, useRelayEnvironment } from 'react-relay'
 import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
+import { GridEmptyHint } from '../../components/ag-grid/GridEmptyHint'
 import { GridToolbar } from '../../components/ag-grid/GridToolbar'
 import { InfiniteAgGridTable } from '../../components/ag-grid/InfiniteAgGridTable'
 import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChange'
@@ -12,6 +14,7 @@ import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumn
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
 import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
 import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { toaster } from '../../components/ui/toaster'
 import { useFormat } from '../../i18n/useFormat'
 import { equipmentLabel } from '../../lib/equipment'
@@ -23,6 +26,7 @@ import type { EventsGridUpdateMutation } from './__generated__/EventsGridUpdateM
 import { EventsDataSource } from './EventsDataSource'
 import {
   createEventsColumnDefs,
+  formatEventDate,
   type EventTagRecord,
   type EventTypeRecord,
 } from './EventsGridColumns'
@@ -30,7 +34,6 @@ import { defaultOrder, getGridQuery } from './EventsGridQuery'
 import { copyEventRow, type EventsRow } from './EventsGridTypes'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
-  eventsColumnIds,
   parseEventsColumnState,
   serializeEventsColumnState,
   type EventsColumnState,
@@ -55,6 +58,10 @@ type EventsGridProps = {
   isCreatingTag: boolean
   onColumnStateChange: (columns: EventsColumnState[]) => void
   onGridStateChange: (filters: EventsFilterModel, sort: EventsSortModel) => void
+  /** Whether filters can be the reason that nothing is shown. */
+  filtered: boolean
+  onShowAll: () => void
+  onAddedOrRemoved: () => void
 }
 
 const pageQuery = graphql`
@@ -133,8 +140,6 @@ const createMutation = graphql`
   }
 `
 
-const eventsToolbarColumnIds = eventsColumnIds.filter((column) => column !== 'delete')
-
 type UpdatedEvent = NonNullable<EventsGridUpdateMutation['response']['updateEvent']>
 
 export function EventsGrid({
@@ -152,6 +157,9 @@ export function EventsGrid({
   isCreatingTag,
   onColumnStateChange,
   onGridStateChange,
+  filtered,
+  onShowAll,
+  onAddedOrRemoved,
 }: EventsGridProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -161,6 +169,9 @@ export function EventsGrid({
   const [loadFailed, setLoadFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [resultCount, setResultCount] = useState<number | null>(null)
+  const [deleting, setDeleting] = useState<EventsRow | null>(null)
+  const deleted = useRef(false)
+  const countRef = useRef<HTMLParagraphElement>(null)
   const [gridApi, setGridApi] = useState<GridApi<EventsRow> | null>(null)
   const {
     rows: pinnedRows,
@@ -211,17 +222,18 @@ export function EventsGrid({
   )
   const { isUpdating, onCellValueChanged } = useEventsCellEdit(onEventUpdated)
 
-  const { visibleColumns, persistColumnState, restoreColumnState, setColumnVisible } =
-    useGridColumnPreferences<EventsRow, EventsColumnState>({
-      gridApi,
-      columnIds: eventsColumnIds,
-      storageKey: EVENTS_COLUMN_STORAGE_KEY,
-      storageLabel: 'My Events',
-      columnState,
-      parse: parseEventsColumnState,
-      serialize: serializeEventsColumnState,
-      onColumnStateChange,
-    })
+  const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
+    EventsRow,
+    EventsColumnState
+  >({
+    gridApi,
+    storageKey: EVENTS_COLUMN_STORAGE_KEY,
+    storageLabel: 'My Events',
+    columnState,
+    parse: parseEventsColumnState,
+    serialize: serializeEventsColumnState,
+    onColumnStateChange,
+  })
 
   const { applyUrlState, isApplyingUrlState } = useGridUrlSync<EventsRow>({
     gridApi,
@@ -231,26 +243,30 @@ export function EventsGrid({
     onReset: persistColumnState,
   })
 
-  const deleteEvent = useCallback(
-    (id: string) => {
-      commitDelete({
-        variables: { id },
-        onCompleted: (_response, errors) => {
-          if (errors?.length) {
-            toaster.create({ type: 'error', title: t('events.delete.failed') })
-            return
-          }
-          removePinned(id)
-          reloadRows()
-          toaster.create({ type: 'success', title: t('events.delete.success') })
-        },
-        onError: () => {
+  const confirmDelete = useCallback(() => {
+    if (!deleting) return
+    const { id } = deleting
+    deleted.current = false
+    commitDelete({
+      variables: { id },
+      onCompleted: (_response, errors) => {
+        setDeleting(null)
+        if (errors?.length) {
           toaster.create({ type: 'error', title: t('events.delete.failed') })
-        },
-      })
-    },
-    [commitDelete, removePinned, reloadRows, t],
-  )
+          return
+        }
+        deleted.current = true
+        removePinned(id)
+        reloadRows()
+        onAddedOrRemoved()
+        toaster.create({ type: 'success', title: t('events.delete.success') })
+      },
+      onError: () => {
+        setDeleting(null)
+        toaster.create({ type: 'error', title: t('events.delete.failed') })
+      },
+    })
+  }, [deleting, commitDelete, removePinned, reloadRows, onAddedOrRemoved, t])
 
   const createEvent = useCallback(() => {
     commitCreate({
@@ -273,13 +289,14 @@ export function EventsGrid({
         }
         addPinned(response.createEvent)
         reloadRows()
+        onAddedOrRemoved()
         toaster.create({ type: 'success', title: t('events.add.success') })
       },
       onError: () => {
         toaster.create({ type: 'error', title: t('events.add.failed') })
       },
     })
-  }, [commitCreate, addPinned, reloadRows, t])
+  }, [commitCreate, addPinned, reloadRows, onAddedOrRemoved, t])
 
   const columnDefs = useMemo(
     () =>
@@ -290,7 +307,7 @@ export function EventsGrid({
         isDeleting,
         isUpdating,
         pinnedEventIds: pinnedIds,
-        onDelete: deleteEvent,
+        onDelete: setDeleting,
         onTogglePin: togglePinned,
         types,
         onCreateType,
@@ -301,7 +318,6 @@ export function EventsGrid({
         isCreatingTag,
       }),
     [
-      deleteEvent,
       format.date,
       isCreatingTag,
       isCreatingType,
@@ -335,15 +351,14 @@ export function EventsGrid({
       )}
       <GridToolbar
         namespace="events"
-        columnIds={eventsToolbarColumnIds}
+        countRef={countRef}
         resultCount={resultCount}
         isCreating={isCreating}
-        visibleColumns={visibleColumns}
         onCreate={createEvent}
-        onColumnVisibleChange={setColumnVisible}
       />
       <FullWidthBleed page="events">
         <InfiniteAgGridTable<EventsRow>
+          fillViewport
           ariaLabel={t('events.table.caption')}
           localeNamespace="events"
           datasource={datasource}
@@ -351,6 +366,16 @@ export function EventsGrid({
           columnDefs={columnDefs}
           loading={loading}
           pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
+          emptyHint={
+            <GridEmptyHint
+              namespace="events"
+              icon={LuCalendarDays}
+              filtered={filtered}
+              onShowAll={onShowAll}
+              onCreate={createEvent}
+              isCreating={isCreating}
+            />
+          }
           onGridReady={({ api }) => {
             setGridApi(api)
             restoreColumnState(api)
@@ -372,6 +397,27 @@ export function EventsGrid({
           }}
         />
       </FullWidthBleed>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (open) return
+          deleted.current = false
+          setDeleting(null)
+        }}
+        title={t('events.delete.title')}
+        description={
+          deleting
+            ? t('events.delete.description', {
+                name: deleting.name,
+                date: formatEventDate(deleting.startDate, format.date, t('events.emptyValue')),
+              })
+            : ''
+        }
+        confirmLabel={t('events.delete.confirm')}
+        busy={isDeleting}
+        onConfirm={confirmDelete}
+        finalFocusEl={() => (deleted.current ? countRef.current : null)}
+      />
     </Box>
   )
 }

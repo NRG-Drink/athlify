@@ -240,6 +240,8 @@ type Mutation {
   deleteSavedView(id: ID!): ID @cost(weight: "10")
   updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
     @cost(weight: "10")
+  reorderSavedViews(scope: SavedViewScope!, ids: [ID!]!): [SavedView!]!
+    @cost(weight: "10")
   restoreInitialTagsAndTypes: Boolean! @cost(weight: "10")
   createTag(tag: TagInput!): Tag! @cost(weight: "10")
   updateTag(id: ID!, tag: TagInput!): Tag @cost(weight: "10")

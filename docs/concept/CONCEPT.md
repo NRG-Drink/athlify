@@ -89,6 +89,8 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 
 ## 3. Functional project scope
 
+Dashboard, Activities, Body-Stats and Events share the same controls above the data. The saved views of the page have a line of their own, so that one click shows a view; the keys 1 to 9 do the same and can be switched off. The user decides the order of the views. Views that do not fit in the line are in a list behind an arrow, where views are also moved, renamed, copied and deleted. A switch away from a view with unsaved changes asks whether to save or discard them. Saving and deleting can be undone, and so can discarding the changes without switching. Below the line, the time range, the filters and the display settings (for example the columns) each name their current value and open their settings; on a phone they sit at the bottom of the screen, within reach of the thumb. These pages show no title of their own, so that the data starts directly under the navigation. Activities, Body-Stats and Events start with the last 7 days, so that the time range is never blank; clearing its start shows everything. A date of the time range cannot be chosen in the future.
+
 ### 3.1 Login and user account
 
 The login page is the application's entry point. A user can log in with a
@@ -117,7 +119,7 @@ The Dashboard is the central view after login. It shows an understandable summar
 
 The three metric groups are displayed as visually distinct Dashboard areas. Charts should make trends over time easy to understand. The Dashboard can be filtered by the following criteria:
 
-- Period (last 42 days, year to date, first half, second half or full year of the current year) or freely selectable date range.
+- Time range: a start and an end date that the user chooses freely. Rolling periods (last 42 days, year to date, first half, second half or full year of the current year, all data) come with saved views, not as buttons of the filter.
 - Activity tags.
 - Activity type, one or more of the user's own types.
 - Bicycle used.
@@ -128,7 +130,9 @@ The Dashboard groups its data by day, week, month or year and lists the grouped 
 
 In Compare mode the Dashboard shows two panels side by side: Range B, the comparison range, on the left and Range A, the selected period or date range, on the right. Range B is either the same period last year or the previous period of the same length, so both ranges cover the same number of days; a range without a start date has no comparison. Each panel shows the charts with the selected Track, Fitness and Body Metrics and their Events and the overview table for its own range. Both panels use the same grouping and the same activity type and tag filters, and matching charts share one value scale per unit so that the ranges are directly comparable. Each panel shows its own empty state when its range holds no data. Matching parts of the two panels always have the same height, so the charts stay side by side. On wide screens the panels use up to twice the normal content width, while the filters keep the normal width; on narrow screens the panels are stacked with Range B first. The Compare mode and Range B are part of the URL and are saved in Presets.
 
-The Dashboard offers two layouts, chosen in the filters: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the chart stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
+The Dashboard offers two layouts, chosen in the display settings: side by side (the default) and stacked. Side by side shows each range as a column as described above. Stacked shows each range as a row, with the overview table on the left and the chart stacked on the right, so a period reads along one line; Range A is the top row and Range B the row below it, and in Compare mode the table of each row is titled with the row's dates instead of "Aggregated data". The stacked layout is also available without Compare mode. A divider between table and charts sets the width of the table for every row at once and is remembered in the browser; when the table is collapsed, the charts take the whole row. On narrow screens the table is placed above the charts in each row. Hover highlighting, the shared value scales and the synced tables work the same in both layouts, and the chosen layout is part of the URL and is saved in Presets.
+
+The user can keep a Dashboard as a saved view and return to it with one choice. Such a view (also called a preset) holds the filters, the grouping, the comparison and layout, the sort of the overview table, its columns, the charts and the table width; choosing no view returns all of them to their defaults. A link carries the filters, comparison, layout and sort, but not the columns, charts or table width, which stay as the reader has them. A new account starts with six such views, one per rolling period, which the user can change or delete.
 
 ### 3.3 Activity management
 
@@ -342,11 +346,12 @@ legend, tooltip, axes and colours; each measurement can be drawn as bars, a
 line or an area. Measurements with different units get their own axes. The
 chart draws exactly the measurements the history grid lists, so it follows the
 grid's filters, and groups them by day, week, month or year depending on
-the span, showing the mean of each period; the chart title names the grouping in use (for example "Chart (Week)"), an info popover explains it together with the rule (up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year; the user can choose another grouping for the chart, which the browser remembers; a link and a saved view carry it, too), and the history grid has a Period column that shows the period each
+the span, showing the mean of each period; the chart title names the grouping in use (for example "Chart (Week)"), an info popover explains it together with the rule (up to 30 days by hour, up to 90 days by day, up to 2 years by week, up to 10 years by month, longer by year; the user can choose another grouping for the chart, which the browser remembers and a saved view stores), and the history grid has a Period column that shows the period each
 measurement belongs to. The selected measurements belong to
-the account and follow the user to every browser; a `metric` URL parameter
-(one measurement or a comma-separated list) shows a chosen selection for that
-link only. A saved view also stores the chart selection (measurements and
+the account and follow the user to every browser. A link does not carry the
+chart selection; links made earlier with a `metric` or `chartGrouping`
+parameter still show that selection until the user chooses another. A saved
+view also stores the chart selection (measurements and
 chart types), so applying a view restores filters and chart together; views
 saved earlier leave the chart as it is. The chart and the history grid are
 linked like on the Dashboard: pointing at a period in the chart highlights the
@@ -359,8 +364,8 @@ and order are kept in the URL, and a view (filters, order and column layout)
 can be saved in the browser and applied again. Columns can be shown, hidden,
 resized, moved and pinned, and rows can be pinned above the results. Values
 and the note are edited directly in their cells; deleting asks for
-confirmation. The button for a new measurement sits next to the grid's result
-count; it saves a measurement at once, with the latest known values and no
+confirmation. The button for a new measurement is the page's primary action in
+the view bar; it saves a measurement at once, with the latest known values and no
 note, and pins it above the results so the user can fill in the cells. Body-Stats are private data and are available only
 within the owning user's personal context. The final list of supported
 measurements may be extended, but any additional values must remain consistent
@@ -386,7 +391,10 @@ Each Event contains:
   that crashed). Deleting the equipment keeps the Event and clears the link;
   deactivating it keeps the link.
 
-Events can be created, viewed, updated and deleted by their owner. They remain
+Events can be created, viewed, updated and deleted by their owner; deleting
+asks for confirmation and names the Event and its start date. A time range on
+the Events page shows every Event that overlaps it, as on the Dashboard; an Event
+without an end date counts on its start date. They remain
 associated with the owning user's personal context and are shown in
 chronological order on the Events page. Relevant Events are also included in
 the Dashboard timeline so that users can interpret activity and training
@@ -536,9 +544,8 @@ The wireframes show the domain views of the application. They do not prescribe a
 │                         | Events                    │
 │ (▲3: due maintenance cycles, hidden at zero)       │
 ├────────────────────────────────────────────────────┤
-│ Filter: [Period] [Tags] [Activity types] [Bicycle]  │
-│ Compare: [Off] [Last year] [Previous]              │
-│ Layout: [Side by side] [Stacked]                   │
+│ [View 1] [View 2] [View 3] [▾] [+]                 │
+│ [Time range] [Filter] [Display]                    │
 ├────────────────────────────────────────────────────┤
 │ TRACK METRICS                                      │
 │ [Distance] [Time] [Elevation] [Speed]              │
@@ -569,7 +576,7 @@ The wireframes show the domain views of the application. They do not prescribe a
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ Activities     [Filters] [Views] [Reset] [Columns] [+]   │
+│ [View][Time range][Filter][Display] [Table|Calendar] [+] │
 ├──────────────────────────────────────────────────────────┤
 │ Date       Type      Duration   Distance   Bicycle  ...   │
 │ 24.07.26   Road      1:15       42         Road bike ...  │
@@ -612,7 +619,9 @@ The calendar view is a separate page next to the Activities table, reachable thr
 
 ```text
 ┌──────────────────────────────┐  ┌──────────────────────────────┐
-│ Body-Stats          [+ New]  │  │ Events              [+ New]  │
+│ Body-Stats                   │  │ Events                       │
+├──────────────────────────────┤  ├──────────────────────────────┤
+│ [View][Time range][Filter][+]│  │ [View][Time range][Filter][+]│
 ├──────────────────────────────┤  ├──────────────────────────────┤
 │ Date    Weight   Body fat    │  │ Date    Type       Title       │
 │ 01.08.  75.4 kg  15.2 %     │  │ 15.07.  Accident   Fall        │

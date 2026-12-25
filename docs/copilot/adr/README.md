@@ -27,6 +27,7 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-027](ADR-027-activity-types-as-user-records.md) | Activity and Event types are per-user records and optional (supersedes the type parts of ADR-010) | Proposed |
 | [ADR-029](ADR-029-playwright-end-to-end-tests.md) | Playwright runs a small end-to-end suite against the Compose stack | Accepted |
 | [ADR-030](ADR-030-equipment-totals-from-linked-activities.md) | Equipment totals count only linked activities; mounting pre-fills activities (supersedes the inheritance rule of ADR-016) | Proposed |
+| [ADR-032](ADR-032-one-view-envelope-and-three-state-layers.md) | One saved-view envelope and three state layers for all data pages (extends ADR-018 and ADR-019) | Proposed |
 | [ADR-034](ADR-034-starlight-help-site-on-github-pages.md) | The user help is a Starlight site in `help/`, published to GitHub Pages | Proposed |
 
 ## When to create an ADR

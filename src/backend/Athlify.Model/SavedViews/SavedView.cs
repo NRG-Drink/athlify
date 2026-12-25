@@ -19,4 +19,10 @@ public sealed class SavedView : Entity, IOwned
 
     /// <summary>The view as a JSON object, stored as <c>jsonb</c>; the backend does not read its fields.</summary>
     public string Data { get; set; } = "{}";
+
+    /// <summary>The place in the user's own order of the scope; ties follow the creation date.</summary>
+    public int Position { get; set; }
+
+    public static IOrderedQueryable<SavedView> InUserOrder(IQueryable<SavedView> views)
+        => views.OrderBy(v => v.Position).ThenBy(v => v.CreatedAt).ThenBy(v => v.Id);
 }

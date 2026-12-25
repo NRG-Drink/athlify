@@ -702,6 +702,11 @@ namespace Athlify.Model.Database.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int>("Position")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("Scope")
                         .IsRequired()
                         .HasMaxLength(20)

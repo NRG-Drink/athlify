@@ -1,6 +1,9 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Api.Domain.SavedViews;
+using Athlify.Model.Database;
 using Athlify.Model.SavedViews;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using static Athlify.Api.Tests.SavedViews.SavedViewGraphQl;
 
 namespace Athlify.Api.Tests.SavedViews;
@@ -314,5 +317,117 @@ public class SavedViewTests : WebApiTestBase
         var update = await _graphQl.PostAsync(anonymous, UpdateMutation, new { id, input = _savedViewGraphQl.UpdateInput() });
 
         await Assert.That(_graphQl.ErrorCodes(update)).Contains(DomainGraphQLException.NotAuthenticatedCode);
+    }
+
+    [Test]
+    public async Task ViewsStoredBeforeTheOrderExistedStayInCreationOrder()
+    {
+        var client = await CreateUserClientAsync();
+        foreach (var name in new[] { "First", "Second", "Third" })
+        {
+            await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: name));
+        }
+
+        await ResetPositionsAsync();
+
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(client))).IsEqualTo("First,Second,Third");
+    }
+
+    [Test]
+    public async Task ReorderStoresTheOrderOfTheList()
+    {
+        var client = await CreateUserClientAsync();
+        var first = await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        var third = await SaveViewAsync(client, "Third");
+
+        var reordered = await _savedViewGraphQl.ReorderAsync(client, [third, first, second]);
+
+        await Assert.That(_savedViewGraphQl.Names(reordered)).IsEqualTo("Third,First,Second");
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(client))).IsEqualTo("Third,First,Second");
+    }
+
+    [Test]
+    public async Task ANewViewFollowsAReorderedList()
+    {
+        var client = await CreateUserClientAsync();
+        var first = await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        await _savedViewGraphQl.ReorderAsync(client, [second, first]);
+
+        await SaveViewAsync(client, "Third");
+
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(client))).IsEqualTo("Second,First,Third");
+    }
+
+    [Test]
+    public async Task SavingAnExistingViewAgainKeepsItsPlace()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveViewAsync(client, "First");
+        await SaveViewAsync(client, "Second");
+
+        await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: "First", data: new { query = "new" }));
+
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(client))).IsEqualTo("First,Second");
+    }
+
+    [Test]
+    public async Task ReorderPutsUnlistedViewsLastAndIgnoresRepeatedAndUnknownIds()
+    {
+        var client = await CreateUserClientAsync();
+        await SaveViewAsync(client, "First");
+        var second = await SaveViewAsync(client, "Second");
+        await SaveViewAsync(client, "Third");
+        var fourth = await SaveViewAsync(client, "Fourth");
+        var deleted = await SaveViewAsync(client, "Deleted");
+        await _graphQl.DataAsync(client, DeleteMutation, new { id = deleted });
+
+        var reordered = await _savedViewGraphQl.ReorderAsync(client, [fourth, deleted, second, fourth]);
+
+        await Assert.That(_savedViewGraphQl.Names(reordered)).IsEqualTo("Fourth,Second,First,Third");
+    }
+
+    [Test]
+    public async Task ReorderChangesNoViewOfAnotherUserOrScope()
+    {
+        var luca = await CreateUserClientAsync("luca@example.com");
+        var mia = await CreateUserClientAsync("mia@example.com");
+        var first = await SaveViewAsync(luca, "First");
+        var second = await SaveViewAsync(luca, "Second");
+        var weekly = (await _savedViewGraphQl.SaveAsync(luca, _savedViewGraphQl.Input(name: "Weekly", scope: "DASHBOARD"))).GetProperty("id").GetString();
+        await _savedViewGraphQl.SaveAsync(luca, _savedViewGraphQl.Input(name: "Monthly", scope: "DASHBOARD"));
+
+        var miasResult = await _savedViewGraphQl.ReorderAsync(mia, [second, first]);
+        await _savedViewGraphQl.ReorderAsync(luca, [weekly, second]);
+
+        await Assert.That(miasResult.Count).IsEqualTo(0);
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(luca))).IsEqualTo("Second,First");
+        await Assert.That(_savedViewGraphQl.Names(await _savedViewGraphQl.ListAsync(luca, "DASHBOARD"))).IsEqualTo("Weekly,Monthly");
+    }
+
+    [Test]
+    public async Task AnonymousReorderIsRejected()
+    {
+        var anonymous = Factory.CreateClient();
+
+        var reorder = await _graphQl.PostAsync(anonymous, ReorderMutation, new { scope = "EVENTS", ids = Array.Empty<string>() });
+
+        await Assert.That(_graphQl.ErrorCodes(reorder)).Contains(DomainGraphQLException.NotAuthenticatedCode);
+    }
+
+    private async Task<string?> SaveViewAsync(HttpClient client, string name)
+        => (await _savedViewGraphQl.SaveAsync(client, _savedViewGraphQl.Input(name: name))).GetProperty("id").GetString();
+
+    private async Task ResetPositionsAsync()
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
+        foreach (var view in await db.SavedViews.IgnoreQueryFilters().ToListAsync())
+        {
+            view.Position = 0;
+        }
+
+        await db.SaveChangesAsync();
     }
 }

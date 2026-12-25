@@ -11,9 +11,6 @@ public sealed partial class SavedViewQuery
         SavedViewScope scope,
         AthlifyDbContext db,
         CancellationToken cancellationToken)
-        => await db.SavedViews
-            .Where(v => v.Scope == scope)
-            .OrderBy(v => v.CreatedAt)
-            .ThenBy(v => v.Id)
+        => await SavedView.InUserOrder(db.SavedViews.Where(v => v.Scope == scope))
             .ToListAsync(cancellationToken);
 }

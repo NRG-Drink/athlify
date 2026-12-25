@@ -15,6 +15,7 @@ import {
   type ChartMetricGroup,
 } from './dashboardMetrics'
 import type { DashboardChartConfig } from './dashboardPreferences'
+import { neededBodyStatsFields } from './neededBodyStatsFields'
 import { buildChartSeries } from './dashboardSeries'
 import type { DashboardRangeResult } from './useDashboardRange'
 
@@ -85,10 +86,13 @@ export function DashboardChartCard({
       onChange({ metrics: selectedIds.filter((selected) => selected !== id) })
     }
   }
+  const awaitsValues = neededBodyStatsFields([config], []).some(
+    (field) => !result.loadedBodyFields.includes(field),
+  )
   const status =
     activities.status === 'failed' || bodyStats.status === 'failed'
       ? 'failed'
-      : activities.status === 'loading' || bodyStats.status === 'loading'
+      : activities.status === 'loading' || bodyStats.status === 'loading' || awaitsValues
         ? 'loading'
         : 'ready'
 

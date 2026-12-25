@@ -59,7 +59,5 @@ export function parseMetricKeys(raw: unknown): BodyStatsMetricKey[] {
 export const parseMetricParam = (raw: string | null): BodyStatsMetricKey[] =>
   parseMetricKeys(raw?.split(',').map((entry) => entry.trim()))
 
-export const metricParamOf = (keys: readonly BodyStatsMetricKey[]): string => keys.join(',')
-
 /** The chart metric id of a measurement, as the Dashboard registry names it. */
 export const chartMetricIdOf = (key: BodyStatsMetricKey): string => `body.${key}`

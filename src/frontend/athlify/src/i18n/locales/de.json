@@ -18,22 +18,7 @@
     "dashboard": {
       "loadFailed": "Das Dashboard konnte nicht geladen werden.",
       "filters": {
-        "preset": "Preset",
-        "presetChoose": "Kein Preset",
-        "presetName": "Name des Presets",
-        "presetDelete": "Löschen",
-        "presetModified": "geändert",
-        "presetUpdated": "Das Preset wurde gespeichert.",
-        "presetUpdateFailed": "Das Preset konnte nicht gespeichert werden.",
-        "presetNameTaken": "Ein Preset mit diesem Namen existiert bereits.",
-        "presetDuplicate": "Ein Preset mit diesem Namen existiert bereits.",
-        "presetLoading": "Presets werden geladen …",
-        "presetLoadFailed": "Die Presets konnten nicht geladen werden.",
-        "presetSaveFailed": "Das Preset konnte nicht gespeichert werden.",
-        "presetDeleteFailed": "Das Preset konnte nicht gelöscht werden.",
-        "presetLimitReached": "Es können höchstens {{max}} Presets gespeichert werden.",
         "reset": "Filter zurücksetzen",
-        "period": "Zeitraum",
         "periods": {
           "42d": "42 Tage",
           "ytd": "YTD",
@@ -59,24 +44,7 @@
           "columns": "Nebeneinander",
           "rows": "Untereinander"
         },
-        "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich.",
-        "presetCreate": "Neu",
-        "presetCreateTitle": "Neues Preset anlegen",
-        "presetCreateSubmit": "Anlegen",
-        "presetCopy": "Kopieren",
-        "presetSave": "Speichern",
-        "presetSaveDescription": "Die aktuellen Einstellungen ersetzen das gespeicherte Preset. Du kannst den Namen ändern.",
-        "presetSaveSubmit": "Überschreiben",
-        "presetDeleteTitle": "Preset löschen?",
-        "presetDeleteDescription": "Das Preset wird endgültig gelöscht. Die aktuellen Einstellungen bleiben unverändert.",
-        "presetDiscardTitle": "Nicht gespeicherte Änderungen",
-        "presetDiscardDescription": "Das Preset wurde geändert und nicht gespeichert. Die Änderungen gehen verloren.",
-        "presetDiscardSubmit": "Verwerfen",
-        "presetCreated": "Das Preset wurde angelegt.",
-        "presetCopied": "Das Preset wurde kopiert.",
-        "presetDeleted": "Das Preset wurde gelöscht.",
-        "presetReset": "Zurücksetzen",
-        "presetSaveTitle": "Preset speichern"
+        "compareAllHint": "Ohne Startdatum ist kein Vergleich möglich."
       },
       "grouping": {
         "hour": "Stunde",
@@ -156,8 +124,6 @@
         "atl": "Müdigkeit (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
-          "open": "Spalten",
-          "label": "Spalten der Übersicht",
           "reset": "Spalten zurücksetzen"
         },
         "columnHints": {
@@ -266,7 +232,8 @@
       "date": "Datum",
       "rangeFrom": "Von",
       "rangeTo": "Bis",
-      "invalidDate": "Ungültiges Datum"
+      "invalidDate": "Ungültiges Datum",
+      "future": "Liegt in der Zukunft. Wähle heute oder ein früheres Datum."
     },
     "form": {
       "cancel": "Abbrechen",
@@ -692,46 +659,7 @@
         "bike": "Fahrrad",
         "tag": "Tag",
         "wind": "Wind",
-        "done": "Fertig",
-        "reset": "Filter zurücksetzen"
-      },
-      "views": {
-        "select": "Gespeicherte Ansicht auswählen",
-        "choose": "Keine Ansicht",
-        "name": "Name der Ansicht",
-        "duplicateName": "Eine Ansicht mit diesem Namen gibt es bereits.",
-        "save": "Speichern",
-        "delete": "Löschen",
-        "modified": "geändert",
-        "updated": "Die Ansicht wurde gespeichert.",
-        "updateFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "nameTaken": "Eine Ansicht mit diesem Namen existiert bereits.",
-        "loading": "Ansichten werden geladen …",
-        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
-        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
-        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden.",
-        "create": "Neu",
-        "createTitle": "Neue Ansicht anlegen",
-        "createSubmit": "Anlegen",
-        "copy": "Kopieren",
-        "saveDescription": "Die aktuellen Filter und das Tabellenlayout ersetzen die gespeicherte Ansicht. Du kannst den Namen ändern.",
-        "saveSubmit": "Überschreiben",
-        "deleteTitle": "Ansicht löschen?",
-        "deleteDescription": "Die Ansicht wird endgültig gelöscht. Die aktuellen Filter bleiben unverändert.",
-        "discardTitle": "Nicht gespeicherte Änderungen",
-        "discardDescription": "Die Ansicht wurde geändert und nicht gespeichert. Die Änderungen gehen verloren.",
-        "discardSubmit": "Verwerfen",
-        "created": "Die Ansicht wurde angelegt.",
-        "copied": "Die Ansicht wurde kopiert.",
-        "deleted": "Die Ansicht wurde gelöscht.",
-        "reset": "Zurücksetzen",
-        "saveTitle": "Ansicht speichern",
-        "group": "Ansicht"
-      },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
+        "done": "Fertig"
       },
       "gridFilter": {
         "type": "Filterart",
@@ -809,7 +737,8 @@
         "title": "Noch keine Aktivitäten",
         "message": "Sobald du eine Aktivität erfasst oder importierst, erscheint sie hier.",
         "filteredTitle": "Keine passenden Aktivitäten",
-        "filteredMessage": "Passe die Filter an oder setze sie zurück."
+        "filteredMessage": "Passe Zeitraum oder Filter an.",
+        "action": "Erste Aktivität erfassen"
       },
       "add": {
         "open": "Aktivität erfassen",
@@ -1064,45 +993,13 @@
       "empty": {
         "title": "Noch keine Messungen",
         "message": "Erfasse deine erste Messung, um Gewicht und Körperwerte über die Zeit zu sehen.",
-        "action": "Erste Messung erfassen"
+        "action": "Erste Messung erfassen",
+        "filteredTitle": "Keine passenden Messungen",
+        "filteredMessage": "Passe Zeitraum oder Filter an."
       },
       "loadFailed": "Body-Stats konnten nicht geladen werden.",
       "resultCount_one": "{{count}} Messung",
       "resultCount_other": "{{count}} Messungen",
-      "views": {
-        "select": "Gespeicherte Ansicht auswählen",
-        "choose": "Keine Ansicht",
-        "name": "Name der Ansicht",
-        "duplicateName": "Eine Ansicht mit diesem Namen gibt es bereits.",
-        "save": "Speichern",
-        "delete": "Löschen",
-        "modified": "geändert",
-        "updated": "Die Ansicht wurde gespeichert.",
-        "updateFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "nameTaken": "Eine Ansicht mit diesem Namen existiert bereits.",
-        "loading": "Ansichten werden geladen …",
-        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
-        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
-        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden.",
-        "create": "Neu",
-        "createTitle": "Neue Ansicht anlegen",
-        "createSubmit": "Anlegen",
-        "copy": "Kopieren",
-        "saveDescription": "Die aktuellen Filter und das Tabellenlayout ersetzen die gespeicherte Ansicht. Du kannst den Namen ändern.",
-        "saveSubmit": "Überschreiben",
-        "deleteTitle": "Ansicht löschen?",
-        "deleteDescription": "Die Ansicht wird endgültig gelöscht. Die aktuellen Filter bleiben unverändert.",
-        "discardTitle": "Nicht gespeicherte Änderungen",
-        "discardDescription": "Die Ansicht wurde geändert und nicht gespeichert. Die Änderungen gehen verloren.",
-        "discardSubmit": "Verwerfen",
-        "created": "Die Ansicht wurde angelegt.",
-        "copied": "Die Ansicht wurde kopiert.",
-        "deleted": "Die Ansicht wurde gelöscht.",
-        "reset": "Zurücksetzen",
-        "saveTitle": "Ansicht speichern",
-        "group": "Ansicht"
-      },
       "gridFilter": {
         "type": "Filterart",
         "none": "Kein Filter",
@@ -1121,10 +1018,6 @@
           "before": "Vor",
           "after": "Nach"
         }
-      },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
       },
       "pin": {
         "pinRow": "Messung anheften",
@@ -1155,40 +1048,6 @@
           "after": "Nach"
         }
       },
-      "views": {
-        "select": "Gespeicherte Ansichten",
-        "choose": "Keine Ansicht",
-        "name": "Name der Ansicht",
-        "duplicateName": "Eine Ansicht mit diesem Namen existiert bereits.",
-        "save": "Speichern",
-        "delete": "Löschen",
-        "modified": "geändert",
-        "updated": "Die Ansicht wurde gespeichert.",
-        "updateFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "nameTaken": "Eine Ansicht mit diesem Namen existiert bereits.",
-        "loading": "Ansichten werden geladen …",
-        "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
-        "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
-        "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
-        "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden.",
-        "create": "Neu",
-        "createTitle": "Neue Ansicht anlegen",
-        "createSubmit": "Anlegen",
-        "copy": "Kopieren",
-        "saveDescription": "Die aktuellen Filter und das Tabellenlayout ersetzen die gespeicherte Ansicht. Du kannst den Namen ändern.",
-        "saveSubmit": "Überschreiben",
-        "deleteTitle": "Ansicht löschen?",
-        "deleteDescription": "Die Ansicht wird endgültig gelöscht. Die aktuellen Filter bleiben unverändert.",
-        "discardTitle": "Nicht gespeicherte Änderungen",
-        "discardDescription": "Die Ansicht wurde geändert und nicht gespeichert. Die Änderungen gehen verloren.",
-        "discardSubmit": "Verwerfen",
-        "created": "Die Ansicht wurde angelegt.",
-        "copied": "Die Ansicht wurde kopiert.",
-        "deleted": "Die Ansicht wurde gelöscht.",
-        "reset": "Zurücksetzen",
-        "saveTitle": "Ansicht speichern",
-        "group": "Ansicht"
-      },
       "resultCount_one": "{{count}} Event",
       "resultCount_other": "{{count}} Events",
       "add": {
@@ -1196,10 +1055,6 @@
         "defaultName": "Neues Event",
         "success": "Event hinzugefügt.",
         "failed": "Event konnte nicht hinzugefügt werden."
-      },
-      "columnPicker": {
-        "open": "Spalten",
-        "label": "Spalten auswählen"
       },
       "columns": {
         "actions": "Aktionen",
@@ -1217,10 +1072,16 @@
         "selectAll": "Alle auswählen"
       },
       "pin": {
+        "pinNamed": "Event «{{name}}» vom {{date}} anheften",
+        "unpinNamed": "Anheftung von «{{name}}» vom {{date}} lösen",
         "pinRow": "Event anheften",
         "unpinRow": "Anheftung lösen"
       },
       "delete": {
+        "named": "Event «{{name}}» vom {{date}} löschen",
+        "title": "Event löschen?",
+        "description": "Das Event «{{name}}» vom {{date}} wird endgültig gelöscht.",
+        "confirm": "Löschen",
         "action": "Löschen",
         "success": "Event gelöscht.",
         "failed": "Event konnte nicht gelöscht werden."
@@ -1244,6 +1105,13 @@
         "tags": "Stichwörter des Events, durch Kommas getrennt.",
         "equipment": "Das Fahrrad oder Gadget, um das es im Event geht, z. B. eine Reparatur oder ein Sturz.",
         "description": "Deine Notiz zum Event. Lange Texte siehst du vollständig, wenn du darüberfährst."
+      },
+      "empty": {
+        "title": "Noch keine Events",
+        "message": "Halte Unfälle, Verletzungen, Reparaturen, Pausen oder Ziele fest. Sie erscheinen auch im Dashboard.",
+        "action": "Erstes Event erfassen",
+        "filteredTitle": "Keine passenden Events",
+        "filteredMessage": "Passe Zeitraum oder Filter an."
       }
     },
     "trend": {
@@ -1265,7 +1133,48 @@
     },
     "savedViews": {
       "copySuffix": "Kopie",
-      "filterGroup": "Filter"
+      "choose": "Keine Ansicht",
+      "name": "Name der Ansicht",
+      "duplicateName": "Eine Ansicht mit diesem Namen gibt es bereits.",
+      "save": "Speichern",
+      "copy": "Kopieren",
+      "delete": "Löschen",
+      "modified": "geändert",
+      "updated": "Die Ansicht wurde gespeichert.",
+      "updateFailed": "Die Ansicht konnte nicht gespeichert werden.",
+      "nameTaken": "Eine Ansicht mit diesem Namen existiert bereits.",
+      "loading": "Ansichten werden geladen …",
+      "loadFailed": "Die gespeicherten Ansichten konnten nicht geladen werden.",
+      "saveFailed": "Die Ansicht konnte nicht gespeichert werden.",
+      "deleteFailed": "Die Ansicht konnte nicht gelöscht werden.",
+      "limitReached": "Es können höchstens {{max}} Ansichten gespeichert werden.",
+      "created": "Die Ansicht wurde angelegt.",
+      "copied": "Die Ansicht wurde kopiert.",
+      "deleted": "Die Ansicht wurde gelöscht.",
+      "line": "Ansichten",
+      "all": "Alle Ansichten",
+      "allWithMore": "+{{count}}, alle Ansichten",
+      "new": "Neue Ansicht",
+      "rename": "Umbenennen",
+      "confirmName": "Namen übernehmen",
+      "discard": "Verwerfen",
+      "changedName": "{{name}}, geändert",
+      "undoAction": "Rückgängig",
+      "dismissUndo": "Hinweis schliessen",
+      "undo": {
+        "switch": "Änderungen an „{{name}}“ nicht gespeichert.",
+        "switchUnnamed": "Die vorherigen Einstellungen wurden ersetzt.",
+        "discard": "Änderungen an „{{name}}“ verworfen.",
+        "save": "„{{name}}“ gespeichert.",
+        "delete": "„{{name}}“ gelöscht."
+      },
+      "numberKeys": "Schnellwechsel mit Tasten 1–9",
+      "switchDialog": {
+        "title": "Ungespeicherte Änderungen",
+        "description": "Die Änderungen an „{{name}}“ vor dem Wechseln speichern?"
+      },
+      "moveView": "„{{name}}“ verschieben",
+      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden."
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1324,7 +1233,6 @@
       },
       "sync": {
         "action": "Wahoo synchronisieren",
-        "shortAction": "Sync",
         "now": "Synchronisieren",
         "connect": "Wahoo verbinden",
         "details": "Details",
@@ -1431,17 +1339,33 @@
       "new": "Neuer Eventtyp"
     },
     "pageControls": {
-      "title": "Ansichten & Filter",
       "quickFilter": "Schnellfilter",
       "from": "Von",
       "to": "Bis",
-      "filterActions": "Filteraktionen",
       "filterYtd": "Seit Jahresbeginn",
       "resetFilters": "Filter zurücksetzen",
       "invalidDate": "Bitte ein gültiges Datum eingeben.",
       "noRows": "Keine Einträge",
-      "activeFilters_one": "{{count}} Filter aktiv",
-      "activeFilters_other": "{{count}} Filter aktiv"
+      "showAll": "Alle anzeigen"
+    },
+    "viewBar": {
+      "period": "Zeitraum",
+      "filter": "Filter",
+      "display": "Darstellung",
+      "none": "Keine",
+      "all": "Alle",
+      "columns": "Spalten",
+      "activeCount_one": "{{count}} aktiv",
+      "activeCount_other": "{{count}} aktiv",
+      "columnCount_one": "{{count}} Spalte",
+      "columnCount_other": "{{count}} Spalten",
+      "groupedBy": "nach {{grouping}}",
+      "since": "ab {{date}}",
+      "until": "bis {{date}}",
+      "range": "{{from}} – {{to}}",
+      "headerFilters": "Spaltenfilter",
+      "removeFilter": "Filter {{column}} entfernen",
+      "lastWeek": "Letzte 7 Tage"
     }
   }
 }

@@ -23,6 +23,7 @@ interface UseActivityRowActionsOptions {
   /** A new object per load, so a count that stays the same is still noticed. */
   result: { count: number } | null
   reloadRows: () => void
+  onAddedOrRemoved: () => void
   pinned: PinnedActivities
   /** The gadgets with their bicycles: choosing a bicycle adds the ones mounted on it. */
   mountable: readonly MountableGadget[]
@@ -33,6 +34,7 @@ export function useActivityRowActions({
   latestTypeId,
   result,
   reloadRows,
+  onAddedOrRemoved,
   pinned,
   mountable,
 }: UseActivityRowActionsOptions) {
@@ -75,6 +77,7 @@ export function useActivityRowActions({
         addPinned(row)
         countBeforeCreate.current = result?.count ?? 0
         reloadRows()
+        onAddedOrRemoved()
       },
     })
   }
@@ -137,6 +140,7 @@ export function useActivityRowActions({
         if (removed) {
           removePinned(deleting.id)
           reloadRows()
+          onAddedOrRemoved()
         }
         setDeleting(null)
       },
