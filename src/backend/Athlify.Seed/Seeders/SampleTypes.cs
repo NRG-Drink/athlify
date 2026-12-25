@@ -23,7 +23,7 @@ public sealed class SampleTypes(InitialTagsAndTypes initial)
                 ?? existing.FirstOrDefault(candidate => candidate.NormalizedName == UserListEntry.Normalize(definition.EnglishName));
             if (type is null)
             {
-                type = new ActivityType { UserId = context.UserId, SystemKey = definition.Key };
+                type = new ActivityType { UserId = context.UserId, SystemKey = definition.Key, Color = definition.Color };
                 type.Rename(definition.EnglishName);
                 context.Db.ActivityTypes.Add(type);
                 created = true;

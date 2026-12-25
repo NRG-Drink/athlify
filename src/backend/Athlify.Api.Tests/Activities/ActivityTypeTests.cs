@@ -12,8 +12,25 @@ public class ActivityTypeTests : WebApiTestBase
     private readonly DomainGraphQl _domainGraphQl = new();
 
     private const string TypesQuery = "query { activityTypes { nodes { id name activityCount } } }";
+    private const string ColorsQuery = "query { activityTypes { nodes { color } } }";
     private const string UpdateType = "mutation($id: ID!, $name: String!) { updateActivityType(id: $id, activityType: { name: $name }) { name } }";
     private const string DeleteType = "mutation($id: ID!) { deleteActivityType(id: $id) }";
+
+    [Test]
+    public async Task ColourStartsGrayAndIsKeptByARename()
+    {
+        var client = await CreateUserClientAsync();
+        var type = await _domainGraphQl.CreateActivityTypeAsync(client, "Road");
+        const string setColor = "mutation($id: ID!, $color: TagColor) { updateActivityType(id: $id, activityType: { name: \"Road\", color: $color }) { color } }";
+
+        var created = _graphQl.Nodes(await _graphQl.DataAsync(client, ColorsQuery), "activityTypes").Single();
+        await _graphQl.DataAsync(client, setColor, new { id = type, color = "TEAL" });
+        await _graphQl.DataAsync(client, UpdateType, new { id = type, name = "Rollers" });
+        var renamed = _graphQl.Nodes(await _graphQl.DataAsync(client, ColorsQuery), "activityTypes").Single();
+
+        await Assert.That(created.GetProperty("color").GetString()).IsEqualTo("GRAY");
+        await Assert.That(renamed.GetProperty("color").GetString()).IsEqualTo("TEAL");
+    }
 
     [Test]
     public async Task RenameKeepsTheActivitiesLinked()
