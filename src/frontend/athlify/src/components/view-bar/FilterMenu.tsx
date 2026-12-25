@@ -1,10 +1,9 @@
-import { Button } from '@chakra-ui/react'
+import { Badge, Box, Button, Stack } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuFilter } from 'react-icons/lu'
+import { LuFilter, LuRotateCcw } from 'react-icons/lu'
 import { useDockedLayout } from '../../layouts/useDockedLayout'
 import { FilterPopover } from '../FilterPopover'
-import { FilterChipContent } from './FilterChipContent'
 
 interface FilterMenuProps {
   /** How many of the menu's filters are set. */
@@ -41,18 +40,24 @@ export function FilterMenu({
         >
           <LuFilter aria-hidden />
           {!compact && label}
-          {count > 0 && count}
+          {count > 0 && (
+            <Badge variant="solid" rounded="full" minW="5" justifyContent="center">
+              {count}
+            </Badge>
+          )}
         </Button>
       }
       content={() => (
-        <FilterChipContent
-          resetLabel={t('pageControls.resetFilters')}
-          canReset={canReset}
-          onReset={onReset}
-        >
-          {children}
-        </FilterChipContent>
+        <Box maxH="min(28rem, 55dvh)" overflowY="auto" mx="-1" px="1">
+          <Stack gap="4">{children}</Stack>
+        </Box>
       )}
+      footer={
+        <Button size="sm" variant="ghost" disabled={!canReset} onClick={onReset}>
+          <LuRotateCcw aria-hidden />
+          {t('pageControls.resetFilters')}
+        </Button>
+      }
     />
   )
 }

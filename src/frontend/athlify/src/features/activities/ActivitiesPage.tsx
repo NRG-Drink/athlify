@@ -97,8 +97,8 @@ const equipmentOptions = (items: readonly Equipment[] | null | undefined): Filte
   items?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? []
 
 const namedOptions = (
-  items: readonly { id: string; name: string }[] | null | undefined,
-): FilterOption[] => items?.map((tag) => ({ id: tag.id, label: tag.name })) ?? []
+  items: readonly { id: string; name: string; color?: string | null }[] | null | undefined,
+): FilterOption[] => items?.map(({ id, name, ...rest }) => ({ id, label: name, ...rest })) ?? []
 
 const NO_ENTRIES: readonly never[] = []
 
