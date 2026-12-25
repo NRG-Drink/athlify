@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page } from '../../components/Page'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
@@ -36,6 +37,7 @@ interface ContentProps {
 
 function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   const overview = useBodyStatsOverview(refreshKey)
+  const { fullScreen } = useTableFullScreen()
   const [gridRefreshVersion, setGridRefreshVersion] = useState(0)
   const [createdRow, setCreatedRow] = useState<BodyStatsRow | null>(null)
   const mutations = useBodyStatsMutations()
@@ -110,20 +112,22 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
         columnState={state.columnState}
         onColumnVisibleChange={state.onColumnVisibleChange}
       />
-      <BodyStatsChart
-        data={chartData}
-        view={chartView}
-        activeKey={activeKey}
-        onActiveKeyChange={setActiveKey}
-        metrics={chartMetrics.metrics}
-        onMetricsChange={chartMetrics.setMetrics}
-        kinds={preferences.chartKinds}
-        onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
-        chosenGrouping={grouping.chosen}
-        onChosenGroupingChange={grouping.setChosen}
-        open={preferences.chartOpen}
-        onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
-      />
+      {!fullScreen && (
+        <BodyStatsChart
+          data={chartData}
+          view={chartView}
+          activeKey={activeKey}
+          onActiveKeyChange={setActiveKey}
+          metrics={chartMetrics.metrics}
+          onMetricsChange={chartMetrics.setMetrics}
+          kinds={preferences.chartKinds}
+          onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
+          chosenGrouping={grouping.chosen}
+          onChosenGroupingChange={grouping.setChosen}
+          open={preferences.chartOpen}
+          onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
+        />
+      )}
       <BodyStatsGrid
         where={state.where}
         filterModel={state.filterModel}

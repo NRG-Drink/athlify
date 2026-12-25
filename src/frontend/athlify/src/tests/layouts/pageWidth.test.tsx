@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
@@ -13,12 +14,14 @@ import {
 function renderToggle(namespace: string) {
   return render(
     <ChakraProviderAthlify>
-      <PageWidthProvider>
-        <FullWidthBleed page={namespace}>
-          <p>Tabelle</p>
-        </FullWidthBleed>
-        <FullWidthToggle page={namespace} />
-      </PageWidthProvider>
+      <MemoryRouter>
+        <PageWidthProvider>
+          <FullWidthBleed page={namespace}>
+            <p>Tabelle</p>
+          </FullWidthBleed>
+          <FullWidthToggle page={namespace} />
+        </PageWidthProvider>
+      </MemoryRouter>
     </ChakraProviderAthlify>,
   )
 }

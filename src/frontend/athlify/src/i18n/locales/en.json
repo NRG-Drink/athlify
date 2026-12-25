@@ -155,7 +155,13 @@
       "closeMenu": "Close menu",
       "userMenu": "User menu",
       "colorMode": "Toggle color mode",
-      "fullWidth": "Full screen width"
+      "fullWidth": "Full screen width",
+      "fullScreen": {
+        "enter": "Full screen",
+        "exit": "Exit full screen",
+        "filters": "Filters",
+        "active": "Full screen view"
+      }
     },
     "page": {
       "loading": "Loading …",

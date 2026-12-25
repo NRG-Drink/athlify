@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { keepFullScreen } from '../../layouts/useTableFullScreen'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
 import type { Grouping } from '../../lib/aggregate'
 import type { CompareMode, ResolvedCompare } from '../../lib/compareRange'
@@ -135,12 +136,16 @@ export function useDashboardPageState(
 
   const applyFilters = useCallback(
     (filters: DashboardViewFilters, sort: SortList) =>
-      setParams(writeDashboardUrl(new URLSearchParams(), filters, sort), { replace: true }),
+      setParams(
+        (current) =>
+          keepFullScreen(current, writeDashboardUrl(new URLSearchParams(), filters, sort)),
+        { replace: true },
+      ),
     [setParams],
   )
 
   const resetAll = useCallback(
-    () => setParams(new URLSearchParams(), { replace: true }),
+    () => setParams((current) => keepFullScreen(current, new URLSearchParams()), { replace: true }),
     [setParams],
   )
 

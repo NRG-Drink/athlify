@@ -191,6 +191,26 @@ describe('DashboardPage', () => {
     )
   })
 
+  it('shows only the table in full screen, also a hidden one, and leaves with Escape', async () => {
+    localStorage.setItem(
+      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ cardsOpen: { table: false } }),
+    )
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `/dashboard${path.slice(1)}&fullscreen=1`,
+      routePath: '/dashboard',
+    })
+
+    expect(await screen.findByRole('grid')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Kennzahlen/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Vollbild' })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('fullscreen'))
+    expect(router.state.location.search).toContain('from=2026-11-01')
+    expect(screen.getByRole('button', { name: 'Vollbild' })).toHaveFocus()
+  })
+
   it('explains the period column in a tooltip on its header', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')

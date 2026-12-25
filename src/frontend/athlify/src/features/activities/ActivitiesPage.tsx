@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { PageActions } from '../../layouts/PageActions'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
@@ -192,6 +193,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 
 export function ActivitiesPage() {
   const { t } = useTranslation()
+  const { fullScreen } = useTableFullScreen()
   const [fetchKey, retry] = useFetchKey()
   const restored = useRememberedSearch(
     ACTIVITIES_SEARCH_STORAGE_KEY,
@@ -200,9 +202,11 @@ export function ActivitiesPage() {
 
   return (
     <Page title={t('nav.activities')} hideTitle>
-      <PageActions slot="view">
-        <ActivitiesViewToggle current="table" />
-      </PageActions>
+      {!fullScreen && (
+        <PageActions slot="view">
+          <ActivitiesViewToggle current="table" />
+        </PageActions>
+      )}
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

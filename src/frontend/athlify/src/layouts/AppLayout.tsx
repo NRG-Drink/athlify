@@ -7,6 +7,7 @@ import { AppHeader } from './AppHeader'
 import { PageActionsProvider } from './PageActionsProvider'
 import { PageWidthProvider } from './PageWidthProvider'
 import { useActiveNavItem } from './useActiveNavItem'
+import { useTableFullScreen } from './useTableFullScreen'
 import { PAGE_BOTTOM_SPACE } from '../lib/pageBottomSpace'
 
 const mainContentId = 'main-content'
@@ -14,6 +15,7 @@ const mainContentId = 'main-content'
 export function AppLayout({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
   const activeItem = useActiveNavItem()
+  const { fullScreen } = useTableFullScreen()
 
   return (
     <PageWidthProvider>
@@ -28,10 +30,10 @@ export function AppLayout({ children }: { children?: ReactNode }) {
           <SkipNavLink id={mainContentId} zIndex="skipNav">
             {t('layout.skipToContent')}
           </SkipNavLink>
-          <AppHeader />
+          {!fullScreen && <AppHeader />}
           <SkipNavContent as="main" id={mainContentId} containerType="inline-size">
             <Container
-              maxW="7xl"
+              maxW={fullScreen ? 'full' : '7xl'}
               pt={activeItem ? '4' : { base: '6', md: '10' }}
               pb={activeItem ? PAGE_BOTTOM_SPACE : { base: '6', md: '10' }}
             >

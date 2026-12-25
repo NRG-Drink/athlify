@@ -155,7 +155,13 @@
       "closeMenu": "Menü schliessen",
       "userMenu": "Benutzermenü",
       "colorMode": "Farbmodus wechseln",
-      "fullWidth": "Volle Bildschirmbreite"
+      "fullWidth": "Volle Bildschirmbreite",
+      "fullScreen": {
+        "enter": "Vollbild",
+        "exit": "Vollbild verlassen",
+        "filters": "Filter",
+        "active": "Vollbildansicht"
+      }
     },
     "page": {
       "loading": "Wird geladen …",

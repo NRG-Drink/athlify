@@ -51,6 +51,8 @@ interface DashboardPanelProps {
   onActiveKeyChange: (key: string | undefined) => void
   /** Columns repeat the charts per range; rows put the table left of the stacked charts. */
   layout: DashboardLayout
+  /** The full screen view: the table without its charts. */
+  tableOnly?: boolean
 }
 
 export function DashboardPanel({
@@ -64,6 +66,7 @@ export function DashboardPanel({
   activeKey,
   onActiveKeyChange,
   layout,
+  tableOnly = false,
 }: DashboardPanelProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -145,7 +148,8 @@ export function DashboardPanel({
       <DashboardTable
         rows={result.tableRows}
         busy={result.refreshing}
-        open={preferences.cardsOpen.table}
+        open={tableOnly || preferences.cardsOpen.table}
+        fullScreen={tableOnly}
         onOpenChange={(open) => setCardOpen('table', open)}
         activeKey={activeKey}
         onActiveKeyChange={onActiveKeyChange}
@@ -172,6 +176,24 @@ export function DashboardPanel({
     as: compare ? ('section' as const) : undefined,
     'aria-label': compare ? `${compare.title}: ${rangeText}` : undefined,
     minW: '0',
+  }
+
+  if (tableOnly) {
+    return (
+      <Stack {...sectionProps} gap="2">
+        {compare ? header : eventsNotice}
+        {dataFailed && (
+          <PageErrorState
+            onRetry={() => {
+              for (const source of [result.activities, result.bodyStats]) {
+                if (source.status === 'failed') source.retry()
+              }
+            }}
+          />
+        )}
+        {table(false, compare ? rangeText : undefined)}
+      </Stack>
+    )
   }
 
   if (layout === 'rows') {

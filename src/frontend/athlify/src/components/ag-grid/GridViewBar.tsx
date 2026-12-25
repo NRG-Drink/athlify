@@ -2,10 +2,12 @@ import { Box } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuColumns3 } from 'react-icons/lu'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { DEFAULT_FROM } from '../../lib/period'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
 import { ColumnChoices } from '../view-bar/ColumnChoices'
 import { DisplayButton } from '../view-bar/DisplayButton'
+import { FullScreenButton } from '../view-bar/FullScreenButton'
 import { FullWidthToggle } from '../view-bar/FullWidthToggle'
 import { RangeFilterField } from '../view-bar/RangeFilterField'
 import { ViewBar } from '../view-bar/ViewBar'
@@ -40,6 +42,7 @@ export function GridViewBar({
   phoneFilters,
 }: GridViewBarProps) {
   const { t } = useTranslation()
+  const { fullScreen } = useTableFullScreen()
   const invalidDateText = t('pageControls.invalidDate')
   const ownRange = filters.fromFilter !== DEFAULT_FROM || filters.toFilter !== ''
   const columnFilters = filters.columnFilterIds.length
@@ -76,7 +79,7 @@ export function GridViewBar({
               commitEmpty
               onCommit={filters.onToFilterChange}
             />
-            <Box w="15rem">
+            <Box flex="1 1 9rem" maxW="15rem">
               <GridQuickFilter filters={filters} />
             </Box>
           </>
@@ -95,7 +98,8 @@ export function GridViewBar({
       display={{
         row: (
           <>
-            <FullWidthToggle page={namespace} />
+            {!fullScreen && <FullWidthToggle page={namespace} />}
+            <FullScreenButton />
             <DisplayButton
               label={t('viewBar.columns')}
               icon={<LuColumns3 aria-hidden />}
@@ -103,7 +107,12 @@ export function GridViewBar({
             />
           </>
         ),
-        sheet: display,
+        sheet: (
+          <>
+            {display}
+            <FullScreenButton withLabel />
+          </>
+        ),
       }}
     />
   )

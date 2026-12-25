@@ -2,6 +2,7 @@ import { Box, SimpleGrid, Stack } from '@chakra-ui/react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { useFetchKey } from '../../relay/useFetchKey'
 import {
   alignBuckets,
@@ -34,6 +35,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const options = useDashboardFilterOptions()
   const state = useDashboardPageState(options.known)
   const { preferences, updatePreferences } = useDashboardPreferences()
+  const { fullScreen } = useTableFullScreen()
   const display = useDashboardDisplay()
   const savedViews = useDashboardViews(state, display, options.known)
   const shared = {
@@ -41,7 +43,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     grouping: state.grouping,
     bodyFields: neededBodyStatsFields(
       display.extra.charts,
-      preferences.cardsOpen.table ? display.columns : [],
+      fullScreen || preferences.cardsOpen.table ? display.columns : [],
     ),
     refreshKey,
     labels,
@@ -126,6 +128,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       onActiveKeyChange={changeMainKey}
       compare={comparing ? compareA : undefined}
       layout={state.layout}
+      tableOnly={fullScreen}
     />
   )
   const comparisonPanel = (
@@ -140,6 +143,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       onActiveKeyChange={changeComparisonKey}
       compare={compareB}
       layout={state.layout}
+      tableOnly={fullScreen}
     />
   )
 
@@ -152,20 +156,29 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
         views={savedViews}
       />
 
-      {comparing && state.layout === 'columns' && (
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap="6" {...wideProps}>
-          {comparisonPanel}
+      {fullScreen ? (
+        <SimpleGrid columns={{ base: 1, lg: comparing ? 2 : 1 }} gap="6">
+          {comparing && comparisonPanel}
           {mainPanel}
         </SimpleGrid>
+      ) : (
+        <>
+          {comparing && state.layout === 'columns' && (
+            <SimpleGrid columns={{ base: 1, lg: 2 }} gap="6" {...wideProps}>
+              {comparisonPanel}
+              {mainPanel}
+            </SimpleGrid>
+          )}
+          {comparing && state.layout === 'rows' && (
+            <Stack gap="6" {...wideProps}>
+              {mainPanel}
+              {comparisonPanel}
+            </Stack>
+          )}
+          {!comparing && state.layout === 'rows' && <Box {...wideProps}>{mainPanel}</Box>}
+          {!comparing && state.layout === 'columns' && mainPanel}
+        </>
       )}
-      {comparing && state.layout === 'rows' && (
-        <Stack gap="6" {...wideProps}>
-          {mainPanel}
-          {comparisonPanel}
-        </Stack>
-      )}
-      {!comparing && state.layout === 'rows' && <Box {...wideProps}>{mainPanel}</Box>}
-      {!comparing && state.layout === 'columns' && mainPanel}
     </Stack>
   )
 }

@@ -3,6 +3,7 @@ import type { ColDef, IOverlayParams } from 'ag-grid-community'
 import type { AgGridReactProps } from 'ag-grid-react'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { AgGridTable } from './AgGridTable'
 import { GRID_PAGE_SIZE } from './gridPaging'
 import { useViewportFillHeight } from './useViewportFillHeight'
@@ -62,7 +63,8 @@ export function InfiniteAgGridTable<TData>({
   ...props
 }: InfiniteAgGridTableProps<TData>) {
   const { t, i18n } = useTranslation()
-  const { ref: fillRef, height: filledHeight } = useViewportFillHeight(fillViewport)
+  const { fullScreen } = useTableFullScreen()
+  const { ref: fillRef, height: filledHeight } = useViewportFillHeight(fillViewport || fullScreen)
 
   const mergedLocaleText = useMemo(
     () => ({
