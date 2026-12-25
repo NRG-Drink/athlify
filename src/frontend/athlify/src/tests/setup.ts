@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import i18n from 'i18next'
 import '../i18n'
 import { toaster } from '../components/ui/toaster'
@@ -34,6 +34,13 @@ if (!globalThis.ResizeObserver) {
 Element.prototype.scrollTo ??= () => {}
 Element.prototype.scrollIntoView ??= () => {}
 
+// A reused worker still holds what the file before left in the page.
+beforeAll(() => {
+  document.body.innerHTML = ''
+  window.localStorage.clear()
+  window.sessionStorage.clear()
+})
+
 beforeEach(async () => {
   await i18n.changeLanguage('de')
 })
@@ -47,6 +54,8 @@ afterEach(() => {
   // The toaster is a module-level store: a toast of one test would otherwise show in the next.
   toaster.remove()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 // Pages remember their filters in the browser; a test must not see the filters of the one before.
