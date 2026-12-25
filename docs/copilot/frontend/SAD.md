@@ -465,7 +465,10 @@ reference is `src/features/body-stats/`.
   its saved views, the current view state and how to show and reset it
   (Activities, the grid pages and the Dashboard share it). Every switch goes
   through it: from a changed view it first asks (`switchQuestion`, shown by
-  `ViewSwitchDialog`). It also holds the one
+  `ViewSwitchDialog`). A view, and an earlier state of the page, is applied in
+  one React transition, so the choice, filters, columns and charts commit
+  together and the view never shows as changed in between; `ViewLine`
+  highlights the clicked view optimistically before that render. It also holds the one
   pending undo, in memory: the page's earlier state after a switch or a restore
   on the views line (none after Discard in the question), the earlier view after
   Save or Delete. A deleted view is stored again and put
