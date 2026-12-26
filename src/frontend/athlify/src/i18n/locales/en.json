@@ -487,8 +487,6 @@
         "remove": "Remove photo",
         "ratioView": "{{ratio}} view",
         "removeSelected": "The photo will be removed after saving.",
-        "fileTooLarge": "The photo must be no larger than 5 MiB.",
-        "unsupportedType": "Choose a JPEG, PNG or WebP image.",
         "uploadFailed": {
           "bike": "The bike was saved, but its photo could not be saved.",
           "gadget": "The gadget was saved, but its photo could not be saved."
@@ -1391,6 +1389,23 @@
           "right": "Right"
         },
         "noRoom": "Not enough space: a third of the table must stay free to scroll."
+      }
+    },
+    "photo": {
+      "choose": "Choose photo",
+      "fileTooLarge": "The photo must be no larger than 20 MiB.",
+      "unsupportedType": "Choose a JPEG, PNG or WebP image.",
+      "crop": {
+        "title": "Crop photo",
+        "apply": "Apply",
+        "role": "image cropper",
+        "loading": "The photo is loading.",
+        "instructions": "Drag the selection or move it with the arrow keys; zoom with the mouse wheel, two fingers or plus and minus.",
+        "guide": "The dashed lines mark the 4:3 view.",
+        "selection": "Selection",
+        "selectionRole": "movable selection",
+        "selectionSize": "{{width}} by {{height}}",
+        "failed": "The photo could not be cropped."
       }
     }
   }

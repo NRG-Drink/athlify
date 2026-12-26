@@ -15,6 +15,10 @@ import {
 } from './garageActions'
 import { bicycle, gadget, gadgetPage, garage, withMaintenance } from './garageFixtures'
 
+vi.mock('../../../components/photo/PhotoCropDialog', async () => ({
+  PhotoCropDialog: (await import('../../utils/CropDialogStub')).CropDialogStub,
+}))
+
 vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
   putEquipmentPhoto: vi.fn(),
   deleteEquipmentPhoto: vi.fn(),

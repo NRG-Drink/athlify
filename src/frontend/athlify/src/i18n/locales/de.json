@@ -487,8 +487,6 @@
         "remove": "Foto entfernen",
         "ratioView": "Ansicht {{ratio}}",
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
-        "fileTooLarge": "Das Foto darf höchstens 5 MiB gross sein.",
-        "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
         "uploadFailed": {
           "bike": "Das Fahrrad wurde gespeichert, aber das Foto konnte nicht gespeichert werden.",
           "gadget": "Das Gadget wurde gespeichert, aber das Foto konnte nicht gespeichert werden."
@@ -1391,6 +1389,23 @@
           "right": "Rechts"
         },
         "noRoom": "Zu wenig Platz: Ein Drittel der Tabelle muss zum Scrollen frei bleiben."
+      }
+    },
+    "photo": {
+      "choose": "Foto auswählen",
+      "fileTooLarge": "Das Foto darf höchstens 20 MiB groß sein.",
+      "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
+      "crop": {
+        "title": "Foto zuschneiden",
+        "apply": "Übernehmen",
+        "role": "Bildzuschnitt",
+        "loading": "Das Foto wird geladen.",
+        "instructions": "Ausschnitt ziehen oder mit den Pfeiltasten verschieben, mit dem Mausrad, zwei Fingern oder Plus und Minus zoomen.",
+        "guide": "Die gestrichelten Linien markieren die 4:3-Ansicht.",
+        "selection": "Ausschnitt",
+        "selectionRole": "verschiebbarer Ausschnitt",
+        "selectionSize": "{{width}} mal {{height}}",
+        "failed": "Das Foto konnte nicht zugeschnitten werden."
       }
     }
   }

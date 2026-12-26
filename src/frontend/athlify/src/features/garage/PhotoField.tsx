@@ -1,13 +1,11 @@
-import { Field, Flex, HStack, IconButton, Input, Stack, Text } from '@chakra-ui/react'
+import { Field, Flex, HStack, IconButton, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuPencil, LuTrash2 } from 'react-icons/lu'
+import { PhotoInput } from '../../components/photo/PhotoInput'
 import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import type { EquipmentKind } from './garageTypes'
-import { PHOTO_RATIOS } from './photoRatio'
-
-const MAX_PHOTO_BYTES = 20 * 1024 * 1024
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+import { PHOTO_RATIOS, photoRatioOf } from './photoRatio'
 
 export interface PhotoChange {
   photoFile: File | null
@@ -50,25 +48,12 @@ export function PhotoField({ kind, value, onChange, photoId, name }: PhotoFieldP
 
   return (
     <Field.Root invalid={!!error}>
-      <Input
-        ref={inputRef}
-        type="file"
-        hidden
-        accept={PHOTO_TYPES.join(',')}
-        aria-label={t('garage.photo.choose')}
-        onChange={(event) => {
-          const file = event.target.files?.[0] ?? null
-          event.target.value = ''
-          if (!file) return
-          const problem =
-            file.size > MAX_PHOTO_BYTES
-              ? 'garage.photo.fileTooLarge'
-              : !PHOTO_TYPES.includes(file.type)
-                ? 'garage.photo.unsupportedType'
-                : null
-          setError(problem ? t(problem) : null)
-          if (!problem) select(file, false)
-        }}
+      <PhotoInput
+        inputRef={inputRef}
+        aspectRatio={photoRatioOf(kind)}
+        guideRatio={kind === 'bike' ? PHOTO_RATIOS.compact : undefined}
+        onProblem={(problem) => setError(problem ? t(problem) : null)}
+        onPhoto={(photo) => select(photo, false)}
       />
       <HStack width="full" gap="3" align="start">
         <Flex flex="1" minW="0" wrap="wrap" gap="3">
