@@ -169,10 +169,10 @@ function ActivityMergeDialogFrame(props: ActivityMergeDialogProps & { mergedId: 
       onEscapeKeyDown={(event) => {
         const api = gridApiRef.current
         const cell = api?.getEditingCells()[0]
-        if (!api || !cell?.column) return
+        if (!api || !cell) return
         event.preventDefault()
         api.stopEditing(true)
-        api.setFocusedCell(cell.rowIndex, cell.column, cell.rowPinned)
+        api.setFocusedCell(cell.rowIndex, cell.colId, cell.rowPinned)
       }}
       onOpenChange={(details) => {
         if (!mutations.isSaving && !details.open) props.onClose()

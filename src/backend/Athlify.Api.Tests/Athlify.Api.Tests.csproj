@@ -10,8 +10,8 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
-		<PackageReference Include="TUnit" Version="1.95.8" />
-		<PackageReference Include="TUnit.AspNetCore" Version="1.95.8" />
+		<PackageReference Include="TUnit" Version="1.95.10" />
+		<PackageReference Include="TUnit.AspNetCore" Version="1.95.10" />
 	</ItemGroup>
 
 	<ItemGroup>

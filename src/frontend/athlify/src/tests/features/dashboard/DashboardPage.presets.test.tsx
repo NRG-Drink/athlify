@@ -53,9 +53,11 @@ const workspaceView = {
 }
 
 const columnIds = (grid: HTMLElement) =>
-  [...grid.querySelectorAll('.ag-header-cell[col-id]')].map((header) =>
-    header.getAttribute('col-id'),
-  )
+  [...grid.querySelectorAll('.ag-header-cell[col-id]')]
+    .sort(
+      (a, b) => Number(a.getAttribute('aria-colindex')) - Number(b.getAttribute('aria-colindex')),
+    )
+    .map((header) => header.getAttribute('col-id'))
 
 /** The splitters are hidden below the lg breakpoint, which jsdom applies, so they have no accessible name. */
 const splittersOf = () =>
