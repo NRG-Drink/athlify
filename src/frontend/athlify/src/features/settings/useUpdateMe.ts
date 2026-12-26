@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/context'
 import { toaster } from '../../components/ui/toaster'
 import { toI18nLanguage } from '../../i18n/languages'
+import { announceProfileChange } from '../../lib/profileEvents'
 import { toPasswordChangeInput, type PasswordValues } from './passwordValues'
 import { toProfileInput, type ProfileValues } from './profileValues'
 import { mapUpdateMeErrors, type MappedErrors } from './settingsErrors'
@@ -65,6 +66,7 @@ export function useUpdateMe() {
       onSuccess: () => {
         void i18n.changeLanguage(toI18nLanguage(values.language))
         toaster.create({ type: 'success', title: i18n.t('settings.profile.success') })
+        announceProfileChange()
         callbacks.onSuccess?.()
       },
     })

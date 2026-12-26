@@ -642,6 +642,17 @@
         "currentPasswordIncorrect": "The current password is incorrect.",
         "confirmationMismatch": "The passwords do not match.",
         "saveFailed": "Saving failed. Please try again."
+      },
+      "avatar": {
+        "title": "Profile picture",
+        "intro": "Shown in the user menu and in user management.",
+        "alt": "Profile picture of {{name}}",
+        "choose": "Choose picture",
+        "change": "Change picture",
+        "remove": "Remove picture",
+        "saved": "The profile picture was saved.",
+        "removed": "The profile picture was removed.",
+        "failed": "The profile picture could not be saved."
       }
     },
     "activities": {

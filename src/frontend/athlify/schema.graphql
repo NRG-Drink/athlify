@@ -634,6 +634,7 @@ type User implements Node {
   language: Language!
   role: UserRole!
   bodyStatsChartMetrics: [String!]!
+  avatarId: UUID @cost(weight: "10")
   uid: UUID!
   createdAt: DateTime!
   modifiedAt: DateTime!

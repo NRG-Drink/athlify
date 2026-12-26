@@ -642,6 +642,17 @@
         "currentPasswordIncorrect": "Das aktuelle Passwort stimmt nicht.",
         "confirmationMismatch": "Die Passwörter stimmen nicht überein.",
         "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es nochmals."
+      },
+      "avatar": {
+        "title": "Profilbild",
+        "intro": "Erscheint im Benutzermenü und in der Benutzerverwaltung.",
+        "alt": "Profilbild von {{name}}",
+        "choose": "Bild auswählen",
+        "change": "Bild ändern",
+        "remove": "Bild entfernen",
+        "saved": "Das Profilbild wurde gespeichert.",
+        "removed": "Das Profilbild wurde entfernt.",
+        "failed": "Das Profilbild konnte nicht gespeichert werden."
       }
     },
     "activities": {

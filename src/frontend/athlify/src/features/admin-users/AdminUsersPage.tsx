@@ -29,6 +29,7 @@ const query = graphql`
       lastName
       language
       role
+      avatarId
     }
   }
 `
