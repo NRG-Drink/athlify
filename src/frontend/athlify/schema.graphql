@@ -346,7 +346,7 @@ type ActivityTypeEdge {
 type Bike implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   totalTime: Int! @cost(weight: "10")
-  hasPhoto: Boolean! @cost(weight: "10")
+  photoId: UUID @cost(weight: "10")
   id: ID!
   gadgets: [Gadget!]!
   brand: String!
@@ -481,7 +481,7 @@ type EventTypeEdge {
 type Gadget implements Node & Equipment {
   totalDistance: Float! @cost(weight: "10")
   totalTime: Int! @cost(weight: "10")
-  hasPhoto: Boolean! @cost(weight: "10")
+  photoId: UUID @cost(weight: "10")
   id: ID!
   bikes: [Bike!]!
   brand: String!

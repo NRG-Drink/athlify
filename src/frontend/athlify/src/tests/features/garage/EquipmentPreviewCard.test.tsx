@@ -1,17 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import {
   EquipmentPreviewCard,
   type EquipmentKind,
 } from '../../../features/garage/EquipmentPreviewCard'
-import { getEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 import { renderWithRelay } from '../../utils/relay'
-
-vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
-  getEquipmentPhoto: vi.fn(),
-  putEquipmentPhoto: vi.fn(),
-  deleteEquipmentPhoto: vi.fn(),
-}))
 
 const cycle = (overrides: Record<string, unknown>) => ({
   id: 'cycle-1',
@@ -27,7 +20,7 @@ const node = (
   kind: EquipmentKind,
   nickname: string | null,
   maintenanceCycles: unknown[],
-  hasPhoto = false,
+  photoId: string | null = null,
 ) => ({
   data: {
     node: {
@@ -39,7 +32,7 @@ const node = (
       model: 'Grail',
       nickname,
       maintenanceCycles,
-      hasPhoto,
+      photoId,
     },
   },
 })
@@ -96,18 +89,11 @@ describe('EquipmentPreviewCard', () => {
   })
 
   it('shows the photo of a gadget', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:gadget')
+    const card = await openCard('gadget', node('gadget', 'Computer', [], 'photo-1'))
 
-    const card = await openCard('gadget', node('gadget', 'Computer', [], true))
-
-    await waitFor(() =>
-      expect(within(card).getByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
-        'src',
-        'blob:gadget',
-      ),
+    expect(within(card).getByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
+      'src',
+      '/api/images/photo-1?size=card',
     )
-    expect(getEquipmentPhoto).toHaveBeenCalledWith('gadget', 'gadget-uid-1', expect.anything())
-    createObjectUrl.mockRestore()
   })
 })

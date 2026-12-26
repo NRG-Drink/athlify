@@ -1,38 +1,24 @@
-import { render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
 import { gadgetOption } from '../../../features/activities/activityPickerOptions'
-import { getEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 
-vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
-  getEquipmentPhoto: vi.fn(),
-  putEquipmentPhoto: vi.fn(),
-  deleteEquipmentPhoto: vi.fn(),
-}))
+const renderVisual = (photoId: string | null) => {
+  const { visual } = gadgetOption({ brand: 'Garmin', model: 'Edge', uid: 'g-1', photoId })
+  return render(<ChakraProviderAthlify>{visual}</ChakraProviderAthlify>)
+}
 
 describe('gadgetOption', () => {
-  it('shows the photo of a gadget in the picker', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:gadget')
+  it('shows the thumbnail of a gadget photo in the picker', () => {
+    const { container } = renderVisual('photo-1')
 
-    const { visual } = gadgetOption({ brand: 'Garmin', model: 'Edge', uid: 'g-1', hasPhoto: true })
-    const { container } = render(<ChakraProviderAthlify>{visual}</ChakraProviderAthlify>)
-
-    await waitFor(() =>
-      expect(container.querySelector('img')).toHaveAttribute('src', 'blob:gadget'),
-    )
-    expect(getEquipmentPhoto).toHaveBeenCalledWith('gadget', 'g-1', expect.anything())
-    createObjectUrl.mockRestore()
+    expect(container.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=thumb')
   })
 
   it('requests no photo for a gadget without one', () => {
-    vi.mocked(getEquipmentPhoto).mockClear()
-
-    const { visual } = gadgetOption({ brand: 'Garmin', model: 'Edge', uid: 'g-1', hasPhoto: false })
-    const { container } = render(<ChakraProviderAthlify>{visual}</ChakraProviderAthlify>)
+    const { container } = renderVisual(null)
 
     expect(container.querySelector('img')).toBeNull()
     expect(screen.queryByRole('img')).toBeNull()
-    expect(getEquipmentPhoto).not.toHaveBeenCalled()
   })
 })

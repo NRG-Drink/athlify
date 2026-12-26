@@ -11,7 +11,6 @@ import type { GadgetGrid_query$key } from './__generated__/GadgetGrid_query.grap
 
 interface GarageGadgetsProps {
   query: GadgetGrid_query$key
-  photoVersion: number
   active: readonly Gadget[]
   retired: readonly Gadget[]
   showRetired: boolean
@@ -26,7 +25,6 @@ interface GarageGadgetsProps {
 
 export function GarageGadgets({
   query,
-  photoVersion,
   active,
   retired,
   showRetired,
@@ -41,12 +39,7 @@ export function GarageGadgets({
   const content = () => {
     if (showRetired) {
       return retired.length > 0 ? (
-        <GadgetTileList
-          items={retired}
-          photoVersion={photoVersion}
-          onOpen={onOpen}
-          onEdit={onEdit}
-        />
+        <GadgetTileList items={retired} onOpen={onOpen} onEdit={onEdit} />
       ) : (
         <Text color="fg.muted">{t('garage.gadgets.noneRetired')}</Text>
       )
@@ -66,15 +59,7 @@ export function GarageGadgets({
         />
       )
     }
-    return (
-      <GadgetGrid
-        query={query}
-        photoVersion={photoVersion}
-        onOpen={onOpen}
-        onEdit={onEdit}
-        onLoaded={onLoaded}
-      />
-    )
+    return <GadgetGrid query={query} onOpen={onOpen} onEdit={onEdit} onLoaded={onLoaded} />
   }
 
   return (

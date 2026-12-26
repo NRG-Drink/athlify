@@ -10,7 +10,6 @@ import { graphqlError } from '../utils/relay'
 import { renderRoute } from '../utils/renderRoute'
 
 vi.mock('../../features/garage/equipmentPhotoApi', () => ({
-  getEquipmentPhoto: vi.fn().mockResolvedValue(null),
   putEquipmentPhoto: vi.fn(),
   deleteEquipmentPhoto: vi.fn(),
 }))

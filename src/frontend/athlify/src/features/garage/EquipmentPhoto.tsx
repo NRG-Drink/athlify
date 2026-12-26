@@ -1,18 +1,20 @@
 import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import type { EquipmentKind } from './garageTypes'
-import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
 interface EquipmentPhotoProps {
   kind: EquipmentKind
-  uid: string
-  hasPhoto: boolean
-  photoVersion: number
+  photoId: string | null | undefined
 }
 
-export function EquipmentPhoto({ kind, uid, hasPhoto, photoVersion }: EquipmentPhotoProps) {
-  const { url, markFailed } = useEquipmentPhotoUrl(kind, uid, hasPhoto, photoVersion)
-
+export function EquipmentPhoto({ kind, photoId }: EquipmentPhotoProps) {
   return (
-    <EquipmentPhotoFrame kind={kind} as="span" aria-hidden url={url} alt="" onError={markFailed} />
+    <EquipmentPhotoFrame
+      kind={kind}
+      as="span"
+      aria-hidden
+      photoId={photoId}
+      sizes="(min-width: 48em) 24rem, 100vw"
+      alt=""
+    />
   )
 }

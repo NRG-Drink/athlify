@@ -1,27 +1,18 @@
-import { Box, Image } from '@chakra-ui/react'
+import { Box } from '@chakra-ui/react'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import type { EquipmentKind } from './garageTypes'
 import { PHOTO_RATIOS } from './photoRatio'
-import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
+import { StoredImage } from './StoredImage'
 
 interface EquipmentThumbnailProps {
   kind: EquipmentKind
-  uid: string | undefined
-  hasPhoto: boolean
-  photoVersion?: number
+  photoId: string | null | undefined
   /** Fill the parent instead of the small default size. */
   fill?: boolean
 }
 
 /** The photo of a bicycle or gadget beside its name, or the icon of its kind. */
-export function EquipmentThumbnail({
-  kind,
-  uid,
-  hasPhoto,
-  photoVersion,
-  fill,
-}: EquipmentThumbnailProps) {
-  const { url, markFailed } = useEquipmentPhotoUrl(kind, uid, hasPhoto, photoVersion)
+export function EquipmentThumbnail({ kind, photoId, fill }: EquipmentThumbnailProps) {
   const Icon = kind === 'bike' ? LuBike : LuWatch
   return (
     <Box
@@ -36,8 +27,8 @@ export function EquipmentThumbnail({
       placeItems="center"
       aria-hidden
     >
-      {url ? (
-        <Image src={url} alt="" boxSize="full" objectFit="cover" onError={markFailed} />
+      {photoId ? (
+        <StoredImage photoId={photoId} alt="" objectFit="cover" fallback={<Icon />} />
       ) : (
         <Icon />
       )}

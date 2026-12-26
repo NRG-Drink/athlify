@@ -22,10 +22,10 @@ const previewQuery = graphql`
         }
       }
       ... on Bike {
-        hasPhoto
+        photoId
       }
       ... on Gadget {
-        hasPhoto
+        photoId
       }
     }
   }
@@ -37,7 +37,7 @@ export interface EquipmentPreview {
   brand: string
   model: string
   nickname: string | null
-  hasPhoto: boolean
+  photoId: string | null
   nextMaintenance: NextMaintenance | null
 }
 
@@ -63,7 +63,7 @@ export function useEquipmentPreview(id: string, enabled: boolean): EquipmentPrev
             brand: node.brand,
             model: node.model ?? '',
             nickname: node.nickname ?? null,
-            hasPhoto: 'hasPhoto' in node && node.hasPhoto === true,
+            photoId: 'photoId' in node && typeof node.photoId === 'string' ? node.photoId : null,
             nextMaintenance: nextMaintenance(node.maintenanceCycles ?? []),
           },
         })

@@ -12,7 +12,6 @@ interface GarageShowroomProps {
   item: EquipmentItem
   bikes: readonly Bike[]
   gadgets: readonly Gadget[]
-  photoVersion: number
   /** The details of the item in focus. */
   panel: ReactNode
   /** The maintenance section of the item in focus. */
@@ -27,7 +26,6 @@ export function GarageShowroom({
   item,
   bikes,
   gadgets,
-  photoVersion,
   panel,
   maintenance,
   onBack,
@@ -64,7 +62,6 @@ export function GarageShowroom({
           <BikeRow
             items={mounted}
             gadgets={gadgets.filter(inUse)}
-            photoVersion={photoVersion}
             onOpen={(bike) => onOpen(bike.id)}
             onEdit={onEdit}
           />
@@ -93,12 +90,7 @@ export function GarageShowroom({
         }}
       >
         {mounted.length > 0 ? (
-          <GadgetTileList
-            items={mounted}
-            photoVersion={photoVersion}
-            onOpen={(gadget) => onOpen(gadget.id)}
-            onEdit={onEdit}
-          />
+          <GadgetTileList items={mounted} onOpen={(gadget) => onOpen(gadget.id)} onEdit={onEdit} />
         ) : (
           <Text color="fg.muted">{t('garage.showroom.mount.bike.none', { name })}</Text>
         )}

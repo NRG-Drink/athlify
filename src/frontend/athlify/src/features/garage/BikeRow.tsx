@@ -7,12 +7,11 @@ interface BikeRowProps {
   items: readonly Bike[]
   /** The gadgets in use, from which each card picks its mounted ones. */
   gadgets: readonly Gadget[]
-  photoVersion: number
   onOpen: (item: Bike) => void
   onEdit: (item: Bike) => void
 }
 
-export function BikeRow({ items, gadgets, photoVersion, onOpen, onEdit }: BikeRowProps) {
+export function BikeRow({ items, gadgets, onOpen, onEdit }: BikeRowProps) {
   const { dragging, handlers } = useDragToScroll()
 
   return (
@@ -41,7 +40,6 @@ export function BikeRow({ items, gadgets, photoVersion, onOpen, onEdit }: BikeRo
             gadgets={gadgets.filter((gadget) =>
               gadget.bikes.some((bike) => bike.id === bicycle.id),
             )}
-            photoVersion={photoVersion}
             onOpen={() => onOpen(bicycle)}
             onEdit={() => onEdit(bicycle)}
           />

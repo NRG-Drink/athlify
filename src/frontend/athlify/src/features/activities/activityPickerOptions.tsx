@@ -34,10 +34,10 @@ export const bikeOption = (bike: {
   model: string
   nickname?: string | null
   uid?: string
-  hasPhoto?: boolean
+  photoId?: string | null
 }) => ({
   label: equipmentLabel(bike),
-  visual: <EquipmentThumbnail kind="bike" uid={bike.uid} hasPhoto={bike.hasPhoto ?? false} />,
+  visual: <EquipmentThumbnail kind="bike" photoId={bike.photoId ?? null} />,
 })
 
 export const gadgetOption = (gadget: {
@@ -45,10 +45,10 @@ export const gadgetOption = (gadget: {
   model: string
   nickname?: string | null
   uid?: string
-  hasPhoto?: boolean
+  photoId?: string | null
 }) => ({
   label: equipmentLabel(gadget),
-  visual: <EquipmentThumbnail kind="gadget" uid={gadget.uid} hasPhoto={gadget.hasPhoto ?? false} />,
+  visual: <EquipmentThumbnail kind="gadget" photoId={gadget.photoId ?? null} />,
 })
 
 export const tagOption = ({

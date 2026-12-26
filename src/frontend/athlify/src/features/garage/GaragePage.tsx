@@ -66,7 +66,7 @@ const pageQuery = graphql`
       nodes {
         ...garageEquipmentFields_item
         uid
-        hasPhoto
+        photoId
         totalDistance
         totalTime
       }
@@ -78,7 +78,7 @@ const pageQuery = graphql`
       nodes {
         ...garageEquipmentFields_item
         uid
-        hasPhoto
+        photoId
         totalDistance
         totalTime
         bikes {
@@ -131,7 +131,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
   const [relatedShown, setRelatedShown] = useState(true)
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
-  const [photoVersion, setPhotoVersion] = useState(0)
   const mutations = useGarageMutations()
   const today = localDateKey(new Date())
   const data = useLazyLoadQuery<GaragePageQueryType>(
@@ -209,7 +208,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
       if (photoFile) await putEquipmentPhoto(kind, uid, photoFile)
       else await deleteEquipmentPhoto(kind, uid)
       setPendingPhoto(null)
-      setPhotoVersion((version) => version + 1)
       reload()
     } catch {
       setPendingPhoto({ kind, uid, photoFile, removePhoto })
@@ -341,7 +339,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
             item={linkedItem}
             bikes={bikes}
             gadgets={gadgets}
-            photoVersion={photoVersion}
             onBack={showroom.back}
             onOpen={showroom.open}
             onEdit={editEquipment}
@@ -349,7 +346,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
             panel={
               <EquipmentPanel
                 item={linkedItem}
-                photoVersion={photoVersion}
                 keepScroll={linkedSection === 'maintenance'}
                 busy={photoBusy || mutations.isSaving}
                 onEdit={() => editEquipment(linkedItem)}
@@ -365,7 +361,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
               active={activeBikes}
               retired={retiredBikes}
               gadgets={activeGadgets}
-              photoVersion={photoVersion}
               showRetired={retiredBikesShown}
               onToggleRetired={() => setRetiredBikesShown((shown) => !shown)}
               hasMore={data.bikes.pageInfo.hasNextPage}
@@ -376,7 +371,6 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
             />
 
             <GarageGadgets
-              photoVersion={photoVersion}
               query={data}
               active={activeGadgets}
               retired={retiredGadgets}

@@ -246,7 +246,7 @@ describe('ActivitiesCalendarPage', () => {
     const grail = {
       id: 'bike-1',
       uid: 'u1',
-      hasPhoto: false,
+      photoId: null,
       brand: 'Canyon',
       model: 'Grail',
       nickname: null,
@@ -254,7 +254,7 @@ describe('ActivitiesCalendarPage', () => {
     const elemnt = {
       id: 'gadget-1',
       uid: 'u2',
-      hasPhoto: false,
+      photoId: null,
       brand: 'Wahoo',
       model: 'Elemnt',
       nickname: null,

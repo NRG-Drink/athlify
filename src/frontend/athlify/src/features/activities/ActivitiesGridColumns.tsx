@@ -62,7 +62,10 @@ type ActivitiesChecklistFilterParams = {
   merge: { options: FilterOption[]; label: string }
 }
 
-export type BikeRecord = NonNullable<ActivityRow['bike']> & { uid: string; hasPhoto: boolean }
+export type BikeRecord = NonNullable<ActivityRow['bike']> & {
+  uid: string
+  photoId: string | null | undefined
+}
 
 type ActivitiesGridColumnOptions = {
   t: TFunction

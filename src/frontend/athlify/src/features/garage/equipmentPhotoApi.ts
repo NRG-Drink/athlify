@@ -27,9 +27,8 @@ async function accessToken(): Promise<string> {
 async function send(
   kind: PhotoOwnerKind,
   uid: string,
-  method: 'GET' | 'PUT' | 'DELETE',
+  method: 'PUT' | 'DELETE',
   body?: File,
-  signal?: AbortSignal,
 ): Promise<Response> {
   const request = async (token: string) =>
     fetch(`/api/${photoPaths[kind]}/${encodeURIComponent(uid)}/photo`, {
@@ -40,7 +39,6 @@ async function send(
         ...(body ? { 'Content-Type': body.type } : {}),
       },
       body,
-      signal,
     })
 
   let token = await accessToken()
@@ -62,17 +60,6 @@ async function send(
   }
 
   return response
-}
-
-export async function getEquipmentPhoto(
-  kind: PhotoOwnerKind,
-  uid: string,
-  signal: AbortSignal,
-): Promise<Blob | null> {
-  const response = await send(kind, uid, 'GET', undefined, signal)
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`Photo request failed with status ${response.status}.`)
-  return response.blob()
 }
 
 export async function putEquipmentPhoto(

@@ -5,9 +5,8 @@ import { LuPencil, LuTrash2 } from 'react-icons/lu'
 import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import type { EquipmentKind } from './garageTypes'
 import { PHOTO_RATIOS } from './photoRatio'
-import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const MAX_PHOTO_BYTES = 20 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export interface PhotoChange {
@@ -19,19 +18,18 @@ interface PhotoFieldProps {
   kind: EquipmentKind
   value: PhotoChange
   onChange: (value: PhotoChange) => void
-  /** The stable id of the edited bicycle or gadget; a new bike has none yet. */
-  uid: string | undefined
-  hasPhoto: boolean
+  /** The saved photo of the edited bicycle or gadget. */
+  photoId: string | null | undefined
   name: string
 }
 
-export function PhotoField({ kind, value, onChange, uid, hasPhoto, name }: PhotoFieldProps) {
+export function PhotoField({ kind, value, onChange, photoId, name }: PhotoFieldProps) {
   const { t } = useTranslation()
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
   const previewUrlRef = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const saved = useEquipmentPhotoUrl(kind, uid, hasPhoto)
+  const hasPhoto = photoId != null
   const chosen = preview && preview.file === value.photoFile ? preview.url : null
   const kept = hasPhoto && !value.removePhoto && !value.photoFile
   const shown = chosen !== null || kept
@@ -86,9 +84,10 @@ export function PhotoField({ kind, value, onChange, uid, hasPhoto, name }: Photo
                 h="24"
                 borderWidth="1px"
                 borderColor="border"
-                url={chosen ?? (kept ? saved.url : null)}
+                previewUrl={chosen}
+                photoId={kept ? photoId : null}
+                sizes="11rem"
                 alt={frame.decorative ? '' : t('garage.photo.label', { name })}
-                onError={chosen ? undefined : saved.markFailed}
               />
               <Text textStyle="xs" color="fg.muted">
                 {t('garage.photo.ratioView', { ratio: frame.name })}
