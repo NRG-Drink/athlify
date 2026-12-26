@@ -25,7 +25,7 @@ public sealed class ImageStoreSqliteTests
         factory.Services.GetRequiredService<IHttpContextAccessor>().HttpContext = request;
         var store = factory.Services.GetRequiredService<ImageStore>();
         var owner = new ImageOwner(ImageOwnerKind.Bike, bike.Id);
-        var variants = new Dictionary<ImageSize, byte[]> { [ImageSize.Card] = [1] };
+        var variants = new Dictionary<ImageSize, byte[]> { [ImageSize.Px600] = [1] };
 
         await store.ReplaceAsync(db, owner, variants, CancellationToken.None);
         db.ChangeTracker.Clear();

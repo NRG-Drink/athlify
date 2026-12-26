@@ -1,7 +1,7 @@
 export const MAX_PHOTO_BYTES = 20 * 1024 * 1024
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-/** The longest edge of a cropped photo; the server stores nothing larger than 1920 px. */
+/** The longest edge of a cropped photo; the largest size the server stores. */
 export const MAX_CROP_EDGE = 2560
 
 const JPEG_QUALITY = 0.9

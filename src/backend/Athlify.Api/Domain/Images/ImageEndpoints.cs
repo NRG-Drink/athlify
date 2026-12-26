@@ -20,9 +20,10 @@ public sealed class ImageEndpoints(ImageStore store, ImageUploadReader reader, I
     {
         ImageSize? requested = size switch
         {
-            "thumb" => ImageSize.Thumb,
-            null or "card" => ImageSize.Card,
-            "full" => ImageSize.Full,
+            "200" => ImageSize.Px200,
+            null or "600" => ImageSize.Px600,
+            "1200" => ImageSize.Px1200,
+            "2560" => ImageSize.Px2560,
             _ => null,
         };
         if (requested is null)

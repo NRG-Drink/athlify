@@ -25,7 +25,7 @@ public class AvatarEndpointTests : WebApiTestBase
 
         using var upload = await PutAsync(client, AvatarUrl);
         var avatarId = await GetOwnAvatarIdAsync(client);
-        using var read = await browser.GetAsync($"/api/images/{avatarId}?size=thumb");
+        using var read = await browser.GetAsync($"/api/images/{avatarId}?size=200");
         using var delete = await client.DeleteAsync(AvatarUrl);
         var idAfterDelete = await GetOwnAvatarIdAsync(client);
 

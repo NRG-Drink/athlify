@@ -19,9 +19,10 @@ public sealed class ImageProcessorTests
     {
         var variants = await ProcessAsync(_photos.Create(format, width, height));
 
-        await Assert.That(Describe(variants[ImageSize.Full])).IsEqualTo("Webp 1920x1440");
-        await Assert.That(Describe(variants[ImageSize.Card])).IsEqualTo("Webp 640x480");
-        await Assert.That(Describe(variants[ImageSize.Thumb])).IsEqualTo("Webp 160x120");
+        await Assert.That(Describe(variants[ImageSize.Px2560])).IsEqualTo("Webp 2560x1920");
+        await Assert.That(Describe(variants[ImageSize.Px1200])).IsEqualTo("Webp 1200x900");
+        await Assert.That(Describe(variants[ImageSize.Px600])).IsEqualTo("Webp 600x450");
+        await Assert.That(Describe(variants[ImageSize.Px200])).IsEqualTo("Webp 200x150");
     }
 
     [Test]
@@ -29,9 +30,10 @@ public sealed class ImageProcessorTests
     {
         var variants = await ProcessAsync(_photos.Create(width: 300, height: 200));
 
-        await Assert.That(Describe(variants[ImageSize.Full])).IsEqualTo("Webp 300x200");
-        await Assert.That(Describe(variants[ImageSize.Card])).IsEqualTo("Webp 300x200");
-        await Assert.That(Describe(variants[ImageSize.Thumb])).IsEqualTo("Webp 160x107");
+        await Assert.That(Describe(variants[ImageSize.Px2560])).IsEqualTo("Webp 300x200");
+        await Assert.That(Describe(variants[ImageSize.Px1200])).IsEqualTo("Webp 300x200");
+        await Assert.That(Describe(variants[ImageSize.Px600])).IsEqualTo("Webp 300x200");
+        await Assert.That(Describe(variants[ImageSize.Px200])).IsEqualTo("Webp 200x133");
     }
 
     [Test]
@@ -43,8 +45,8 @@ public sealed class ImageProcessorTests
     {
         var variants = await ProcessAsync(_photos.CreateRotatedJpeg(40, 20, orientation));
 
-        using var full = SKBitmap.Decode(variants[ImageSize.Full]);
-        await Assert.That(Describe(variants[ImageSize.Full])).IsEqualTo(shape);
+        using var full = SKBitmap.Decode(variants[ImageSize.Px2560]);
+        await Assert.That(Describe(variants[ImageSize.Px2560])).IsEqualTo(shape);
         await Assert.That(full.GetPixel(2, 2).Red > 200).IsEqualTo(redFirst);
         await Assert.That(full.GetPixel(full.Width - 3, full.Height - 3).Red > 200).IsEqualTo(redLast);
     }

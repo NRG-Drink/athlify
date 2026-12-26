@@ -35,7 +35,7 @@ public class PhotoEndpointTests : WebApiTestBase
         using var upload = await PutPhotoAsync(client, kind, uid, _photos.Create());
         var firstId = await GetPhotoIdAsync(client, kind);
         using var read = await browser.GetAsync($"/api/images/{firstId}");
-        using var thumb = await browser.GetAsync($"/api/images/{firstId}?size=thumb");
+        using var thumb = await browser.GetAsync($"/api/images/{firstId}?size=200");
         using var unknownSize = await browser.GetAsync($"/api/images/{firstId}?size=huge");
         using var replacement = await PutPhotoAsync(client, kind, uid, _photos.Create(color: SKColors.Coral));
         var secondId = await GetPhotoIdAsync(client, kind);

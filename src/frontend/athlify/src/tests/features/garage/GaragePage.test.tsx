@@ -894,7 +894,7 @@ describe('bicycle photo', () => {
 
     const card = await screen.findByRole('button', { name: 'Ansehen: Gravi' })
 
-    expect(card.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=card')
+    expect(card.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=600')
     expect(card.querySelector('img')).toHaveAttribute('loading', 'lazy')
   })
 
@@ -905,7 +905,7 @@ describe('bicycle photo', () => {
 
     expect(await dialog.findByRole('img', { name: 'Foto von Gravi' })).toHaveAttribute(
       'src',
-      '/api/images/photo-1?size=card',
+      '/api/images/photo-1?size=600',
     )
     expect(dialog.getByRole('button', { name: 'Foto ändern' })).toBeVisible()
   })
@@ -1035,7 +1035,7 @@ describe('gadget photo', () => {
 
     const tile = await screen.findByRole('button', { name: 'Ansehen: Computer' })
 
-    expect(tile.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=thumb')
+    expect(tile.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=200')
   })
 
   it('requests no photo for a gadget without one', async () => {
@@ -1091,7 +1091,7 @@ describe('gadget photo', () => {
 
     expect(await screen.findByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
       'src',
-      '/api/images/photo-1?size=card',
+      '/api/images/photo-1?size=600',
     )
   })
 })

@@ -12,12 +12,7 @@ public sealed class ImageProcessor : IDisposable
 
     private readonly SemaphoreSlim _decodes = new(MaxConcurrentDecodes);
 
-    private readonly (ImageSize Size, int LongEdge)[] _sizes =
-    [
-        (ImageSize.Full, 1920),
-        (ImageSize.Card, 640),
-        (ImageSize.Thumb, 160),
-    ];
+    private readonly ImageSize[] _sizes = [.. Enum.GetValues<ImageSize>().OrderDescending()];
 
     public async Task<IReadOnlyDictionary<ImageSize, byte[]>?> ProcessAsync(
         ImageUpload upload,
@@ -46,7 +41,7 @@ public sealed class ImageProcessor : IDisposable
             return null;
         }
 
-        using var decoded = Decode(codec, _sizes[0].LongEdge);
+        using var decoded = Decode(codec, (int)_sizes[0]);
         if (decoded is null)
         {
             return null;
@@ -56,9 +51,9 @@ public sealed class ImageProcessor : IDisposable
         try
         {
             var variants = new Dictionary<ImageSize, byte[]>();
-            foreach (var (size, longEdge) in _sizes)
+            foreach (var size in _sizes)
             {
-                var resized = Resize(current, longEdge);
+                var resized = Resize(current, (int)size);
                 if (resized != current)
                 {
                     current.Dispose();

@@ -33,7 +33,7 @@ describe('AvatarPanel', () => {
     const { user } = renderPanel('photo-1')
     expect(screen.getByRole('img', { name: 'Profilbild von Luca Muster' })).toHaveAttribute(
       'src',
-      '/api/images/photo-1?size=thumb',
+      '/api/images/photo-1?size=200',
     )
 
     await user.click(screen.getByRole('button', { name: 'Bild entfernen' }))
