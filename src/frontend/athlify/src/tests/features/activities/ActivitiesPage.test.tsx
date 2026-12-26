@@ -404,7 +404,7 @@ describe('ActivitiesPage', () => {
     )
 
     await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
-    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    await user.click(await screen.findByRole('combobox', { name: /Filtering Operator$/ }))
     expect(screen.queryByRole('option', { name: 'Grösser als' })).not.toBeInTheDocument()
     await user.click(await screen.findByRole('option', { name: 'Leer' }))
     await waitFor(() =>
@@ -424,7 +424,7 @@ describe('ActivitiesPage', () => {
     const grid = await findActivitiesGrid()
     const header = await columnHeader(grid, 'Dauer')
     await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
-    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    await user.click(await screen.findByRole('combobox', { name: /Filtering Operator$/ }))
     await user.click(await screen.findByRole('option', { name: 'Grösser als' }))
     const filter = document.querySelector<HTMLElement>('.ag-filter')!
     await user.type(within(filter).getAllByRole('textbox')[0], '1:30:30{Enter}')
