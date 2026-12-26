@@ -16,13 +16,13 @@
 
 	<ItemGroup>
 		<PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.2" />
-		<PackageReference Include="GreenDonut.Data.EntityFramework" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.Data" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.Diagnostics" Version="16.8.2" />
-		<PackageReference Include="HotChocolate.Types.Analyzers" Version="16.8.2">
+		<PackageReference Include="GreenDonut.Data.EntityFramework" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.AspNetCore" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.Data" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.Diagnostics" Version="16.8.3" />
+		<PackageReference Include="HotChocolate.Types.Analyzers" Version="16.8.3">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
