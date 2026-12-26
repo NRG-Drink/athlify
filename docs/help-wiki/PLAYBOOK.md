@@ -129,7 +129,7 @@ Home                                    what Athlify is, five areas, "I want to 
 ├─ Garage
 │  ├─ Overview                          gallery, showroom, status colours
 │  ├─ Bikes and gadgets                 add, photo, mount, out of service, delete
-│  ├─ Photos                            crop, change, remove, what is kept
+│  ├─ Photos                            edit, replace, remove, what is kept
 │  ├─ Maintenance                       intervals, status, log a service
 │  └─ How distance is counted
 ├─ Body-Stats                           one page
@@ -245,7 +245,7 @@ without a clue.
 | Choosing, moving and sizing columns, pinning columns, full width and full screen | Tables › Columns and full screen | Activities, Body-Stats, Events; columns also on the Dashboard |
 | Saved views | Tables › Saved views | Activities, Body-Stats, Events, Dashboard |
 | Chart types, legend, axes | Dashboard › Charts and the overview table | Body-Stats |
-| Photos, cropping, what is kept of a picture | Garage › Photos | Bikes and gadgets, Your account |
+| Photos, editing, what is kept of a picture | Garage › Photos | Bikes and gadgets, Your account |
 | Tags, activity types, event types | Settings › Tags and types | Activities, Garage, Events |
 | TSS, fitness, fatigue, form | TSS, fitness and form | Calendar week summary, Activities |
 
@@ -375,7 +375,7 @@ site are described by goal, not by button.
 | --- | --- | --- |
 | Overview | Overview | Bikes, gadgets, maintenance; picture opens the showroom, name opens the form; what the status words mean; the badge in the navigation. **Surprise:** a maintenance interval needs a bike or gadget first. |
 | Bikes and gadgets | Task | Add and edit, photo rules and retry, mounting from both sides, take out of service or delete. Showroom figures: age, distance, moving time, price. The preview card in the tables. **Surprise:** out of service keeps everything; deleting takes the bike off all its rides and events, and removes its photo and intervals. |
-| Photos | Task | The shared home for photos of bikes, gadgets and the profile: formats and limit, cropping, turning and the 4:3 lines, the large view in the showroom, change and remove, who sees them. **Surprises:** the original is not kept and cannot be cropped again; location and camera data are removed. |
+| Photos | Task | The shared home for photos of bikes, gadgets and the profile: formats and limit, cropping, turning and the 4:3 lines, cropping again, the large view from showroom and form, replace and remove, who sees them. **Surprises:** the original is not kept and cannot be cropped again; location and camera data are removed. |
 | Maintenance | Task | Interval by distance, by days or both, log a service, due and due soon, inactive intervals. **Surprises:** only the latest service is kept, there is no service history; rides on the day of the service do not count towards the next one. |
 | How distance is counted | Explanation | Only rides that name the bike or gadget count. Example with a chain moved between two bikes. **Surprises:** mounting a gadget does not change earlier rides; there is no total per year. |
 
