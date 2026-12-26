@@ -2,7 +2,7 @@ import { Box, Image, type BoxProps } from '@chakra-ui/react'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import type { EquipmentKind } from './garageTypes'
 import { photoFitOf, photoRatioOf } from './photoRatio'
-import { StoredImage } from './StoredImage'
+import { StoredImage } from '../../components/photo/StoredImage'
 
 type EquipmentPhotoFrameProps = BoxProps & {
   kind: EquipmentKind

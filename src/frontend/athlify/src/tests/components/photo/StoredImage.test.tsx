@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshAccessToken } from '../../../auth/refresh'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
-import { StoredImage } from '../../../features/garage/StoredImage'
+import { StoredImage } from '../../../components/photo/StoredImage'
 
 vi.mock('../../../auth/refresh', () => ({
   refreshAccessToken: vi.fn(),

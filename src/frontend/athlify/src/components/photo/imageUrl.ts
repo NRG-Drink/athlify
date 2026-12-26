@@ -1,10 +1,10 @@
 export type ImageSize = 'thumb' | 'card' | 'full'
 
-export const equipmentImageUrl = (photoId: string, size: ImageSize) =>
+export const imageUrl = (photoId: string, size: ImageSize) =>
   `/api/images/${encodeURIComponent(photoId)}?size=${size}`
 
 /** The stored sizes by their longest edge, for the browser to choose from. */
-export const equipmentImageSrcSet = (photoId: string) =>
+export const imageSrcSet = (photoId: string) =>
   (
     [
       ['thumb', 160],
@@ -12,5 +12,5 @@ export const equipmentImageSrcSet = (photoId: string) =>
       ['full', 1920],
     ] as const
   )
-    .map(([size, width]) => `${equipmentImageUrl(photoId, size)} ${width}w`)
+    .map(([size, width]) => `${imageUrl(photoId, size)} ${width}w`)
     .join(', ')

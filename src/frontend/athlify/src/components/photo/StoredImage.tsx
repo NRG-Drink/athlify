@@ -1,7 +1,7 @@
 import { Image, type ImageProps } from '@chakra-ui/react'
 import { useState, type ReactNode } from 'react'
 import { refreshAccessToken } from '../../auth/refresh'
-import { equipmentImageSrcSet, equipmentImageUrl } from './equipmentImageUrl'
+import { imageSrcSet, imageUrl } from './imageUrl'
 
 type StoredImageProps = Pick<ImageProps, 'alt' | 'objectFit'> & {
   photoId: string
@@ -34,8 +34,8 @@ export function StoredImage({ photoId, sizes, fallback, ...props }: StoredImageP
       loading="lazy"
       decoding="async"
       sizes={sizes}
-      srcSet={sizes ? equipmentImageSrcSet(photoId) : undefined}
-      src={equipmentImageUrl(photoId, sizes ? 'card' : 'thumb')}
+      srcSet={sizes ? imageSrcSet(photoId) : undefined}
+      src={imageUrl(photoId, sizes ? 'card' : 'thumb')}
       boxSize="full"
       onError={retryOnce}
       {...props}

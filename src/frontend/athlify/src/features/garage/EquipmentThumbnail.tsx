@@ -2,7 +2,7 @@ import { Box } from '@chakra-ui/react'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import type { EquipmentKind } from './garageTypes'
 import { PHOTO_RATIOS } from './photoRatio'
-import { StoredImage } from './StoredImage'
+import { StoredImage } from '../../components/photo/StoredImage'
 
 interface EquipmentThumbnailProps {
   kind: EquipmentKind
