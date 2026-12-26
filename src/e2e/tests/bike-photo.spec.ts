@@ -70,6 +70,20 @@ test('photos are cropped, uploaded and loaded by the browser, also after the coo
     await expect.poll(loadedWidth).toBeGreaterThan(0)
   })
 
+  await test.step('the showroom shows the photo large', async () => {
+    await card.click()
+    const name = withValues(garage.photo.label, { name: `Canyon ${model}` })
+    await page.getByRole('button', { name: withValues(photoTexts.enlarge, { name }) }).click()
+    const large = page.getByRole('dialog').getByRole('img', { name })
+    await expect
+      .poll(() => large.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0)
+    const box = (await large.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    await page.getByRole('button', { name: photoTexts.close }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
   await test.step('add a profile picture', async () => {
     await page.goto('/settings')
     await page.locator('input[type="file"]').setInputFiles(await drawPhoto(page, '#2980b9'))

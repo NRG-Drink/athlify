@@ -1403,7 +1403,10 @@
       }
     },
     "photo": {
+      "loadFailed": "The photo could not be loaded.",
       "choose": "Choose photo",
+      "enlarge": "Enlarge {{name}}",
+      "close": "Close large view",
       "fileTooLarge": "The photo must be no larger than 20 MiB.",
       "unsupportedType": "Choose a JPEG, PNG or WebP image.",
       "crop": {

@@ -199,7 +199,8 @@ tabs.
   falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
   the small photo on a gadget tile and in the bicycle pickers.
 - `components/photo/` holds what every photo shares: `StoredImage`,
-  `UserAvatar` (picture or initials), and `PhotoInput`, which checks a chosen
+  `UserAvatar` (picture or initials), `PhotoViewer` (the full-screen view of a
+  showroom photo), and `PhotoInput`, which checks a chosen
   file and crops it in `PhotoCropDialog` (Ark UI image cropper, longest edge at
   most 2560 px). A quarter turn redraws the file in `rotatePhoto` and starts
   the cropper over, so the crop never has to reckon with an angle. The header avatar is refetched when `profileEvents` reports a

@@ -1403,7 +1403,10 @@
       }
     },
     "photo": {
+      "loadFailed": "Das Foto konnte nicht geladen werden.",
       "choose": "Foto auswählen",
+      "enlarge": "{{name}} vergrößern",
+      "close": "Großansicht schließen",
       "fileTooLarge": "Das Foto darf höchstens 20 MiB groß sein.",
       "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
       "crop": {

@@ -45,7 +45,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
   Garage. Each bicycle has at most one, stored as an image in sizes with
-  a long edge of 200, 600, 1200 and 2560 px. A small image-only cookie lets the browser load it. See
+  a long edge of 200, 600, 1200 and 2560 px. Selecting it in the showroom opens the
+  large view (German "Großansicht"). A small image-only cookie lets the browser load it. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
 **Avatar** — The optional profile picture of a user (German "Profilbild"), shown in the
