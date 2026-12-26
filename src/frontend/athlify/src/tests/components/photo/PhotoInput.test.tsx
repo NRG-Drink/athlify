@@ -55,7 +55,7 @@ describe('PhotoInput', () => {
     const user = renderInput()
 
     await user.upload(chooser(), jpeg())
-    const dialog = await screen.findByRole('dialog', { name: 'Foto zuschneiden' })
+    const dialog = await screen.findByRole('dialog', { name: 'Foto bearbeiten' })
     await user.click(screen.getByRole('button', { name: 'Übernehmen' }))
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
@@ -64,7 +64,10 @@ describe('PhotoInput', () => {
       quality: 0.9,
       maxSize: { width: 2560, height: 2560 },
     })
-    expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'photo.jpg' }))
+    expect(onPhoto).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'photo.jpg' }),
+      expect.objectContaining({ name: 'IMG_1.jpeg' }),
+    )
   })
 
   it('crops the rotated photo', async () => {
@@ -73,13 +76,16 @@ describe('PhotoInput', () => {
     const user = renderInput()
 
     await user.upload(chooser(), jpeg())
-    await screen.findByRole('dialog', { name: 'Foto zuschneiden' })
+    await screen.findByRole('dialog', { name: 'Foto bearbeiten' })
     await user.click(screen.getByRole('button', { name: 'Nach rechts drehen' }))
     await user.click(screen.getByRole('button', { name: 'Übernehmen' }))
 
     expect(rotatePhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'IMG_1.jpeg' }), 1)
     await waitFor(() =>
-      expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'photo.png' })),
+      expect(onPhoto).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'photo.png' }),
+        expect.objectContaining({ name: 'IMG_1.jpeg' }),
+      ),
     )
   })
 
@@ -87,7 +93,7 @@ describe('PhotoInput', () => {
     const user = renderInput()
 
     await user.upload(chooser(), jpeg())
-    const dialog = await screen.findByRole('dialog', { name: 'Foto zuschneiden' })
+    const dialog = await screen.findByRole('dialog', { name: 'Foto bearbeiten' })
     await user.click(screen.getByRole('button', { name: 'Abbrechen' }))
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument())

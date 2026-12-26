@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
+import { loadPhoto } from '../../../components/photo/photoRequests'
 import { deleteEquipmentPhoto, putEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
@@ -18,6 +19,8 @@ import { bicycle, gadget, gadgetPage, garage, withMaintenance } from './garageFi
 vi.mock('../../../components/photo/PhotoCropDialog', async () => ({
   PhotoCropDialog: (await import('../../utils/CropDialogStub')).CropDialogStub,
 }))
+
+vi.mock('../../../components/photo/photoRequests', () => ({ loadPhoto: vi.fn() }))
 
 vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
   putEquipmentPhoto: vi.fn(),
@@ -907,7 +910,45 @@ describe('bicycle photo', () => {
       'src',
       '/api/images/photo-1?size=600',
     )
-    expect(dialog.getByRole('button', { name: 'Foto ändern' })).toBeVisible()
+    expect(dialog.getByRole('button', { name: 'Foto ersetzen' })).toBeVisible()
+  })
+
+  it('edits the stored copy and uploads it after saving', async () => {
+    const stored = new File(['stored'], 'photo.webp', { type: 'image/webp' })
+    vi.mocked(loadPhoto).mockResolvedValue(stored)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:edited')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const page = renderWith({}, { bikes: [withPhoto] })
+    const dialog = await openEquipment(page.user, 'Gravi')
+
+    await page.user.click(dialog.getByRole('button', { name: 'Foto bearbeiten' }))
+
+    expect(loadPhoto).toHaveBeenCalledWith('photo-1')
+    await waitFor(() =>
+      expect(dialog.getByRole('img', { name: 'Foto von Gravi' })).toHaveAttribute(
+        'src',
+        'blob:edited',
+      ),
+    )
+  })
+
+  it('says so when the stored copy cannot be loaded', async () => {
+    vi.mocked(loadPhoto).mockRejectedValue(new Error('offline'))
+    const page = renderWith({}, { bikes: [withPhoto] })
+    const dialog = await openEquipment(page.user, 'Gravi')
+
+    await page.user.click(dialog.getByRole('button', { name: 'Foto bearbeiten' }))
+
+    expect(await dialog.findByText('Das Foto konnte nicht geladen werden.')).toBeVisible()
+  })
+
+  it('shows the photo large from the edit dialog', async () => {
+    const page = renderWith({}, { bikes: [withPhoto] })
+    const dialog = await openEquipment(page.user, 'Gravi')
+
+    await page.user.click(dialog.getByRole('button', { name: 'Foto von Gravi vergrößern' }))
+
+    expect(await screen.findByRole('button', { name: 'Großansicht schließen' })).toBeVisible()
   })
 
   it('previews the photo in both ratios in the edit dialog', async () => {

@@ -1,6 +1,7 @@
 import { authEvents } from '../../auth/events'
 import { refreshAccessToken } from '../../auth/refresh'
 import { tokenStore } from '../../auth/tokenStore'
+import { imageUrl } from './imageUrl'
 
 const TOKEN_EXPIRY_SKEW_MS = 30_000
 
@@ -61,4 +62,14 @@ export async function uploadPhoto(url: string, file: File): Promise<void> {
 export async function removePhoto(url: string): Promise<void> {
   const response = await send(url, 'DELETE')
   if (!response.ok) throw new Error(`Photo removal failed with status ${response.status}.`)
+}
+
+/** The largest stored copy of a photo as a file, to crop it again. */
+export async function loadPhoto(photoId: string): Promise<File> {
+  const request = () => fetch(imageUrl(photoId, 2560), { credentials: 'same-origin' })
+  let response = await request()
+  if (!response.ok && (await refreshAccessToken())) response = await request()
+  if (!response.ok) throw new Error(`Photo download failed with status ${response.status}.`)
+  const blob = await response.blob()
+  return new File([blob], 'photo.webp', { type: blob.type })
 }

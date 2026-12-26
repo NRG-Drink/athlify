@@ -483,7 +483,7 @@
       "photo": {
         "label": "Photo of {{name}}",
         "choose": "Choose photo",
-        "change": "Change photo",
+        "change": "Replace photo",
         "remove": "Remove photo",
         "ratioView": "{{ratio}} view",
         "removeSelected": "The photo will be removed after saving.",
@@ -648,7 +648,8 @@
         "intro": "Shown in the user menu and in user management.",
         "alt": "Profile picture of {{name}}",
         "choose": "Choose picture",
-        "change": "Change picture",
+        "change": "Replace picture",
+        "crop": "Edit picture",
         "remove": "Remove picture",
         "saved": "The profile picture was saved.",
         "removed": "The profile picture was removed.",
@@ -1403,14 +1404,16 @@
       }
     },
     "photo": {
+      "accepted": "JPEG, PNG or WebP, up to 50 MiB",
+      "cropAgain": "Edit photo",
       "loadFailed": "The photo could not be loaded.",
       "choose": "Choose photo",
       "enlarge": "Enlarge {{name}}",
       "close": "Close large view",
-      "fileTooLarge": "The photo must be no larger than 20 MiB.",
+      "fileTooLarge": "The photo must be no larger than 50 MiB.",
       "unsupportedType": "Choose a JPEG, PNG or WebP image.",
       "crop": {
-        "title": "Crop photo",
+        "title": "Edit photo",
         "apply": "Apply",
         "role": "image cropper",
         "loading": "The photo is loading.",
@@ -1422,7 +1425,7 @@
         "rotateLeft": "Rotate left",
         "rotateRight": "Rotate right",
         "rotateFailed": "The photo could not be rotated.",
-        "failed": "The photo could not be cropped."
+        "failed": "The photo could not be edited."
       }
     }
   }

@@ -1,4 +1,4 @@
-import { croppedOutputOf } from './photoFile'
+import { croppedOutputOf, drawnPhotoOf } from './photoFile'
 
 /** Keeps the canvas within what phones can draw, above the largest stored size. */
 const MAX_ROTATED_EDGE = 4096
@@ -21,12 +21,12 @@ export async function rotatePhoto(photo: File, quarterTurn: 1 | -1): Promise<Fil
     context.translate(height / 2, width / 2)
     context.rotate((quarterTurn * Math.PI) / 2)
     context.drawImage(bitmap, -width / 2, -height / 2, width, height)
-    const { type, name } = croppedOutputOf(photo)
+    const { type } = croppedOutputOf(photo)
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, type, ROTATED_QUALITY),
     )
     if (!blob) throw new Error('The photo could not be rotated.')
-    return new File([blob], name, { type })
+    return drawnPhotoOf(blob, type)
   } finally {
     bitmap.close()
   }

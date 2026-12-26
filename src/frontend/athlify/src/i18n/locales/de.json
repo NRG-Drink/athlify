@@ -483,7 +483,7 @@
       "photo": {
         "label": "Foto von {{name}}",
         "choose": "Foto auswählen",
-        "change": "Foto ändern",
+        "change": "Foto ersetzen",
         "remove": "Foto entfernen",
         "ratioView": "Ansicht {{ratio}}",
         "removeSelected": "Das Foto wird nach dem Speichern entfernt.",
@@ -648,7 +648,8 @@
         "intro": "Erscheint im Benutzermenü und in der Benutzerverwaltung.",
         "alt": "Profilbild von {{name}}",
         "choose": "Bild auswählen",
-        "change": "Bild ändern",
+        "change": "Bild ersetzen",
+        "crop": "Bild bearbeiten",
         "remove": "Bild entfernen",
         "saved": "Das Profilbild wurde gespeichert.",
         "removed": "Das Profilbild wurde entfernt.",
@@ -1403,14 +1404,16 @@
       }
     },
     "photo": {
+      "accepted": "JPEG, PNG oder WebP, höchstens 50 MiB",
+      "cropAgain": "Foto bearbeiten",
       "loadFailed": "Das Foto konnte nicht geladen werden.",
       "choose": "Foto auswählen",
       "enlarge": "{{name}} vergrößern",
       "close": "Großansicht schließen",
-      "fileTooLarge": "Das Foto darf höchstens 20 MiB groß sein.",
+      "fileTooLarge": "Das Foto darf höchstens 50 MiB groß sein.",
       "unsupportedType": "Verwende ein JPEG-, PNG- oder WebP-Bild.",
       "crop": {
-        "title": "Foto zuschneiden",
+        "title": "Foto bearbeiten",
         "apply": "Übernehmen",
         "role": "Bildzuschnitt",
         "loading": "Das Foto wird geladen.",
@@ -1422,7 +1425,7 @@
         "rotateLeft": "Nach links drehen",
         "rotateRight": "Nach rechts drehen",
         "rotateFailed": "Das Foto konnte nicht gedreht werden.",
-        "failed": "Das Foto konnte nicht zugeschnitten werden."
+        "failed": "Das Foto konnte nicht bearbeitet werden."
       }
     }
   }

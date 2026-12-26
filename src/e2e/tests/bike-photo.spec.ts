@@ -84,6 +84,35 @@ test('photos are cropped, uploaded and loaded by the browser, also after the coo
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
+  await test.step('the saved photo can be turned without choosing it again', async () => {
+    const shownSource = () => page.getByRole('main').locator('img[src*="/api/images/"]').first().getAttribute('src')
+    const before = await shownSource()
+    await page
+      .getByRole('button', {
+        name: withValues(garage.actions.menuNamed, { name: `Canyon ${model}` }),
+      })
+      .click()
+    await page.getByRole('menuitem', { name: garage.actions.edit }).click()
+    const form = page.getByRole('dialog', { name: garage.bicycles.editTitle })
+    const name = withValues(garage.photo.label, { name: `Canyon ${model}` })
+    await form.getByRole('button', { name: withValues(photoTexts.enlarge, { name }) }).click()
+    await page.getByRole('button', { name: photoTexts.close }).click()
+    await expect(page.getByRole('button', { name: photoTexts.close })).toBeHidden()
+    await form.getByRole('button', { name: photoTexts.cropAgain }).click()
+    const cropper = page.getByRole('dialog', { name: photoTexts.crop.title })
+    const picture = cropper.locator('[data-part="image"]')
+    const unturned = (await picture.getAttribute('src'))!
+    await cropper.getByRole('button', { name: photoTexts.crop.rotateRight }).click()
+    await expect(picture).not.toHaveAttribute('src', unturned)
+    await expect(cropper.locator('[data-part="handle"]').first()).toBeVisible()
+    await cropper.getByRole('button', { name: photoTexts.crop.apply }).click()
+    await expect(cropper).toBeHidden()
+    await form.getByRole('button', { name: texts.form.save, exact: true }).click()
+
+    await expect(form).toBeHidden()
+    await expect.poll(shownSource).not.toBe(before)
+  })
+
   await test.step('add a profile picture', async () => {
     await page.goto('/settings')
     await page.locator('input[type="file"]').setInputFiles(await drawPhoto(page, '#2980b9'))

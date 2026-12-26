@@ -1,10 +1,13 @@
-import { Box, chakra, CloseButton, Dialog, Portal, Text } from '@chakra-ui/react'
+import { Box, chakra, CloseButton, Dialog, Image, Portal, Text } from '@chakra-ui/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StoredImage } from './StoredImage'
 
 interface PhotoViewerProps {
-  photoId: string
+  /** The stored photo, or null while only `previewUrl` is at hand. */
+  photoId: string | null
+  /** A photo that is chosen but not saved yet. */
+  previewUrl?: string | null
   /** What the photo shows, as the title of the large view and its text. */
   label: string
   /** The small photo that opens the large view. */
@@ -12,7 +15,7 @@ interface PhotoViewerProps {
 }
 
 /** Opens a stored photo over the whole screen. */
-export function PhotoViewer({ photoId, label, children }: PhotoViewerProps) {
+export function PhotoViewer({ photoId, previewUrl, label, children }: PhotoViewerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
@@ -44,13 +47,19 @@ export function PhotoViewer({ photoId, label, children }: PhotoViewerProps) {
                 onClick={() => setOpen(false)}
               >
                 <Box position="absolute" inset={{ base: '2', md: '12' }}>
-                  <StoredImage
-                    photoId={photoId}
-                    sizes="100vw"
-                    alt={label}
-                    objectFit="contain"
-                    fallback={<Text color="white">{t('photo.loadFailed')}</Text>}
-                  />
+                  {previewUrl ? (
+                    <Image src={previewUrl} alt={label} objectFit="contain" boxSize="full" />
+                  ) : (
+                    photoId && (
+                      <StoredImage
+                        photoId={photoId}
+                        sizes="100vw"
+                        alt={label}
+                        objectFit="contain"
+                        fallback={<Text color="white">{t('photo.loadFailed')}</Text>}
+                      />
+                    )
+                  )}
                 </Box>
               </Dialog.Body>
               <Dialog.CloseTrigger asChild>

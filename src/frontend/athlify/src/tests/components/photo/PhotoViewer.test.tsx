@@ -28,6 +28,23 @@ describe('PhotoViewer', () => {
     expect(image.getAttribute('srcset')).toContain('?size=2560 2560w')
   })
 
+  it('shows a photo that is not saved yet', async () => {
+    render(
+      <ChakraProviderAthlify>
+        <PhotoViewer photoId={null} previewUrl="blob:chosen" label="Foto von Blue Arrow">
+          <span>small</span>
+        </PhotoViewer>
+      </ChakraProviderAthlify>,
+    )
+
+    await userEvent.setup().click(open())
+
+    expect(await screen.findByRole('img', { name: 'Foto von Blue Arrow' })).toHaveAttribute(
+      'src',
+      'blob:chosen',
+    )
+  })
+
   it('closes with the close button', async () => {
     const user = renderViewer()
     await user.click(open())

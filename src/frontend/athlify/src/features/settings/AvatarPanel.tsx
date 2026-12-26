@@ -2,8 +2,8 @@ import { Button, HStack, Text } from '@chakra-ui/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchQuery, graphql, useRelayEnvironment } from 'react-relay'
-import { PhotoInput } from '../../components/photo/PhotoInput'
-import { removePhoto, uploadPhoto } from '../../components/photo/photoRequests'
+import { PhotoInput, type PhotoCropper } from '../../components/photo/PhotoInput'
+import { loadPhoto, removePhoto, uploadPhoto } from '../../components/photo/photoRequests'
 import { UserAvatar } from '../../components/photo/UserAvatar'
 import { toaster } from '../../components/ui/toaster'
 import { announceProfileChange } from '../../lib/profileEvents'
@@ -30,6 +30,7 @@ export function AvatarPanel({ avatarId, name }: AvatarPanelProps) {
   const { t } = useTranslation()
   const environment = useRelayEnvironment()
   const inputRef = useRef<HTMLInputElement>(null)
+  const cropperRef = useRef<PhotoCropper>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -53,6 +54,18 @@ export function AvatarPanel({ avatarId, name }: AvatarPanelProps) {
     }
   }
 
+  const cropAgain = async (photoId: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      cropperRef.current?.crop(await loadPhoto(photoId), { skipUnchanged: true })
+    } catch {
+      setError(t('photo.loadFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <SettingsPanel title={t('settings.avatar.title')}>
       <Text color="fg.muted">{t('settings.avatar.intro')}</Text>
@@ -67,6 +80,11 @@ export function AvatarPanel({ avatarId, name }: AvatarPanelProps) {
           {t(avatarId ? 'settings.avatar.change' : 'settings.avatar.choose')}
         </Button>
         {avatarId && (
+          <Button variant="outline" disabled={busy} onClick={() => void cropAgain(avatarId)}>
+            {t('settings.avatar.crop')}
+          </Button>
+        )}
+        {avatarId && (
           <Button
             variant="outline"
             colorPalette="red"
@@ -79,6 +97,7 @@ export function AvatarPanel({ avatarId, name }: AvatarPanelProps) {
       </HStack>
       <PhotoInput
         inputRef={inputRef}
+        cropperRef={cropperRef}
         aspectRatio={1}
         round
         onProblem={(problem) => setError(problem ? t(problem) : null)}
