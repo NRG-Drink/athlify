@@ -11,6 +11,7 @@ import {
 } from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../auth/context'
+import { initialsOf } from '../components/photo/initialsOf'
 import { UserAvatar } from '../components/photo/UserAvatar'
 import DarkModeToggle from '../components/DarkModeToggle'
 import { toaster } from '../components/ui/toaster'
@@ -23,6 +24,10 @@ export function UserMenu() {
   const { userName, logout, hasRole } = useAuth()
   const [open, setOpen] = useState(false)
   const profile = useCurrentProfile()
+
+  const initials = profile ? initialsOf(`${profile.firstName} ${profile.lastName}`) : ''
+  const menuLabel =
+    profile && !profile.avatarId ? `${initials}, ${t('layout.userMenu')}` : t('layout.userMenu')
 
   const handleLogout = async () => {
     setOpen(false)
@@ -40,7 +45,7 @@ export function UserMenu() {
       positioning={{ placement: 'bottom-end' }}
     >
       <Popover.Trigger asChild>
-        <IconButton variant="ghost" size="sm" aria-label={t('layout.userMenu')}>
+        <IconButton variant="ghost" size="sm" aria-label={menuLabel}>
           {profile ? (
             <UserAvatar
               size="xs"

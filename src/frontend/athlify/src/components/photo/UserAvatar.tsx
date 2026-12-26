@@ -1,4 +1,5 @@
 import { Avatar, type AvatarRootProps } from '@chakra-ui/react'
+import { initialsOf } from './initialsOf'
 import { StoredImage } from './StoredImage'
 
 type UserAvatarProps = Omit<AvatarRootProps, 'children'> & {
@@ -10,7 +11,7 @@ type UserAvatarProps = Omit<AvatarRootProps, 'children'> & {
 
 /** The profile picture of a user, or their initials without one. */
 export function UserAvatar({ avatarId, name, alt = '', ...props }: UserAvatarProps) {
-  const initials = <Avatar.Fallback name={name} />
+  const initials = <Avatar.Fallback>{initialsOf(name)}</Avatar.Fallback>
   return (
     <Avatar.Root overflow="hidden" flexShrink="0" {...props}>
       {avatarId ? (
