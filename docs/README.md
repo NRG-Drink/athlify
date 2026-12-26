@@ -27,6 +27,7 @@ software, the school documents and the context for AI-assisted work.
 | [`help-wiki/SUMMARY.md`](help-wiki/SUMMARY.md) | Help wiki playbook in short |
 | [`help-wiki/PLAYBOOK.md`](help-wiki/PLAYBOOK.md) | Structure, shared topics, page briefs and writing rules of the user help |
 | [`PWA-EVALUATION.md`](PWA-EVALUATION.md) | PWA suitability, recommended features and required work |
+| [`EXTRA-EFFORT.md`](EXTRA-EFFORT.md) | Work beyond the course requirements (draft) |
 
 ## School
 

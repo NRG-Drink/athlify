@@ -106,6 +106,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
   documentation rules.
 - [PWA evaluation](docs/PWA-EVALUATION.md): whether and how Athlify becomes an
   installable web app.
+- [Extra effort](docs/EXTRA-EFFORT.md): work beyond the course requirements
+  (draft).
 - School documents: [assignment](docs/administration/Projekt_2.pdf),
   [project proposal](docs/administration/mail_submit-project.md) and
   [early UI mockup](docs/administration/AthlifyV2.html).
