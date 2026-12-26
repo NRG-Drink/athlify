@@ -48,6 +48,12 @@ async function openShowroom(page: Page) {
   await expect(page).toHaveURL(/showroom/)
 }
 
+async function openLargePhoto(page: Page) {
+  await openShowroom(page)
+  await page.getByRole('button', { name: new RegExp(`^${texts.photo.enlarge.split('{{name}}')[0]}`) }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
 async function openMaintenanceForm(page: Page) {
   await page.getByRole('button', { name: texts.garage.maintenance.add, exact: true }).first().click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -206,6 +212,7 @@ export const shots: Shot[] = [
   { name: 'garage', path: '/garage' },
   { name: 'garage-showroom', path: '/garage', prepare: openShowroom },
   { name: 'maintenance-form', path: '/garage', prepare: openMaintenanceForm, crop: dialog },
+  { name: 'photo-large', path: '/garage', prepare: openLargePhoto },
   { name: 'photo-crop', path: '/garage', prepare: cropNewBikePhoto, crop: cropDialog },
   { name: 'photo-form', path: '/garage', prepare: replaceBikePhoto, crop: dialog },
   { name: 'photo-crop-profile', path: '/settings', prepare: choosePhoto, crop: cropDialog },
