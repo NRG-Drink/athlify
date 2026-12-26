@@ -15,7 +15,8 @@ public static class AuthServiceExtensions
             .AddHttpContextAccessor()
             .AddAuthorization()
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer();
+            .AddJwtBearer()
+            .AddJwtBearer(CookieService.ImageScheme);
 
         services
             .AddOptions<JwtOptions>()
@@ -44,6 +45,10 @@ public static class AuthServiceExtensions
         services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((options, jwtOptions) => ConfigureJwtBearer(options, jwtOptions.Value));
+        services
+            .AddOptions<JwtBearerOptions>(CookieService.ImageScheme)
+            .Configure<IOptions<JwtOptions>, IOptions<AuthOptions>>(
+                (options, jwtOptions, authOptions) => ConfigureImageCookie(options, jwtOptions.Value, authOptions));
 
         services
             .AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>()
@@ -86,6 +91,24 @@ public static class AuthServiceExtensions
         builder.MapGet("/setup/status", setup.GetStatusAsync).AllowAnonymous();
         builder.MapPost("/setup", setup.SetupAsync).AllowAnonymous();
         return builder;
+    }
+
+    private static void ConfigureImageCookie(
+        JwtBearerOptions options,
+        JwtOptions jwtOptions,
+        IOptions<AuthOptions> authOptions)
+    {
+        ConfigureJwtBearer(options, jwtOptions);
+        options.TokenValidationParameters.ValidAudience = jwtOptions.ImageAudience;
+        var cookieName = new CookieService(authOptions).ImageCookieName;
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies[cookieName];
+                return Task.CompletedTask;
+            },
+        };
     }
 
     private static void ConfigureJwtBearer(JwtBearerOptions options, JwtOptions jwtOptions)

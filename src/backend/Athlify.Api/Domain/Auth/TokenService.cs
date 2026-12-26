@@ -22,6 +22,12 @@ public sealed class TokenService(
     ILogger<TokenService> logger)
 {
     public TokenResponse GenerateAccessToken(User dbUser)
+        => GenerateToken(dbUser, jwtOptions.Value.Audience);
+
+    public TokenResponse GenerateImageToken(User dbUser)
+        => GenerateToken(dbUser, jwtOptions.Value.ImageAudience);
+
+    private TokenResponse GenerateToken(User dbUser, string audience)
     {
         var expiresAt = DateTimeOffset.UtcNow.AddMinutes(jwtOptions.Value.LifetimeMinutes);
         var claims = new[]
@@ -35,7 +41,7 @@ public sealed class TokenService(
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
         var jwt = new JwtSecurityToken(
             jwtOptions.Value.Issuer,
-            jwtOptions.Value.Audience,
+            audience,
             claims,
             expires: expiresAt.UtcDateTime,
             signingCredentials: credentials);

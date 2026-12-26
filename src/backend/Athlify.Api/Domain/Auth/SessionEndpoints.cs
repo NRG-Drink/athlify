@@ -68,6 +68,7 @@ public sealed class SessionEndpoints
                 if (refreshToken is not null)
                 {
                     cookieService.SetRefreshTokenCookie(httpContext, refreshToken);
+                    cookieService.SetImageCookie(httpContext, tokenService.GenerateImageToken(dbUser));
                     logger.SignedIn(dbUser.Id);
                     return Results.Ok(tokenService.GenerateAccessToken(dbUser));
                 }
@@ -95,6 +96,7 @@ public sealed class SessionEndpoints
         }
 
         cookieService.SetRefreshTokenCookie(httpContext, session.RefreshToken);
+        cookieService.SetImageCookie(httpContext, tokenService.GenerateImageToken(session.User));
         return Results.Ok(tokenService.GenerateAccessToken(session.User));
     }
 
@@ -122,6 +124,7 @@ public sealed class SessionEndpoints
         }
 
         cookieService.DeleteRefreshTokenCookie(httpContext);
+        cookieService.DeleteImageCookie(httpContext);
         return Results.Ok();
     }
 
