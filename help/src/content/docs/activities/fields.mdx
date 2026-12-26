@@ -1,0 +1,32 @@
+---
+title: Activity fields
+description: Every column of the activities table, what it means and which values are allowed.
+sidebar:
+  order: 5
+---
+
+import Ui from '../../../components/Ui.astro'
+import ColumnReference from '../../../components/ColumnReference.astro'
+
+This page lists all values that a ride can have. In the app, point at a column name to read the same text.
+
+## All columns
+
+<ColumnReference area="activities" />
+
+## Allowed values
+
+| Value | Allowed |
+| --- | --- |
+| <Ui k="activities.columns.date" /> | Up to one day in the future |
+| <Ui k="activities.columns.elapsedTime" /> | Not shorter than the duration; empty means the same |
+| <Ui k="activities.columns.tss" /> | 0 to 10,000, or empty |
+| <Ui k="activities.columns.heartRateMin" />, <Ui k="activities.columns.heartRate" />, <Ui k="activities.columns.heartRateMax" /> | 20 to 250, in rising order |
+| <Ui k="activities.columns.effort" /> | 1 to 10, or empty |
+| <Ui k="activities.columns.mood" />, <Ui k="activities.columns.wind" /> | 1 to 5, or empty |
+| <Ui k="activities.columns.name" /> | Up to 150 characters |
+| <Ui k="activities.columns.description" /> | Up to 2000 characters |
+
+## What you cannot change
+
+<Ui k="activities.columns.speed" /> is calculated from distance and duration.

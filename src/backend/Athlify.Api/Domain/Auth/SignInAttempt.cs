@@ -2,10 +2,7 @@ using System.Globalization;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// One attempt at <see cref="SignInLimiter"/>. It stays counted as a failure unless <see cref="Succeed"/> or
-/// <see cref="Abandon"/> takes it back.
-/// </summary>
+/// <summary>One attempt counted by <see cref="SignInLimiter"/>.</summary>
 public sealed class SignInAttempt
 {
     private Action<bool>? _settle;

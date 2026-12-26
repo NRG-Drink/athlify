@@ -1,0 +1,41 @@
+name: ci-cd.help-publish
+
+# Publishes the user help site (help/) to GitHub Pages on every push to main that
+# changes it or the app's English texts, which it shows. Only main may deploy to the github-pages environment.
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ci-cd.help-*.yml'
+      - 'help/**'
+      - '!help/README.md'
+      - 'src/frontend/athlify/src/i18n/locales/*.json'
+
+concurrency:
+  group: ci-help-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci-cd.help-test.yml
+    with:
+      upload-site: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -3,7 +3,7 @@ import { DateTimeCellEditor } from '../../components/ag-grid/PickerCellEditors'
 import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
-import { LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuFileText, LuTrash2 } from 'react-icons/lu'
 import type { Formatter } from '../../i18n/useFormat'
 import { parseDateTime } from '../../lib/dates'
 import { bucketStart, type ChartGrouping } from '../../lib/aggregate'
@@ -26,12 +26,11 @@ type BodyStatsColumnOptions = {
   emptyValue: string
   isDeleting: boolean
   isUpdating: boolean
-  pinnedBodyStatsIds: ReadonlySet<string>
   /** How the chart groups the measurements; the bucket column shows each row's period. */
   grouping: ChartGrouping
   bucketLabel: (start: Date, grouping: ChartGrouping) => string
   onDelete: (row: BodyStatsRow) => void
-  onTogglePin: (row: BodyStatsRow) => void
+  onOpenDetails: (row: BodyStatsRow) => void
 }
 
 function getBodyStatsRowNumber(id: string | undefined): number | null {
@@ -51,11 +50,10 @@ export function createBodyStatsColumnDefs({
   emptyValue,
   isDeleting,
   isUpdating,
-  pinnedBodyStatsIds,
   grouping,
   bucketLabel,
   onDelete,
-  onTogglePin,
+  onOpenDetails,
 }: BodyStatsColumnOptions): ColDef<BodyStatsRow>[] {
   const textFilterParams = createGridTextFilterParams(t, 'bodyStats')
   const dateFilterParams = createGridRequiredDateFilterParams('bodyStats')
@@ -91,8 +89,6 @@ export function createBodyStatsColumnDefs({
       sortable: false,
       cellRenderer: ({ data }: ICellRendererParams<BodyStatsRow>) => {
         if (!data) return null
-        const isPinned = pinnedBodyStatsIds.has(data.id)
-
         return (
           <Box
             display="grid"
@@ -101,16 +97,14 @@ export function createBodyStatsColumnDefs({
             justifyContent="center"
             gap="1"
           >
-            <TableTooltip content={t(isPinned ? 'bodyStats.pin.unpinRow' : 'bodyStats.pin.pinRow')}>
+            <TableTooltip content={t('bodyStats.details.action')}>
               <Button
                 size="xs"
                 variant="ghost"
-                aria-label={t(isPinned ? 'bodyStats.pin.unpinRow' : 'bodyStats.pin.pinRow')}
-                aria-pressed={isPinned}
-                disabled={isUpdating}
-                onClick={() => onTogglePin(data)}
+                aria-label={t('bodyStats.details.action')}
+                onClick={() => onOpenDetails(data)}
               >
-                {isPinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+                <LuFileText aria-hidden />
               </Button>
             </TableTooltip>
             <TableTooltip content={t('bodyStats.delete.action')}>

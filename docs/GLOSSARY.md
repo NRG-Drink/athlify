@@ -18,7 +18,8 @@
 Wahoo. See [`activity-management.md`](concept/activity-management.md).
 
 **Activity type** (German "Typ") — A kind of ride that the user defines, such
-  as road, gravel or indoor. An activity has at most one. See
+  as road, gravel or indoor, with one of the predefined tag colours. An
+  activity has at most one. Tables and pickers show it in that colour. See
   [`data-model.md`](concept/data-model.md).
 
 **Activity name** — The optional short title of an activity (`name`, German
@@ -85,6 +86,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Table | Calendar toggle** — The switch on the Activities page and the calendar page that
   moves between both views and keeps the shared filter parameters.
 
+**Pinned column** — A table column the user keeps at the left or right edge
+  while the other columns scroll, set in the column menu (German **angeheftet**).
+  Rows cannot be pinned.
+
 **Column hint** — The tooltip of a data table column header that explains the column: its
   unit, how the value is calculated and, on the Dashboard, how periods are grouped.
   Every column of the Dashboard, Activities, Body-Stats and Events tables has one.
@@ -130,12 +135,54 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   the Dashboard charts at the bucket of the Event, so that changes such as an accident
   can be related to the data.
 
-**Preset** — A named set of Dashboard filters, stored per user on the server (period or date range,
-  activity types, tags,
-  Grouping, the Compare mode with its Comparison range and the
-  Dashboard layout),
-  saved like a Saved view and managed the same way (New, Copy, Save with an
-  optional new name, Delete, "no preset"). A new account starts with the **Initial presets**.
+**View bar** — The controls of Dashboard, Activities, Body-Stats and Events: the
+  **Views line** and below it the filter line. The filters come first (search,
+  "Von", "Bis", and types and tags on the Dashboard) with one "Zurücksetzen", then
+  the **Display settings** and the page actions. On the Dashboard only "Von" and
+  "Bis" stay on the line; its other filters and its display settings are behind
+  "Filter" and "Darstellung", and the table's columns are chosen on the table. On a phone the filters and the
+  display settings each open in a sheet ("Filter", "Darstellung"); the search stays
+  on the line, and nothing is pinned to the screen.
+
+**Views line** — The **Saved views** of a page side by side in their own line. One click
+  or one of the **View shortcuts** shows a view. The views that do not fit are under an
+  arrow with their number ("+2"), which also lists every view with "no view" ("Keine
+  Ansicht"), the handle to move it, New, and Rename, Copy and Delete for the chosen view;
+  the chosen view is always in the line. A view has a colour: automatic, or one the user
+  picks from the tag colours by clicking its dot in that list. Beside the arrow are Save ("Speichern") and
+  Restore ("Wiederherstellen"), greyed out while the page matches the chosen view (on a
+  phone shown only when it differs). Switching away from a changed view asks first
+  (**Switch question**).
+
+**View shortcuts** (German "Schnellwechsel mit Alt+Shift+1–9") — Alt+Shift with a digit
+  shows the view at that place of the order; the line and the list name the digit of each
+  view (not on a phone). They do nothing while the focus is in a field, a list or a
+  dialog; they do work in a table. A checkbox under the arrow of the **Views line**
+  switches them off; the browser remembers that for all pages.
+
+**Switch question** (German "Ungespeicherte Änderungen") — Before a switch that would leave
+  unsaved changes to the chosen view, the page asks whether to save them, discard them or
+  stay ("Speichern", "Verwerfen", "Abbrechen"). A view without changes switches at once.
+
+**Undo of a view action** (German "Rückgängig") — Below the **Views line**, after Restore
+  on the line, Save, Delete and a switch that replaced settings belonging to no view: it
+  brings back what was there. Discard in the **Switch question** offers none. It stays until the next such action,
+  a new view or until it is closed.
+
+**Preset** — A **Saved view** of the Dashboard, which the application also calls
+  "Ansicht": the filters
+  (period or date range, activity types, tags, Grouping, the Compare mode with its
+  Comparison range and the Dashboard layout), the sort of the overview table and the
+  **Display settings**. It is managed like every saved view; choosing "no view" returns
+  all of it to the defaults. A preset saved before it held more than filters applies those and leaves the
+  rest as it is. A new account starts with the **Initial presets**.
+
+**Display settings** (German "Darstellung") — How a page shows its data, as opposed to which data it shows: on the
+  grid pages the columns and **Full width**, on the
+  Dashboard the table columns (order, width, hidden, pinned), the charts with their metrics
+  and chart types, and the table width. The browser remembers them and a saved view stores
+  them; they are not part of the URL, so a shared link leaves the reader's own in place. They include the Dashboard comparison, each opens as a list, and a reset of
+  the filters leaves them as they are.
 
 **Initial presets** — The six Dashboard Presets, each with a Grouping that suits its period
   (42 days by day; YTD, first half and second half by week; full year by month; all data by
@@ -183,6 +230,12 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   every start while no Administrator exists and that the first-run setup
   requires. It lives in memory only and stops working when the setup completes.
 
+**Security event** — A sign-in, failed sign-in, sign-out, detected refresh token
+  reuse, password change, first-run setup or Administrator action on a user
+  account. The API logs each one once with the user ids involved and never with a
+  password, token or unknown username. See
+  [backend SAD](copilot/backend/SAD.md#logging-and-telemetry).
+
 **Development user** — The Administrator account that the backend creates at
   startup in the Development environment. It is a local account for
   development and does not bypass authentication or owner-scoped access. See
@@ -210,6 +263,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   time. It is shown as `h:mm:ss`. Totals and
   average speed use the moving time. See
   [`activity-management.md`](concept/activity-management.md#activity-fields).
+
+**End-to-end test** — A test that drives the built application against its real
+  backend and database in a browser. Each one follows a journey, a path a user
+  takes such as the first-run setup. See
+  [ADR-029](copilot/adr/ADR-029-playwright-end-to-end-tests.md).
 
 **Entry** — A single Body-Stats record (one measurement on one date), called
   "measurement" in the UI. Users create and edit entries through a Dialog and
@@ -259,6 +317,18 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`data-model.md`](concept/data-model.md) and
   [`ADR-023`](copilot/adr/ADR-023-equipment-as-shared-abstraction.md).
 
+**Full screen view** (German "Vollbildansicht") — A data table (Dashboard, Activities,
+  Body-Stats, Events) on the whole window: the navigation, the charts and the calendar switch are
+  hidden, and a bar shows the page's name, a fold for the views and filters, and the way out
+  (also Escape). The URL holds it (`fullscreen=1`), so a reload keeps it and the back button
+  leaves it. It is neither remembered nor part of a saved view. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
+
+**Full width** (German "Volle Bildschirmbreite") — A per-page display choice that shows the data table (Activities, Events, Body-Stats) at the full screen width instead of the limited content width (`7xl`, 1280 px). Header, filters and charts keep the limited width. The user switches it with the button beside "Spalten" on the
+  **View bar**, from 1280 px; the browser remembers it per page, and a Saved View also
+  stores it. Views saved earlier leave the width as it is. See
+  [`DESIGN-SYSTEM.md`](copilot/frontend/DESIGN-SYSTEM.md).
+
 **Form** — A user interface for entering or editing data.
 
 ## G — L
@@ -294,6 +364,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **GraphQL schema** — The typed set of queries and mutations the backend
   exposes. It is the API contract between frontend and backend. See
   [ADR-001](copilot/adr/ADR-001-graphql-api-contract.md).
+
+**Help site** — The public, English wiki for users, with screenshots,
+  published to GitHub Pages from `help/`. It is separate from the developer
+  documentation in `docs/`. See [`help/README.md`](../help/README.md).
 
 **Idempotency** — Repeated execution of the same synchronization operation does
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
@@ -377,18 +451,29 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   slow, one-way value that records its own work factor. See
   [ADR-023](copilot/backend/adr/ADR-023-password-hashing.md).
 
-  **Period** — A quick Dashboard range resolved against today: the last 42 days, this
+  **Period** — A rolling Dashboard range resolved against today: the last 42 days, this
   year to date (YTD), the first half (1 January – 30 June), the second half
   (1 July – 31 December) or the full year (1 January – 31 December) of this year, or all
-  data up to today. The
-  Dashboard shows the last 42 days by default.
+  data up to today. A
+  Preset or a link names a Period; the filters offer no button for one, only the
+  start and end of a Date range. The Dashboard shows the last 42 days by default.
 
 **Date range** — An inclusive pair of local calendar dates (`from` and `to`)
   that defines the exact interval shown by the Body-Stats chart and KPI
     comparisons. Activities also use an inclusive date range in their URL-backed
     list filters. Either bound of a Date range can be a Relative date, which the
     Dashboard, Activities, Events and Body-Stats resolve to a calendar date each
-    time they load their data; the URL keeps the expression.
+    time they load their data; the URL keeps the expression. A bound of the time
+    range fields cannot be typed or picked in the future; a view or a link that
+    holds a later date, such as a full year, keeps it.
+    On the Events page, as on the Dashboard, an Event is in the range when it
+    overlaps it; an Event without an end date counts on its start date.
+
+**Default time range** ("Von" `now-7d`) — Activities, Body-Stats and
+  Events start with "Von" set to the **Relative date** `now-7d` and no "Bis".
+  Choosing "no view" returns to it; resetting the filters returns to it too. Clearing "Von", or
+  "Alle anzeigen" on a table that the filters leave empty, shows every entry; the
+  URL then holds `from=`. The Dashboard starts with the last 42 days instead.
 
 **Relative date** — A date given relative to now instead of a fixed day,
   written as `now`, optionally followed by an offset (`-` or `+`, a whole
@@ -411,22 +496,21 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
     content is an opaque JSON payload that the frontend owns and versions
     ([ADR-018](copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)); a date filter
     stores a Relative date as the expression, not as the date it resolved to, so
-    the view shows the new window when it is opened later. The toolbar
-    always shows New, Copy, Save, Reset and Delete, each enabled only where it
-    applies: New stores the current state under a name, Copy duplicates the
-    selected view with a "copy" suffix in the user language, Reset drops the
-    changes and shows the view as stored (only while modified), Save replaces the
-    selected view with the current filters and table layout (the name can be
-    changed in the same dialog) and Delete asks for a confirmation. Choosing
-    "no view" resets all filters and the table. The selected view stays
-    selected; the select marks it as modified while the page differs from it,
-    and choosing another view then asks before the changes are dropped. Leaving
-    the page does not, because the current filters are remembered in the browser.
+    the view shows the new window when it is opened later. The user orders the views of a page;
+    a new one goes to the end. A view can have a colour of its own, which a copy keeps.
+    They are shown in the **Views line**, where New stores the
+    current state under a name, Save writes the current filters and table layout into the
+    chosen view, Rename keeps what it stores, Copy duplicates it with a "copy" suffix in
+    the user language and Delete removes it. Save and Delete act at once and can be
+    taken back (**Undo of a view action**); a switch asks first when the chosen view has
+    unsaved changes (**Switch question**). Choosing "no view" resets all filters
+    to their defaults (**Default time range**) and the table. The chosen view stays chosen while the page differs from it. Leaving
+    the page loses nothing, because the current filters are remembered in the browser.
 
-  **Pinned Activity** — A temporary Activities-grid row (Events and Body-Stats grids pin their rows the same way) shown above the
-    server-filtered results. Users can pin multiple activities at once and
-    unpin them independently; creation pins the new activity until it is
-    unpinned.
+**Item form** — The dialog that adds an activity, Event or measurement, or
+  shows and edits every value of an existing one (German **Details**). It opens
+  from the add button and from a row's "Show details" action, and stores
+  nothing until it is saved.
 
 **Primary Navigation** — The header navigation between the personal areas
   Dashboard, Activities, Garage, Body-Stats and Events. On small screens it
@@ -440,7 +524,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Sample data** — Synthetic Activities, Body-Stats, Events and Garage equipment that the
   seed tool inserts for one user on demand, never at startup. It is not part of the
   **Initial presets** and not a **Development user**. Re-running skips areas that
-  already have rows; clearing an area removes every row of that user in it. See
+  already have rows; clearing an area removes every row of that user in it. The profile
+  `help` holds the season with a race that all pictures and examples of the help site show. See
   [Sample data](SEEDING.md) and [ADR-025](copilot/backend/adr/ADR-025-seed-command-line-tool.md).
 
 **Seed tool** — The command line project `Athlify.Seed` (`seed`, `clear`, `status`)
@@ -588,7 +673,8 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   [`activity-management.md`](concept/activity-management.md).
 
 **Wahoo workout ID** — Wahoo's identifier of a ride, stored on the imported or
-  linked activity or on a skipped ride, never used as an Athlify ID. See
+  linked activity or on a skipped ride, never used as an Athlify ID. The
+  Activities table shows it in the **Sync ID** (German **Sync-ID**) column. See
   [`data-model.md`](concept/data-model.md).
 
 **Wind** — The wind conditions of an activity, stored as an integer from 1

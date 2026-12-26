@@ -1,0 +1,53 @@
+name: ci-cd.help-test
+
+# Builds the user help site (help/) and checks its internal links and the app
+# texts it shows, so it also runs when the app's English texts change. Runs on pull
+# requests and is reused by ci-cd.help-publish.yml before every publish.
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - '.github/workflows/ci-cd.help-*.yml'
+      - 'help/**'
+      - '!help/README.md'
+      - 'src/frontend/athlify/src/i18n/locales/*.json'
+
+  workflow_call:
+    inputs:
+      upload-site:
+        description: Upload the built site as the GitHub Pages artifact for the publish job.
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-help-test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: help
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: help/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ inputs.upload-site }}
+        with:
+          path: help/dist

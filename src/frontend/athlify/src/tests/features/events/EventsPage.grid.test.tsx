@@ -3,22 +3,33 @@ import i18n from 'i18next'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventsPage } from '../../../features/events/EventsPage'
+import { toGraphQLDate } from '../../../features/events/useEventsPageState'
+import { DEFAULT_FROM } from '../../../lib/period'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
   parseEventsColumnState,
-  parseEventsFilterModel,
 } from '../../../features/events/EventsGridState'
-import { EVENTS_PREFERENCES_STORAGE_KEY } from '../../../features/events/eventsPreferences'
 import { mockGridViewport } from '../../utils/gridViewport'
 import type { EventEquipmentRecord } from '../../../features/events/eventEquipment'
 import { eventTypes, otherType } from '../../utils/eventTypes'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
+import {
+  chooseView,
+  clickInViewList,
+  closeChip,
+  createView,
+  expectChosenView,
+  expectNoChosenView,
+  openChip,
+  openViewList,
+  toggleColumn,
+  typeQuickFilter,
+} from '../../utils/viewBar'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.removeItem(EVENTS_COLUMN_STORAGE_KEY)
-  localStorage.removeItem(EVENTS_PREFERENCES_STORAGE_KEY)
 })
 
 /** Renders the page with the user's Event types; `handler` answers everything else. */
@@ -26,6 +37,7 @@ function renderEventsPage(
   ui: ReactElement,
   handler: Handler,
   options?: Parameters<typeof renderWithRelay>[2],
+  hasEvents: boolean | (() => boolean) = false,
 ) {
   return renderWithRelay(
     ui,
@@ -37,6 +49,11 @@ function renderEventsPage(
               tags: { __id: 'tags', nodes: eventTags },
               bikes: { nodes: [roadBike, oldBike] },
               gadgets: { nodes: [bikeComputer] },
+              latest: {
+                nodes: (typeof hasEvents === 'function' ? hasEvents() : hasEvents)
+                  ? [{ id: 'RXZlbnQ6MQ==' }]
+                  : [],
+              },
             },
           }
         : handler(operation, variables),
@@ -77,46 +94,51 @@ const emptyEvents = () => ({
   },
 })
 
-it('says in the interface language that the table has no rows', async () => {
+it('starts with the last 7 days', async () => {
+  mockGridViewport()
+  const { calls, user } = renderEventsPage(<EventsPage />, emptyEvents)
+
+  await waitFor(() =>
+    expect(calls('EventsManagementPageQuery')[0]).toMatchObject({
+      where: {
+        or: [
+          { endDate: { gte: toGraphQLDate(DEFAULT_FROM) } },
+          { and: [{ endDate: { eq: null } }, { startDate: { gte: toGraphQLDate(DEFAULT_FROM) } }] },
+        ],
+      },
+    }),
+  )
+  const period = await openChip(user, 'Filter')
+  expect(within(period).getByRole('textbox', { name: 'Von' })).toHaveValue('now-7d')
+})
+
+it('tells apart no events at all from none in the last 7 days', async () => {
+  mockGridViewport()
+  const { user, router } = renderEventsPage(<EventsPage />, emptyEvents, { path: '/' }, true)
+
+  expect(await screen.findByText('Keine passenden Events')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Alle anzeigen' }))
+
+  expect(router.state.location.search).toBe('?from=')
+})
+
+it('says how to make the first event when there is none', async () => {
   mockGridViewport()
   renderEventsPage(<EventsPage />, emptyEvents)
 
-  expect(await screen.findByText('Keine Einträge')).toBeInTheDocument()
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Erstes Event erfassen' })).toBeInTheDocument()
   expect(screen.queryByText('No Rows To Show')).not.toBeInTheDocument()
 })
 
-it('shows the filter panel open by default', async () => {
+it('offers to show every event when filters hide them all', async () => {
   mockGridViewport()
-  renderEventsPage(<EventsPage />, emptyEvents)
+  const { user } = renderEventsPage(<EventsPage />, emptyEvents, { path: '/?q=sturz' })
 
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
-})
+  expect(await screen.findByText('Keine passenden Events')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Alle anzeigen' }))
 
-it('remembers a collapsed filter panel after leaving the page', async () => {
-  mockGridViewport()
-  const first = renderEventsPage(<EventsPage />, emptyEvents)
-  await first.user.click(await screen.findByText('Ansichten & Filter'))
-  await waitFor(() =>
-    expect(JSON.parse(localStorage.getItem(EVENTS_PREFERENCES_STORAGE_KEY) ?? '{}')).toMatchObject({
-      controlsOpen: false,
-    }),
-  )
-  first.unmount()
-
-  renderEventsPage(<EventsPage />, emptyEvents)
-
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).not.toBeVisible()
-})
-
-it('ignores damaged remembered panel values', async () => {
-  mockGridViewport()
-  localStorage.setItem(EVENTS_PREFERENCES_STORAGE_KEY, '{"controlsOpen":3}')
-  renderEventsPage(<EventsPage />, emptyEvents)
-
-  await screen.findByRole('grid')
-  expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
 })
 
 it('restores URL filters and sorting plus locally saved column visibility', async () => {
@@ -159,7 +181,12 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
           and: [
             {
               and: [
-                { startDate: { gte: '2026-01-01' } },
+                {
+                  or: [
+                    { endDate: { gte: '2026-01-01' } },
+                    { and: [{ endDate: { eq: null } }, { startDate: { gte: '2026-01-01' } }] },
+                  ],
+                },
                 {
                   or: [{ name: { contains: 'journey' } }, { description: { contains: 'journey' } }],
                 },
@@ -173,10 +200,11 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
     )
   })
 
-  await user.click(screen.getByRole('button', { name: 'Spalten' }))
-  const descriptionColumn = await screen.findByRole('checkbox', { name: 'Beschreibung' })
+  const display = await openChip(user, 'Darstellung')
+  const descriptionColumn = within(display).getByRole('checkbox', { name: 'Beschreibung' })
   expect(descriptionColumn).not.toBeChecked()
   await user.click(descriptionColumn)
+  await closeChip(user)
   await waitFor(() => {
     expect(
       parseEventsColumnState(localStorage.getItem(EVENTS_COLUMN_STORAGE_KEY)).find(
@@ -187,16 +215,11 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   await waitFor(() => {
     expect(router.state.location.search).toContain('filter.name.filter=trail')
     expect(router.state.location.search).toContain('filter.type.values=type-repair')
-    expect(router.state.location.search).toContain('gridSort=')
+    expect(router.state.location.search).toContain('sort=-name')
+    expect(router.state.location.search).not.toContain('grid')
   })
 
-  await user.click(screen.getByRole('button', { name: 'Neu' }))
-  const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-  await user.type(
-    within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-    'Reiseansicht',
-  )
-  await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+  await createView(user, 'Reiseansicht')
 
   await waitFor(() => expect(savedViews.of('EVENTS')).toHaveLength(1))
   const savedView = savedViews.of('EVENTS')[0]!
@@ -215,27 +238,21 @@ it('restores URL filters and sorting plus locally saved column visibility', asyn
   })
   expect(savedData.columns.find(({ colId }) => colId === 'description')?.hide).toBe(false)
 
-  await user.click(descriptionColumn)
-  await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
-  await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'different')
+  await toggleColumn(user, 'Beschreibung')
+  await typeQuickFilter(user, 'different')
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('different')
   })
-  await user.selectOptions(
-    screen.getByRole('combobox', { name: 'Gespeicherte Ansichten' }),
-    savedView.id,
-  )
+  await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
   await waitFor(() => {
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('journey')
-    expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
   })
-  await user.click(screen.getByRole('button', { name: 'Spalten' }))
+  const shown = await openChip(user, 'Darstellung')
   await waitFor(() => {
-    expect(screen.getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
+    expect(within(shown).getByRole('checkbox', { name: 'Beschreibung' })).toBeChecked()
   })
-  await user.click(screen.getByRole('button', { name: 'Löschen' }))
-  const deleteDialog = await screen.findByRole('alertdialog')
-  await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
+  await closeChip(user)
+  await clickInViewList(user, 'Löschen')
   await waitFor(() => expect(savedViews.of('EVENTS')).toEqual([]))
 }, 20000)
 
@@ -272,13 +289,21 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
       }
     },
     {
-      path: `/?gridFilters=${encodeURIComponent(JSON.stringify({ name: { filter: 'Deleted event', type: 'contains' } }))}&gridSort=${encodeURIComponent(JSON.stringify([{ colId: 'name', sort: 'desc' }]))}`,
+      path: `/?from=&gridFilters=${encodeURIComponent(JSON.stringify({ name: { filter: 'Deleted event', type: 'contains' } }))}&gridSort=${encodeURIComponent(JSON.stringify([{ colId: 'name', sort: 'desc' }]))}`,
     },
   )
 
   await screen.findByText('Deleted event', {}, { timeout: 5000 })
   const eventRow = screen.getByText('Deleted event').closest<HTMLElement>('[role="row"]')!
-  await user.click(within(eventRow).getByRole('button', { name: 'Löschen' }))
+  await user.click(
+    within(eventRow).getByRole('button', { name: 'Event «Deleted event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  expect(confirmation).toHaveTextContent(
+    'Das Event «Deleted event» vom 01.01.2026 wird endgültig gelöscht.',
+  )
+  expect(calls('EventsGridDeleteMutation')).toEqual([])
+  await user.click(within(confirmation).getByRole('button', { name: 'Löschen' }))
   await waitFor(() => expect(screen.queryByText('Deleted event')).not.toBeInTheDocument())
   expect(calls('EventsGridDeleteMutation')).toEqual([{ id: 'RXZlbnQ6MQ==' }])
   await waitFor(() => {
@@ -287,6 +312,83 @@ it('deletes a row and reloads with the active filter and sorting intact', async 
       where: { name: { contains: 'Deleted event' } },
     })
   })
+})
+
+it('offers the first event again after the last one is deleted', async () => {
+  mockGridViewport()
+  let deleted = false
+  const only = {
+    id: 'RXZlbnQ6MQ==',
+    name: 'Only event',
+    startDate: '2026-01-01',
+    endDate: null,
+    description: null,
+    type: otherType,
+    tags: [],
+  }
+  const { user } = renderEventsPage(
+    <EventsPage />,
+    (operation) => {
+      if (operation === 'EventsGridDeleteMutation') {
+        deleted = true
+        return { data: { deleteEvent: only.id } }
+      }
+      return {
+        data: {
+          events: {
+            totalCount: deleted ? 0 : 1,
+            nodes: deleted ? [] : [only],
+            pageInfo: { endCursor: null, hasNextPage: false },
+          },
+        },
+      }
+    },
+    undefined,
+    () => !deleted,
+  )
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Event «Only event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  await user.click(within(confirmation).getByRole('button', { name: 'Löschen' }))
+
+  expect(await screen.findByText('Noch keine Events')).toBeInTheDocument()
+  // The row is gone, so the count line takes the focus.
+  await waitFor(() => expect(screen.getByText('0 Events')).toHaveFocus())
+})
+
+it('keeps the event when deleting it is cancelled', async () => {
+  mockGridViewport()
+  const { calls, user } = renderEventsPage(<EventsPage />, () => ({
+    data: {
+      events: {
+        totalCount: 1,
+        nodes: [
+          {
+            id: 'RXZlbnQ6MQ==',
+            name: 'Kept event',
+            startDate: '2026-01-01',
+            endDate: null,
+            description: null,
+            type: otherType,
+            tags: [],
+          },
+        ],
+        pageInfo: { endCursor: null, hasNextPage: false },
+      },
+    },
+  }))
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Event «Kept event» vom 01.01.2026 löschen' }),
+  )
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Event löschen?' })
+  await user.click(within(confirmation).getByRole('button', { name: 'Abbrechen' }))
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  expect(screen.getByText('Kept event')).toBeInTheDocument()
+  expect(calls('EventsGridDeleteMutation')).toEqual([])
 })
 
 it('refreshes server-filtered rows after a successful cell edit', async () => {
@@ -334,7 +436,7 @@ it('refreshes server-filtered rows after a successful cell edit', async () => {
       }
     },
     {
-      path: '/?filter.name.filter=Matching&filter.name.type=contains',
+      path: '/?from=&filter.name.filter=Matching&filter.name.type=contains',
     },
   )
 
@@ -366,11 +468,12 @@ it('accepts localized date filters and writes ISO dates to the URL', async () =>
         },
       },
     }),
-    { path: '/' },
+    { path: '/?from=' },
   )
 
   await screen.findByRole('grid')
-  const fromFilter = screen.getByRole('textbox', { name: 'Von' })
+  const period = await openChip(user, 'Filter')
+  const fromFilter = within(period).getByRole('textbox', { name: 'Von' })
   expect(fromFilter).toHaveValue('')
   await user.type(fromFilter, '12.02.2026')
 
@@ -379,153 +482,73 @@ it('accepts localized date filters and writes ISO dates to the URL', async () =>
   })
 })
 
-it('pins a new event through active filters until the user unpins it', async () => {
-  mockGridViewport()
-  const filters = new URLSearchParams({
-    q: 'unmatched',
-    from: '2026-01-01',
-    gridFilters: JSON.stringify({ name: { filter: 'unmatched', type: 'contains' } }),
-    gridSort: JSON.stringify([{ colId: 'name', sort: 'desc' }]),
-  })
-  const { calls, user, router } = renderEventsPage(
-    <EventsPage />,
-    (operation) => {
-      if (operation === 'EventsGridCreateMutation') {
-        return {
-          data: {
-            createEvent: {
-              id: 'RXZlbnQ6Mg==',
-              name: 'Neues Event',
-              startDate: new Date().toLocaleDateString('sv-SE'),
-              endDate: null,
-              description: null,
-              type: otherType,
-              tags: [],
-            },
-          },
-        }
-      }
-      if (operation === 'EventsGridUpdateMutation') {
-        return {
-          data: {
-            updateEvent: {
-              id: 'RXZlbnQ6Mg==',
-              name: 'Überarbeitetes Event',
-              startDate: new Date().toLocaleDateString('sv-SE'),
-              endDate: null,
-              description: null,
-              type: otherType,
-              tags: [],
-            },
-          },
-        }
-      }
-      return {
-        data: {
-          events: {
-            totalCount: 0,
-            nodes: [],
-            pageInfo: { endCursor: null, hasNextPage: false },
-          },
-        },
-      }
+const existingEvent = {
+  id: 'RXZlbnQ6Mw==',
+  name: 'Existing event',
+  startDate: '2026-01-01',
+  endDate: null,
+  description: null,
+  type: otherType,
+  tags: [],
+  equipment: null,
+}
+
+const existingEvents = () => ({
+  data: {
+    events: {
+      totalCount: 1,
+      nodes: [existingEvent],
+      pageInfo: { endCursor: null, hasNextPage: false },
     },
-    { path: `/?${filters.toString()}` },
+  },
+})
+
+it('creates an event only when the form is saved', async () => {
+  mockGridViewport()
+  const { calls, user } = renderEventsPage(<EventsPage />, (operation) =>
+    operation === 'EventFormDialogCreateMutation'
+      ? { data: { createEvent: existingEvent } }
+      : existingEvents(),
   )
 
-  await screen.findByRole('grid')
+  await screen.findByText('Existing event')
   await user.click(screen.getByRole('button', { name: 'Event hinzufügen' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Event hinzufügen' })
+  await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+  expect(calls('EventFormDialogCreateMutation')).toHaveLength(0)
 
-  await screen.findByText('Neues Event')
-  expect(screen.getByRole('button', { name: 'Anheftung lösen' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Event hinzufügen' })).toBeEnabled()
-  await waitFor(() => {
-    const search = new URLSearchParams(router.state.location.search)
-    expect(search.get('q')).toBe('unmatched')
-    expect(search.get('from')).toBe('2026-01-01')
-    expect(parseEventsFilterModel(search)).toMatchObject({
-      name: { filter: 'unmatched', type: 'contains' },
-    })
-    expect(search.get('gridSort')).toBe(filters.get('gridSort'))
+  await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Gran Fondo')
+  await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+
+  await waitFor(() => expect(calls('EventFormDialogCreateMutation')).toHaveLength(1))
+  expect(calls('EventFormDialogCreateMutation')[0]).toMatchObject({
+    event: { name: 'Gran Fondo', endDate: null, typeId: null, bikeId: null, gadgetId: null },
   })
-  expect(calls('EventsGridCreateMutation')).toEqual([
-    {
-      event: {
-        name: 'Neues Event',
-        startDate: new Date().toLocaleDateString('sv-SE'),
-        typeId: null,
-        bikeId: null,
-        gadgetId: null,
-        description: null,
-        endDate: null,
-        tagIds: [],
-      },
-    },
-  ])
+}, 20000)
 
-  await user.dblClick(screen.getByText('Neues Event'))
-  const nameEditor = await screen.findByDisplayValue('Neues Event')
-  await user.clear(nameEditor)
-  await user.type(nameEditor, 'Überarbeitetes Event{Enter}')
-  await waitFor(() => {
-    expect(calls('EventsGridUpdateMutation')).toEqual([
-      {
-        id: 'RXZlbnQ6Mg==',
-        event: {
-          name: 'Überarbeitetes Event',
-          startDate: new Date().toLocaleDateString('sv-SE'),
-          endDate: null,
-          description: null,
-          typeId: otherType.id,
-          bikeId: null,
-          gadgetId: null,
-          tagIds: [],
-        },
-      },
-    ])
-  })
-  expect(await screen.findByText('Überarbeitetes Event')).toBeInTheDocument()
-
-  await user.click(screen.getByRole('button', { name: 'Anheftung lösen' }))
-  await waitFor(() => {
-    expect(screen.queryByText('Überarbeitetes Event')).not.toBeInTheDocument()
-  })
-  expect(screen.getByRole('button', { name: 'Event hinzufügen' })).toBeEnabled()
-})
-
-it('lets the user pin and unpin an existing event row', async () => {
+it('shows and saves every value of a row in the form', async () => {
   mockGridViewport()
-  const { user } = renderEventsPage(<EventsPage />, () => ({
-    data: {
-      events: {
-        totalCount: 1,
-        nodes: [
-          {
-            id: 'RXZlbnQ6Mw==',
-            name: 'Existing event',
-            startDate: '2026-01-01',
-            endDate: null,
-            description: null,
-            type: otherType,
-            tags: [],
-          },
-        ],
-        pageInfo: { endCursor: null, hasNextPage: false },
-      },
-    },
-  }))
+  const { calls, user } = renderEventsPage(<EventsPage />, (operation) =>
+    operation === 'EventsGridUpdateMutation'
+      ? { data: { updateEvent: existingEvent } }
+      : existingEvents(),
+  )
 
   await screen.findByText('Existing event')
-  await user.click(screen.getByRole('button', { name: 'Event anheften' }))
-  await waitFor(() => {
-    expect(screen.getAllByText('Existing event')).toHaveLength(2)
-  })
+  await user.click(
+    screen.getByRole('button', {
+      name: 'Details zum Event «Existing event» vom 01.01.2026 anzeigen',
+    }),
+  )
+  const dialog = await screen.findByRole('dialog', { name: 'Event bearbeiten' })
+  await user.type(within(dialog).getByRole('textbox', { name: /^Beschreibung/ }), 'Ziel')
+  await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-  await user.click(screen.getAllByRole('button', { name: 'Anheftung lösen' })[0])
-  await waitFor(() => {
-    expect(screen.getAllByText('Existing event')).toHaveLength(1)
+  await waitFor(() => expect(calls('EventsGridUpdateMutation')).toHaveLength(1))
+  expect(calls('EventsGridUpdateMutation')[0]).toMatchObject({
+    event: { name: 'Existing event', startDate: '2026-01-01', description: 'Ziel' },
   })
-})
+}, 20000)
 
 it('explains a column in a tooltip on its header', async () => {
   mockGridViewport()
@@ -535,7 +558,7 @@ it('explains a column in a tooltip on its header', async () => {
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
 
-  await screen.findByRole('option', { name: 'Keine Ansicht' })
+  await screen.findByRole('group', { name: 'Ansichten' })
 
   // The grid may render its header again while the page settles, so hover the current header.
   await waitFor(
@@ -555,16 +578,47 @@ it('explains a column in a tooltip on its header', async () => {
   )
 })
 
+it('lets the user put the views in another order, which the view shortcuts follow', async () => {
+  mockGridViewport()
+  const savedViews = createSavedViewsServer(
+    ['Alle Events', 'Reparaturen'].map((name, index) => ({
+      id: `SavedView:${index + 1}`,
+      scope: 'EVENTS' as const,
+      name,
+      version: 1,
+      data: { filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] },
+    })),
+  )
+  const { user } = renderEventsPage(
+    <EventsPage />,
+    (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
+  )
+
+  const list = await openViewList(user)
+  const handle = within(list).getByRole('button', { name: '„Reparaturen“ verschieben' })
+  handle.focus()
+  await user.keyboard('{ArrowUp}')
+  await waitFor(() =>
+    expect(savedViews.of('EVENTS').map(({ name }) => name)).toEqual(['Reparaturen', 'Alle Events']),
+  )
+  expect(handle).toHaveFocus()
+  await closeChip(user)
+  await user.keyboard('{Alt>}{Shift>}[Digit1]{/Shift}{/Alt}')
+
+  await expectChosenView('Reparaturen')
+})
+
 it('selects a saved view only when the user picks it and lets the user choose none again', async () => {
   mockGridViewport()
   const emptyFilters = { quick: '', from: '', to: '', grid: {} }
+  const nameColumn = { colId: 'name', width: 300, pinned: 'left' }
   const savedViews = createSavedViewsServer([
     {
       id: 'SavedView:1',
       scope: 'EVENTS',
       name: 'Alle Events',
       version: 1,
-      data: { filters: emptyFilters, sort: [], columns: [{ colId: 'name', width: 300 }] },
+      data: { filters: emptyFilters, sort: [], columns: [nameColumn] },
     },
     {
       id: 'SavedView:2',
@@ -574,7 +628,7 @@ it('selects a saved view only when the user picks it and lets the user choose no
       data: {
         filters: { ...emptyFilters, quick: 'repair' },
         sort: [],
-        columns: [{ colId: 'name', width: 300 }],
+        columns: [nameColumn],
       },
     },
   ])
@@ -582,31 +636,32 @@ it('selects a saved view only when the user picks it and lets the user choose no
     <EventsPage />,
     (operation, variables) => savedViews.handle(operation, variables) ?? emptyEvents(),
   )
-  const select = await screen.findByRole('combobox', { name: 'Gespeicherte Ansichten' })
-  await screen.findByRole('option', { name: 'Alle Events' })
+  const deleteButton = async () => {
+    const popover = await openViewList(user)
+    return within(popover).getByRole('button', { name: 'Löschen' })
+  }
 
-  expect(select).toHaveDisplayValue('Keine Ansicht')
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+  await expectNoChosenView()
+  expect(await deleteButton()).toBeDisabled()
+  await closeChip(user)
 
-  await user.selectOptions(select, 'Reparaturen')
+  await chooseView(user, 'Reparaturen')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).get('q')).toBe('repair'),
   )
-  expect(select).toHaveValue('SavedView:2')
+  await expectChosenView('Reparaturen')
 
-  await user.selectOptions(select, 'Keine Ansicht')
-  await user.click(
-    within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
-  )
-  await waitFor(() => expect(select).toHaveDisplayValue('Keine Ansicht'))
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
+  await clickInViewList(user, 'Keine Ansicht')
+  await expectNoChosenView()
+  expect(await deleteButton()).toBeDisabled()
+  await closeChip(user)
 
-  await user.selectOptions(select, 'Alle Events')
+  await chooseView(user, 'Alle Events')
   await waitFor(() =>
     expect(new URLSearchParams(router.state.location.search).has('q')).toBe(false),
   )
-  expect(select).toHaveValue('SavedView:1')
-  expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
+  await expectChosenView('Alle Events')
+  expect(await deleteButton()).toBeEnabled()
 })
 
 it('shows the rows when the language changes while the first page is loading', async () => {

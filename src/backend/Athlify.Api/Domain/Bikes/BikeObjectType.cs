@@ -1,5 +1,5 @@
-using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
+using Athlify.Api.Domain.Equipment;
+using Athlify.Api.Domain.Images;
 using Athlify.Model.Bikes;
 
 namespace Athlify.Api.Domain.Bikes;
@@ -24,7 +24,6 @@ public static partial class BikeObjectType
         CancellationToken cancellationToken)
         => (await totals.LoadRequiredAsync(EquipmentKey.Of(bike), cancellationToken)).Distance;
 
-    /// <summary>The moving time of the linked activities in seconds.</summary>
     public static async Task<int> GetTotalTimeAsync(
         [Parent(requires: nameof(Bike.Id))] Bike bike,
         EquipmentTotalsDataLoader totals,
@@ -34,6 +33,6 @@ public static partial class BikeObjectType
     public static Task<bool> GetHasPhotoAsync(
         [Parent(requires: nameof(Bike.Id))] Bike bike,
         BikePhotoPresenceDataLoader photos,
-        CancellationToken cancellationToken) =>
-        photos.LoadRequiredAsync(bike.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => photos.LoadRequiredAsync(bike.Id, cancellationToken);
 }

@@ -1,4 +1,5 @@
-import type { ColumnState } from 'ag-grid-community'
+import { createColumnStateCodec } from '../../components/ag-grid/gridStateCodec'
+import type { GridColumnState } from '../../components/ag-grid/useGridColumnPreferences'
 
 export const DASHBOARD_COLUMN_STORAGE_KEY = 'athlify.dashboard.columns.v1'
 
@@ -32,30 +33,50 @@ export const optionalColumnIds: readonly DashboardColumnId[] = [
   'tsb',
 ]
 
-/** The part of AG Grid's column state that the browser remembers. */
-export type DashboardColumnState = Pick<ColumnState, 'colId' | 'width' | 'hide'>
-
-export function parseDashboardColumnState(raw: string | null): DashboardColumnState[] {
-  if (!raw) return []
-  try {
-    const value: unknown = JSON.parse(raw)
-    if (!Array.isArray(value)) return []
-    return value.flatMap((item): DashboardColumnState[] => {
-      if (typeof item !== 'object' || item === null) return []
-      const { colId, width, hide } = item as Record<string, unknown>
-      if (!dashboardColumnIds.includes(colId as DashboardColumnId)) return []
-      const state: DashboardColumnState = { colId: colId as string }
-      if (typeof width === 'number' && Number.isFinite(width) && width > 0) state.width = width
-      if (typeof hide === 'boolean') state.hide = hide
-      return [state]
-    })
-  } catch {
-    return []
-  }
+/** Width of each column in pixels before the user resizes it. */
+export const dashboardColumnWidths: Readonly<Record<DashboardColumnId, number>> = {
+  period: 150,
+  count: 110,
+  hours: 100,
+  distance: 120,
+  elevationGain: 120,
+  tss: 90,
+  speed: 110,
+  weight: 120,
+  bodyFat: 120,
+  muscle: 120,
+  water: 120,
+  bone: 120,
+  ctl: 120,
+  atl: 100,
+  tsb: 100,
+  events: 240,
 }
 
-export function serializeDashboardColumnState(columnState: readonly ColumnState[]): string {
-  return JSON.stringify(
-    columnState.map(({ colId, width, hide }) => ({ colId, width, hide: hide ?? false })),
-  )
+/** The column state of a table the user has not changed. */
+export const defaultDashboardColumns: readonly GridColumnState[] = dashboardColumnIds.map(
+  (colId) => ({
+    colId,
+    width: dashboardColumnWidths[colId],
+    hide: optionalColumnIds.includes(colId),
+    pinned: colId === 'period' ? 'left' : null,
+  }),
+)
+
+const columnStateCodec = createColumnStateCodec(dashboardColumnIds)
+
+export const parseDashboardColumnState = columnStateCodec.parse
+export const parseDashboardColumnStateValue = columnStateCodec.parseValue
+export const serializeDashboardColumnState = columnStateCodec.serialize
+
+export function withDefaultColumns(columns: readonly GridColumnState[]): GridColumnState[] {
+  const remaining = new Map(defaultDashboardColumns.map((column) => [column.colId, column]))
+  const known = columns.flatMap((column): GridColumnState[] => {
+    const fallback = remaining.get(column.colId)
+    if (!fallback) return []
+    remaining.delete(column.colId)
+    const merged = { ...fallback, ...column }
+    return [column.colId === 'period' ? { ...merged, hide: false, pinned: 'left' } : merged]
+  })
+  return [...known, ...remaining.values()]
 }

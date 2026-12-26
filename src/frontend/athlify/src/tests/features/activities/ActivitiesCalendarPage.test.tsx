@@ -33,10 +33,21 @@ const node = (id: string, date: string, extra: Record<string, unknown> = {}) => 
 })
 
 const handler =
-  (nodes: unknown[] | 'error' = [node('a1', '2026-11-03T10:00:00'), node('a2', '2026-11-03T12:00:00')]) =>
+  (
+    nodes: unknown[] | 'error' = [
+      node('a1', '2026-11-03T10:00:00'),
+      node('a2', '2026-11-03T12:00:00'),
+    ],
+  ) =>
   (operation: string): unknown => {
     if (operation === 'ActivitiesCalendarPageQuery') {
-      return { data: { activityTypes, bikes: { nodes: [] }, tags: { nodes: [{ id: 't1', name: 'Rennen' }] } } }
+      return {
+        data: {
+          activityTypes,
+          bikes: { nodes: [] },
+          tags: { nodes: [{ id: 't1', name: 'Rennen' }] },
+        },
+      }
     }
     if (operation === CALENDAR) {
       if (nodes === 'error') return { data: null, errors: [{ message: 'x' }] }
@@ -62,7 +73,9 @@ describe('ActivitiesCalendarPage', () => {
     const day = await screen.findByRole('group', { name: /03\.11\.2026, 2 Aktivitäten/ })
     expect(within(day).getAllByRole('button')).toHaveLength(2)
     expect(screen.getAllByRole('group', { name: /Zusammenfassung der Woche ab/ })).toHaveLength(13)
-    expect(screen.getByRole('group', { name: /Zusammenfassung der Woche ab 26\.10\.2026/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: /Zusammenfassung der Woche ab 26\.10\.2026/ }),
+    ).toBeInTheDocument()
     expect(screen.getAllByText('Mo').length).toBeGreaterThan(0)
   })
 
@@ -230,7 +243,14 @@ describe('ActivitiesCalendarPage', () => {
   })
 
   describe('choosing a bike', () => {
-    const grail = { id: 'bike-1', uid: 'u1', hasPhoto: false, brand: 'Canyon', model: 'Grail', nickname: null }
+    const grail = {
+      id: 'bike-1',
+      uid: 'u1',
+      hasPhoto: false,
+      brand: 'Canyon',
+      model: 'Grail',
+      nickname: null,
+    }
     const elemnt = {
       id: 'gadget-1',
       uid: 'u2',
@@ -277,7 +297,9 @@ describe('ActivitiesCalendarPage', () => {
 
       await user.click(within(dialog).getByRole('button', { name: /Fahrrad/ }))
       await user.keyboard('grail{Enter}')
-      await user.click(await within(dialog).findByRole('button', { name: /Wahoo Elemnt.*entfernen/ }))
+      await user.click(
+        await within(dialog).findByRole('button', { name: /Wahoo Elemnt.*entfernen/ }),
+      )
       await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
       expect(calls('useActivityMutationsUpdateMutation')[0]).toMatchObject({
@@ -290,7 +312,11 @@ describe('ActivitiesCalendarPage', () => {
     const { user } = render()
     const dialog = await openEdit(user)
 
-    expect(within(dialog).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    expect(
+      within(dialog)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual([
       'Aktivität',
       'Leistung',
       'Herzfrequenz (bpm)',
@@ -424,10 +450,13 @@ describe('ActivitiesViewToggle', () => {
     const { user, router } = renderWithRelay(
       <ActivitiesViewToggle current="table" />,
       () => ({ data: {} }),
-      { path: '/activities?type=type-road&q=a&from=2026-01-01&sort=-tss', routePath: '/activities' },
+      {
+        path: '/activities?type=type-road&q=a&filter.name.filter=x&from=2026-01-01&sort=-tss',
+        routePath: '/activities',
+      },
     )
     await user.click(screen.getByRole('button', { name: 'Kalender' }))
     expect(router.state.location.pathname).toBe('/activities/calendar')
-    expect(router.state.location.search).toBe('?type=type-road&q=a')
+    expect(router.state.location.search).toBe('?type=type-road&q=a&filter.name.filter=x')
   })
 })

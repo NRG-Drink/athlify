@@ -1,0 +1,31 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { PAGE_BOTTOM_SPACE } from '../../lib/pageBottomSpace'
+
+/** Smallest height of a grid that fills the viewport; below it the page scrolls. */
+const MIN_HEIGHT = '24rem'
+
+export function useViewportFillHeight(enabled: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<string>()
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!enabled || !element) return
+    const measure = () => {
+      const top = Math.ceil(element.getBoundingClientRect().top + window.scrollY)
+      setHeight(`max(${MIN_HEIGHT}, calc(100dvh - ${top}px - ${PAGE_BOTTOM_SPACE}))`)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    const pageContent = element.closest('main')
+    if (pageContent) observer.observe(pageContent)
+    observer.observe(document.body)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [enabled])
+
+  return { ref, height: enabled ? height : undefined }
+}

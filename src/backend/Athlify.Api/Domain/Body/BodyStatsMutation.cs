@@ -1,8 +1,7 @@
 using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Body;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Body;
 
@@ -64,7 +63,7 @@ public sealed partial class BodyStatsMutation(BodyStatsValidation bodyStatsValid
 
     private static void ApplyFields(BodyStats target, BodyStatsInput input)
     {
-        target.Date = UtcDateTime.Normalize(input.Date);
+        target.Date = input.Date.ToUtc();
         target.Weight = input.Weight;
         target.BodyFatPercentage = input.BodyFatPercentage;
         target.MusclePercentage = input.MusclePercentage;

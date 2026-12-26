@@ -6,6 +6,8 @@ import { toggleId } from '../lib/ids'
 export interface ChecklistOption {
   id: string
   label: string
+  /** Set for a tag, `null` while its colour is automatic. */
+  color?: string | null
 }
 
 interface ChecklistProps {

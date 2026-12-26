@@ -3,7 +3,7 @@ import { GridDateFilter } from '../../components/ag-grid/GridDateFilter'
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community'
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
-import { LuLink, LuPin, LuPinOff, LuTrash2 } from 'react-icons/lu'
+import { LuFileText, LuLink, LuTrash2 } from 'react-icons/lu'
 import {
   createGridDateFilterParams,
   createGridNumberFilterParams,
@@ -44,11 +44,7 @@ import {
   type RatingKey,
 } from './ratingScales'
 import type { Formatter } from '../../i18n/useFormat'
-import {
-  formatDuration,
-  formatHeartRate,
-  formatOptionalNumber,
-} from './activityFormatting'
+import { formatDuration, formatHeartRate, formatOptionalNumber } from './activityFormatting'
 import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
 import { ScaleCellEditor } from '../../components/ag-grid/ScaleCellEditor'
@@ -90,8 +86,7 @@ type ActivitiesGridColumnOptions = {
   hasMoreBikes: boolean
   hasMoreGadgets: boolean
   hasMoreTags: boolean
-  pinnedActivityIds: ReadonlySet<string>
-  onTogglePin: (row: ActivityRow) => void
+  onOpenDetails: (row: ActivityRow) => void
   onDelete: (row: ActivityRow) => void
   onOpenMerge: (mergedId: string) => void
   selectedActivityIds: ReadonlySet<string>
@@ -127,9 +122,18 @@ const ratingText = (value: number | null | undefined) => (value == null ? '' : S
 const truncated = (text: string) => (text ? <TruncatedText text={text} /> : '—')
 
 /** The hint of a column, which is stored under another key for some columns. */
-const hintKeyOf: Record<string, string> = { time: 'duration', averageSpeed: 'speed' }
+const hintKeyOf: Record<string, string> = {
+  time: 'duration',
+  averageSpeed: 'speed',
+  wahooWorkoutId: 'syncId',
+}
 
 const numericCellStyle = { textAlign: 'right', fontVariantNumeric: 'tabular-nums' } as const
+
+const identifierCellStyle = {
+  fontFamily: 'var(--chakra-fonts-mono)',
+  userSelect: 'text',
+} as const
 
 export function useActivitiesGridColumns({
   t,
@@ -153,8 +157,7 @@ export function useActivitiesGridColumns({
   hasMoreBikes,
   hasMoreGadgets,
   hasMoreTags,
-  pinnedActivityIds,
-  onTogglePin,
+  onOpenDetails,
   onDelete,
   onOpenMerge,
   selectedActivityIds,
@@ -179,6 +182,15 @@ export function useActivitiesGridColumns({
   const textFilterParams = useMemo(() => createGridTextFilterParams(t, 'activities'), [t])
   const dateFilterParams = useMemo(() => createGridDateFilterParams('activities'), [])
   const numberFilterParams = useMemo(() => createGridNumberFilterParams(t, 'activities'), [t])
+  const identifierFilterParams = useMemo(
+    () => ({
+      ...numberFilterParams,
+      filterOptions: numberFilterParams.filterOptions.filter(
+        (option) => typeof option !== 'string' || ['equals', 'blank', 'notBlank'].includes(option),
+      ),
+    }),
+    [numberFilterParams],
+  )
   const durationFilterParams = useMemo(
     () => ({
       ...numberFilterParams,
@@ -244,8 +256,6 @@ export function useActivitiesGridColumns({
         suppressHeaderMenuButton: true,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) => {
           if (!data) return null
-          const pinned = pinnedActivityIds.has(data.id)
-
           return (
             <Box
               display="grid"
@@ -255,15 +265,14 @@ export function useActivitiesGridColumns({
               justifyContent="center"
               gap="1"
             >
-              <TableTooltip content={t(pinned ? 'activities.pin.unpin' : 'activities.pin.action')}>
+              <TableTooltip content={t('activities.row.details')}>
                 <Button
                   size="xs"
                   variant="ghost"
-                  aria-label={t(pinned ? 'activities.pin.unpin' : 'activities.pin.action')}
-                  aria-pressed={pinned}
-                  onClick={() => onTogglePin(data)}
+                  aria-label={t('activities.row.details')}
+                  onClick={() => onOpenDetails(data)}
                 >
-                  {pinned ? <LuPinOff aria-hidden /> : <LuPin aria-hidden />}
+                  <LuFileText aria-hidden />
                 </Button>
               </TableTooltip>
               <TableTooltip content={t('activities.delete.action')}>
@@ -388,8 +397,9 @@ export function useActivitiesGridColumns({
           createdVisual: createdTypeVisual,
           footer: <ManageTagsAndTypesLink />,
         }),
+        cellStyle: chipCellStyle,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-          data?.type ? <TruncatedText text={data.type.name} /> : '—',
+          data?.type ? <TagChips tags={[data.type]} limit={1} /> : '—',
       },
       {
         colId: 'description',
@@ -610,25 +620,23 @@ export function useActivitiesGridColumns({
         valueFormatter: ({ value }) => (typeof value === 'number' ? format.number(value, 0) : '—'),
         cellStyle: numericCellStyle,
       },
-      ...(['effort', 'mood', 'wind'] as const).map(
-        (key): ColDef<ActivityRow> => ({
-          colId: key,
-          field: key,
-          headerName: t(`activities.columns.${key}`),
-          initialWidth: 165,
-          minWidth: 100,
-          initialHide: !show2xl,
-          editable: !isUpdating,
-          filter: ActivityGridChecklistFilter,
-          filterParams: checklistFilterParams[key],
-          valueGetter: ({ data }) => ratingText(data?.[key]),
-          cellEditor: ScaleCellEditor,
-          cellEditorParams: ratingControl(t, ratingScales[key]),
-          cellEditorPopup: true,
-          cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
-            data ? ratingCell(t, key, data[key]) : null,
-        }),
-      ),
+      ...(['effort', 'mood', 'wind'] as const).map((key): ColDef<ActivityRow> => ({
+        colId: key,
+        field: key,
+        headerName: t(`activities.columns.${key}`),
+        initialWidth: 165,
+        minWidth: 100,
+        initialHide: !show2xl,
+        editable: !isUpdating,
+        filter: ActivityGridChecklistFilter,
+        filterParams: checklistFilterParams[key],
+        valueGetter: ({ data }) => ratingText(data?.[key]),
+        cellEditor: ScaleCellEditor,
+        cellEditorParams: ratingControl(t, ratingScales[key]),
+        cellEditorPopup: true,
+        cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
+          data ? ratingCell(t, key, data[key]) : null,
+      })),
       {
         colId: 'gadgets',
         headerName: t('activities.columns.gadgets'),
@@ -724,6 +732,19 @@ export function useActivitiesGridColumns({
           )
         },
       },
+      {
+        colId: 'wahooWorkoutId',
+        field: 'wahooWorkoutId',
+        headerName: `${t('activities.columns.syncId')} *`,
+        initialWidth: 140,
+        minWidth: 120,
+        initialHide: true,
+        sortable: true,
+        filter: 'agNumberColumnFilter',
+        filterParams: identifierFilterParams,
+        valueFormatter: ({ value }) => (value == null ? '—' : String(value)),
+        cellStyle: identifierCellStyle,
+      },
     ]
     return withHeaderHints(columns, (columnId) =>
       t(`activities.columnHints.${hintKeyOf[columnId] ?? columnId}`),
@@ -734,14 +755,14 @@ export function useActivitiesGridColumns({
     durationFilterParams,
     format,
     gadgetRecords,
+    identifierFilterParams,
     isUpdating,
     numberFilterParams,
     onDelete,
     onOpenMerge,
     onToggleSelected,
-    onTogglePin,
+    onOpenDetails,
     selectedActivityIds,
-    pinnedActivityIds,
     show2xl,
     showLg,
     showMd,

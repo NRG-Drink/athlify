@@ -14,15 +14,22 @@ The following strategy describes the target product.
 | End-to-end tests | First-run setup, sign-in and session, ownership between users, activity management, Garage photos, layout at phone width |
 | Manual tests | Usability, responsive presentation and visual consistency |
 
-End-to-end tests are not set up yet. They are planned as a small Playwright
-suite that drives the built app against the Compose stack in a real browser
-([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)). It covers
-only what component and endpoint tests cannot: the refresh-token cookie across
-reloads and tabs, the UI against the real backend, two users at the same time,
-real layout and the deployed container. Calculations, validation and component
-behavior stay in Vitest and TUnit. Wahoo synchronization stays in backend
-tests against a local stand-in; at most the connect and callback UI is tested
-end to end.
+End-to-end tests are a small Playwright suite in `src/e2e/` that drives the
+built app against the Compose stack in a real browser
+([ADR-029](../copilot/adr/ADR-029-playwright-end-to-end-tests.md)). Run it with
+`scripts/test-e2e.sh`. So far it covers the first-run setup and recording an
+activity: add it in the table, edit it, reload and open it in the calendar. The
+other rows of the table above are planned. Both journeys also check the screens
+they visit with axe in light and dark mode and fail on serious or critical
+violations. That is not a WCAG conformance check: it covers only those screens,
+and results that axe cannot decide do not fail.
+
+The suite covers only what component and endpoint tests cannot: the
+refresh-token cookie across reloads and tabs, the UI against the real backend,
+two users at the same time, real layout and the deployed container.
+Calculations, validation and component behavior stay in Vitest and TUnit. Wahoo
+synchronization stays in backend tests against a local stand-in; at most the
+connect and callback UI is tested end to end.
 
 The most important user flows are login, synchronization, manual activity
 entry, Garage, Body-Stats, Events and Dashboard. Tests must also cover
@@ -34,7 +41,9 @@ and deletion of photos with their bicycle, gadget or account. SQLite tests use
 `EnsureCreated` from the EF model; `MigrationsMatchModelTests` checks offline
 that migrations cover the model. The regular test suite does not apply
 migrations to a live PostgreSQL database. EF Core InMemory does not enforce
-foreign keys; SQLite tests do.
+foreign keys; SQLite tests do. Every backend test class is tagged `#Unit`,
+`#Internal` or `#External` for what it needs, plus an area; CI skips
+`#External`. See [backend testing](../copilot/backend/TESTING.md).
 
 ### Coverage reports
 
@@ -70,3 +79,7 @@ procedure is manual `pg_dump` and restore as described in
 The PostgreSQL backup includes bicycle and gadget photo bytes. The photo migrations are
 additive; rolling back application code must not drop the tables or their stored
 photos.
+
+The user help site is not part of the application deployment. GitHub Actions
+publishes it to GitHub Pages from `main`, see
+[`help/README.md`](../../help/README.md#deployment).

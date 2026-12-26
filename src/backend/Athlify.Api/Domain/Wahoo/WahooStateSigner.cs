@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>The OAuth <c>state</c>: user id, expiry and redirect URI, signed so that only this server can issue it.</summary>
+/// <summary>Signs and checks the OAuth <c>state</c>.</summary>
 public sealed class WahooStateSigner(WahooSettings settings, TimeProvider timeProvider)
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);

@@ -1,13 +1,15 @@
-import { Box, Button, Flex, Link } from '@chakra-ui/react'
+import { Box, Flex, IconButton, Link } from '@chakra-ui/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuRefreshCw } from 'react-icons/lu'
+import { LuPlug, LuRefreshCw, LuTriangleAlert } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { Link as RouterLink } from 'react-router-dom'
 import { QueryBoundary } from '../../components/QueryBoundary'
+import { useFormat } from '../../i18n/useFormat'
 import { paths } from '../../navigation/paths'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { WahooSyncDialog } from './WahooSyncDialog'
+import { wahooErrorKeyForCode } from './wahooErrors'
 import { WahooSyncStatus } from './WahooSyncStatus'
 import type { WahooSyncActionQuery } from './__generated__/WahooSyncActionQuery.graphql'
 
@@ -30,48 +32,70 @@ interface ContentProps {
 
 function Content({ fetchKey, refresh, onImported }: ContentProps) {
   const { t } = useTranslation()
+  const format = useFormat()
   const { wahooStatus } = useLazyLoadQuery<WahooSyncActionQuery>(
     query,
     {},
     { fetchKey, fetchPolicy: 'store-and-network' },
   )
   const [open, setOpen] = useState(false)
+  const failure = wahooStatus?.lastSyncError
+    ? t(wahooErrorKeyForCode(wahooStatus.lastSyncError))
+    : undefined
+  const lastSync = wahooStatus?.lastSyncAt
+    ? t('wahoo.sync.last', { date: format.dateTime(wahooStatus.lastSyncAt) })
+    : undefined
 
   if (!wahooStatus?.configured) return null
 
   if (!wahooStatus.connected && !open) {
+    const label = t('wahoo.sync.connect')
     return (
-      <Button size="sm" variant="outline" asChild>
-        <RouterLink to={paths.settings}>{t('wahoo.sync.connect')}</RouterLink>
-      </Button>
+      <IconButton size="sm" variant="outline" asChild>
+        <RouterLink to={paths.settings} aria-label={label} title={label}>
+          <LuPlug aria-hidden />
+        </RouterLink>
+      </IconButton>
     )
   }
 
   return (
     <Flex align="center" gap="2" wrap="wrap">
       <WahooSyncStatus
+        compact
         lastSyncAt={wahooStatus.lastSyncAt}
         lastSyncError={wahooStatus.lastSyncError}
       />
-      {wahooStatus.lastSyncError && (
-        <Link asChild textStyle="sm">
-          <RouterLink to={paths.settings}>{t('wahoo.sync.details')}</RouterLink>
+      {failure && (
+        <Link
+          asChild
+          hideBelow="xl"
+          textStyle="sm"
+          color="fg.error"
+          justifyContent="center"
+          h="9"
+          minW="9"
+        >
+          <RouterLink to={paths.settings} aria-label={t('wahoo.sync.details')} title={failure}>
+            <LuTriangleAlert aria-hidden />
+          </RouterLink>
         </Link>
       )}
-      <Button
+      <IconButton
         size="sm"
         variant="outline"
+        position="relative"
         aria-label={t('wahoo.sync.action')}
+        title={failure ?? lastSync ?? t('wahoo.sync.action')}
         onClick={() => setOpen(true)}
       >
         <LuRefreshCw aria-hidden />
-        <Box as="span" hideBelow="sm">
-          {t('wahoo.sync.action')}
-        </Box>
-        <Box as="span" hideFrom="sm">
-          {t('wahoo.sync.shortAction')}
-        </Box>
-      </Button>
+        {failure && (
+          <Box hideFrom="xl" position="absolute" top="0.5" right="0.5" color="fg.error">
+            <LuTriangleAlert aria-hidden size="0.7rem" />
+          </Box>
+        )}
+      </IconButton>
       {open && (
         <WahooSyncDialog
           onClose={(imported) => {

@@ -1,6 +1,6 @@
 namespace Athlify.Model.Common;
 
-/// <summary>A broken rule of the model. The API reports it as a GraphQL error with the same code and message.</summary>
+/// <summary>A broken model rule, reported as a GraphQL error.</summary>
 public sealed class DomainException(string code, string message) : Exception(message)
 {
     public const string ValidationCode = "VALIDATION_ERROR";

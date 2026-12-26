@@ -48,14 +48,15 @@ export function DateTimeField({
           value={date}
           onChange={(next) => onChange(joinDateTime(next, time))}
           invalid={!!error}
-          portalled={false}
         />
-        <TimeField
-          label={t('form.time')}
-          value={time}
-          onChange={(next) => onChange(joinDateTime(date, next))}
-          invalid={!!error}
-        />
+        <Field.Item value="time">
+          <TimeField
+            label={t('form.time')}
+            value={time}
+            onChange={(next) => onChange(joinDateTime(date, next))}
+            invalid={!!error}
+          />
+        </Field.Item>
       </Grid>
       <Field.ErrorText>{error}</Field.ErrorText>
     </Field.Root>

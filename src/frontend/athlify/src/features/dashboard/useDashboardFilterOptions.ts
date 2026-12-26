@@ -10,6 +10,7 @@ const optionsQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -19,6 +20,7 @@ const optionsQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -45,10 +47,17 @@ const EMPTY: DashboardFilterOptions = {
   known: {},
 }
 
-type Connection = NonNullable<useDashboardFilterOptionsQuery['response']['tags']>
+interface Connection {
+  readonly nodes?: readonly { id: string; name: string; color?: string | null }[] | null
+  readonly pageInfo: { readonly hasNextPage: boolean }
+}
 
 const toList = (connection: Connection | null | undefined): DashboardFilterList => ({
-  options: (connection?.nodes ?? []).map(({ id, name }) => ({ id, label: name })),
+  options: (connection?.nodes ?? []).map((node) => ({
+    id: node.id,
+    label: node.name,
+    ...('color' in node && { color: node.color }),
+  })),
   hasMore: connection?.pageInfo.hasNextPage ?? false,
 })
 
@@ -59,9 +68,14 @@ export function useDashboardFilterOptions(): DashboardFilterOptions {
 
   useEffect(() => {
     let cancelled = false
-    fetchQuery<useDashboardFilterOptionsQuery>(environment, optionsQuery, {}, {
-      fetchPolicy: 'network-only',
-    })
+    fetchQuery<useDashboardFilterOptionsQuery>(
+      environment,
+      optionsQuery,
+      {},
+      {
+        fetchPolicy: 'network-only',
+      },
+    )
       .toPromise()
       .then(
         (response) => {

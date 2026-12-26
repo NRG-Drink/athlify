@@ -38,12 +38,12 @@ describe('saved-view payload', () => {
   const codec = bodyStatsGridStateCodec.savedView
 
   it('round-trips through JSON', () => {
-    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))))).toEqual(view)
+    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))), 1)).toEqual(view)
   })
 
   it('rejects a payload without filters', () => {
-    expect(codec.parse({ sort: [], columns: [] })).toBeNull()
-    expect(codec.parse('view')).toBeNull()
+    expect(codec.parse({ sort: [], columns: [] }, 1)).toBeNull()
+    expect(codec.parse('view', 1)).toBeNull()
   })
 })
 
@@ -64,11 +64,9 @@ describe('URL grid state', () => {
 
   it('removes the grid state when it is empty', () => {
     const params = applyBodyStatsGridState(
-      applyBodyStatsGridState(
-        new URLSearchParams(),
-        { weight: { filter: 1, type: 'equals' } },
-        [{ colId: 'date', sort: 'desc' }],
-      ),
+      applyBodyStatsGridState(new URLSearchParams(), { weight: { filter: 1, type: 'equals' } }, [
+        { colId: 'date', sort: 'desc' },
+      ]),
       {},
       [],
     )

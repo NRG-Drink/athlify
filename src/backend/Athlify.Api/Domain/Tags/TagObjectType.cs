@@ -1,6 +1,3 @@
-using HotChocolate.Types.Relay;
-using Athlify.Model.Tags;
-
 namespace Athlify.Api.Domain.Tags;
 
 /// <summary>The GraphQL shape of <see cref="Tag"/>: a Relay node without the internal fields.</summary>
@@ -20,10 +17,9 @@ public static partial class TagObjectType
         descriptor.Ignore(x => x.Events);
     }
 
-    /// <summary>Where the tag is used.</summary>
     public static async Task<TagUsage> GetUsageAsync(
         [Parent(requires: nameof(Tag.Id))] Tag tag,
         TagUsageDataLoader usage,
-        CancellationToken cancellationToken) =>
-        await usage.LoadRequiredAsync(tag.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => await usage.LoadRequiredAsync(tag.Id, cancellationToken);
 }

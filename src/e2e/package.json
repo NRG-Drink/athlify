@@ -1,0 +1,16 @@
+{
+  "name": "athlify-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "End-to-end journeys against the Compose stack, run by scripts/test-e2e.sh",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

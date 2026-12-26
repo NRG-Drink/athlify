@@ -1,3 +1,3 @@
-﻿namespace Athlify.Api.Domain.Auth;
+namespace Athlify.Api.Domain.Auth;
 
-public record LoginInput(string? Username, string? Password);
+public sealed record LoginInput(string? Username, string? Password);

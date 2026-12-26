@@ -1,15 +1,11 @@
-using Athlify.Api.Domain.Users;
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
 using Athlify.Model.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Domain.Auth;
 
-/// <summary>
-/// Stores an outdated password hash again in the current format, once the password is known to be right.
-/// Returns the new hash, or nothing when the stored value was left as it was.
-/// </summary>
-public class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> logger)
+/// <summary>Rehashes an outdated password hash after a successful sign-in.</summary>
+public sealed class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> logger)
 {
     public async Task<string?> TryUpgradeAsync(
         AthlifyDbContext db,
@@ -35,7 +31,7 @@ public class PasswordUpgrade(IHashService hashService, ILogger<PasswordUpgrade> 
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Could not upgrade the password hash of user {UserId}.", user.Id);
+            logger.PasswordUpgradeFailed(exception, user.Id);
             return null;
         }
     }

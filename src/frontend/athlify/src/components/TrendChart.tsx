@@ -84,6 +84,13 @@ export const ACTIVE_CURSOR_CLASS = 'trend-active-cursor'
 /** Class of the HTML layer above the chart that holds the tooltip. */
 export const TOOLTIP_LAYER_CLASS = 'trend-tooltip-layer'
 
+/** Narrowest y-axis; one with long numbers is wider. */
+const MIN_AXIS_WIDTH = 44
+/** Room in pixels for one character of a tick label. */
+const TICK_CHARACTER_WIDTH = 9
+/** Room in pixels between a tick label and the plot. */
+const TICK_GAP = 8
+
 /** Gap in pixels between the cursor line and the tooltip beside it. */
 const TOOLTIP_GAP = 12
 
@@ -165,6 +172,12 @@ export const TrendChart = memo(function TrendChart({
 
   const labelByKey = new Map(buckets.map((bucket) => [bucket.key, bucket.label]))
   const activeRow = data[activeIndex ?? hoveredIndex ?? -1]
+  const axisWidth = (axis: string, entries: readonly TrendSeries[]) => {
+    const values = yDomain?.[axis] ?? entries.flatMap((entry) => [...entry.values.values()])
+    const highestTick = Math.max(0, ...values) * 1.25
+    const characters = format.number(highestTick, 0).length
+    return Math.max(MIN_AXIS_WIDTH, characters * TICK_CHARACTER_WIDTH + TICK_GAP)
+  }
   const changeHoveredIndex = (hovered: number | undefined) => {
     const index =
       hovered === undefined || valueIndexes.length === 0
@@ -217,7 +230,7 @@ export const TrendChart = memo(function TrendChart({
                   tickFormatter={(value: number) => format.number(value, 0)}
                   axisLine={false}
                   tickLine={false}
-                  width={44}
+                  width={axisWidth(axis, entries)}
                   stroke={color}
                   label={{ value: label, position: 'top', offset: 8, fill: color, fontSize: 12 }}
                 />

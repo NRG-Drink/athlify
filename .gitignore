@@ -428,6 +428,10 @@ src/frontend/athlify/coverage/**
 # Relay
 __generated__/
 
+# Help site build output
+help/dist/
+help/.astro/
+
 # Local connection strings of the seed tool (seedsettings.json is its former name)
 src/backend/Athlify.Seed/appsettings.json
 seedsettings.json

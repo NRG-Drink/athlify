@@ -5,6 +5,8 @@ export interface PickerOption {
   label: string
   /** Icon, photo or colour dot shown before the label. */
   visual?: ReactNode
+  /** Shown for the picked entry of a closed single-pick field instead of its label. */
+  chip?: ReactNode
 }
 
 export type PickerRow =

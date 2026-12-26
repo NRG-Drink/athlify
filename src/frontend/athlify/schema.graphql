@@ -68,7 +68,6 @@ type Query {
       requireOneSlicingArgument: false
     )
     @cost(weight: "10")
-  bodyStatsById(id: ID!): BodyStats @cost(weight: "10")
   bodyStats(
     "Returns the first _n_ elements from the list."
     first: Int
@@ -241,6 +240,9 @@ type Mutation {
   deleteSavedView(id: ID!): ID @cost(weight: "10")
   updateSavedView(id: ID!, savedView: SavedViewUpdateInput!): SavedView
     @cost(weight: "10")
+  setSavedViewColor(id: ID!, color: TagColor): SavedView @cost(weight: "10")
+  reorderSavedViews(scope: SavedViewScope!, ids: [ID!]!): [SavedView!]!
+    @cost(weight: "10")
   restoreInitialTagsAndTypes: Boolean! @cost(weight: "10")
   createTag(tag: TagInput!): Tag! @cost(weight: "10")
   updateTag(id: ID!, tag: TagInput!): Tag @cost(weight: "10")
@@ -315,6 +317,7 @@ type ActivityEdge {
 type ActivityType implements Node {
   activityCount: Int! @cost(weight: "10")
   id: ID!
+  color: TagColor!
   name: String!
   uid: UUID!
   createdAt: DateTime!
@@ -580,6 +583,7 @@ type SavedView implements Node {
   data: Any! @cost(weight: "10")
   scope: SavedViewScope!
   name: String!
+  color: TagColor
   version: Int!
   uid: UUID!
   createdAt: DateTime!
@@ -799,6 +803,7 @@ input ActivitySortInput {
 input ActivityTypeFilterInput {
   and: [ActivityTypeFilterInput!]
   or: [ActivityTypeFilterInput!]
+  color: TagColorOperationFilterInput
   name: StringOperationFilterInput
   id: IdOperationFilterInput
   uid: UuidOperationFilterInput
@@ -808,9 +813,11 @@ input ActivityTypeFilterInput {
 
 input ActivityTypeInput {
   name: String!
+  color: TagColor
 }
 
 input ActivityTypeSortInput {
+  color: SortEnumType @cost(weight: "10")
   name: SortEnumType @cost(weight: "10")
   id: SortEnumType @cost(weight: "10")
   uid: SortEnumType @cost(weight: "10")
@@ -1208,6 +1215,7 @@ input ResetUserPasswordInput {
 input SavedViewInput {
   scope: SavedViewScope!
   name: String!
+  color: TagColor
   version: Int!
   data: Any!
 }

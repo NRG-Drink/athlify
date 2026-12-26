@@ -17,31 +17,9 @@
     },
     "dashboard": {
       "loadFailed": "The dashboard could not be loaded.",
+      "eventsFailed": "The events could not be loaded. Charts and table show no events.",
       "filters": {
-        "preset": "Preset",
-        "presetChoose": "No preset",
-        "presetName": "Preset name",
-        "presetDelete": "Delete",
-        "presetModified": "modified",
-        "presetUpdated": "The preset was saved.",
-        "presetUpdateFailed": "The preset could not be saved.",
-        "presetNameTaken": "A preset with this name already exists.",
-        "presetDuplicate": "A preset with this name already exists.",
-        "presetLoading": "Loading presets …",
-        "presetLoadFailed": "The presets could not be loaded.",
-        "presetSaveFailed": "The preset could not be saved.",
-        "presetDeleteFailed": "The preset could not be deleted.",
-        "presetLimitReached": "You can save at most {{max}} presets.",
         "reset": "Reset filters",
-        "period": "Period",
-        "periods": {
-          "42d": "42 days",
-          "ytd": "YTD",
-          "firstHalf": "First half",
-          "secondHalf": "Second half",
-          "fullYear": "Full year",
-          "all": "All data"
-        },
         "from": "From",
         "to": "To",
         "invalidDate": "Please enter a valid date.",
@@ -59,24 +37,7 @@
           "columns": "Side by side",
           "rows": "Stacked"
         },
-        "compareAllHint": "Without a start date, no comparison is possible.",
-        "presetCreate": "New",
-        "presetCreateTitle": "Create a new preset",
-        "presetCreateSubmit": "Create",
-        "presetCopy": "Copy",
-        "presetSave": "Save",
-        "presetSaveDescription": "The current settings replace the saved preset. You can change the name.",
-        "presetSaveSubmit": "Overwrite",
-        "presetDeleteTitle": "Delete preset?",
-        "presetDeleteDescription": "The preset is deleted permanently. The current settings stay as they are.",
-        "presetDiscardTitle": "Unsaved changes",
-        "presetDiscardDescription": "The preset was changed and not saved. The changes will be lost.",
-        "presetDiscardSubmit": "Discard",
-        "presetCreated": "The preset was created.",
-        "presetCopied": "The preset was copied.",
-        "presetDeleted": "The preset was deleted.",
-        "presetReset": "Reset",
-        "presetSaveTitle": "Save preset"
+        "compareAllHint": "Without a start date, no comparison is possible."
       },
       "grouping": {
         "hour": "Hour",
@@ -156,8 +117,6 @@
         "atl": "Fatigue (ATL)",
         "tsb": "Form (TSB)",
         "columnPicker": {
-          "open": "Columns",
-          "label": "Overview columns",
           "reset": "Reset columns"
         },
         "columnHints": {
@@ -187,7 +146,15 @@
       "openMenuWithDue_other": "Open menu, {{count}} maintenance intervals due",
       "closeMenu": "Close menu",
       "userMenu": "User menu",
-      "colorMode": "Toggle color mode"
+      "help": "Help",
+      "colorMode": "Toggle color mode",
+      "fullWidth": "Full screen width",
+      "fullScreen": {
+        "enter": "Full screen",
+        "exit": "Exit full screen",
+        "filters": "Filters",
+        "active": "Full screen view"
+      }
     },
     "page": {
       "loading": "Loading …",
@@ -264,7 +231,8 @@
       "date": "Date",
       "rangeFrom": "From",
       "rangeTo": "To",
-      "invalidDate": "Invalid date"
+      "invalidDate": "Invalid date",
+      "future": "This is in the future. Pick today or an earlier date."
     },
     "form": {
       "cancel": "Cancel",
@@ -292,7 +260,8 @@
       "choose": "Choose one",
       "clear": "Clear",
       "clearValue": "Clear {{field}}",
-      "infoAbout": "About {{field}}"
+      "infoAbout": "About {{field}}",
+      "open": "Open"
     },
     "period": {
       "label": "Period",
@@ -690,46 +659,7 @@
         "bike": "Bike",
         "tag": "Tag",
         "wind": "Wind",
-        "done": "Done",
-        "reset": "Reset filters"
-      },
-      "views": {
-        "select": "Select saved view",
-        "choose": "No view",
-        "name": "View name",
-        "duplicateName": "A view with this name already exists.",
-        "save": "Save",
-        "delete": "Delete",
-        "modified": "modified",
-        "updated": "The view was saved.",
-        "updateFailed": "The view could not be saved.",
-        "nameTaken": "A view with this name already exists.",
-        "loading": "Loading views …",
-        "loadFailed": "The saved views could not be loaded.",
-        "saveFailed": "The view could not be saved.",
-        "deleteFailed": "The view could not be deleted.",
-        "limitReached": "You can save at most {{max}} views.",
-        "create": "New",
-        "createTitle": "Create a new view",
-        "createSubmit": "Create",
-        "copy": "Copy",
-        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
-        "saveSubmit": "Overwrite",
-        "deleteTitle": "Delete view?",
-        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
-        "discardTitle": "Unsaved changes",
-        "discardDescription": "The view was changed and not saved. The changes will be lost.",
-        "discardSubmit": "Discard",
-        "created": "The view was created.",
-        "copied": "The view was copied.",
-        "deleted": "The view was deleted.",
-        "reset": "Reset",
-        "saveTitle": "Save view",
-        "group": "View"
-      },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
+        "done": "Done"
       },
       "gridFilter": {
         "type": "Filter type",
@@ -751,6 +681,7 @@
         }
       },
       "columnHints": {
+        "syncId": "Wahoo workout ID of an imported ride. * System value, cannot be edited.",
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
         "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elapsedTime": "From start to end, stops included.",
@@ -762,7 +693,7 @@
         "mood": "How you felt during the ride, from “Very bad” to “Very good”.",
         "wind": "Wind conditions during the ride, from “Calm” to “Stormy”.",
         "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap.",
-        "actions": "Pin or delete the ride.",
+        "actions": "Show details or delete the ride.",
         "date": "Start of the ride. The list is sorted by this date by default.",
         "type": "Kind of activity, for example road ride or indoor.",
         "name": "The title of the ride, like the name Wahoo gives it. Optional.",
@@ -795,7 +726,9 @@
         "wind": "Wind",
         "gadgets": "Gadgets",
         "tags": "Tags",
-        "select": "Select"
+        "syncId": "Sync ID",
+        "select": "Select",
+        "actions": "Actions"
       },
       "table": {
         "caption": "Activities"
@@ -807,11 +740,11 @@
         "title": "No activities yet",
         "message": "Activities you enter or import will appear here.",
         "filteredTitle": "No matching activities",
-        "filteredMessage": "Adjust or reset the filters."
+        "filteredMessage": "Adjust the time range or the filters.",
+        "action": "Add first activity"
       },
       "add": {
         "open": "Add activity",
-        "defaultDescription": "New Activity",
         "success": "Activity saved.",
         "hiddenByFilters": "Activity saved. The active filters hide it.",
         "errors": {
@@ -838,11 +771,8 @@
         }
       },
       "row": {
-        "actionsColumn": "Actions"
-      },
-      "pin": {
-        "action": "Pin activity",
-        "unpin": "Unpin activity"
+        "actionsColumn": "Actions",
+        "details": "Show details"
       },
       "form": {
         "date": "Date and start time",
@@ -866,7 +796,8 @@
           "feeling": "Feeling and conditions",
           "equipment": "Equipment and tags",
           "notes": "Notes"
-        }
+        },
+        "addTitle": "Add activity"
       },
       "view": {
         "label": "View",
@@ -944,7 +875,8 @@
         },
         "errors": {
           "createFailed": "Merging failed. Please try again.",
-          "saveFailed": "Could not change the merge. Please try again."
+          "saveFailed": "Could not change the merge. Please try again.",
+          "loadFailed": "The original activities could not be loaded."
         },
         "filter": {
           "merged": "Merged",
@@ -1003,7 +935,7 @@
         "musclePercentage": "Share of muscle mass in your weight, estimated by the body composition scale.",
         "waterPercentage": "Share of body water in your weight. It varies with the time of day and how much you drank.",
         "boneMass": "Estimated weight of your bones. It barely changes over months.",
-        "actions": "Pin or delete the measurement.",
+        "actions": "Show details or delete the measurement.",
         "id": "Sequence number of the measurement.",
         "date": "When the measurement was taken.",
         "bucket": "The period of the chart this measurement belongs to. The chart shows the mean of each period.",
@@ -1040,7 +972,8 @@
         "success": "Measurement saved.",
         "errors": {
           "saveFailed": "Saving failed. Please try again."
-        }
+        },
+        "hiddenByFilters": "Measurement saved. The active filters hide it."
       },
       "edit": {
         "success": "Measurement updated.",
@@ -1062,45 +995,13 @@
       "empty": {
         "title": "No measurements yet",
         "message": "Add your first measurement to see weight and body values over time.",
-        "action": "Add first measurement"
+        "action": "Add first measurement",
+        "filteredTitle": "No matching measurements",
+        "filteredMessage": "Adjust the time range or the filters."
       },
       "loadFailed": "Body stats could not be loaded.",
       "resultCount_one": "{{count}} measurement",
       "resultCount_other": "{{count}} measurements",
-      "views": {
-        "select": "Select saved view",
-        "choose": "No view",
-        "name": "View name",
-        "duplicateName": "A view with this name already exists.",
-        "save": "Save",
-        "delete": "Delete",
-        "modified": "modified",
-        "updated": "The view was saved.",
-        "updateFailed": "The view could not be saved.",
-        "nameTaken": "A view with this name already exists.",
-        "loading": "Loading views …",
-        "loadFailed": "The saved views could not be loaded.",
-        "saveFailed": "The view could not be saved.",
-        "deleteFailed": "The view could not be deleted.",
-        "limitReached": "You can save at most {{max}} views.",
-        "create": "New",
-        "createTitle": "Create a new view",
-        "createSubmit": "Create",
-        "copy": "Copy",
-        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
-        "saveSubmit": "Overwrite",
-        "deleteTitle": "Delete view?",
-        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
-        "discardTitle": "Unsaved changes",
-        "discardDescription": "The view was changed and not saved. The changes will be lost.",
-        "discardSubmit": "Discard",
-        "created": "The view was created.",
-        "copied": "The view was copied.",
-        "deleted": "The view was deleted.",
-        "reset": "Reset",
-        "saveTitle": "Save view",
-        "group": "View"
-      },
       "gridFilter": {
         "type": "Filter type",
         "none": "No filter",
@@ -1120,18 +1021,21 @@
           "after": "After"
         }
       },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
-      },
-      "pin": {
-        "pinRow": "Pin measurement",
-        "unpinRow": "Unpin measurement"
-      },
       "table": {
         "caption": "Measurements"
       },
-      "emptyValue": "—"
+      "emptyValue": "—",
+      "details": {
+        "action": "Show details"
+      },
+      "form": {
+        "editTitle": "Edit measurement",
+        "sections": {
+          "measurement": "Measurement",
+          "body": "Body values",
+          "notes": "Notes"
+        }
+      }
     },
     "events": {
       "gridFilter": {
@@ -1153,51 +1057,13 @@
           "after": "After"
         }
       },
-      "views": {
-        "select": "Saved views",
-        "choose": "No view",
-        "name": "View name",
-        "duplicateName": "A view with this name already exists.",
-        "save": "Save",
-        "delete": "Delete",
-        "modified": "modified",
-        "updated": "The view was saved.",
-        "updateFailed": "The view could not be saved.",
-        "nameTaken": "A view with this name already exists.",
-        "loading": "Loading views …",
-        "loadFailed": "The saved views could not be loaded.",
-        "saveFailed": "The view could not be saved.",
-        "deleteFailed": "The view could not be deleted.",
-        "limitReached": "You can save at most {{max}} views.",
-        "create": "New",
-        "createTitle": "Create a new view",
-        "createSubmit": "Create",
-        "copy": "Copy",
-        "saveDescription": "The current filters and table layout replace the saved view. You can change the name.",
-        "saveSubmit": "Overwrite",
-        "deleteTitle": "Delete view?",
-        "deleteDescription": "The view is deleted permanently. The current filters stay as they are.",
-        "discardTitle": "Unsaved changes",
-        "discardDescription": "The view was changed and not saved. The changes will be lost.",
-        "discardSubmit": "Discard",
-        "created": "The view was created.",
-        "copied": "The view was copied.",
-        "deleted": "The view was deleted.",
-        "reset": "Reset",
-        "saveTitle": "Save view",
-        "group": "View"
-      },
       "resultCount_one": "{{count}} event",
       "resultCount_other": "{{count}} events",
       "add": {
         "open": "Add event",
-        "defaultName": "New event",
         "success": "Event added.",
-        "failed": "Could not add event."
-      },
-      "columnPicker": {
-        "open": "Columns",
-        "label": "Choose columns"
+        "failed": "Could not add event.",
+        "hiddenByFilters": "Event saved. The active filters hide it."
       },
       "columns": {
         "actions": "Actions",
@@ -1214,11 +1080,11 @@
         "ariaLabel": "Filter by event type",
         "selectAll": "Select all"
       },
-      "pin": {
-        "pinRow": "Pin event",
-        "unpinRow": "Unpin event"
-      },
       "delete": {
+        "named": "Delete event “{{name}}” from {{date}}",
+        "title": "Delete event?",
+        "description": "The event “{{name}}” from {{date}} will be deleted permanently.",
+        "confirm": "Delete",
         "action": "Delete",
         "success": "Event deleted.",
         "failed": "Could not delete event."
@@ -1233,7 +1099,7 @@
         "caption": "Events"
       },
       "columnHints": {
-        "actions": "Pin or delete the event.",
+        "actions": "Show details or delete the event.",
         "id": "Sequence number of the event.",
         "name": "Name of the event, for example a race or a training block.",
         "startDate": "First day of the event.",
@@ -1242,6 +1108,30 @@
         "tags": "Keywords of the event, separated by commas.",
         "equipment": "The bike or gadget the event is about, for example a repair or a crash.",
         "description": "Your note on the event. Hover over long text to see all of it."
+      },
+      "empty": {
+        "title": "No events yet",
+        "message": "Record accidents, injuries, repairs, breaks or goals. They also show on the Dashboard.",
+        "action": "Add first event",
+        "filteredTitle": "No matching events",
+        "filteredMessage": "Adjust the time range or the filters."
+      },
+      "details": {
+        "action": "Show details",
+        "named": "Show details of event “{{name}}” from {{date}}"
+      },
+      "form": {
+        "editTitle": "Edit event",
+        "sections": {
+          "event": "Event",
+          "equipment": "Equipment & tags",
+          "notes": "Notes"
+        },
+        "errors": {
+          "nameLength": "At most {{max}} characters.",
+          "descriptionLength": "At most {{max}} characters.",
+          "endBeforeStart": "The end date must not be before the start date."
+        }
       }
     },
     "trend": {
@@ -1263,7 +1153,49 @@
     },
     "savedViews": {
       "copySuffix": "copy",
-      "filterGroup": "Filters"
+      "choose": "No view",
+      "name": "View name",
+      "duplicateName": "A view with this name already exists.",
+      "save": "Save",
+      "copy": "Copy",
+      "delete": "Delete",
+      "modified": "modified",
+      "updated": "The view was saved.",
+      "updateFailed": "The view could not be saved.",
+      "nameTaken": "A view with this name already exists.",
+      "loading": "Loading views …",
+      "loadFailed": "The saved views could not be loaded.",
+      "saveFailed": "The view could not be saved.",
+      "deleteFailed": "The view could not be deleted.",
+      "limitReached": "You can save at most {{max}} views.",
+      "created": "The view was created.",
+      "copied": "The view was copied.",
+      "deleted": "The view was deleted.",
+      "line": "Views",
+      "all": "All views",
+      "allWithMore": "+{{count}}, all views",
+      "new": "New view",
+      "rename": "Rename",
+      "confirmName": "Use name",
+      "discard": "Discard",
+      "changedName": "{{name}}, modified",
+      "undoAction": "Undo",
+      "dismissUndo": "Close notice",
+      "undo": {
+        "switch": "Changes to “{{name}}” were not saved.",
+        "switchUnnamed": "The previous settings were replaced.",
+        "discard": "Changes to “{{name}}” were discarded.",
+        "save": "“{{name}}” was saved.",
+        "delete": "“{{name}}” was deleted."
+      },
+      "numberKeys": "Switch views with Alt+Shift+1–9",
+      "switchDialog": {
+        "title": "Unsaved changes",
+        "description": "Save the changes to “{{name}}” before switching?"
+      },
+      "moveView": "Move “{{name}}”",
+      "reorderFailed": "The new order could not be saved.",
+      "restore": "Restore"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1322,7 +1254,6 @@
       },
       "sync": {
         "action": "Synchronize Wahoo",
-        "shortAction": "Sync",
         "now": "Synchronize",
         "connect": "Connect Wahoo",
         "details": "Details",
@@ -1377,6 +1308,22 @@
       "created": "Type “{{name}}” created.",
       "createFailed": "The type could not be created. Does it already exist?"
     },
+    "colorPicker": {
+      "choose": "Choose the colour of {{name}}",
+      "automatic": "Automatic",
+      "names": {
+        "GRAY": "Gray",
+        "RED": "Red",
+        "ORANGE": "Orange",
+        "YELLOW": "Yellow",
+        "GREEN": "Green",
+        "TEAL": "Teal",
+        "CYAN": "Cyan",
+        "BLUE": "Blue",
+        "PURPLE": "Purple",
+        "PINK": "Pink"
+      }
+    },
     "tagsAndTypes": {
       "title": "Tags and types",
       "intro": "Create, rename and delete your own activity types, event types and tags, and give event types and tags a colour.",
@@ -1407,39 +1354,44 @@
       "restored": "Missing entries of the initial set were added.",
       "nameTaken": "This name already exists.",
       "saveFailed": "The change could not be saved.",
-      "loadFailed": "Tags and types could not be loaded.",
-      "color": {
-        "choose": "Choose the colour of {{name}}",
-        "automatic": "Automatic",
-        "names": {
-          "GRAY": "Gray",
-          "RED": "Red",
-          "ORANGE": "Orange",
-          "YELLOW": "Yellow",
-          "GREEN": "Green",
-          "TEAL": "Teal",
-          "CYAN": "Cyan",
-          "BLUE": "Blue",
-          "PURPLE": "Purple",
-          "PINK": "Pink"
-        }
-      }
+      "loadFailed": "Tags and types could not be loaded."
     },
     "eventTypes": {
       "new": "New event type"
     },
     "pageControls": {
-      "title": "Views & filters",
       "quickFilter": "Quick filter",
       "from": "From",
       "to": "To",
-      "filterActions": "Filter actions",
       "filterYtd": "Year to date",
       "resetFilters": "Reset filters",
       "invalidDate": "Enter a valid date.",
       "noRows": "No entries",
-      "activeFilters_one": "{{count}} active filter",
-      "activeFilters_other": "{{count}} active filters"
+      "showAll": "Show all"
+    },
+    "viewBar": {
+      "filter": "Filter",
+      "display": "Display",
+      "columns": "Columns",
+      "reset": "Reset",
+      "groupedBy": "by {{grouping}}",
+      "pin": {
+        "state": {
+          "none": "{{column}}: not pinned",
+          "left": "{{column}}: pinned left",
+          "right": "{{column}}: pinned right"
+        },
+        "choice": {
+          "none": "Not pinned",
+          "left": "Pin left",
+          "right": "Pin right"
+        },
+        "short": {
+          "left": "Left",
+          "right": "Right"
+        },
+        "noRoom": "Not enough space: a third of the table must stay free to scroll."
+      }
     }
   }
 }

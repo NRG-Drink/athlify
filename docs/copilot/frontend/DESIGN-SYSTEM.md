@@ -1,7 +1,7 @@
 # Athlify design system
 
 The brand book for the "Night Ride" theme. It turns the decisions in
-[ADR-005](adr/ADR-005-theme-tokens.md), the [persona](../personas.md) and the
+[ADR-005](adr/ADR-005-theme-tokens.md), the [personas](../personas.md) and the
 existing UI into usage rules that name tokens. Build agents and
 `plan-design-review` load it before UI work.
 
@@ -101,7 +101,7 @@ follows the operating system. Every rule below holds in both modes.
   tag (`TAG_COLORS`, picked from swatches, never a free colour code) or, without
   a choice, one derived from the tag's id, orange included, so one tag looks the
   same everywhere. Event types use the same swatches (without the automatic
-  choice) for their chart markers.
+  choice) for their chart markers, and saved views use them like tags.
 - **Info alerts** set `colorPalette="brand"`.
 
 ## Gradients
@@ -123,9 +123,9 @@ follows the operating system. Every rule below holds in both modes.
 - Headings and big numbers use **Barlow Semi Condensed 600** (`heading`);
   everything else uses **Inter Variable** (`body`). Both fonts are
   self-hosted through `theme/fonts.ts`; never add a font CDN.
-- **Page title:** the page `h1` in `Page`, 2rem below md and 2.5rem from md,
-  line height 1.1. An optional description follows in `fg.muted`, capped at
-  `65ch`.
+- **Page title:** the page `h1` in `Page`. Pages that the Primary Navigation
+  names hide it visually (`hideTitle`); the header shows the page name below
+  md. Other pages show it, 2rem below md and 2.5rem from md, line height 1.1.
 - **`textStyle="kpi"`:** totals in italic Barlow with tabular numerals and
   line height 1 (2rem below sm, 2.5rem from sm; 1.5rem/2rem inside a
   KPI tile). Always pair it with a unit in `fg.muted`, a `kicker` label and
@@ -155,7 +155,7 @@ In short:
   for one-dimensional inline rows (icon + label, button groups).
 - **Gap, not margin.** The parent owns sibling spacing.
 - **Shell:** a sticky header (`h="16"`, bottom `border`) and main content in
-  a `Container maxW="7xl"`. Content padding is `6` vertically on mobile and
+  a `Container maxW="7xl"`. A table the user switched to Full width (see the glossary) leaves the container with `FullWidthBleed`; header, filters and charts keep the container width. Content padding is `6` vertically on mobile and
   `10` from md. Page sections stack at `gap="8"`.
 - Below md, the primary nav collapses into a drawer with `h="12"` rows. Nav
   icons show from lg in the header row and always in the drawer.
@@ -170,30 +170,82 @@ In short:
 
 ## List pages
 
-Activities, Events, Body-Stats and the Dashboard put their controls above the
-data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
+Activities, Events, Body-Stats and the Dashboard keep their controls in one
+**view bar** of a views line and a filter line, so the data starts right under the
+header.
 
-- **Panel.** `bg.panel`, hairline `border`, `l3`, padding `4`, a `kicker`
-  title behind the `FoldIndicator` chevron and `gap="4"` inside.
-- **Grid lists** (Activities, Events, Body-Stats) use `GridPageControls`: the
-  saved view, then the "Filter" group with "Schnellfilter", "Von", "Bis",
-  "Seit Jahresbeginn" and "Filter zurücksetzen". The labels live under
-  `pageControls.*`, not per page.
-- **Dashboard** puts its own preset and filter chips into the panel.
-- **Open state.** Events, Body-Stats and the Dashboard remember the user's
-  choice to open or fold the panel; Activities does not. Without a choice the
-  panel starts folded below `md` and open from `md`.
-- **Folded hint.** A folded panel says what applies in its heading row: the
-  number of active filters ("2 Filter aktiv"), on the Dashboard the quick
-  period or the dates of the range, plus that number for types and tags.
-- **Below the panel** grid lists show `GridToolbar` (count, add button, column
-  picker) and the grid.
+- **Views line**, above the filter line: a segmented track (`bg.muted`) with one
+  button per saved view, an arrow, a divider, and the icon buttons "Speichern"
+  and "Wiederherstellen"; on Activities the table and calendar switch sits at the
+  right end of the line. Each view has a dot in its colour, the one the user chose
+  or else one derived from its id; the chosen one has that colour's subtle fill and a border, and
+  `aria-pressed`. While the shortcuts are on, the first nine show their digit
+  here and in the list (not on the phone); switched off, the digit keeps its
+  space, so nothing moves. The line never wraps or scrolls: what does not fit is
+  under the arrow, which names how many ("+2"); the chosen view is always shown.
+  - **Changed view.** The chosen button carries "✱" and is named "…, geändert";
+    "Speichern" turns solid and "Wiederherstellen" subtle. Unchanged, both are
+    greyed out from `sm` and hidden on the phone.
+  - **Leaving changes.** Switching away from a changed view asks in a dialog:
+    "Abbrechen" (focused), "Verwerfen", "Speichern". An unchanged view switches
+    with one click.
+  - **Undo.** Save, Delete, Restore and a switch that replaces settings of no
+    view act without a further question; a line below says what happened and
+    offers "Rückgängig" until the next such action. It has no timeout. "Verwerfen"
+    in the dialog is already an answer, so no line follows it.
+  - **View colour.** In the view list the dot is a button that opens the
+    swatches of `ColorPicker` (the tag colours and "Automatisch").
+  - **View list** under the arrow: "Keine Ansicht", one row per view with a grip
+    handle on its left (drag, or ↑ and ↓), then Neue Ansicht, Umbenennen,
+    Kopieren and Löschen and the checkbox "Schnellwechsel mit Alt+Shift+1–9".
+    There are no sorting modes.
+  - Naming a new view (a draft row at the end of the list) and renaming one
+    happen in place: Enter stores, Escape leaves the field.
+  - **Filter chips** in the menu and the phone sheet are pills: outlined and muted
+    until chosen, then with the subtle fill and solid border of their colour. A tag
+    chip carries the tag's dot and colour, any other the brand colour. The count on
+    the "Filter" button is a badge, and "Filter zurücksetzen" shares the footer with
+    "Fertig".
+- **Filter line**, two looks in this order:
+  - **Filters** change which data shows: outlined fields and buttons, highlighted
+    while set. Grid pages have "Von", "Bis" and the search; the Dashboard has
+    "Von", "Bis", types and tags. One "Zurücksetzen" clears them, also the column
+    header filters, and returns to the default time range; it is disabled when
+    there is nothing to clear. Column header filters get no chips of their own.
+  - "Von" and "Bis" are `RelativeDateField`s (fixed or relative) with their name
+    in front. A date after today cannot be picked or typed; a later date that a
+    view or link holds stays.
+  - **Display settings** change only how data shows: borderless buttons on
+    `bg.muted` with an icon, each opening a list in a `FilterPopover` (comparison,
+    grouping and layout as radio lists, columns as checkboxes). To
+    save width, comparison shows its chosen mode in place of its name while one is
+    chosen, and grouping reads "nach Woche"; the tooltip names the setting.
+  - **Full width** is an icon button before "Spalten" on the grid pages, shown from
+    1280 px, with `aria-pressed` and the subtle brand colour while it is on.
+  - **Full screen** (`FullScreenButton`) sits beside "Spalten", on the Dashboard in the title
+    row of the table card, and on phones in the grid pages' "Darstellung" sheet. In the view,
+    `FullScreenBar` replaces the header: page name, "Filter (n)" to fold the views and filter
+    lines (not on phones, where the views line is hidden) and "Vollbild verlassen" with `Esc`.
+    Escape stays with a field, a cell editor or an open popup. The table ends at the bottom of
+    the window; the Dashboard shows its table only, both tables when it compares. The focus
+    moves to the exit button on entering and back to the Full screen button on leaving.
+- **Row from `sm`:** filters, reset, then the display settings and the page
+  actions with the primary action last; it wraps when it has to.
+- **Dashboard from `sm`:** "Von" and "Bis", then a "Filter" button (types,
+  tags and the reset) and a "Darstellung" button (comparison, grouping and
+  layout), all on one line. The table's columns are chosen in the title row of
+  the "Aggregierte Daten" card, on every width.
+- **Phone:** nothing is pinned. One row holds the search (grid pages), "Filter",
+  "Darstellung" and the page actions; "Filter" and "Darstellung" open bottom
+  sheets that close with "Fertig". The Filter sheet of Activities also holds
+  type, bicycle, tag and wind chips.
+- **Below the bar** grid lists show `GridToolbar` (count and the actions for
+  ticked rows) and the grid.
 
 ## Shape, depth and motion
 
-- Radii: `l2` (0.5rem) for buttons, inputs and drawer items; `l3` (0.75rem)
-  for KPI tiles, panels, empty states and icon chips; `l1` (0.125rem) for
-  tight corners. Corners stay small and precise. `npm run lint` rejects any
+- Radii: `l2` (0.5rem) for buttons, inputs and drawer items; `l3` (0.75rem) for KPI tiles, panels, empty states and icon
+  chips; `l1` (0.125rem) for tight corners; `full` for pills. Corners stay small and precise. `npm run lint` rejects any
   other radius value except `full` and `none`.
 - Depth of in-page surfaces comes from surface steps and hairline borders, not
   shadows. Only floating layers (popovers, menus, chart hover details, cell
@@ -219,12 +271,14 @@ data, in one collapsible `ControlsPanel` headed "Ansichten & Filter".
 
 ## Row actions and forms
 
-- **Row actions.** Activities are edited directly in cells; clicking a row
-  does not open a form. Their actions live in the leftmost pinned column as
-  ghost icon buttons for pin/unpin and delete, each with a
-  row-specific `aria-label`. Delete opens a confirmation dialog. Other
-  domain tables may use a separate edit action or a menu when their workflow
-  requires it.
+- **Row actions.** Activities, Events and Body-Stats are edited directly in
+  cells; clicking a row does not open a form. Their actions live in the leftmost
+  pinned column as ghost icon buttons for "Show details" (the item form) and
+  delete. Delete opens a confirmation dialog. The column can be hidden in the
+  columns menu, moved and pinned like any other.
+- **Item form.** One `FormDialog` per kind of item adds and edits it
+  (`fullScreenOnPhone`, `size="xl"`, sections with `FormSection`); an existing
+  item has a red outline Delete button at the start of the footer.
 - **Forms.** `*` means "calculated or system value" (user story US-03), so a
   form that shows such values does not show Chakra's required indicator;
   required fields set `required` (so `aria-required` is set) and explain
@@ -322,10 +376,14 @@ from Wahoo, focus moves to the panel heading.
 
 ### Synchronization
 
-- **Activities toolbar:** an outline button "Wahoo synchronisieren" ("Sync" on
-  phones, with the full accessible name) after "Zuletzt: …" or an error icon
-  with text and a "Details" link. Without a connection it is a link "Wahoo
-  verbinden"; without a server setup nothing is shown.
+- **Activities view bar:** an outline icon button "Wahoo synchronisieren" among
+  the page actions of the filter line. "Zuletzt: …" is its tooltip and
+  stays readable for screen readers. After a failed synchronization the button
+  stays, so that the user can retry, and its tooltip says why it failed. From
+  `xl` an error icon linking to Settings ("Details") precedes it; below, where
+  there is room for one control, the button carries a small error mark
+  instead. Without a connection it is an icon link "Wahoo verbinden"; without a server setup
+  nothing is shown.
 - **Dialog** (`FormDialog`, `lg`): loading text, preview, "Alles aktuell" or the
   result. The count and distance use `textStyle="kpi"`.
 - **Comparing a possible duplicate:** a `fieldset` per ride with a small table
@@ -342,6 +400,16 @@ from Wahoo, focus moves to the panel heading.
 - The selected tab lives in the URL (`?tab=`), set without a new history entry,
   and an unknown value shows the first tab. The tab list stays visible while the
   content loads or fails.
+
+## Empty tables
+
+A table without rows says what to do, with the icon of its page: how to create
+the first entry, with a button that does it, or, while the time range or a
+filter hides entries, that nothing matches, with "Alle anzeigen". The default
+time range counts as such a filter as soon as an entry exists. Activities,
+Events and Body-Stats show this inside the table (`emptyHint` of
+`InfiniteAgGridTable`), so the view bar, the chart and the toolbar stay. No data
+page replaces itself with the hint.
 
 ## Garage equipment
 
@@ -493,8 +561,9 @@ Before designing something new, check whether one of these already covers it
 | `Page` | Page frame: title, description, actions and the four states. |
 | `KpiTile` | Selectable total with kicker, `kpi` value, unit, delta arrow and note; selected = `brand.subtle` + indicator bar. |
 | `PeriodPicker` | Attached toggle group for 30 T / 90 T / 1 J / Alle. |
-| `ControlsPanel` | The collapsible controls shell of the list pages; controlled or uncontrolled. Without a chosen state it starts folded below `md`; an optional `summary` shows in its heading row while it is folded. |
-| `GridPageControls` (`components/ag-grid/`) | Saved view and filters of a grid list inside a `ControlsPanel`; builds the folded panel's hint from the quick filter, the date range and the number of filtered columns (`filters.columnFilterCount`). The filters take one column below `md`, two from `md` and one row from `lg`. |
+| `ViewBar` (`components/view-bar/`) | The views line and the filter line of a data page. A page passes its filters and display settings, each for the row and for the phone's sheet. `DisplayButton`, `RangeFilterField`, `FilterMenu`, `DisplayMenu`, `ChoiceList`, `ColumnChoices`, `ToggleChips` and `FullWidthToggle` are their parts. |
+| `GridViewBar` (`components/ag-grid/`) | The view bar of a grid list: search, date range, columns and the Full width button; page filters in the phone sheet. |
+| `PageActions`, `PageActionsTarget` (`layouts/`) | A page declares its actions where their state lives; they appear in the `view` slot of the views line or the `header` or `primary` slot of the filter line. |
 | `FoldIndicator` | The fold chevron: 150ms rotation, off under reduced motion. |
 | `DataTableSkeleton` | Loading placeholder of a list table. |
 | `Checklist` | Multi-select as a group of checkboxes (`fg.muted` outline, `brand.solid` when ticked), an optional search for long lists, "N ausgewählt" and "Auswahl löschen". In a filter it lives in the `FilterPopover` (popover from `sm`, bottom sheet below), which ends with "Fertig"; garage forms use `showLabel` to show the group name without wrapping the checkboxes in `Field.Root`. |
@@ -506,7 +575,7 @@ Before designing something new, check whether one of these already covers it
 | `ScaleSlider`, `ScaleField` | A rating as a row of steps (`role="slider"`; arrows, Home, End, digits, Delete, click) with number, emoji and text below; a mouse over a step previews it, and clearing returns the focus to the slider; `ScaleField` adds the label, "Leeren", the error and Enter to submit. The grid's `ScaleCellEditor` wraps the same slider. |
 | `FormDialog`, `ConfirmDialog` | Add/edit dialog (`size="lg"` for long forms, `xl` for sectioned ones) and destructive confirmation. `ConfirmDialog` takes `finalFocusEl` when the element that opened it disappears with the delete. |
 | `NumberField` | A number typed as text (decimal comma works), unit as an addon, normalised on blur; every form uses it. |
-| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; in a scrolling dialog set `portalled={false}` and `floating`), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
+| `DateField`, `TimeField`, `DateTimeField` | Date with calendar (`DD.MM.YYYY`; the calendar floats over a dialog or popup and stays in its focus trap), time with hour/minute picker (`HH:MM`), and both under one label; never native date inputs. |
 | `TimeGrid` | Labelled grid of two-digit hour or minute buttons shared by `TimeField` and the Activities `DurationField`. |
 | Chakra `Menu` | The "⋯" row menu (see row actions below). `Menu.Content` sets `colorPalette="brand"`, because it renders in a portal. |
 | `FormSection`, `FormColumns` | The titled groups and field columns of the edit dialogs for activities and Garage items. |
@@ -519,7 +588,7 @@ Before designing something new, check whether one of these already covers it
 | `Wordmark` | The brand mark beside "Athlify". |
 | `AgGridTable` (`components/ag-grid/`) | The AG Grid wrapper used by the Activities, Events and Body-Stats grids and the admin user list. It translates the empty text (`pageControls.noRows`). Its theme follows the app color mode through `gridThemeFor` (`components/ag-grid/gridTheme.ts`). |
 | `InfiniteAgGridTable` (`components/ag-grid/`) | `AgGridTable` with the server-paged row model, the shared paging settings and the translated filter labels (`localeNamespace`). Used by the Activities, Events and Body-Stats grids. Their shared behaviour lives in `useGridColumnPreferences`, `useGridUrlSync`, `usePinnedRows` and `handleGridFilterChanged`. |
-| `GridToolbar` (`components/ag-grid/`) | Result count, add button and column picker above the Activities, Events and Body-Stats grids. The buttons wrap onto further lines when the row is too narrow. Labels come from `<namespace>.resultCount`, `.add.open`, `.columns.*` and `.columnPicker.*`. |
+| `GridToolbar` (`components/ag-grid/`) | Result count and the actions for ticked rows above the Activities, Events and Body-Stats grids; its add button is the page's primary action. Labels come from `<namespace>.resultCount` and `.add.open`. |
 
 ## Grids
 

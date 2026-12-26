@@ -1,0 +1,70 @@
+---
+title: Saved views
+description: Save filters, sorting and columns under a name and return to them on every device. What Athlify remembers where.
+sidebar:
+  order: 5
+---
+
+import Ui from '../../../components/Ui.astro'
+
+A saved view keeps your filters, the sorting and the columns under a name. You return to it with
+one selection, on every device. The views stand side by side in one line above the filters. The
+arrow at its end opens the list of all views.
+
+## Create a view
+
+1. Set the filters, sorting and columns as you want them.
+2. Open the list and select <Ui k="savedViews.new" />.
+3. Enter a name and press Enter.
+
+With a [relative date](/athlify/tables/find/#always-the-last-30-days), the view always shows the
+current period.
+
+## Use a view
+
+Select its name. On a computer, Alt, Shift and a number from 1 to 9 select one of the first nine
+views. You can switch this off in the list.
+
+If you then change a filter or a column, a star marks the view as changed. When you switch to
+another view, Athlify asks whether to save your changes.
+
+| Button | Where | What it does |
+| --- | --- | --- |
+| <Ui k="savedViews.save" /> | Next to the views | Replaces the saved view with what you see now. |
+| <Ui k="savedViews.restore" /> | Next to the views | Drops your changes and shows the saved view again. |
+| <Ui k="savedViews.rename" /> | In the list | Changes the name. |
+| <Ui k="savedViews.copy" /> | In the list | Creates a second view to start from. |
+| <Ui k="savedViews.delete" /> | In the list | Deletes the view. Your data stays. |
+
+After saving, restoring or deleting, <Ui k="savedViews.undoAction" /> takes the step back.
+
+<Ui k="savedViews.choose" /> in the list leaves the view and removes all filters.
+
+## Order and colour
+
+In the list, drag a view by the handle to move it. Select its dot to choose a colour.
+
+## Views on the Dashboard
+
+On the Dashboard, a view keeps the dates, the types and tags, the grouping, the layout, the
+comparison, the table and the charts. A new account has six views, such as year to date. You can
+change or delete them.
+
+## What Athlify remembers where
+
+| What | Where |
+| --- | --- |
+| Saved views | Your account, on every device |
+| Filters and sorting | This browser, and the address of the page |
+| Columns, full width, Dashboard charts | This browser, and in a saved view |
+| The values in the Body-Stats chart | Your account |
+
+## Common questions
+
+### Is my view also on my phone?
+
+Yes. Filters that you did not save are not.
+
+### How many views can I save?
+
+100 for each page.

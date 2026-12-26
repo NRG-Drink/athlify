@@ -29,7 +29,7 @@ views and shared presentation modules. It uses React 19, TypeScript and Vite.
 | Icons                  | `react-icons` (Lucide set)                                                                                                                | Implemented                                                                                                                           |
 | Data grid              | AG Grid Community (`ag-grid-react`, `ag-grid-community`)                                                                                  | Implemented for Activities, Events and user management                                                                                 |
 | Testing                | Vitest + React Testing Library + user-event in jsdom (`npm test`)                                                                         | Implemented                                                                                                                           |
-| End-to-end tests       | Playwright against the Compose stack ([ADR-029](../adr/ADR-029-playwright-end-to-end-tests.md))                                           | Proposed, not set up                                                                                                                  |
+| End-to-end tests       | Playwright against the Compose stack ([ADR-029](../adr/ADR-029-playwright-end-to-end-tests.md))                                           | Implemented for first-run setup and activity recording (`src/e2e/`)                                                                   |
 | Tooling                | ESLint 10 + typescript-eslint, Prettier; no git hooks                                                                                     | Implemented                                                                                                                           |
 | Backend contract       | Hot Chocolate GraphQL                                                                                                                     | Proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md); IDs follow [shared ADR-006](../adr/ADR-006-relay-global-ids.md) |
 | GraphQL client         | Relay (`react-relay`, `relay-compiler`, committed `schema.graphql`)                                                                       | Proposed in [ADR-007](adr/ADR-007-domain-page-pattern.md)                                                                             |
@@ -59,15 +59,13 @@ column filters and multi-column server sorting, automatically loads cursor
 pages while scrolling, edits supported values directly in cells, and adds,
 deletes and merges activities through their respective flows.
 Saved views include filters, sorting and column layout and are stored per user
-on the server ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)); newly
-created activities and any existing rows the user pins can remain temporarily
-above the current results at the same time. The Settings page lets the
+on the server ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). The Settings page lets the
 signed-in user edit their own profile, language and password, and set up the
 Wahoo connection (`features/wahoo/`): their app credentials, connecting,
 checking the connection on request and disconnecting. Wahoo returns to `/settings?code&state`; the panel completes the
 connection once and removes the query
 ([ADR-022](../adr/ADR-022-wahoo-integration.md)). `WahooSyncAction` in the
-Activities toolbar and the connected panel open `WahooSyncDialog` (preview,
+Activities view bar and the connected panel open `WahooSyncDialog` (preview,
 duplicate decisions, result). The action loads its own status inside a silent
 boundary, so it never delays or breaks the grid, and the grid reloads its rows
 after an import. Administrators
@@ -88,7 +86,7 @@ src/frontend/athlify/src/
 ├── app/              # views without a domain (NotFoundPage, RouteErrorPage)
 ├── features/         # one folder per domain area; body-stats/ is the reference (ADR-007)
 ├── theme/            # Chakra system: palette, semantic tokens, fonts (ADR-005)
-├── components/       # domain-free building blocks (Page, QueryBoundary, ControlsPanel,
+├── components/       # domain-free building blocks (Page, QueryBoundary, view-bar/,
 │                     #   KpiTile, FormDialog, ConfirmDialog, ChipList/TagChips, Wordmark, toggles, switcher)
 │   └── ui/           # generated Chakra UI snippets (provider, color-mode, toaster, tooltip; the Provider mounts the Toaster)
 ├── lib/              # pure functions: metrics, period, ticks, equipment names, tag colours
@@ -224,9 +222,12 @@ Recharts `cursorLine` z-index layer and the tooltip is HTML in a layer above the
 line or dot covers it) and reports pointer moves,
 and each table highlights that bucket's row (AG Grid row class) and reports hovered or focused
 rows.
-The two compared tables share their sort, scroll position and column layout (shown, hidden,
-resized, moved or reset columns) through `useTableSync`: the table the user works in leads, and
-the other one follows. Both panels lay their date header, three
+The two compared tables share their sort (the `sort` URL parameter, omitted for the default
+period order) and their columns (`useDashboardDisplay`, which also holds the chart cards and the
+table width); `useTableSync` keeps only their scroll position in step: the table the user works
+in leads, and the other one follows. A Preset (`dashboardViewCodec`, version 2) stores
+`{filters, sort, columns, extra: {charts, tableWidth}}`; version 1 held only the URL parameters
+of the filters and is still read. Both panels lay their date header, three
 charts and table on the rows of one shared CSS grid (`grid-template-rows: subgrid`), and each
 card fills its row, so matching parts have the same height even when only one side shows an
 empty-state hint. A card's content above its chart must not depend on the range, so that the
@@ -235,7 +236,11 @@ The `layout` URL parameter (`rows`; absent means columns) switches `DashboardPan
 arrangement: per range a grid with the table (`DashboardTable fill`, stretched to the row height and,
 in compare mode, titled with the range's dates instead of a separate date header),
 a `DashboardSplitter` and the stacked chart cards, with Range A above Range B. The table share of
-the row is the browser-local `tableWidth` preference (25–70 %), so all rows resize together. The `/events` view is a backend-backed domain page for
+the row is the browser-local `tableWidth` preference (25–70 %), so all rows resize together.
+Activities, body values and Events load separately (`useSource`). While a source still shows the
+result of an earlier range or filter it reports `refreshing`, and charts and table are dimmed and
+marked busy. A failed Events load only adds a notice with a retry: charts and table stay, without
+Events. The `/events` view is a backend-backed domain page for
 managing events. The `/settings` view is a form page (two panels, Profile and
 Password) backed by `me` and the self-service `updateMe` mutation: a profile save
 switches the UI language at once, a password change signs the user out (the
@@ -249,9 +254,12 @@ deleted entries once the complete lists are loaded (`pruneActivityFilters`,
 The `/activities` view is a
 domain page backed by the GraphQL API; its type, bicycle, wind and tag
 filters are checklists of ticked values, kept in the URL as repeated parameters and exposed through
-the AG Grid filter menus. The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
+the AG Grid filter menus. No grid page puts JSON into the URL: the other column filters are
+`filter.<column>.<key>` parameters and the sort is repeated `sort` parameters (`sort=-distance`).
+`gridFilters` and `gridSort` of older links and remembered searches are still read and rewritten
+(`components/ag-grid/flatFilterParams.ts`). The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
-add creates a pinned row immediately for inline completion. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are rating scales defined once in `features/activities/ratingScales.ts` (range, emoji per step, colour, legacy names; texts in i18n), which table, filters, sorting and the calendar dialog read. They are edited with the `ScaleSlider` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value), in the grid through `ScaleCellEditor` and in the dialog through `ScaleField`, and shown as `ScaleChip`s (number, emoji and text). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
+add and a row's details action open `ActivityFormDialog`, which the calendar uses too. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are rating scales defined once in `features/activities/ratingScales.ts` (range, emoji per step, colour, legacy names; texts in i18n), which table, filters, sorting and the calendar dialog read. They are edited with the `ScaleSlider` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value), in the grid through `ScaleCellEditor` and in the dialog through `ScaleField`, and shown as `ScaleChip`s (number, emoji and text). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
 beyond the Relay store is a still open decision. Record it as an ADR
 when it is made.
@@ -283,7 +291,7 @@ All views render inside the App Layout (`src/layouts/AppLayout.tsx`): a skip
 link, a sticky header with the brand, the Primary Navigation and the User
 Menu, and the `main` content area. Below the `md` breakpoint the Primary
 Navigation moves into a drawer opened by a menu button. The User Menu holds
-Settings and the color-mode toggle. Render errors of a
+Settings, a Help link that opens the help site in a new tab, and the color-mode toggle. Render errors of a
 view are shown inside the layout through the route `errorElement`
 ([ADR-004](adr/ADR-004-react-router-data-mode.md)).
 
@@ -308,8 +316,8 @@ and stays on the current one inside Activities.
 | `/activities/calendar` | Activities calendar (`?month=YYYY-MM` sets the first week in view; shares the type, bicycle, tag, wind, quick and column filter parameters with `/activities`) | Via Activities and the Table \| Calendar toggle |
 | `/garage`     | Garage (bicycles, gadgets and maintenance; optional bicycle and gadget photos) | Primary Navigation |
 | `/garage/showroom` | Showroom of one bicycle or gadget (`?equipment=<id>`) | Garage, equipment preview card |
-| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags and Event types, restore the initial set | Via Settings and the cell editors |
-| `/body-stats` | Body-Stats (domain page; `?metric=` (one key or a comma-separated list), `?from=` and `?to=` select the view)                 | Primary Navigation |
+| `/settings/tags-and-types` | Tags and types: create, rename, delete, colour of tags, activity types and Event types, restore the initial set | Via Settings and the cell editors |
+| `/body-stats` | Body-Stats (domain page; `?q=`, `?tableFrom=`, `?tableTo=`, `?filter.*` and `?sort=` select the view)                        | Primary Navigation |
 | `/events`     | Events (personal event grid with filters, sorting and saved views)                         | Primary Navigation |
 | `/settings`   | Settings: profile, language, password                                                     | User Menu          |
 | `/admin/users` | User management (Administrators only; others see the "no access" page)                  | User Menu (Admin)  |
@@ -335,8 +343,21 @@ credentials and the Vite development server proxies `/auth` to the backend.
 ### Page frame
 
 Every view wraps its content in `Page` (`src/components/Page.tsx`). It
-renders the `h1` title, an optional description and an actions area, and it
-sets the document title. Its `status` prop (`ready`, `loading`, `empty`,
+renders the `h1` title and an actions area, and it sets the document title.
+Views that the Primary Navigation names (Dashboard, Activities, Garage,
+Body-Stats, Events) pass `hideTitle`: the `h1` stays for assistive technology
+only, and the actions, if any, sit in a right-aligned row. Below `md`, where the
+navigation is a drawer, `AppHeader` shows the current page name
+(`layouts/useActiveNavItem`). The same hook gives those pages a smaller
+vertical padding in `AppLayout`. Pages outside the Primary Navigation (Settings,
+Tags and types, user management, the showroom) keep a visible title.
+
+The Activities and Events grids end at the bottom of the viewport:
+`InfiniteAgGridTable` with `fillViewport` measures what stands above the grid
+(`useViewportFillHeight`), with a minimum of 24rem. The Body-Stats grid keeps a
+bounded height, because its chart stands above it.
+
+Its `status` prop (`ready`, `loading`, `empty`,
 `error`) selects exactly one body. Children render only when the status is
 `ready`, so stale content never looks like current data. Views pass their
 own `emptyMessage` instead of relying on the generic default; a view that
@@ -367,20 +388,27 @@ reference is `src/features/body-stats/`.
   originals are hidden by the server, so no client filter exists. The table
   ticks rows through `useSelectedRows`, and `ActivityMergeDialog` (a
   `node(id:)` query plus `useActivityMergeMutations`) shows the originals in an AG Grid table built from the page's column definitions, edited through the page's `onCellValueChanged`; the grid gets copies of the
-  Relay rows because it writes an edited value into the row object; see
+  Relay rows because it writes an edited value into the row object. Loading and
+  a failed load of the originals are shown inside the dialog, with a retry, both
+  here and in the merge preview. Activities that are no longer rows of their own
+  (deleted, added to a merge, split) are dropped from the ticked rows; see
   [ADR-020](../adr/ADR-020-merged-activity-as-activity-row.md).
 - **Lists:** a list is a Relay connection (`@connection` in a `@refetchable`
   fragment on the page) with cursor paging from the API. A page that only needs
   the newest entries stops after the first page. Body-Stats reads its history
-  chart and its grid rows outside the Relay store (see below).
-- **View state:** filters live in the URL, and so does the `metric` parameter
-  (comma-separated measurements). The selected chart measurements are stored
-  with the account (`User.bodyStatsChartMetrics`, read and written through
-  `useBodyStatsChartMetrics`); the URL wins when it names a measurement. The
-  browser remembers whether the chart is open, the user's choice to open or
-  fold the filter panel (`controlsOpen`, `null` until chosen, then the panel
-  starts folded below `md`), and the
-  chart type per measurement (`athlify.bodystats.preferences.v1`). A `metric`
+  chart and its grid rows outside the Relay store (see below). The body stats
+  queries of the Dashboard and the Body-Stats chart ask only for the
+  measurements a chart or table column shows (`@include`); the Dashboard runs
+  none for a bounded range that shows no measurement. What was asked for is
+  asked for again only when a measurement is missing or the range or filters
+  change (`useRequestedBodyFields`), so showing fewer loads nothing.
+- **View state:** filters and sort live in the URL. The selected chart
+  measurements are stored with the account (`User.bodyStatsChartMetrics`, read
+  and written through `useBodyStatsChartMetrics`); chart types and grouping are
+  in `athlify.bodyStats.extra.v1`. The older `metric` and `chartGrouping` URL
+  parameters are only read: they win for that link, are never remembered, and
+  choosing in the UI removes them. The
+  browser remembers whether the chart is open. A `metric`
   that an older version stored there becomes the selection of an account that
   has not chosen yet.
 - **Formatting:** numbers, units and dates come from `useFormat()` in the active
@@ -391,15 +419,25 @@ reference is `src/features/body-stats/`.
   `TrendChart` with series from `buildChartSeries`, so legend, tooltip, axes
   per unit and colours are the same code. The measurements are bucketed by
   `buildBodyStatsChartView` (hour up to 30 days, day up to 90 days, week up to two years, month up
-  to ten years, else year; mean per bucket; `hour` is a `ChartGrouping`, not a Dashboard grouping, so it is not offered in the Dashboard picker; the user may overrule the automatic grouping with the chart's grouping buttons (a `chartGrouping` URL parameter, `auto` for the automatic one, wins over the choice remembered in the browser as `chartGrouping`, and a saved view stores it in `extra.grouping`; only groupings with at most `MAX_CHART_BUCKETS` buckets for the span are offered, else the automatic one is used); `TrendChart` `snapToValues` snaps the hover to the nearest bucket with a value); the card title names the grouping in use ("Chart (Week)") and the explanation sits in an info popover next to it (`DashboardMetricCard` `note`, also used by the Dashboard), and the grid's `bucket` column (`BodyStatsGridColumns.tsx`, client-side `valueGetter`, not sortable or filterable) shows each row's bucket label via `useBucketLabels().full`. The chart and the grid are linked by the key of the hovered bucket (page state `activeKey`, as in the Dashboard): the chart's tooltip follows the hovered or focused row, and the grid marks the rows of the hovered bucket with `ACTIVE_ROW_CLASS` by toggling the class on the row elements (a redraw would close an open cell editor). A saved view stores the chart selection as `extra` in its payload (`BodyStatsChartSelection`, read by `GridExtraCodec`; views without it leave the chart unchanged); applying a view writes the `metric` parameter in the same URL update as the filters. The chart has no date range of its own: it loads every measurement that
+  to ten years, else year; mean per bucket; `hour` is a `ChartGrouping`, not a Dashboard grouping, so it is not offered in the Dashboard picker; the user may overrule the automatic grouping with the chart's grouping buttons (the choice is remembered in the browser and a saved view stores it in `extra.grouping`; an older link's `chartGrouping` parameter, `auto` for the automatic one, still wins; only groupings with at most `MAX_CHART_BUCKETS` buckets for the span are offered, else the automatic one is used); `TrendChart` `snapToValues` snaps the hover to the nearest bucket with a value); the card title names the grouping in use ("Chart (Week)") and the explanation sits in an info popover next to it (`DashboardMetricCard` `note`, also used by the Dashboard), and the grid's `bucket` column (`BodyStatsGridColumns.tsx`, client-side `valueGetter`, not sortable or filterable) shows each row's bucket label via `useBucketLabels().full`. The chart and the grid are linked by the key of the hovered bucket (page state `activeKey`, as in the Dashboard): the chart's tooltip follows the hovered or focused row, and the grid marks the rows of the hovered bucket with `ACTIVE_ROW_CLASS` by toggling the class on the row elements (a redraw would close an open cell editor). A saved view stores the chart selection as `extra` in its payload (`BodyStatsChartSelection`, read by a `ValueCodec`; views without it leave the chart unchanged); applying a view writes the `metric` parameter in the same URL update as the filters. The chart has no date range of its own: it loads every measurement that
   matches the grid's filters (page filters and column filters, no sort) through
   `useBodyStatsChartRows`, pages of 200 with `fetchQuery` and `network-only`, oldest
   first. The page renders filters, chart and grid at once, without a page
   skeleton: each part loads its own data. A small query
-  (`useBodyStatsOverview`) runs next to them and supplies the empty state
-  (shown instead of the page when no measurement exists) and the latest values
+  (`useBodyStatsOverview`) runs next to them and tells whether a measurement
+  exists (the table's empty hint then differs) and the latest values
   for a new measurement. After an add, edit or delete the
   page loads both again.
+- **Default time range:** `DEFAULT_FROM` (`now-7d`, `lib/period.ts`) is where
+  Activities, Body-Stats and Events start. A URL without `from` means that
+  default, `from=` means no start, and the URL formats
+  (`createFlatGridUrlFormat`, `activityQuery`) leave the default out. Version 1
+  Activities views have no default: one without a date stays open. For the same
+  reason `migratePageStorage` writes `from=` once beside a view that was already
+  chosen. A reset of the filters returns to the default. Each page
+  offers "Alle anzeigen" on an empty table (`onShowAll`). `DateBoundField` sets
+  `pastOnly` on `RelativeDateField`, which refuses a later date without touching
+  one that is already stored.
 - **Relative dates:** `lib/relativeDate.ts` parses and resolves expressions
   (`now`, `now-3d`, `now/w`; units `m h d w M y`, calendar arithmetic so that
   daylight saving does not shift days, Monday as week start) and `resolveDateKey`
@@ -407,29 +445,59 @@ reference is `src/features/body-stats/`.
   builder resolves at build time (`dayStartIso`/`dayEndIso`, the Activities
   `localDayBounds`, the Events date filter, `validateDateRange`), so the URL,
   the grid filter model and Saved views keep the expression and the API only gets
-  absolute values; Saved view payloads stay at version 1. The Dashboard state
+  absolute values, so a saved view needs no new payload version for it. The Dashboard state
   exposes the resolved `range` and the stored `rangeInput`. `RelativeDateField`
   is the shared input (absolute calendar or expression with preview), and
   `GridDateFilter` replaces `agDateColumnFilter` because AG Grid's date
   component can only hold a `Date`.
 - **Saved views:** `components/saved-views/useSavedViews` loads the Saved
   views of one page without suspending (`fetchQuery`, `network-only`) and saves
-  updates (with an optional new name) or deletes them through Relay mutations. Each page passes a codec that turns
+  updates (with an optional new name), colours, deletes or reorders them through Relay mutations. The colour is kept beside the payload, shows at once and is put back if it cannot be stored. A new order shows at once, the requests are sent one after the other, and a failure returns to the last order the server took. Each page passes a codec that turns
   its view into the opaque payload and back and sets the payload `version`;
   entries with another version are skipped
-  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every toolbar
-  renders the same `SavedViewPicker`, one bordered `fieldset` with a legend and a single
-  non-wrapping line (select with a "no view" option and the
-  always visible buttons New, Copy, Save, Reset and Delete; New and Save open a
-  `FormDialog`, Delete a `ConfirmDialog`) with its own texts, and
-  `SavedViewsFeedback` for the load-error (with retry) and change-error states
-  plus a polite status region that announces a change.
-  `useSavedViewControls` builds the controls for a page from its saved views,
-  the current view state and how to show and reset it (Activities, the grid
-  pages and the Dashboard share it). `useChosenSavedView` keeps the picked view
-  selected while the page drifts from it and reports `isModified`. Leaving the
-  page loses nothing, because the filters stay in the browser
-  (`useRememberedSearch`); only choosing another view asks first.
+  ([ADR-018](../adr/ADR-018-saved-views-as-opaque-jsonb.md)). Every data page
+  renders the same `ViewBar` (below), whose views line
+  (`components/view-bar/view-line/`) shows them; `SavedViewsFeedback` shows the
+  load-error (with retry) and change-error states plus a polite status region
+  that announces a change. `usePageViews` builds the controls for a page from
+  its saved views, the current view state and how to show and reset it
+  (Activities, the grid pages and the Dashboard share it). Every switch goes
+  through it: from a changed view it first asks (`switchQuestion`, shown by
+  `ViewSwitchDialog`). A view, and an earlier state of the page, is applied in
+  one React transition, so the choice, filters, columns and charts commit
+  together and the view never shows as changed in between; `ViewLine`
+  highlights the clicked view optimistically before that render. It also holds the one
+  pending undo, in memory: the page's earlier state after a switch or a restore
+  on the views line (none after Discard in the question), the earlier view after
+  Save or Delete. A deleted view is stored again and put
+  back at its place, under a copy name if its name was taken meanwhile.
+  `useChosenSavedView` keeps the picked view selected while the page drifts from
+  it and reports `isModified`. Leaving the page loses nothing, because the
+  filters stay in the browser (`useRememberedSearch`); a view keeps no draft.
+- **View bar:** `components/view-bar/ViewBar` shows a data page's controls as
+  the views line and a filter line; each page passes its filters and display
+  settings, once for the row and once for the phone's sheets. Grid pages use
+  `GridViewBar` (`components/ag-grid/`), the Dashboard `DashboardViewBar`.
+  Nothing is pinned on the phone. The layout is chosen in JavaScript
+  (`useDockedLayout`), so only one of the two is mounted.
+- **Views line:** `useFittingViews` measures which view buttons fit
+  (`fittingViews`; the chosen one always does, and with nothing measurable all
+  are shown). `useViewShortcuts` listens for Alt+Shift with a physical digit key
+  (`event.code`) on the window and ignores it in fields, lists and dialogs; whether it is on is kept in
+  `athlify.viewShortcuts.v1`. `useViewOrder` moves the rows of the view list by
+  pointer (mouse and touch) or arrow keys, without a drag library. Each view's
+  colour is `tagColorPalette(id, color)`: the stored colour, or one derived from the id.
+- **Page actions:** state such as "is a row being created" lives in the grid,
+  but its button belongs on one of the lines of the view bar. `PageActions`
+  (`layouts/`) renders its children into one DOM node and moves that node to the
+  mounted `PageActionsTarget` of its slot (`view`, `header` or `primary`), so the
+  buttons stay mounted when the layout changes. Without a target or provider
+  they render where they are declared. `order` sorts actions within one slot.
+- **Grid page state:** Activities, Events and the Body-Stats history share
+  `useGridPageState`. Each page gives a config with a `GridUrlFormat`, which
+  reads and writes its URL parameters: `createFlatGridUrlFormat` for Events and
+  Body-Stats, `activitiesUrlFormat` (built on `activityQuery.ts`, which the
+  calendar uses too) for Activities.
 - **Tables and grids:** Activities, Events and the Body-Stats history use the
   shared `AgGridTable` wrapper; no grid sorts or filters only the loaded page.
   Events and Body-Stats read rows through the infinite row model and
@@ -438,21 +506,32 @@ reference is `src/features/body-stats/`.
   column filters and sort go to the
   server, state lives in the URL, saved views are stored per user through
   `useSavedViews`, and the column layout lives in `localStorage`
-  (`athlify.bodystats.*`). Body-Stats cells are edited inline;
-  Add creates a measurement at once from the latest known
-  values and pins it for completion; the delete confirmation remains. Activities maps grid
+  (`athlify.bodyStats.*`). Body-Stats cells are edited inline;
+  Add and a row's details action open `BodyStatsFormDialog` (Events:
+  `EventFormDialog`), which starts a new measurement with the latest known
+  values; `useAddedNotice` says when filters hide an added item; the delete
+  confirmation remains. Activities maps grid
   filter and multi-sort changes to GraphQL variables, keeps query state in the
   URL, and automatically loads the next Relay cursor page at the scroll end.
   Its native text/date/number column filters and categorical checklist filters
   are combined with description and date-range controls above the grid. Saved
   views are presets of URL query state and column layout stored per user;
-  column visibility, order, width and pinning are also saved locally. Reset Filters
-  preserves sort and layout, while Reset Table restores defaults. A newly
-  created Activity is temporarily pinned above the server results until
-  unpinned. Users can also pin multiple existing rows and unpin them
-  independently. The shared `GridColumnPicker` provides visibility controls on both
-  grid pages. `AgGridTable` owns the accessible region, busy state and theme;
+  column visibility, order, width and pinning are also saved locally. The column
+  menu pins a column through the same column state (`ColumnPinMenu`, from `md` up;
+  `pinLeavesRoomToScroll` keeps a third of the grid free to scroll), and every grid
+  with a column menu persists `onColumnPinned`. `CursorInfiniteDatasource` sends one
+  request for a block that AG Grid asks for again while it loads. A saved view
+  also stores the page's Full width choice (`fullWidth`, optional in the payload); the choice
+  itself is kept per page in the browser (`athlify.layout.pageWidth.v1`) by `PageWidthProvider`; the button beside "Spalten" (`FullWidthToggle`) toggles it and `FullWidthBleed` widens the table (`100cqw` of the `main` container) through `usePageFullWidth`. Reset Filters
+  keeps the time range, sort and layout, while choosing "no view" restores the defaults. The "Spalten" button provides the column visibility controls on every
+  grid page. `AgGridTable` owns the accessible region, busy state and theme;
   each domain grid retains its own columns, renderers, filters and row actions.
+- **Full screen view:** `useTableFullScreen` reads `fullscreen=1` on the four table pages.
+  Entering adds a history entry, leaving replaces it, so the filters changed inside stay.
+  `AppLayout` then drops the header and the width limit, `ViewBar` adds `FullScreenBar`, and
+  the grids fill the viewport. The same components stay mounted. `useRememberedSearch` never
+  remembers the parameter, and URL writers that start from empty parameters call
+  `keepFullScreen`.
 - **Dialogs:** `FormDialog` (a bottom sheet on phones) and `ConfirmDialog`
   (`alertdialog`, Cancel focused). Neither can be dismissed while a request is
   in flight.

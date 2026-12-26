@@ -1,28 +1,39 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { DEFAULT_FROM } from '../../lib/period'
 import { updateRememberedSearch, useRememberedSearch } from '../useRememberedSearch'
-import { yearStartKey } from '../../lib/period'
-import { useSavedViewControls } from '../saved-views/useSavedViewControls'
-import {
-  useSavedViews,
-  type SavedViewControls,
-  type SavedViewScope,
+import { pageViewMatches } from '../saved-views/pageViewMatches'
+import { usePageViews } from '../saved-views/usePageViews'
+import type {
+  SavedViewCodec,
+  SavedViewControls,
+  SavedViewScope,
 } from '../saved-views/useSavedViews'
-import type { GridSavedView, GridStateCodec } from './gridStateCodec'
-import type { GridColumnState } from './useGridColumnPreferences'
+import { LEGACY_JSON_PARAMS } from './flatFilterParams'
+import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
+import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
+import {
+  withColumnPinned,
+  withColumnVisible,
+  type ColumnPin,
+  type GridColumnState,
+} from './useGridColumnPreferences'
+import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
 
 export type GridPageFilterControls = {
   quickFilter: string
   fromFilter: string
   toFilter: string
-  /** How many grid columns are filtered. */
-  columnFilterCount: number
+  /** The ids of the grid columns that are filtered. */
+  columnFilterIds: readonly string[]
+  onRemoveColumnFilter: (columnId: string) => void
   onQuickFilterChange: (value: string) => void
   onFromFilterChange: (value: string) => void
   onToFilterChange: (value: string) => void
-  onFilterYearToDate: () => void
   onResetFilters: () => void
+  /** Like the reset, but with the whole time range instead of the default one. */
+  onShowAll: () => void
 }
 
 export type GridSavedViewControls<
@@ -38,6 +49,8 @@ export interface GridPageExtra<TExtra> {
   matches: (saved: TExtra, current: TExtra) => boolean
   /** Shows the extra state of an applied view; it writes its URL parameters into `params`. */
   apply: (saved: TExtra, params: URLSearchParams) => void
+  /** Returns the extra state to its defaults; it may remove its URL parameters from `params`. */
+  reset: (params: URLSearchParams) => void
 }
 
 export interface GridPageStateConfig<
@@ -45,34 +58,22 @@ export interface GridPageStateConfig<
   TWhere,
   TExtra = undefined,
 > {
-  codec: GridStateCodec<TColumnState, TExtra>
-  /** Names of the URL parameters of the quick filter and the date range. */
-  urlParams: { quick: string; from: string; to: string }
+  url: GridUrlFormat
+  savedView: SavedViewCodec<GridSavedViewData<TColumnState, TExtra>>
   columnStorageKey: string
   /** Where the page remembers its URL filters in the browser. */
   searchStorageKey: string
+  /** URL parameters that are not remembered, such as the id of an open dialog. */
+  ignoredSearchParams?: readonly string[]
   /** Where the page remembers the chosen saved view in the browser. */
   viewStorageKey: string
   savedViewScope: SavedViewScope
   /** Names the grid in the console message when the browser storage fails. */
   storageLabel: string
-  buildWhere: (filters: { from: string; to: string; term: string }) => TWhere | null
-}
-
-function stableStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
-  if (value !== null && typeof value === 'object') {
-    return `{${Object.entries(value)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([key, nested]) => `${JSON.stringify(key)}:${stableStringify(nested)}`)
-      .join(',')}}`
-  }
-  return JSON.stringify(value) ?? 'undefined'
-}
-
-function setOrDelete(params: URLSearchParams, key: string, value: string) {
-  if (value) params.set(key, value)
-  else params.delete(key)
+  /** Key of the page for its remembered full-width choice; the toolbar's namespace. */
+  widthKey: string
+  /** The server filter of the range and the quick filter, for pages that build it here. */
+  buildWhere?: (filters: { from: string; to: string; term: string }) => TWhere | null
 }
 
 const keepGridFilters = (model: Record<string, unknown>) => model
@@ -88,51 +89,50 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   pruneGridFilters: (model: Record<string, unknown>) => Record<string, unknown> = keepGridFilters,
 ) {
   const {
-    codec,
-    urlParams,
+    url,
+    savedView,
     columnStorageKey,
     searchStorageKey,
+    ignoredSearchParams,
     viewStorageKey,
     savedViewScope,
     storageLabel,
     buildWhere,
+    widthKey,
   } = config
-  useRememberedSearch(searchStorageKey)
+  useRememberedSearch(searchStorageKey, ignoredSearchParams)
+  const [fullWidth, setFullWidth] = usePageFullWidth(widthKey)
   const [searchParams, setSearchParams] = useSearchParams()
-  const urlQuickFilter = searchParams.get(urlParams.quick) ?? ''
-  const fromFilter = searchParams.get(urlParams.from) ?? ''
-  const toFilter = searchParams.get(urlParams.to) ?? ''
+  const shownUrl = useMemo(() => url.read(searchParams), [url, searchParams])
+  const { quick: urlQuickFilter, from: fromFilter, to: toFilter } = shownUrl.filters
   const filterModel = useMemo(
-    () => pruneGridFilters(codec.parseFilterModel(searchParams)),
-    [codec, pruneGridFilters, searchParams],
+    () => pruneGridFilters(shownUrl.filters.grid),
+    [pruneGridFilters, shownUrl],
   )
-  const sortModel = useMemo(() => codec.parseSortModel(searchParams), [codec, searchParams])
+  const sortModel = shownUrl.sort
   const [columnState, setColumnState] = useState<TColumnState[]>([])
   const [resetTableVersion, setResetTableVersion] = useState(0)
-  const savedViews = useSavedViews(savedViewScope, codec.savedView)
 
   const updateSearchParams = useCallback(
-    (update: (params: URLSearchParams) => URLSearchParams) => {
-      setSearchParams((current) => update(new URLSearchParams(current)), { replace: true })
+    (update: (params: URLSearchParams) => URLSearchParams, { flushSync = false } = {}) => {
+      setSearchParams((current) => update(new URLSearchParams(current)), {
+        replace: true,
+        flushSync,
+      })
     },
     [setSearchParams],
   )
 
-  const commitQuickFilter = useCallback(
-    (value: string) =>
-      updateSearchParams((params) => {
-        setOrDelete(params, urlParams.quick, value)
-        return params
-      }),
-    [updateSearchParams, urlParams.quick],
+  const writeUrl = useCallback(
+    (change: GridUrlChange, options?: { flushSync?: boolean }) =>
+      updateSearchParams((params) => url.write(params, change), options),
+    [updateSearchParams, url],
   )
+  const commitQuickFilter = useCallback((quick: string) => writeUrl({ quick }), [writeUrl])
   const flushQuickFilter = useCallback(
-    (value: string) =>
-      updateRememberedSearch(searchStorageKey, (params) => {
-        setOrDelete(params, urlParams.quick, value)
-        return params
-      }),
-    [searchStorageKey, urlParams.quick],
+    (quick: string) =>
+      updateRememberedSearch(searchStorageKey, (params) => url.write(params, { quick })),
+    [searchStorageKey, url],
   )
   const { quickFilter, onQuickFilterChange, showWrittenValue } = useQuickFilterDraft(
     urlQuickFilter,
@@ -141,53 +141,42 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   )
 
   const where = useMemo(
-    () => buildWhere({ from: fromFilter, to: toFilter, term: urlQuickFilter.trim() }),
+    () => buildWhere?.({ from: fromFilter, to: toFilter, term: urlQuickFilter.trim() }) ?? null,
     [buildWhere, fromFilter, toFilter, urlQuickFilter],
   )
 
-  const onFromFilterChange = useCallback(
-    (value: string) =>
-      updateSearchParams((params) => {
-        setOrDelete(params, urlParams.from, value)
-        return params
-      }),
-    [updateSearchParams, urlParams.from],
-  )
-
-  const onToFilterChange = useCallback(
-    (value: string) =>
-      updateSearchParams((params) => {
-        setOrDelete(params, urlParams.to, value)
-        return params
-      }),
-    [updateSearchParams, urlParams.to],
-  )
-
-  const onFilterYearToDate = useCallback(() => {
-    const now = new Date()
-    updateSearchParams((params) => {
-      params.set(urlParams.from, yearStartKey(now))
-      params.delete(urlParams.to)
-      return params
-    })
-  }, [updateSearchParams, urlParams.from, urlParams.to])
-
-  const clearFilterParams = useCallback(
-    (params: URLSearchParams) => {
-      params.delete(urlParams.quick)
-      params.delete(urlParams.from)
-      params.delete(urlParams.to)
+  const onFromFilterChange = useCallback((from: string) => writeUrl({ from }), [writeUrl])
+  const onToFilterChange = useCallback((to: string) => writeUrl({ to }), [writeUrl])
+  const onRemoveColumnFilter = useCallback(
+    (columnId: string) => {
+      const grid = Object.fromEntries(Object.entries(filterModel).filter(([id]) => id !== columnId))
+      writeUrl({ grid })
     },
-    [urlParams.from, urlParams.quick, urlParams.to],
+    [filterModel, writeUrl],
   )
+  const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
+    setColumnState((current) => withColumnVisible(current, columnId, visible))
+  }, [])
+  const onColumnPinChange = useCallback((columnId: string, pin: ColumnPin) => {
+    setColumnState((current) => withColumnPinned(current, columnId, pin))
+  }, [])
+
+  useEffect(() => {
+    if (!Object.values(LEGACY_JSON_PARAMS).some((name) => searchParams.has(name))) return
+    updateSearchParams((params) => {
+      const { filters, sort } = url.read(params)
+      return url.write(params, { grid: filters.grid, sort })
+    })
+  }, [searchParams, updateSearchParams, url])
 
   const onResetFilters = useCallback(() => {
     showWrittenValue('')
-    updateSearchParams((params) => {
-      clearFilterParams(params)
-      return codec.applyGridState(params, {}, codec.parseSortModel(params))
-    })
-  }, [clearFilterParams, codec, showWrittenValue, updateSearchParams])
+    writeUrl({ quick: '', from: DEFAULT_FROM, to: '', grid: {} })
+  }, [showWrittenValue, writeUrl])
+  const onShowAll = useCallback(() => {
+    showWrittenValue('')
+    writeUrl({ quick: '', from: '', to: '', grid: {} })
+  }, [showWrittenValue, writeUrl])
 
   const onResetTable = useCallback(() => {
     showWrittenValue('')
@@ -199,114 +188,101 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
       console.error(`Could not reset ${storageLabel} column preferences.`, error)
     }
     updateSearchParams((params) => {
-      clearFilterParams(params)
-      return codec.applyGridState(params, {}, [])
+      extra?.reset(params)
+      return url.write(params, { quick: '', from: DEFAULT_FROM, to: '', grid: {}, sort: [] })
     })
-  }, [
-    clearFilterParams,
-    codec,
-    columnStorageKey,
-    showWrittenValue,
-    storageLabel,
-    updateSearchParams,
-  ])
+  }, [columnStorageKey, extra, showWrittenValue, storageLabel, updateSearchParams, url])
 
   const onGridStateChange = useCallback(
-    (filters: Record<string, unknown>, sort: GridSavedView['sort']) =>
-      updateSearchParams((params) => codec.applyGridState(params, filters, sort)),
-    [codec, updateSearchParams],
+    (grid: Record<string, unknown>, sort: GridSortModel, options?: { flushSync?: boolean }) =>
+      writeUrl({ grid, sort }, options),
+    [writeUrl],
   )
 
   const applyView = useCallback(
-    (view: GridSavedView<TColumnState, TExtra>) => {
+    (view: GridSavedViewData<TColumnState, TExtra>) => {
       showWrittenValue(view.filters.quick)
       updateSearchParams((params) => {
-        setOrDelete(params, urlParams.quick, view.filters.quick)
-        setOrDelete(params, urlParams.from, view.filters.from)
-        setOrDelete(params, urlParams.to, view.filters.to)
         if (extra && view.extra !== undefined) extra.apply(view.extra, params)
-        return codec.applyGridState(params, pruneGridFilters(view.filters.grid), view.sort)
+        return url.write(params, {
+          ...view.filters,
+          grid: pruneGridFilters(view.filters.grid),
+          sort: view.sort,
+        })
       })
-      setColumnState(view.columns)
+      if (view.columns) setColumnState(view.columns)
+      if (view.fullWidth !== undefined) setFullWidth(view.fullWidth)
     },
-    [
-      codec,
-      extra,
-      pruneGridFilters,
-      showWrittenValue,
-      updateSearchParams,
-      urlParams.from,
-      urlParams.quick,
-      urlParams.to,
-    ],
+    [extra, pruneGridFilters, setFullWidth, showWrittenValue, updateSearchParams, url],
+  )
+
+  const extraValue = extra?.value
+  const shownView = useMemo(
+    () => ({
+      filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
+      sort: sortModel,
+      columns: columnState,
+      extra: extraValue,
+      fullWidth,
+    }),
+    [columnState, extraValue, filterModel, fromFilter, fullWidth, quickFilter, sortModel, toFilter],
   )
 
   const viewMatches = useCallback(
     (view: GridSavedView<TColumnState, TExtra>) =>
-      view.filters.quick === quickFilter &&
-      view.filters.from === fromFilter &&
-      view.filters.to === toFilter &&
-      stableStringify(pruneGridFilters(view.filters.grid)) === stableStringify(filterModel) &&
-      stableStringify(view.sort) === stableStringify(sortModel) &&
-      codec.columns.serialize(view.columns) === codec.columns.serialize(columnState) &&
-      (!extra ||
-        view.extra === undefined ||
-        extra.value === undefined ||
-        extra.matches(view.extra, extra.value)),
-    [
-      codec,
-      columnState,
-      extra,
-      filterModel,
-      fromFilter,
-      pruneGridFilters,
-      quickFilter,
-      sortModel,
-      toFilter,
-    ],
+      pageViewMatches<GridFilters, TExtra>(view, shownView, {
+        normalizeFilters: ({ quick, from, to, grid }) => ({
+          quick: quick.trim(),
+          from,
+          to,
+          grid: pruneGridFilters(grid),
+        }),
+        extraMatches: extra?.matches,
+      }),
+    [extra, pruneGridFilters, shownView],
   )
 
-  const extraValue = extra?.value
-  const currentView = useMemo(
-    () =>
-      columnState.length > 0 && (!extra || extraValue !== undefined)
-        ? {
-            filters: { quick: quickFilter, from: fromFilter, to: toFilter, grid: filterModel },
-            sort: sortModel,
-            columns: columnState,
-            extra: extraValue,
-          }
-        : undefined,
-    [columnState, extra, extraValue, filterModel, fromFilter, quickFilter, sortModel, toFilter],
-  )
+  const complete = columnState.length > 0 && (!extra || extraValue !== undefined)
 
-  const views = useSavedViewControls({
-    savedViews,
-    current: currentView,
+  const views = usePageViews({
+    scope: savedViewScope,
+    codec: savedView,
+    storageKey: viewStorageKey,
+    current: complete ? shownView : undefined,
     matches: viewMatches,
     apply: applyView,
-    clear: onResetTable,
-    storageKey: viewStorageKey,
+    reset: onResetTable,
   })
+
+  const narrowed =
+    urlQuickFilter.trim() !== '' ||
+    Object.keys(filterModel).length > 0 ||
+    toFilter !== '' ||
+    (fromFilter !== '' && fromFilter !== DEFAULT_FROM)
 
   return {
     where,
+    /** Whether anything but the default time range narrows the rows. */
+    narrowed,
     filterModel,
     sortModel,
     columnState,
     resetTableVersion,
     onColumnStateChange: setColumnState,
+    onColumnVisibleChange,
+    onColumnPinChange,
     onGridStateChange,
     filters: {
       quickFilter,
       fromFilter,
       toFilter,
-      columnFilterCount: Object.keys(filterModel).length,
+      columnFilterIds: Object.keys(filterModel),
+      onRemoveColumnFilter,
       onQuickFilterChange,
       onFromFilterChange,
       onToFilterChange,
-      onFilterYearToDate,
       onResetFilters,
+      onShowAll,
     } satisfies GridPageFilterControls,
     views,
   }

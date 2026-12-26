@@ -3,7 +3,7 @@ namespace Athlify.Api.Domain.Maintenance;
 /// <summary>How due a maintenance cycle is; the worst interval that can be evaluated decides.</summary>
 public enum MaintenanceStatus
 {
-    /// <summary>Less than <see cref="MaintenanceDueCalculator.DueSoonShare"/> of every evaluated interval is used.</summary>
+    /// <summary>Every evaluated interval is below <see cref="MaintenanceDueCalculator.DueSoonShare"/>.</summary>
     Ok,
 
     /// <summary>At least <see cref="MaintenanceDueCalculator.DueSoonShare"/> of an interval is used.</summary>

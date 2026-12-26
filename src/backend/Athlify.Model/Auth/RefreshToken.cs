@@ -1,10 +1,10 @@
-﻿using Athlify.Model.Common;
+using Athlify.Model.Common;
 using Athlify.Model.Users;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Athlify.Model.Auth;
 
-public class RefreshToken : Entity, IOwned
+public sealed class RefreshToken : Entity, IOwned
 {
     public int UserId { get; set; }
     public User User { get; set; } = null!;
@@ -18,7 +18,7 @@ public class RefreshToken : Entity, IOwned
 
     public DateTime? Revoked { get; set; }
     public string? RevokedByIp { get; set; }
-    public RevokeReason? ReasonRevoked { get; set; } 
+    public RevokeReason? ReasonRevoked { get; set; }
 
     public int? ParentTokenId { get; set; }
     public RefreshToken? ParentToken { get; set; }

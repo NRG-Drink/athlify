@@ -1,0 +1,22 @@
+# Adds HTTPS to docker-compose.yaml; Docker Compose reads both files together.
+# Needs ATHLIFY_DOMAIN in the file .env. How to use it: https://nrg-drink.github.io/athlify/host/https/
+services:
+  app:
+    environment:
+      # Tells Athlify that exactly one proxy, the one below, passes on the requests.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+
+  proxy:
+    image: caddy:2-alpine
+    command: caddy reverse-proxy --from ${ATHLIFY_DOMAIN:?Set ATHLIFY_DOMAIN in the file .env} --to app:8080
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+    restart: unless-stopped
+
+volumes:
+  certificates:

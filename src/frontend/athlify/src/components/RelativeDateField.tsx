@@ -6,14 +6,14 @@ import {
   Input,
   InputGroup,
   Popover,
-  Portal,
   Stack,
   Text,
 } from '@chakra-ui/react'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarClock, LuCalendarDays, LuInfo } from 'react-icons/lu'
+import { LuCalendarClock, LuCalendar, LuInfo } from 'react-icons/lu'
 import { formatDate, formatDayMonth, parseDate, two } from '../lib/dates'
+import { OVER_FIELD } from '../lib/floating'
 import { dateFromKey, localDateKey, resolveDateKey } from '../lib/period'
 import { isRelativeDate, relativeDateUnits, resolveRelativeDate } from '../lib/relativeDate'
 import { DateField } from './DateField'
@@ -25,13 +25,12 @@ interface RelativeDateFieldProps {
   value: string
   /** Called with a valid stored value only; invalid text never reaches the caller. */
   onCommit: (value: string) => void
-  /** Reports whether the typed text is currently not a usable date. */
-  onInvalidChange?: (invalid: boolean) => void
   /** Text of the inline error for an invalid absolute date. */
   invalidDateText: string
   /** Whether clearing the text commits an empty value. */
   commitEmpty?: boolean
-  portalled?: boolean
+  /** Refuses a date after today, for a time range that looks back. */
+  pastOnly?: boolean
 }
 
 type Mode = 'absolute' | 'relative'
@@ -44,17 +43,14 @@ interface Draft {
 
 const DAY_MS = 86_400_000
 
-interface SyntaxHelpProps {
-  portalled: boolean
-}
+const helpPositioning = { placement: 'bottom-end', gutter: 8, ...OVER_FIELD } as const
 
 const helpExamples = ['now', 'now-7d', 'now-1d/d', 'now/w', 'now/M', 'now-1M/M', 'now/y'] as const
 
-/** A small info button that explains the relative date syntax; the examples show today's dates. */
-function SyntaxHelp({ portalled }: SyntaxHelpProps) {
+function SyntaxHelpContent() {
   const { t } = useTranslation()
   const now = new Date()
-  const content = (
+  return (
     <Popover.Positioner>
       <Popover.Content
         width="min(21rem, calc(100vw - 2rem))"
@@ -95,24 +91,6 @@ function SyntaxHelp({ portalled }: SyntaxHelpProps) {
       </Popover.Content>
     </Popover.Positioner>
   )
-
-  return (
-    <Popover.Root
-      positioning={{
-        placement: 'bottom-end',
-        gutter: 8,
-        strategy: portalled ? 'absolute' : 'fixed',
-      }}
-      lazyMount
-    >
-      <Popover.Trigger asChild>
-        <IconButton size="2xs" variant="ghost" aria-label={t('relativeDate.help.open')}>
-          <LuInfo aria-hidden />
-        </IconButton>
-      </Popover.Trigger>
-      {portalled ? <Portal>{content}</Portal> : content}
-    </Popover.Root>
-  )
 }
 
 const COMPLETE_DATE = /^\d{1,2}\.\d{1,2}\.(?:\d{2}|\d{4})$/
@@ -149,10 +127,9 @@ export function RelativeDateField({
   label,
   value,
   onCommit,
-  onInvalidChange,
   invalidDateText,
   commitEmpty = false,
-  portalled,
+  pastOnly = false,
 }: RelativeDateFieldProps) {
   const { t } = useTranslation()
   const [stored, setStored] = useState<Draft>(() =>
@@ -165,26 +142,34 @@ export function RelativeDateField({
     ? trimmed !== '' && !isRelativeDate(trimmed)
     : COMPLETE_DATE.test(trimmed) && !parseDate(trimmed)
 
-  const report = (text: string, mode: Mode) => {
-    const value = text.trim()
-    const bad =
-      mode === 'relative'
-        ? value !== '' && !isRelativeDate(value)
-        : COMPLETE_DATE.test(value) && !parseDate(value)
-    onInvalidChange?.(bad)
+  const isRefused = (text: string) => {
+    const date = relative ? resolveRelativeDate(text, new Date()) : parseDate(text)
+    return pastOnly && !!date && localDateKey(date) > localDateKey(new Date())
+  }
+  const future =
+    trimmed !== (relative ? value : toAbsoluteText(value)) &&
+    (relative || COMPLETE_DATE.test(trimmed)) &&
+    isRefused(trimmed)
+  let error: string | undefined
+  if (future) error = t('relativeDate.future')
+  else if (invalid) error = relative ? t('relativeDate.invalid') : invalidDateText
+
+  const commitChange = (next: string) => {
+    if (next !== value) onCommit(next)
   }
 
   const change = (text: string) => {
     setStored({ ...draft, text })
-    report(text, draft.mode)
     const next = text.trim()
     if (next === '') {
-      if (commitEmpty) onCommit('')
+      if (commitEmpty) commitChange('')
+    } else if (isRefused(next)) {
+      return
     } else if (relative) {
-      if (isRelativeDate(next)) onCommit(next)
+      if (isRelativeDate(next)) commitChange(next)
     } else {
       const date = parseDate(next)
-      if (date && FOUR_DIGIT_YEAR.test(next)) onCommit(localDateKey(date))
+      if (date && FOUR_DIGIT_YEAR.test(next)) commitChange(localDateKey(date))
     }
   }
 
@@ -192,7 +177,6 @@ export function RelativeDateField({
     const mode: Mode = relative ? 'absolute' : 'relative'
     const text = relative ? toAbsoluteText(value) : nearestRelative(value)
     setStored({ text, mode, basedOn: value })
-    onInvalidChange?.(false)
     if (relative) {
       if (value && isRelativeDate(value)) onCommit(resolveDateKey(value))
     } else if (text) {
@@ -223,63 +207,74 @@ export function RelativeDateField({
   })
 
   return (
-    <Stack gap="1">
-      <HStack gap="1" align="center" w="full">
-        <Box flex="1" minW="0">
-          {relative ? (
-            <InputGroup
-              endElement={
-                <HStack ref={endRef} gap="0.5">
-                  {previewText && (
-                    <Text
-                      fontSize="xs"
-                      color="fg.muted"
-                      whiteSpace="nowrap"
-                      title={t('relativeDate.preview', { date: formatDate(previewDate!) })}
-                    >
-                      {previewText}
-                    </Text>
-                  )}
-                  <SyntaxHelp portalled={portalled ?? true} />
-                </HStack>
-              }
-              endElementProps={{ pe: '1' }}
-            >
-              <Input
-                aria-label={label}
-                aria-invalid={invalid || undefined}
-                placeholder={t('relativeDate.placeholder')}
+    <Popover.Root positioning={helpPositioning} lazyMount>
+      <Stack gap="1" w="full">
+        <HStack gap="1" align="center" w="full">
+          <Box flex="1" minW="0">
+            {relative ? (
+              <InputGroup
+                endElement={
+                  <HStack ref={endRef} gap="0.5">
+                    {previewText && (
+                      <Text
+                        fontSize="xs"
+                        color="fg.muted"
+                        whiteSpace="nowrap"
+                        title={t('relativeDate.preview', { date: formatDate(previewDate!) })}
+                      >
+                        {previewText}
+                      </Text>
+                    )}
+                    <Popover.Trigger asChild>
+                      <IconButton
+                        size="2xs"
+                        variant="ghost"
+                        aria-label={t('relativeDate.help.open')}
+                      >
+                        <LuInfo aria-hidden />
+                      </IconButton>
+                    </Popover.Trigger>
+                  </HStack>
+                }
+                endElementProps={{ pe: '1' }}
+              >
+                <Input
+                  aria-label={label}
+                  aria-invalid={!!error || undefined}
+                  placeholder={t('relativeDate.placeholder')}
+                  value={draft.text}
+                  pe={`${endWidth + 8}px`}
+                  onChange={(event) => change(event.target.value)}
+                />
+              </InputGroup>
+            ) : (
+              <DateField
+                label={label}
                 value={draft.text}
-                pe={`${endWidth + 8}px`}
-                onChange={(event) => change(event.target.value)}
+                invalid={!!error}
+                max={pastOnly ? new Date() : undefined}
+                onChange={change}
               />
-            </InputGroup>
-          ) : (
-            <DateField
-              label={label}
-              value={draft.text}
-              invalid={invalid}
-              onChange={change}
-              portalled={portalled}
-            />
-          )}
-        </Box>
-        <IconButton
-          size="xs"
-          variant={relative ? 'subtle' : 'ghost'}
-          aria-pressed={relative}
-          aria-label={toggleLabel}
-          title={toggleLabel}
-          onClick={toggle}
-        >
-          {relative ? <LuCalendarDays aria-hidden /> : <LuCalendarClock aria-hidden />}
-        </IconButton>
-      </HStack>
-      {invalid && (
-        <Text role="alert" fontSize="xs" color="fg.error">
-          {relative ? t('relativeDate.invalid') : invalidDateText}
-        </Text>
-      )}
-    </Stack>
+            )}
+          </Box>
+          <IconButton
+            size="xs"
+            variant={relative ? 'subtle' : 'ghost'}
+            aria-pressed={relative}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            onClick={toggle}
+          >
+            {relative ? <LuCalendar aria-hidden /> : <LuCalendarClock aria-hidden />}
+          </IconButton>
+        </HStack>
+        {relative && <SyntaxHelpContent />}
+        {error && (
+          <Text role="alert" fontSize="xs" color="fg.error">
+            {error}
+          </Text>
+        )}
+      </Stack>
+    </Popover.Root>
   )
 }

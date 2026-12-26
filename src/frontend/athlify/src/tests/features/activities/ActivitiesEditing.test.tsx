@@ -6,12 +6,13 @@ import {
   ACTIVITIES_COLUMN_STORAGE_KEY,
   activitiesColumnIds,
 } from '../../../features/activities/ActivitiesGridState'
-import { mockAgGridViewport } from '../../utils/mockAgGridViewport'
+import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { activityTypes, gravelType, roadType } from '../../utils/activityTypes'
 import { mockWideViewport } from '../../utils/mockViewport'
+import { openChip } from '../../utils/viewBar'
 
-beforeEach(() => mockAgGridViewport())
+beforeEach(() => mockGridViewport())
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -171,8 +172,6 @@ const findRowActionButton = (date: string, name: string) => {
 }
 const rowActionButton = (date: string, name: string) =>
   waitFor(() => findRowActionButton(date, name))
-const expectRowAction = (date: string, name: string) =>
-  waitFor(() => expect(findRowActionButton(date, name).isConnected).toBe(true))
 const clickRowAction = (date: string, name: string) =>
   waitFor(() => fireEvent.click(findRowActionButton(date, name)))
 
@@ -185,26 +184,37 @@ describe('ActivitiesPage editing', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
       expect(screen.queryByRole('button', { name: 'Duplizieren' })).not.toBeInTheDocument()
-      expect(await rowActionButton('16.10.2026', 'Aktivität anheften')).toBeInTheDocument()
+      expect(await rowActionButton('16.10.2026', 'Details anzeigen')).toBeInTheDocument()
       expect(await rowActionButton('16.10.2026', 'Löschen')).toBeInTheDocument()
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     }, 15000)
 
-    it('pins multiple existing rows above results and can unpin them independently', async () => {
-      page(okQuery)
-      await clickRowAction('16.10.2026', 'Aktivität anheften')
-      await clickRowAction('14.10.2026', 'Aktivität anheften')
+    it('opens every value of a row in the form and returns the focus on cancel', async () => {
+      const { user, calls } = page(okQuery)
+      await clickRowAction('16.10.2026', 'Details anzeigen')
 
-      await expectRowAction('16.10.2026', 'Anheftung lösen')
-      await expectRowAction('14.10.2026', 'Anheftung lösen')
+      const dialog = await screen.findByRole('dialog', { name: 'Aktivität bearbeiten' })
+      expect(within(dialog).getByRole('textbox', { name: /^Distanz/ })).toHaveValue(
+        String(base.distance),
+      )
+      expect(within(dialog).getByRole('button', { name: 'Löschen' })).toBeInTheDocument()
 
-      await clickRowAction('16.10.2026', 'Anheftung lösen')
-      await expectRowAction('14.10.2026', 'Anheftung lösen')
-      await clickRowAction('14.10.2026', 'Anheftung lösen')
+      await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(calls(UPDATE)).toHaveLength(0)
+    }, 15000)
 
-      await expectRowAction('16.10.2026', 'Aktivität anheften')
-      await expectRowAction('14.10.2026', 'Aktivität anheften')
-    })
+    it('can be hidden in the columns menu', async () => {
+      const { user } = page(okQuery)
+      expect(await rowActionButton('16.10.2026', 'Löschen')).toBeInTheDocument()
+
+      const menu = await openChip(user, 'Darstellung')
+      await user.click(within(menu).getByRole('checkbox', { name: 'Aktionen' }))
+
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Details anzeigen' })).not.toBeInTheDocument(),
+      )
+    }, 20000)
 
     it('works with the keyboard alone', async () => {
       const { user } = page(okQuery)
@@ -221,6 +231,78 @@ describe('ActivitiesPage editing', () => {
   })
 
   describe('inline editing', () => {
+    it('saves nothing when the date cell is left unchanged, and saves a new date', async () => {
+      showColumns('date')
+      const server = serve([base])
+      const { user, calls } = page((operation) =>
+        operation === UPDATE ? { data: { updateActivity: base } } : server.handler(operation),
+      )
+      const openEditor = async () => {
+        ;(await activityCell(base.date as string)).focus()
+        await user.keyboard('{Enter}')
+        const field = await screen.findByDisplayValue('16.10.2026')
+        await waitFor(() => expect(field).toHaveFocus())
+        return field
+      }
+
+      await openEditor()
+      await user.tab()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(screen.queryByDisplayValue('16.10.2026')).not.toBeInTheDocument())
+      expect(calls(UPDATE)).toHaveLength(0)
+
+      const field = await openEditor()
+      await user.clear(field)
+      await user.type(field, '15.10.2026{Enter}')
+      await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
+    })
+
+    it('pins a column from the column menu, stores the pin and unpins it again', async () => {
+      showColumns('date', 'name', 'description')
+      const { user } = page(okQuery)
+      await activityCell(base.date as string)
+      const popover = await openChip(user, 'Darstellung')
+      const stored = () =>
+        (
+          JSON.parse(window.localStorage.getItem(ACTIVITIES_COLUMN_STORAGE_KEY)!) as {
+            colId: string
+            pinned?: string | null
+          }[]
+        ).find(({ colId }) => colId === 'description')?.pinned
+      const choose = async (current: string, choice: string) => {
+        await user.click(await within(popover).findByRole('button', { name: current }))
+        await user.click(await screen.findByRole('menuitemradio', { name: choice }))
+      }
+
+      expect(
+        within(popover).getByRole('button', { name: 'Aktionen: links angeheftet' }),
+      ).toBeInTheDocument()
+      await choose('Beschreibung: nicht angeheftet', 'Rechts anheften')
+      await waitFor(() => expect(stored()).toBe('right'))
+      await choose('Beschreibung: rechts angeheftet', 'Links anheften')
+      await waitFor(() => expect(stored()).toBe('left'))
+      await choose('Beschreibung: links angeheftet', 'Nicht angeheftet')
+      await waitFor(() => expect(stored()).toBeNull())
+    }, 15000)
+
+    it.each([
+      ['a wide', true, ['Name', 'Beschreibung', 'Gadgets']],
+      ['a narrow', false, ['Name']],
+    ])('starts a new browser on %s screen with the default columns', async (_, wide, shown) => {
+      if (wide) mockWideViewport()
+      const { user } = page(okQuery)
+      await activityCell(base.date as string)
+
+      const popover = await openChip(user, 'Darstellung')
+      const ticked = (name: string) =>
+        (within(popover).getByRole('checkbox', { name }) as HTMLInputElement).checked
+      await waitFor(() => expect(ticked('Name')).toBe(true))
+      for (const name of ['Name', 'Beschreibung', 'Gadgets']) {
+        expect(ticked(name)).toBe(shown.includes(name))
+      }
+      for (const name of ['Gesamtzeit', 'Min. Herzfrequenz']) expect(ticked(name)).toBe(false)
+    })
+
     it('reloads server-filtered rows after an edit no longer matches', async () => {
       mockWideViewport()
       window.localStorage.setItem(
@@ -236,7 +318,7 @@ describe('ActivitiesPage editing', () => {
           return { data: { updateActivity: { ...base, description: 'No longer matching' } } }
         }
         return server.handler(operation)
-      }, '/activities?q=Feierabendrunde')
+      }, '/activities?from=&q=Feierabendrunde')
 
       await screen.findByText('Feierabendrunde')
       const descriptionCell = within(table()).getByRole('gridcell', { name: 'Feierabendrunde' })
@@ -268,7 +350,7 @@ describe('ActivitiesPage editing', () => {
           ],
         },
       })
-      expect(router.state.location.search).toBe('?q=Feierabendrunde')
+      expect(router.state.location.search).toBe('?q=Feierabendrunde&from=')
       expect(await screen.findByText('Keine passenden Aktivitäten')).toBeInTheDocument()
       expect(screen.queryByText('Feierabendrunde')).not.toBeInTheDocument()
     })
@@ -471,7 +553,9 @@ describe('ActivitiesPage editing', () => {
       await user.keyboard('grail{Enter}')
 
       await waitFor(() => expect(calls(UPDATE)).toHaveLength(1))
-      expect(calls(UPDATE)[0]).toMatchObject({ input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] } })
+      expect(calls(UPDATE)[0]).toMatchObject({
+        input: { bikeId: 'bike-1', gadgetIds: ['gadget-1'] },
+      })
     })
 
     it('opens the overflow popover of the gadgets cell without starting the editor', async () => {
@@ -655,7 +739,7 @@ describe('ActivitiesPage editing', () => {
       mockWideViewport()
       const { user } = render()
 
-      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+      await openChip(user, 'Darstellung')
 
       const elapsed = await screen.findByRole('checkbox', { name: 'Gesamtzeit' })
       await waitFor(() => expect(elapsed).not.toBeChecked())
@@ -850,7 +934,8 @@ describe('ActivitiesPage editing', () => {
       // The row and its menu are gone; the count line takes the focus.
       await waitFor(() => expect(screen.getByText('1 Aktivität')).toHaveFocus())
       expect(calls(GRID)).toHaveLength(2)
-      expect(calls(QUERY)).toHaveLength(1)
+      // The page asks again whether any activity is left.
+      expect(calls(QUERY)).toHaveLength(2)
     })
 
     it('keeps the row when the server refuses the delete', async () => {
@@ -934,77 +1019,87 @@ describe('ActivitiesPage editing', () => {
       }
     }
 
-    it('creates with minimal valid values and the latest type, then pins the row', async () => {
-      const { user, calls } = page(creating([second, base], [created, second, base], second))
+    const openAddForm = async (user: ReturnType<typeof page>['user']) => {
       await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      return screen.findByRole('dialog', { name: 'Aktivität erfassen' })
+    }
+
+    const save = async (user: ReturnType<typeof page>['user'], dialog: HTMLElement) => {
+      await user.type(within(dialog).getByRole('textbox', { name: /^Dauer/ }), '1')
+      await user.type(within(dialog).getByRole('textbox', { name: /^Distanz/ }), '30')
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+    }
+
+    it('creates nothing until the form is saved with a duration and a distance', async () => {
+      const { user, calls } = page(creating([base, second], [created, base, second]))
+      const dialog = await openAddForm(user)
+      expect(within(dialog).queryByRole('button', { name: 'Löschen' })).not.toBeInTheDocument()
+
+      await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
+      expect(within(dialog).getByRole('textbox', { name: /^Dauer/ })).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      )
+      await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(calls(CREATE)).toHaveLength(0)
+      expect(screen.getByRole('button', { name: 'Aktivität erfassen' })).toHaveFocus()
+    }, 20000)
+
+    it('creates on save with the latest type, then reloads, keeping filter and order', async () => {
+      const { user, calls } = page(
+        creating([second, base], [created, second, base], second),
+        '/activities?sort=-distance',
+      )
+      await save(user, await openAddForm(user))
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
       expect(calls(CREATE)[0].input).toMatchObject({
         typeId: 'type-gravel',
-        time: 60,
-        distance: 0,
-        bikeId: null,
-        gadgetIds: [],
-        tagIds: [],
-      })
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(await rowActionButton('20.10.2026', 'Anheftung lösen')).toBeInTheDocument()
-    })
-
-    it('creates immediately, then reloads the rows, keeping filter and order', async () => {
-      const { user, calls } = page(
-        creating([base, second], [created, base, second]),
-        '/activities?sort=-distance',
-      )
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
-
-      await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
-      expect(calls(CREATE)[0].input).toMatchObject({
-        typeId: 'type-road',
-        time: 60,
-        distance: 0,
-        description: 'Neue Aktivität',
+        time: 3600,
+        distance: 30,
+        description: null,
         bikeId: null,
         gadgetIds: [],
         tagIds: [],
       })
       expect(await screen.findByText('Aktivität gespeichert.')).toBeInTheDocument()
-      await waitFor(() => expect(calls(GRID)).toHaveLength(2))
-      expect(calls(GRID).at(-1)).toMatchObject({
-        first: GRID_PAGE_SIZE,
-        order: [{ distance: 'DESC' }, { id: 'DESC' }],
-      })
+      await waitFor(() =>
+        expect(calls(GRID).at(-1)).toMatchObject({
+          first: GRID_PAGE_SIZE,
+          order: [{ distance: 'DESC' }, { id: 'DESC' }],
+        }),
+      )
       await waitFor(() => expect(screen.getByText('3 Aktivitäten')).toBeInTheDocument())
-      expect(await rowActionButton('20.10.2026', 'Anheftung lösen')).toBeInTheDocument()
-    })
+    }, 20000)
 
-    it('says so when the active filters hide the new activity', async () => {
+    it('says so when the active filters hide the new activity and offers to open it', async () => {
       const { user, calls, router } = page(
         creating([base, second], [base, second]),
-        '/activities?type=type-gravel',
+        '/activities?from=&type=type-gravel',
       )
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      await save(user, await openAddForm(user))
 
       expect(
         await screen.findByText('Aktivität gespeichert. Die aktiven Filter blenden sie aus.'),
       ).toBeInTheDocument()
       await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
       expect(calls(GRID).at(-1)).toMatchObject({ where: { type: { id: { in: ['type-gravel'] } } } })
-      expect(router.state.location.search).toBe('?type=type-gravel')
-    })
+      expect(router.state.location.search).toBe('?type=type-gravel&from=')
+
+      await user.click(screen.getByRole('button', { name: 'Öffnen' }))
+      expect(
+        await screen.findByRole('dialog', { name: 'Aktivität bearbeiten' }),
+      ).toBeInTheDocument()
+    }, 20000)
 
     it('can add the first activity from the empty state', async () => {
       const { user, calls } = page(creating([], [created]))
-      await user.click(await screen.findByRole('button', { name: 'Aktivität erfassen' }))
+      await save(user, await openAddForm(user))
 
       await waitFor(() => expect(calls(CREATE)).toHaveLength(1))
-      expect(calls(CREATE)[0].input).toMatchObject({
-        typeId: 'type-road',
-        time: 60,
-        distance: 0,
-        bikeId: null,
-      })
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
+      expect(calls(CREATE)[0].input).toMatchObject({ typeId: 'type-road', distance: 30 })
+    }, 20000)
   })
 })

@@ -1,0 +1,55 @@
+---
+title: Body-Stats
+description: Record your weight and body composition, and follow the trend in a chart.
+---
+
+import Ui from '../../components/Ui.astro'
+import ColumnReference from '../../components/ColumnReference.astro'
+import NewRow from '../../partials/new-row.mdx'
+import TableSignpost from '../../partials/table-signpost.mdx'
+
+Body-Stats is a diary of your weight and body composition. The chart shows the trend, and
+the table below it holds every measurement.
+
+![The Body-Stats page with a weight chart above the measurements](../../assets/screenshots/body-stats.png)
+
+## Add a measurement
+
+<NewRow button="bodyStats.add.open" row="measurement" />
+
+1. Select <Ui k="bodyStats.add.open" />. On an empty page, the button is
+   called <Ui k="bodyStats.empty.action" />.
+2. Enter your weight and the other values. They start with those of your latest
+   measurement.
+3. Select <Ui k="form.save" />.
+
+Every value needs a number. If your scale only shows the weight, keep the others as they
+are and show only the weight in the chart.
+
+## Read the chart
+
+Each point is the mean of a day, a week or a longer period. The title of the chart says
+which. To see more than the weight, select <Ui k="bodyStats.chart.metricGroup" /> and
+choose the values. You can switch each one between bars, a line and an area, as in the
+[Dashboard charts](/athlify/dashboard/charts-and-table/).
+
+<TableSignpost rows="measurements" />
+
+## Delete a measurement
+
+Select the bin icon at the start of the row (<Ui k="bodyStats.delete.action" />) and
+confirm. This cannot be undone.
+
+## Columns
+
+<ColumnReference area="bodyStats" />
+
+## Common questions
+
+### Where is the measurement that I just added?
+
+The table starts with the last 7 days. Change <Ui k="pageControls.from" /> to see older ones.
+
+### Why does the chart show fewer points than I entered?
+
+It puts the measurements of a longer time together, for example by week.

@@ -1,0 +1,14 @@
+---
+import { readFileSync } from 'node:fs'
+import { Code } from '@astrojs/starlight/components'
+
+interface Props {
+  /** A file in `public/`, which readers can also download. */
+  name: string
+}
+
+const { name } = Astro.props
+const code = readFileSync(`public/${name}`, 'utf8')
+---
+
+<Code code={code} lang="yaml" title={name} />

@@ -81,7 +81,6 @@ export function GridDateFilter({ model, onModelChange, namespace, required }: Gr
           label={fromLabel}
           value={dateOf(model?.dateFrom)}
           invalidDateText={t('relativeDate.invalidDate')}
-          portalled={false}
           onCommit={(value) => changeDate('dateFrom', value)}
         />
       )}
@@ -90,7 +89,6 @@ export function GridDateFilter({ model, onModelChange, namespace, required }: Gr
           label={t('relativeDate.rangeTo')}
           value={dateOf(model?.dateTo)}
           invalidDateText={t('relativeDate.invalidDate')}
-          portalled={false}
           onCommit={(value) => changeDate('dateTo', value)}
         />
       )}

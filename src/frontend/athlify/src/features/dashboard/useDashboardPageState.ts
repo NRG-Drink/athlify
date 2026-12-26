@@ -1,48 +1,31 @@
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { keepFullScreen } from '../../layouts/useTableFullScreen'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
-import { parseGrouping, type Grouping } from '../../lib/aggregate'
+import type { Grouping } from '../../lib/aggregate'
+import type { CompareMode, ResolvedCompare } from '../../lib/compareRange'
+import { ALL_SINCE, localDateKey, type DateRange, type Period } from '../../lib/period'
+import { appendSortList, SORT_PARAM, type SortList } from '../../lib/sort'
 import {
-  parseCompareMode,
-  resolveCompareRange,
-  type CompareMode,
-  type ResolvedCompare,
-} from '../../lib/compareRange'
-import {
-  ALL_SINCE,
-  defaultDateRange,
-  localDateKey,
-  parseDateRange,
-  periods,
-  validateDateRange,
-  type DateRange,
-  type Period,
-} from '../../lib/period'
-import { parsePeriod } from '../../lib/period'
-import {
-  parseActivityFilters,
   pruneActivityFilters,
   type ActivityFilters,
   type KnownActivityIds,
 } from '../activities/activityFilters'
-
-export const DASHBOARD_FROM_PARAM = 'from'
-export const DASHBOARD_TO_PARAM = 'to'
-export const DASHBOARD_PERIOD_PARAM = 'period'
-export const DASHBOARD_GROUPING_PARAM = 'group'
-export const DASHBOARD_COMPARE_PARAM = 'compare'
-export const DASHBOARD_LAYOUT_PARAM = 'layout'
-
-/** How the Dashboard arranges its ranges: side by side as columns, or stacked as rows. */
-export const dashboardLayouts = ['columns', 'rows'] as const
-
-export type DashboardLayout = (typeof dashboardLayouts)[number]
-
-export function parseDashboardLayout(raw: string | null): DashboardLayout {
-  return dashboardLayouts.find((layout) => layout === raw) ?? 'columns'
-}
-const TYPE_PARAM = 'type'
-const TAG_PARAM = 'tag'
+import {
+  canonicalDashboardSort,
+  DASHBOARD_COMPARE_PARAM,
+  DASHBOARD_FROM_PARAM,
+  DASHBOARD_GROUPING_PARAM,
+  DASHBOARD_LAYOUT_PARAM,
+  DASHBOARD_PERIOD_PARAM,
+  DASHBOARD_TAG_PARAM,
+  DASHBOARD_TO_PARAM,
+  DASHBOARD_TYPE_PARAM,
+  readDashboardUrl,
+  writeDashboardUrl,
+  type DashboardLayout,
+  type DashboardViewFilters,
+} from './dashboardUrlFormat'
 
 export { ALL_SINCE }
 
@@ -51,7 +34,7 @@ export interface DashboardState {
   range: DateRange
   /** The range as stored in the URL, where a bound may be a relative date such as `now-7d`. */
   rangeInput: DateRange
-  /** The quick range that is active; undefined for a custom range. */
+  /** The rolling range a view or link names; undefined for a chosen time range. */
   period: Period | undefined
   grouping: Grouping
   /** Only the activity type and tag filters apply to the dashboard. */
@@ -59,12 +42,15 @@ export interface DashboardState {
   /** The comparison range shown beside the main range; undefined while compare mode is off. */
   compare: ResolvedCompare | undefined
   layout: DashboardLayout
-  /** Canonical URL parameters of all filters, used to match saved presets. */
+  /** Table sort of both compared tables; empty for the default order. */
+  sort: SortList
+  /** All filters as a saved preset holds them. */
+  viewFilters: DashboardViewFilters
+  /** Canonical URL parameters of all filters, without the sort. */
   search: string
 }
 
 export interface DashboardStateActions {
-  setPeriod: (period: Period) => void
   setFrom: (from: string) => void
   setTo: (to: string) => void
   setGrouping: (grouping: Grouping) => void
@@ -73,11 +59,14 @@ export interface DashboardStateActions {
   /** Turns compare mode on with the given mode, or off with undefined. */
   setCompareMode: (mode: CompareMode | undefined) => void
   setLayout: (layout: DashboardLayout) => void
-  applySearch: (search: string) => void
-  reset: () => void
+  setSort: (sort: SortList) => void
+  applyFilters: (filters: DashboardViewFilters, sort: SortList) => void
+  /** Removes types and tags and goes back to the default range; the display settings stay. */
+  resetFilters: () => void
+  /** Clears the filters and the table sort. */
+  resetAll: () => void
 }
 
-/** The dashboard's filters as read from, and written to, the URL. */
 export function useDashboardPageState(
   known?: KnownActivityIds,
 ): DashboardState & DashboardStateActions {
@@ -86,97 +75,82 @@ export function useDashboardPageState(
   const paramsKey = params.toString()
   const today = useMemo(() => new Date(), [])
   const deletedIds = [
-    ...params.getAll(TYPE_PARAM).filter((id) => known?.typeIds && !known.typeIds.has(id)),
-    ...params.getAll(TAG_PARAM).filter((id) => known?.tagIds && !known.tagIds.has(id)),
+    ...params.getAll(DASHBOARD_TYPE_PARAM).filter((id) => known?.typeIds && !known.typeIds.has(id)),
+    ...params.getAll(DASHBOARD_TAG_PARAM).filter((id) => known?.tagIds && !known.tagIds.has(id)),
   ].join(' ')
 
   const state = useMemo<DashboardState>(() => {
-    const current = new URLSearchParams(paramsKey)
-    const periodParam = current.get(DASHBOARD_PERIOD_PARAM)
-    const period = periods.includes(periodParam as Period)
-      ? parsePeriod(periodParam, '42d')
-      : undefined
-    const range = parseDateRange(
-      current.get(DASHBOARD_FROM_PARAM),
-      current.get(DASHBOARD_TO_PARAM),
-      defaultDateRange(today),
-      today,
-      period,
-    )
-    const rawFrom = current.get(DASHBOARD_FROM_PARAM) ?? ''
-    const rawTo = current.get(DASHBOARD_TO_PARAM) ?? ''
-    const rangeInput = validateDateRange(rawFrom, rawTo, today).valid
-      ? { from: rawFrom, to: rawTo }
-      : range
-    const grouping = parseGrouping(current.get(DASHBOARD_GROUPING_PARAM))
+    const url = readDashboardUrl(new URLSearchParams(paramsKey), today)
     const deleted = new Set(deletedIds.split(' '))
-    const parsed = parseActivityFilters(current)
     const remaining = (ids: string[] | undefined) => new Set(ids?.filter((id) => !deleted.has(id)))
-    const { typeIds, tagIds } = pruneActivityFilters(
-      { typeIds: parsed.typeIds, tagIds: parsed.tagIds },
-      { typeIds: remaining(parsed.typeIds), tagIds: remaining(parsed.tagIds) },
-    )
-    const compareMode = parseCompareMode(current.get(DASHBOARD_COMPARE_PARAM))
-    const compare = compareMode
-      ? resolveCompareRange({
-          mode: compareMode,
-          main: range,
-          mainUnbounded: range.from === ALL_SINCE,
-        })
-      : undefined
-
-    const canonical = new URLSearchParams()
-    if (period) canonical.set(DASHBOARD_PERIOD_PARAM, period)
-    else {
-      canonical.set(DASHBOARD_FROM_PARAM, rangeInput.from)
-      canonical.set(DASHBOARD_TO_PARAM, rangeInput.to)
-    }
-    canonical.set(DASHBOARD_GROUPING_PARAM, grouping)
-    for (const id of typeIds ?? []) canonical.append(TYPE_PARAM, id)
-    for (const id of tagIds ?? []) canonical.append(TAG_PARAM, id)
-    if (compare) canonical.set(DASHBOARD_COMPARE_PARAM, compare.mode)
-    const layout = parseDashboardLayout(current.get(DASHBOARD_LAYOUT_PARAM))
-    if (layout === 'rows') canonical.set(DASHBOARD_LAYOUT_PARAM, layout)
+    const { typeIds, tagIds } = pruneActivityFilters(url.activityFilters, {
+      typeIds: remaining(url.activityFilters.typeIds),
+      tagIds: remaining(url.activityFilters.tagIds),
+    })
+    const viewFilters = { ...url.filters, typeIds: typeIds ?? [], tagIds: tagIds ?? [] }
 
     return {
-      range,
-      rangeInput,
-      period,
-      grouping,
+      range: url.range,
+      rangeInput: url.rangeInput,
+      period: viewFilters.period,
+      grouping: viewFilters.grouping,
       filters: { typeIds, tagIds },
-      compare,
-      layout,
-      search: canonical.toString(),
+      compare: url.compare,
+      layout: viewFilters.layout,
+      sort: url.sort,
+      viewFilters,
+      search: writeDashboardUrl(new URLSearchParams(), viewFilters, []).toString(),
     }
   }, [paramsKey, today, deletedIds])
 
   const update = useCallback(
-    (change: (next: URLSearchParams) => void) =>
+    (change: (next: URLSearchParams) => void, { flushSync = false } = {}) =>
       setParams(
         (current) => {
           const next = new URLSearchParams(current)
           change(next)
           return next
         },
-        { replace: true },
+        { replace: true, flushSync },
       ),
     [setParams],
   )
 
   const setIds = (param: string, ids: string[]) =>
-    update((next) => {
-      next.delete(param)
-      for (const id of ids) next.append(param, id)
-    })
+    update(
+      (next) => {
+        next.delete(param)
+        for (const id of ids) next.append(param, id)
+      },
+      { flushSync: true },
+    )
+
+  const setSort = useCallback(
+    (sort: SortList) =>
+      update((next) => {
+        next.delete(SORT_PARAM)
+        appendSortList(next, canonicalDashboardSort(sort))
+      }),
+    [update],
+  )
+
+  const applyFilters = useCallback(
+    (filters: DashboardViewFilters, sort: SortList) =>
+      setParams(
+        (current) =>
+          keepFullScreen(current, writeDashboardUrl(new URLSearchParams(), filters, sort)),
+        { replace: true },
+      ),
+    [setParams],
+  )
+
+  const resetAll = useCallback(
+    () => setParams((current) => keepFullScreen(current, new URLSearchParams()), { replace: true }),
+    [setParams],
+  )
 
   return {
     ...state,
-    setPeriod: (period) =>
-      update((next) => {
-        next.set(DASHBOARD_PERIOD_PARAM, period)
-        next.delete(DASHBOARD_FROM_PARAM)
-        next.delete(DASHBOARD_TO_PARAM)
-      }),
     setFrom: (from) =>
       update((next) => {
         next.set(DASHBOARD_FROM_PARAM, from || ALL_SINCE)
@@ -190,8 +164,8 @@ export function useDashboardPageState(
         next.delete(DASHBOARD_PERIOD_PARAM)
       }),
     setGrouping: (grouping) => update((next) => next.set(DASHBOARD_GROUPING_PARAM, grouping)),
-    setTypeIds: (ids) => setIds(TYPE_PARAM, ids),
-    setTagIds: (ids) => setIds(TAG_PARAM, ids),
+    setTypeIds: (ids) => setIds(DASHBOARD_TYPE_PARAM, ids),
+    setTagIds: (ids) => setIds(DASHBOARD_TAG_PARAM, ids),
     setLayout: (layout) =>
       update((next) => {
         if (layout === 'rows') next.set(DASHBOARD_LAYOUT_PARAM, layout)
@@ -202,7 +176,16 @@ export function useDashboardPageState(
         if (mode) next.set(DASHBOARD_COMPARE_PARAM, mode)
         else next.delete(DASHBOARD_COMPARE_PARAM)
       }),
-    applySearch: (search) => setParams(new URLSearchParams(search), { replace: true }),
-    reset: () => setParams(new URLSearchParams(), { replace: true }),
+    setSort,
+    applyFilters,
+    resetFilters: () =>
+      update((next) => {
+        next.delete(DASHBOARD_TYPE_PARAM)
+        next.delete(DASHBOARD_TAG_PARAM)
+        next.delete(DASHBOARD_FROM_PARAM)
+        next.delete(DASHBOARD_TO_PARAM)
+        next.delete(DASHBOARD_PERIOD_PARAM)
+      }),
+    resetAll,
   }
 }

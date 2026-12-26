@@ -6,7 +6,7 @@ import { CTL_DAYS } from '../../../lib/fitness'
 import { dateFromKey, localDateKey, type DateRange } from '../../../lib/period'
 import { shiftWeekKey, weekStartKey } from './calendarRange'
 import { dayEndIso, dayStartIso } from '../../body-stats/BodyStatsGridQuery'
-import { fetchAllPages } from '../../dashboard/useDashboardData'
+import { fetchAllPages } from '../../../relay/fetchAllPages'
 import { activityQueryVariables, type ActivityQuery } from '../activityQuery'
 import type {
   useCalendarDataActivitiesQuery,
@@ -25,6 +25,7 @@ const activitiesQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description
@@ -101,7 +102,9 @@ export function calendarWhere({ range, query }: CalendarRequest): Where {
 
 export function warmUpWhere({ range, query }: CalendarRequest): Where {
   const from = dateFromKey(range.from)
-  const start = dayStartIso(localDateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() - WARM_UP_DAYS)))
+  const start = dayStartIso(
+    localDateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() - WARM_UP_DAYS)),
+  )
   const end = dayStartIso(range.from)
   const conditions = filterWhere(query)
   conditions.push({ tss: { neq: null } })
@@ -153,7 +156,9 @@ async function loadChunk(
   withWarmUp: boolean,
 ): Promise<Chunk> {
   const range = calendarWhere(request)
-  const where: Where = withWarmUp ? { or: [range as NonNullable<Where>, warmUpWhere(request) as NonNullable<Where>] } : range
+  const where: Where = withWarmUp
+    ? { or: [range as NonNullable<Where>, warmUpWhere(request) as NonNullable<Where>] }
+    : range
   const nodes = await loadNodes(environment, where)
   const rangeStart = dayStartIso(request.range.from)
   const startTime = rangeStart ? new Date(rangeStart).getTime() : 0
@@ -182,16 +187,15 @@ const EMPTY: Omit<CalendarWindow, 'first' | 'last'> = {
   fitness: new Map(),
 }
 
-const lastOf = (firstKey: string, weeks: number) => localDateKey(addDays(dateFromKey(shiftWeekKey(firstKey, weeks - 1)), 6))
+const lastOf = (firstKey: string, weeks: number) =>
+  localDateKey(addDays(dateFromKey(shiftWeekKey(firstKey, weeks - 1)), 6))
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 }
 
 type State =
-  | { status: 'loading' }
-  | { status: 'failed' }
-  | { status: 'ready'; window: CalendarWindow }
+  { status: 'loading' } | { status: 'failed' } | { status: 'ready'; window: CalendarWindow }
 
 /**
  * The activities of a window of whole weeks around `anchor` (a day key), as many pages as it
@@ -215,7 +219,8 @@ export function useCalendarData(query: ActivityQuery, anchor: { key: string }, r
     busy.current = false
     const parsed = JSON.parse(queryKey) as ActivityQuery
     const kept = anchorRef.current === anchor ? windowRef.current : null
-    const first = kept?.first ?? shiftWeekKey(weekStartKey(dateFromKey(anchor.key)), -INITIAL_WEEKS_EACH_SIDE)
+    const first =
+      kept?.first ?? shiftWeekKey(weekStartKey(dateFromKey(anchor.key)), -INITIAL_WEEKS_EACH_SIDE)
     const last = kept?.last ?? lastOf(first, INITIAL_WEEKS_EACH_SIDE * 2 + 1)
     anchorRef.current = anchor
     if (!kept) setState({ status: 'loading' })
@@ -248,18 +253,24 @@ export function useCalendarData(query: ActivityQuery, anchor: { key: string }, r
           : { from: localDateKey(addDays(dateFromKey(window.last), 1)), to: last }
       busy.current = true
       setLoadingMore(true)
-      loadChunk(environment, { range, query: JSON.parse(queryKey) as ActivityQuery }, direction === 'up').then(
-        (chunk) => {
+      loadChunk(
+        environment,
+        { range, query: JSON.parse(queryKey) as ActivityQuery },
+        direction === 'up',
+      )
+        .then(
+          (chunk) => {
+            if (generation.current !== current) return
+            windowRef.current = merge(window, first, last, chunk)
+            setState({ status: 'ready', window: windowRef.current })
+          },
+          (error) => console.error('Could not load more of the calendar.', error),
+        )
+        .finally(() => {
           if (generation.current !== current) return
-          windowRef.current = merge(window, first, last, chunk)
-          setState({ status: 'ready', window: windowRef.current })
-        },
-        (error) => console.error('Could not load more of the calendar.', error),
-      ).finally(() => {
-        if (generation.current !== current) return
-        busy.current = false
-        setLoadingMore(false)
-      })
+          busy.current = false
+          setLoadingMore(false)
+        })
     },
     [environment, queryKey],
   )

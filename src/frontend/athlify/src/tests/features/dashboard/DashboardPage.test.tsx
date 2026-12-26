@@ -1,21 +1,26 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ACTIVE_BUCKET_CLASS } from '../../../components/TrendChart'
 import { DashboardPage } from '../../../features/dashboard/DashboardPage'
-import { DASHBOARD_PREFERENCES_STORAGE_KEY } from '../../../features/dashboard/dashboardPreferences'
+import {
+  DASHBOARD_EXTRA_STORAGE_KEY,
+  DASHBOARD_PREFERENCES_STORAGE_KEY,
+} from '../../../features/dashboard/dashboardPreferences'
 import { DASHBOARD_COLUMN_STORAGE_KEY } from '../../../features/dashboard/dashboardTableColumns'
-import { mockPhoneViewport } from '../../utils/mockViewport'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { createSavedViewsServer } from '../../utils/savedViews'
-import { activityTypes } from '../../utils/activityTypes'
-
-const ACTIVITIES = 'useDashboardDataActivitiesQuery'
-const BODY_STATS = 'useDashboardDataBodyStatsQuery'
-const EVENTS = 'useDashboardDataEventsQuery'
-const OPTIONS = 'useDashboardFilterOptionsQuery'
-
-const noMore = { endCursor: null, hasNextPage: false }
+import { clickInChip, openChip, toggleColumn } from '../../utils/viewBar'
+import {
+  ACTIVITIES,
+  BODY_STATS,
+  EVENTS,
+  cell,
+  dashboardHandlers,
+  isWarmUp,
+  noMore,
+  path,
+  twoCharts,
+} from '../../utils/dashboardPage'
 
 let savedViews = createSavedViewsServer()
 
@@ -23,95 +28,10 @@ beforeEach(() => {
   savedViews = createSavedViewsServer()
 })
 
-const activity = (date: string, distance: number, tss: number | null) => ({
-  date,
-  time: 3600,
-  distance,
-  elevationGain: 100,
-  tss,
-})
-
-const body = (date: string, weight: number) => ({
-  date,
-  weight,
-  bodyFatPercentage: 15,
-  musclePercentage: 40,
-  waterPercentage: 60,
-  boneMass: 3,
-})
-
-const isWarmUp = (variables: unknown) => JSON.stringify(variables).includes('"tss":{"neq":null}')
-
-const handler =
-  (overrides: Record<string, unknown> = {}) =>
-  (operation: string, variables: unknown = {}) => {
-    if (operation === ACTIVITIES && isWarmUp(variables) && !overrides[ACTIVITIES]) {
-      return { data: { activities: { nodes: [], pageInfo: noMore } } }
-    }
-    const responses: Record<string, unknown> = {
-      [ACTIVITIES]: {
-        data: {
-          activities: {
-            nodes: [
-              activity('2026-11-03T10:00:00Z', 40, 80),
-              activity('2026-11-04T10:00:00Z', 20, 40),
-              activity('2026-11-11T10:00:00Z', 30, null),
-            ],
-            pageInfo: noMore,
-          },
-        },
-      },
-      [BODY_STATS]: {
-        data: {
-          bodyStats: {
-            nodes: [body('2026-11-03T08:00:00Z', 71), body('2026-11-05T08:00:00Z', 73)],
-            pageInfo: noMore,
-          },
-        },
-      },
-      [EVENTS]: {
-        data: {
-          events: {
-            nodes: [
-              {
-                id: 'e1',
-                name: 'Sturz am Pass',
-                type: { color: 'ORANGE' },
-                startDate: '2026-11-04',
-                endDate: null,
-              },
-            ],
-            pageInfo: noMore,
-          },
-        },
-      },
-      [OPTIONS]: {
-        data: {
-          activityTypes,
-          tags: { nodes: [{ id: 't1', name: 'Rennen' }], pageInfo: noMore },
-        },
-      },
-      ...overrides,
-    }
-    return (
-      responses[operation] ?? savedViews.handle(operation, variables as Record<string, unknown>)
-    )
-  }
-
-const cell = (grid: HTMLElement, rowId: string, column: string) =>
-  grid.querySelector(`[row-id="${rowId}"] [col-id="${column}"]`)
-
-const path = '/?from=2026-11-01&to=2026-11-30&group=week'
+const { handler } = dashboardHandlers(() => savedViews)
 
 const storedCharts = () =>
-  JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}').charts
-
-const twoCharts = JSON.stringify({
-  charts: [
-    { id: 'a', metrics: ['track.distance'] },
-    { id: 'b', metrics: ['fitness.ctl'] },
-  ],
-})
+  JSON.parse(window.localStorage.getItem(DASHBOARD_EXTRA_STORAGE_KEY) ?? '{}').charts
 
 describe('DashboardPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -135,34 +55,60 @@ describe('DashboardPage', () => {
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
   })
 
-  it('names the period and the active filters on the folded panel', async () => {
-    mockPhoneViewport()
+  it('counts the range and the tag filter on the filter button', async () => {
     renderWithRelay(<DashboardPage />, handler(), { path: '/?period=ytd&tag=t1' })
 
-    expect(
-      await screen.findByRole('button', { name: /Ansichten & Filter.*YTD · 1 Filter aktiv/ }),
-    ).toHaveAttribute('aria-expanded', 'false')
+    expect(await screen.findByRole('button', { name: 'Filter 2' })).toBeInTheDocument()
   })
 
-  it('names the dates of a custom range on the folded panel', async () => {
-    mockPhoneViewport()
-    renderWithRelay(<DashboardPage />, handler(), { path })
+  it('resets the range, types and tags, but no display setting', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: '/?period=ytd&group=month&layout=rows&compare=lastYear&tag=t1&type=a1',
+    })
 
-    expect(
-      await screen.findByRole('button', { name: /01\.11\.2026 – 30\.11\.2026/ }),
-    ).toBeInTheDocument()
+    const popover = await openChip(user, 'Filter')
+    await user.click(within(popover).getByRole('button', { name: 'Filter zurücksetzen' }))
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('tag='))
+    const params = new URLSearchParams(router.state.location.search)
+    expect(Object.fromEntries(params)).toEqual({
+      compare: 'lastYear',
+      group: 'month',
+      layout: 'rows',
+    })
   })
 
-  it('keeps the panel unchosen when another choice is remembered', async () => {
+  it('remembers a collapsed table', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(screen.getByRole('button', { name: 'Diagramm hinzufügen' }))
+    await user.click(screen.getByRole('button', { name: 'Aggregierte Daten' }))
 
-    await waitFor(() => expect(storedCharts()).toHaveLength(2))
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ controlsOpen: null })
+    await waitFor(() =>
+      expect(
+        JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
+      ).toMatchObject({ cardsOpen: { table: false } }),
+    )
+  })
+
+  it('shows only the table in full screen, also a hidden one, and leaves with Escape', async () => {
+    localStorage.setItem(
+      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ cardsOpen: { table: false } }),
+    )
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `/dashboard${path.slice(1)}&fullscreen=1`,
+      routePath: '/dashboard',
+    })
+
+    expect(await screen.findByRole('grid')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Kennzahlen/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Vollbild' })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('fullscreen'))
+    expect(router.state.location.search).toContain('from=2026-11-01')
+    expect(screen.getByRole('button', { name: 'Vollbild' })).toHaveFocus()
   })
 
   it('explains the period column in a tooltip on its header', async () => {
@@ -176,39 +122,33 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers 42 days, YTD, both halves, the full year and all data as quick ranges', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+  it('offers only a start and an end date for the time range', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const popover = await openChip(user, 'Filter')
 
+    expect(within(popover).getByRole('textbox', { name: 'Von' })).toBeInTheDocument()
+    expect(within(popover).getByRole('textbox', { name: 'Bis' })).toBeInTheDocument()
     expect(
-      within(periods)
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['42 Tage', 'YTD', '1. Halbjahr', '2. Halbjahr', 'Ganzes Jahr', 'Alle Daten'])
-
-    for (const [label, period] of [
-      ['42 Tage', '42d'],
-      ['YTD', 'ytd'],
-      ['2. Halbjahr', 'secondHalf'],
-      ['Ganzes Jahr', 'fullYear'],
-      ['Alle Daten', 'all'],
-    ]) {
-      await user.click(within(periods).getByRole('button', { name: label }))
-
-      await waitFor(() => expect(router.state.location.search).toContain(`period=${period}`))
-      expect(within(periods).getByRole('button', { name: label })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      )
-    }
+      within(popover).queryByRole('button', { name: /42 Tage|YTD|Halbjahr|Jahr|Alle Daten/ }),
+    ).not.toBeInTheDocument()
   })
 
-  it('shows the half years of this year in the date fields', async () => {
-    const year = new Date().getFullYear()
-    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const periods = await screen.findByRole('group', { name: 'Zeitraum' })
+  it('shows all data once the start date is cleared', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
+    const popover = await openChip(user, 'Filter')
 
-    await user.click(within(periods).getByRole('button', { name: '1. Halbjahr' }))
+    await user.clear(within(popover).getByRole('textbox', { name: 'Von' }))
+
+    await waitFor(() => expect(router.state.location.search).toContain('from=1900-01-01'))
+    expect(within(popover).getByRole('textbox', { name: 'Von' })).toHaveValue('')
+  })
+
+  it('shows the dates of the half year a link names in the date fields', async () => {
+    const year = new Date().getFullYear()
+    const { user } = renderWithRelay(<DashboardPage />, handler(), {
+      path: '/?period=firstHalf',
+    })
+    await openChip(user, 'Filter')
 
     await waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
@@ -216,17 +156,12 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('textbox', { name: 'Bis' })).toHaveValue(`30.06.${year}`)
   })
 
-  it('shows the card controls in the title row of each card', async () => {
+  it('shows the metric controls in the title row of the chart card', async () => {
     renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
     const titleRowOf = (title: string) =>
       screen.getByRole('heading', { level: 2, name: title }).parentElement as HTMLElement
 
-    const tableTitleRow = titleRowOf('Aggregierte Daten')
-    expect(within(tableTitleRow).getByRole('button', { name: 'Spalten' })).toBeInTheDocument()
-    expect(
-      within(tableTitleRow).getByRole('button', { name: 'Spalten zurücksetzen' }),
-    ).toBeInTheDocument()
     const metrics = within(titleRowOf('Diagramm')).getByRole('group', {
       name: 'Im Diagramm angezeigte Metriken',
     })
@@ -243,8 +178,7 @@ describe('DashboardPage', () => {
     await waitFor(() => expect(cell(grid, '2026-11-02', 'count')).not.toBeNull())
     expect(cell(grid, '2026-11-02', 'bodyFat')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Spalten' }))
-    await user.click(await screen.findByRole('checkbox', { name: 'Körperfett [%]' }))
+    await toggleColumn(user, 'Körperfett [%]')
 
     // jsdom has no layout, so AG Grid does not draw a newly shown column; the stored state proves it.
     await waitFor(() =>
@@ -260,7 +194,7 @@ describe('DashboardPage', () => {
     const { calls, user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
-    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
+    await clickInChip(user, 'Filter', 'Indoor')
 
     await waitFor(() => {
       const where = JSON.stringify(calls(ACTIVITIES).at(-1))
@@ -287,7 +221,7 @@ describe('DashboardPage', () => {
     expect(calls(EVENTS)).toHaveLength(1)
     expect(calls(ACTIVITIES).filter(isWarmUp)).toHaveLength(1)
 
-    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
+    await clickInChip(user, 'Filter', 'Indoor')
 
     await waitFor(() => expect(calls(ACTIVITIES)).toHaveLength(4))
     expect(calls(BODY_STATS)).toHaveLength(1)
@@ -319,6 +253,63 @@ describe('DashboardPage', () => {
 
     expect(await screen.findByText('Das Dashboard konnte nicht geladen werden.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
+  })
+
+  it('says that the events could not be loaded and shows the table without them', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    let repaired = false
+    const failed = handler({ [EVENTS]: { data: null, errors: [{ message: 'boom' }] } })
+    const loaded = handler()
+    const { user } = renderWithRelay(
+      <DashboardPage />,
+      (operation, variables) => (repaired ? loaded : failed)(operation, variables),
+      { path },
+    )
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Die Events konnten nicht geladen werden.')
+    const grid = await screen.findByRole('grid')
+    expect(within(grid).queryByText('Sturz am Pass')).not.toBeInTheDocument()
+
+    repaired = true
+    await user.click(within(alert).getByRole('button', { name: 'Erneut versuchen' }))
+
+    expect(await screen.findByText('Sturz am Pass')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps the place of the table with a skeleton while the data loads', async () => {
+    renderWithRelay(<DashboardPage />, handler({ [EVENTS]: new Promise(() => {}) }), { path })
+
+    const table = await screen.findByRole('button', { name: 'Aggregierte Daten' })
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+    expect(table).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('marks the data of the previous range as busy until the new range has loaded', async () => {
+    let release: (() => void) | undefined
+    const loaded = handler()
+    const { router } = renderWithRelay(
+      <DashboardPage />,
+      (operation, variables) => {
+        const response = loaded(operation, variables)
+        if (operation !== EVENTS || !JSON.stringify(variables).includes('2026-10-01')) {
+          return response
+        }
+        return new Promise((resolve) => (release = () => resolve(response)))
+      },
+      { path },
+    )
+    const grid = await screen.findByRole('grid')
+    expect(grid.closest('[aria-busy]')).toBeNull()
+
+    await router.navigate('/?from=2026-10-01&to=2026-11-30&group=week')
+
+    await waitFor(() =>
+      expect(screen.getByRole('grid').closest('[aria-busy="true"]')).not.toBeNull(),
+    )
+    release?.()
+    await waitFor(() => expect(screen.getByRole('grid').closest('[aria-busy]')).toBeNull())
   })
 
   it('hides the chart panel and remembers it in the browser', async () => {
@@ -409,7 +400,7 @@ describe('DashboardPage', () => {
   })
 
   it('offers adding only on the last chart and removing on every chart', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
     renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
 
@@ -418,7 +409,7 @@ describe('DashboardPage', () => {
   })
 
   it('selects the metrics of each chart independently', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
+    window.localStorage.setItem(DASHBOARD_EXTRA_STORAGE_KEY, twoCharts)
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
     const second = screen.getByRole('group', { name: 'Im Diagramm 2 angezeigte Metriken' })
@@ -456,7 +447,7 @@ describe('DashboardPage', () => {
 
   it('hides a metric through its legend entry', async () => {
     window.localStorage.setItem(
-      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      DASHBOARD_EXTRA_STORAGE_KEY,
       JSON.stringify({ charts: [{ id: 'a', metrics: ['track.distance', 'track.hours'] }] }),
     )
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
@@ -466,692 +457,5 @@ describe('DashboardPage', () => {
 
     expect(storedMetrics()).toEqual(['track.distance'])
     await waitFor(() => expect(within(legend).queryByRole('button')).not.toBeInTheDocument())
-  })
-})
-
-const inLastYear = (variables: unknown) => JSON.stringify(variables).includes('2025-')
-
-const compareHandler =
-  (rangeB: Record<string, unknown> = {}) =>
-  (operation: string, variables: unknown = {}) => {
-    const savedView = savedViews.handle(operation, variables as Record<string, unknown>)
-    if (savedView) return savedView
-    if (!inLastYear(variables)) return handler()(operation, variables)
-    const responses: Record<string, unknown> = {
-      [ACTIVITIES]: {
-        data: {
-          activities: {
-            nodes: isWarmUp(variables) ? [] : [activity('2025-11-04T10:00:00Z', 50, 90)],
-            pageInfo: noMore,
-          },
-        },
-      },
-      [BODY_STATS]: { data: { bodyStats: { nodes: [], pageInfo: noMore } } },
-      [EVENTS]: { data: { events: { nodes: [], pageInfo: noMore } } },
-      ...rangeB,
-    }
-    return responses[operation]
-  }
-
-const lastYearPath = `${path}&compare=lastYear`
-
-describe('DashboardPage compare mode', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  beforeEach(() => {
-    window.localStorage.clear()
-    mockGridViewport()
-  })
-
-  it('loads nothing for a second range while compare mode is off', async () => {
-    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
-    await screen.findByRole('grid')
-
-    expect([...calls(ACTIVITIES), ...calls(BODY_STATS), ...calls(EVENTS)].some(inLastYear)).toBe(
-      false,
-    )
-    expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument()
-  })
-
-  it('shows the same period last year beside the range', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
-    await screen.findByRole('grid')
-
-    await user.click(screen.getByRole('button', { name: 'Vorjahreszeitraum' }))
-
-    const rangeA = await screen.findByRole('region', {
-      name: 'Zeitraum A: 01.11.2026 – 30.11.2026',
-    })
-    const rangeB = screen.getByRole('region', { name: 'Zeitraum B: 01.11.2025 – 30.11.2025' })
-    expect(router.state.location.search).toContain('compare=lastYear')
-
-    const gridA = await within(rangeA).findByRole('grid')
-    const gridB = await within(rangeB).findByRole('grid')
-    await waitFor(() => expect(cell(gridB, '2025-11-03', 'distance')).not.toBeNull())
-    expect(cell(gridB, '2025-11-03', 'distance')).toHaveTextContent('50.0')
-    await waitFor(() => expect(cell(gridA, '2026-11-02', 'distance')).not.toBeNull())
-    expect(cell(gridA, '2026-11-02', 'distance')).toHaveTextContent('60.0')
-  })
-
-  it('places the comparison range before the main range and titles both by their dates', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-
-    const rangeB = await screen.findByRole('region', { name: /Zeitraum B/ })
-    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
-    expect(rangeB.compareDocumentPosition(rangeA) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(rangeB).getByText('01.11.2025 – 30.11.2025')).toBeInTheDocument()
-    expect(within(rangeA).getByText('01.11.2026 – 30.11.2026')).toBeInTheDocument()
-    expect(screen.queryByText('Zeitraum A')).not.toBeInTheDocument()
-    expect(screen.queryByText('Zeitraum B')).not.toBeInTheDocument()
-  })
-
-  it('asks the server for both ranges, warm-up included', async () => {
-    const { calls } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: lastYearPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-
-    await waitFor(() => expect(calls(ACTIVITIES).filter(inLastYear)).toHaveLength(2))
-    expect(calls(ACTIVITIES).filter(inLastYear).filter(isWarmUp)).toHaveLength(1)
-    expect(calls(BODY_STATS).filter(inLastYear)).toHaveLength(1)
-    expect(JSON.stringify(calls(EVENTS).filter(inLastYear)[0])).toContain(
-      '"startDate":{"lte":"2025-11-30"}',
-    )
-  })
-
-  it('applies the type filter to both ranges', async () => {
-    const { calls, user } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: lastYearPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-
-    await user.click(await screen.findByRole('button', { name: 'Indoor' }))
-
-    await waitFor(() => {
-      const indoor = calls(ACTIVITIES).filter((variables) =>
-        JSON.stringify(variables).includes('"type":{"id":{"in":["type-indoor"]}}'),
-      )
-      expect(indoor.filter(inLastYear)).toHaveLength(2)
-      expect(indoor.filter((variables) => !inLastYear(variables))).toHaveLength(2)
-    })
-  })
-
-  it('compares with the previous period', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: `${path}&compare=previous` })
-
-    expect(
-      await screen.findByRole('region', { name: 'Zeitraum B: 02.10.2026 – 31.10.2026' }),
-    ).toBeInTheDocument()
-  })
-
-  it('shows an empty state for a range without data', async () => {
-    renderWithRelay(
-      <DashboardPage />,
-      compareHandler({
-        [ACTIVITIES]: { data: { activities: { nodes: [], pageInfo: noMore } } },
-      }),
-      { path: lastYearPath },
-    )
-
-    const rangeB = await screen.findByRole('region', { name: /Zeitraum B/ })
-    expect(
-      await within(rangeB).findByText(
-        'In diesem Zeitraum gibt es keine Aktivitäten, Messungen oder Events.',
-      ),
-    ).toBeInTheDocument()
-    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
-    expect(within(rangeA).queryByText(/In diesem Zeitraum gibt es keine/)).not.toBeInTheDocument()
-  })
-
-  it('turns compare mode off again', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: lastYearPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-
-    await user.click(screen.getByRole('button', { name: 'Aus' }))
-
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument(),
-    )
-    expect(router.state.location.search).not.toContain('compare')
-  })
-
-  it('offers no comparison without a start date', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: '/?from=1900-01-01&to=2026-11-30&group=week',
-    })
-    await screen.findByRole('grid')
-
-    expect(screen.getByRole('button', { name: 'Vorjahreszeitraum' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Vorperiode' })).toBeDisabled()
-    expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
-  })
-
-  it('lets the user leave a saved preset by choosing none, without auto-selecting it again', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    await waitFor(() => expect(select).toHaveDisplayValue('Vorjahr'))
-
-    await user.selectOptions(select, 'Kein Preset')
-
-    expect(select).toHaveDisplayValue('Kein Preset')
-    expect(screen.getByRole('button', { name: 'Löschen' })).toBeDisabled()
-  })
-
-  it('saves the comparison in a preset', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Vorjahr')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
-      'compare=lastYear',
-    )
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Preset' })).toHaveDisplayValue('Vorjahr'),
-    )
-  })
-})
-
-const rowsOf = (grid: HTMLElement, rowId: string) => [
-  ...grid.querySelectorAll(`.ag-row[row-id="${rowId}"]`),
-]
-
-const isActive = (grid: HTMLElement, rowId: string) => {
-  const rows = rowsOf(grid, rowId)
-  return rows.length > 0 && rows.every((row) => row.classList.contains('dashboard-row-active'))
-}
-
-const gridsWith = async (rowA: string, rowB: string) => {
-  const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(
-    'grid',
-  )
-  const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole('grid')
-  await waitFor(() => expect(cell(gridA, rowA, 'period')).not.toBeNull())
-  await waitFor(() => expect(cell(gridB, rowB, 'period')).not.toBeNull())
-  return { gridA, gridB }
-}
-
-describe('DashboardPage hovered bucket', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  beforeEach(() => {
-    window.localStorage.clear()
-    mockGridViewport()
-  })
-
-  it('highlights the hovered row only, without compare mode', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const grid = await screen.findByRole('grid')
-    await waitFor(() => expect(cell(grid, '2026-11-02', 'period')).not.toBeNull())
-
-    await user.hover(cell(grid, '2026-11-02', 'period') as HTMLElement)
-
-    await waitFor(() => expect(isActive(grid, '2026-11-02')).toBe(true))
-    expect(isActive(grid, '2026-11-09')).toBe(false)
-  })
-
-  it('highlights the same calendar week last year when the ranges start in different weeks', async () => {
-    // 31.08.2026 is a Monday (CW 36), 31.08.2025 a Sunday, so range B starts with CW 35.
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
-    })
-    const { gridA, gridB } = await gridsWith('2026-09-28', '2025-09-29')
-
-    await user.hover(cell(gridB, '2025-09-29', 'period') as HTMLElement)
-
-    await waitFor(() => expect(isActive(gridA, '2026-09-28')).toBe(true))
-    expect(isActive(gridA, '2026-10-05')).toBe(false)
-  })
-
-  it('marks nothing in the main range for a week it does not contain', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: '/?from=2026-08-31&to=2026-11-29&group=week&compare=lastYear',
-    })
-    const { gridA } = await gridsWith('2026-09-28', '2025-09-29')
-
-    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
-
-    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 35'))
-    expect(tooltipOf(trackChartOf('Zeitraum A'))).toBe('')
-    expect(gridA.querySelectorAll('.dashboard-row-active')).toHaveLength(0)
-  })
-
-  it('pairs the buckets of the previous period by their position', async () => {
-    // 02.09.2026 is a Wednesday; the previous period runs from 05.06.2026 to 01.09.2026.
-    const activities = [
-      activity('2026-06-10T10:00:00Z', 30, 50),
-      activity('2026-11-03T10:00:00Z', 40, 80),
-    ]
-    renderWithRelay(
-      <DashboardPage />,
-      handler({
-        [ACTIVITIES]: { data: { activities: { nodes: activities, pageInfo: noMore } } },
-      }),
-      { path: '/?from=2026-09-02&to=2026-11-29&group=week&compare=previous' },
-    )
-    await gridsWith('2026-11-23', '2026-08-31')
-
-    hoverBucket(trackChartOf('Zeitraum B'), 0, 14)
-
-    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 36'))
-    expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 23')
-  })
-
-  it('highlights the same calendar week in both ranges and clears it again', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: lastYearPath,
-    })
-    const gridA = await within(
-      await screen.findByRole('region', { name: /Zeitraum A/ }),
-    ).findByRole('grid')
-    const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole(
-      'grid',
-    )
-    await waitFor(() => expect(cell(gridA, '2026-11-02', 'period')).not.toBeNull())
-    await waitFor(() => expect(cell(gridB, '2025-11-03', 'period')).not.toBeNull())
-
-    const hovered = cell(gridA, '2026-11-02', 'period') as HTMLElement
-    await user.hover(hovered)
-
-    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(true))
-    expect(isActive(gridA, '2026-11-02')).toBe(true)
-    expect(isActive(gridB, '2025-11-10')).toBe(false)
-
-    fireEvent.mouseLeave(cell(gridA, '2026-11-02', 'period') as HTMLElement)
-
-    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(false))
-    expect(isActive(gridA, '2026-11-02')).toBe(false)
-  })
-
-  it('highlights the rows of both ranges for the bucket hovered in a chart', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA, gridB } = await tablesOf()
-
-    hoverBucket(trackChartOf('Zeitraum A'), 1, 6)
-
-    await waitFor(() => expect(isActive(gridA, '2026-11-02')).toBe(true))
-    expect(isActive(gridB, '2025-11-03')).toBe(true)
-    expect(isActive(gridA, '2026-11-09')).toBe(false)
-  })
-
-  it('shows the bucket hovered in a table in the charts of both ranges', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA } = await tablesOf()
-
-    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
-
-    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
-    expect(tooltipOf(trackChartOf('Zeitraum A'))).toContain('KW 45')
-  })
-
-  it('moves the chart tooltip to the row hovered in a table after the chart was hovered', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA } = await tablesOf()
-    const chartB = trackChartOf('Zeitraum B')
-    hoverBucket(chartB, 3, 5)
-    await waitFor(() => expect(tooltipOf(chartB)).toContain('KW 47'))
-    fireEvent.mouseLeave(chartB)
-
-    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
-
-    await waitFor(() => expect(tooltipOf(trackChartOf('Zeitraum B'))).toContain('KW 45'))
-  })
-})
-
-/** The track chart of a compare panel; its plot spans x = 44 to x = 792 of the 800 px wide chart. */
-const trackChartOf = (range: string) =>
-  within(screen.getByRole('region', { name: new RegExp(range) }))
-    .getByRole('img', { name: /^Diagramm:/ })
-    .querySelector('.recharts-wrapper') as HTMLElement
-
-const hoverBucket = (chart: HTMLElement, index: number, bucketCount: number) =>
-  fireEvent.mouseMove(chart, {
-    clientX: 44 + ((792 - 44) / bucketCount) * (index + 0.5),
-    clientY: 100,
-  })
-
-const tooltipOf = (chart: HTMLElement) =>
-  chart.closest('[role="img"]')?.querySelector(`.${ACTIVE_BUCKET_CLASS}`)?.textContent ?? ''
-
-const tablesOf = async () => {
-  const gridA = await within(await screen.findByRole('region', { name: /Zeitraum A/ })).findByRole(
-    'grid',
-  )
-  const gridB = await within(screen.getByRole('region', { name: /Zeitraum B/ })).findByRole('grid')
-  await waitFor(() => expect(cell(gridA, '2026-11-02', 'period')).not.toBeNull())
-  await waitFor(() => expect(cell(gridB, '2025-11-03', 'period')).not.toBeNull())
-  return { gridA, gridB }
-}
-
-const headerSort = (grid: HTMLElement, column: string) =>
-  grid.querySelector(`.ag-header-cell[col-id="${column}"]`)?.getAttribute('aria-sort')
-
-describe('DashboardPage synced tables', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  beforeEach(() => {
-    window.localStorage.clear()
-    mockGridViewport()
-  })
-
-  it('sorts both tables the same way', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA, gridB } = await tablesOf()
-    expect(headerSort(gridB, 'period')).toBe('descending')
-
-    await user.click(
-      gridA.querySelector(
-        '.ag-header-cell[col-id="distance"] .ag-header-cell-label',
-      ) as HTMLElement,
-    )
-
-    await waitFor(() => expect(headerSort(gridB, 'distance')).toBe('ascending'))
-    expect(headerSort(gridA, 'distance')).toBe('ascending')
-    expect(headerSort(gridB, 'period')).not.toBe('descending')
-  })
-
-  it('shows and hides the same columns in both tables', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    await tablesOf()
-    const rangeA = screen.getByRole('region', { name: /Zeitraum A/ })
-    const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
-
-    await user.click(within(rangeA).getByRole('button', { name: 'Spalten' }))
-    await user.click(await screen.findByRole('checkbox', { name: 'Körperfett [%]' }))
-    await user.keyboard('{Escape}')
-
-    await user.click(within(rangeB).getByRole('button', { name: 'Spalten' }))
-    expect(await screen.findByRole('checkbox', { name: 'Körperfett [%]' })).toBeChecked()
-  })
-
-  it('scrolls the other table along with the one in use', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA, gridB } = await tablesOf()
-    const viewportA = gridA.closest('.ag-grid-viewport') ?? gridA.querySelector('.ag-grid-viewport')
-    const viewportB = gridB.closest('.ag-grid-viewport') ?? gridB.querySelector('.ag-grid-viewport')
-    if (!(viewportA instanceof HTMLElement) || !(viewportB instanceof HTMLElement)) {
-      throw new Error('The grid viewport was not found.')
-    }
-
-    fireEvent.mouseEnter(viewportA)
-    viewportA.scrollTop = 40
-    viewportA.scrollLeft = 30
-    fireEvent.scroll(viewportA)
-
-    await waitFor(() => expect(viewportB.scrollTop).toBe(40))
-    expect(viewportB.scrollLeft).toBe(30)
-  })
-
-  it('does not pass on scrolling of the table that follows', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: lastYearPath })
-    const { gridA, gridB } = await tablesOf()
-    const viewportA = gridA.closest('.ag-grid-viewport') as HTMLElement
-    const viewportB = gridB.closest('.ag-grid-viewport') as HTMLElement
-
-    fireEvent.mouseEnter(viewportA)
-    viewportB.scrollTop = 25
-    fireEvent.scroll(viewportB)
-
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    expect(viewportA.scrollTop).toBe(0)
-  })
-})
-
-const rowsPath = `${lastYearPath}&layout=rows`
-
-const follows = (first: Element, second: Element) =>
-  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-
-/** The splitters are hidden below the lg breakpoint, which jsdom applies, so they have no accessible name. */
-const splittersOf = () =>
-  screen
-    .queryAllByRole('separator', { hidden: true })
-    .filter((splitter) => splitter.getAttribute('aria-label') === 'Breite der Tabelle')
-
-describe('DashboardPage layouts', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  beforeEach(() => {
-    window.localStorage.clear()
-    mockGridViewport()
-  })
-
-  it('switches between side by side and stacked without compare mode', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const layouts = await screen.findByRole('group', { name: 'Anordnung' })
-    expect(within(layouts).getByRole('button', { name: 'Nebeneinander' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-
-    await user.click(within(layouts).getByRole('button', { name: 'Untereinander' }))
-
-    await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
-    expect(within(layouts).getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    const grid = await screen.findByRole('grid')
-    expect(follows(grid, screen.getByRole('img', { name: /^Diagramm:/ }))).toBe(true)
-
-    await user.click(within(layouts).getByRole('button', { name: 'Nebeneinander' }))
-
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-  })
-
-  it('stacks Range A above Range B, each with its table left of its charts', async () => {
-    window.localStorage.setItem(DASHBOARD_PREFERENCES_STORAGE_KEY, twoCharts)
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
-    const rangeA = await screen.findByRole('region', { name: /Zeitraum A/ })
-    const rangeB = screen.getByRole('region', { name: /Zeitraum B/ })
-
-    expect(follows(rangeA, rangeB)).toBe(true)
-    for (const [range, dates] of [
-      [rangeA, '01.11.2026 – 30.11.2026'],
-      [rangeB, '01.11.2025 – 30.11.2025'],
-    ] as const) {
-      await within(range).findByRole('grid')
-      expect(
-        within(range)
-          .getAllByRole('heading', { level: 2 })
-          .map((heading) => heading.textContent),
-      ).toEqual([dates, 'Diagramm 1', 'Diagramm 2'])
-      expect(within(range).getAllByText(dates)).toHaveLength(1)
-    }
-  })
-
-  it('saves and restores the stacked layout with a preset', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: rowsPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).toContain(
-      'layout=rows',
-    )
-
-    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    expect(within(select).getByRole('option', { name: 'Zeilen (geändert)' })).toBeInTheDocument()
-    await user.selectOptions(select, 'Kein Preset')
-    await user.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
-    )
-    await user.selectOptions(select, 'Zeilen')
-
-    await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
-    expect(screen.getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-  })
-
-  it('saves a changed preset under a new name without selecting another one', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: rowsPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
-
-    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-    expect(within(select).getByRole('option', { name: 'Zeilen (geändert)' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Speichern' }))
-    const saveDialog = await screen.findByRole('dialog', { name: 'Preset speichern' })
-    const name = within(saveDialog).getByRole('textbox', { name: 'Name des Presets' })
-    expect(name).toHaveValue('Zeilen')
-    await user.clear(name)
-    await user.type(name, 'Spalten')
-    await user.click(within(saveDialog).getByRole('button', { name: 'Überschreiben' }))
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
-    expect((savedViews.of('DASHBOARD')[0]?.data as { search: string }).search).not.toContain(
-      'layout=rows',
-    )
-    await waitFor(() => expect(select).toHaveDisplayValue('Spalten'))
-    expect(screen.getByRole('status')).toHaveTextContent('Das Preset wurde gespeichert.')
-  })
-
-  it('copies the selected preset and selects the copy', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    expect(screen.getByRole('button', { name: 'Kopieren' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
-
-    await user.click(screen.getByRole('button', { name: 'Kopieren' }))
-
-    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen (Kopie)'))
-    expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toEqual(['Zeilen', 'Zeilen (Kopie)'])
-    expect(screen.getByRole('status')).toHaveTextContent('Das Preset wurde kopiert.')
-  })
-
-  it('deletes a preset only after a confirmation', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), 'Zeilen')
-    await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    await waitFor(() => expect(select).toHaveDisplayValue('Zeilen'))
-
-    await user.click(screen.getByRole('button', { name: 'Löschen' }))
-    await user.click(await screen.findByRole('button', { name: 'Abbrechen' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(savedViews.of('DASHBOARD')).toHaveLength(1)
-
-    await user.click(screen.getByRole('button', { name: 'Löschen' }))
-    const confirm = await screen.findByRole('alertdialog')
-    await user.click(within(confirm).getByRole('button', { name: 'Löschen' }))
-
-    await waitFor(() => expect(savedViews.of('DASHBOARD')).toEqual([]))
-    await waitFor(() => expect(select).toHaveDisplayValue('Kein Preset'))
-  })
-
-  it('asks before a modified preset is replaced by another one', async () => {
-    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
-      path: rowsPath,
-    })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    for (const presetName of ['Zeilen', 'Zweite']) {
-      await user.click(screen.getByRole('button', { name: 'Neu' }))
-      const dialog = await screen.findByRole('dialog', { name: 'Neues Preset anlegen' })
-      await user.type(within(dialog).getByRole('textbox', { name: 'Name des Presets' }), presetName)
-      await user.click(within(dialog).getByRole('button', { name: 'Anlegen' }))
-      await waitFor(() =>
-        expect(savedViews.of('DASHBOARD').map(({ name }) => name)).toContain(presetName),
-      )
-    }
-    const select = screen.getByRole('combobox', { name: 'Preset' })
-    await waitFor(() => expect(select).toHaveDisplayValue('Zweite'))
-    await user.click(screen.getByRole('button', { name: 'Nebeneinander' }))
-    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-
-    await user.selectOptions(select, 'Kein Preset')
-    const discard = await screen.findByRole('alertdialog')
-    await user.click(within(discard).getByRole('button', { name: 'Abbrechen' }))
-    expect(select).toHaveDisplayValue('Zweite (geändert)')
-
-    await user.selectOptions(select, 'Kein Preset')
-    await user.click(
-      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
-    )
-    await waitFor(() => expect(select).toHaveDisplayValue('Kein Preset'))
-  })
-
-  it('resizes the table of every row together and remembers the width', async () => {
-    renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
-    await screen.findByRole('region', { name: /Zeitraum B/ })
-    await waitFor(() => expect(splittersOf()).toHaveLength(2))
-    const splitters = splittersOf()
-    expect(splitters).toHaveLength(2)
-    expect(splitters[0]).toHaveAttribute('aria-valuenow', '40')
-
-    fireEvent.keyDown(splitters[0], { key: 'ArrowRight' })
-
-    await waitFor(() =>
-      expect(splittersOf().map((splitter) => splitter.getAttribute('aria-valuenow'))).toEqual([
-        '45',
-        '45',
-      ]),
-    )
-    expect(
-      JSON.parse(window.localStorage.getItem(DASHBOARD_PREFERENCES_STORAGE_KEY) ?? '{}'),
-    ).toMatchObject({ tableWidth: 45 })
-
-    fireEvent.keyDown(splittersOf()[1], { key: 'End' })
-    await waitFor(() => expect(splittersOf()[1]).toHaveAttribute('aria-valuenow', '70'))
-  })
-
-  it('gives the charts the whole row when the table is collapsed', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, handler(), {
-      path: `${path}&layout=rows`,
-    })
-    await screen.findByRole('grid')
-    expect(splittersOf()).toHaveLength(1)
-
-    await user.click(screen.getByRole('button', { name: 'Aggregierte Daten' }))
-
-    await waitFor(() => expect(splittersOf()).toHaveLength(0))
-    expect(screen.getByRole('img', { name: /^Diagramm:/ })).toBeInTheDocument()
-  })
-
-  it('keeps hover highlighting in sync between the stacked rows', async () => {
-    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
-    const { gridA, gridB } = await tablesOf()
-
-    await user.hover(cell(gridA, '2026-11-02', 'period') as HTMLElement)
-
-    await waitFor(() => expect(isActive(gridB, '2025-11-03')).toBe(true))
-    expect(isActive(gridA, '2026-11-02')).toBe(true)
   })
 })

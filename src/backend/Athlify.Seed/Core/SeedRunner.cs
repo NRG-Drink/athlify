@@ -5,10 +5,6 @@ namespace Athlify.Seed.Core;
 /// <summary>Seeds, clears and counts areas of one user; every area runs in its own transaction.</summary>
 public sealed class SeedRunner(SeedRegistry registry)
 {
-    /// <summary>
-    /// Seeds the named areas after their prerequisites. An area that already holds rows of the user is skipped;
-    /// with <paramref name="reset"/> the named areas are cleared first.
-    /// </summary>
     public async Task<IReadOnlyList<AreaResult>> SeedAsync(
         SeedContext context,
         IReadOnlyCollection<string> areas,
@@ -42,7 +38,6 @@ public sealed class SeedRunner(SeedRegistry registry)
         return results;
     }
 
-    /// <summary>Clears the named areas, dependents first, and nothing that was not named.</summary>
     public async Task<IReadOnlyList<AreaResult>> ClearAsync(
         SeedContext context,
         IReadOnlyCollection<string> areas,

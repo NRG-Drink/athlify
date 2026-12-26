@@ -1,0 +1,79 @@
+---
+title: Find, filter and sort
+description: Search, filter by period or column, use dates like the last 30 days, sort, and find out why a table is empty.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Start with the quick filter. Use the dates and the column filters when that is not enough. All
+filters work together: a row must match every one.
+
+## Search for a word
+
+Type into <Ui k="pageControls.quickFilter" />. It searches the name and the description, and in
+Body-Stats the note.
+
+## Choose the dates
+
+A table starts with the last 7 days. Set <Ui k="pageControls.from" />, <Ui k="pageControls.to" /> or
+both. Clear <Ui k="pageControls.from" /> to see everything.
+
+### Always the last 30 days
+
+A fixed date stays where it is. A relative date moves with the calendar. Select the button next to
+the date field to switch, then type one of these:
+
+| Show | From | To |
+| --- | --- | --- |
+| Last 30 days | `now-30d/d` | empty |
+| This week | `now/w` | empty |
+| This month | `now/M` | empty |
+| Last month | `now-1M/M` | `now/M` |
+| This year | `now/y` | empty |
+
+<details>
+<summary>How these expressions work</summary>
+
+`now` is this moment. `-30d` goes back 30 days. `/d` goes to the start of that day.
+
+The letters are `m` minute, `h` hour, `d` day, `w` week, `M` month and `y` year. Mind the
+difference between `m` and `M`. The week starts on Monday.
+
+The info icon at the field shows examples with today's date.
+
+</details>
+
+## Filter by a column
+
+1. Select the filter icon in the column header.
+2. For numbers, texts and dates, choose a condition such
+   as <Ui k="activities.gridFilter.options.greaterThan" />, and enter a value. For types, bikes and
+   tags, tick what you want to see.
+
+Ticking two types shows rides of either type.
+
+## Sort
+
+Select the name of a column. Select it again to reverse the order, and a third time to stop
+sorting. To sort by a second column as well, hold Shift while you select it.
+
+Some columns cannot be sorted, for example name, type and tags in Activities.
+
+## Remove all filters
+
+Select <Ui k="viewBar.reset" />. It clears the search and the column filters and returns to the last
+7 days. Sorting and columns stay as they are.
+
+## Common questions
+
+### Why do I see nothing, or not everything?
+
+A filter is on, or the row is older than 7 days. The table remembers its filters, even when you come
+back tomorrow. Check <Ui k="pageControls.from" />, or select <Ui k="viewBar.reset" />.
+
+### Can I send a filtered table to someone?
+
+You can copy the address from the browser; it contains the filters. But everyone sees only their
+own data.

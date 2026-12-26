@@ -10,6 +10,7 @@ const createActivityTypeMutation = graphql`
     createActivityType(activityType: $input) {
       id
       name
+      color
     }
   }
 `
@@ -20,7 +21,9 @@ const createActivityTypeMutation = graphql`
  */
 export function useCreateActivityType(typesId: string | undefined) {
   const { t } = useTranslation()
-  const [commit, isCreating] = useMutation<useCreateActivityTypeMutation>(createActivityTypeMutation)
+  const [commit, isCreating] = useMutation<useCreateActivityTypeMutation>(
+    createActivityTypeMutation,
+  )
 
   const fail = useCallback(() => {
     toaster.create({ type: 'error', title: t('activityTypes.createFailed') })

@@ -47,6 +47,7 @@ const updateType = graphql`
     updateActivityType(id: $id, activityType: $input) {
       id
       name
+      color
     }
   }
 `
@@ -150,8 +151,8 @@ export function useTagsAndTypesMutations(reload: () => void) {
       commitDeleteTag({ variables: { id }, ...handlers(onSuccess) }),
     createType: (name: string, onSuccess: () => void) =>
       commitCreateType({ variables: { input: { name } }, ...handlers(onSuccess) }),
-    renameType: (id: string, name: string, onSuccess: () => void) =>
-      commitUpdateType({ variables: { id, input: { name } }, ...handlers(onSuccess) }),
+    updateType: (id: string, name: string, color: TagColor | null, onSuccess?: () => void) =>
+      commitUpdateType({ variables: { id, input: { name, color } }, ...handlers(onSuccess) }),
     deleteType: (id: string, onSuccess?: () => void) =>
       commitDeleteType({ variables: { id }, ...handlers(onSuccess) }),
     createEventType: (name: string, onSuccess: () => void) =>
@@ -166,9 +167,7 @@ export function useTagsAndTypesMutations(reload: () => void) {
     restore: () =>
       commitRestore({
         variables: {},
-        ...handlers(() =>
-          toaster.create({ type: 'success', title: t('tagsAndTypes.restored') }),
-        ),
+        ...handlers(() => toaster.create({ type: 'success', title: t('tagsAndTypes.restored') })),
       }),
   }
 }

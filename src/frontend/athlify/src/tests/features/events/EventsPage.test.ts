@@ -7,15 +7,13 @@ import { getGridQuery } from '../../../features/events/EventsGridQuery'
 import {
   applyEventsGridState,
   EVENTS_FILTER_PREFIX,
-  EVENTS_FILTERS_PARAM,
-  EVENTS_SORT_PARAM,
   eventsGridStateCodec,
   parseEventsColumnState,
   parseEventsFilterModel,
   parseEventsSortModel,
   serializeEventsColumnState,
 } from '../../../features/events/EventsGridState'
-import { toGraphQLDate } from '../../../features/events/useEventsPageState'
+import { buildEventsWhere, toGraphQLDate } from '../../../features/events/useEventsPageState'
 import { pruneEventTypeFilter } from '../../../features/events/pruneEventTypeFilter'
 
 describe('EventsPage grid type filter', () => {
@@ -27,6 +25,36 @@ describe('EventsPage grid type filter', () => {
     } finally {
       vi.unstubAllEnvs()
     }
+  })
+
+  it('resolves a relative date before it reaches the server', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 9, 10, 15))
+    try {
+      expect(toGraphQLDate('now-7d')).toBe('2026-10-03')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  const endsOnOrAfter = (date: string) => ({
+    or: [
+      { endDate: { gte: date } },
+      { and: [{ endDate: { eq: null } }, { startDate: { gte: date } }] },
+    ],
+  })
+
+  it.each([
+    ['To', '', '2026-10-31', { startDate: { lte: '2026-10-31' } }],
+    ['From', '2026-10-01', '', endsOnOrAfter('2026-10-01')],
+    [
+      'From and To',
+      '2026-10-01',
+      '2026-10-31',
+      { and: [endsOnOrAfter('2026-10-01'), { startDate: { lte: '2026-10-31' } }] },
+    ],
+  ])('keeps events without an end date in a range set by %s', (_, from, to, expected) => {
+    expect(buildEventsWhere({ from, to, term: '' })).toEqual(expected)
   })
 
   it('sends selected event types to the server while retaining other filters', () => {
@@ -52,18 +80,19 @@ describe('EventsPage grid type filter', () => {
     expect(params.get('view')).toBe('table')
     expect(params.get(`${EVENTS_FILTER_PREFIX}name.filter`)).toBe('service')
     expect(params.get(`${EVENTS_FILTER_PREFIX}type.values`)).toBe('REPAIR')
-    expect(params.has(EVENTS_FILTERS_PARAM)).toBe(false)
+    expect(params.has('gridFilters')).toBe(false)
     expect(
       [...params.keys()].filter((key) => key.startsWith(EVENTS_FILTER_PREFIX)).join('&'),
     ).not.toContain('%')
-    expect(params.get(EVENTS_SORT_PARAM)).toBe(JSON.stringify(sortModel))
+    expect(params.getAll('sort')).toEqual(['-name'])
+    expect(params.has('gridSort')).toBe(false)
     expect(parseEventsFilterModel(params)).toEqual(filterModel)
     expect(parseEventsSortModel(params)).toEqual(sortModel)
   })
 
   it('ignores malformed and unsupported grid URL state', () => {
     const params = new URLSearchParams(
-      `${EVENTS_FILTERS_PARAM}=%7Bbad&${EVENTS_SORT_PARAM}=%5B%7B%22colId%22%3A%22unknown%22%2C%22sort%22%3A%22asc%22%7D%5D`,
+      `gridFilters=%7Bbad&gridSort=%5B%7B%22colId%22%3A%22unknown%22%2C%22sort%22%3A%22asc%22%7D%5D`,
     )
 
     expect(parseEventsFilterModel(params)).toEqual({})
@@ -235,9 +264,8 @@ describe('EventsPage grid type filter', () => {
       emptyValue: '—',
       isDeleting: false,
       isUpdating: false,
-      pinnedEventIds: new Set(),
       onDelete: () => {},
-      onTogglePin: () => {},
+      onOpenDetails: () => {},
       types: [],
       onCreateType: () => {},
       isCreatingType: false,
@@ -274,22 +302,25 @@ describe('EventsPage grid type filter', () => {
     }
     const codec = eventsGridStateCodec.savedView
 
-    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))))).toEqual(view)
+    expect(codec.parse(JSON.parse(JSON.stringify(codec.serialize(view))), 1)).toEqual(view)
   })
 
   it('rejects a malformed saved-view payload and drops unknown filters, sorts and columns', () => {
     const codec = eventsGridStateCodec.savedView
 
-    expect(codec.parse(null)).toBeNull()
-    expect(codec.parse([])).toBeNull()
-    expect(codec.parse({ filters: { quick: '', from: '' } })).toBeNull()
+    expect(codec.parse(null, 1)).toBeNull()
+    expect(codec.parse([], 1)).toBeNull()
+    expect(codec.parse({ filters: { quick: '', from: '' } }, 1)).toBeNull()
     expect(
-      codec.parse({
-        filters: { quick: '', from: '', to: '', grid: { unknown: { filter: 1 } } },
-        sort: [{ colId: 'unknown', sort: 'asc' }],
-        columns: [{ colId: 'unknown', width: 10 }],
-      }),
-    ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [], columns: [] })
+      codec.parse(
+        {
+          filters: { quick: '', from: '', to: '', grid: { unknown: { filter: 1 } } },
+          sort: [{ colId: 'unknown', sort: 'asc' }],
+          columns: [{ colId: 'unknown', width: 10 }],
+        },
+        1,
+      ),
+    ).toEqual({ filters: { quick: '', from: '', to: '', grid: {} }, sort: [] })
   })
 })
 

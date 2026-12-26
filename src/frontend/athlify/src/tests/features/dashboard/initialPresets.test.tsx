@@ -1,40 +1,49 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { dashboardViewCodec } from '../../../features/dashboard/dashboardPreferences'
+import { defaultDashboardExtra } from '../../../features/dashboard/dashboardPreferences'
+import { defaultDashboardColumns } from '../../../features/dashboard/dashboardTableColumns'
+import { dashboardViewCodec } from '../../../features/dashboard/dashboardViewCodec'
 import { useDashboardPageState } from '../../../features/dashboard/useDashboardPageState'
-import type { Grouping } from '../../../lib/aggregate'
-import { periods, type Period } from '../../../lib/period'
-
-/** The payloads the backend stores for a new user (`InitialSavedViews.cs`). */
-const initialPayloads: { period: Period; grouping: Grouping; search: string }[] = [
-  { period: '42d', grouping: 'day', search: 'period=42d&group=day' },
-  { period: 'ytd', grouping: 'week', search: 'period=ytd&group=week' },
-  { period: 'firstHalf', grouping: 'week', search: 'period=firstHalf&group=week' },
-  { period: 'secondHalf', grouping: 'week', search: 'period=secondHalf&group=week' },
-  { period: 'fullYear', grouping: 'month', search: 'period=fullYear&group=month' },
-  { period: 'all', grouping: 'year', search: 'period=all&group=year' },
-]
+import { dashboardViewMatches } from '../../../features/dashboard/useDashboardViews'
+import { periods } from '../../../lib/period'
+/** The presets the backend stores for a new user; its test compares `InitialSavedViews.cs` with it. */
+import initialPresets from './initialPresets.fixture.json'
 
 describe('initial Dashboard presets', () => {
   it('cover every period', () => {
-    expect(initialPayloads.map(({ period }) => period)).toEqual([...periods])
+    expect(initialPresets.map(({ data }) => data.filters.period)).toEqual([...periods])
   })
 
-  it.each(initialPayloads)(
-    '$period is a valid payload that selects its period',
-    ({ period, grouping, search }) => {
-      expect(dashboardViewCodec.parse({ search })).toEqual({ search })
+  it.each(initialPresets)('$germanName is read and written unchanged', ({ data }) => {
+    const view = dashboardViewCodec.parse(data, dashboardViewCodec.version)
 
-      const wrapper = ({ children }: { children: ReactNode }) => (
-        <MemoryRouter initialEntries={[`/?${search}`]}>{children}</MemoryRouter>
-      )
-      const { result } = renderHook(() => useDashboardPageState(), { wrapper })
+    expect(view).not.toBeNull()
+    expect(dashboardViewCodec.serialize(view!)).toEqual(data)
+    expect(view?.columns).toEqual(defaultDashboardColumns)
+    expect(view?.extra).toEqual(defaultDashboardExtra)
+  })
 
-      expect(result.current.period).toBe(period)
-      expect(result.current.grouping).toBe(grouping)
-      expect(result.current.search).toBe(search)
-    },
-  )
+  it.each(initialPresets)('$germanName is not changed once the page shows it', ({ data }) => {
+    const view = dashboardViewCodec.parse(data, dashboardViewCodec.version)!
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MemoryRouter>{children}</MemoryRouter>
+    )
+    const { result } = renderHook(() => useDashboardPageState(), { wrapper })
+
+    act(() => result.current.applyFilters(view.filters, view.sort ?? []))
+
+    const { viewFilters, sort } = result.current
+    expect(viewFilters).toEqual(view.filters)
+    expect(sort).toEqual(view.sort)
+    expect(
+      dashboardViewMatches(view, {
+        filters: viewFilters,
+        sort,
+        columns: [...defaultDashboardColumns],
+        extra: defaultDashboardExtra,
+      }),
+    ).toBe(true)
+  })
 })

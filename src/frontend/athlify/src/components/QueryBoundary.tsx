@@ -10,6 +10,8 @@ interface QueryBoundaryProps {
   errorMessage?: string
   /** Replaces the error state with its retry, for an optional part of a page; `null` shows nothing. */
   errorFallback?: ReactNode
+  /** Wraps the error state, for a part that brings its own surface such as a dialog. */
+  errorFrame?: (errorState: ReactNode) => ReactNode
 }
 
 interface ErrorBoundaryProps {
@@ -17,6 +19,7 @@ interface ErrorBoundaryProps {
   onRetry: () => void
   errorMessage?: string
   errorFallback?: ReactNode
+  errorFrame?: (errorState: ReactNode) => ReactNode
 }
 
 class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
@@ -38,7 +41,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
   render() {
     if (this.state.failed) {
       if (this.props.errorFallback !== undefined) return this.props.errorFallback
-      return <PageErrorState message={this.props.errorMessage} onRetry={this.retry} />
+      const errorState = <PageErrorState message={this.props.errorMessage} onRetry={this.retry} />
+      return this.props.errorFrame ? this.props.errorFrame(errorState) : errorState
     }
     return this.props.children
   }
@@ -54,9 +58,15 @@ export function QueryBoundary({
   fallback,
   errorMessage,
   errorFallback,
+  errorFrame,
 }: QueryBoundaryProps) {
   return (
-    <ErrorBoundary onRetry={onRetry} errorMessage={errorMessage} errorFallback={errorFallback}>
+    <ErrorBoundary
+      onRetry={onRetry}
+      errorMessage={errorMessage}
+      errorFallback={errorFallback}
+      errorFrame={errorFrame}
+    >
       <Suspense fallback={fallback === undefined ? <LoadingIndicator /> : fallback}>
         {children}
       </Suspense>

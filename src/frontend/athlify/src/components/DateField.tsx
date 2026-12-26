@@ -4,12 +4,12 @@ import {
   Input,
   InputGroup,
   parseDate as toCalendarDate,
-  Portal,
 } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarDays } from 'react-icons/lu'
+import { LuCalendar } from 'react-icons/lu'
 import { localeFor } from '../i18n/useFormat'
 import { formatDate, parseDate } from '../lib/dates'
+import { OVER_FIELD } from '../lib/floating'
 
 interface DateFieldProps {
   /** `DD.MM.YYYY`, empty when no date is chosen, or the typed text while it is not a date. */
@@ -18,54 +18,21 @@ interface DateFieldProps {
   /** Accessible name of the text field. */
   label: string
   invalid?: boolean
-  /** In a dialog the calendar must stay inside its focus trap, so it is not portalled. */
-  portalled?: boolean
-  /** For a field in a scrolling container: the calendar floats above it instead of being cut off. */
-  floating?: boolean
+  /** The last day the calendar offers. */
+  max?: Date
 }
 
 type DateParts = { year: number; month: number; day: number }
 
 const toDate = (value: DateParts) => new Date(value.year, value.month - 1, value.day)
 
-/**
- * A date as `DD.MM.YYYY` with a calendar. The text field is a plain controlled input: typed text
- * reaches the form as it is, valid text is normalised when the field is left (`1.2.25` becomes
- * `01.02.2025`) and invalid text stays, so the form's validation reports it. The calendar only
- * writes a picked day; it follows the UI language and starts the week on Monday.
- */
-export function DateField({
-  value,
-  onChange,
-  label,
-  invalid,
-  portalled = true,
-  floating = false,
-}: DateFieldProps) {
+export function DateField({ value, onChange, label, invalid, max }: DateFieldProps) {
   const { t, i18n } = useTranslation()
   const date = parseDate(value)
-  const content = (
-    <DatePicker.Positioner>
-      <DatePicker.Content>
-        <DatePicker.View view="day">
-          <DatePicker.Header />
-          <DatePicker.DayTable />
-        </DatePicker.View>
-        <DatePicker.View view="month">
-          <DatePicker.Header />
-          <DatePicker.MonthTable />
-        </DatePicker.View>
-        <DatePicker.View view="year">
-          <DatePicker.Header />
-          <DatePicker.YearTable />
-        </DatePicker.View>
-      </DatePicker.Content>
-    </DatePicker.Positioner>
-  )
-
   return (
     <DatePicker.Root
       value={date ? [toCalendarDate(date)] : []}
+      max={max && toCalendarDate(max)}
       onValueChange={(details) => {
         const [next] = details.value
         if (next) onChange(formatDate(toDate(next)))
@@ -76,10 +43,7 @@ export function DateField({
       lazyMount
       unmountOnExit
       invalid={invalid}
-      positioning={{
-        placement: 'bottom-start',
-        ...(floating && { strategy: 'fixed', overlap: true }),
-      }}
+      positioning={{ placement: 'bottom-start', ...OVER_FIELD }}
     >
       {/* The picker's own input would replace unreadable text with another date on blur. */}
       <DatePicker.Control>
@@ -87,7 +51,7 @@ export function DateField({
           endElement={
             <DatePicker.Trigger asChild>
               <IconButton variant="ghost" size="xs" aria-label={t('form.openCalendar')} me="-2">
-                <LuCalendarDays />
+                <LuCalendar />
               </IconButton>
             </DatePicker.Trigger>
           }
@@ -105,7 +69,22 @@ export function DateField({
           />
         </InputGroup>
       </DatePicker.Control>
-      {portalled ? <Portal>{content}</Portal> : content}
+      <DatePicker.Positioner>
+        <DatePicker.Content>
+          <DatePicker.View view="day">
+            <DatePicker.Header />
+            <DatePicker.DayTable />
+          </DatePicker.View>
+          <DatePicker.View view="month">
+            <DatePicker.Header />
+            <DatePicker.MonthTable />
+          </DatePicker.View>
+          <DatePicker.View view="year">
+            <DatePicker.Header />
+            <DatePicker.YearTable />
+          </DatePicker.View>
+        </DatePicker.Content>
+      </DatePicker.Positioner>
     </DatePicker.Root>
   )
 }

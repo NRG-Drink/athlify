@@ -1,18 +1,11 @@
-using Athlify.Api.Domain.Gadgets;
-using Athlify.Api.Domain.Tags;
-using HotChocolate.Types.Relay;
 using Athlify.Model.Activities;
 using Athlify.Model.Bikes;
 using Athlify.Model.Gadgets;
-using Athlify.Model.Tags;
 
 namespace Athlify.Api.Domain.Activities;
 
-/// <summary>
-/// Client input for an <see cref="Activity"/>. Calculated and system fields are not part of it;
-/// <c>gadgetIds</c> and <c>tagIds</c> are complete sets.
-/// </summary>
-public record ActivityInput
+/// <summary>Client input for an <see cref="Activity"/>; gadget and tag ids are complete sets.</summary>
+public sealed record ActivityInput
 {
     public DateTime Date { get; set; }
 

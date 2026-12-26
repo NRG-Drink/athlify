@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { FULL_SCREEN_PARAM, keepFullScreen } from '../layouts/useTableFullScreen'
+
+const NO_PARAMS: readonly string[] = []
 
 function readSearch(storageKey: string): string {
   try {
@@ -33,23 +36,30 @@ function withoutParams(params: URLSearchParams, ignored: readonly string[]): str
  */
 export function useRememberedSearch(
   storageKey: string,
-  ignoredParams: readonly string[] = [],
+  ignoredParams: readonly string[] = NO_PARAMS,
 ): boolean {
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.toString()
-  const remembered = withoutParams(searchParams, ignoredParams)
-  const [restoring, setRestoring] = useState(() => search === '' && readSearch(storageKey) !== '')
+  const neverRemembered = [...ignoredParams, FULL_SCREEN_PARAM]
+  const remembered = withoutParams(searchParams, neverRemembered)
+  const own = withoutParams(searchParams, [FULL_SCREEN_PARAM])
+  const readRemembered = () =>
+    withoutParams(new URLSearchParams(readSearch(storageKey)), neverRemembered)
+  const [restoring, setRestoring] = useState(() => own === '' && readRemembered() !== '')
+  const toRestore = restoring ? readRemembered() : ''
 
-  const restored = restoring && search !== ''
+  const restored = restoring && own !== ''
   if (restored) setRestoring(false)
 
   useEffect(() => {
     if (restoring && !restored) {
-      setSearchParams(new URLSearchParams(readSearch(storageKey)), { replace: true })
+      setSearchParams(keepFullScreen(new URLSearchParams(search), new URLSearchParams(toRestore)), {
+        replace: true,
+      })
     } else if (!restoring) {
       writeSearch(storageKey, remembered)
     }
-  }, [restoring, restored, remembered, storageKey, setSearchParams])
+  }, [restoring, restored, remembered, search, toRestore, storageKey, setSearchParams])
 
   return !restoring
 }

@@ -2,6 +2,7 @@ import { Box, SimpleGrid, Stack } from '@chakra-ui/react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { useFetchKey } from '../../relay/useFetchKey'
 import {
   alignBuckets,
@@ -9,14 +10,17 @@ import {
   type CompareSide,
   type ValueDomains,
 } from './dashboardCompare'
-import { DashboardFilters } from './DashboardFilters'
+import { DashboardViewBar } from './DashboardViewBar'
 import { DashboardPanel } from './DashboardPanel'
-import { useDashboardPreferences, useDashboardViews } from './dashboardPreferences'
+import { useDashboardPreferences } from './dashboardPreferences'
 import { buildChartSeries } from './dashboardSeries'
 import { useBucketLabels } from './useBucketLabels'
 import { useDashboardPageState } from './useDashboardPageState'
 import { useDashboardRange } from './useDashboardRange'
+import { useDashboardDisplay } from './useDashboardDisplay'
+import { neededBodyStatsFields } from './neededBodyStatsFields'
 import { useDashboardFilterOptions } from './useDashboardFilterOptions'
+import { useDashboardViews } from './useDashboardViews'
 import { useTableSync } from './useTableSync'
 
 /**
@@ -31,10 +35,16 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
   const options = useDashboardFilterOptions()
   const state = useDashboardPageState(options.known)
   const { preferences, updatePreferences } = useDashboardPreferences()
-  const savedViews = useDashboardViews(state.search, state.applySearch, options.known)
+  const { fullScreen } = useTableFullScreen()
+  const display = useDashboardDisplay()
+  const savedViews = useDashboardViews(state, display, options.known)
   const shared = {
     filters: state.filters,
     grouping: state.grouping,
+    bodyFields: neededBodyStatsFields(
+      display.extra.charts,
+      fullScreen || preferences.cardsOpen.table ? display.columns : [],
+    ),
     refreshKey,
     labels,
   }
@@ -79,7 +89,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
     () =>
       comparing
         ? Object.fromEntries(
-            preferences.charts.map((chart) => [
+            display.extra.charts.map((chart) => [
               chart.id,
               sharedDomainsByUnit(
                 buildChartSeries(chart, mainView, (key) => t(key)),
@@ -88,7 +98,7 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
             ]),
           )
         : {},
-    [comparing, preferences.charts, mainView, comparisonView, t],
+    [comparing, display.extra.charts, mainView, comparisonView, t],
   )
   const tableSync = useTableSync()
   const compareA = {
@@ -111,10 +121,14 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       result={main}
       preferences={preferences}
       onPreferencesChange={updatePreferences}
+      display={display}
+      sort={state.sort}
+      onSortChange={state.setSort}
       activeKey={activeKeyOf('main')}
       onActiveKeyChange={changeMainKey}
       compare={comparing ? compareA : undefined}
       layout={state.layout}
+      tableOnly={fullScreen}
     />
   )
   const comparisonPanel = (
@@ -122,38 +136,49 @@ function DashboardContent({ refreshKey }: { refreshKey: number }) {
       result={comparison}
       preferences={preferences}
       onPreferencesChange={updatePreferences}
+      display={display}
+      sort={state.sort}
+      onSortChange={state.setSort}
       activeKey={activeKeyOf('comparison')}
       onActiveKeyChange={changeComparisonKey}
       compare={compareB}
       layout={state.layout}
+      tableOnly={fullScreen}
     />
   )
 
   return (
-    <Stack gap="6">
-      <DashboardFilters
+    <Stack gap="4">
+      <DashboardViewBar
         state={state}
         types={options.types}
         tags={options.tags}
         views={savedViews}
-        open={preferences.controlsOpen}
-        onOpenChange={(controlsOpen) => updatePreferences({ controlsOpen })}
       />
 
-      {comparing && state.layout === 'columns' && (
-        <SimpleGrid columns={{ base: 1, lg: 2 }} gap="6" {...wideProps}>
-          {comparisonPanel}
+      {fullScreen ? (
+        <SimpleGrid columns={{ base: 1, lg: comparing ? 2 : 1 }} gap="6">
+          {comparing && comparisonPanel}
           {mainPanel}
         </SimpleGrid>
+      ) : (
+        <>
+          {comparing && state.layout === 'columns' && (
+            <SimpleGrid columns={{ base: 1, lg: 2 }} gap="6" {...wideProps}>
+              {comparisonPanel}
+              {mainPanel}
+            </SimpleGrid>
+          )}
+          {comparing && state.layout === 'rows' && (
+            <Stack gap="6" {...wideProps}>
+              {mainPanel}
+              {comparisonPanel}
+            </Stack>
+          )}
+          {!comparing && state.layout === 'rows' && <Box {...wideProps}>{mainPanel}</Box>}
+          {!comparing && state.layout === 'columns' && mainPanel}
+        </>
       )}
-      {comparing && state.layout === 'rows' && (
-        <Stack gap="6" {...wideProps}>
-          {mainPanel}
-          {comparisonPanel}
-        </Stack>
-      )}
-      {!comparing && state.layout === 'rows' && <Box {...wideProps}>{mainPanel}</Box>}
-      {!comparing && state.layout === 'columns' && mainPanel}
     </Stack>
   )
 }
@@ -163,7 +188,7 @@ export function DashboardPage() {
   const [refreshKey] = useFetchKey()
 
   return (
-    <Page title={t('nav.dashboard')}>
+    <Page title={t('nav.dashboard')} hideTitle>
       <DashboardContent refreshKey={refreshKey} />
     </Page>
   )

@@ -3,7 +3,7 @@ using Athlify.Model.Common;
 namespace Athlify.Model.Wahoo;
 
 /// <summary>The Wahoo developer app a user registered and entered in Settings.</summary>
-public class WahooCredentials : Entity, IOwned
+public sealed class WahooCredentials : Entity, IOwned
 {
     public const int MaxLength = 200;
 

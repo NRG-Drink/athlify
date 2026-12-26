@@ -1,0 +1,130 @@
+---
+title: Install with Docker
+description: Run your own Athlify server with Docker Compose, from an empty folder to the first administrator.
+sidebar:
+  label: Install with Docker
+  order: 1
+---
+
+import ShellTabs from '../../../components/ShellTabs.astro'
+import Ui from '../../../components/Ui.astro'
+import ServerFile from '../../../components/ServerFile.astro'
+
+Athlify runs on your own computer or server. You need about ten minutes and some practice with a
+terminal. Riders who only use Athlify can skip this section.
+
+## Before you start
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. Docker Desktop
+for Windows and macOS already contains it. The image is made for x86-64 processors (AMD64).
+
+## 1. Create a folder with two files
+
+Create an empty folder and download [docker-compose.yaml](/athlify/docker-compose.yaml) into it. This is
+what it contains:
+
+<details>
+<summary>Show the file</summary>
+
+<ServerFile name="docker-compose.yaml" />
+
+</details>
+
+Next to it, create a file named `.env` with two secrets:
+
+```dotenv title=".env"
+POSTGRES_PASSWORD=
+JWT_SIGNING_KEY=
+```
+
+- `POSTGRES_PASSWORD` protects the database. Choose a long password of letters and digits. You never
+  type it again.
+- `JWT_SIGNING_KEY` protects the sign-in. It needs at least 32 random characters.
+
+This prints a good value for the key. On Windows, choose PowerShell:
+
+<ShellTabs>
+<Fragment slot="bash">
+
+```bash
+openssl rand -base64 48
+```
+
+</Fragment>
+<Fragment slot="powershell">
+
+```powershell
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+</Fragment>
+</ShellTabs>
+
+:::caution
+Keep the file `.env` private, and keep a copy in a safe place. Set the database password **before** the
+first start: changing it here later locks Athlify out of its database.
+:::
+
+## 2. Start Athlify
+
+In the folder, run:
+
+```shell
+docker compose up -d --wait
+```
+
+The first start downloads the images. When the command ends without an error, Athlify is running.
+
+## 3. Create the first administrator
+
+A new server has no users. To make sure that only you can create the first one, Athlify writes a setup
+token to its log.
+
+1. Show the log:
+
+   ```shell
+   docker compose logs app
+   ```
+
+2. Copy the token from the line that says "setup token".
+3. Open `http://localhost:8080` in the browser of the same computer. The page is in German at first.
+4. Enter the token as <Ui k="auth.setup.token.label" germanFirst />, then your name, a username and a
+   password.
+5. Select <Ui k="auth.setup.submit" germanFirst /> and sign in.
+
+This works only once. Your account is an administrator and also a normal account for your own rides.
+
+## What next
+
+- [HTTPS and other devices](/athlify/host/https/): until then, only this computer can open Athlify.
+- [Update and back up](/athlify/host/update-and-backup/): do the first backup before you need it.
+- [Switch on Wahoo](/athlify/host/wahoo/): optional.
+- [Manage users](/athlify/settings/manage-users/): add your family or friends.
+
+All other settings are in the
+[configuration reference](https://github.com/NRG-Drink/athlify/blob/main/docs/CONFIGURATION.md).
+
+## Common questions
+
+### Port 8080 is already in use. What can I do?
+
+Add `WEB_PORT=8081` to the file `.env`, start again, and open `http://localhost:8081`.
+
+### The setup token is not accepted.
+
+It changes with every start. Use the last one in the log.
+
+### I see no setup token in the log.
+
+An administrator exists already. Sign in instead.
+
+### Athlify does not start. Where do I look?
+
+`docker compose ps` shows what is running, and `docker compose logs app` says why Athlify stopped. A
+message about `JWT_SIGNING_KEY` or the signing key means that the value in `.env` is missing or too short.
+
+### How do I stop it?
+
+`docker compose down` stops Athlify and keeps your data. **Never add `-v`**: that deletes the database.

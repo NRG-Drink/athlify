@@ -1,5 +1,5 @@
-using Athlify.Api.Domain.Common;
-using HotChocolate.Types.Relay;
+using Athlify.Api.Domain.Equipment;
+using Athlify.Api.Domain.Images;
 using Athlify.Model.Gadgets;
 
 namespace Athlify.Api.Domain.Gadgets;
@@ -24,7 +24,6 @@ public static partial class GadgetObjectType
         CancellationToken cancellationToken)
         => (await totals.LoadRequiredAsync(EquipmentKey.Of(gadget), cancellationToken)).Distance;
 
-    /// <summary>The moving time of the linked activities in seconds.</summary>
     public static async Task<int> GetTotalTimeAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
         EquipmentTotalsDataLoader totals,
@@ -34,6 +33,6 @@ public static partial class GadgetObjectType
     public static Task<bool> GetHasPhotoAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
         GadgetPhotoPresenceDataLoader photos,
-        CancellationToken cancellationToken) =>
-        photos.LoadRequiredAsync(gadget.Id, cancellationToken);
+        CancellationToken cancellationToken)
+        => photos.LoadRequiredAsync(gadget.Id, cancellationToken);
 }

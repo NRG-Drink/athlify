@@ -1,20 +1,17 @@
-using Athlify.Model.Database;
 using Athlify.Model.Activities;
 using Athlify.Model.Common;
+using Athlify.Model.Database;
 using Athlify.Model.Events;
 using Athlify.Model.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Model.Tags;
 
-/// <summary>
-/// The tags, activity types and Event types every new user starts with, copied into their own rows in their language. Adding
-/// them again only fills the gaps: types are recognized by their key, tags by their name.
-/// </summary>
+/// <summary>Tags, activity types and Event types every new user starts with.</summary>
 public sealed class InitialTagsAndTypes
 {
     /// <summary>An activity type of the initial set.</summary>
-    public sealed record InitialType(string Key, string GermanName, string EnglishName);
+    public sealed record InitialType(string Key, string GermanName, string EnglishName, TagColor Color);
 
     /// <summary>An Event type of the initial set.</summary>
     public sealed record InitialEventType(string Key, string GermanName, string EnglishName, TagColor Color);
@@ -24,10 +21,10 @@ public sealed class InitialTagsAndTypes
 
     public IReadOnlyList<InitialType> Types { get; } =
     [
-        new(ActivityType.RoadKey, "Strasse", "Road"),
-        new(ActivityType.MountainKey, "Mountainbike", "Mountain"),
-        new(ActivityType.GravelKey, "Gravel", "Gravel"),
-        new(ActivityType.IndoorKey, "Indoor", "Indoor"),
+        new(ActivityType.RoadKey, "Strasse", "Road", TagColor.Blue),
+        new(ActivityType.MountainKey, "Mountainbike", "Mountain", TagColor.Green),
+        new(ActivityType.GravelKey, "Gravel", "Gravel", TagColor.Orange),
+        new(ActivityType.IndoorKey, "Indoor", "Indoor", TagColor.Purple),
     ];
 
     public IReadOnlyList<InitialEventType> EventTypes { get; } =
@@ -51,7 +48,6 @@ public sealed class InitialTagsAndTypes
         new("Urlaub", "Vacation"),
     ];
 
-    /// <summary>Adds what the user lacks to the context; the caller saves. Existing entries stay as they are.</summary>
     public async Task AddMissingAsync(
         AthlifyDbContext db,
         int userId,
@@ -72,7 +68,7 @@ public sealed class InitialTagsAndTypes
                 continue;
             }
 
-            var type = new ActivityType { UserId = userId, SystemKey = initial.Key };
+            var type = new ActivityType { UserId = userId, SystemKey = initial.Key, Color = initial.Color };
             type.Rename(name);
             db.ActivityTypes.Add(type);
         }
@@ -115,6 +111,6 @@ public sealed class InitialTagsAndTypes
         }
     }
 
-    private string Name(Language language, string german, string english) =>
-        language == Language.En ? english : german;
+    private string Name(Language language, string german, string english)
+        => language == Language.En ? english : german;
 }

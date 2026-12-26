@@ -2,19 +2,18 @@ using Athlify.Model.Activities;
 using Athlify.Model.Common;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
-using Athlify.Model.Tags;
 
 namespace Athlify.Model.Bikes;
 
 /// <summary>A bicycle in the Garage.</summary>
-public class Bike : Equipment
+public sealed class Bike : Equipment
 {
     /// <summary>Gadgets mounted on this bicycle; edited from the gadget.</summary>
     public ICollection<Gadget> Gadgets { get; set; } = [];
 
-    // Only used to clear the bicycle on its activities when it is deleted.
+    /// <summary>Used to clear the bicycle on its activities when it is deleted.</summary>
     public ICollection<Activity> Activities { get; set; } = [];
 
-    // Only used to clear the bicycle on its events when it is deleted.
+    /// <summary>Used to clear the bicycle on its Events when it is deleted.</summary>
     public ICollection<Event> Events { get; set; } = [];
 }

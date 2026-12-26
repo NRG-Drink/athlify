@@ -4,41 +4,7 @@ using Athlify.Model.Activities;
 
 namespace Athlify.Api.Domain.Wahoo;
 
-/// <summary>A Wahoo ride translated into the values of an activity.</summary>
-public sealed record WahooRide(
-    long WorkoutId,
-    DateTime Date,
-    string TypeKey,
-    int Time,
-    int? ElapsedTime,
-    double Distance,
-    double? ElevationGain,
-    int? HeartRateAverage,
-    double? Tss,
-    string? Name,
-    string? TimeZone);
-
-/// <summary>A manual activity a Wahoo ride may be the same as.</summary>
-public sealed record WahooCandidate(int ActivityId, DateTime Date, int Time, double Distance);
-
-/// <summary>
-/// A ride that looks like a manual activity. <c>Preselected</c> is true when the match is close enough to suggest
-/// linking.
-/// </summary>
-public sealed record WahooDuplicate(WahooRide Ride, WahooCandidate Activity, bool Preselected);
-
-/// <summary>
-/// What a synchronization would do: rides to import, rides to decide and the number of unusable ones.
-/// </summary>
-public sealed record WahooImportPlan(
-    IReadOnlyList<WahooRide> NewRides,
-    IReadOnlyList<WahooDuplicate> Duplicates,
-    int SkippedCount)
-{
-    public bool IsEmpty => NewRides.Count == 0 && Duplicates.Count == 0;
-}
-
-/// <summary>Translates Wahoo workouts into activity values and finds likely duplicates. Reads and writes nothing.</summary>
+/// <summary>Maps Wahoo workouts to activities and finds duplicates.</summary>
 public sealed class WahooImportPlanner
 {
     private static readonly IReadOnlyDictionary<int, string> TypeKeys = new Dictionary<int, string>
@@ -103,16 +69,16 @@ public sealed class WahooImportPlanner
 
     private WahooRide? ToRide(WahooWorkout workout, WahooWorkoutSummary summary, string typeKey, DateTime now)
     {
-        var date = UtcDateTime.Normalize(workout.Starts);
+        var date = workout.Starts.ToUtc();
         if (RoundedPositive(summary.MovingSeconds) is not { } time
-            || date > now.AddDays(UtcDateTime.FutureToleranceDays))
+            || date > now.AddDays(UtcDateTimeExtensions.FutureToleranceDays))
         {
             return null;
         }
 
         var elapsed = RoundedPositive(summary.ElapsedSeconds);
         var heartRate = RoundedPositive(summary.HeartRateAverage);
-        var name = Text.OrNull(workout.Name);
+        var name = workout.Name.TrimToNull();
         return new WahooRide(
             workout.Id,
             date,
@@ -129,8 +95,8 @@ public sealed class WahooImportPlanner
             summary.TimeZone);
     }
 
-    private int? RoundedPositive(double? value) =>
-        value is >= 0.5 and <= int.MaxValue ? (int)Math.Round(value.Value, MidpointRounding.AwayFromZero) : null;
+    private int? RoundedPositive(double? value)
+        => value is >= 0.5 and <= int.MaxValue ? (int)Math.Round(value.Value, MidpointRounding.AwayFromZero) : null;
 
     private List<WahooDuplicate> Match(IReadOnlyList<WahooRide> rides, IReadOnlyList<WahooCandidate> candidates)
     {
@@ -168,13 +134,13 @@ public sealed class WahooImportPlanner
         return duplicates;
     }
 
-    private bool IsPossibleMatch(WahooRide ride, WahooCandidate candidate) =>
-        (ride.Date - candidate.Date).Duration() <= MatchWindow
+    private bool IsPossibleMatch(WahooRide ride, WahooCandidate candidate)
+        => (ride.Date - candidate.Date).Duration() <= MatchWindow
         && (Math.Abs(ride.Distance - candidate.Distance) <= Math.Max(ride.Distance * MatchShare, MatchMinimumKilometers)
             || Math.Abs(ride.Time - candidate.Time) <= Math.Max(ride.Time * MatchShare, MatchMinimumSeconds));
 
-    private bool IsCloseMatch(WahooRide ride, WahooCandidate candidate) =>
-        LocalDay(ride.Date, ride.TimeZone) == LocalDay(candidate.Date, ride.TimeZone)
+    private bool IsCloseMatch(WahooRide ride, WahooCandidate candidate)
+        => LocalDay(ride.Date, ride.TimeZone) == LocalDay(candidate.Date, ride.TimeZone)
         && Math.Abs(ride.Distance - candidate.Distance) <= ride.Distance * PreselectDistanceShare
         && Math.Abs(ride.Time - candidate.Time) <= ride.Time * PreselectTimeShare;
 
@@ -183,6 +149,6 @@ public sealed class WahooImportPlanner
         var zone = timeZone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var found)
             ? found
             : TimeZoneInfo.Utc;
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(UtcDateTime.Normalize(utc), zone));
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc.ToUtc(), zone));
     }
 }

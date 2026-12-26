@@ -1,0 +1,41 @@
+---
+title: Tables, filters and views
+description: What you can do in the tables for activities, body values and events, in one overview.
+sidebar:
+  label: Overview
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Activities, Body-Stats and Events are tables, and they work the same way. Learn it once and you
+know all three.
+
+![The Activities page with the saved views and the filters above the table](../../../assets/screenshots/activities-filters.png)
+
+## From top to bottom
+
+1. **The views line** holds your saved views. Select one to use it.
+2. **The filter line** has <Ui k="pageControls.from" />, <Ui k="pageControls.to" /> and a quick search,
+   and the buttons for columns and for adding a row. On a phone, open <Ui k="viewBar.filter" /> and
+   <Ui k="viewBar.display" />.
+3. **The line above the table** shows how many rows match.
+4. **The column header** sorts when you select its name. The icon next to it opens a filter. Point
+   at the name to read what the column means.
+5. **The rows** are changed directly in their cells. The icons at the start show a row as a form or
+   delete it.
+
+## What you can do here
+
+- [Edit in the table](/athlify/tables/edit/): change values, with mouse or keyboard.
+- [Find, filter and sort](/athlify/tables/find/): get from hundreds of rows to the right ones.
+- [Columns and full screen](/athlify/tables/columns/): show what you need.
+- [Saved views](/athlify/tables/saved-views/): keep a set of filters and columns.
+
+## Good to know
+
+- **A table starts with the last 7 days.** Change <Ui k="pageControls.from" /> to see older rows.
+- The table loads more rows while you scroll.
+- A dash means that there is no value. It does not mean zero.
+- The table on the Dashboard is simpler: you can sort it and choose its columns, but not edit or
+  filter it.

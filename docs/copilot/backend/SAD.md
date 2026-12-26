@@ -24,7 +24,7 @@ owner-scoped data access are implemented; analytics remain a future module.
 | Layer | Technology | Rationale |
 | --- | --- | --- |
 | Frontend | React, TypeScript, Vite and Relay | The frontend calls this API |
-| Backend | ASP.NET Core (.NET 10) with Hot Chocolate GraphQL 16.6 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
+| Backend | ASP.NET Core (.NET 11) with Hot Chocolate GraphQL 16.8 | API style proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md) |
 | Database | PostgreSQL through EF Core 10 and Npgsql (Aspire); EF Core InMemory and SQLite in tests | Schema through EF Core migrations, applied at startup by default (`Database:AutoMigrate` is on unless set to `false`) ([ADR-011](adr/ADR-011-ef-core-migrations.md)) |
 | Tests | TUnit 1.x with `TUnit.AspNetCore` | Endpoint tests against `/graphql`; see [Test hosts](#test-hosts) |
 | Auth | Backend-owned authentication and authorization; ownership through EF Core query filters ([ADR-009](../adr/ADR-009-ownership-query-filters.md)) | Development also provisions local users |
@@ -50,10 +50,14 @@ src/backend/
 ├── Athlify.slnx                    # solution (model, API, seed tool, tests)
 ├── dotnet-tools.json               # pinned dotnet-ef tool
 ├── Athlify.Api/
-│   ├── Program.cs                  # DI, DbContext (not pooled), GraphQL, cost limits, migrate/provision
-│   ├── Database/                   # DatabaseSchema: whether the database matches the migrations
+│   ├── Program.cs                  # only calls the Add…/Use…/Map… extension methods below
+│   ├── Database/                   # DbContext (not pooled), DatabaseOptions, startup migration, DatabaseSchema
+│   ├── Hosting/                    # exception handler with problem details, GraphQL server and limits, frontend dev CORS, health endpoints, search engine blocking
 │   ├── Domain/
-│   │   ├── Common/                 # DomainErrors, the DomainException error filter, ValidationErrors, Projection
+│   │   ├── DomainServiceExtensions.cs  # calls each area's <X>ServiceExtensions
+│   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, UserLists, extensions
+│   │   ├── Equipment/              # shared by bicycles and gadgets: EquipmentCrud, validation, totals (ADR-023)
+│   │   ├── Images/                 # all image code: bicycle and gadget photo endpoints, upload checks, presence loaders (issue #345)
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
@@ -67,8 +71,16 @@ src/backend/
 └── Athlify.Seed.Tests/             # TUnit tests of the seed tool on SQLite
 ```
 
-- Target framework: `net10.0`, with nullable reference types and implicit
+- Target framework: `net11.0`, with nullable reference types and implicit
   usings enabled.
+- Configuration: every section has an options class with a `SectionName`
+  constant (`DatabaseOptions`, `JwtOptions`, `SignInLimitOptions`,
+  `PasswordPolicyOptions`, `WahooOptions`, `DevelopmentUserOptions`),
+  registered with `AddOptions<T>().BindConfiguration(T.SectionName)`,
+  validated at start where it has rules, and read through `IOptions<T>`. The
+  only value read directly is the `POSTGRES_PASSWORD` environment variable,
+  which Docker Compose shares with the database container
+  (`Database/DatabaseServiceExtensions.cs`).
 - Hot Chocolate source generation: `[QueryType]` / `[MutationType]` static
   partial classes are registered through `AddTypes()`, which is generated
   from `[assembly: Module("Types")]`.
@@ -85,12 +97,11 @@ src/backend/
   attributes except `[ID]` on `Entity.Id`. The **input** (`XInput`) is the only write model. How the API
   shows an entity (Relay node, hidden fields, filters) is configured in its
   `XObjectType` class. Output DTOs are only added where the data is not an
-  entity, such as the future Dashboard results. One file per task:
-  `X.cs` (entity, in `Athlify.Model`), `XInput.cs`, `XValidation.cs`, `XObjectType.cs`, and the
-  resolvers (`XQueries.cs`, `XMutations.cs`, `XNode.cs`, or one `XResolvers.cs`
-  while it stays short). Bicycles and gadgets share the unmapped `Equipment`
+  entity, such as the future Dashboard results. Every file holds one type, and
+  each area uses the same file name suffixes, described in
+  [`CODE-STRUCTURE.md`](CODE-STRUCTURE.md). Bicycles and gadgets share the unmapped `Equipment`
   base, the GraphQL interface `Equipment`, `EquipmentCrud` and
-  `EquipmentDistanceDataLoader`
+  `EquipmentTotalsDataLoader`
   ([ADR-023](../adr/ADR-023-equipment-as-shared-abstraction.md)).
 - Ownership: `AthlifyDbContext` hides other users' records with the named
   query filter `Owner` and assigns new records to the signed-in user. The user
@@ -124,7 +135,7 @@ src/backend/
     records are then loaded with the GraphQL selection. It puts the page's
     progress into the DataLoader's cache, so it is not calculated twice.
   - Loading: class-based GreenDonut DataLoaders, keyed by bicycle, gadget and
-    cycle id and registered in `Program.cs`, batch each field type for a
+    cycle id and registered in `Hosting/GraphQLServiceExtensions.cs`, batch each field type for a
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
     it never shares the request context with sibling root fields; the owner
     filter still applies through `ICurrentUser`.
@@ -146,7 +157,7 @@ src/backend/
   cascading foreign key.
 - `GadgetPhoto` mirrors `BikePhoto` (keyed by `GadgetId`, `Gadget.hasPhoto`,
   `/api/gadgets/{uid}/photo`, deleted with the gadget and the account).
-  `PhotoUploadReader` (`Domain/Common/`) holds the shared body reading, size,
+  `ImageUploadReader` (`Domain/Images/`) holds the shared body reading, size,
   type and image validation and the private image headers, so both endpoint
   sets give the same errors. Resizing, variants and metadata stripping do not
   exist for either kind: images are stored as uploaded.
@@ -184,7 +195,7 @@ src/backend/
 - Validation rejects invalid input with `VALIDATION_ERROR`, with the input
   field in `extensions.field` where one applies, a stable `extensions.rule`
   for every rule other than "required" and the limit as a further extension
-  (for example `maxLength`); `ValidationErrors` (`Domain/Common/DomainErrors.cs`)
+  (for example `maxLength`); `ValidationErrors` (`Domain/Common/ValidationErrors.cs`)
   builds these errors and validators keep their rule ids as public constants
   ([ADR-015](../adr/ADR-015-validation-error-contract.md),
   [API errors](../../concept/api-design.md)); a missing user
@@ -207,12 +218,13 @@ src/backend/
   [`SEEDING.md`](../../SEEDING.md)) inserts, clears and counts random Events, Activities (with tags; merged
   activities with hidden originals), Garage equipment (bicycles, one of them
   deactivated, gadgets and maintenance cycles; assigned to activities without a
-  bicycle) and Body-Stats for the user named by `--user`. It runs against any
+  bicycle) and Body-Stats for the user named by `--user`. The profile `help` inserts one planned
+  season instead, which every picture and example of the help site shows. It runs against any
   PostgreSQL connection, uses `AthlifyDbContext` with the target user as current
   user, skips areas that already have rows and refuses non-local hosts without
   `--force`. Its `seed`, `clear` and `status` commands and the interactive screen
   (Terminal.Gui, opened by `tui` or without a command) are two adapters over
-  `ISeedOperations`, which resolves the connection (argument, name in the
+  `SeedOperations`, which resolves the connection (argument, name in the
   untracked `appsettings.json`, environment variable, saved default), the target
   and the areas, applies `TargetGuard` and requires explicit approval for
   destructive operations.
@@ -266,7 +278,7 @@ Each area should separate domain logic, data access and presentation so that per
 - **Responsibility**: Enforce ownership, calculations, synchronization and
   domain invariants for Activities, Dashboard, Garage, Body-Stats and Events.
 - **Interfaces**: Resolvers per area plus small domain modules where rules
-  span records (for example `ActivityMerging`, `Links`).
+  span records (for example `ActivityMerging`, `LinkExtensions`).
 - **Data ownership**: Personal domain records belong to one user context.
 
 ### Persistence
@@ -320,10 +332,20 @@ fails the suite, but it does not prove a migration applies to PostgreSQL.
 - `updateSavedView` changes a Saved view by id and optionally its name in the
   same save, so a rename is not mistaken for a new view; a taken name is reported as
   `NAME_TAKEN` (also for a concurrent unique violation).
+- A Saved view has an optional `Color` (`TagColor`), changed only by
+  `setSavedViewColor`; `saveSavedView` takes it from the input for a new view.
+- A Saved view has a `Position` in the user's order of its scope, not part of
+  the schema or the payload. `savedViews` sorts by it, then by creation, so rows
+  from before the column keep their order; a new view gets the highest position
+  plus one. `reorderSavedViews` writes the positions of the listed ids and puts
+  the rest after them; unknown, repeated and foreign ids are ignored.
 - `InitialSavedViews` copies the six Initial presets into a new user's Saved
   views in the same transaction that creates the user (`createUser` and the
   development provisioner); the migration `SeedInitialDashboardViews` did so
-  once for existing users
+  once for existing users. They are written in version 2 of the Dashboard
+  payload, with the default table columns and chart;
+  `UpgradeInitialDashboardViews` rewrote the presets that were still exactly as
+  seeded and left renamed or changed ones alone
   ([ADR-019](../adr/ADR-019-initial-presets-seeded-per-user.md)).
 - The target entities and relationships are defined in the ERD in
   [`data-model.md`](../../concept/data-model.md#entity-relationship-diagram)
@@ -335,11 +357,11 @@ The contract must define clear queries/mutations, input validation, return data 
 
 ### Search engine blocking
 
-`SearchEngineBlocking` registers a middleware before authentication that sets
+`UseSearchEngineBlocking` (`Hosting/SearchEngineBlockingExtensions.cs`) registers a middleware before authentication that sets
 `X-Robots-Tag: noindex, nofollow, noarchive` in `Response.OnStarting`, so
 errors, 401 answers and static files carry it too. The SPA fallback serves
 `index.html` only for extension-less paths outside `/api` and `/graphql`
-(`SearchEngineBlocking.SpaFallbackPattern`); a missing file such as
+(`SearchEngineBlockingExtensions.SpaFallbackPattern`); a missing file such as
 `/sitemap.xml` or an unknown `/api/*` path answers 404. `robots.txt` is a
 static file of the frontend build served from `wwwroot`.
 
@@ -394,10 +416,47 @@ the count is taken back afterwards if it was not one.
   is complete, `/auth/setup` answers `409` without counting.
 - There is no limit per account alone. An IPv6 `/64` network counts as one
   address.
-- `IIpService` (`IpService`) reads client addresses: the exact one for the
+- `IpService` reads client addresses: the exact one for the
   refresh token records, and the key the limiter counts by.
 - The numbers are the defaults; see
   [Configuration](../../CONFIGURATION.md) to change them.
+
+## Logging and telemetry
+
+The API logs each event once, as a `[LoggerMessage]` method of the area's
+`<Area>Log` class, with named values. It never logs passwords, hashes, JWTs,
+refresh tokens, Wahoo tokens, client secrets or connection strings; the only
+secret in a log line is the one-time setup token, which is how the operator
+receives it.
+
+| Event | Level | Values | Logged by |
+|---|---|---|---|
+| Unexpected GraphQL resolver error (no domain code) | Error | exception, operation, path | `GraphQLErrorLogger` |
+| Unexpected REST error | Error | exception | `UseExceptionHandler` |
+| Wahoo request failed | Warning | action, user, failure kind | `WahooConnections`, `WahooSync` |
+| Sign-in succeeded / signed out | Information | user (and token family) | `SessionEndpoints` |
+| Sign-in failed | Warning | user and client address; for an unknown username only the address | `SessionEndpoints` |
+| Refresh token reuse, token family revoked | Warning | user, token family | `TokenService` |
+| Sign-in limit reached | Warning | limit kind, client address | `SignInLimiter` |
+| Password changed, first Administrator created | Information | user | `UserMutation`, `FirstAdminCreator` |
+| User created or deleted, password reset, role changed | Information | acting Administrator, target user (and roles) | `UserAdminMutation` |
+| Startup checks, readiness failures | Warning / Error | migrations, exception | `DatabaseSchema`, `SetupState`, health endpoint |
+
+Domain errors (validation, not found, ownership) are expected and not logged. A
+password change, reset or role change revokes the user's sessions inside the
+same event; a logout or a detected reuse is the token family event, so there is
+no separate revocation line. Admin and password events are written after the
+transaction commits.
+
+Levels are set per category in `appsettings.json`: `Information` by default,
+`Warning` for `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore` (no SQL
+command lines) and `HotChocolate`.
+
+OpenTelemetry ([ADR-032](adr/ADR-032-opentelemetry-and-json-logs.md)) adds
+traces and metrics for ASP.NET Core, Hot Chocolate, Npgsql and the Wahoo
+`HttpClient`, exported over OTLP to the Aspire dashboard when the AppHost sets
+`OTEL_EXPORTER_OTLP_ENDPOINT`. The container images write JSON console lines
+(`Logging__Console__FormatterName=json`).
 
 ## Scalability
 

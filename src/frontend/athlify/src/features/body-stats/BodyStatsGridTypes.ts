@@ -7,7 +7,3 @@ type QueryBodyStats = NonNullable<
 export type BodyStatsRow = {
   -readonly [K in keyof QueryBodyStats]: QueryBodyStats[K]
 }
-
-export function copyBodyStatsRow(row: BodyStatsRow): BodyStatsRow {
-  return { ...row }
-}

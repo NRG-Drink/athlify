@@ -19,7 +19,13 @@ export function useSelectedRows<TRow extends { id: string }>() {
     [],
   )
 
+  const deselect = useCallback(
+    (gone: readonly string[]) =>
+      setRows((current) => current.filter(({ id }) => !gone.includes(id))),
+    [],
+  )
+
   const clear = useCallback(() => setRows([]), [])
 
-  return { rows, ids, toggle, clear }
+  return { rows, ids, toggle, deselect, clear }
 }

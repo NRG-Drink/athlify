@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Athlify.Model.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Api.Database;
 
@@ -16,15 +16,12 @@ public sealed class DatabaseSchema(ILogger<DatabaseSchema> logger)
             var pending = await ListPendingMigrationsAsync(db, cancellationToken);
             if (pending.Count > 0)
             {
-                logger.LogError(
-                    "The database schema is not up to date, so the application is not ready. Set Database:AutoMigrate " +
-                    "(environment variable Database__AutoMigrate) to true or apply the pending migrations: {Migrations}",
-                    string.Join(", ", pending));
+                logger.MigrationsPending(string.Join(", ", pending));
             }
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(exception, "The database schema could not be checked at startup.");
+            logger.SchemaCheckFailed(exception);
         }
     }
 
@@ -40,8 +37,8 @@ public sealed class DatabaseSchema(ILogger<DatabaseSchema> logger)
 
     private static async Task<IReadOnlyList<string>> ListPendingMigrationsAsync(
         AthlifyDbContext db,
-        CancellationToken cancellationToken) =>
-        db.Database.IsRelational()
+        CancellationToken cancellationToken)
+        => db.Database.IsRelational()
             ? [.. await db.Database.GetPendingMigrationsAsync(cancellationToken)]
             : [];
 }

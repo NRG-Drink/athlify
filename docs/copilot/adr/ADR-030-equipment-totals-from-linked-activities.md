@@ -75,7 +75,7 @@ date-window rule is superseded.
 ## Implementation Notes
 
 - Backend: `EquipmentUsage`, `EquipmentUsageQuery` and
-  `EquipmentTotalsDataLoader` in `src/backend/Athlify.Api/Domain/Common/`.
+  `EquipmentTotalsDataLoader` in `src/backend/Athlify.Api/Domain/Equipment/`.
 - Frontend: `gadgetIdsAfterBikeChange` in
   `src/frontend/athlify/src/features/activities/mountedGadgets.ts`, used by
   `ActivityEditDialog` and `activityCellEdit`. Creating an activity from the

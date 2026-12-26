@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { dayEndIso, dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import {
@@ -11,6 +12,14 @@ import { formatDateTime } from '../../../lib/dates'
 import { mockGridViewport } from '../../utils/gridViewport'
 import { renderWithRelay } from '../../utils/relay'
 import { createSavedViewsServer, type ServerSavedView } from '../../utils/savedViews'
+import {
+  chooseView,
+  clickInViewList,
+  closeChip,
+  createView,
+  openChip,
+  typeQuickFilter,
+} from '../../utils/viewBar'
 
 const GRID = 'BodyStatsGridPageQuery'
 const UPDATE = 'useBodyStatsMutationsUpdateMutation'
@@ -108,7 +117,10 @@ describe('BodyStatsPage grid', () => {
 
     expect(await screen.findByText(formatDateTime(new Date(newest.date)))).toBeInTheDocument()
     expect(screen.getByText(formatDateTime(new Date(older.date)))).toBeInTheDocument()
-    expect(calls(GRID)[0]).toMatchObject({ order: [{ date: 'DESC' }, { id: 'DESC' }], where: null })
+    expect(calls(GRID)[0]).toMatchObject({
+      order: [{ date: 'DESC' }, { id: 'DESC' }],
+      where: { date: { gte: dayStartIso(DEFAULT_FROM) } },
+    })
     expect(await screen.findByText('2 Messungen')).toBeInTheDocument()
   })
 
@@ -182,7 +194,7 @@ describe('BodyStatsPage grid', () => {
   })
 
   it('applies the to-date as the end of that day', async () => {
-    const { calls } = page(undefined, '/body-stats?tableTo=2026-10-01')
+    const { calls } = page(undefined, '/body-stats?tableFrom=&tableTo=2026-10-01')
 
     await waitFor(() => {
       expect(calls(GRID)).toContainEqual(
@@ -194,7 +206,6 @@ describe('BodyStatsPage grid', () => {
   it('stores the chart selection in a saved view and shows it again when the view is applied', async () => {
     const { user, router, savedViews } = page()
     await waitForRows()
-    const chartMetrics = () => new URLSearchParams(router.state.location.search).get('metric')
 
     await user.click(await screen.findByRole('button', { name: 'Messwerte (1)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
@@ -204,18 +215,12 @@ describe('BodyStatsPage grid', () => {
       }),
     )
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
+    await screen.findByRole('button', { name: 'Messwerte (2)' })
     const grouping = within(screen.getByRole('group', { name: 'Gruppierung' }))
     await user.click(grouping.getByRole('button', { name: 'Monat' }))
-    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+    expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
 
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    await user.type(
-      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-      'Körper',
-    )
-    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+    await createView(user, 'Körper')
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')[0]!
@@ -230,21 +235,26 @@ describe('BodyStatsPage grid', () => {
     await user.click(await screen.findByRole('button', { name: 'Messwerte (2)' }))
     await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
     await user.keyboard('{Escape}')
-    await waitFor(() => expect(chartMetrics()).toBe('weight'))
+    await screen.findByRole('button', { name: 'Messwerte (1)' })
     await user.click(grouping.getByRole('button', { name: 'Automatisch' }))
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
-      saved.id,
-    )
+    await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
 
-    await waitFor(() => expect(chartMetrics()).toBe('weight,bodyFatPercentage'))
     expect(await screen.findByRole('button', { name: 'Messwerte (2)' })).toBeInTheDocument()
     expect(grouping.getByRole('button', { name: 'Monat' })).toHaveAttribute('aria-pressed', 'true')
-    expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('month')
+    expect(router.state.location.search).not.toContain('metric')
+    expect(router.state.location.search).not.toContain('chartGrouping')
     expect(
       await screen.findByRole('img', { name: /^Diagramm: Gewicht, Körperfett, / }),
     ).toBeInTheDocument()
+
+    await clickInViewList(user, 'Keine Ansicht')
+
+    expect(await screen.findByRole('button', { name: 'Messwerte (1)' })).toBeInTheDocument()
+    expect(grouping.getByRole('button', { name: 'Automatisch' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   }, 30000)
 
   it('still applies a view that was saved without chart selection', async () => {
@@ -268,10 +278,7 @@ describe('BodyStatsPage grid', () => {
     )
     await waitForRows()
 
-    await user.selectOptions(
-      await screen.findByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
-      'SavedView:old',
-    )
+    await chooseView(user, 'Alt')
 
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
@@ -300,10 +307,11 @@ describe('BodyStatsPage grid', () => {
     const { user, router, savedViews } = page(undefined, '/body-stats?q=easy')
     await waitForRows()
 
-    await user.click(screen.getByRole('button', { name: 'Spalten' }))
-    const noteColumn = await screen.findByRole('checkbox', { name: 'Notiz' })
+    const display = await openChip(user, 'Darstellung')
+    const noteColumn = within(display).getByRole('checkbox', { name: 'Notiz' })
     expect(noteColumn).toBeChecked()
     await user.click(noteColumn)
+    await closeChip(user)
     await waitFor(() => {
       expect(
         parseBodyStatsColumnState(localStorage.getItem(BODY_STATS_COLUMN_STORAGE_KEY)).find(
@@ -312,13 +320,7 @@ describe('BodyStatsPage grid', () => {
       ).toBe(true)
     })
 
-    await user.click(screen.getByRole('button', { name: 'Neu' }))
-    const createDialog = await screen.findByRole('dialog', { name: 'Neue Ansicht anlegen' })
-    await user.type(
-      within(createDialog).getByRole('textbox', { name: 'Name der Ansicht' }),
-      'Locker',
-    )
-    await user.click(within(createDialog).getByRole('button', { name: 'Anlegen' }))
+    await createView(user, 'Locker')
 
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toHaveLength(1))
     const saved = savedViews.of('BODY_STATS')
@@ -327,24 +329,17 @@ describe('BodyStatsPage grid', () => {
       .columns
     expect(savedColumns.find(({ colId }) => colId === 'comment')?.hide).toBe(true)
 
-    await user.clear(screen.getByRole('textbox', { name: 'Schnellfilter' }))
-    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'hard')
+    await typeQuickFilter(user, 'hard')
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hard')
     })
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Gespeicherte Ansicht auswählen' }),
-      saved[0]!.id,
-    )
+    await user.click(screen.getByRole('button', { name: 'Wiederherstellen' }))
     await waitFor(() => {
       expect(new URLSearchParams(router.state.location.search).get('q')).toBe('easy')
-      expect(screen.getByRole('button', { name: 'Löschen' })).toBeEnabled()
     })
 
-    await user.click(screen.getByRole('button', { name: 'Löschen' }))
-    const deleteDialog = await screen.findByRole('alertdialog')
-    await user.click(within(deleteDialog).getByRole('button', { name: 'Löschen' }))
+    await clickInViewList(user, 'Löschen')
     await waitFor(() => expect(savedViews.of('BODY_STATS')).toEqual([]))
   }, 30000)
 
@@ -352,8 +347,8 @@ describe('BodyStatsPage grid', () => {
     const { user } = page()
     await waitForRows()
 
-    await user.click(screen.getByRole('button', { name: 'Spalten' }))
-    const idColumn = await screen.findByRole('checkbox', { name: 'ID' })
+    const display = await openChip(user, 'Darstellung')
+    const idColumn = within(display).getByRole('checkbox', { name: 'ID' })
     expect(idColumn).not.toBeChecked()
     await user.click(idColumn)
 
@@ -365,19 +360,6 @@ describe('BodyStatsPage grid', () => {
       ).toBe(false)
     })
   }, 20000)
-
-  it('sets the from-date to the start of the year', async () => {
-    const { user, router } = page()
-    await waitForRows()
-
-    await user.click(screen.getByRole('button', { name: 'Seit Jahresbeginn' }))
-
-    await waitFor(() => {
-      expect(new URLSearchParams(router.state.location.search).get('tableFrom')).toBe(
-        `${new Date().getFullYear()}-01-01`,
-      )
-    })
-  })
 
   it('saves an edited cell and reloads the rows', async () => {
     const { user, calls } = page((operation) =>
@@ -457,9 +439,11 @@ describe('BodyStatsPage grid', () => {
     await waitFor(() => expect(calls(DELETE)).toEqual([{ id: 'bs-a' }]))
     expect(await screen.findByText('Messung gelöscht.')).toBeInTheDocument()
     await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(1))
+    // The row is gone, so the count line takes the focus.
+    await waitFor(() => expect(screen.getByText(/^\d+ Messung(en)?$/)).toHaveFocus())
   }, 20000)
 
-  it('pins a newly created measurement and reloads the rows', async () => {
+  it('adds a measurement through the form and reloads the rows', async () => {
     const created = entry('bs-new', '2026-10-03T10:00:00Z', 70.5)
     const { user, calls } = page((operation) =>
       operation === 'useBodyStatsMutationsAddMutation'
@@ -470,24 +454,29 @@ describe('BodyStatsPage grid', () => {
     const loadsBefore = calls(GRID).length
 
     await user.click(screen.getByRole('button', { name: 'Messung erfassen' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Messung erfassen' })
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-    const unpin = await screen.findAllByRole('button', { name: 'Anheftung lösen' })
-    expect(unpin.length).toBeGreaterThan(0)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await waitFor(() => expect(calls(GRID).length).toBeGreaterThan(loadsBefore))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   }, 20000)
 
-  it('pins a row to the top and unpins it again', async () => {
-    const { user } = page()
+  it('shows and saves every value of a row in the form', async () => {
+    const { user, calls } = page((operation) =>
+      operation === 'useBodyStatsMutationsUpdateMutation'
+        ? { data: { updateBodyStats: entry('bs-2', '2026-10-02T10:00:00Z', 71) } }
+        : undefined,
+    )
     await waitForRows()
 
-    await user.click(screen.getAllByRole('button', { name: 'Messung anheften' })[1]!)
+    await user.click(screen.getAllByRole('button', { name: 'Details anzeigen' })[0]!)
+    const dialog = await screen.findByRole('dialog', { name: 'Messung bearbeiten' })
+    const weight = within(dialog).getByRole('textbox', { name: /^Gewicht/ })
+    await user.clear(weight)
+    await user.type(weight, '71')
+    await user.click(within(dialog).getByRole('button', { name: 'Speichern' }))
 
-    const unpin = await screen.findAllByRole('button', { name: 'Anheftung lösen' })
-    expect(unpin[0]).toHaveAttribute('aria-pressed', 'true')
-    await user.click(unpin[0]!)
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Anheftung lösen' })).not.toBeInTheDocument()
-    })
+    await waitFor(() => expect(calls('useBodyStatsMutationsUpdateMutation')).toHaveLength(1))
+    expect(calls('useBodyStatsMutationsUpdateMutation')[0]).toMatchObject({ input: { weight: 71 } })
   }, 20000)
 })

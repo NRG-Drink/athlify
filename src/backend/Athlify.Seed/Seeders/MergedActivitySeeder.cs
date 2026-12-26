@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Athlify.Seed.Seeders;
 
-/// <summary>Merged activities whose originals follow each other on one day; the originals stay hidden behind the merge.</summary>
+/// <summary>Merged activities from originals on one day.</summary>
 public sealed class MergedActivitySeeder(SampleTags sampleTags, SampleTypes sampleTypes, ActivityFaker activityFaker) : ISeeder
 {
     public string Name => "merged-activities";
@@ -35,14 +35,14 @@ public sealed class MergedActivitySeeder(SampleTags sampleTags, SampleTypes samp
         return merges.Count;
     }
 
-    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken) =>
-        Members(context).ExecuteDeleteAsync(cancellationToken);
+    public Task<int> ClearAsync(SeedContext context, CancellationToken cancellationToken)
+        => Members(context).ExecuteDeleteAsync(cancellationToken);
 
-    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken) =>
-        Members(context).CountAsync(activity => activity.Source == Source.Merged, cancellationToken);
+    public Task<int> CountAsync(SeedContext context, CancellationToken cancellationToken)
+        => Members(context).CountAsync(activity => activity.Source == Source.Merged, cancellationToken);
 
-    private static IQueryable<Activity> Members(SeedContext context) =>
-        context.AllActivities
+    private static IQueryable<Activity> Members(SeedContext context)
+        => context.AllActivities
             .Where(activity => activity.Source == Source.Merged || activity.MergedIntoId != null);
 
     private static void AlignAsOneRide(List<Activity> originals, ActivityType indoor)

@@ -1,0 +1,95 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
+import { movedTo } from '../../saved-views/movedTo'
+
+/** How close to the edge of the list, in pixels, a dragged row scrolls it. */
+const SCROLL_EDGE = 24
+/** How many pixels one pointer move scrolls the list near its edge. */
+const SCROLL_STEP = 8
+
+function placeAt(list: HTMLElement, id: string, clientY: number) {
+  return Array.from(list.querySelectorAll<HTMLElement>('[data-view-row]'))
+    .filter((row) => row.dataset.viewRow !== id)
+    .filter((row) => {
+      const { top, height } = row.getBoundingClientRect()
+      return clientY > top + height / 2
+    }).length
+}
+
+function scrollNearEdge(list: HTMLElement, clientY: number) {
+  const { top, bottom } = list.getBoundingClientRect()
+  if (clientY < top + SCROLL_EDGE) list.scrollTop -= SCROLL_STEP
+  else if (clientY > bottom - SCROLL_EDGE) list.scrollTop += SCROLL_STEP
+}
+
+export function useViewOrder(
+  items: readonly { id: string }[],
+  onReorder: (ids: string[]) => Promise<boolean>,
+) {
+  const list = useRef<HTMLDivElement>(null)
+  const [drag, setDrag] = useState<{ id: string; ids: string[] } | null>(null)
+  const listeners = useRef<AbortController | null>(null)
+  const handleThatLostFocus = useRef<string | null>(null)
+  const storedIds = items.map(({ id }) => id)
+
+  useEffect(() => () => listeners.current?.abort(), [])
+
+  useLayoutEffect(function focusMovedHandle() {
+    const id = handleThatLostFocus.current
+    if (id === null) return
+    list.current?.querySelector<HTMLElement>(`[data-view-handle="${id}"]`)?.focus()
+    handleThatLostFocus.current = null
+  })
+
+  const onKeyDown = (id: string, event: KeyboardEvent) => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key]
+    if (step === undefined) return
+    event.preventDefault()
+    const place = storedIds.indexOf(id) + step
+    if (place < 0 || place >= storedIds.length) return
+    handleThatLostFocus.current = id
+    void onReorder(movedTo(storedIds, id, place))
+  }
+
+  const onPointerDown = (id: string, event: ReactPointerEvent) => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    listeners.current?.abort()
+    const controller = new AbortController()
+    listeners.current = controller
+    const { signal } = controller
+    let ids = storedIds
+    setDrag({ id, ids })
+
+    const move = ({ clientY }: PointerEvent) => {
+      if (!list.current) return
+      scrollNearEdge(list.current, clientY)
+      const next = movedTo(ids, id, placeAt(list.current, id, clientY))
+      if (next.join() === ids.join()) return
+      ids = next
+      setDrag({ id, ids })
+    }
+    const end = ({ type }: PointerEvent) => {
+      controller.abort()
+      setDrag(null)
+      if (type === 'pointerup' && ids.join() !== storedIds.join()) void onReorder(ids)
+    }
+    window.addEventListener('pointermove', move, { signal })
+    window.addEventListener('pointerup', end, { signal })
+    window.addEventListener('pointercancel', end, { signal })
+  }
+
+  return {
+    list,
+    ids: drag?.ids ?? storedIds,
+    draggedId: drag?.id ?? null,
+    onKeyDown,
+    onPointerDown,
+  }
+}

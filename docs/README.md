@@ -17,6 +17,7 @@ software, the school documents and the context for AI-assisted work.
 | [`concept/api-design.md`](concept/api-design.md) | API design |
 | [`concept/security.md`](concept/security.md) | Security |
 | [`concept/testing-deployment.md`](concept/testing-deployment.md) | Testing and deployment |
+| [`copilot/backend/TESTING.md`](copilot/backend/TESTING.md) | Backend tests: categories (`#Unit`, `#Internal`, `#External`, areas) and how to run them |
 | [`copilot/adr/README.md`](copilot/adr/README.md) | Cross-cutting architecture decisions |
 | [`copilot/frontend/adr/README.md`](copilot/frontend/adr/README.md) | Frontend architecture decisions |
 | [`copilot/backend/adr/README.md`](copilot/backend/adr/README.md) | Backend architecture decisions |
@@ -24,6 +25,8 @@ software, the school documents and the context for AI-assisted work.
 | [`CONFIGURATION.md`](CONFIGURATION.md) | Backend, frontend and tooling configuration |
 | [`SEEDING.md`](SEEDING.md) | Sample data: the seed tool, areas, safety and Compose |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits, git hooks and documentation rules |
+| [`help-wiki/SUMMARY.md`](help-wiki/SUMMARY.md) | Help wiki playbook in short |
+| [`help-wiki/PLAYBOOK.md`](help-wiki/PLAYBOOK.md) | Structure, shared topics, page briefs and writing rules of the user help |
 | [`PWA-EVALUATION.md`](PWA-EVALUATION.md) | PWA suitability, recommended features and required work |
 
 ## School
@@ -45,6 +48,7 @@ AI-assisted work, including the implementation status. Its entry points are the
 ## Document boundaries
 
 - Each fact has one home; other documents link to it.
+- Help for users of the app belongs in the [help site](../help/README.md).
 - Product and domain requirements belong in `concept/`.
 - Shared terminology belongs in `GLOSSARY.md`.
 - All AI and frontend/backend implementation context belongs in `copilot/`.

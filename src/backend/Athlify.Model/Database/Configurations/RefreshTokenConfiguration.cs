@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Athlify.Model.Database.Configurations;
 
-public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
+public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 {
     public void Configure(EntityTypeBuilder<RefreshToken> e)
     {
@@ -18,7 +18,7 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         e.HasOne(e => e.User)
             .WithMany(u => u.RefreshTokens)
             .HasForeignKey(rt => rt.UserId)
-            .OnDelete(DeleteBehavior.Cascade); // Delete all refresh tokens when the user is deleted
+            .OnDelete(DeleteBehavior.Cascade);
         e.HasOne(e => e.ParentToken)
           .WithMany()
           .HasForeignKey(e => e.ParentTokenId)

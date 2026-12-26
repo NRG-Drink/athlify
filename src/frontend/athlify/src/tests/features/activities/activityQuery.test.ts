@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import {
   activityFilterModel,
   activityQueryVariables,
@@ -18,6 +19,29 @@ describe('activity query', () => {
       { colId: 'time', sort: 'desc' },
     ])
     expect(parseActivityQuery(new URLSearchParams('sort=bike')).sort).toEqual(defaultActivitySort)
+  })
+
+  it('writes column filters as readable parameters and reads their numbers back', () => {
+    const gridFilters = {
+      distance: { filterType: 'number', type: 'inRange', filter: 10, filterTo: 20 },
+      name: { filterType: 'text', type: 'contains', filter: '42' },
+      mood: { values: ['4'] },
+    }
+    const params = applyActivityQuery(new URLSearchParams(), {
+      ...parseActivityQuery(new URLSearchParams()),
+      gridFilters,
+    })
+
+    expect(params.has('gridFilters')).toBe(false)
+    expect(params.get('filter.distance.filterTo')).toBe('20')
+    expect(parseActivityQuery(params).gridFilters).toEqual(gridFilters)
+  })
+
+  it('reads the column filters that an older link holds as JSON', () => {
+    const gridFilters = { distance: { type: 'greaterThan', filter: 10 } }
+    const params = new URLSearchParams({ gridFilters: JSON.stringify(gridFilters) })
+
+    expect(parseActivityQuery(params).gridFilters).toEqual(gridFilters)
   })
 
   it('round-trips external filters, column filters, sorting and keeps unrelated parameters', () => {
@@ -40,7 +64,7 @@ describe('activity query', () => {
       filters: {},
       gridFilters: {},
       quickFilter: '',
-      fromFilter: '',
+      fromFilter: DEFAULT_FROM,
       toFilter: '',
       sort: defaultActivitySort,
     })
@@ -82,7 +106,7 @@ describe('activity query', () => {
     const where = (values: string[]) =>
       activityQueryVariables(
         parseActivityQuery(
-          new URLSearchParams({ gridFilters: JSON.stringify({ merge: { values } }) }),
+          new URLSearchParams({ from: '', gridFilters: JSON.stringify({ merge: { values } }) }),
         ),
       ).where
 
@@ -189,7 +213,7 @@ describe('activity query', () => {
   })
 
   it('sends ticked efforts as numbers', () => {
-    const query = parseActivityQuery(new URLSearchParams())
+    const query = parseActivityQuery(new URLSearchParams({ from: '' }))
     const variables = activityQueryVariables({
       ...query,
       gridFilters: { effort: { values: ['7', '10'] } },
@@ -199,17 +223,21 @@ describe('activity query', () => {
   })
 
   it('sends mood filters as numbers and reads old names', () => {
-    expect(activityQueryVariables({
+    expect(
+      activityQueryVariables({
         filters: {},
         gridFilters: { mood: { values: ['4', 'VERY_GOOD'] } },
         quickFilter: '',
         fromFilter: '',
         toFilter: '',
         sort: defaultActivitySort,
-      }).where).toEqual({
+      }).where,
+    ).toEqual({
       mood: { in: [4, 5] },
     })
-    expect(activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } })).toEqual({
+    expect(
+      activityFilterModel({ filters: {}, gridFilters: { mood: { values: ['GOOD'] } } }),
+    ).toEqual({
       mood: { values: ['4'] },
     })
   })
@@ -228,7 +256,12 @@ describe('relative dates', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(2026, 9, 10, 15))
     const variables = () =>
-      activityQueryVariables({ ...query, gridFilters: {}, fromFilter: 'now-7d/d', toFilter: 'now/d' })
+      activityQueryVariables({
+        ...query,
+        gridFilters: {},
+        fromFilter: 'now-7d/d',
+        toFilter: 'now/d',
+      })
     expect(variables().where).toEqual({
       and: [
         { date: { gte: new Date(2026, 9, 3).toISOString() } },

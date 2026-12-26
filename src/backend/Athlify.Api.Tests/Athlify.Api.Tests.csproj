@@ -1,17 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-		<PackageReference Include="TUnit" Version="1.90.1" />
-		<PackageReference Include="TUnit.AspNetCore" Version="1.90.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+		<PackageReference Include="TUnit" Version="1.95.8" />
+		<PackageReference Include="TUnit.AspNetCore" Version="1.95.8" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Athlify.Api.Tests.Infrastructure" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -19,25 +23,29 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		  <None Update="AuthEndpoints\HashUpgrade\appsettings.json">
+		<None Include="..\..\frontend\athlify\src\tests\features\dashboard\initialPresets.fixture.json" Link="initialPresets.fixture.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		  <None Update="Auth\HashUpgrade\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Expired\appsettings.json">
+	  <None Update="Auth\Expired\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Logout\appsettings.json">
+	  <None Update="Auth\Logout\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\UserScope\appsettings.json">
+	  <None Update="Auth\UserScope\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Misc\appsettings.json">
+	  <None Update="Auth\Misc\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\Reuse\appsettings.json">
+	  <None Update="Auth\Reuse\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
-	  <None Update="AuthEndpoints\PasswordChange\appsettings.json">
+	  <None Update="Auth\PasswordChange\appsettings.json">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

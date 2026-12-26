@@ -47,7 +47,9 @@ describe('DurationField', () => {
 
     await user.click(screen.getByRole('button', { name: 'Dauer wählen' }))
     await user.click(
-      within(await screen.findByRole('group', { name: 'Stunden' })).getByRole('button', { name: '03' }),
+      within(await screen.findByRole('group', { name: 'Stunden' })).getByRole('button', {
+        name: '03',
+      }),
     )
     expect(input).toHaveValue('3:02:05')
     await user.click(

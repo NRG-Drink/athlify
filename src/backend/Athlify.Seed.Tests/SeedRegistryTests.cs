@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Athlify.Seed.Tests;
 
+[Category("#Unit")]
 [Category("Seed")]
 public class SeedRegistryTests
 {
@@ -12,7 +13,7 @@ public class SeedRegistryTests
         return host.Services.GetRequiredService<SeedRegistry>();
     }
 
-    private static string[] Names(IEnumerable<ISeeder> seeders) => seeders.Select(seeder => seeder.Name).ToArray();
+    private static string[] Names(IEnumerable<ISeeder> seeders) => [.. seeders.Select(seeder => seeder.Name)];
 
     [Test]
     public async Task EveryAreaComesAfterItsPrerequisites()
@@ -29,7 +30,18 @@ public class SeedRegistryTests
     }
 
     [Test]
-    public async Task AllLeavesOutTheTssProfile()
+    public async Task TheHelpProfileSharesNoAreaWithTheDefaultSet()
+    {
+        var all = Names(CreateRegistry().Resolve(["all"], includePrerequisites: true));
+        var help = Names(CreateRegistry().Resolve(["help"], includePrerequisites: true));
+
+        await Assert.That(help).IsNotEmpty();
+        await Assert.That(help.All(name => name.StartsWith("help-", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(help.Intersect(all).Count()).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task AllLeavesOutTheProfiles()
     {
         var names = Names(CreateRegistry().Resolve(["all"], includePrerequisites: true));
 

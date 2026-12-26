@@ -1,0 +1,48 @@
+---
+title: Athlify Help
+description: How to use Athlify, the self-hosted web application for cyclists.
+template: splash
+hero:
+  tagline: Your rides, bikes, body values and events in one place, on your own server.
+  actions:
+    - text: Get started
+      link: /athlify/getting-started/
+      icon: right-arrow
+    - text: Take the tour
+      link: /athlify/getting-started/tour/
+      variant: secondary
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+## I want to …
+
+- [sign in for the first time](/athlify/getting-started/)
+- [start with an empty account](/athlify/getting-started/first-steps/)
+- [add a ride by hand](/athlify/getting-started/first-steps/#by-hand)
+- [see my ride from today](/athlify/connect-your-data/import-rides/)
+- [connect Wahoo](/athlify/connect-your-data/connect-wahoo/)
+- [find a ride that seems to be missing](/athlify/tables/find/#why-do-i-see-nothing-or-not-everything)
+- [know how far I rode this month and this year](/athlify/dashboard/period-and-filters/#how-far-did-i-ride-this-month-and-this-year)
+- [compare this year with last year](/athlify/dashboard/compare/)
+- [understand TSS, fitness and form](/athlify/training/)
+- [prepare for a race](/athlify/training/race-example/)
+- [turn two recordings into one ride](/athlify/activities/merge/)
+- [know when a service is due](/athlify/garage/maintenance/)
+- [save my filters](/athlify/tables/saved-views/)
+- [add another person](/athlify/settings/manage-users/#add-a-person)
+- [run my own Athlify server](/athlify/host/)
+
+## The areas of Athlify
+
+<CardGrid>
+  <LinkCard title="Dashboard" description="How much you rode, and compared with when." href="/athlify/dashboard/" />
+  <LinkCard title="Activities" description="All your rides, as a table or a calendar." href="/athlify/activities/" />
+  <LinkCard title="Garage" description="Bikes, gadgets and their maintenance." href="/athlify/garage/" />
+  <LinkCard title="Body-Stats" description="Your weight and body composition." href="/athlify/body-stats/" />
+  <LinkCard title="Events" description="Goals, repairs, illness and breaks." href="/athlify/events/" />
+  <LinkCard title="Connect your data" description="Bring in your rides from Wahoo." href="/athlify/connect-your-data/" />
+  <LinkCard title="TSS, fitness and form" description="How hard you train, and whether you are fresh." href="/athlify/training/" />
+  <LinkCard title="Tables, filters and views" description="What works the same everywhere." href="/athlify/tables/" />
+  <LinkCard title="FAQ" description="Privacy, export, devices and more." href="/athlify/faq/" />
+</CardGrid>

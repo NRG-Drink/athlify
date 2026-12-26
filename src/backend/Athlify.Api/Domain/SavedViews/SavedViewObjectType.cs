@@ -1,10 +1,9 @@
-using System.Text.Json;
-using HotChocolate.Types.Relay;
 using Athlify.Model.SavedViews;
+using System.Text.Json;
 
 namespace Athlify.Api.Domain.SavedViews;
 
-/// <summary>The GraphQL shape of <see cref="SavedView"/>: a Relay node whose payload is an <c>Any</c> (JSON) scalar.</summary>
+/// <summary>GraphQL shape of <see cref="SavedView"/>.</summary>
 [ObjectType<SavedView>]
 public static partial class SavedViewObjectType
 {
@@ -14,6 +13,7 @@ public static partial class SavedViewObjectType
             .IdField(x => x.Id)
             .ResolveNodeWith(typeof(SavedViewNode).GetMethod(nameof(SavedViewNode.GetAsync))!);
         descriptor.Ignore(x => x.UserId);
+        descriptor.Ignore(x => x.Position);
         descriptor.Field(x => x.Data)
             .Type<NonNullType<AnyType>>()
             .Resolve(context => JsonSerializer.Deserialize<JsonElement>(context.Parent<SavedView>().Data));

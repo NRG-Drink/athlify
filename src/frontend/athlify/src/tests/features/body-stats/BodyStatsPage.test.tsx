@@ -1,11 +1,13 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_FROM } from '../../../lib/period'
 import { BodyStatsPage } from '../../../features/body-stats/BodyStatsPage'
 import { BODY_STATS_PREFERENCES_STORAGE_KEY } from '../../../features/body-stats/bodyStatsPreferences'
 import { dayStartIso } from '../../../features/body-stats/BodyStatsGridQuery'
 import { mockGridViewport } from '../../utils/gridViewport'
-import { renderWithRelay } from '../../utils/relay'
+import { graphqlError, renderWithRelay } from '../../utils/relay'
+import { openChip } from '../../utils/viewBar'
 
 const QUERY = 'useBodyStatsOverviewQuery'
 const CHART = 'BodyStatsChartPageQuery'
@@ -108,6 +110,12 @@ const chartPage = (entries: Entry[]) => ({
 /** The overview and the chart each ask for their own data; by default both answer with the seed. */
 const okQuery = (entries: Entry[] = seed) => overview(entries)
 
+/** The `@include` variables that ask for these measurements and no other. */
+const only = (...asked: string[]) =>
+  Object.fromEntries(
+    ['weight', 'bodyFat', 'muscle', 'water', 'bone'].map((field) => [field, asked.includes(field)]),
+  )
+
 const metricsButton = (count: number) =>
   screen.findByRole('button', { name: `Messwerte (${count})` })
 
@@ -142,7 +150,50 @@ describe('BodyStatsPage', () => {
       await screen.findByRole('img', { name: /4 Messungen/ })
 
       expect(calls(QUERY)).toHaveLength(1)
-      expect(calls(CHART)).toEqual([{ first: 200, after: null, where: null }])
+      expect(calls(CHART)).toEqual([
+        {
+          first: 200,
+          after: null,
+          where: { date: { gte: dayStartIso(DEFAULT_FROM) } },
+          ...only('weight'),
+        },
+      ])
+    })
+
+    it('asks only for the measurements in the chart, and asks again for a further one', async () => {
+      const { user, calls } = page(() => okQuery())
+      await chart(/^Diagramm: Gewicht, /)
+      expect(calls(CHART)).toEqual([expect.objectContaining(only('weight'))])
+
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Knochenmasse' }))
+
+      await waitFor(() => expect(calls(CHART).at(-1)).toMatchObject(only('weight', 'bone')))
+      expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
+
+      // Fewer measurements are already there, so nothing loads again.
+      await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
+      expect(await chart(/^Diagramm: Gewicht, (?!Knochenmasse)/)).toBeInTheDocument()
+      expect(calls(CHART)).toHaveLength(2)
+    })
+
+    it('loads again when a measurement is deselected after a load failed', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const { user } = page(
+        () => okQuery(),
+        '/body-stats',
+        seed,
+        (_operation, variables) =>
+          (variables as { bone: boolean }).bone ? graphqlError('UNEXPECTED') : chartPage(seed),
+      )
+      await chart(/^Diagramm: Gewicht, /)
+
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Knochenmasse' }))
+      await waitFor(() => expect(screen.queryByRole('img', { name: /^Diagramm: / })).toBeNull())
+      await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
+
+      expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
     })
 
     it('keeps loading pages until the whole history is in the chart', async () => {
@@ -199,7 +250,7 @@ describe('BodyStatsPage', () => {
       expect(calls(CHART)).toHaveLength(2)
     })
 
-    it('shows several measurements in one diagram and keeps them in the URL and the account', async () => {
+    it('shows several measurements in one diagram and keeps them in the account', async () => {
       const { user, router } = page(() => okQuery())
       await chart(/^Diagramm: Gewicht, /)
 
@@ -208,7 +259,7 @@ describe('BodyStatsPage', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Knochenmasse' }))
 
       expect(await chart(/^Diagramm: Gewicht, Körperfett, Knochenmasse, /)).toBeInTheDocument()
-      expect(router.state.location.search).toContain('metric=weight%2CbodyFatPercentage%2CboneMass')
+      expect(router.state.location.search).not.toContain('metric')
       expect(storedMetrics).toEqual(['weight', 'bodyFatPercentage', 'boneMass'])
     })
 
@@ -232,14 +283,29 @@ describe('BodyStatsPage', () => {
       ).toBeInTheDocument()
     })
 
-    it('keeps the chosen grouping in the URL and lets the URL choose it', async () => {
-      const { user, router } = page(() => okQuery())
-      await chart(/^Diagramm: Gewicht, /)
+    it('removes the measurement and grouping of a link once the user chooses others', async () => {
+      const { user, router } = page(
+        () => okQuery(),
+        '/body-stats?metric=boneMass&chartGrouping=day',
+      )
+      await chart(/^Diagramm: Knochenmasse, /)
       const group = await screen.findByRole('group', { name: 'Gruppierung' })
 
       await user.click(within(group).getByRole('button', { name: 'Jahr' }))
+      await user.click(await metricsButton(1))
+      await user.click(await screen.findByRole('checkbox', { name: 'Gewicht' }))
 
-      expect(new URLSearchParams(router.state.location.search).get('chartGrouping')).toBe('year')
+      expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Diagramm (Jahr)' })).toBeInTheDocument()
+      expect(router.state.location.search).toBe('')
+    })
+
+    it('does not bring back the measurement of an earlier link from the remembered filters', async () => {
+      localStorage.setItem('athlify.bodyStats.search.v1', 'metric=boneMass&q=easy')
+      const { router } = page(() => okQuery())
+
+      expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
+      expect(router.state.location.search).toBe('?q=easy')
     })
 
     it('restores the grouping from the URL', async () => {
@@ -274,11 +340,6 @@ describe('BodyStatsPage', () => {
       expect(await chart(/^Diagramm: Gewicht, Knochenmasse, /)).toBeInTheDocument()
     })
 
-    it('still opens an old link with a single measurement', async () => {
-      page(() => okQuery(), '/body-stats?metric=boneMass')
-      expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
-    })
-
     it('uses the measurements of the account when the URL names none', async () => {
       storedMetrics = ['bodyFatPercentage', 'waterPercentage']
       page(() => okQuery())
@@ -308,7 +369,7 @@ describe('BodyStatsPage', () => {
     it('turns the measurement an older version stored in the browser into the selection', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
+        JSON.stringify({ metric: 'bodyFatPercentage' }),
       )
       page(() => okQuery())
 
@@ -319,11 +380,39 @@ describe('BodyStatsPage', () => {
       storedMetrics = ['boneMass']
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ controlsOpen: true, metric: 'bodyFatPercentage' }),
+        JSON.stringify({ metric: 'bodyFatPercentage' }),
       )
       page(() => okQuery())
 
       expect(await chart(/^Diagramm: Knochenmasse, /)).toBeInTheDocument()
+    })
+
+    it('keeps a measurement chosen before the account selection has arrived', async () => {
+      let answer: (response: unknown) => void = () => {}
+      const stored = new Promise((resolve) => {
+        answer = resolve
+      })
+      const { user } = renderWithRelay(
+        <BodyStatsPage />,
+        (operation) => {
+          if (operation === GRID) return gridPage(seed)
+          if (operation === CHART) return chartPage(seed)
+          if (operation === STORED) return stored
+          if (operation === STORE) {
+            return {
+              data: { updateMe: { id: 'u-1', bodyStatsChartMetrics: ['bodyFatPercentage'] } },
+            }
+          }
+          return okQuery()
+        },
+        { path: '/body-stats', routePath: '/body-stats' },
+      )
+
+      await user.click(await metricsButton(0))
+      await user.click(await screen.findByRole('checkbox', { name: 'Körperfett' }))
+      await act(async () => answer({ data: { me: { id: 'u-1', bodyStatsChartMetrics: [] } } }))
+
+      expect(await chart(/^Diagramm: Körperfett, /)).toBeInTheDocument()
     })
 
     it('tells the user when the selection could not be saved and keeps showing it', async () => {
@@ -374,31 +463,15 @@ describe('BodyStatsPage', () => {
       expect(await chart(/^Diagramm: Gewicht, /)).toBeInTheDocument()
     })
 
-    it('remembers whether the filter panel is open', async () => {
-      const first = page(() => okQuery())
-      await first.user.click(await screen.findByText('Ansichten & Filter'))
-      await waitFor(() =>
-        expect(
-          JSON.parse(localStorage.getItem(BODY_STATS_PREFERENCES_STORAGE_KEY) ?? '{}'),
-        ).toMatchObject({ controlsOpen: false }),
-      )
-      first.unmount()
-
-      page(() => okQuery())
-
-      await chart(/^Diagramm: Gewicht, /)
-      expect(screen.queryByLabelText('Schnellfilter')).not.toBeVisible()
-    })
-
     it('ignores damaged remembered values', async () => {
       localStorage.setItem(
         BODY_STATS_PREFERENCES_STORAGE_KEY,
-        '{"metric":"nonsense","controlsOpen":3,"chartOpen":"yes"}',
+        '{"metric":"nonsense","chartOpen":"yes"}',
       )
       page(() => okQuery())
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
     })
 
     it('falls back to weight for an invalid measurement in the URL', async () => {
@@ -436,7 +509,7 @@ describe('BodyStatsPage', () => {
       }
       await user.keyboard('{Escape}')
 
-      await user.click(await screen.findByRole('button', { name: 'Spalten' }))
+      await openChip(user, 'Darstellung')
       for (const name of names) {
         expect(await screen.findByRole('checkbox', { name })).toBeInTheDocument()
       }
@@ -457,24 +530,28 @@ describe('BodyStatsPage', () => {
       page((operation) => (operation === QUERY ? new Promise(() => {}) : undefined))
 
       expect(await screen.findByRole('img', { name: /^Diagramm: Gewicht, / })).toBeInTheDocument()
-      expect(screen.getByLabelText('Schnellfilter')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
       expect(await screen.findByRole('grid')).toBeInTheDocument()
       expect(screen.queryByText('Noch keine Messungen')).not.toBeInTheDocument()
     })
 
-    it('shows an empty state with the add action instead of an empty grid', async () => {
-      const { user, calls } = page((operation) =>
-        operation === ADD
-          ? { data: { addBodyStats: entry('bs-new', '2026-10-03T10:00:00Z', 1) } }
-          : okQuery([]),
+    it('offers the first measurement inside the empty grid', async () => {
+      const { user, calls } = page(
+        (operation) =>
+          operation === ADD
+            ? { data: { addBodyStats: entry('bs-new', '2026-10-03T10:00:00Z', 1) } }
+            : okQuery([]),
+        '/body-stats',
+        [],
       )
 
       expect(await screen.findByText('Noch keine Messungen')).toBeInTheDocument()
-      expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+      expect(screen.getByRole('grid')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Filter' })).toBeVisible()
 
       await user.click(screen.getByRole('button', { name: 'Erste Messung erfassen' }))
-      await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(await screen.findByRole('dialog', { name: 'Messung erfassen' })).toBeInTheDocument()
+      expect(calls(ADD)).toHaveLength(0)
     })
 
     it('tells the user when the overview fails and keeps the page', async () => {
@@ -491,15 +568,27 @@ describe('BodyStatsPage', () => {
   describe('adding', () => {
     const added = entry('bs-new', '2026-10-03T10:00:00Z', 70.5)
 
-    it('creates a measurement at once from the latest values, without a form', async () => {
+    const openAddForm = async (
+      user: ReturnType<typeof page>['user'],
+      button = 'Messung erfassen',
+    ) => {
+      await user.click(await screen.findByRole('button', { name: button }))
+      return screen.findByRole('dialog', { name: 'Messung erfassen' })
+    }
+    const saveButton = (dialog: HTMLElement) =>
+      within(dialog).getByRole('button', { name: 'Speichern' })
+
+    it('starts the form with the latest values and creates on save', async () => {
       const { user, calls } = page((operation) =>
         operation === ADD ? { data: { addBodyStats: added } } : okQuery(),
       )
       await screen.findByRole('grid')
-      await user.click(await screen.findByRole('button', { name: 'Messung erfassen' }))
+      const dialog = await openAddForm(user)
+      expect(calls(ADD)).toHaveLength(0)
+
+      await user.click(saveButton(dialog))
 
       await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(calls(ADD)).toEqual([
         {
           input: {
@@ -513,57 +602,36 @@ describe('BodyStatsPage', () => {
           },
         },
       ])
-      expect(await screen.findByText('Messung gespeichert.')).toBeInTheDocument()
       await waitFor(() => expect(calls(QUERY)).toHaveLength(2))
       await waitFor(() => expect(calls(CHART)).toHaveLength(2))
-    })
+    }, 20000)
 
-    it('creates a first measurement with valid placeholders from the empty state', async () => {
-      const { user, calls } = page((operation) =>
-        operation === ADD ? { data: { addBodyStats: added } } : okQuery([]),
+    it('leaves the first measurement empty until the user fills it in', async () => {
+      const { user, calls } = page(() => okQuery([]), '/body-stats', [])
+      const dialog = await openAddForm(user, 'Erste Messung erfassen')
+
+      await user.click(saveButton(dialog))
+
+      expect(within(dialog).getByRole('textbox', { name: /^Gewicht/ })).toHaveAttribute(
+        'aria-invalid',
+        'true',
       )
-      await user.click(await screen.findByRole('button', { name: 'Erste Messung erfassen' }))
+      expect(calls(ADD)).toHaveLength(0)
+    }, 20000)
 
-      await waitFor(() => expect(calls(ADD)).toHaveLength(1))
-      expect(calls(ADD)[0]).toMatchObject({
-        input: {
-          weight: 1,
-          bodyFatPercentage: 0,
-          musclePercentage: 0,
-          waterPercentage: 0,
-          boneMass: 1,
-          comment: null,
-        },
-      })
-    })
-
-    it('tells the user when saving fails', async () => {
+    it('tells the user when saving fails and keeps the form', async () => {
       const { user, calls } = page((operation) =>
         operation === ADD ? { data: null, errors: [{ message: 'boom' }] } : okQuery(),
       )
-      await user.click(await screen.findByRole('button', { name: 'Messung erfassen' }))
+      await screen.findByRole('grid')
+      const dialog = await openAddForm(user)
+      await user.click(saveButton(dialog))
 
       expect(
         await screen.findByText('Speichern fehlgeschlagen. Bitte versuche es nochmals.'),
       ).toBeInTheDocument()
       expect(calls(ADD)).toHaveLength(1)
-    })
-
-    it('sends one request when the button is pressed twice', async () => {
-      let finish: (value: unknown) => void = () => {}
-      const pending = new Promise((resolve) => {
-        finish = resolve
-      })
-      const { user, calls } = page((operation) =>
-        operation === ADD ? (pending as never) : okQuery(),
-      )
-      const button = await screen.findByRole('button', { name: 'Messung erfassen' })
-
-      await user.click(button)
-      await user.click(button)
-
-      expect(calls(ADD)).toHaveLength(1)
-      await act(async () => finish({ data: { addBodyStats: added } }))
-    })
+      expect(dialog).toBeInTheDocument()
+    }, 20000)
   })
 })

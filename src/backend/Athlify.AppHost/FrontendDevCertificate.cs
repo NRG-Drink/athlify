@@ -2,16 +2,13 @@ using System.Diagnostics;
 
 namespace Athlify.AppHost;
 
-/// <summary>
-/// Makes the ASP.NET dev certificate available to the Vite dev server as PEM files and trusts it on this machine.
-/// </summary>
+/// <summary>Exports and trusts the ASP.NET dev certificate for Vite.</summary>
 public sealed class FrontendDevCertificate(string directory)
 {
     public string CertificatePath { get; } = Path.Combine(directory, "dev.pem");
 
     public string KeyPath { get; } = Path.Combine(directory, "dev.key");
 
-    /// <summary>True when both PEM files exist after the export; false when the dotnet CLI could not create them.</summary>
     public bool EnsureExported()
     {
         if (File.Exists(CertificatePath) && File.Exists(KeyPath))

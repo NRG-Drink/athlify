@@ -1,6 +1,9 @@
+import { LuColumns3 } from 'react-icons/lu'
+import { DisplayButton } from '../../components/view-bar/DisplayButton'
 import { Box, Grid, Stack, Text } from '@chakra-ui/react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PageErrorState } from '../../components/Page'
 import { useFormat } from '../../i18n/useFormat'
 import { dateFromKey } from '../../lib/period'
 import { bucketIndexOf, dashboardPanelRows, type ValueDomains } from './dashboardCompare'
@@ -12,11 +15,15 @@ import {
   type DashboardChartConfig,
   type DashboardPreferences,
 } from './dashboardPreferences'
+import type { DashboardLayout } from './dashboardUrlFormat'
 import { DashboardSplitter } from './DashboardSplitter'
+import { DashboardColumnChoices } from './DashboardColumnChoices'
 import { DashboardTable } from './DashboardTable'
-import { ALL_SINCE, type DashboardLayout } from './useDashboardPageState'
+import type { DashboardDisplay } from './useDashboardDisplay'
+import { ALL_SINCE } from './useDashboardPageState'
 import type { DashboardRangeResult } from './useDashboardRange'
 import type { TableSync } from './useTableSync'
+import type { SortList } from '../../lib/sort'
 
 /** Marks a panel as one of the compared ranges. */
 export interface DashboardPanelCompare {
@@ -32,6 +39,10 @@ interface DashboardPanelProps {
   result: DashboardRangeResult
   preferences: DashboardPreferences
   onPreferencesChange: (change: Partial<DashboardPreferences>) => void
+  /** Columns, charts and table width, shared by both compared panels. */
+  display: DashboardDisplay
+  sort: SortList
+  onSortChange: (sort: SortList) => void
   /** Set in compare mode; a single panel has no title and scales to its own data. */
   compare?: DashboardPanelCompare
   /** Key of this panel's bucket that matches the bucket hovered anywhere on the page. */
@@ -40,16 +51,22 @@ interface DashboardPanelProps {
   onActiveKeyChange: (key: string | undefined) => void
   /** Columns repeat the charts per range; rows put the table left of the stacked charts. */
   layout: DashboardLayout
+  /** The full screen view: the table without its charts. */
+  tableOnly?: boolean
 }
 
 export function DashboardPanel({
   result,
   preferences,
   onPreferencesChange,
+  display,
+  sort,
+  onSortChange,
   compare,
   activeKey,
   onActiveKeyChange,
   layout,
+  tableOnly = false,
 }: DashboardPanelProps) {
   const { t } = useTranslation()
   const format = useFormat()
@@ -78,42 +95,47 @@ export function DashboardPanel({
     </Text>
   )
 
+  const eventsNotice = result.events.status === 'failed' && (
+    <PageErrorState message={t('dashboard.eventsFailed')} onRetry={result.events.retry} />
+  )
+  const dataFailed = result.activities.status === 'failed' || result.bodyStats.status === 'failed'
+
   const header = compare && (
     <Stack gap="2">
       <Text fontFamily="heading" fontWeight="semibold" fontSize={{ base: 'xl', md: '2xl' }}>
         {rangeText}
       </Text>
+      {eventsNotice}
       {emptyHint}
     </Stack>
   )
 
+  const { charts: chartConfigs, tableWidth: shownTableWidth } = display.extra
   const changeChart = (id: string, change: Partial<DashboardChartConfig>) =>
-    onPreferencesChange({
-      charts: preferences.charts.map((chart) =>
-        chart.id === id ? { ...chart, ...change } : chart,
-      ),
+    display.setExtra({
+      charts: chartConfigs.map((chart) => (chart.id === id ? { ...chart, ...change } : chart)),
     })
   const charts = (
     <>
-      {preferences.charts.map((chart, index) => (
+      {chartConfigs.map((chart, index) => (
         <DashboardChartCard
           key={chart.id}
           config={chart}
           number={index + 1}
-          numbered={preferences.charts.length > 1}
+          numbered={chartConfigs.length > 1}
           result={result}
           domains={compare?.domains[chart.id]}
           activeIndex={activeIndex}
           onActiveIndexChange={changeActiveIndex}
           onChange={(change) => changeChart(chart.id, change)}
           onAdd={
-            index === preferences.charts.length - 1
-              ? () => onPreferencesChange({ charts: addChart(preferences.charts) })
+            index === chartConfigs.length - 1
+              ? () => display.setExtra({ charts: addChart(chartConfigs) })
               : undefined
           }
           onRemove={
-            preferences.charts.length > 1
-              ? () => onPreferencesChange({ charts: removeChart(preferences.charts, chart.id) })
+            chartConfigs.length > 1
+              ? () => display.setExtra({ charts: removeChart(chartConfigs, chart.id) })
               : undefined
           }
         />
@@ -122,16 +144,31 @@ export function DashboardPanel({
   )
 
   const table = (fill: boolean, title?: string) =>
-    result.tableRows && (
+    !dataFailed && (
       <DashboardTable
         rows={result.tableRows}
-        open={preferences.cardsOpen.table}
+        busy={result.refreshing}
+        open={tableOnly || preferences.cardsOpen.table}
+        fullScreen={tableOnly}
         onOpenChange={(open) => setCardOpen('table', open)}
         activeKey={activeKey}
         onActiveKeyChange={onActiveKeyChange}
+        columns={display.columns}
+        onColumnsChange={display.setColumns}
+        sort={sort}
+        onSortChange={onSortChange}
         sync={compare?.tableSync}
         fill={fill}
         title={title}
+        columnPicker={
+          <DisplayButton
+            label={t('viewBar.columns')}
+            icon={<LuColumns3 aria-hidden />}
+            content={
+              <DashboardColumnChoices display={display} onResetSort={() => onSortChange([])} />
+            }
+          />
+        }
       />
     )
 
@@ -141,10 +178,29 @@ export function DashboardPanel({
     minW: '0',
   }
 
+  if (tableOnly) {
+    return (
+      <Stack {...sectionProps} gap="2">
+        {compare ? header : eventsNotice}
+        {dataFailed && (
+          <PageErrorState
+            onRetry={() => {
+              for (const source of [result.activities, result.bodyStats]) {
+                if (source.status === 'failed') source.retry()
+              }
+            }}
+          />
+        )}
+        {table(false, compare ? rangeText : undefined)}
+      </Stack>
+    )
+  }
+
   if (layout === 'rows') {
-    const tableOpen = preferences.cardsOpen.table && result.tableRows !== undefined
+    const tableOpen = preferences.cardsOpen.table && !dataFailed
     return (
       <Stack {...sectionProps} gap="4">
+        {eventsNotice}
         {compare && emptyHint}
         <Grid
           data-layout="rows"
@@ -153,15 +209,15 @@ export function DashboardPanel({
           templateColumns={{
             base: 'minmax(0, 1fr)',
             lg: tableOpen
-              ? `minmax(0, ${preferences.tableWidth}fr) auto minmax(0, ${100 - preferences.tableWidth}fr)`
+              ? `minmax(0, ${shownTableWidth}fr) auto minmax(0, ${100 - shownTableWidth}fr)`
               : 'minmax(0, 1fr)',
           }}
         >
           <Box minW="0">{table(tableOpen, compare ? rangeText : undefined)}</Box>
           {tableOpen && (
             <DashboardSplitter
-              value={preferences.tableWidth}
-              onChange={(tableWidth) => onPreferencesChange({ tableWidth })}
+              value={shownTableWidth}
+              onChange={(tableWidth) => display.setExtra({ tableWidth })}
             />
           )}
           <Stack gap="6" minW="0">
@@ -179,10 +235,10 @@ export function DashboardPanel({
       {...(compare && {
         display: 'grid',
         gridTemplateRows: 'subgrid',
-        gridRow: `span ${dashboardPanelRows(preferences.charts.length)}`,
+        gridRow: `span ${dashboardPanelRows(chartConfigs.length)}`,
       })}
     >
-      {header}
+      {compare ? header : eventsNotice}
       {charts}
       {table(false)}
     </Stack>

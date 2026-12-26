@@ -3,7 +3,7 @@ using Athlify.Seed.Core;
 namespace Athlify.Seed.Cli;
 
 /// <summary>Renders seed operations in the command line and confirms destructive requests.</summary>
-public sealed class SeedCommandHandler(ISeedOperations operations, TextWriter output, TextReader input) : ISeedCommandHandler
+public sealed class SeedCommandHandler(SeedOperations operations, TextWriter output, TextReader input) : ISeedCommandHandler
 {
     public async Task<int> RunAsync(SeedRequest request, CancellationToken cancellationToken)
     {

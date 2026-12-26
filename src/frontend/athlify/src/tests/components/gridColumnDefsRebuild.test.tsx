@@ -14,8 +14,8 @@ beforeEach(() => mockGridViewport())
 
 type Version = { version: number }
 
-/** A new set per version, as in the pages when a row is pinned. */
-const pinnedIds = (version: number) => new Set([`row-${version}`])
+/** A new value per version, as when the pages rebuild their columns. */
+const versionSet = (version: number) => new Set([`row-${version}`])
 
 function BodyStatsGridProbe({ version, onApi }: Version & ProbeProps) {
   const { t } = useTranslation()
@@ -23,14 +23,13 @@ function BodyStatsGridProbe({ version, onApi }: Version & ProbeProps) {
   const columnDefs = createBodyStatsColumnDefs({
     t,
     format,
-    emptyValue: '-',
+    emptyValue: `-${version}`,
     isDeleting: false,
     isUpdating: false,
-    pinnedBodyStatsIds: pinnedIds(version),
     grouping: 'day',
     bucketLabel: () => '',
     onDelete: () => {},
-    onTogglePin: () => {},
+    onOpenDetails: () => {},
   })
   return <ProbeGrid columnDefs={columnDefs} onApi={onApi} />
 }
@@ -41,12 +40,11 @@ function EventsGridProbe({ version, onApi }: Version & ProbeProps) {
   const columnDefs = createEventsColumnDefs({
     t,
     formatDate: format.date,
-    emptyValue: '-',
+    emptyValue: `-${version}`,
     isDeleting: false,
     isUpdating: false,
-    pinnedEventIds: pinnedIds(version),
     onDelete: () => {},
-    onTogglePin: () => {},
+    onOpenDetails: () => {},
     types: [],
     onCreateType: () => {},
     isCreatingType: false,
@@ -83,11 +81,10 @@ function ActivitiesGridProbe({ version, onApi }: Version & ProbeProps) {
     hasMoreBikes: false,
     hasMoreGadgets: false,
     hasMoreTags: false,
-    pinnedActivityIds: pinnedIds(version),
-    onTogglePin: () => {},
+    onOpenDetails: () => {},
     onDelete: () => {},
     onOpenMerge: () => {},
-    selectedActivityIds: new Set<string>(),
+    selectedActivityIds: versionSet(version),
     onToggleSelected: () => {},
   })
   return <ProbeGrid columnDefs={columnDefs} onApi={onApi} />
@@ -142,34 +139,63 @@ const tables: Table[] = [
   },
 ]
 
-describe.each(tables)('$name grid column state', ({ Probe, hiddenColumn, resizedColumn, pinnedColumn }) => {
-  it('keeps what the user changed when the column definitions are rebuilt', async () => {
+describe.each(tables)('$name grid column order', ({ Probe }) => {
+  it('keeps the order the user chose when the column definitions are rebuilt', async () => {
     let api: GridApi | undefined
-    const onApi = (next: GridApi) => {
-      api = next
-    }
     const renderProbe = (version: number) => (
       <ChakraProviderAthlify defaultTheme="light" storageKey="theme">
-        <Probe version={version} onApi={onApi} />
+        <Probe version={version} onApi={(next) => (api = next)} />
       </ChakraProviderAthlify>
     )
     const { rerender } = render(renderProbe(0))
     await waitFor(() => expect(api).toBeDefined())
     const grid = api!
-    const stateOf = (colId: string) => grid.getColumnState().find((column) => column.colId === colId)
+    const order = () => grid.getColumnState().map((column) => column.colId)
 
-    grid.setColumnsVisible([hiddenColumn], true)
-    grid.setColumnWidths([{ key: resizedColumn, newWidth: 333 }])
-    grid.setColumnsPinned([pinnedColumn], null)
-    expect(stateOf(hiddenColumn)?.hide).toBe(false)
-    expect(stateOf(resizedColumn)?.width).toBe(333)
-    expect(stateOf(pinnedColumn)?.pinned).toBeFalsy()
+    const movable = grid.getColumnState().find((column) => !column.hide && !column.pinned)!.colId
+    grid.moveColumns([movable], grid.getColumnState().length - 1)
+    const moved = order()
+    expect(moved.at(-1)).toBe(movable)
 
     rerender(renderProbe(1))
     await new Promise((resolve) => setTimeout(resolve, 50))
 
-    expect(stateOf(hiddenColumn)?.hide).toBe(false)
-    expect(stateOf(resizedColumn)?.width).toBe(333)
-    expect(stateOf(pinnedColumn)?.pinned).toBeFalsy()
+    expect(order()).toEqual(moved)
   })
 })
+
+describe.each(tables)(
+  '$name grid column state',
+  ({ Probe, hiddenColumn, resizedColumn, pinnedColumn }) => {
+    it('keeps what the user changed when the column definitions are rebuilt', async () => {
+      let api: GridApi | undefined
+      const onApi = (next: GridApi) => {
+        api = next
+      }
+      const renderProbe = (version: number) => (
+        <ChakraProviderAthlify defaultTheme="light" storageKey="theme">
+          <Probe version={version} onApi={onApi} />
+        </ChakraProviderAthlify>
+      )
+      const { rerender } = render(renderProbe(0))
+      await waitFor(() => expect(api).toBeDefined())
+      const grid = api!
+      const stateOf = (colId: string) =>
+        grid.getColumnState().find((column) => column.colId === colId)
+
+      grid.setColumnsVisible([hiddenColumn], true)
+      grid.setColumnWidths([{ key: resizedColumn, newWidth: 333 }])
+      grid.setColumnsPinned([pinnedColumn], null)
+      expect(stateOf(hiddenColumn)?.hide).toBe(false)
+      expect(stateOf(resizedColumn)?.width).toBe(333)
+      expect(stateOf(pinnedColumn)?.pinned).toBeFalsy()
+
+      rerender(renderProbe(1))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+
+      expect(stateOf(hiddenColumn)?.hide).toBe(false)
+      expect(stateOf(resizedColumn)?.width).toBe(333)
+      expect(stateOf(pinnedColumn)?.pinned).toBeFalsy()
+    })
+  },
+)

@@ -50,7 +50,7 @@ public sealed class ActivityFaker
                 (faker, activity) => activity.Type == indoor || faker.Random.Bool(0.15f)
                     ? null
                     : faker.Random.Int(1, 5))
-            .RuleFor(activity => activity.Tags, faker => faker.PickRandom(tags, faker.Random.Int(1, 3)).ToList())
+            .RuleFor(activity => activity.Tags, faker => [.. faker.PickRandom(tags, faker.Random.Int(1, 3))])
             .FinishWith((_, activity) => activity.Recalculate());
     }
 }

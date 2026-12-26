@@ -7,9 +7,12 @@ import { ChakraProviderAthlify } from './components/ui/ChakraProviderAthlify.tsx
 import { routes } from './routes.tsx'
 import { AuthAndRelayProvider } from './auth/AuthAndRelayProvider.tsx'
 import { SetupStatusProvider } from './auth/setupStatus.tsx'
+import { migratePageStorage } from './pageStorageMigration.ts'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')
+
+migratePageStorage()
 
 const router = createBrowserRouter(routes)
 

@@ -465,7 +465,7 @@ export function GaragePage() {
   }
 
   return (
-    <Page title={showroom ? t('garage.showroom.title') : t('nav.garage')}>
+    <Page title={showroom ? t('garage.showroom.title') : t('nav.garage')} hideTitle={!showroom}>
       <QueryBoundary
         onRetry={retry}
         fallback={<GarageSkeleton />}

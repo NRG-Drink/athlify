@@ -97,7 +97,6 @@ export function useBodyStatsMutations() {
           fail('bodyStats.add.errors.saveFailed')
           return
         }
-        toaster.create({ type: 'success', title: t('bodyStats.add.success') })
         const {
           id,
           date,
@@ -122,7 +121,11 @@ export function useBodyStatsMutations() {
       onError: () => fail('bodyStats.add.errors.saveFailed'),
     })
 
-  const update = (id: string, input: BodyStatsInput, { onSuccess, onFailure, onNotFound }: UpdateCallbacks) =>
+  const update = (
+    id: string,
+    input: BodyStatsInput,
+    { onSuccess, onFailure, onNotFound }: UpdateCallbacks,
+  ) =>
     commitUpdate({
       variables: { id, input },
       onCompleted: (response, errors) => {

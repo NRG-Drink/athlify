@@ -66,8 +66,8 @@ JSON object.
 ## Implementation Notes
 
 - Table `SavedViews`: `UserId`, `Scope` (`Activities`, `Events`, `BodyStats`,
-  `Dashboard`, stored as a string), `Name` (1–80 characters), `Version` (≥ 1)
-  and `Data` (`jsonb`), plus the common `Entity` columns. `(UserId, Scope,
+  `Dashboard`, stored as a string), `Name` (1–80 characters), `Version` (≥ 1),
+  `Color` (optional) and `Data` (`jsonb`), plus the common `Entity` columns. `(UserId, Scope,
   Name)` is unique. Ownership uses the named owner query filter
   ([ADR-009](ADR-009-ownership-query-filters.md)).
 - The backend only checks that `data` is a JSON object of at most 32 KB and
@@ -84,6 +84,9 @@ JSON object.
   returns `null` for an unknown or foreign id, and a name of another view fails
   with the rule `NAME_TAKEN`. No migration is needed: the unique index
   `(UserId, Scope, Name)` already covers it.
+- The colour of a view is, like its name, a column (`Color`, one of the tag
+  colours, empty for automatic) and not part of the payload, so
+  `setSavedViewColor` changes it without saving the view's state.
 - The frontend payload codecs live next to each page's grid state and set
   their own `version`. Column layouts and last-used preferences stay in
   `localStorage`.

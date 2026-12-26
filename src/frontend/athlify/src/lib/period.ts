@@ -3,10 +3,10 @@ import { resolveRelativeDate } from './relativeDate'
 /** Range start for "all": earlier than any measurement; the page cuts it at the first data. */
 export const ALL_SINCE = '1900-01-01'
 
-/**
- * Quick ranges of the Dashboard, resolved against today: the last 42 days, this year to date, the
- * first or second half of this year, this whole year and all data up to today.
- */
+/** Where the time range of Activities, Body-Stats and Events starts until another one is chosen. */
+export const DEFAULT_FROM = 'now-7d'
+
+/** Rolling ranges a Dashboard view or link can name, resolved against today. */
 export const periods = ['42d', 'ytd', 'firstHalf', 'secondHalf', 'fullYear', 'all'] as const
 
 export type Period = (typeof periods)[number]
