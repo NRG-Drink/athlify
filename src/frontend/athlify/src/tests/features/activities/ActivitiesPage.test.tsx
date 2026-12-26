@@ -28,6 +28,7 @@ const activity: Record<string, unknown> & { id: string } = {
   elevationGain: null,
   tss: null,
   source: null,
+  wahooWorkoutId: null,
   merge: null,
   description: null,
   heartRateMin: null,
@@ -401,6 +402,37 @@ describe('ActivitiesPage', () => {
     expect(header).not.toHaveAttribute('aria-sort')
   })
 
+  it('shows the sync ID of imported rides, sorts by it and filters for the ones without', async () => {
+    showColumns('wahooWorkoutId')
+    const { calls, user } = renderWithRelay(
+      <ActivitiesPage />,
+      () => response([{ ...activity, wahooWorkoutId: 123456789012 }, richActivity]),
+      { path: '/activities?from=', routePath: '/activities' },
+    )
+
+    const grid = await findActivitiesGrid()
+    const header = await columnHeader(grid, 'Sync-ID *')
+    expect(await within(grid).findByText('123456789012')).toBeInTheDocument()
+    expect(within(grid).getByText('—')).toBeInTheDocument()
+
+    await user.click(within(header).getByText('Sync-ID *'))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        order: [{ wahooWorkoutId: 'ASC' }, { id: 'DESC' }],
+      }),
+    )
+
+    await user.click(header.querySelector<HTMLElement>('.ag-header-cell-filter-button')!)
+    await user.click(await screen.findByRole('combobox', { name: 'Filtering operator' }))
+    expect(screen.queryByRole('option', { name: 'Grösser als' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('option', { name: 'Leer' }))
+    await waitFor(() =>
+      expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
+        where: { wahooWorkoutId: { eq: null } },
+      }),
+    )
+  })
+
   it('filters the duration as typed h:mm:ss and sends seconds', async () => {
     showColumns('time')
     const { calls, user, router } = renderWithRelay(<ActivitiesPage />, () => response(), {
@@ -443,6 +475,7 @@ describe('ActivitiesPage', () => {
       expect(within(group).getByRole('checkbox', { name: label })).toBeChecked()
     }
 
+    const loaded = calls('ActivitiesTablePageQuery').length
     await user.click(within(group).getByRole('checkbox', { name: 'Indoor' }))
     await waitFor(() =>
       expect(calls('ActivitiesTablePageQuery').at(-1)).toMatchObject({
@@ -453,6 +486,7 @@ describe('ActivitiesPage', () => {
       '?type=type-road&type=type-mountain&type=type-gravel&from=',
     )
     await act(() => new Promise((resolve) => setTimeout(resolve, 1000)))
+    expect(calls('ActivitiesTablePageQuery')).toHaveLength(loaded + 1)
 
     await user.click(screen.getByRole('button', { name: 'Auswahl löschen' }))
     await waitFor(() => expect(router.state.location.search).toBe('?from='))
@@ -496,7 +530,7 @@ describe('ActivitiesPage', () => {
       path: '/activities?q=See&from=2026-01-01',
       routePath: '/activities',
     })
-    await screen.findByRole('button', { name: 'Filter 1 aktiv' })
+    await screen.findByRole('button', { name: /^Filter( \d+)?$/ })
     await waitFor(() => expect(localStorage.getItem('athlify.activities.search.v1')).not.toBeNull())
     first.unmount()
 
@@ -505,8 +539,7 @@ describe('ActivitiesPage', () => {
       routePath: '/activities',
     })
 
-    const filter = await openChip(second.user, 'Filter')
-    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
+    expect(await screen.findByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(second.router.state.location.search).toContain('q=See')
     expect(localStorage.getItem('athlify.activities.search.v1')).toContain('q=See')
@@ -527,8 +560,7 @@ describe('ActivitiesPage', () => {
     await screen.findByText('Andere Seite')
     await act(() => router.navigate('/activities'))
 
-    const filter = await openChip(userEvent.setup(), 'Filter')
-    expect(within(filter).getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
+    expect(await screen.findByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('See')
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(router.state.location.search).toBe('?q=See')
   })

@@ -9,7 +9,7 @@ type GridToolbarProps = {
   /** Translation namespace holding `resultCount` and `add.open`. */
   namespace: string
   resultCount: number | null
-  isCreating: boolean
+  isCreating?: boolean
   onCreate: () => void
   /** Makes the result count focusable, so the focus can move there after a row was deleted. */
   countRef?: Ref<HTMLParagraphElement>

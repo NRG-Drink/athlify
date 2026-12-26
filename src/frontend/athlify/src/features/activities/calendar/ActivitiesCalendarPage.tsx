@@ -22,7 +22,7 @@ import {
   ACTIVITIES_CALENDAR_SEARCH_STORAGE_KEY,
   useActivityFilterState,
 } from '../useActivityFilterState'
-import { ActivityEditDialog } from './ActivityEditDialog'
+import { ActivityFormDialog } from '../ActivityFormDialog'
 import {
   bikeOption,
   gadgetOption,
@@ -51,6 +51,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -320,7 +321,7 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
         </Box>
       )}
       {editing && (
-        <ActivityEditDialog
+        <ActivityFormDialog
           key={editing.id}
           activity={editing}
           types={pickerChoices.types}
@@ -329,7 +330,8 @@ function CalendarContent({ fetchKey }: { fetchKey: number }) {
           mountable={options.gadgets?.nodes ?? []}
           tags={pickerChoices.tags}
           onClose={() => setEditing(null)}
-          onChanged={reload}
+          onSaved={reload}
+          onDeleted={reload}
         />
       )}
     </Stack>

@@ -1,6 +1,6 @@
 ---
-title: Columns and pinned rows
-description: Show, hide, move and resize columns, use the full width of the screen, and keep a row on top.
+title: Columns and full screen
+description: Show, hide, move, resize and pin columns, and give the table the whole width or the whole screen.
 sidebar:
   order: 4
 ---
@@ -11,7 +11,7 @@ Show only the columns that you need. The browser remembers your choice for each 
 
 ## Show or hide columns
 
-1. Select <Ui k="activities.columnPicker.open" /> above the table.
+1. Select <Ui k="viewBar.columns" /> above the table. On a phone, open <Ui k="viewBar.display" />.
 2. Tick the columns that you want to see.
 
 ![The list of columns next to the table](../../../assets/screenshots/columns.png)
@@ -23,22 +23,26 @@ On a small screen the table hides some columns by itself. You can switch them on
 - Drag the column header to another place.
 - Drag the line at the edge of the header to change the width.
 
-## Use the whole screen
+## Keep a column in place
 
-On a wide screen, the button with the two arrows (<Ui k="layout.fullWidth" />) stretches the table.
+A pinned column stays at the left or right edge while you scroll sideways.
 
-## Keep a row on top
+1. In the list of columns, select the pin icon next to a column.
+2. Choose <Ui k="viewBar.pin.choice.left" /> or <Ui k="viewBar.pin.choice.right" />.
 
-Select the pin icon at the start of a row. The row stays above the table while you filter and
-sort, so you can compare it with others. Select the icon again to release it.
+At least a third of the table must stay free to scroll.
 
-Pinned rows are not saved. They are gone when you leave the page.
+## Use the whole width or screen
+
+- On a wide screen, the button with the two arrows (<Ui k="layout.fullWidth" />) stretches the table.
+- <Ui k="layout.fullScreen.enter" /> shows only the table with its filters. Leave with
+  <Ui k="layout.fullScreen.exit" /> or the Escape key.
 
 ## Common questions
 
 ### How do I get the original columns back?
 
-Choose a saved view and then <Ui k="activities.views.choose" />. That also removes the filters and
+Select <Ui k="savedViews.choose" /> in the list of views. That also removes the filters and
 the sorting.
 
 ### Why are my columns different on another device?

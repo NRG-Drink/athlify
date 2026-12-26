@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { startTransition, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { movedTo } from './movedTo'
 import { useChosenSavedView } from './useChosenSavedView'
@@ -45,8 +45,12 @@ export function usePageViews<TView>({
 }: PageViewsConfig<TView>): SavedViewControls<StoredSavedView<TView>> {
   const { t } = useTranslation()
   const savedViews = useSavedViews(scope, codec)
-  const { items, save, update, remove, reorder } = savedViews
-  const { selectedId, isModified, choose } = useChosenSavedView(items, matches, storageKey)
+  const { items, save, update, remove, reorder, recolor } = savedViews
+  const { selectedId, isModified, choose, isLatestChoice } = useChosenSavedView(
+    items,
+    matches,
+    storageKey,
+  )
   const selected = items.find(({ id }) => id === selectedId)
   const [pending, setPending] = useState<PendingUndo<TView> | null>(null)
   const [wantedId, setWantedId] = useState<string | null>(null)
@@ -62,16 +66,18 @@ export function usePageViews<TView>({
   const show = useCallback(
     (id: string) => {
       const view = items.find((item) => item.id === id)
-      choose(id)
-      if (view) apply(view)
-      else reset()
+      startTransition(() => {
+        choose(id)
+        if (view) apply(view)
+        else reset()
+      })
     },
     [apply, choose, items, reset],
   )
 
   const onApply = useCallback(
     (id: string) => {
-      if (id !== '' && (id === selectedId || !items.some((item) => item.id === id))) return
+      if (id !== '' && (isLatestChoice(id) || !items.some((item) => item.id === id))) return
       if (isModified) {
         setWantedId(id)
         return
@@ -79,7 +85,7 @@ export function usePageViews<TView>({
       setPending(leftBehind('switch'))
       show(id)
     },
-    [isModified, items, leftBehind, selectedId, show],
+    [isLatestChoice, isModified, items, leftBehind, show],
   )
 
   const onSave = useCallback(async () => {
@@ -107,8 +113,10 @@ export function usePageViews<TView>({
 
   const onDiscard = useCallback(() => {
     if (!selected) return
-    setPending(leftBehind('discard'))
-    apply(selected)
+    startTransition(() => {
+      setPending(leftBehind('discard'))
+      apply(selected)
+    })
   }, [apply, leftBehind, selected])
 
   const onCreate = useCallback(
@@ -127,7 +135,7 @@ export function usePageViews<TView>({
   const onCopy = useCallback(async () => {
     if (!selected) return false
     const name = copiedSavedViewName(selected.name, t('savedViews.copySuffix'), items)
-    const id = await save(name, selected, 'copied')
+    const id = await save(name, selected, 'copied', selected.color)
     if (!id) return false
     setPending(null)
     choose(id)
@@ -161,9 +169,11 @@ export function usePageViews<TView>({
     switch (pending.kind) {
       case 'switch':
       case 'discard':
-        setPending(leftBehind('switch'))
-        choose(pending.viewId)
-        apply(pending.state)
+        startTransition(() => {
+          setPending(leftBehind('switch'))
+          choose(pending.viewId)
+          apply(pending.state)
+        })
         return
       case 'save':
         if (await update(pending.view.id, pending.view, pending.view.name)) setPending(null)
@@ -172,7 +182,7 @@ export function usePageViews<TView>({
         const name = isUsableSavedViewName(pending.view.name, items)
           ? pending.view.name
           : copiedSavedViewName(pending.view.name, t('savedViews.copySuffix'), items)
-        const id = await save(name, pending.view)
+        const id = await save(name, pending.view, 'created', pending.view.color)
         if (!id) return
         setPending(null)
         if (selectedId === '') choose(id)
@@ -197,7 +207,7 @@ export function usePageViews<TView>({
     canSave: current !== undefined,
     undo: pending && { kind: pending.kind, name: pending.name },
     onApply,
-    switchQuestion: wantedId !== null && selected ? { name: selected.name } : null,
+    switchQuestion: wantedId !== null && selected ? { id: wantedId, name: selected.name } : null,
     onSaveAndSwitch,
     onDiscardAndSwitch,
     onStay,
@@ -208,6 +218,7 @@ export function usePageViews<TView>({
     onRename,
     onDelete,
     onReorder: reorder,
+    onRecolor: recolor,
     onUndo,
     onDismissUndo,
     onRetry: savedViews.retry,

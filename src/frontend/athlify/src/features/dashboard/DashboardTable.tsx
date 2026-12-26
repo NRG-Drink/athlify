@@ -8,7 +8,7 @@ import type {
   RowClassRules,
   SortChangedEvent,
 } from 'ag-grid-community'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { getGridSortModel, sortModelToColumnState } from '../../components/ag-grid/gridSortModel'
@@ -20,6 +20,8 @@ import { chipCellStyle } from '../../components/ag-grid/chipCellStyle'
 import { withHeaderHints } from '../../components/ag-grid/tooltipColumns'
 import { ChipList } from '../../components/TagChips'
 import { FoldIndicator } from '../../components/FoldIndicator'
+import { FullScreenButton } from '../../components/view-bar/FullScreenButton'
+import { useViewportFillHeight } from '../../components/ag-grid/useViewportFillHeight'
 import { useFormat } from '../../i18n/useFormat'
 import type { SortList } from '../../lib/sort'
 import {
@@ -55,6 +57,10 @@ export interface DashboardTableProps {
   fill?: boolean
   /** Heading of the card; the stacked layout shows the range's dates here instead of the default. */
   title?: string
+  /** The button that chooses the columns, at the end of the card's title row. */
+  columnPicker: ReactNode
+  /** In the full screen view: always open, without a card, and ending at the bottom of the window. */
+  fullScreen?: boolean
 }
 
 const FALLBACK_VISIBLE_EVENTS = 1
@@ -119,6 +125,8 @@ export function DashboardTable({
   sync,
   fill = false,
   title,
+  columnPicker,
+  fullScreen = false,
 }: DashboardTableProps) {
   const { t, i18n } = useTranslation()
   const format = useFormat()
@@ -150,6 +158,7 @@ export function DashboardTable({
   }, [activeKey, gridApi])
 
   const gridRootRef = useRef<HTMLDivElement>(null)
+  const { ref: viewportRef, height: viewportHeight } = useViewportFillHeight(fullScreen && rows !== undefined)
   const tableId = sync?.tableId
   const channel = sync?.channel
   const follow = channel?.follow
@@ -231,9 +240,9 @@ export function DashboardTable({
     >
       <Box
         bg="bg.panel"
-        borderWidth="1px"
+        borderWidth={fullScreen ? '0' : '1px'}
         borderRadius="l3"
-        p={{ base: '2', md: '3' }}
+        p={fullScreen ? '0' : { base: '2', md: '3' }}
         display={fill ? 'flex' : 'grid'}
         flexDirection="column"
         flex={fill ? '1' : undefined}
@@ -241,11 +250,19 @@ export function DashboardTable({
       >
         <Flex align="center" justify="space-between" wrap="wrap" columnGap="4" rowGap="2">
           <Heading as="h2" size="lg">
-            <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
-              <FoldIndicator />
-              {title ?? t('dashboard.table.title')}
-            </Collapsible.Trigger>
+            {fullScreen ? (
+              (title ?? t('dashboard.table.title'))
+            ) : (
+              <Collapsible.Trigger display="flex" gap="2" alignItems="center" textAlign="start">
+                <FoldIndicator />
+                {title ?? t('dashboard.table.title')}
+              </Collapsible.Trigger>
+            )}
           </Heading>
+          <Flex gap="2" ms="auto">
+            <FullScreenButton />
+            {columnPicker}
+          </Flex>
         </Flex>
         <Collapsible.Content
           _open={{ animation: 'none' }}
@@ -279,11 +296,11 @@ export function DashboardTable({
                 onTouchStart={lead}
                 onKeyDown={lead}
               >
-                <Box {...(fill && { position: 'absolute', inset: '0' })}>
+                <Box ref={viewportRef} {...(fill && { position: 'absolute', inset: '0' })}>
                   <AgGridTable<DashboardTableRow>
                     key={i18n.resolvedLanguage}
                     ariaLabel={t('dashboard.table.caption')}
-                    height={fill ? '100%' : 'clamp(20rem, 60dvh, 36rem)'}
+                    height={fill ? '100%' : (viewportHeight ?? 'clamp(20rem, 60dvh, 36rem)')}
                     rowData={rows}
                     busy={busy}
                     columnDefs={columnDefs}

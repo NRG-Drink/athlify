@@ -1,4 +1,5 @@
 using Athlify.Model.Common;
+using Athlify.Model.Tags;
 
 namespace Athlify.Model.Activities;
 
@@ -13,6 +14,9 @@ public sealed class ActivityType : UserListEntry
 
     /// <summary>Stable key of an initial type; empty for the user's own types.</summary>
     public string? SystemKey { get; set; }
+
+    /// <summary>The colour of the type's chip.</summary>
+    public TagColor Color { get; set; }
 
     public ICollection<Activity> Activities { get; set; } = [];
 }

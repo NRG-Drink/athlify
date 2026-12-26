@@ -37,6 +37,7 @@ export const activitiesColumnIds = [
   'gadgets',
   'tags',
   'merge',
+  'wahooWorkoutId',
   'actions',
 ] as const
 
@@ -50,15 +51,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-const columnStateCodec = createColumnStateCodec<ActivitiesColumnState>(
-  activitiesColumnIds,
-  (columns) => {
-    const actions = columns.find(({ colId }) => colId === 'actions')
-    if (!actions) return columns
-    return [{ ...actions, pinned: 'left' }, ...columns.filter(({ colId }) => colId !== 'actions')]
-  },
-  { vehicle: 'bike' },
-)
+const columnStateCodec = createColumnStateCodec<ActivitiesColumnState>(activitiesColumnIds, {
+  vehicle: 'bike',
+})
 
 export const parseActivitiesColumnState = columnStateCodec.parse
 export const parseActivitiesColumnStateValue = columnStateCodec.parseValue
@@ -94,8 +89,15 @@ export const activitiesSavedViewCodec = createPageViewCodec<
   legacy: { 1: readQueryPayload },
 })
 
-/** The columns the user can show or hide. */
-export const activitiesToolbarColumnIds = activitiesColumnIds.filter((id) => id !== 'actions')
+/** The columns the user can show or hide, the actions first as in the table. */
+export const activitiesToolbarColumnIds = [
+  'actions',
+  ...activitiesColumnIds.filter((id) => id !== 'actions'),
+] as const
 
 /** The `columns.*` translation keys of the columns whose key differs from their id. */
-export const activitiesColumnLabelKeys = { time: 'duration', averageSpeed: 'speed' }
+export const activitiesColumnLabelKeys = {
+  time: 'duration',
+  averageSpeed: 'speed',
+  wahooWorkoutId: 'syncId',
+}

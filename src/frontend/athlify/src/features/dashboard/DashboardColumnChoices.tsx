@@ -1,23 +1,19 @@
 import { Button, Stack } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import {
-  visibleColumnIds,
+  withColumnPinned,
   withColumnVisible,
 } from '../../components/ag-grid/useGridColumnPreferences'
-import { ChoiceChips } from '../../components/view-bar/ChoiceChips'
 import { ColumnChoices } from '../../components/view-bar/ColumnChoices'
-import { groupings } from '../../lib/aggregate'
 import { dashboardColumnIds, defaultDashboardColumns } from './dashboardTableColumns'
-import { dashboardLayouts } from './dashboardUrlFormat'
 import type { DashboardDisplay } from './useDashboardDisplay'
-import type { DashboardState, DashboardStateActions } from './useDashboardPageState'
 
-interface DashboardDisplayContentProps {
-  state: DashboardState & DashboardStateActions
+interface DashboardColumnChoicesProps {
+  onResetSort: () => void
   display: DashboardDisplay
 }
 
-export function DashboardDisplayContent({ state, display }: DashboardDisplayContentProps) {
+export function DashboardColumnChoices({ onResetSort, display }: DashboardColumnChoicesProps) {
   const { t } = useTranslation()
 
   const setColumnVisible = (columnId: string, visible: boolean) =>
@@ -25,31 +21,20 @@ export function DashboardDisplayContent({ state, display }: DashboardDisplayCont
 
   const resetColumns = () => {
     display.applyColumns([...defaultDashboardColumns])
-    state.setSort([])
+    onResetSort()
   }
 
   return (
     <Stack gap="3">
-      <ChoiceChips
-        label={t('dashboard.filters.grouping')}
-        options={groupings}
-        value={state.grouping}
-        optionLabel={(grouping) => t(`dashboard.grouping.${grouping}`)}
-        onChange={state.setGrouping}
-      />
-      <ChoiceChips
-        label={t('dashboard.filters.layout')}
-        options={dashboardLayouts}
-        value={state.layout}
-        optionLabel={(layout) => t(`dashboard.filters.layouts.${layout}`)}
-        onChange={state.setLayout}
-      />
       <ColumnChoices
         columns={dashboardColumnIds
           .filter((id) => id !== 'period')
           .map((id) => ({ id, label: t(`dashboard.table.${id}`) }))}
-        visibleColumns={visibleColumnIds(display.columns)}
+        columnState={display.columns}
         onVisibleChange={setColumnVisible}
+        onPinChange={(columnId, pin) =>
+          display.applyColumns(withColumnPinned(display.columns, columnId, pin))
+        }
       />
       <Button size="sm" variant="outline" alignSelf="start" onClick={resetColumns}>
         {t('dashboard.table.columnPicker.reset')}

@@ -12,9 +12,12 @@ has only been tested against a local stand-in.
 - List/table view. The list shows the date and start time, name, type, description,
   duration, distance, bicycle, elevation gain, average speed and TSS; on wide
   screens it also shows average heart rate, effort, mood, wind, gadgets and
-  tags (as chips). The source is not a column. Missing values are shown as
+  tags (as chips). The source is not a column. The **Sync ID** column (`*`),
+  hidden by default, shows the Wahoo workout ID of an imported ride in a
+  fixed-width font, can be sorted and filtered (equals, blank, not blank) and is
+  empty for manual and merged activities. Missing values are shown as
   "—", never as 0. Users can search names and descriptions and filter by an inclusive
-  date range from the view bar above the grid. The range starts
+  date range from the line above the grid. The range starts
   as the last 7 days (`now-7d` to open end); clearing the start shows every
   activity, and a bound cannot be chosen in the future. Each bound of
   the date range and each date column filter takes either a fixed date or a
@@ -35,13 +38,18 @@ has only been tested against a local stand-in.
   order, visibility, width and pinning on the server, per user, so they are
   available on every device. Reset Filters
   clears the filters while keeping the time range, the current sort and the column
-  layout. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
+  layout. From the `md` width up, each column of the column menu can be pinned
+  left or right, so that it stays in view while the others scroll; a pin that
+  would leave less than a third of the table to scroll is refused. The row
+  actions are a column like any other: pinned left until the user unpins,
+  moves or hides it. Choosing "no view" resets the filters, restores the default sort and column layout, and leaves
   saved views intact. The grid loads further cursor pages automatically when the user
   scrolls to the end; a failed page load offers an explicit retry.
-- A user can temporarily pin multiple activities above the filtered results.
-  Newly created activities are pinned while the server refreshes the sorted and
-  filtered list; the user can also pin existing rows. Unpinning removes only
-  that activity from the pinned area without changing the server-owned list.
+- "Add activity" and the "Show details" action of a row open the same form as
+  the calendar. It adds an activity or shows and edits every value of an
+  existing one; nothing is stored until it is saved. The table then loads the
+  server's sorted and filtered list again. If the new activity is not in it, a
+  message says so and offers to open it.
 - Table cells are directly editable for every functional input field,
   including date and start time, tags, gadgets and minimum/average/maximum
   heart rate. Date and start time and the duration are typed or picked in
@@ -55,10 +63,8 @@ has only been tested against a local stand-in.
   same way and must not be shorter than the duration; an empty value means the
   same as the duration.
   Calculated and system-managed values remain read-only. "Add
-  activity" immediately creates a row with the most recent activity type (or
-  none), the current date and time, a one-minute duration, zero distance and a
-  localized "New Activity" description.
-  The row is pinned while the user completes it through inline cell editing.
+  activity" opens the form with the most recent activity type (or none) and the
+  current date and time; duration and distance are filled in by the user.
   There is no copy function. Type, bicycle,
   gadgets and tags are chosen with a searchable entity picker that one click or
   Enter opens, in the table and in the edit dialog of the calendar: type and

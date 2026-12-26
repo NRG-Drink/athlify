@@ -49,13 +49,10 @@ export interface GridStateConfig {
   listLeaves?: readonly string[]
   /** Fixes up a filter model read from flattened URL entries, for example turns numbers from text. */
   normalizeFilterModel?: (model: GridFilterModel) => GridFilterModel
-  /** Fixes up the column state after it was read, for example pins a column. */
-  normalizeColumnState?: (columns: GridColumnState[]) => GridColumnState[]
 }
 
 export function createColumnStateCodec<TColumnState extends GridColumnState = GridColumnState>(
   columnIds: readonly string[],
-  normalize: (columns: TColumnState[]) => TColumnState[] = (columns) => columns,
   /** Stored column ids that were renamed, mapped to their current id. */
   renamedColumns: Readonly<Record<string, string>> = {},
 ) {
@@ -78,7 +75,7 @@ export function createColumnStateCodec<TColumnState extends GridColumnState = Gr
       }
       return [state as TColumnState]
     })
-    return normalize(columns)
+    return columns
   }
 
   const parse = (raw: string | null): TColumnState[] => parseValue(parseJson(raw))
@@ -119,13 +116,9 @@ export function createGridStateCodec<
   filterPrefix = 'filter.',
   listLeaves = [],
   normalizeFilterModel = (model) => model,
-  normalizeColumnState,
   extra,
 }: GridStateConfig & { extra?: ValueCodec<TExtra> }) {
-  const columns = createColumnStateCodec<TColumnState>(
-    columnIds,
-    normalizeColumnState as ((columns: TColumnState[]) => TColumnState[]) | undefined,
-  )
+  const columns = createColumnStateCodec<TColumnState>(columnIds)
 
   const parseFilterModelValue = (parsed: unknown): GridFilterModel => {
     if (!isRecord(parsed)) return {}

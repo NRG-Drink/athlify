@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { keepFullScreen } from '../../layouts/useTableFullScreen'
 import { useRememberedSearch } from '../../components/useRememberedSearch'
 import type { Grouping } from '../../lib/aggregate'
 import type { CompareMode, ResolvedCompare } from '../../lib/compareRange'
@@ -60,7 +61,7 @@ export interface DashboardStateActions {
   setLayout: (layout: DashboardLayout) => void
   setSort: (sort: SortList) => void
   applyFilters: (filters: DashboardViewFilters, sort: SortList) => void
-  /** Removes types, tags and the comparison; period, grouping and layout stay. */
+  /** Removes types and tags and goes back to the default range; the display settings stay. */
   resetFilters: () => void
   /** Clears the filters and the table sort. */
   resetAll: () => void
@@ -103,23 +104,26 @@ export function useDashboardPageState(
   }, [paramsKey, today, deletedIds])
 
   const update = useCallback(
-    (change: (next: URLSearchParams) => void) =>
+    (change: (next: URLSearchParams) => void, { flushSync = false } = {}) =>
       setParams(
         (current) => {
           const next = new URLSearchParams(current)
           change(next)
           return next
         },
-        { replace: true },
+        { replace: true, flushSync },
       ),
     [setParams],
   )
 
   const setIds = (param: string, ids: string[]) =>
-    update((next) => {
-      next.delete(param)
-      for (const id of ids) next.append(param, id)
-    })
+    update(
+      (next) => {
+        next.delete(param)
+        for (const id of ids) next.append(param, id)
+      },
+      { flushSync: true },
+    )
 
   const setSort = useCallback(
     (sort: SortList) =>
@@ -132,12 +136,16 @@ export function useDashboardPageState(
 
   const applyFilters = useCallback(
     (filters: DashboardViewFilters, sort: SortList) =>
-      setParams(writeDashboardUrl(new URLSearchParams(), filters, sort), { replace: true }),
+      setParams(
+        (current) =>
+          keepFullScreen(current, writeDashboardUrl(new URLSearchParams(), filters, sort)),
+        { replace: true },
+      ),
     [setParams],
   )
 
   const resetAll = useCallback(
-    () => setParams(new URLSearchParams(), { replace: true }),
+    () => setParams((current) => keepFullScreen(current, new URLSearchParams()), { replace: true }),
     [setParams],
   )
 
@@ -174,7 +182,9 @@ export function useDashboardPageState(
       update((next) => {
         next.delete(DASHBOARD_TYPE_PARAM)
         next.delete(DASHBOARD_TAG_PARAM)
-        next.delete(DASHBOARD_COMPARE_PARAM)
+        next.delete(DASHBOARD_FROM_PARAM)
+        next.delete(DASHBOARD_TO_PARAM)
+        next.delete(DASHBOARD_PERIOD_PARAM)
       }),
     resetAll,
   }

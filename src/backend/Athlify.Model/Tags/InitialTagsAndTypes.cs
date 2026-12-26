@@ -11,7 +11,7 @@ namespace Athlify.Model.Tags;
 public sealed class InitialTagsAndTypes
 {
     /// <summary>An activity type of the initial set.</summary>
-    public sealed record InitialType(string Key, string GermanName, string EnglishName);
+    public sealed record InitialType(string Key, string GermanName, string EnglishName, TagColor Color);
 
     /// <summary>An Event type of the initial set.</summary>
     public sealed record InitialEventType(string Key, string GermanName, string EnglishName, TagColor Color);
@@ -21,10 +21,10 @@ public sealed class InitialTagsAndTypes
 
     public IReadOnlyList<InitialType> Types { get; } =
     [
-        new(ActivityType.RoadKey, "Strasse", "Road"),
-        new(ActivityType.MountainKey, "Mountainbike", "Mountain"),
-        new(ActivityType.GravelKey, "Gravel", "Gravel"),
-        new(ActivityType.IndoorKey, "Indoor", "Indoor"),
+        new(ActivityType.RoadKey, "Strasse", "Road", TagColor.Blue),
+        new(ActivityType.MountainKey, "Mountainbike", "Mountain", TagColor.Green),
+        new(ActivityType.GravelKey, "Gravel", "Gravel", TagColor.Orange),
+        new(ActivityType.IndoorKey, "Indoor", "Indoor", TagColor.Purple),
     ];
 
     public IReadOnlyList<InitialEventType> EventTypes { get; } =
@@ -68,7 +68,7 @@ public sealed class InitialTagsAndTypes
                 continue;
             }
 
-            var type = new ActivityType { UserId = userId, SystemKey = initial.Key };
+            var type = new ActivityType { UserId = userId, SystemKey = initial.Key, Color = initial.Color };
             type.Rename(name);
             db.ActivityTypes.Add(type);
         }

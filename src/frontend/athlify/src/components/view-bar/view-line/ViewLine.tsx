@@ -1,50 +1,51 @@
 import { Button, Flex, IconButton, Stack, Text, VisuallyHidden } from '@chakra-ui/react'
-import { useState } from 'react'
+import { startTransition, useOptimistic } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronDown, LuPlus, LuSave } from 'react-icons/lu'
+import { LuChevronDown, LuSave, LuRotateCcw } from 'react-icons/lu'
+import { PageActionsTarget } from '../../../layouts/PageActionsTarget'
 import { useDockedLayout } from '../../../layouts/useDockedLayout'
-import { tagColorPalette } from '../../../lib/tagColors'
+import { tagColorPalette, type TagColor } from '../../../lib/tagColors'
 import { FilterPopover } from '../../FilterPopover'
 import { TagDot } from '../../TagDot'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { useFittingViews } from './useFittingViews'
 import { ViewKey } from './ViewKey'
 import { ViewList } from './ViewList'
-import { ViewNameField } from './ViewNameField'
 import { ViewSwitchDialog } from './ViewSwitchDialog'
 import { ViewUndo } from './ViewUndo'
 import { useViewShortcuts } from './useViewShortcuts'
 
 interface ViewLineProps {
-  views: SavedViewControls<{ id: string; name: string }>
+  views: SavedViewControls<{ id: string; name: string; color?: TagColor | null }>
 }
 
 export function ViewLine({ views }: ViewLineProps) {
   const { t } = useTranslation()
   const docked = useDockedLayout()
-  const [naming, setNaming] = useState(false)
-  const shortcuts = useViewShortcuts(views)
+  /** The clicked view, shown as chosen until the page shows it. */
+  const [shownId, showAsChosen] = useOptimistic(views.selectedId)
+  const highlight = (id: string) => startTransition(() => showAsChosen(id))
+  const shownViews = {
+    ...views,
+    selectedId: shownId,
+    onApply: (id: string) => {
+      if (!views.isModified) highlight(id)
+      views.onApply(id)
+    },
+    onDiscardAndSwitch: () => {
+      if (views.switchQuestion) highlight(views.switchQuestion.id)
+      views.onDiscardAndSwitch()
+    },
+  }
+  const shortcuts = useViewShortcuts(shownViews)
   const ready = views.status === 'ready'
-  const changed = views.isModified
-  const chosen = views.items.findIndex(({ id }) => id === views.selectedId)
+  const changed = views.isModified && shownId === views.selectedId
+  const chosen = views.items.findIndex(({ id }) => id === shownId)
   const { container, track, group, shown } = useFittingViews(chosen)
   const hidden = shown ? views.items.length - shown.size : 0
 
-  const changedActions = changed && (
-    <Flex align="center" gap="2" flexShrink="0">
-      <Button
-        size="sm"
-        onClick={() => void views.onSave()}
-        disabled={!views.canSave || views.isSaving}
-      >
-        <LuSave aria-hidden />
-        {t('savedViews.save')}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={views.onDiscard} disabled={views.isSaving}>
-        {t('savedViews.discard')}
-      </Button>
-    </Flex>
-  )
+  const saveLabel = t('savedViews.save')
+  const restoreLabel = t('savedViews.restore')
 
   return (
     <Stack gap="2" minW="0">
@@ -62,7 +63,7 @@ export function ViewLine({ views }: ViewLineProps) {
               position="relative"
             >
               {views.items.map((view, index) => {
-                const current = view.id === views.selectedId
+                const current = view.id === shownId
                 const modified = current && changed
                 const fits = !shown || shown.has(index)
                 const key = shortcuts.keyOf(index)
@@ -71,7 +72,7 @@ export function ViewLine({ views }: ViewLineProps) {
                     key={view.id}
                     size="sm"
                     variant="ghost"
-                    colorPalette={tagColorPalette(view.id)}
+                    colorPalette={tagColorPalette(view.id, view.color)}
                     aria-pressed={current}
                     aria-keyshortcuts={key}
                     aria-label={
@@ -87,9 +88,9 @@ export function ViewLine({ views }: ViewLineProps) {
                     color={current ? 'fg' : 'fg.muted'}
                     fontWeight={current ? 'bold' : 'medium'}
                     {...(!fits && { visibility: 'hidden', position: 'absolute' })}
-                    onClick={() => views.onApply(view.id)}
+                    onClick={() => shownViews.onApply(view.id)}
                   >
-                    <TagDot id={view.id} />
+                    <TagDot id={view.id} color={view.color} />
                     <Text as="span" truncate>
                       {view.name}
                     </Text>
@@ -128,35 +129,40 @@ export function ViewLine({ views }: ViewLineProps) {
                   <LuChevronDown aria-hidden />
                 </Button>
               }
-              content={(close) => <ViewList views={views} shortcuts={shortcuts} close={close} />}
+              content={(close) => (
+                <ViewList views={shownViews} shortcuts={shortcuts} close={close} />
+              )}
             />
-            {naming ? (
-              <ViewNameField
-                views={views.items}
-                busy={views.isSaving}
-                onSubmit={views.onCreate}
-                onClose={() => setNaming(false)}
-              />
-            ) : (
-              <IconButton
-                size="sm"
-                variant="ghost"
-                flexShrink="0"
-                aria-label={t('savedViews.new')}
-                title={t('savedViews.new')}
-                onClick={() => setNaming(true)}
-                disabled={!ready || !views.canSave || views.isSaving}
-              >
-                <LuPlus aria-hidden />
-              </IconButton>
+            {(!docked || changed) && (
+              <Flex align="center" gap="0.5" flexShrink="0" ps="1" borderStartWidth="1px">
+                <IconButton
+                  size="sm"
+                  variant={changed ? 'solid' : 'ghost'}
+                  aria-label={saveLabel}
+                  title={saveLabel}
+                  onClick={() => void views.onSave()}
+                  disabled={!changed || !views.canSave || views.isSaving}
+                >
+                  <LuSave aria-hidden />
+                </IconButton>
+                <IconButton
+                  size="sm"
+                  variant={changed ? 'subtle' : 'ghost'}
+                  aria-label={restoreLabel}
+                  title={restoreLabel}
+                  onClick={views.onDiscard}
+                  disabled={!changed || views.isSaving}
+                >
+                  <LuRotateCcw aria-hidden />
+                </IconButton>
+              </Flex>
             )}
           </Flex>
         </Flex>
-        {!docked && changedActions}
+        <PageActionsTarget slot="view" />
       </Flex>
-      {docked && changedActions}
       <ViewUndo views={views} />
-      <ViewSwitchDialog views={views} />
+      <ViewSwitchDialog views={shownViews} />
       <VisuallyHidden role="status">{changed ? t('savedViews.modified') : ''}</VisuallyHidden>
     </Stack>
   )

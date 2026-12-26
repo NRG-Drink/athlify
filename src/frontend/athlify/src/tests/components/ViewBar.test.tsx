@@ -39,12 +39,21 @@ function controls(overrides: Partial<SavedViewControls<View>> = {}): SavedViewCo
     onUndo: vi.fn(async () => {}),
     onDismissUndo: vi.fn(),
     onReorder: vi.fn(async () => true),
+    onRecolor: vi.fn(async () => true),
     onRetry: vi.fn(),
     ...overrides,
   }
 }
 
-const chip = (value: string) => ({ value, isSet: false, content: () => <p>{`Inhalt ${value}`}</p> })
+const filters = {
+  row: <p>Filterzeile</p>,
+  sheet: <p>Inhalt Filter</p>,
+  sheetCount: 0,
+  canReset: false,
+  onReset: () => {},
+}
+
+const display = { row: <p>Darstellungszeile</p>, sheet: <p>Inhalt Darstellung</p> }
 
 function renderBar(views: SavedViewControls<View>, extra?: ReactNode) {
   const user = userEvent.setup()
@@ -53,12 +62,7 @@ function renderBar(views: SavedViewControls<View>, extra?: ReactNode) {
       path: '/',
       element: (
         <ChakraProviderAthlify>
-          <ViewBar
-            views={views}
-            period={chip('Alle')}
-            filter={chip('Keine')}
-            display={chip('9 Spalten')}
-          />
+          <ViewBar views={views} filters={filters} display={display} />
           {extra}
         </ChakraProviderAthlify>
       ),
@@ -74,6 +78,8 @@ function segmentWidth(this: HTMLElement) {
   return this instanceof HTMLButtonElement ? 100 : 0
 }
 
+const altShift = (digit: number) => `{Alt>}{Shift>}[Digit${digit}]{/Shift}{/Alt}`
+
 describe('ViewBar', () => {
   const segment = (name: string) =>
     within(screen.getByRole('group', { name: 'Ansichten' })).getByRole('button', { name })
@@ -83,7 +89,7 @@ describe('ViewBar', () => {
 
     expect(segment('Woche')).toHaveAttribute('aria-pressed', 'true')
     expect(segment('Monat')).toHaveAttribute('aria-pressed', 'false')
-    for (const name of ['Zeitraum Alle', 'Filter Keine', 'Darstellung 9 Spalten']) {
+    for (const name of ['Filter', 'Darstellung']) {
       expect(button(name)).toHaveAttribute('aria-haspopup', 'dialog')
     }
     expect(screen.queryByRole('button', { name: /^Ansicht / })).not.toBeInTheDocument()
@@ -104,11 +110,24 @@ describe('ViewBar', () => {
     const { user } = renderBar(controls())
 
     const popover = await openChip(user, 'Filter')
-    expect(within(popover).getByText('Inhalt Keine')).toBeInTheDocument()
+    expect(within(popover).getByText('Inhalt Filter')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(button('Filter Keine')).toHaveFocus()
+    expect(button('Filter')).toHaveFocus()
+  })
+
+  it('picks the colour of any view from its dot and keeps the list open', async () => {
+    const views = controls({ selectedId: 'a' })
+    const { user } = renderBar(views)
+    const list = await openViewList(user)
+
+    await user.click(within(list).getByRole('button', { name: 'Farbe von Monat wählen' }))
+    await user.click(await screen.findByRole('button', { name: 'Türkis' }))
+
+    expect(views.onRecolor).toHaveBeenCalledWith('b', 'TEAL')
+    expect(views.onApply).not.toHaveBeenCalled()
+    expect(list).toBeVisible()
   })
 
   it('shows a view with one click', async () => {
@@ -151,7 +170,7 @@ describe('ViewBar', () => {
 
     expect(segment('Woche, geändert')).toHaveAttribute('aria-pressed', 'true')
     await user.click(button('Speichern'))
-    await user.click(button('Verwerfen'))
+    await user.click(button('Wiederherstellen'))
 
     expect(views.onSave).toHaveBeenCalled()
     expect(views.onDiscard).toHaveBeenCalled()
@@ -176,11 +195,19 @@ describe('ViewBar', () => {
     expect(rename).toHaveFocus()
   })
 
-  it('offers no save or discard while the view is unchanged', () => {
+  it('offers no save or restore on a phone while the view is unchanged', () => {
     renderBar(controls({ selectedId: 'a' }))
 
     expect(screen.queryByRole('button', { name: 'Speichern' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Verwerfen' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Wiederherstellen' })).not.toBeInTheDocument()
+  })
+
+  it('greys out save and restore on a wide screen while the view is unchanged', () => {
+    mockWideViewport()
+    renderBar(controls({ selectedId: 'a' }))
+
+    expect(button('Speichern')).toBeDisabled()
+    expect(button('Wiederherstellen')).toBeDisabled()
   })
 
   it('names the loading state and keeps the chips usable', async () => {
@@ -188,8 +215,7 @@ describe('ViewBar', () => {
 
     expect(screen.getByText('Ansichten werden geladen …')).toBeInTheDocument()
     expect(button('Alle Ansichten')).toBeDisabled()
-    expect(button('Neue Ansicht')).toBeDisabled()
-    expect(await openChip(user, 'Zeitraum')).toBeInTheDocument()
+    expect(await openChip(user, 'Filter')).toBeInTheDocument()
   })
 
   it('shows why the views could not be loaded and offers a retry', async () => {
@@ -233,17 +259,19 @@ describe('ViewBar', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('blocks a new view while the page cannot be stored', () => {
-    renderBar(controls({ canSave: false }))
+  it('blocks a new view while the page cannot be stored', async () => {
+    const { user } = renderBar(controls({ canSave: false }))
 
-    expect(button('Neue Ansicht')).toBeDisabled()
+    const list = await openViewList(user)
+
+    expect(within(list).getByRole('button', { name: 'Neue Ansicht' })).toBeDisabled()
   })
 
-  it('names a new view in the line, rejects a duplicate and leaves with Escape', async () => {
+  it('names a new view in the list, rejects a duplicate and leaves with Escape', async () => {
     const views = controls()
     const { user } = renderBar(views)
 
-    await user.click(button('Neue Ansicht'))
+    await clickInViewList(user, 'Neue Ansicht')
     const name = screen.getByRole('textbox', { name: 'Name der Ansicht' })
     await user.type(name, 'woche{Enter}')
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -265,7 +293,7 @@ describe('ViewBar', () => {
     const views = controls({ onCreate: vi.fn(async () => false) })
     const { user } = renderBar(views)
 
-    await user.click(button('Neue Ansicht'))
+    await clickInViewList(user, 'Neue Ansicht')
     await user.type(screen.getByRole('textbox', { name: 'Name der Ansicht' }), 'Jahr{Enter}')
 
     expect(views.onCreate).toHaveBeenCalled()
@@ -311,7 +339,7 @@ describe('ViewBar', () => {
     const views = controls({
       selectedId: 'a',
       isModified: true,
-      switchQuestion: { name: 'Woche' },
+      switchQuestion: { id: 'b', name: 'Woche' },
     })
     const { user } = renderBar(views)
 
@@ -325,33 +353,34 @@ describe('ViewBar', () => {
     expect(views[action]).toHaveBeenCalled()
   })
 
-  it('names the number key of each view in the list too', async () => {
+  it('names the shortcut of each view in the list too', async () => {
     mockWideViewport()
     const { user } = renderBar(controls({ selectedId: 'a' }))
 
     const list = await openViewList(user)
 
     const row = within(list).getByRole('button', { name: 'Monat' })
-    expect(row).toHaveAttribute('aria-keyshortcuts', '2')
+    expect(row).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+2')
   })
 
-  describe('number keys', () => {
+  describe('view shortcuts', () => {
     it('show the view at that place and name the key on each view', async () => {
       const views = controls({ selectedId: 'a' })
       const { user } = renderBar(views)
 
-      expect(segment('Monat')).toHaveAttribute('aria-keyshortcuts', '2')
-      await user.keyboard('2')
+      expect(segment('Monat')).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+2')
+      await user.keyboard(altShift(2))
 
       expect(views.onApply).toHaveBeenCalledExactlyOnceWith('b')
     })
 
     it.each([
-      ['the chosen view', '1', {}],
-      ['a place without a view', '3', {}],
-      ['a modifier', '{Control>}2{/Control}', {}],
-      ['loading views', '2', { status: 'loading' as const }],
-      ['a running change', '2', { isSaving: true }],
+      ['the chosen view', altShift(1), {}],
+      ['a place without a view', altShift(3), {}],
+      ['a digit alone', '2', {}],
+      ['a further modifier', `{Control>}${altShift(2)}{/Control}`, {}],
+      ['loading views', altShift(2), { status: 'loading' as const }],
+      ['a running change', altShift(2), { isSaving: true }],
     ])('do nothing for %s', async (_, keys, overrides) => {
       const views = controls({ selectedId: 'a', ...overrides })
       const { user } = renderBar(views)
@@ -364,12 +393,6 @@ describe('ViewBar', () => {
     it.each([
       ['a text field', <input aria-label="Ziel" />],
       [
-        'a table',
-        <div role="grid">
-          <button aria-label="Ziel" />
-        </div>,
-      ],
-      [
         'a dialog',
         <div role="dialog">
           <button aria-label="Ziel" />
@@ -380,9 +403,24 @@ describe('ViewBar', () => {
       const { user } = renderBar(views, element)
 
       screen.getByLabelText('Ziel').focus()
-      await user.keyboard('2')
+      await user.keyboard(altShift(2))
 
       expect(views.onApply).not.toHaveBeenCalled()
+    })
+
+    it('work while the focus is in a table', async () => {
+      const views = controls()
+      const { user } = renderBar(
+        views,
+        <div role="grid">
+          <button aria-label="Ziel" />
+        </div>,
+      )
+
+      screen.getByLabelText('Ziel').focus()
+      await user.keyboard(altShift(2))
+
+      expect(views.onApply).toHaveBeenCalledWith('b')
     })
 
     it('work after a checkbox of the page was ticked', async () => {
@@ -390,7 +428,7 @@ describe('ViewBar', () => {
       const { user } = renderBar(views, <input type="checkbox" aria-label="Ziel" />)
 
       await user.click(screen.getByLabelText('Ziel'))
-      await user.keyboard('2')
+      await user.keyboard(altShift(2))
 
       expect(views.onApply).toHaveBeenCalledWith('b')
     })
@@ -400,15 +438,15 @@ describe('ViewBar', () => {
       const first = renderBar(views)
       const list = await openViewList(first.user)
       await first.user.click(
-        within(list).getByRole('checkbox', { name: 'Schnellwechsel mit Tasten 1–9' }),
+        within(list).getByRole('checkbox', { name: 'Schnellwechsel mit Alt+Shift+1–9' }),
       )
       await first.user.keyboard('{Escape}')
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-      await first.user.keyboard('2')
+      await first.user.keyboard(altShift(2))
       first.unmount()
 
       const { user } = renderBar(views)
-      await user.keyboard('2')
+      await user.keyboard(altShift(2))
 
       expect(views.onApply).not.toHaveBeenCalled()
       expect(segment('Monat')).not.toHaveAttribute('aria-keyshortcuts')

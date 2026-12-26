@@ -10,8 +10,8 @@ const lists = {
   data: {
     activityTypes: {
       nodes: [
-        { id: 'type-road', name: 'Strasse', activityCount: 3 },
-        { id: 'type-indoor', name: 'Rolle', activityCount: 0 },
+        { id: 'type-road', name: 'Strasse', color: 'BLUE', activityCount: 3 },
+        { id: 'type-indoor', name: 'Rolle', color: 'PURPLE', activityCount: 0 },
       ],
     },
     eventTypes: {
@@ -22,7 +22,12 @@ const lists = {
     },
     tags: {
       nodes: [
-        { id: 'tag-used', name: 'Pendeln', color: null, usage: { ...usage, activityCount: 2, bicycleCount: 1 } },
+        {
+          id: 'tag-used',
+          name: 'Pendeln',
+          color: null,
+          usage: { ...usage, activityCount: 2, bicycleCount: 1 },
+        },
         { id: 'tag-unused', name: 'Urlaub', color: 'RED', usage },
       ],
     },
@@ -97,6 +102,22 @@ describe('TagsAndTypesPage', () => {
     expect(calls(UPDATE)).toEqual([
       { id: 'event-type-goal', input: { name: 'Ziel', color: 'GREEN' } },
     ])
+  })
+
+  it('saves the colour of an activity type, which has no automatic one', async () => {
+    const UPDATE = 'useTagsAndTypesMutationsUpdateTypeMutation'
+    const { user, calls } = page({
+      [UPDATE]: {
+        data: { updateActivityType: { id: 'type-road', name: 'Strasse', color: 'GREEN' } },
+      },
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'Farbe von Strasse wählen' }))
+    const green = await screen.findByRole('button', { name: 'Grün' })
+
+    expect(screen.queryByRole('button', { name: 'Automatisch' })).not.toBeInTheDocument()
+    await user.click(green)
+    expect(calls(UPDATE)).toEqual([{ id: 'type-road', input: { name: 'Strasse', color: 'GREEN' } }])
   })
 
   it('says everywhere a tag is used before deleting it', async () => {

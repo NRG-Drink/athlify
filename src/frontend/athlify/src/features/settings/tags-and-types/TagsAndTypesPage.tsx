@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { LuArrowLeft, LuRotateCcw } from 'react-icons/lu'
 import { graphql, useLazyLoadQuery, useRelayEnvironment, fetchQuery } from 'react-relay'
 import { Link as RouterLink } from 'react-router-dom'
+import { ColorPicker } from '../../../components/ColorPicker'
 import { Page } from '../../../components/Page'
 import { QueryBoundary } from '../../../components/QueryBoundary'
 import { TagChips } from '../../../components/TagChips'
@@ -14,7 +15,6 @@ import { useFetchKey } from '../../../relay/useFetchKey'
 import { useRefetchOnFocus } from '../../../relay/useRefetchOnFocus'
 import { SettingsPanel } from '../SettingsPanel'
 import { EntryList } from './EntryList'
-import { TagColorPicker } from './TagColorPicker'
 import { useTagsAndTypesMutations } from './useTagsAndTypesMutations'
 import type { TagsAndTypesPageQuery } from './__generated__/TagsAndTypesPageQuery.graphql'
 
@@ -24,6 +24,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
         activityCount
       }
     }
@@ -92,6 +93,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
   const types = (data.activityTypes?.nodes ?? []).map((type) => ({
     id: type.id,
     name: type.name,
+    color: type.color as TagColor,
     usage:
       type.activityCount > 0
         ? t('tagsAndTypes.usage.activities', { count: type.activityCount })
@@ -101,8 +103,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
     id: type.id,
     name: type.name,
     color: type.color as TagColor,
-    usage:
-      type.eventCount > 0 ? t('tagsAndTypes.usage.events', { count: type.eventCount }) : '',
+    usage: type.eventCount > 0 ? t('tagsAndTypes.usage.events', { count: type.eventCount }) : '',
   }))
   const tags = (data.tags?.nodes ?? []).map((tag) => ({
     id: tag.id,
@@ -119,10 +120,19 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             entries={types}
             busy={mutations.busy}
             newLabel={t('activityTypes.new')}
+            renderName={(type) => <TagChips tags={[type]} />}
+            renderActions={(type) => (
+              <ColorPicker
+                item={type}
+                disabled={mutations.busy}
+                allowAutomatic={false}
+                onChange={(color) => mutations.updateType(type.id, type.name, color)}
+              />
+            )}
             deleteTitle={(name) => t('tagsAndTypes.deleteTypeTitle', { name })}
             deleteDescription={({ usage }) => t('tagsAndTypes.deleteTypeDescription', { usage })}
             onCreate={mutations.createType}
-            onRename={({ id }, name, onSuccess) => mutations.renameType(id, name, onSuccess)}
+            onRename={({ id }, name, onSuccess) => mutations.updateType(id, name, null, onSuccess)}
             onDelete={mutations.deleteType}
           />
         </SettingsPanel>
@@ -131,9 +141,10 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             entries={eventTypes}
             busy={mutations.busy}
             newLabel={t('eventTypes.new')}
+            renderName={(type) => <TagChips tags={[type]} />}
             renderActions={(type) => (
-              <TagColorPicker
-                tag={type}
+              <ColorPicker
+                item={type}
                 disabled={mutations.busy}
                 allowAutomatic={false}
                 onChange={(color) => mutations.updateEventType(type.id, type.name, color)}
@@ -157,8 +168,8 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             newLabel={t('tags.new')}
             renderName={(tag) => <TagChips tags={[tag]} />}
             renderActions={(tag) => (
-              <TagColorPicker
-                tag={tag}
+              <ColorPicker
+                item={tag}
                 disabled={mutations.busy}
                 onChange={(color) => mutations.updateTag(tag.id, tag.name, color)}
               />

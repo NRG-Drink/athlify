@@ -3,6 +3,34 @@ import { useCallback, useEffect } from 'react'
 
 export type GridColumnState = Pick<ColumnState, 'colId' | 'width' | 'hide' | 'pinned' | 'flex'>
 
+export type ColumnPin = 'left' | 'right' | null
+
+export const columnPin = ({ pinned }: GridColumnState): ColumnPin =>
+  pinned === 'left' || pinned === 'right' ? pinned : null
+
+export const withColumnPinned = <TState extends GridColumnState>(
+  columns: readonly TState[],
+  columnId: string,
+  pinned: ColumnPin,
+) => columns.map((column) => (column.colId === columnId ? { ...column, pinned } : column))
+
+/** The share of the grid that the pinned columns must leave for scrolling. */
+const MIN_SCROLL_SHARE = 1 / 3
+
+/** Whether the column can join the pinned ones; a grid width of 0 means it is not known. */
+export function pinLeavesRoomToScroll(
+  columns: readonly GridColumnState[],
+  columnId: string,
+  gridWidth: number,
+) {
+  const target = columns.find((column) => column.colId === columnId)
+  if (!gridWidth || !target || columnPin(target)) return true
+  const pinnedWidth = columns
+    .filter((column) => !column.hide && (column === target || columnPin(column)))
+    .reduce((sum, { width }) => sum + (width ?? 0), 0)
+  return pinnedWidth <= gridWidth * (1 - MIN_SCROLL_SHARE)
+}
+
 export const visibleColumnIds = (columns: readonly GridColumnState[]) =>
   columns.filter(({ hide }) => !hide).map(({ colId }) => colId)
 

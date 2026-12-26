@@ -33,6 +33,7 @@ const dialogQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description
@@ -49,6 +50,7 @@ const dialogQuery = graphql`
         effort
         wind
         source
+        wahooWorkoutId
         bike {
           id
           brand
@@ -72,6 +74,7 @@ const dialogQuery = graphql`
           type {
             id
             name
+            color
           }
           name
           description
@@ -88,6 +91,7 @@ const dialogQuery = graphql`
           effort
           wind
           source
+          wahooWorkoutId
           bike {
             id
             brand

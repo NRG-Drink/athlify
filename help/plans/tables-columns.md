@@ -1,4 +1,4 @@
-# Columns and pinned rows
+# Columns and full screen
 
 - **Page:** `help/src/content/docs/tables/columns.mdx`
 - **Type:** task
@@ -7,12 +7,8 @@
 
 ## Shared topics
 
-- Taking columns to another device: Saved views and presets.
+- Taking columns to another device: Saved views.
 
 ## Leave out
 
-- Pinning a column: the app cannot do it.
-
-## Open
-
-- PR 363 replaces the panel for views and filters. The build then fails here; describe the new controls.
+- Pinning rows: the app no longer has it.

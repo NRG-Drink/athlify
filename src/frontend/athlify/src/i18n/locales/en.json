@@ -20,14 +20,6 @@
       "eventsFailed": "The events could not be loaded. Charts and table show no events.",
       "filters": {
         "reset": "Reset filters",
-        "periods": {
-          "42d": "42 days",
-          "ytd": "YTD",
-          "firstHalf": "First half",
-          "secondHalf": "Second half",
-          "fullYear": "Full year",
-          "all": "All data"
-        },
         "from": "From",
         "to": "To",
         "invalidDate": "Please enter a valid date.",
@@ -156,7 +148,13 @@
       "userMenu": "User menu",
       "help": "Help",
       "colorMode": "Toggle color mode",
-      "fullWidth": "Full screen width"
+      "fullWidth": "Full screen width",
+      "fullScreen": {
+        "enter": "Full screen",
+        "exit": "Exit full screen",
+        "filters": "Filters",
+        "active": "Full screen view"
+      }
     },
     "page": {
       "loading": "Loading …",
@@ -262,7 +260,8 @@
       "choose": "Choose one",
       "clear": "Clear",
       "clearValue": "Clear {{field}}",
-      "infoAbout": "About {{field}}"
+      "infoAbout": "About {{field}}",
+      "open": "Open"
     },
     "period": {
       "label": "Period",
@@ -682,6 +681,7 @@
         }
       },
       "columnHints": {
+        "syncId": "Wahoo workout ID of an imported ride. * System value, cannot be edited.",
         "merge": "Tick activities to merge them into one. A merged activity shows a button for its original activities. Hide this column if you do not merge.",
         "duration": "Riding time as h:mm:ss, h:mm or in hours, for example 1:05:09, 1:30 or 1.5 for an hour and a half, 3 for three hours.",
         "elapsedTime": "From start to end, stops included.",
@@ -693,7 +693,7 @@
         "mood": "How you felt during the ride, from “Very bad” to “Very good”.",
         "wind": "Wind conditions during the ride, from “Calm” to “Stormy”.",
         "gadgets": "Devices you had with you on the ride, for example a bike computer or heart rate strap.",
-        "actions": "Pin or delete the ride.",
+        "actions": "Show details or delete the ride.",
         "date": "Start of the ride. The list is sorted by this date by default.",
         "type": "Kind of activity, for example road ride or indoor.",
         "name": "The title of the ride, like the name Wahoo gives it. Optional.",
@@ -726,7 +726,9 @@
         "wind": "Wind",
         "gadgets": "Gadgets",
         "tags": "Tags",
-        "select": "Select"
+        "syncId": "Sync ID",
+        "select": "Select",
+        "actions": "Actions"
       },
       "table": {
         "caption": "Activities"
@@ -743,7 +745,6 @@
       },
       "add": {
         "open": "Add activity",
-        "defaultDescription": "New Activity",
         "success": "Activity saved.",
         "hiddenByFilters": "Activity saved. The active filters hide it.",
         "errors": {
@@ -770,11 +771,8 @@
         }
       },
       "row": {
-        "actionsColumn": "Actions"
-      },
-      "pin": {
-        "action": "Pin activity",
-        "unpin": "Unpin activity"
+        "actionsColumn": "Actions",
+        "details": "Show details"
       },
       "form": {
         "date": "Date and start time",
@@ -798,7 +796,8 @@
           "feeling": "Feeling and conditions",
           "equipment": "Equipment and tags",
           "notes": "Notes"
-        }
+        },
+        "addTitle": "Add activity"
       },
       "view": {
         "label": "View",
@@ -936,7 +935,7 @@
         "musclePercentage": "Share of muscle mass in your weight, estimated by the body composition scale.",
         "waterPercentage": "Share of body water in your weight. It varies with the time of day and how much you drank.",
         "boneMass": "Estimated weight of your bones. It barely changes over months.",
-        "actions": "Pin or delete the measurement.",
+        "actions": "Show details or delete the measurement.",
         "id": "Sequence number of the measurement.",
         "date": "When the measurement was taken.",
         "bucket": "The period of the chart this measurement belongs to. The chart shows the mean of each period.",
@@ -973,7 +972,8 @@
         "success": "Measurement saved.",
         "errors": {
           "saveFailed": "Saving failed. Please try again."
-        }
+        },
+        "hiddenByFilters": "Measurement saved. The active filters hide it."
       },
       "edit": {
         "success": "Measurement updated.",
@@ -1021,14 +1021,21 @@
           "after": "After"
         }
       },
-      "pin": {
-        "pinRow": "Pin measurement",
-        "unpinRow": "Unpin measurement"
-      },
       "table": {
         "caption": "Measurements"
       },
-      "emptyValue": "—"
+      "emptyValue": "—",
+      "details": {
+        "action": "Show details"
+      },
+      "form": {
+        "editTitle": "Edit measurement",
+        "sections": {
+          "measurement": "Measurement",
+          "body": "Body values",
+          "notes": "Notes"
+        }
+      }
     },
     "events": {
       "gridFilter": {
@@ -1054,9 +1061,9 @@
       "resultCount_other": "{{count}} events",
       "add": {
         "open": "Add event",
-        "defaultName": "New event",
         "success": "Event added.",
-        "failed": "Could not add event."
+        "failed": "Could not add event.",
+        "hiddenByFilters": "Event saved. The active filters hide it."
       },
       "columns": {
         "actions": "Actions",
@@ -1072,12 +1079,6 @@
       "typeFilter": {
         "ariaLabel": "Filter by event type",
         "selectAll": "Select all"
-      },
-      "pin": {
-        "pinNamed": "Pin event “{{name}}” from {{date}}",
-        "unpinNamed": "Unpin event “{{name}}” from {{date}}",
-        "pinRow": "Pin event",
-        "unpinRow": "Unpin event"
       },
       "delete": {
         "named": "Delete event “{{name}}” from {{date}}",
@@ -1098,7 +1099,7 @@
         "caption": "Events"
       },
       "columnHints": {
-        "actions": "Pin or delete the event.",
+        "actions": "Show details or delete the event.",
         "id": "Sequence number of the event.",
         "name": "Name of the event, for example a race or a training block.",
         "startDate": "First day of the event.",
@@ -1114,6 +1115,23 @@
         "action": "Add first event",
         "filteredTitle": "No matching events",
         "filteredMessage": "Adjust the time range or the filters."
+      },
+      "details": {
+        "action": "Show details",
+        "named": "Show details of event “{{name}}” from {{date}}"
+      },
+      "form": {
+        "editTitle": "Edit event",
+        "sections": {
+          "event": "Event",
+          "equipment": "Equipment & tags",
+          "notes": "Notes"
+        },
+        "errors": {
+          "nameLength": "At most {{max}} characters.",
+          "descriptionLength": "At most {{max}} characters.",
+          "endBeforeStart": "The end date must not be before the start date."
+        }
       }
     },
     "trend": {
@@ -1170,13 +1188,14 @@
         "save": "“{{name}}” was saved.",
         "delete": "“{{name}}” was deleted."
       },
-      "numberKeys": "Quick switch with keys 1–9",
+      "numberKeys": "Switch views with Alt+Shift+1–9",
       "switchDialog": {
         "title": "Unsaved changes",
         "description": "Save the changes to “{{name}}” before switching?"
       },
       "moveView": "Move “{{name}}”",
-      "reorderFailed": "The new order could not be saved."
+      "reorderFailed": "The new order could not be saved.",
+      "restore": "Restore"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1289,6 +1308,22 @@
       "created": "Type “{{name}}” created.",
       "createFailed": "The type could not be created. Does it already exist?"
     },
+    "colorPicker": {
+      "choose": "Choose the colour of {{name}}",
+      "automatic": "Automatic",
+      "names": {
+        "GRAY": "Gray",
+        "RED": "Red",
+        "ORANGE": "Orange",
+        "YELLOW": "Yellow",
+        "GREEN": "Green",
+        "TEAL": "Teal",
+        "CYAN": "Cyan",
+        "BLUE": "Blue",
+        "PURPLE": "Purple",
+        "PINK": "Pink"
+      }
+    },
     "tagsAndTypes": {
       "title": "Tags and types",
       "intro": "Create, rename and delete your own activity types, event types and tags, and give event types and tags a colour.",
@@ -1319,23 +1354,7 @@
       "restored": "Missing entries of the initial set were added.",
       "nameTaken": "This name already exists.",
       "saveFailed": "The change could not be saved.",
-      "loadFailed": "Tags and types could not be loaded.",
-      "color": {
-        "choose": "Choose the colour of {{name}}",
-        "automatic": "Automatic",
-        "names": {
-          "GRAY": "Gray",
-          "RED": "Red",
-          "ORANGE": "Orange",
-          "YELLOW": "Yellow",
-          "GREEN": "Green",
-          "TEAL": "Teal",
-          "CYAN": "Cyan",
-          "BLUE": "Blue",
-          "PURPLE": "Purple",
-          "PINK": "Pink"
-        }
-      }
+      "loadFailed": "Tags and types could not be loaded."
     },
     "eventTypes": {
       "new": "New event type"
@@ -1351,23 +1370,28 @@
       "showAll": "Show all"
     },
     "viewBar": {
-      "period": "Time range",
       "filter": "Filter",
       "display": "Display",
-      "none": "None",
-      "all": "All",
       "columns": "Columns",
-      "activeCount_one": "{{count}} active",
-      "activeCount_other": "{{count}} active",
-      "columnCount_one": "{{count}} column",
-      "columnCount_other": "{{count}} columns",
+      "reset": "Reset",
       "groupedBy": "by {{grouping}}",
-      "since": "from {{date}}",
-      "until": "until {{date}}",
-      "range": "{{from}} – {{to}}",
-      "headerFilters": "Column filters",
-      "removeFilter": "Remove filter {{column}}",
-      "lastWeek": "Last 7 days"
+      "pin": {
+        "state": {
+          "none": "{{column}}: not pinned",
+          "left": "{{column}}: pinned left",
+          "right": "{{column}}: pinned right"
+        },
+        "choice": {
+          "none": "Not pinned",
+          "left": "Pin left",
+          "right": "Pin right"
+        },
+        "short": {
+          "left": "Left",
+          "right": "Right"
+        },
+        "noRoom": "Not enough space: a third of the table must stay free to scroll."
+      }
     }
   }
 }

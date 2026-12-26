@@ -1,6 +1,7 @@
 using Athlify.Api.Domain.Common;
 using Athlify.Model.Activities;
 using Athlify.Model.Database;
+using Athlify.Model.Tags;
 using GreenDonut.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,7 +18,7 @@ public sealed partial class ActivityTypeMutation(ActivityTypeValidation activity
         activityTypeValidation.ThrowIfInvalid(activityType);
         await userLists.ThrowIfNameTakenAsync(db.ActivityTypes, activityType.Name, null, cancellationToken);
 
-        var created = new ActivityType();
+        var created = new ActivityType { Color = activityType.Color ?? TagColor.Gray };
         created.Rename(activityType.Name);
         db.ActivityTypes.Add(created);
         await userLists.SaveAsync(db, cancellationToken);
@@ -39,6 +40,7 @@ public sealed partial class ActivityTypeMutation(ActivityTypeValidation activity
         activityTypeValidation.ThrowIfInvalid(activityType);
         await userLists.ThrowIfNameTakenAsync(db.ActivityTypes, activityType.Name, id, cancellationToken);
         existing.Rename(activityType.Name);
+        existing.Color = activityType.Color ?? existing.Color;
         await userLists.SaveAsync(db, cancellationToken);
         return existing;
     }

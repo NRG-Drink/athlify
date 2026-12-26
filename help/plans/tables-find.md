@@ -12,7 +12,3 @@
 ## Leave out
 
 - All conditions of a filter: the app lists them.
-
-## Open
-
-- PR 363 replaces the panel for views and filters. The build then fails here; describe the new controls.

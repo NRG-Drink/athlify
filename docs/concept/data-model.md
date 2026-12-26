@@ -81,7 +81,7 @@ connection).
   `systemKey`
   ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 - **ActivityType**: a kind of ride defined per user, with a name (unique like
-  tag names) and, for the initial set, an internal
+  tag names), a predefined `color` and, for the initial set, an internal
   `systemKey`
   ([ADR-027](../copilot/adr/ADR-027-activity-types-as-user-records.md)).
 - **Tag**: a label defined per user, with an optional predefined `color`. One tag can be assigned to activities,
@@ -89,7 +89,8 @@ connection).
   Names are unique per user, ignoring case and surrounding spaces.
 - **SavedView**: a named Saved view of a grid or a Dashboard Preset with
   `scope` (`Activities`, `Events`, `BodyStats`, `Dashboard`), `name`,
-  `version`, `data` and `position` (the place in the user's order of the scope,
+  `version`, `data`, an optional `color` (one of the tag colours; empty means
+  automatic) and `position` (the place in the user's order of the scope,
   0 by default; equal places follow the creation date). `data` is a JSON object stored as `jsonb`; the
   frontend owns its format and `version`, and the backend does not read it
   ([ADR-018](../copilot/adr/ADR-018-saved-views-as-opaque-jsonb.md)). A new user

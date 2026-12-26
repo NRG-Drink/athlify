@@ -92,7 +92,7 @@ export function EntityPickerField(props: FieldProps) {
               borderColor={error ? 'border.error' : undefined}
             >
               <Text id={`${id}-value`} as="span" truncate>
-                {names || '—'}
+                {(!props.multiple && selected[0]?.chip) || names || '—'}
               </Text>
               <LuChevronDown aria-hidden />
             </Button>

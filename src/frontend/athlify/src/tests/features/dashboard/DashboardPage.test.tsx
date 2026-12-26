@@ -16,6 +16,7 @@ import { activityTypes } from '../../utils/activityTypes'
 import {
   chooseView,
   clickInChip,
+  chooseSetting,
   clickInViewList,
   closeChip,
   createView,
@@ -154,14 +155,13 @@ describe('DashboardPage', () => {
     expect(screen.queryByText(/im Diagramm markiert/)).not.toBeInTheDocument()
   })
 
-  it('names the period and the active filters on the chips', async () => {
+  it('counts the range and the tag filter on the filter button', async () => {
     renderWithRelay(<DashboardPage />, handler(), { path: '/?period=ytd&tag=t1' })
 
-    expect(await screen.findByRole('button', { name: 'Zeitraum YTD' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Filter 1 aktiv' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Filter 2' })).toBeInTheDocument()
   })
 
-  it('resets only what the filter chip holds', async () => {
+  it('resets the range, types and tags, but no display setting', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
       path: '/?period=ytd&group=month&layout=rows&compare=lastYear&tag=t1&type=a1',
     })
@@ -171,15 +171,11 @@ describe('DashboardPage', () => {
 
     await waitFor(() => expect(router.state.location.search).not.toContain('tag='))
     const params = new URLSearchParams(router.state.location.search)
-    expect(Object.fromEntries(params)).toEqual({ period: 'ytd', group: 'month', layout: 'rows' })
-  })
-
-  it('names the dates of a custom range on the period chip', async () => {
-    renderWithRelay(<DashboardPage />, handler(), { path })
-
-    expect(
-      await screen.findByRole('button', { name: 'Zeitraum 01.11.2026 – 30.11.2026' }),
-    ).toBeInTheDocument()
+    expect(Object.fromEntries(params)).toEqual({
+      compare: 'lastYear',
+      group: 'month',
+      layout: 'rows',
+    })
   })
 
   it('remembers a collapsed table', async () => {
@@ -195,6 +191,26 @@ describe('DashboardPage', () => {
     )
   })
 
+  it('shows only the table in full screen, also a hidden one, and leaves with Escape', async () => {
+    localStorage.setItem(
+      DASHBOARD_PREFERENCES_STORAGE_KEY,
+      JSON.stringify({ cardsOpen: { table: false } }),
+    )
+    const { user, router } = renderWithRelay(<DashboardPage />, handler(), {
+      path: `/dashboard${path.slice(1)}&fullscreen=1`,
+      routePath: '/dashboard',
+    })
+
+    expect(await screen.findByRole('grid')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Kennzahlen/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Vollbild' })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(router.state.location.search).not.toContain('fullscreen'))
+    expect(router.state.location.search).toContain('from=2026-11-01')
+    expect(screen.getByRole('button', { name: 'Vollbild' })).toHaveFocus()
+  })
+
   it('explains the period column in a tooltip on its header', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
     await screen.findByRole('grid')
@@ -208,7 +224,7 @@ describe('DashboardPage', () => {
 
   it('offers only a start and an end date for the time range', async () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const popover = await openChip(user, 'Zeitraum')
+    const popover = await openChip(user, 'Filter')
 
     expect(within(popover).getByRole('textbox', { name: 'Von' })).toBeInTheDocument()
     expect(within(popover).getByRole('textbox', { name: 'Bis' })).toBeInTheDocument()
@@ -219,7 +235,7 @@ describe('DashboardPage', () => {
 
   it('shows all data once the start date is cleared', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const popover = await openChip(user, 'Zeitraum')
+    const popover = await openChip(user, 'Filter')
 
     await user.clear(within(popover).getByRole('textbox', { name: 'Von' }))
 
@@ -232,7 +248,7 @@ describe('DashboardPage', () => {
     const { user } = renderWithRelay(<DashboardPage />, handler(), {
       path: '/?period=firstHalf',
     })
-    await openChip(user, 'Zeitraum')
+    await openChip(user, 'Filter')
 
     await waitFor(() =>
       expect(screen.getByRole('textbox', { name: 'Von' })).toHaveValue(`01.01.${year}`),
@@ -592,7 +608,7 @@ describe('DashboardPage compare mode', () => {
     const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), { path })
     await screen.findByRole('grid')
 
-    await clickInChip(user, 'Filter', 'Vorjahreszeitraum')
+    await chooseSetting(user, 'Vorjahreszeitraum')
 
     const rangeA = await screen.findByRole('region', {
       name: 'Zeitraum A: 01.11.2026 – 30.11.2026',
@@ -684,7 +700,7 @@ describe('DashboardPage compare mode', () => {
     })
     await screen.findByRole('region', { name: /Zeitraum B/ })
 
-    await clickInChip(user, 'Filter', 'Aus')
+    await chooseSetting(user, 'Aus')
 
     await waitFor(() =>
       expect(screen.queryByRole('region', { name: /Zeitraum B/ })).not.toBeInTheDocument(),
@@ -697,10 +713,10 @@ describe('DashboardPage compare mode', () => {
       path: '/?from=1900-01-01&to=2026-11-30&group=week',
     })
     await screen.findByRole('grid')
-    await openChip(user, 'Filter')
+    await openChip(user, 'Darstellung')
 
-    expect(screen.getByRole('button', { name: 'Vorjahreszeitraum' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Vorperiode' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Vorjahreszeitraum' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Vorperiode' })).toBeDisabled()
     expect(screen.getByText('Ohne Startdatum ist kein Vergleich möglich.')).toBeInTheDocument()
   })
 
@@ -995,24 +1011,18 @@ describe('DashboardPage layouts', () => {
 
   it('switches between side by side and stacked without compare mode', async () => {
     const { user, router } = renderWithRelay(<DashboardPage />, handler(), { path })
-    const layoutButton = async (name: string) => {
-      const popover = await openChip(user, 'Darstellung')
-      return within(popover).getByRole('button', { name })
-    }
-    expect(await layoutButton('Nebeneinander')).toHaveAttribute('aria-pressed', 'true')
+    await openChip(user, 'Darstellung')
+    expect(screen.getByRole('radio', { name: 'Nebeneinander' })).toBeChecked()
 
-    await user.click(screen.getByRole('button', { name: 'Untereinander' }))
+    await user.click(screen.getByRole('radio', { name: 'Untereinander' }))
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
-    expect(screen.getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(screen.getByRole('radio', { name: 'Untereinander' })).toBeChecked()
     await closeChip(user)
     const grid = await screen.findByRole('grid')
     expect(follows(grid, screen.getByRole('img', { name: /^Diagramm:/ }))).toBe(true)
 
-    await clickInChip(user, 'Darstellung', 'Nebeneinander')
+    await chooseSetting(user, 'Nebeneinander')
 
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
   })
@@ -1048,9 +1058,9 @@ describe('DashboardPage layouts', () => {
     await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
     expect(savedFilters()).toMatchObject({ layout: 'rows' })
 
-    await clickInChip(user, 'Darstellung', 'Nebeneinander')
+    await chooseSetting(user, 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
-    expect(await screen.findByRole('button', { name: 'Verwerfen' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Wiederherstellen' })).toBeInTheDocument()
     await clickInViewList(user, 'Keine Ansicht')
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Verwerfen' }),
@@ -1060,10 +1070,7 @@ describe('DashboardPage layouts', () => {
 
     await waitFor(() => expect(router.state.location.search).toContain('layout=rows'))
     const popover = await openChip(user, 'Darstellung')
-    expect(within(popover).getByRole('button', { name: 'Untereinander' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(within(popover).getByRole('radio', { name: 'Untereinander' })).toBeChecked()
   })
 
   it('saves a changed view at once, takes the save back and renames it', async () => {
@@ -1074,7 +1081,7 @@ describe('DashboardPage layouts', () => {
     await createView(user, 'Zeilen')
     await expectChosenView('Zeilen')
 
-    await clickInChip(user, 'Darstellung', 'Nebeneinander')
+    await chooseSetting(user, 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
     await user.click(await screen.findByRole('button', { name: 'Speichern' }))
 
@@ -1093,6 +1100,48 @@ describe('DashboardPage layouts', () => {
 
     await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.name).toBe('Spalten'))
     expect(savedFilters()).toMatchObject({ layout: 'rows' })
+  })
+
+  /** Picks a colour from the dot of a view in the view list and closes the list again. */
+  async function pickColor(user: UserEvent, view: string, color: string) {
+    const list = await openViewList(user)
+    await user.click(within(list).getByRole('button', { name: `Farbe von ${view} wählen` }))
+    await user.click(await screen.findByRole('button', { name: color }))
+    await closeChip(user)
+  }
+
+  it('colours a view without saving or dropping its unsaved changes', async () => {
+    const { user, router } = renderWithRelay(<DashboardPage />, compareHandler(), {
+      path: rowsPath,
+    })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await createView(user, 'Zeilen')
+    await chooseSetting(user, 'Nebeneinander')
+    await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
+
+    await pickColor(user, 'Zeilen', 'Rot')
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')[0]?.color).toBe('RED'))
+    expect(savedFilters()).toMatchObject({ layout: 'rows' })
+    expect(screen.getByRole('button', { name: 'Wiederherstellen' })).toBeEnabled()
+  })
+
+  it('keeps the colour in a copy and when a delete is taken back', async () => {
+    const { user } = renderWithRelay(<DashboardPage />, compareHandler(), { path: rowsPath })
+    await screen.findByRole('region', { name: /Zeitraum B/ })
+    await createView(user, 'Zeilen')
+    await pickColor(user, 'Zeilen', 'Rot')
+
+    await clickInViewList(user, 'Kopieren')
+    await expectChosenView('Zeilen (Kopie)')
+    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
+
+    await clickInViewList(user, 'Löschen')
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(1))
+    await user.click(screen.getByRole('button', { name: 'Rückgängig' }))
+
+    await waitFor(() => expect(savedViews.of('DASHBOARD')).toHaveLength(2))
+    expect(savedViews.of('DASHBOARD').map(({ color }) => color)).toEqual(['RED', 'RED'])
   })
 
   it('copies the selected preset and selects the copy', async () => {
@@ -1136,7 +1185,7 @@ describe('DashboardPage layouts', () => {
     await screen.findByRole('region', { name: /Zeitraum B/ })
     for (const viewName of ['Zeilen', 'Zweite']) await createView(user, viewName)
     await expectChosenView('Zweite')
-    await clickInChip(user, 'Darstellung', 'Nebeneinander')
+    await chooseSetting(user, 'Nebeneinander')
     await waitFor(() => expect(router.state.location.search).not.toContain('layout'))
 
     await chooseView(user, 'Zeilen')
@@ -1309,6 +1358,47 @@ describe('DashboardPage presets', () => {
     await waitFor(() => expect(columnIds(screen.getByRole('grid'))).toContain('count'))
     expect(headerSort(screen.getByRole('grid'), 'period')).toBe('descending')
     expect(grid).toBeDefined()
+  })
+
+  /** Every accessible name a view button had, also for a single commit. */
+  const recordViewNames = () => {
+    const names: string[] = []
+    const observer = new MutationObserver((records) => {
+      for (const { target, oldValue } of records) {
+        names.push(oldValue ?? '', (target as Element).getAttribute('aria-label') ?? '')
+      }
+    })
+    observer.observe(screen.getByRole('group', { name: 'Ansichten' }), {
+      subtree: true,
+      attributeFilter: ['aria-label'],
+      attributeOldValue: true,
+    })
+    return () => {
+      observer.disconnect()
+      return names
+    }
+  }
+
+  it('never marks a view as changed while it switches to another one', async () => {
+    savedViews = createSavedViewsServer(
+      initialPresets.map(({ germanName, data }) => ({
+        id: germanName,
+        scope: 'DASHBOARD',
+        name: germanName,
+        version: 2,
+        data,
+      })),
+    )
+    const { user } = renderWithRelay(<DashboardPage />, handler(), { path })
+    await screen.findByRole('grid')
+    const [first, second] = initialPresets
+    await choose(user, first!.germanName)
+    const stopRecording = recordViewNames()
+
+    await choose(user, second!.germanName)
+    await choose(user, first!.germanName)
+
+    expect(stopRecording().filter((name) => name.endsWith(', geändert'))).toEqual([])
   })
 
   it.each(initialPresets)(

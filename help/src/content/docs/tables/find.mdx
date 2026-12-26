@@ -7,7 +7,7 @@ sidebar:
 
 import Ui from '../../../components/Ui.astro'
 
-Start with the quick filter. Use the period and the column filters when that is not enough. All
+Start with the quick filter. Use the dates and the column filters when that is not enough. All
 filters work together: a row must match every one.
 
 ## Search for a word
@@ -15,10 +15,10 @@ filters work together: a row must match every one.
 Type into <Ui k="pageControls.quickFilter" />. It searches the name and the description, and in
 Body-Stats the note.
 
-## Choose a period
+## Choose the dates
 
-Set <Ui k="pageControls.from" />, <Ui k="pageControls.to" /> or both. <Ui k="pageControls.filterYtd" />
-shows everything since 1 January.
+A table starts with the last 7 days. Set <Ui k="pageControls.from" />, <Ui k="pageControls.to" /> or
+both. Clear <Ui k="pageControls.from" /> to see everything.
 
 ### Always the last 30 days
 
@@ -63,14 +63,15 @@ Some columns cannot be sorted, for example name, type and tags in Activities.
 
 ## Remove all filters
 
-Select <Ui k="pageControls.resetFilters" />. Sorting and columns stay as they are.
+Select <Ui k="viewBar.reset" />. It clears the search and the column filters and returns to the last
+7 days. Sorting and columns stay as they are.
 
 ## Common questions
 
 ### Why do I see nothing, or not everything?
 
-A filter is on. The table remembers its filters, even when you come back tomorrow. When the panel is
-folded, its title says how many are active. Reset them.
+A filter is on, or the row is older than 7 days. The table remembers its filters, even when you come
+back tomorrow. Check <Ui k="pageControls.from" />, or select <Ui k="viewBar.reset" />.
 
 ### Can I send a filtered table to someone?
 

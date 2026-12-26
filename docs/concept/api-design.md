@@ -27,7 +27,7 @@ those rules.
 | Tags, activity types and Event types | List, create, change, delete and restore the initial set | Implemented |
 | Body-Stats | List, create, edit and delete | Implemented |
 | Events | List, create, edit and delete | Implemented |
-| Saved views | List per page in the user's order, save (create or replace by name), update (with optional rename), delete and reorder | Implemented |
+| Saved views | List per page in the user's order, save (create or replace by name), update (with optional rename), delete, reorder and colour | Implemented |
 | Dashboard | Metrics, charts and analyses | Aggregated in the frontend; no dedicated endpoint (planned) |
 
 All personal endpoints verify authentication and ownership of the requested
@@ -145,7 +145,7 @@ weekly summaries from the activity list query.
 | `maintenanceCycles(status, bike, gadget, includeRelated)` | Relay connection of the caller's cycles in **urgency order**: `DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`; within a status the more used interval first, then name and id. `status` defaults to every status except `INACTIVE`. At most one of `bike` and `gadget`; `includeRelated` (default `true`) adds the cycles of the gadgets mounted on the bicycle, or of the bicycles the gadget is mounted on. Default page size 100, at most 200; no `where` or `order`. A cursor holds the sort values, so a change between two pages does not skip other cycles. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
 | `tags`, `createTag`, `updateTag`, `deleteTag` | Tags in alphabetical order, with an optional `color` (one of `TagColor`; empty means automatic). Names are trimmed, 1–50 characters and unique per user ignoring case (rule `NAME_TAKEN`). `usage` counts the visible activities, bicycles, gadgets and Events that carry the tag. Deleting a tag removes it from every record. |
-| `activityTypes`, `createActivityType`, `updateActivityType`, `deleteActivityType` | Activity types with `name` and `activityCount`, ordered and named like tags. Deleting a type clears it on its activities (hidden ones included). `ActivityInput.typeId` is optional and must be a type of the caller. |
+| `activityTypes`, `createActivityType`, `updateActivityType`, `deleteActivityType` | Activity types with `name`, `color` (as for Event types) and `activityCount`, ordered and named like tags. Deleting a type clears it on its activities (hidden ones included). `ActivityInput.typeId` is optional and must be a type of the caller. |
 | `eventTypes`, `createEventType`, `updateEventType`, `deleteEventType` | Event types with `name`, `color` (one of `TagColor`; gray when omitted on create, unchanged when omitted on update) and `eventCount`, ordered and named like tags. Deleting a type clears it on its Events. |
 | `restoreInitialTagsAndTypes` | Adds the entries of the initial set that are missing; existing ones are not changed. |
 | `events`, `createEvent`, `updateEvent`, `deleteEvent` | Events ordered by start date, latest first, with an optional `type` (`EventInput.typeId`, a type of the caller; filtered and sorted through the type), an optional `endDate` not before `startDate`, `tags` and an optional `equipment` (the `Equipment` interface: a `Bike` or a `Gadget`) set through `EventInput.bikeId` or `EventInput.gadgetId`, of which at most one may be given and which must belong to the caller. Deleting the equipment clears the link; the Event stays. |
@@ -165,8 +165,9 @@ operation is added.
 | Operation | Behavior |
 |---|---|
 | `savedViews(scope)` | The views of one page (`ACTIVITIES`, `EVENTS`, `BODY_STATS`, `DASHBOARD`) in the user's order; views that were never reordered follow their creation date. |
-| `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. A new view goes to the end of the order, a replaced one keeps its place. |
+| `saveSavedView(savedView)` | Creates the view, or replaces `version` and `data` of the view with the same scope and name (names are trimmed and compared exactly); returns it. Concurrent saves are last write wins. A new view goes to the end of the order, a replaced one keeps its place. `savedView.color` (optional, one of `TagColor`) is the colour of a new view; a replaced view keeps its own. |
 | `updateSavedView(id, savedView)` | Replaces `version` and `data` of the view and keeps its id and scope; returns it, or `null` when the id is unknown or belongs to someone else. `savedView` is a `SavedViewUpdateInput` (`version`, `data`, optional `name`): with a `name` (trimmed, compared exactly within the scope) the view is renamed in the same save. |
+| `setSavedViewColor(id, color)` | Sets the colour (one of `TagColor`; empty means automatic) without touching the name or `data`; returns the view, or `null` when the id is unknown or belongs to someone else. |
 | `deleteSavedView(id)` | Deletes the view; returns the deleted `id`, or `null`. |
 | `reorderSavedViews(scope, ids)` | Puts the views of the scope in the order of `ids` and returns all of them; views that are not listed follow in their old order. Repeated and unknown ids, and ids of another scope or user, are ignored. |
 

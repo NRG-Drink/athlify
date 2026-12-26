@@ -5,6 +5,8 @@ import type { useSavedViewsSaveMutation } from './__generated__/useSavedViewsSav
 import type { useSavedViewsDeleteMutation } from './__generated__/useSavedViewsDeleteMutation.graphql'
 import type { useSavedViewsUpdateMutation } from './__generated__/useSavedViewsUpdateMutation.graphql'
 import type { useSavedViewsReorderMutation } from './__generated__/useSavedViewsReorderMutation.graphql'
+import type { useSavedViewsColorMutation } from './__generated__/useSavedViewsColorMutation.graphql'
+import type { TagColor } from '../../lib/tagColors'
 
 export type { SavedViewScope }
 
@@ -13,6 +15,7 @@ const savedViewsQuery = graphql`
     savedViews(scope: $scope) {
       id
       name
+      color
       version
       data
     }
@@ -24,6 +27,7 @@ const saveSavedViewMutation = graphql`
     saveSavedView(savedView: $input) {
       id
       name
+      color
       version
       data
     }
@@ -35,6 +39,7 @@ const updateSavedViewMutation = graphql`
     updateSavedView(id: $id, savedView: $input) {
       id
       name
+      color
       version
       data
     }
@@ -55,6 +60,15 @@ const reorderSavedViewsMutation = graphql`
   }
 `
 
+const colorSavedViewMutation = graphql`
+  mutation useSavedViewsColorMutation($id: ID!, $color: TagColor) {
+    setSavedViewColor(id: $id, color: $color) {
+      id
+      color
+    }
+  }
+`
+
 /** Longest name of a saved view; the server enforces the same limit. */
 export const maxSavedViewNameLength = 80
 
@@ -70,8 +84,8 @@ export interface SavedViewCodec<TView> {
   serialize: (view: TView) => Record<string, unknown>
 }
 
-/** A saved view as the page uses it: the parsed payload plus its server id and name. */
-export type StoredSavedView<TView> = TView & { id: string; name: string }
+/** A saved view as the page uses it: the parsed payload plus its server id, name and colour. */
+export type StoredSavedView<TView> = TView & { id: string; name: string; color: TagColor | null }
 
 export type SavedViewsStatus = 'loading' | 'ready' | 'error'
 
@@ -94,9 +108,16 @@ export interface SavedViews<TView> {
   retry: () => void
   /**
    * Stores a view under the name; resolves to its id, or `null` when it was not stored. `notice`
-   * is what is announced afterwards.
+   * is what is announced afterwards and `color` the colour of a new view.
    */
-  save: (name: string, view: TView, notice?: 'created' | 'copied') => Promise<string | null>
+  save: (
+    name: string,
+    view: TView,
+    notice?: 'created' | 'copied',
+    color?: TagColor | null,
+  ) => Promise<string | null>
+  /** Sets the colour, `null` for an automatic one, at once; resolves to false if it is put back. */
+  recolor: (id: string, color: TagColor | null) => Promise<boolean>
   /** Replaces the payload of a view, and its name when one is given; resolves to whether it was. */
   update: (id: string, view: TView, name?: string) => Promise<boolean>
   /** Removes a view; resolves to whether it was removed. */
@@ -109,7 +130,9 @@ export interface SavedViews<TView> {
 export type SavedViewUndoKind = 'switch' | 'discard' | 'save' | 'delete'
 
 /** The saved-view controls a page hands to its toolbar. */
-export interface SavedViewControls<TItem extends { id: string; name: string }> {
+export interface SavedViewControls<
+  TItem extends { id: string; name: string; color?: TagColor | null },
+> {
   items: TItem[]
   /** Id of the view the user chose, or an empty string; it stays while the state differs from it. */
   selectedId: string
@@ -126,7 +149,7 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   /** Shows a view, or none for an empty id; asks first when there are unsaved changes. */
   onApply: (id: string) => void
   /** The view with unsaved changes while the user is asked about them before a switch. */
-  switchQuestion: { name: string } | null
+  switchQuestion: { id: string; name: string } | null
   /** Saves the changes, then shows the view that was asked for. */
   onSaveAndSwitch: () => Promise<void>
   /** Shows the view that was asked for and drops the changes. */
@@ -143,6 +166,8 @@ export interface SavedViewControls<TItem extends { id: string; name: string }> {
   onSave: () => Promise<boolean>
   /** Renames the selected view and keeps what it stores. */
   onRename: (name: string) => Promise<boolean>
+  /** Gives any view a colour, `null` for an automatic one; resolves to whether it was stored. */
+  onRecolor: (id: string, color: TagColor | null) => Promise<boolean>
   /** Deletes the selected view; resolves to whether it was deleted. */
   onDelete: () => Promise<boolean>
   /** Puts the views in the order of the ids; resolves to whether it was stored. */
@@ -183,7 +208,13 @@ export function copiedSavedViewName(
   }
 }
 
-type ServerView = { id: string; name: string; version: number; data: unknown }
+type ServerView = {
+  id: string
+  name: string
+  color?: string | null
+  version: number
+  data: unknown
+}
 
 type ErrorWithExtensions = { extensions?: Record<string, unknown> | null }
 
@@ -224,6 +255,7 @@ export function useSavedViews<TView>(
   const [commitDelete, isDeleting] =
     useMutation<useSavedViewsDeleteMutation>(deleteSavedViewMutation)
   const [commitReorder] = useMutation<useSavedViewsReorderMutation>(reorderSavedViewsMutation)
+  const [commitColor] = useMutation<useSavedViewsColorMutation>(colorSavedViewMutation)
   const ordering = useRef({
     confirmed: [] as string[],
     pending: 0,
@@ -262,7 +294,8 @@ export function useSavedViews<TView>(
       (status === 'ready' ? (loaded?.views ?? []) : []).flatMap(
         (view): StoredSavedView<TView>[] => {
           const parsed = codec.parse(view.data, view.version)
-          return parsed === null ? [] : [{ ...parsed, id: view.id, name: view.name }]
+          const color = (view.color ?? null) as TagColor | null
+          return parsed === null ? [] : [{ ...parsed, id: view.id, name: view.name, color }]
         },
       ),
     [codec, loaded, status],
@@ -271,7 +304,12 @@ export function useSavedViews<TView>(
   const retry = useCallback(() => setLoadKey((key) => key + 1), [])
 
   const save = useCallback(
-    (name: string, view: TView, notice: 'created' | 'copied' = 'created') =>
+    (
+      name: string,
+      view: TView,
+      notice: 'created' | 'copied' = 'created',
+      color: TagColor | null = null,
+    ) =>
       new Promise<string | null>((resolve) => {
         const fail = (limitReached: boolean) => {
           setNotice(null)
@@ -280,7 +318,13 @@ export function useSavedViews<TView>(
         }
         commitSave({
           variables: {
-            input: { scope, name, version: codec.version, data: codec.serialize(view) },
+            input: {
+              scope,
+              name,
+              color,
+              version: codec.version,
+              data: codec.serialize(view),
+            },
           },
           onCompleted: (response, errors) => {
             const saved = response.saveSavedView
@@ -380,6 +424,47 @@ export function useSavedViews<TView>(
     [commitDelete],
   )
 
+  const showColor = useCallback(
+    (id: string, color: string | null) =>
+      setLoaded((current) =>
+        current
+          ? {
+              ...current,
+              views: current.views.map((item) => (item.id === id ? { ...item, color } : item)),
+            }
+          : current,
+      ),
+    [],
+  )
+
+  const recolor = useCallback(
+    (id: string, color: TagColor | null) =>
+      new Promise<boolean>((resolve) => {
+        const previous = loaded?.views.find((view) => view.id === id)?.color ?? null
+        const fail = () => {
+          showColor(id, previous)
+          setChangeError('update')
+          resolve(false)
+        }
+        setNotice(null)
+        setChangeError(null)
+        showColor(id, color)
+        commitColor({
+          variables: { id, color },
+          onCompleted: (response, errors) => {
+            if (errors?.length || !response.setSavedViewColor) {
+              fail()
+              return
+            }
+            setNotice('updated')
+            resolve(true)
+          },
+          onError: fail,
+        })
+      }),
+    [commitColor, loaded, showColor],
+  )
+
   const showOrder = useCallback(
     (ids: readonly string[]) =>
       setLoaded((current) =>
@@ -431,5 +516,6 @@ export function useSavedViews<TView>(
     update,
     remove,
     reorder,
+    recolor,
   }
 }

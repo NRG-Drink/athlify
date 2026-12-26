@@ -15,7 +15,7 @@ import { handleGridFilterChanged } from '../../components/ag-grid/gridFilterChan
 import { getGridSortModel } from '../../components/ag-grid/gridSortModel'
 import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumnPreferences'
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
-import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { useAddedNotice } from '../../components/ag-grid/useAddedNotice'
 import { useSelectedRows } from '../../components/ag-grid/useSelectedRows'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useFormat } from '../../i18n/useFormat'
@@ -32,6 +32,14 @@ import {
 import { MERGE_PARAM } from './activityMerge'
 import { ActivityMergeCreateDialog } from './ActivityMergeCreateDialog'
 import { ActivityMergeDialog } from './ActivityMergeDialog'
+import { ActivityFormDialog } from './ActivityFormDialog'
+import {
+  bikeOption,
+  gadgetOption,
+  selectionOptions,
+  tagOption,
+  typeOption,
+} from './activityPickerOptions'
 import { useActivitiesRows } from './useActivitiesRows'
 import { useActivityMergeMutations } from './useActivityMergeMutations'
 import type { MountableGadget } from './mountedGadgets'
@@ -53,6 +61,7 @@ const pageQuery = graphql`
         type {
           id
           name
+          color
         }
         name
         description
@@ -69,6 +78,7 @@ const pageQuery = graphql`
         effort
         wind
         source
+        wahooWorkoutId
         bike {
           id
           brand
@@ -94,6 +104,9 @@ const pageQuery = graphql`
     }
   }
 `
+
+/** The table starts with the actions pinned; the originals dialog also pins merge and date. */
+const TABLE_PINS = { leftColIds: ['actions'], rightColIds: [] }
 
 /** The columns that appear from a breakpoint on, keyed by the flag that shows them. */
 const responsiveColumns = [
@@ -169,22 +182,13 @@ export const ActivitiesTable = memo(function ActivitiesTable({
 }: ActivitiesTableProps) {
   const { t } = useTranslation()
   const format = useFormat()
-  const showMd = useBreakpointValue({ base: false, md: true }) ?? true
-  const showLg = useBreakpointValue({ base: false, lg: true }) ?? true
-  const show2xl = useBreakpointValue({ base: false, '2xl': true }) ?? true
+  const showMd = useBreakpointValue({ base: false, md: true }, { ssr: false }) ?? true
+  const showLg = useBreakpointValue({ base: false, lg: true }, { ssr: false }) ?? true
+  const show2xl = useBreakpointValue({ base: false, '2xl': true }, { ssr: false }) ?? true
   const [gridApi, setGridApi] = useState<GridApi<ActivityRow> | null>(null)
   const shownByBreakpoint = useRef({ showMd, showLg, show2xl })
   const countRef = useRef<HTMLParagraphElement>(null)
   const { sort } = query
-
-  const {
-    rows: pinnedActivities,
-    ids: pinnedActivityIds,
-    toggle: togglePinnedActivity,
-    add: addPinnedActivity,
-    update: updatePinnedActivity,
-    remove: removePinnedActivity,
-  } = usePinnedRows<ActivityRow>()
 
   const { datasource, loading, loadFailed, result, reloadRows } = useActivitiesRows({
     pageQuery,
@@ -207,34 +211,47 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     deselect,
     clear: clearSelection,
   } = useSelectedRows<ActivityRow>()
-  const forgetActivity = useCallback(
-    (id: string) => {
-      removePinnedActivity(id)
-      deselect([id])
-    },
-    [deselect, removePinnedActivity],
-  )
+  const forgetActivity = useCallback((id: string) => deselect([id]), [deselect])
+
+  /** The open form: without a row it adds an activity. */
+  const [form, setForm] = useState<{ row?: ActivityRow } | null>(null)
+  const openAddForm = useCallback(() => setForm({}), [])
+  const openDetails = useCallback((row: ActivityRow) => setForm({ row }), [])
+  const noteAdded = useAddedNotice(result, 'activities', openDetails)
 
   const actions = useActivityRowActions({
-    latestTypeId,
-    result,
     reloadRows,
     onAddedOrRemoved,
-    pinned: { add: addPinnedActivity, update: updatePinnedActivity, remove: forgetActivity },
+    onRemoved: forgetActivity,
     mountable,
   })
+
+  const formRow = form?.row
+  const formChoices = useMemo(
+    () => ({
+      types: selectionOptions(typeRecords, formRow?.type ? [formRow.type] : [], typeOption),
+      bikes: selectionOptions(bikeRecords, formRow?.bike ? [formRow.bike] : [], bikeOption),
+      gadgets: selectionOptions(gadgetRecords, formRow?.gadgets ?? [], gadgetOption),
+      tags: selectionOptions(tagRecords, formRow?.tags ?? [], tagOption),
+    }),
+    [bikeRecords, formRow, gadgetRecords, tagRecords, typeRecords],
+  )
 
   const [creatingMerge, setCreatingMerge] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const openMergeId = searchParams.get(MERGE_PARAM)
+  const setSearchParamsRef = useRef(setSearchParams)
+  useEffect(() => {
+    setSearchParamsRef.current = setSearchParams
+  }, [setSearchParams])
   const openMerge = useCallback(
     (id: string) =>
-      setSearchParams((params) => {
+      setSearchParamsRef.current((params) => {
         const next = new URLSearchParams(params)
         next.set(MERGE_PARAM, id)
         return next
       }),
-    [setSearchParams],
+    [],
   )
   const mergeMutations = useActivityMergeMutations()
   const closeMerge = useCallback(
@@ -272,8 +289,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
     hasMoreBikes,
     hasMoreGadgets,
     hasMoreTags,
-    pinnedActivityIds,
-    onTogglePin: togglePinnedActivity,
+    onOpenDetails: openDetails,
     onDelete: actions.requestDelete,
     onOpenMerge: openMerge,
     selectedActivityIds: selectedIds,
@@ -319,9 +335,10 @@ export const ActivitiesTable = memo(function ActivitiesTable({
   })
 
   const [initialState] = useState<GridState>(() => ({
+    partialColumnState: true,
+    columnPinning: TABLE_PINS,
     sort: { sortModel: sort.map(({ colId, sort: direction }) => ({ colId, sort: direction })) },
     filter: { filterModel: filterModel as FilterModel },
-    columnVisibility: { hiddenColIds: ['elapsedTime'] },
   }))
 
   const defaultColDef = useMemo<ColDef<ActivityRow>>(
@@ -358,8 +375,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
         namespace="activities"
         countRef={countRef}
         resultCount={result?.count ?? null}
-        isCreating={actions.isCreating}
-        onCreate={actions.createActivity}
+        onCreate={openAddForm}
         actions={
           mergeVisible && (
             <Button
@@ -388,15 +404,13 @@ export const ActivitiesTable = memo(function ActivitiesTable({
           headerHeight={48}
           defaultColDef={defaultColDef}
           loading={loading}
-          pinnedTopRowData={pinnedActivities.length > 0 ? pinnedActivities : undefined}
           emptyHint={
             <GridEmptyHint
               namespace="activities"
               icon={LuBike}
               filtered={filtered}
               onShowAll={onShowAll}
-              onCreate={actions.createActivity}
-              isCreating={actions.isCreating}
+              onCreate={openAddForm}
             />
           }
           localeText={{ noRowsToShow: t('activities.empty.filteredTitle') }}
@@ -427,6 +441,7 @@ export const ActivitiesTable = memo(function ActivitiesTable({
           onCellValueChanged={actions.onCellValueChanged}
           onColumnMoved={({ api }) => persistColumnState(api)}
           onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnPinned={({ api }) => persistColumnState(api)}
           onColumnResized={({ api, finished }) => {
             if (finished) persistColumnState(api)
           }}
@@ -450,6 +465,29 @@ export const ActivitiesTable = memo(function ActivitiesTable({
               },
             )
           }
+        />
+      )}
+      {form && (
+        <ActivityFormDialog
+          activity={form.row}
+          latestTypeId={latestTypeId}
+          types={formChoices.types}
+          bikes={formChoices.bikes}
+          gadgets={formChoices.gadgets}
+          mountable={mountable}
+          tags={formChoices.tags}
+          onClose={() => setForm(null)}
+          onSaved={(added) => {
+            if (added) noteAdded(added)
+            reloadRows()
+            if (added) onAddedOrRemoved()
+          }}
+          onDeleted={() => {
+            if (form.row) forgetActivity(form.row.id)
+            reloadRows()
+            onAddedOrRemoved()
+          }}
+          focusAfterDelete={() => countRef.current}
         />
       )}
       <ActivityMergeDialog

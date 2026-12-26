@@ -4,23 +4,21 @@ import { useTranslation } from 'react-i18next'
 import type { ChartGrouping } from '../../lib/aggregate'
 import type { GridPageExtra } from '../../components/ag-grid/useGridPageState'
 import { Page } from '../../components/Page'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { BodyStatsChart } from './BodyStatsChart'
 import { buildBodyStatsChartView } from './bodyStatsChartView'
 import { chartMetricIdOf, defaultMetricKeys } from './bodyStatsMetrics'
 import type { BodyStatsChartSelection } from './BodyStatsGridState'
-import { newMeasurementInput } from './bodyStatsForm'
 import { BodyStatsGrid } from './BodyStatsGrid'
 import { getGridQuery } from './BodyStatsGridQuery'
 import { bodyStatsToolbarColumnIds } from './BodyStatsGridState'
-import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { useBodyStatsChartRows } from './useBodyStatsChartRows'
 import { useBodyStatsChartMetrics } from './useBodyStatsChartMetrics'
 import { BODY_STATS_GROUPING_PARAM, useBodyStatsChartGrouping } from './useBodyStatsChartGrouping'
 import { useBodyStatsOverview } from './useBodyStatsOverview'
 import { useBodyStatsPreferences } from './bodyStatsPreferences'
-import { useBodyStatsMutations } from './useBodyStatsMutations'
 import { useBodyStatsPageState } from './useBodyStatsPageState'
 
 const NO_FIELDS: never[] = []
@@ -36,9 +34,7 @@ interface ContentProps {
 
 function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   const overview = useBodyStatsOverview(refreshKey)
-  const [gridRefreshVersion, setGridRefreshVersion] = useState(0)
-  const [createdRow, setCreatedRow] = useState<BodyStatsRow | null>(null)
-  const mutations = useBodyStatsMutations()
+  const { fullScreen } = useTableFullScreen()
   const { preferences, updatePreferences } = useBodyStatsPreferences()
   const chartMetrics = useBodyStatsChartMetrics()
   const { metrics, setMetrics } = chartMetrics
@@ -91,15 +87,6 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
   )
   const [activeKey, setActiveKey] = useState<string>()
 
-  const createMeasurement = () =>
-    mutations.add(newMeasurementInput(overview.latestValues), {
-      onSuccess: (created) => {
-        setCreatedRow(created)
-        setGridRefreshVersion((version) => version + 1)
-        onDataChanged()
-      },
-    })
-
   return (
     <Stack gap="4">
       <GridViewBar
@@ -109,31 +96,32 @@ function BodyStatsContent({ refreshKey, onDataChanged }: ContentProps) {
         columnIds={bodyStatsToolbarColumnIds}
         columnState={state.columnState}
         onColumnVisibleChange={state.onColumnVisibleChange}
+        onColumnPinChange={state.onColumnPinChange}
       />
-      <BodyStatsChart
-        data={chartData}
-        view={chartView}
-        activeKey={activeKey}
-        onActiveKeyChange={setActiveKey}
-        metrics={chartMetrics.metrics}
-        onMetricsChange={chartMetrics.setMetrics}
-        kinds={preferences.chartKinds}
-        onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
-        chosenGrouping={grouping.chosen}
-        onChosenGroupingChange={grouping.setChosen}
-        open={preferences.chartOpen}
-        onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
-      />
+      {!fullScreen && (
+        <BodyStatsChart
+          data={chartData}
+          view={chartView}
+          activeKey={activeKey}
+          onActiveKeyChange={setActiveKey}
+          metrics={chartMetrics.metrics}
+          onMetricsChange={chartMetrics.setMetrics}
+          kinds={preferences.chartKinds}
+          onKindsChange={(chartKinds) => updatePreferences({ chartKinds })}
+          chosenGrouping={grouping.chosen}
+          onChosenGroupingChange={grouping.setChosen}
+          open={preferences.chartOpen}
+          onOpenChange={(chartOpen) => updatePreferences({ chartOpen })}
+        />
+      )}
       <BodyStatsGrid
         where={state.where}
         filterModel={state.filterModel}
         sortModel={state.sortModel}
         columnState={state.columnState}
         resetTableVersion={state.resetTableVersion}
-        refreshVersion={gridRefreshVersion}
-        createdRow={createdRow}
-        isCreating={mutations.isSaving || !overview.isLoaded}
-        onCreate={createMeasurement}
+        latestValues={overview.latestValues}
+        latestLoaded={overview.isLoaded}
         filtered={state.narrowed || !overview.isEmpty}
         onShowAll={state.filters.onShowAll}
         onDataChanged={onDataChanged}

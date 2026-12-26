@@ -89,7 +89,7 @@ Athlify is a supplementary analysis and management tool, not a replacement for S
 
 ## 3. Functional project scope
 
-Dashboard, Activities, Body-Stats and Events share the same controls above the data. The saved views of the page have a line of their own, so that one click shows a view; the keys 1 to 9 do the same and can be switched off. The user decides the order of the views. Views that do not fit in the line are in a list behind an arrow, where views are also moved, renamed, copied and deleted. A switch away from a view with unsaved changes asks whether to save or discard them. Saving and deleting can be undone, and so can discarding the changes without switching. Below the line, the time range, the filters and the display settings (for example the columns) each name their current value and open their settings; on a phone they sit at the bottom of the screen, within reach of the thumb. These pages show no title of their own, so that the data starts directly under the navigation. Activities, Body-Stats and Events start with the last 7 days, so that the time range is never blank; clearing its start shows everything. A date of the time range cannot be chosen in the future.
+Dashboard, Activities, Body-Stats and Events share the same controls above the data. The saved views of the page have a line of their own, so that one click shows a view; Alt+Shift with a digit from 1 to 9 does the same and can be switched off. The user decides the order of the views and can give each one a colour, chosen from the same colours as tags; without a choice the colour is automatic, and choosing one neither saves nor drops unsaved changes. Views that do not fit in the line are in a list behind an arrow, where views are also created, moved, renamed, copied and deleted. A switch away from a view with unsaved changes asks whether to save or discard them. Saving and deleting can be undone, and so can discarding the changes without switching. Below the line, one line holds the filters that change which data is shown (the search, the start and end of the time range and, on the Dashboard, types and tags) with one reset, and then the display settings that only change how it is shown (for example comparison, grouping, layout and columns). On the Dashboard, and on a phone, the filters and the display settings each open from their own button (the Dashboard keeps the start and end of the time range on the line and chooses the table columns on the table), and nothing is pinned to the screen. These pages show no title of their own, so that the data starts directly under the navigation. Activities, Body-Stats and Events start with the last 7 days, so that the time range is never blank; clearing its start shows everything. A date of the time range cannot be chosen in the future.
 
 ### 3.1 Login and user account
 
@@ -144,7 +144,8 @@ An activity records when and how long the user rode, how far, the training load,
 
 Some values are maintained or calculated automatically by the application and are marked with `*`. These values cannot be edited directly.
 
-Activity types, Event types and tags belong to the user. A new account starts with an initial set (activity types road, mountain, gravel and indoor; Event types such as crash, repair and goal; tags such as commute, training and race) in its language. On the page "Tags and types", reached from Settings, the user creates, renames and deletes them and gives a tag or an Event type one of the predefined colours; the lists are alphabetical and names are unique per user, ignoring case. Deleting an entry that is not used needs no confirmation. Deleting a used one asks first and says where it is used; only the links are removed, so activities and Events of a deleted type have no type. Missing entries of the initial set can be restored. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
+Activity types, Event types and tags belong to the user. A new account starts with an initial set (activity types road, mountain, gravel and indoor; Event types such as crash, repair and goal; tags such as commute, training and race) in its language. On the page "Tags and types", reached from Settings, the user creates, renames and deletes them and gives a tag, an activity type or an Event type one of the predefined colours,
+in which tables and pickers show it; the lists are alphabetical and names are unique per user, ignoring case. Deleting an entry that is not used needs no confirmation. Deleting a used one asks first and says where it is used; only the links are removed, so activities and Events of a deleted type have no type. Missing entries of the initial set can be restored. Activities from other sports are not required. For imported Wahoo activities, locally maintained additional information may be edited. Deleted activities remain excluded from the active overview and must not reappear as active activities during a later synchronization.
 
 Multiple activities can be merged into one activity, for example when a device was paused during a stop. The merged activity is listed and counted instead of the originals, can be edited like any activity and can be split again; the original activities stay stored and hidden. An activity belongs to at most one merge.
 
@@ -362,11 +363,12 @@ filters on the server across all pages (newest first by default). Filters are
 a note search, a date range, and column filters for date, each measurement and the note; the chosen filters
 and order are kept in the URL, and a view (filters, order and column layout)
 can be saved in the browser and applied again. Columns can be shown, hidden,
-resized, moved and pinned, and rows can be pinned above the results. Values
+resized, moved and pinned. Values
 and the note are edited directly in their cells; deleting asks for
 confirmation. The button for a new measurement is the page's primary action in
-the view bar; it saves a measurement at once, with the latest known values and no
-note, and pins it above the results so the user can fill in the cells. Body-Stats are private data and are available only
+the view bar; it opens a form that starts with the current time and the latest
+known values and saves the measurement. A row's "Show details" action opens the
+same form for an existing measurement. Body-Stats are private data and are available only
 within the owning user's personal context. The final list of supported
 measurements may be extended, but any additional values must remain consistent
 with the Dashboard's Body Metrics.
@@ -584,9 +586,9 @@ The wireframes show the domain views of the application. They do not prescribe a
 └──────────────────────────────────────────────────────────┘
 ```
 
-Users edit supported values directly in their cells. Add immediately creates a
-row with valid minimum values, a localized default description and pins it for
-inline completion. Calculated and system-managed fields are not editable. The
+Users edit supported values directly in their cells. Add, and the "Show
+details" action of a row, open a form with every editable value; nothing is
+stored until it is saved. Calculated and system-managed fields are not editable. The
 list loads further rows while the user scrolls.
 
 ### 8.5 Activity calendar

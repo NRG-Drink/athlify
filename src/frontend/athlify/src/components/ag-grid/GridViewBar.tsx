@@ -1,29 +1,35 @@
-import { Stack } from '@chakra-ui/react'
+import { Box } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LuColumns3 } from 'react-icons/lu'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
+import { DEFAULT_FROM } from '../../lib/period'
 import type { SavedViewControls } from '../saved-views/useSavedViews'
 import { ColumnChoices } from '../view-bar/ColumnChoices'
-import { FullWidthChoice } from '../view-bar/FullWidthChoice'
+import { DisplayButton } from '../view-bar/DisplayButton'
+import { FullScreenButton } from '../view-bar/FullScreenButton'
+import { FullWidthToggle } from '../view-bar/FullWidthToggle'
+import { RangeFilterField } from '../view-bar/RangeFilterField'
 import { ViewBar } from '../view-bar/ViewBar'
-import { GridFilterContent } from './GridFilterContent'
 import { GridPeriodContent } from './GridPeriodContent'
-import { visibleColumnIds, type GridColumnState } from './useGridColumnPreferences'
+import { GridQuickFilter } from './GridQuickFilter'
+import type { ColumnPin, GridColumnState } from './useGridColumnPreferences'
 import type { GridPageFilterControls } from './useGridPageState'
-import { usePeriodValue } from './usePeriodValue'
 
 interface GridViewBarProps {
   /** Namespace of `columns.*`; it also names the page for its remembered width. */
   namespace: 'activities' | 'events' | 'bodyStats'
   filters: GridPageFilterControls
   views: SavedViewControls<{ id: string; name: string }>
-  /** The columns the user can show or hide; leave out the action column. */
+  /** The columns the user can show or hide. */
   columnIds: readonly string[]
   /** The `columns.*` translation key of a column whose key differs from its id. */
   columnLabelKeys?: Readonly<Record<string, string>>
   columnState: readonly GridColumnState[]
   onColumnVisibleChange: (columnId: string, visible: boolean) => void
-  /** The page's own filters, the columns they cover and how many of them are set. */
-  pageFilters?: { columnIds: readonly string[]; content: ReactNode }
+  onColumnPinChange: (columnId: string, pin: ColumnPin) => void
+  /** The page's own filters, which the phone's sheet offers beside the time range. */
+  phoneFilters?: ReactNode
 }
 
 export function GridViewBar({
@@ -34,52 +40,81 @@ export function GridViewBar({
   columnLabelKeys = {},
   columnState,
   onColumnVisibleChange,
-  pageFilters,
+  onColumnPinChange,
+  phoneFilters,
 }: GridViewBarProps) {
   const { t } = useTranslation()
-  const columnLabel = (id: string) => t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`)
+  const { fullScreen } = useTableFullScreen()
+  const invalidDateText = t('pageControls.invalidDate')
+  const ownRange = filters.fromFilter !== DEFAULT_FROM || filters.toFilter !== ''
+  const columnFilters = filters.columnFilterIds.length
 
-  const periodValue = usePeriodValue(filters.fromFilter, filters.toFilter)
-
-  const headerFilters = filters.columnFilterIds
-    .filter((id) => !pageFilters?.columnIds.includes(id))
-    .map((id) => ({ id, label: columnLabel(id) }))
-  const activeCount = (filters.quickFilter.trim() ? 1 : 0) + filters.columnFilterIds.length
-
-  const visibleColumns = visibleColumnIds(columnState)
-  const shownCount = columnIds.filter((id) => visibleColumns.includes(id)).length
-  const columnsKnown = columnState.length > 0
+  const display = (
+    <ColumnChoices
+      columns={columnIds.map((id) => ({
+        id,
+        label: t(`${namespace}.columns.${columnLabelKeys[id] ?? id}`),
+      }))}
+      columnState={columnState}
+      disabled={columnState.length === 0}
+      onVisibleChange={onColumnVisibleChange}
+      onPinChange={onColumnPinChange}
+    />
+  )
 
   return (
     <ViewBar
       views={views}
-      period={{
-        value: periodValue,
-        isSet: Boolean(filters.fromFilter || filters.toFilter),
-        content: () => <GridPeriodContent filters={filters} />,
-      }}
-      filter={{
-        value: activeCount ? t('viewBar.activeCount', { count: activeCount }) : t('viewBar.none'),
-        isSet: activeCount > 0,
-        content: () => (
-          <GridFilterContent filters={filters} headerFilters={headerFilters}>
-            {pageFilters?.content}
-          </GridFilterContent>
+      filters={{
+        row: (
+          <>
+            <RangeFilterField
+              label={t('pageControls.from')}
+              value={filters.fromFilter}
+              invalidDateText={invalidDateText}
+              commitEmpty
+              onCommit={filters.onFromFilterChange}
+            />
+            <RangeFilterField
+              label={t('pageControls.to')}
+              value={filters.toFilter}
+              invalidDateText={invalidDateText}
+              commitEmpty
+              onCommit={filters.onToFilterChange}
+            />
+            <Box flex="1 1 9rem" maxW="15rem">
+              <GridQuickFilter filters={filters} />
+            </Box>
+          </>
         ),
+        phoneRow: <GridQuickFilter filters={filters} />,
+        sheet: (
+          <>
+            <GridPeriodContent filters={filters} />
+            {phoneFilters}
+          </>
+        ),
+        sheetCount: columnFilters + (ownRange ? 1 : 0),
+        canReset: ownRange || columnFilters > 0 || filters.quickFilter !== '',
+        onReset: filters.onResetFilters,
       }}
       display={{
-        value: columnsKnown ? t('viewBar.columnCount', { count: shownCount }) : '…',
-        isSet: false,
-        content: () => (
-          <Stack gap="3">
-            <ColumnChoices
-              columns={columnIds.map((id) => ({ id, label: columnLabel(id) }))}
-              visibleColumns={visibleColumns}
-              disabled={!columnsKnown}
-              onVisibleChange={onColumnVisibleChange}
+        row: (
+          <>
+            {!fullScreen && <FullWidthToggle page={namespace} />}
+            <FullScreenButton />
+            <DisplayButton
+              label={t('viewBar.columns')}
+              icon={<LuColumns3 aria-hidden />}
+              content={display}
             />
-            <FullWidthChoice page={namespace} />
-          </Stack>
+          </>
+        ),
+        sheet: (
+          <>
+            {display}
+            <FullScreenButton withLabel />
+          </>
         ),
       }}
     />

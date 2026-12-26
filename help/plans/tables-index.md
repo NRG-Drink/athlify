@@ -12,7 +12,3 @@
 ## Leave out
 
 - Differences between the tables: they stand on the page of each area.
-
-## Open
-
-- PR 363 replaces the panel for views and filters. The build then fails here; describe the new controls.

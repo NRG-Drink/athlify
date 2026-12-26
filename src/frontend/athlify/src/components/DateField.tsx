@@ -6,7 +6,7 @@ import {
   parseDate as toCalendarDate,
 } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarDays } from 'react-icons/lu'
+import { LuCalendar } from 'react-icons/lu'
 import { localeFor } from '../i18n/useFormat'
 import { formatDate, parseDate } from '../lib/dates'
 import { OVER_FIELD } from '../lib/floating'
@@ -51,7 +51,7 @@ export function DateField({ value, onChange, label, invalid, max }: DateFieldPro
           endElement={
             <DatePicker.Trigger asChild>
               <IconButton variant="ghost" size="xs" aria-label={t('form.openCalendar')} me="-2">
-                <LuCalendarDays />
+                <LuCalendar />
               </IconButton>
             </DatePicker.Trigger>
           }

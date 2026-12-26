@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next'
 import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { PageActions } from '../../layouts/PageActions'
+import { useTableFullScreen } from '../../layouts/useTableFullScreen'
 import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
 import { knownIds, type FilterOption } from './activityFilters'
-import { activityFilterColumns } from './activityQuery'
 import { activitiesColumnLabelKeys, activitiesToolbarColumnIds } from './ActivitiesGridState'
 import { ActivityViewBarFilters } from './ActivityViewBarFilters'
 import { ActivitiesViewToggle } from './ActivitiesViewToggle'
@@ -33,6 +33,7 @@ const pageQuery = graphql`
       nodes {
         id
         name
+        color
       }
       pageInfo {
         hasNextPage
@@ -98,8 +99,8 @@ const equipmentOptions = (items: readonly Equipment[] | null | undefined): Filte
   items?.map((item) => ({ id: item.id, label: equipmentLabel(item) })) ?? []
 
 const namedOptions = (
-  items: readonly { id: string; name: string }[] | null | undefined,
-): FilterOption[] => items?.map((tag) => ({ id: tag.id, label: tag.name })) ?? []
+  items: readonly { id: string; name: string; color?: string | null }[] | null | undefined,
+): FilterOption[] => items?.map(({ id, name, ...rest }) => ({ id, label: name, ...rest })) ?? []
 
 const NO_ENTRIES: readonly never[] = []
 
@@ -146,20 +147,18 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
         columnLabelKeys={activitiesColumnLabelKeys}
         columnState={pageState.columnState}
         onColumnVisibleChange={pageState.onColumnVisibleChange}
-        pageFilters={{
-          columnIds: activityFilterColumns,
-          content: (
-            <ActivityViewBarFilters
-              filters={query.filters}
-              types={types}
-              bikes={bikes}
-              tags={tags}
-              hasMoreBikes={hasMoreBikes}
-              hasMoreTags={hasMoreTags}
-              onChange={pageState.filters.onActivityFilterChange}
-            />
-          ),
-        }}
+        onColumnPinChange={pageState.onColumnPinChange}
+        phoneFilters={
+          <ActivityViewBarFilters
+            filters={query.filters}
+            types={types}
+            bikes={bikes}
+            tags={tags}
+            hasMoreBikes={hasMoreBikes}
+            hasMoreTags={hasMoreTags}
+            onChange={pageState.filters.onActivityFilterChange}
+          />
+        }
       />
       <ActivitiesTable
         query={query}
@@ -196,6 +195,7 @@ function ActivitiesContent({ fetchKey }: ContentProps) {
 
 export function ActivitiesPage() {
   const { t } = useTranslation()
+  const { fullScreen } = useTableFullScreen()
   const [fetchKey, retry] = useFetchKey()
   const restored = useRememberedSearch(
     ACTIVITIES_SEARCH_STORAGE_KEY,
@@ -204,9 +204,11 @@ export function ActivitiesPage() {
 
   return (
     <Page title={t('nav.activities')} hideTitle>
-      <PageActions slot="header" order={1}>
-        <ActivitiesViewToggle current="table" />
-      </PageActions>
+      {!fullScreen && (
+        <PageActions slot="view">
+          <ActivitiesViewToggle current="table" />
+        </PageActions>
+      )}
       <QueryBoundary
         onRetry={retry}
         fallback={<DataTableSkeleton />}

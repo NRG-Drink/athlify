@@ -6,6 +6,8 @@ import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import type { GridPageFilterControls } from '../../components/ag-grid/useGridPageState'
 import type { SavedViewControls } from '../../components/saved-views/useSavedViews'
 import { ChakraProviderAthlify } from '../../components/ui/ChakraProviderAthlify'
+import { DEFAULT_FROM } from '../../lib/period'
+import { mockWideViewport } from '../utils/mockViewport'
 import { closeChip, openChip } from '../utils/viewBar'
 
 type View = { id: string; name: string }
@@ -13,7 +15,7 @@ type View = { id: string; name: string }
 function filterControls(): GridPageFilterControls {
   return {
     quickFilter: '',
-    fromFilter: '',
+    fromFilter: DEFAULT_FROM,
     toFilter: '',
     columnFilterIds: [],
     onRemoveColumnFilter: vi.fn(),
@@ -49,6 +51,7 @@ const views: SavedViewControls<View> = {
   onUndo: vi.fn(async () => {}),
   onDismissUndo: vi.fn(),
   onReorder: vi.fn(async () => true),
+  onRecolor: vi.fn(async () => true),
   onRetry: vi.fn(),
 }
 
@@ -74,6 +77,7 @@ function renderBar({
             columnIds={['name', 'date']}
             columnState={columnState}
             onColumnVisibleChange={onColumnVisibleChange}
+            onColumnPinChange={vi.fn()}
           />
         </ChakraProviderAthlify>
       ),
@@ -85,46 +89,50 @@ function renderBar({
 }
 
 describe('GridViewBar', () => {
-  it('counts the search and the column filters on the filter chip, not the date range', () => {
+  it('counts the column filters and an own range on the filter button, not the search', () => {
     const { chip } = renderBar({
       values: { columnFilterIds: ['name'], quickFilter: 'Tour', fromFilter: '2026-01-05' },
     })
 
-    expect(chip('Filter 2 aktiv')).toBeInTheDocument()
-    expect(chip('Zeitraum ab 05.01.2026')).toBeInTheDocument()
+    expect(chip('Filter 2')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toHaveValue('Tour')
   })
 
-  it('names an unfiltered page', () => {
-    const { chip } = renderBar()
-
-    expect(chip('Filter Keine')).toBeInTheDocument()
-    expect(chip('Zeitraum Alle')).toBeInTheDocument()
-  })
-
-  it('lists the column filters and removes one of them', async () => {
-    const { user, filters } = renderBar({ values: { columnFilterIds: ['name'] } })
+  it('offers no reset for an unfiltered page', async () => {
+    const { user } = renderBar()
 
     const popover = await openChip(user, 'Filter')
-    await user.click(within(popover).getByRole('button', { name: 'Filter Name entfernen' }))
 
-    expect(filters.onRemoveColumnFilter).toHaveBeenCalledWith('name')
+    expect(within(popover).getByRole('button', { name: 'Filter zurücksetzen' })).toBeDisabled()
   })
 
   it('passes the search and the reset to the page', async () => {
-    const { user, filters } = renderBar()
+    const { user, filters } = renderBar({ values: { columnFilterIds: ['name'] } })
 
+    await user.type(screen.getByRole('textbox', { name: 'Schnellfilter' }), 'A')
     const popover = await openChip(user, 'Filter')
-    await user.type(within(popover).getByRole('textbox', { name: 'Schnellfilter' }), 'A')
     await user.click(within(popover).getByRole('button', { name: 'Filter zurücksetzen' }))
 
     expect(filters.onQuickFilterChange).toHaveBeenCalledWith('A')
     expect(filters.onResetFilters).toHaveBeenCalledOnce()
   })
 
-  it('commits each date bound to the page and offers no quick range', async () => {
-    const { user, filters } = renderBar()
+  it('puts the search, the date range and the columns on the line of a wide screen', async () => {
+    mockWideViewport()
+    const { user, chip } = renderBar()
 
-    const popover = await openChip(user, 'Zeitraum')
+    expect(screen.getByRole('textbox', { name: 'Schnellfilter' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Von' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Bis' })).toBeInTheDocument()
+    expect(chip('Filter zurücksetzen')).toBeDisabled()
+    await user.click(chip('Spalten'))
+    expect(await screen.findByRole('checkbox', { name: 'Name' })).toBeInTheDocument()
+  })
+
+  it('commits each date bound to the page and offers no quick range', async () => {
+    const { user, filters } = renderBar({ values: { fromFilter: '' } })
+
+    const popover = await openChip(user, 'Filter')
     await user.type(within(popover).getByRole('textbox', { name: 'Von' }), '01.02.2026')
     await user.tab()
     await user.type(within(popover).getByRole('textbox', { name: 'Bis' }), '28.02.2026')
@@ -138,9 +146,9 @@ describe('GridViewBar', () => {
   })
 
   it('keeps a date that is typed right before the chip is closed', async () => {
-    const { user, filters } = renderBar()
+    const { user, filters } = renderBar({ values: { fromFilter: '' } })
 
-    const popover = await openChip(user, 'Zeitraum')
+    const popover = await openChip(user, 'Filter')
     await user.type(within(popover).getByRole('textbox', { name: 'Von' }), '01.02.2026')
     await closeChip(user)
 
@@ -148,28 +156,27 @@ describe('GridViewBar', () => {
   })
 
   it('discards an invalid date when the chip is closed', async () => {
-    const { user, filters } = renderBar()
+    const { user, filters } = renderBar({ values: { fromFilter: '' } })
 
-    const popover = await openChip(user, 'Zeitraum')
+    const popover = await openChip(user, 'Filter')
     await user.type(within(popover).getByRole('textbox', { name: 'Von' }), '31.02.2026')
     await user.tab()
     expect(await screen.findByText('Bitte ein gültiges Datum eingeben.')).toBeInTheDocument()
     await closeChip(user)
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
-    const reopened = await openChip(user, 'Zeitraum')
+    const reopened = await openChip(user, 'Filter')
     expect(within(reopened).getByRole('textbox', { name: 'Von' })).toHaveValue('')
     expect(filters.onFromFilterChange).not.toHaveBeenCalled()
   })
 
-  it('shows the column count and hides a column', async () => {
-    const { user, chip, onColumnVisibleChange } = renderBar({
+  it('hides a column', async () => {
+    const { user, onColumnVisibleChange } = renderBar({
       columnState: [
         { colId: 'name', hide: false },
         { colId: 'date', hide: true },
       ],
     })
-    expect(chip('Darstellung 1 Spalte')).toBeInTheDocument()
 
     const popover = await openChip(user, 'Darstellung')
     await user.click(within(popover).getByRole('checkbox', { name: 'Name' }))

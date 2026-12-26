@@ -1,4 +1,5 @@
 using Athlify.Model.Common;
+using Athlify.Model.Tags;
 
 namespace Athlify.Model.SavedViews;
 
@@ -13,6 +14,9 @@ public sealed class SavedView : Entity, IOwned
     public SavedViewScope Scope { get; set; }
 
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>The colour the user chose; empty for an automatic one.</summary>
+    public TagColor? Color { get; set; }
 
     /// <summary>Version of the <see cref="Data"/> format.</summary>
     public int Version { get; set; }

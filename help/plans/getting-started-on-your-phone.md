@@ -20,5 +20,4 @@
 
 ## Open
 
-- PR 363 replaces the panel for views and filters. The build then fails here; describe the new controls.
 - Checked at phone size in the browser, not on a real phone.

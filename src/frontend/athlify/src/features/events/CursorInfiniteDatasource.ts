@@ -27,6 +27,8 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
   private totalCount = 0
   private pendingRequests = 0
   private requestQueue: Promise<void> = Promise.resolve()
+  /** The blocks of the current query that are still loading, by their first row. */
+  private loading = new Map<number, Promise<ReadonlyArray<TRow> | null>>()
   private readonly options: CursorInfiniteDatasourceOptions<TRow, TQuery>
 
   constructor(options: CursorInfiniteDatasourceOptions<TRow, TQuery>) {
@@ -50,14 +52,7 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
     this.pendingRequests += 1
     this.options.onLoadStateChange(true)
     const generation = this.generation
-    const request = this.requestQueue.then(() =>
-      this.loadRows(params.startRow, query, generation),
-    )
-    // This ensures that requests are processed sequentially, maintaining the correct order of row loading and preventing race conditions.
-    this.requestQueue = request.then(
-      () => undefined,
-      () => undefined,
-    )
+    const request = this.requestRows(params.startRow, query, generation)
 
     void request
       .then(
@@ -85,6 +80,25 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
         this.pendingRequests -= 1
         this.options.onLoadStateChange(this.pendingRequests > 0)
       })
+  }
+
+  /** AG Grid asks for a block again while it loads; both callers then share one request. */
+  private requestRows(
+    startRow: number,
+    query: TQuery,
+    generation: number,
+  ): Promise<ReadonlyArray<TRow> | null> {
+    const running = this.loading.get(startRow)
+    if (running) return running
+
+    const request = this.requestQueue.then(() => this.loadRows(startRow, query, generation))
+    this.loading.set(startRow, request)
+    const forget = () => {
+      if (this.loading.get(startRow) === request) this.loading.delete(startRow)
+    }
+    // Requests run one after another, so that rows load in order and do not race.
+    this.requestQueue = request.then(forget, forget)
+    return request
   }
 
   /**
@@ -149,6 +163,7 @@ export class CursorInfiniteDatasource<TRow, TQuery> implements IDatasource {
     this.nextBlockStart = 0
     this.hasNextPage = true
     this.totalCount = 0
+    this.loading.clear()
   }
 
   private isCurrent(generation: number): boolean {

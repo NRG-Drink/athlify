@@ -199,3 +199,32 @@ describe('CursorInfiniteDatasource with a real grid', () => {
     await vi.waitFor(() => expect(api.getDisplayedRowAtIndex(0)?.data?.name).toBe('fresh'))
   })
 })
+
+it('sends one request for a block that is asked for twice while it loads', async () => {
+  let resolvePage!: (page: CursorPage<string>) => void
+  const fetchPage = vi.fn(
+    () =>
+      new Promise<CursorPage<string>>((resolve) => {
+        resolvePage = resolve
+      }),
+  )
+  const datasource = new CursorInfiniteDatasource<string, Query>({
+    pageSize: 20,
+    initialQuery: { search: '' },
+    getQuery: () => ({ search: 'ride' }),
+    fetchPage,
+    onLoadFailed: vi.fn(),
+    onLoadStateChange: vi.fn(),
+  })
+  const first = vi.fn()
+  const second = vi.fn()
+
+  datasource.getRows(createParams(0, first))
+  datasource.getRows(createParams(0, second))
+  await vi.waitFor(() => expect(fetchPage).toHaveBeenCalled())
+  resolvePage({ rows: ['row'], totalCount: 1, endCursor: null, hasNextPage: false })
+
+  await vi.waitFor(() => expect(second).toHaveBeenCalledWith(['row'], 1))
+  expect(first).toHaveBeenCalledWith(['row'], 1)
+  expect(fetchPage).toHaveBeenCalledTimes(1)
+})

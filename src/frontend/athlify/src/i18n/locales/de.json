@@ -20,14 +20,6 @@
       "eventsFailed": "Die Events konnten nicht geladen werden. Diagramme und Tabelle zeigen keine Events.",
       "filters": {
         "reset": "Filter zurücksetzen",
-        "periods": {
-          "42d": "42 Tage",
-          "ytd": "YTD",
-          "firstHalf": "1. Halbjahr",
-          "secondHalf": "2. Halbjahr",
-          "fullYear": "Ganzes Jahr",
-          "all": "Alle Daten"
-        },
         "from": "Von",
         "to": "Bis",
         "invalidDate": "Bitte ein gültiges Datum eingeben.",
@@ -156,7 +148,13 @@
       "userMenu": "Benutzermenü",
       "help": "Hilfe",
       "colorMode": "Farbmodus wechseln",
-      "fullWidth": "Volle Bildschirmbreite"
+      "fullWidth": "Volle Bildschirmbreite",
+      "fullScreen": {
+        "enter": "Vollbild",
+        "exit": "Vollbild verlassen",
+        "filters": "Filter",
+        "active": "Vollbildansicht"
+      }
     },
     "page": {
       "loading": "Wird geladen …",
@@ -262,7 +260,8 @@
       "choose": "Bitte wählen",
       "clear": "Leeren",
       "clearValue": "{{field}} leeren",
-      "infoAbout": "Hinweis zu {{field}}"
+      "infoAbout": "Hinweis zu {{field}}",
+      "open": "Öffnen"
     },
     "period": {
       "label": "Zeitraum",
@@ -682,6 +681,7 @@
         }
       },
       "columnHints": {
+        "syncId": "Wahoo-Workout-ID einer importierten Fahrt. * Systemwert, nicht bearbeitbar.",
         "merge": "Aktivitäten ankreuzen, um sie zu einer zusammenzuführen. Eine zusammengeführte Aktivität zeigt eine Schaltfläche für ihre ursprünglichen Aktivitäten. Blende diese Spalte aus, wenn du nichts zusammenführst.",
         "duration": "Fahrzeit als Std:Min:Sek, Std:Min oder in Stunden, z. B. 1:05:09, 1:30 oder 1,5 für anderthalb Stunden, 3 für drei Stunden.",
         "elapsedTime": "Vom Start bis zum Ende, inklusive Pausen.",
@@ -693,7 +693,7 @@
         "mood": "Wie du dich auf der Fahrt gefühlt hast, von «Sehr schlecht» bis «Sehr gut».",
         "wind": "Windverhältnisse während der Fahrt, von «Windstill» bis «Stürmisch».",
         "gadgets": "Geräte, die du auf der Fahrt dabei hattest, z. B. Fahrradcomputer oder Pulsgurt.",
-        "actions": "Fahrt anheften oder löschen.",
+        "actions": "Details anzeigen oder die Fahrt löschen.",
         "date": "Beginn der Fahrt. Die Liste ist standardmässig nach diesem Datum sortiert.",
         "type": "Art der Aktivität, z. B. Strassenfahrt oder Indoor.",
         "name": "Der Titel der Fahrt, wie ihn auch Wahoo vergibt. Optional.",
@@ -726,7 +726,9 @@
         "wind": "Wind",
         "gadgets": "Gadgets",
         "tags": "Tags",
-        "select": "Auswahl"
+        "syncId": "Sync-ID",
+        "select": "Auswahl",
+        "actions": "Aktionen"
       },
       "table": {
         "caption": "Aktivitäten"
@@ -743,7 +745,6 @@
       },
       "add": {
         "open": "Aktivität erfassen",
-        "defaultDescription": "Neue Aktivität",
         "success": "Aktivität gespeichert.",
         "hiddenByFilters": "Aktivität gespeichert. Die aktiven Filter blenden sie aus.",
         "errors": {
@@ -770,11 +771,8 @@
         }
       },
       "row": {
-        "actionsColumn": "Aktionen"
-      },
-      "pin": {
-        "action": "Aktivität anheften",
-        "unpin": "Anheftung lösen"
+        "actionsColumn": "Aktionen",
+        "details": "Details anzeigen"
       },
       "form": {
         "date": "Datum und Startzeit",
@@ -798,7 +796,8 @@
           "feeling": "Befinden und Bedingungen",
           "equipment": "Ausrüstung und Tags",
           "notes": "Notizen"
-        }
+        },
+        "addTitle": "Aktivität erfassen"
       },
       "view": {
         "label": "Ansicht",
@@ -936,7 +935,7 @@
         "musclePercentage": "Anteil der Muskelmasse an deinem Gewicht, geschätzt von der Körperanalysewaage.",
         "waterPercentage": "Anteil des Körperwassers an deinem Gewicht. Er schwankt mit Tageszeit und Trinkmenge.",
         "boneMass": "Geschätztes Gewicht deiner Knochen. Es ändert sich über Monate kaum.",
-        "actions": "Messung anheften oder löschen.",
+        "actions": "Details anzeigen oder die Messung löschen.",
         "id": "Laufnummer der Messung.",
         "date": "Zeitpunkt der Messung.",
         "bucket": "Der Zeitraum im Diagramm, zu dem diese Messung gehört. Das Diagramm zeigt den Mittelwert je Zeitraum.",
@@ -973,7 +972,8 @@
         "success": "Messung gespeichert.",
         "errors": {
           "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es nochmals."
-        }
+        },
+        "hiddenByFilters": "Messung gespeichert. Die aktiven Filter blenden sie aus."
       },
       "edit": {
         "success": "Messung aktualisiert.",
@@ -1021,14 +1021,21 @@
           "after": "Nach"
         }
       },
-      "pin": {
-        "pinRow": "Messung anheften",
-        "unpinRow": "Anheftung lösen"
-      },
       "table": {
         "caption": "Messungen"
       },
-      "emptyValue": "—"
+      "emptyValue": "—",
+      "details": {
+        "action": "Details anzeigen"
+      },
+      "form": {
+        "editTitle": "Messung bearbeiten",
+        "sections": {
+          "measurement": "Messung",
+          "body": "Körperwerte",
+          "notes": "Notizen"
+        }
+      }
     },
     "events": {
       "gridFilter": {
@@ -1054,9 +1061,9 @@
       "resultCount_other": "{{count}} Events",
       "add": {
         "open": "Event hinzufügen",
-        "defaultName": "Neues Event",
         "success": "Event hinzugefügt.",
-        "failed": "Event konnte nicht hinzugefügt werden."
+        "failed": "Event konnte nicht hinzugefügt werden.",
+        "hiddenByFilters": "Event gespeichert. Die aktiven Filter blenden es aus."
       },
       "columns": {
         "actions": "Aktionen",
@@ -1072,12 +1079,6 @@
       "typeFilter": {
         "ariaLabel": "Nach Eventtyp filtern",
         "selectAll": "Alle auswählen"
-      },
-      "pin": {
-        "pinNamed": "Event «{{name}}» vom {{date}} anheften",
-        "unpinNamed": "Anheftung von «{{name}}» vom {{date}} lösen",
-        "pinRow": "Event anheften",
-        "unpinRow": "Anheftung lösen"
       },
       "delete": {
         "named": "Event «{{name}}» vom {{date}} löschen",
@@ -1098,7 +1099,7 @@
         "caption": "Events"
       },
       "columnHints": {
-        "actions": "Event anheften oder löschen.",
+        "actions": "Details anzeigen oder das Event löschen.",
         "id": "Laufnummer des Events.",
         "name": "Name des Events, z. B. ein Rennen oder eine Trainingsphase.",
         "startDate": "Erster Tag des Events.",
@@ -1114,6 +1115,23 @@
         "action": "Erstes Event erfassen",
         "filteredTitle": "Keine passenden Events",
         "filteredMessage": "Passe Zeitraum oder Filter an."
+      },
+      "details": {
+        "action": "Details anzeigen",
+        "named": "Details zum Event «{{name}}» vom {{date}} anzeigen"
+      },
+      "form": {
+        "editTitle": "Event bearbeiten",
+        "sections": {
+          "event": "Event",
+          "equipment": "Ausrüstung & Tags",
+          "notes": "Notizen"
+        },
+        "errors": {
+          "nameLength": "Höchstens {{max}} Zeichen.",
+          "descriptionLength": "Höchstens {{max}} Zeichen.",
+          "endBeforeStart": "Das Ende darf nicht vor dem Beginn liegen."
+        }
       }
     },
     "trend": {
@@ -1170,13 +1188,14 @@
         "save": "„{{name}}“ gespeichert.",
         "delete": "„{{name}}“ gelöscht."
       },
-      "numberKeys": "Schnellwechsel mit Tasten 1–9",
+      "numberKeys": "Schnellwechsel mit Alt+Shift+1–9",
       "switchDialog": {
         "title": "Ungespeicherte Änderungen",
         "description": "Die Änderungen an „{{name}}“ vor dem Wechseln speichern?"
       },
       "moveView": "„{{name}}“ verschieben",
-      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden."
+      "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden.",
+      "restore": "Wiederherstellen"
     },
     "wahoo": {
       "title": "Wahoo",
@@ -1289,6 +1308,22 @@
       "created": "Typ «{{name}}» erstellt.",
       "createFailed": "Der Typ konnte nicht erstellt werden. Gibt es ihn schon?"
     },
+    "colorPicker": {
+      "choose": "Farbe von {{name}} wählen",
+      "automatic": "Automatisch",
+      "names": {
+        "GRAY": "Grau",
+        "RED": "Rot",
+        "ORANGE": "Orange",
+        "YELLOW": "Gelb",
+        "GREEN": "Grün",
+        "TEAL": "Türkis",
+        "CYAN": "Cyan",
+        "BLUE": "Blau",
+        "PURPLE": "Violett",
+        "PINK": "Pink"
+      }
+    },
     "tagsAndTypes": {
       "title": "Tags und Typen",
       "intro": "Eigene Aktivitätstypen, Eventtypen und Tags anlegen, umbenennen und löschen und Eventtypen und Tags eine Farbe geben.",
@@ -1319,23 +1354,7 @@
       "restored": "Fehlende Einträge der Startauswahl wurden ergänzt.",
       "nameTaken": "Diesen Namen gibt es schon.",
       "saveFailed": "Die Änderung konnte nicht gespeichert werden.",
-      "loadFailed": "Tags und Typen konnten nicht geladen werden.",
-      "color": {
-        "choose": "Farbe von {{name}} wählen",
-        "automatic": "Automatisch",
-        "names": {
-          "GRAY": "Grau",
-          "RED": "Rot",
-          "ORANGE": "Orange",
-          "YELLOW": "Gelb",
-          "GREEN": "Grün",
-          "TEAL": "Türkis",
-          "CYAN": "Cyan",
-          "BLUE": "Blau",
-          "PURPLE": "Violett",
-          "PINK": "Pink"
-        }
-      }
+      "loadFailed": "Tags und Typen konnten nicht geladen werden."
     },
     "eventTypes": {
       "new": "Neuer Eventtyp"
@@ -1351,23 +1370,28 @@
       "showAll": "Alle anzeigen"
     },
     "viewBar": {
-      "period": "Zeitraum",
       "filter": "Filter",
       "display": "Darstellung",
-      "none": "Keine",
-      "all": "Alle",
       "columns": "Spalten",
-      "activeCount_one": "{{count}} aktiv",
-      "activeCount_other": "{{count}} aktiv",
-      "columnCount_one": "{{count}} Spalte",
-      "columnCount_other": "{{count}} Spalten",
+      "reset": "Zurücksetzen",
       "groupedBy": "nach {{grouping}}",
-      "since": "ab {{date}}",
-      "until": "bis {{date}}",
-      "range": "{{from}} – {{to}}",
-      "headerFilters": "Spaltenfilter",
-      "removeFilter": "Filter {{column}} entfernen",
-      "lastWeek": "Letzte 7 Tage"
+      "pin": {
+        "state": {
+          "none": "{{column}}: nicht angeheftet",
+          "left": "{{column}}: links angeheftet",
+          "right": "{{column}}: rechts angeheftet"
+        },
+        "choice": {
+          "none": "Nicht angeheftet",
+          "left": "Links anheften",
+          "right": "Rechts anheften"
+        },
+        "short": {
+          "left": "Links",
+          "right": "Rechts"
+        },
+        "noRoom": "Zu wenig Platz: Ein Drittel der Tabelle muss zum Scrollen frei bleiben."
+      }
     }
   }
 }

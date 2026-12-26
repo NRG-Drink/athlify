@@ -15,6 +15,10 @@ export interface BikeCellContext {
   mountable: readonly MountableGadget[]
 }
 
+/** Whether the input would save the activity as it already is. */
+export const savesNothingNew = (row: ActivityInputSource, input: ActivityMutationInput) =>
+  JSON.stringify(toInput(activityToValues(row))) === JSON.stringify(input)
+
 export function activityInputFromCellChange(
   row: ActivityInputSource,
   column: string,

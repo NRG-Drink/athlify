@@ -99,20 +99,13 @@ describe('Activities grid state', () => {
     ).toBe('[{"colId":"date","width":180}]')
   })
 
-  it('keeps restored activity actions first and left-pinned', () => {
-    const restored = parseActivitiesColumnState(
-      JSON.stringify([
-        { colId: 'date', width: 180, pinned: 'left' },
-        { colId: 'actions', width: 70, pinned: 'right' },
-        { colId: 'distance', width: 120 },
-      ]),
-    )
-
-    expect(restored).toEqual([
-      { colId: 'actions', width: 70, pinned: 'left' },
+  it('restores the actions where and how the user left them', () => {
+    const stored = [
       { colId: 'date', width: 180, pinned: 'left' },
-      { colId: 'distance', width: 120 },
-    ])
+      { colId: 'actions', width: 70, pinned: null },
+    ]
+
+    expect(parseActivitiesColumnState(JSON.stringify(stored))).toEqual(stored)
   })
 
   it('keeps the meaning of a saved view that holds the vehicle filter and column', () => {

@@ -27,5 +27,5 @@ export function useViewportFillHeight(enabled: boolean) {
     }
   }, [enabled])
 
-  return { ref, height }
+  return { ref, height: enabled ? height : undefined }
 }

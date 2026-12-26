@@ -12,7 +12,12 @@ import type {
 import { LEGACY_JSON_PARAMS } from './flatFilterParams'
 import type { GridFilters, GridSavedView, GridSavedViewData, GridSortModel } from './gridStateCodec'
 import type { GridUrlChange, GridUrlFormat } from './gridUrlFormat'
-import { withColumnVisible, type GridColumnState } from './useGridColumnPreferences'
+import {
+  withColumnPinned,
+  withColumnVisible,
+  type ColumnPin,
+  type GridColumnState,
+} from './useGridColumnPreferences'
 import { usePageFullWidth } from '../../layouts/usePageFullWidth'
 import { useQuickFilterDraft } from './useQuickFilterDraft'
 
@@ -109,14 +114,18 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const [resetTableVersion, setResetTableVersion] = useState(0)
 
   const updateSearchParams = useCallback(
-    (update: (params: URLSearchParams) => URLSearchParams) => {
-      setSearchParams((current) => update(new URLSearchParams(current)), { replace: true })
+    (update: (params: URLSearchParams) => URLSearchParams, { flushSync = false } = {}) => {
+      setSearchParams((current) => update(new URLSearchParams(current)), {
+        replace: true,
+        flushSync,
+      })
     },
     [setSearchParams],
   )
 
   const writeUrl = useCallback(
-    (change: GridUrlChange) => updateSearchParams((params) => url.write(params, change)),
+    (change: GridUrlChange, options?: { flushSync?: boolean }) =>
+      updateSearchParams((params) => url.write(params, change), options),
     [updateSearchParams, url],
   )
   const commitQuickFilter = useCallback((quick: string) => writeUrl({ quick }), [writeUrl])
@@ -148,6 +157,9 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   const onColumnVisibleChange = useCallback((columnId: string, visible: boolean) => {
     setColumnState((current) => withColumnVisible(current, columnId, visible))
   }, [])
+  const onColumnPinChange = useCallback((columnId: string, pin: ColumnPin) => {
+    setColumnState((current) => withColumnPinned(current, columnId, pin))
+  }, [])
 
   useEffect(() => {
     if (!Object.values(LEGACY_JSON_PARAMS).some((name) => searchParams.has(name))) return
@@ -159,7 +171,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
 
   const onResetFilters = useCallback(() => {
     showWrittenValue('')
-    writeUrl({ quick: '', grid: {} })
+    writeUrl({ quick: '', from: DEFAULT_FROM, to: '', grid: {} })
   }, [showWrittenValue, writeUrl])
   const onShowAll = useCallback(() => {
     showWrittenValue('')
@@ -182,7 +194,8 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
   }, [columnStorageKey, extra, showWrittenValue, storageLabel, updateSearchParams, url])
 
   const onGridStateChange = useCallback(
-    (grid: Record<string, unknown>, sort: GridSortModel) => writeUrl({ grid, sort }),
+    (grid: Record<string, unknown>, sort: GridSortModel, options?: { flushSync?: boolean }) =>
+      writeUrl({ grid, sort }, options),
     [writeUrl],
   )
 
@@ -257,6 +270,7 @@ export function useGridPageState<TColumnState extends GridColumnState, TWhere, T
     resetTableVersion,
     onColumnStateChange: setColumnState,
     onColumnVisibleChange,
+    onColumnPinChange,
     onGridStateChange,
     filters: {
       quickFilter,

@@ -1,17 +1,21 @@
 import { Box, Button, Checkbox, Flex, IconButton, Stack, Text } from '@chakra-ui/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCopy, LuGripVertical, LuPencil, LuTrash2 } from 'react-icons/lu'
-import { TagDot } from '../../TagDot'
+import { LuCopy, LuGripVertical, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu'
+import { ColorPicker } from '../../ColorPicker'
+import type { TagColor } from '../../../lib/tagColors'
 import type { SavedViewControls } from '../../saved-views/useSavedViews'
 import { ViewKey } from './ViewKey'
 import { ViewNameField } from './ViewNameField'
 import { useViewOrder } from './useViewOrder'
 import type { useViewShortcuts } from './useViewShortcuts'
 
+/** Width of the drag handle and the colour dot, which the rows without them leave free. */
+const beforeName = '4.25rem'
+
 interface ViewListProps {
-  views: SavedViewControls<{ id: string; name: string }>
-  /** Whether the keys 1 to 9 choose a view. */
+  views: SavedViewControls<{ id: string; name: string; color?: TagColor | null }>
+  /** Whether Alt+Shift with a digit chooses a view. */
   shortcuts: ReturnType<typeof useViewShortcuts>
   /** Closes the popover around the list. */
   close: () => void
@@ -20,7 +24,13 @@ interface ViewListProps {
 export function ViewList({ views, shortcuts, close }: ViewListProps) {
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState(false)
+  const [adding, setAdding] = useState(false)
   const renameButton = useRef<HTMLButtonElement>(null)
+  const newButton = useRef<HTMLButtonElement>(null)
+  const endAdding = () => {
+    setAdding(false)
+    newButton.current?.focus()
+  }
   const endRenaming = () => {
     setRenaming(false)
     renameButton.current?.focus()
@@ -51,7 +61,6 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
       minH="10"
       onClick={choose(id)}
     >
-      {id !== '' && <TagDot id={id} />}
       <Text as="span" flex="1" textAlign="start" truncate title={name}>
         {name}
       </Text>
@@ -70,10 +79,10 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
         overflowY="auto"
       >
         <Flex flexShrink="0" gap="1">
-          <Box w="9" flexShrink="0" />
+          <Box w={beforeName} flexShrink="0" />
           {row('', t('savedViews.choose'))}
         </Flex>
-        {rows.map(({ id, name }, place) => (
+        {rows.map(({ id, name, color }, place) => (
           <Flex
             key={id}
             data-view-row={id}
@@ -97,6 +106,11 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
             >
               <LuGripVertical aria-hidden />
             </IconButton>
+            <ColorPicker
+              item={{ id, name, color }}
+              disabled={views.isSaving}
+              onChange={(chosen) => void views.onRecolor(id, chosen)}
+            />
             {renaming && id === views.selectedId ? (
               <ViewNameField
                 views={views.items}
@@ -111,8 +125,29 @@ export function ViewList({ views, shortcuts, close }: ViewListProps) {
             )}
           </Flex>
         ))}
+        {adding && (
+          <Flex flexShrink="0" gap="1">
+            <Box w={beforeName} flexShrink="0" />
+            <ViewNameField
+              views={views.items}
+              busy={views.isSaving}
+              onSubmit={views.onCreate}
+              onClose={endAdding}
+            />
+          </Flex>
+        )}
       </Stack>
       <Flex wrap="wrap" gap="2" borderTopWidth="1px" pt="3">
+        <Button
+          ref={newButton}
+          size="sm"
+          variant="outline"
+          onClick={() => setAdding(true)}
+          disabled={views.status !== 'ready' || !views.canSave || views.isSaving}
+        >
+          <LuPlus aria-hidden />
+          {t('savedViews.new')}
+        </Button>
         <Button
           ref={renameButton}
           size="sm"

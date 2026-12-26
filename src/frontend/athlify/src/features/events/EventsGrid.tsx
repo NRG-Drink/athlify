@@ -2,7 +2,7 @@ import { Box, Text } from '@chakra-ui/react'
 import type { GridApi } from 'ag-grid-community'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarDays } from 'react-icons/lu'
+import { LuBike, LuCalendarDays, LuPackage } from 'react-icons/lu'
 import { graphql, useMutation, useRelayEnvironment } from 'react-relay'
 import { FullWidthBleed } from '../../components/ag-grid/FullWidthBleed'
 import { GridEmptyHint } from '../../components/ag-grid/GridEmptyHint'
@@ -13,16 +13,14 @@ import { getGridSortModel } from '../../components/ag-grid/gridSortModel'
 import { useGridColumnPreferences } from '../../components/ag-grid/useGridColumnPreferences'
 import { useGridUrlSync } from '../../components/ag-grid/useGridUrlSync'
 import { useReloadOnChangedOrRemoved } from '../../components/ag-grid/useReloadOnChangedOrRemoved'
-import { usePinnedRows } from '../../components/ag-grid/usePinnedRows'
+import { useAddedNotice } from '../../components/ag-grid/useAddedNotice'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { toaster } from '../../components/ui/toaster'
 import { useFormat } from '../../i18n/useFormat'
-import { equipmentLabel } from '../../lib/equipment'
+import { equipmentLabel, equipmentOptionLabel } from '../../lib/equipment'
 import { localDateKey } from '../../lib/period'
 import type { EventFilterInput } from './__generated__/EventsManagementPageQuery.graphql'
 import type { EventsGridDeleteMutation } from './__generated__/EventsGridDeleteMutation.graphql'
-import type { EventsGridCreateMutation } from './__generated__/EventsGridCreateMutation.graphql'
-import type { EventsGridUpdateMutation } from './__generated__/EventsGridUpdateMutation.graphql'
 import { EventsDataSource } from './EventsDataSource'
 import {
   createEventsColumnDefs,
@@ -31,7 +29,7 @@ import {
   type EventTypeRecord,
 } from './EventsGridColumns'
 import { defaultOrder, getGridQuery } from './EventsGridQuery'
-import { copyEventRow, type EventsRow } from './EventsGridTypes'
+import type { EventsRow } from './EventsGridTypes'
 import {
   EVENTS_COLUMN_STORAGE_KEY,
   parseEventsColumnState,
@@ -41,6 +39,8 @@ import {
   type EventsSortModel,
 } from './EventsGridState'
 import type { EventEquipmentRecord } from './eventEquipment'
+import { EventFormDialog } from './EventFormDialog'
+import { selectionOptions, tagOption, typeOption } from '../activities/activityPickerOptions'
 import { useEventsCellEdit } from './useEventsCellEdit'
 
 type EventsGridProps = {
@@ -111,37 +111,6 @@ const deleteMutation = graphql`
   }
 `
 
-const createMutation = graphql`
-  mutation EventsGridCreateMutation($event: EventInput!) {
-    createEvent(event: $event) {
-      id
-      name
-      startDate
-      endDate
-      description
-      type {
-        id
-        name
-        color
-      }
-      tags {
-        id
-        name
-      }
-      equipment {
-        __typename
-        id
-        brand
-        model
-        nickname
-        deactivationDate
-      }
-    }
-  }
-`
-
-type UpdatedEvent = NonNullable<EventsGridUpdateMutation['response']['updateEvent']>
-
 export function EventsGrid({
   where,
   filterModel,
@@ -165,23 +134,19 @@ export function EventsGrid({
   const format = useFormat()
   const environment = useRelayEnvironment()
   const [commitDelete, isDeleting] = useMutation<EventsGridDeleteMutation>(deleteMutation)
-  const [commitCreate, isCreating] = useMutation<EventsGridCreateMutation>(createMutation)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [resultCount, setResultCount] = useState<number | null>(null)
+  const [result, setResult] = useState<{ count: number } | null>(null)
+  const onResultCountChange = useCallback((count: number) => setResult({ count }), [])
+  /** The open form: without a row it adds an event. */
+  const [form, setForm] = useState<{ row?: EventsRow } | null>(null)
+  const openAddForm = useCallback(() => setForm({}), [])
+  const openDetails = useCallback((row: EventsRow) => setForm({ row }), [])
+  const noteAdded = useAddedNotice(result, 'events', openDetails)
   const [deleting, setDeleting] = useState<EventsRow | null>(null)
   const deleted = useRef(false)
   const countRef = useRef<HTMLParagraphElement>(null)
   const [gridApi, setGridApi] = useState<GridApi<EventsRow> | null>(null)
-  const {
-    rows: pinnedRows,
-    ids: pinnedIds,
-    toggle: togglePinned,
-    add: addPinned,
-    update: updatePinned,
-    remove: removePinned,
-  } = usePinnedRows<EventsRow>(copyEventRow)
-
   const datasource = useMemo(
     () =>
       new EventsDataSource({
@@ -192,9 +157,9 @@ export function EventsGrid({
         getQuery: (sort, filters) => getGridQuery(sort, filters, where),
         onLoadFailed: setLoadFailed,
         onLoadStateChange: setLoading,
-        onResultCountChange: setResultCount,
+        onResultCountChange,
       }),
-    [environment, where],
+    [environment, onResultCountChange, where],
   )
 
   const reloadRows = useCallback(() => {
@@ -213,14 +178,7 @@ export function EventsGrid({
   )
   useReloadOnChangedOrRemoved(shownEquipment, reloadRows)
 
-  const onEventUpdated = useCallback(
-    (event: UpdatedEvent) => {
-      updatePinned(event.id, (row) => ({ ...row, ...event, tags: row.tags }))
-      reloadRows()
-    },
-    [updatePinned, reloadRows],
-  )
-  const { isUpdating, onCellValueChanged } = useEventsCellEdit(onEventUpdated)
+  const { isUpdating, onCellValueChanged } = useEventsCellEdit(reloadRows)
 
   const { persistColumnState, restoreColumnState } = useGridColumnPreferences<
     EventsRow,
@@ -256,7 +214,7 @@ export function EventsGrid({
           return
         }
         deleted.current = true
-        removePinned(id)
+        setForm(null)
         reloadRows()
         onAddedOrRemoved()
         toaster.create({ type: 'success', title: t('events.delete.success') })
@@ -266,37 +224,29 @@ export function EventsGrid({
         toaster.create({ type: 'error', title: t('events.delete.failed') })
       },
     })
-  }, [deleting, commitDelete, removePinned, reloadRows, onAddedOrRemoved, t])
+  }, [deleting, commitDelete, reloadRows, onAddedOrRemoved, t])
 
-  const createEvent = useCallback(() => {
-    commitCreate({
-      variables: {
-        event: {
-          name: t('events.add.defaultName'),
-          startDate: localDateKey(new Date()),
-          typeId: null,
-          bikeId: null,
-          gadgetId: null,
-          description: null,
-          endDate: null,
-          tagIds: [],
-        },
-      },
-      onCompleted: (response, errors) => {
-        if (errors?.length) {
-          toaster.create({ type: 'error', title: t('events.add.failed') })
-          return
-        }
-        addPinned(response.createEvent)
-        reloadRows()
-        onAddedOrRemoved()
-        toaster.create({ type: 'success', title: t('events.add.success') })
-      },
-      onError: () => {
-        toaster.create({ type: 'error', title: t('events.add.failed') })
-      },
-    })
-  }, [commitCreate, addPinned, reloadRows, onAddedOrRemoved, t])
+  const formRow = form?.row
+  const formChoices = useMemo(() => {
+    const todayKey = localDateKey(new Date())
+    return {
+      types: selectionOptions(types, formRow?.type ? [formRow.type] : [], typeOption),
+      tags: selectionOptions<EventTagRecord>(tags, formRow?.tags ?? [], tagOption),
+      equipment: selectionOptions<EventEquipmentRecord>(
+        equipment,
+        formRow?.equipment ? [formRow.equipment] : [],
+        (item) => ({
+          label: equipmentOptionLabel(item, todayKey, t),
+          visual: item.__typename === 'Gadget' ? <LuPackage aria-hidden /> : <LuBike aria-hidden />,
+        }),
+      ).map((option) => ({
+        ...option,
+        kind:
+          [formRow?.equipment, ...equipment].find((item) => item?.id === option.id)?.__typename ??
+          '',
+      })),
+    }
+  }, [equipment, formRow, t, tags, types])
 
   const columnDefs = useMemo(
     () =>
@@ -306,9 +256,8 @@ export function EventsGrid({
         emptyValue: t('events.emptyValue'),
         isDeleting,
         isUpdating,
-        pinnedEventIds: pinnedIds,
         onDelete: setDeleting,
-        onTogglePin: togglePinned,
+        onOpenDetails: openDetails,
         types,
         onCreateType,
         isCreatingType,
@@ -326,10 +275,9 @@ export function EventsGrid({
       isUpdating,
       onCreateTag,
       onCreateType,
-      pinnedIds,
+      openDetails,
       t,
       tags,
-      togglePinned,
       types,
     ],
   )
@@ -352,9 +300,8 @@ export function EventsGrid({
       <GridToolbar
         namespace="events"
         countRef={countRef}
-        resultCount={resultCount}
-        isCreating={isCreating}
-        onCreate={createEvent}
+        resultCount={result?.count ?? null}
+        onCreate={openAddForm}
       />
       <FullWidthBleed page="events">
         <InfiniteAgGridTable<EventsRow>
@@ -365,15 +312,13 @@ export function EventsGrid({
           getRowId={({ data }) => data?.id}
           columnDefs={columnDefs}
           loading={loading}
-          pinnedTopRowData={pinnedRows.length > 0 ? pinnedRows : undefined}
           emptyHint={
             <GridEmptyHint
               namespace="events"
               icon={LuCalendarDays}
               filtered={filtered}
               onShowAll={onShowAll}
-              onCreate={createEvent}
-              isCreating={isCreating}
+              onCreate={openAddForm}
             />
           }
           onGridReady={({ api }) => {
@@ -392,11 +337,28 @@ export function EventsGrid({
           onCellValueChanged={onCellValueChanged}
           onColumnMoved={({ api }) => persistColumnState(api)}
           onColumnVisible={({ api }) => persistColumnState(api)}
+          onColumnPinned={({ api }) => persistColumnState(api)}
           onColumnResized={({ api, finished }) => {
             if (finished) persistColumnState(api)
           }}
         />
       </FullWidthBleed>
+      {form && (
+        <EventFormDialog
+          row={form.row}
+          types={formChoices.types}
+          tags={formChoices.tags}
+          equipment={formChoices.equipment}
+          hidden={deleting !== null}
+          onClose={() => setForm(null)}
+          onSaved={(added) => {
+            if (added) noteAdded(added)
+            reloadRows()
+            if (added) onAddedOrRemoved()
+          }}
+          onDelete={setDeleting}
+        />
+      )}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => {

@@ -15,6 +15,7 @@ const createMutation = graphql`
       type {
         id
         name
+        color
       }
       name
       description
@@ -31,6 +32,7 @@ const createMutation = graphql`
       effort
       wind
       source
+      wahooWorkoutId
       bike {
         id
         brand
@@ -60,6 +62,7 @@ const updateMutation = graphql`
       type {
         id
         name
+        color
       }
       name
       description
@@ -76,6 +79,7 @@ const updateMutation = graphql`
       effort
       wind
       source
+      wahooWorkoutId
       bike {
         id
         brand
@@ -104,7 +108,7 @@ const deleteMutation = graphql`
 `
 
 interface Callbacks {
-  /** Called with the confirmed row so callers can update temporary pinned-row state. */
+  /** Called with the confirmed row. */
   onSuccess: (row: ActivityMutationRow) => void
 }
 

@@ -11,7 +11,7 @@ import {
 } from '@chakra-ui/react'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuCalendarClock, LuCalendarDays, LuInfo } from 'react-icons/lu'
+import { LuCalendarClock, LuCalendar, LuInfo } from 'react-icons/lu'
 import { formatDate, formatDayMonth, parseDate, two } from '../lib/dates'
 import { OVER_FIELD } from '../lib/floating'
 import { dateFromKey, localDateKey, resolveDateKey } from '../lib/period'
@@ -265,7 +265,7 @@ export function RelativeDateField({
             title={toggleLabel}
             onClick={toggle}
           >
-            {relative ? <LuCalendarDays aria-hidden /> : <LuCalendarClock aria-hidden />}
+            {relative ? <LuCalendar aria-hidden /> : <LuCalendarClock aria-hidden />}
           </IconButton>
         </HStack>
         {relative && <SyntaxHelpContent />}

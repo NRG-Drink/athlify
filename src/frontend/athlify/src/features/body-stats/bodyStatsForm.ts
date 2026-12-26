@@ -30,24 +30,6 @@ export function validate(values: BodyStatsFormValues, t: TFunction): BodyStatsFo
   return errors
 }
 
-/**
- * Input of a new measurement that is created without a form: now, the latest known value of each
- * measurement (a valid placeholder where there is none yet) and no note.
- */
-export function newMeasurementInput(
-  latestValues: Partial<Record<BodyStatsMetricKey, number>>,
-  now = new Date(),
-) {
-  const input = { date: now.toISOString(), comment: null } as {
-    date: string
-    comment: null
-  } & Record<BodyStatsMetricKey, number>
-  for (const metric of bodyStatsMetrics) {
-    input[metric.key] = latestValues[metric.key] ?? (metric.exclusiveMin ? 1 : metric.min)
-  }
-  return input
-}
-
 /** Mutation input; an empty note becomes null. Call only with values that passed `validate`. */
 export function toInput(values: BodyStatsFormValues) {
   return {

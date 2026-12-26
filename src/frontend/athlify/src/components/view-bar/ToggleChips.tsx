@@ -1,7 +1,9 @@
 import { Button, Text } from '@chakra-ui/react'
 import { useTranslation } from 'react-i18next'
 import { toggleId } from '../../lib/ids'
+import { tagColorPalette } from '../../lib/tagColors'
 import type { ChecklistOption } from '../Checklist'
+import { TagDot } from '../TagDot'
 import { ChipGroup } from './ChipGroup'
 
 interface ToggleChipsProps {
@@ -26,17 +28,25 @@ export function ToggleChips({
 
   return (
     <ChipGroup label={label}>
-      {options.map((option) => {
-        const selected = selectedIds.includes(option.id)
+      {options.map(({ id, label: name, color }) => {
+        const selected = selectedIds.includes(id)
+        const isTag = color !== undefined
         return (
           <Button
-            key={option.id}
+            key={id}
             size="xs"
-            variant={selected ? 'solid' : 'outline'}
+            variant="ghost"
+            colorPalette={isTag ? tagColorPalette(id, color) : undefined}
+            rounded="full"
+            borderWidth="1px"
+            borderColor={selected ? 'colorPalette.solid' : 'border'}
+            bg={selected ? 'colorPalette.subtle' : 'transparent'}
+            color={selected ? 'fg' : 'fg.muted'}
             aria-pressed={selected}
-            onClick={() => onChange(toggleId(selectedIds, option.id))}
+            onClick={() => onChange(toggleId(selectedIds, id))}
           >
-            {option.label}
+            {isTag && <TagDot id={id} color={color} />}
+            {name}
           </Button>
         )
       })}

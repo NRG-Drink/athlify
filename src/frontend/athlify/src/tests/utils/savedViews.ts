@@ -6,18 +6,26 @@ export const SAVE_SAVED_VIEW = 'useSavedViewsSaveMutation'
 export const UPDATE_SAVED_VIEW = 'useSavedViewsUpdateMutation'
 export const DELETE_SAVED_VIEW = 'useSavedViewsDeleteMutation'
 export const REORDER_SAVED_VIEWS = 'useSavedViewsReorderMutation'
+export const COLOR_SAVED_VIEW = 'useSavedViewsColorMutation'
 
 export type ServerSavedView = {
   id: string
   scope: SavedViewScope
   name: string
+  color?: string | null
   version: number
   data: unknown
 }
 
 type SavedViewInput = Omit<ServerSavedView, 'id'>
 
-const shape = ({ id, name, version, data }: ServerSavedView) => ({ id, name, version, data })
+const shape = ({ id, name, color = null, version, data }: ServerSavedView) => ({
+  id,
+  name,
+  color,
+  version,
+  data,
+})
 
 /**
  * An in-memory stand-in for the saved-view API: answers the saved-view operations like the server
@@ -74,6 +82,12 @@ export function createSavedViewsServer(initial: ServerSavedView[] = []) {
         ...(input.name ? { name: input.name } : {}),
       })
       return { data: { updateSavedView: shape(existing) } }
+    }
+    if (operation === COLOR_SAVED_VIEW) {
+      const existing = views.find((view) => view.id === variables.id)
+      if (!existing) return { data: { setSavedViewColor: null } }
+      existing.color = variables.color as string | null
+      return { data: { setSavedViewColor: { id: existing.id, color: existing.color } } }
     }
     if (operation === DELETE_SAVED_VIEW) {
       const index = views.findIndex((view) => view.id === variables.id)

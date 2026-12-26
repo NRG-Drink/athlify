@@ -59,7 +59,7 @@ The backend provides the reliable data and domain-logic contract for the fronten
 - store an optional elapsed time per activity, reject one shorter than the duration and calculate it for merges;
 - merge activities without losing the original activities;
 - keep activity types, Event types and tags per user: seed an initial set,
-  create, change, delete them, store the colour of tags and Event types, count where they are used and remove only the links
+  create, change, delete them, store the colour of tags, activity types and Event types, count where they are used and remove only the links
   on delete;
 - German and English for central interfaces.
 
