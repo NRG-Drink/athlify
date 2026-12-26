@@ -76,9 +76,8 @@ reverse proxy provides external access and TLS termination. Regular backups
 and a documented recovery process are required; the minimum supported
 procedure is manual `pg_dump` and restore as described in
 [`../CONFIGURATION.md`](../CONFIGURATION.md#docker-compose-deployment).
-The PostgreSQL backup includes bicycle and gadget photo bytes. The photo migrations are
-additive; rolling back application code must not drop the tables or their stored
-photos.
+The PostgreSQL backup includes the stored images. The `AddImages` migration drops
+the earlier photo tables without converting them.
 
 The user help site is not part of the application deployment. GitHub Actions
 publishes it to GitHub Pages from `main`, see

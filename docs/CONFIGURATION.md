@@ -35,7 +35,7 @@ to the default when they are not set (see [`.env.example`](../.env.example)).
 | `GraphQl:DefaultPageSize` | `GRAPHQL_DEFAULT_PAGE_SIZE` | `100` | 1 up to the maximum |
 | `GraphQl:MaxPageSize` | `GRAPHQL_MAX_PAGE_SIZE` | `200` | at least the default page size |
 | `GraphQl:MaxFieldCost`, `GraphQl:MaxTypeCost` | `GRAPHQL_MAX_FIELD_COST`, `GRAPHQL_MAX_TYPE_COST` | `10000000` | greater than 0 |
-| `VehiclePhotos:MaxFileSizeBytes` | `VEHICLE_PHOTO_MAX_BYTES` | `5242880` (5 MiB) | greater than 0 |
+| `Images:MaxFileSizeBytes` | `IMAGE_MAX_BYTES` | `20971520` (20 MiB) | greater than 0 |
 | `Auth:RefreshCookieName` | `REFRESH_COOKIE_NAME` | `refreshToken` | cookie token characters; empty means the default. The cookie path stays `/auth` because it must match the route group |
 | `PasswordPolicy:MinLength`, `PasswordPolicy:MaxLength` | `PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH` | `8`, `200` | minimum at least 1 and not above the maximum |
 | `Jwt:Issuer`, `Jwt:Audience` | `JWT_ISSUER`, `JWT_AUDIENCE` | `Athlify.Api`, `Athlify.Webclient` | non-empty; a change signs everyone out |

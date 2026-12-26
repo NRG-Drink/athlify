@@ -3,6 +3,7 @@
 **Date**: 2026-11-30
 **Status**: Proposed
 **Deciders**: Athlify team (pending review)
+**Superseded in part**: storage and reads by [ADR-035](ADR-035-processed-images-in-postgresql.md) and [ADR-036](ADR-036-image-reads-use-an-image-cookie.md)
 
 ## Context
 

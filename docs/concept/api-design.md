@@ -140,8 +140,8 @@ weekly summaries from the activity list query.
 
 | Operation | Behavior |
 |---|---|
-| `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and `totalTime` (moving time in seconds) and batched `hasPhoto`; `gadgetIds` sets the gadgets mounted on the bicycle. Deleting a bicycle clears it on its activities (soft-deleted ones included) and on its Events and deletes its photo and maintenance cycles. |
-| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) and `totalTime` (seconds) count only the activities that list the gadget, as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). `Gadget.hasPhoto` is batched like `Bike.hasPhoto`. Deleting a gadget removes its links and photo, clears it on its Events and deletes its maintenance cycles. |
+| `bikes`, `createBike`, `updateBike`, `deleteBike` | Bicycles ordered by brand and model, with `tags`, `gadgets`, `maintenanceCycles`, calculated `totalDistance` (km) and `totalTime` (moving time in seconds) and batched `photoId`; `gadgetIds` sets the gadgets mounted on the bicycle. Deleting a bicycle clears it on its activities (soft-deleted ones included) and on its Events and deletes its photo and maintenance cycles. |
+| `gadgets`, `createGadget`, `updateGadget`, `deleteGadget` | Gadgets ordered by brand and model; `bikeIds` sets the bicycles the gadget is mounted on. `totalDistance` (km) and `totalTime` (seconds) count only the activities that list the gadget, as described in [CONCEPT §3.5](CONCEPT.md#35-garage-bicycles-and-gadgets). `Gadget.photoId` is batched like `Bike.photoId`. Deleting a gadget removes its links and photo, clears it on its Events and deletes its maintenance cycles. |
 | `createMaintenanceCycle`, `updateMaintenanceCycle`, `deleteMaintenanceCycle` | A cycle has exactly one of `bikeId` and `gadgetId`, a name and at least one interval greater than 0. Cycles are read through `Bike.maintenanceCycles` and `Gadget.maintenanceCycles`, with the calculated `distanceSinceService` (km), `daysSinceService` (nullable) and `status`: `OK`, `DUE_SOON`, `DUE`, `UNKNOWN` or `INACTIVE`. |
 | `maintenanceCycles(status, bike, gadget, includeRelated)` | Relay connection of the caller's cycles in **urgency order**: `DUE`, `DUE_SOON`, `UNKNOWN`, `OK`, `INACTIVE`; within a status the more used interval first, then name and id. `status` defaults to every status except `INACTIVE`. At most one of `bike` and `gadget`; `includeRelated` (default `true`) adds the cycles of the gadgets mounted on the bicycle, or of the bicycles the gadget is mounted on. Default page size 100, at most 200; no `where` or `order`. A cursor holds the sort values, so a change between two pages does not skip other cycles. |
 | `dueMaintenanceCycleCount` | The number of the caller's maintenance cycles whose `status` is `DUE`, calculated by the same rule; shown by the navigation badge. |
@@ -211,27 +211,31 @@ for a whole list, not one query per item). The calculation rules are in
 
 ### Photo HTTP endpoints
 
-Photo bytes stay out of GraphQL. An authenticated user transfers them as raw
-HTTP request/response bodies using the stable `uid` of the bicycle or gadget,
-not its Relay global `id`. Gadgets use the same routes under `/api/gadgets/{uid}/photo`
-with the same behavior, limits and error codes; the table shows the bicycle routes:
+Photo bytes stay out of GraphQL. An authenticated user uploads them as a raw
+HTTP request body using the stable `uid` of the bicycle or gadget, not its Relay
+global `id`. Gadgets use the same routes under `/api/gadgets/{uid}/photo`.
+GraphQL gives the current `photoId` of each, or `null`.
 
 | Request | Behavior |
 |---|---|
-| `GET /api/bikes/{uid}/photo` | Returns validated image bytes with their stored content type, `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. A missing photo or unknown/foreign bicycle returns `404`. |
-| `PUT /api/bikes/{uid}/photo` | Replaces or creates the bicycle's one primary photo; success returns `204`. |
+| `PUT /api/bikes/{uid}/photo` | Processes the upload and replaces the bicycle's one primary photo with a new image; success returns `204`. |
 | `DELETE /api/bikes/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
+| `GET /api/images/{imageId}?size=thumb\|card\|full` | Returns WebP with a long edge of up to 160, 640 (default) or 1920 px, `Cache-Control: private, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. An unknown or foreign image returns `404`, another size `400` (`PHOTO_UNKNOWN_SIZE`). |
 
-Uploads accept JPEG, PNG or WebP up to 5 MiB (configurable, see
+`GET` accepts only the image cookie
+([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)); the other
+routes accept only the access token.
+
+Uploads accept JPEG, PNG or WebP up to 20 MiB (configurable, see
 [Operational settings](../CONFIGURATION.md#operational-settings)). The server checks the declared
 type against the decoded image format, rejects malformed image data, and caps
-decoded dimensions at 10,000 per side and 16 million pixels. Stable failures
-are JSON `{ "code": "…" }` responses: `PHOTO_TOO_LARGE` and
-`PHOTO_TOO_LARGE_DIMENSIONS` (413), a disallowed declared
+dimensions at 10,000 per side, 64 million pixels for JPEG and 16 million for PNG
+and WebP. Stable failures are JSON `{ "code": "…" }` responses:
+`PHOTO_TOO_LARGE` and `PHOTO_TOO_LARGE_DIMENSIONS` (413), a disallowed declared
 `PHOTO_UNSUPPORTED_TYPE` (415), and `PHOTO_EMPTY`, `PHOTO_INVALID_IMAGE`,
 encoded `PHOTO_UNSUPPORTED_TYPE` or `PHOTO_CONTENT_TYPE_MISMATCH` (400).
-The image is stored in a one-to-one PostgreSQL row owned by the same user as
-its bicycle and is included in normal database backups.
+The server applies the EXIF orientation, removes all metadata and stores no
+original ([ADR-035](../copilot/adr/ADR-035-processed-images-in-postgresql.md)).
 
 The client saves bicycle or gadget metadata through GraphQL first and uploads the
 photo second. A photo failure does not roll back the mutation; the client

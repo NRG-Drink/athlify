@@ -77,11 +77,13 @@ These are target security requirements.
 - Communication is encrypted.
 - Inputs are validated server-side.
 - Bicycle and gadget photo reads, uploads and removal require authentication and enforce
-  the owner's context. Unknown and foreign-owned bicycles and gadgets both return
-  `404`; uploads accept only decoded JPEG, PNG or WebP content within the
-  documented byte and pixel limits.
-- Validated bicycle and gadget photos are served with `Cache-Control: private, no-store`
-  and `X-Content-Type-Options: nosniff`.
+  the owner's context. Unknown and foreign-owned records both return `404`;
+  uploads accept only decoded JPEG, PNG or WebP content within the documented
+  byte and pixel limits, and all metadata is removed.
+- Photos are read with an `HttpOnly`, `SameSite=Strict` cookie that no other route
+  accepts ([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)).
+  They are served with `Cache-Control: private, max-age=31536000, immutable` and
+  `X-Content-Type-Options: nosniff`.
 - Rate limiting protects login and synchronization from abuse. For login, see
   the limit under [Authentication and authorization](#authentication-and-authorization).
 - CORS, XSS, CSRF and SQL injection protection must be addressed as

@@ -57,33 +57,23 @@ Bicycle photos, gadget photos and later avatars are all images, so the code
 for them lives in `Images/`, not in a `Photos/` area: an avatar is not a
 photo. "Bicycle photo" and "Gadget photo" stay the user-facing terms.
 
-All image code of the API is in `Images/`: `ImageUpload` and
-`ImageUploadReader` (body reading, limits, type and pixel checks),
-`BikePhotoEndpoints`, `GadgetPhotoEndpoints`, the two
-`…PhotoPresenceDataLoader` classes, and `ImageServiceExtensions`, which
-registers them and maps every image route in `MapImageEndpoints()`. The
-owner areas only show the `hasPhoto` field in their `XObjectType`. The
-`BikePhoto` and `GadgetPhoto` entities still sit with their owners in
-`Athlify.Model` until issue #346 replaces them with `Image`.
-
-Issue #345 (with #346 and #348) turns this into one pipeline. Its files go
-into the same structure:
+All image code of the API is in `Images/`, and the entities are in
+`Athlify.Model/Images/`. The owner areas only show the `photoId` field in
+their `XObjectType`.
 
 | File | Area | What it is |
 |---|---|---|
-| `Image` | `Athlify.Model/Images/` | Entity: one row per owner and size. Replaces `BikePhoto` and `GadgetPhoto`. |
-| `ImageSize` | `Athlify.Model/Images/` | Enum `Thumb`, `Card`, `Full`. |
-| `ImageOwner` | `Images/` | Key of the owner kind (bike, gadget, user) and its id, like `EquipmentKey`. |
+| `Image`, `ImageVariant`, `ImageSize` | `Athlify.Model/Images/` | One image per owner and one variant per size (`Thumb`, `Card`, `Full`). |
+| `ImageOwner`, `ImageOwnerKind` | `Images/` | Key of the owner kind and its id, like `EquipmentKey`. |
+| `ImageUpload`, `ImageUploadReader` | `Images/` | Body reading, limits, type and pixel checks. |
 | `ImageProcessor` | `Images/` | Decodes, applies the orientation, strips metadata, resizes and encodes WebP. |
-| `IImageStore`, `DatabaseImageStore` | `Images/` | Reads and writes image rows; the interface allows a move to files later. |
-| `ImageEndpoints` | `Images/` | The shared `GET`, `PUT` and `DELETE` handlers for any owner. |
-| `ImagePresenceDataLoader` | `Images/` | Replaces the two presence data loaders. |
+| `ImageStore` | `Images/` | Finds an owner and replaces or removes its image. It has no interface while the database is the only store. |
+| `ImageEndpoints` | `Images/` | `GET /api/images/{imageId}` and `PUT`/`DELETE` per owner. |
+| `PhotoIdDataLoader` | `Images/` | Batches the `photoId` of bikes and gadgets. |
 
-`MapImageEndpoints()` keeps mapping every image route, now to
-`ImageEndpoints` with the owner kind: `/api/bikes/{uid}/photo`,
-`/api/gadgets/{uid}/photo` and the avatar route. A new kind of image then
-needs an owner kind and a route, not new classes. The per-owner
-`…PhotoEndpoints` and `…PhotoPresenceDataLoader` classes are deleted.
+`MapImageEndpoints()` maps every image route. A new kind of image (the avatar,
+[issue #348](https://github.com/NRG-Drink/athlify/issues/348)) needs an owner
+kind, its foreign key on `Image` and its routes, not new classes.
 
 ## File name suffixes
 
@@ -146,7 +136,7 @@ for one of these reasons:
 
 | Reason | Example |
 |---|---|
-| It is the boundary to an external system or to I/O | `IWahooApi` (`HttpWahooApi`, tests: `ScriptedWahooApi`), `IInteractiveTerminal`, the planned `IImageStore` |
+| It is the boundary to an external system or to I/O | `IWahooApi` (`HttpWahooApi`, tests: `ScriptedWahooApi`), `IInteractiveTerminal` |
 | It has several implementations at runtime | `ICurrentUser`, `ISeeder` |
 | A test must replace it and has no other way in | `IHashService`, wrapped by the password change race test |
 | It is a contract between projects | `ICurrentUser` (in `Athlify.Model`, implemented in `Athlify.Api`) |
@@ -167,7 +157,7 @@ Everything outside GraphQL is a minimal API endpoint:
 |---|---|
 | `Auth/SessionEndpoints` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` |
 | `Auth/SetupEndpoints` | `GET /auth/setup/status`, `POST /auth/setup` |
-| `Images/BikePhotoEndpoints`, `Images/GadgetPhotoEndpoints` | `GET`, `PUT`, `DELETE /api/{bikes,gadgets}/{uid}/photo`; become `Images/ImageEndpoints` with issue #345 |
+| `Images/ImageEndpoints` | `GET /api/images/{imageId}`, `PUT` and `DELETE /api/{bikes,gadgets}/{uid}/photo` |
 | `Hosting/HealthEndpointExtensions` | `GET /health/live`, `/health/ready` |
 
 - One class per resource, named `<Resource>Endpoints` (suffix, like every
