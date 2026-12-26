@@ -1416,6 +1416,9 @@
         "selection": "Selection",
         "selectionRole": "movable selection",
         "selectionSize": "{{width}} by {{height}}",
+        "rotateLeft": "Rotate left",
+        "rotateRight": "Rotate right",
+        "rotateFailed": "The photo could not be rotated.",
         "failed": "The photo could not be cropped."
       }
     }

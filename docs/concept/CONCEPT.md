@@ -228,6 +228,7 @@ starts with the selected item.
 - separate maintenance-cycle records.
 
 Each bicycle has at most one replaceable photo.
+Before the upload the user crops it and can turn it in quarter turns.
 The photo is optional, so a bicycle without one remains fully usable. Saving a
 bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
@@ -417,7 +418,7 @@ devices, and delete a user. Deleting removes the account and all of its data
 permanently, after a confirmation; nobody can delete their own account.
 
 A profile picture (avatar) is optional; without one the initials are shown. It is
-cropped to a square before the upload, stored like the other photos, and visible
+cropped to a square, and optionally turned, before the upload, stored like the other photos, and visible
 only to its user and to Administrators, who see it in the user list.
 
 The central interfaces, navigation, feedback messages and domain views are

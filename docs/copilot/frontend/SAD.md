@@ -201,7 +201,8 @@ tabs.
 - `components/photo/` holds what every photo shares: `StoredImage`,
   `UserAvatar` (picture or initials), and `PhotoInput`, which checks a chosen
   file and crops it in `PhotoCropDialog` (Ark UI image cropper, longest edge at
-  most 2560 px). The header avatar is refetched when `profileEvents` reports a
+  most 2560 px). A quarter turn redraws the file in `rotatePhoto` and starts
+  the cropper over, so the crop never has to reckon with an angle. The header avatar is refetched when `profileEvents` reports a
   change.
 - A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only

@@ -6,6 +6,11 @@ import { PhotoInput } from '../../../components/photo/PhotoInput'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
 
 const getCroppedImage = vi.fn()
+const rotatePhoto = vi.fn()
+
+vi.mock('../../../components/photo/rotatePhoto', () => ({
+  rotatePhoto: (...args: unknown[]) => rotatePhoto(...args),
+}))
 
 vi.mock('@ark-ui/react/image-cropper', async (importOriginal) => {
   const original = await importOriginal<typeof import('@ark-ui/react/image-cropper')>()
@@ -60,6 +65,22 @@ describe('PhotoInput', () => {
       maxSize: { width: 2560, height: 2560 },
     })
     expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'photo.jpg' }))
+  })
+
+  it('crops the rotated photo', async () => {
+    rotatePhoto.mockResolvedValue(new File(['turned'], 'photo.png', { type: 'image/png' }))
+    getCroppedImage.mockResolvedValue(new Blob(['cropped'], { type: 'image/png' }))
+    const user = renderInput()
+
+    await user.upload(chooser(), jpeg())
+    await screen.findByRole('dialog', { name: 'Foto zuschneiden' })
+    await user.click(screen.getByRole('button', { name: 'Nach rechts drehen' }))
+    await user.click(screen.getByRole('button', { name: 'Übernehmen' }))
+
+    expect(rotatePhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'IMG_1.jpeg' }), 1)
+    await waitFor(() =>
+      expect(onPhoto).toHaveBeenCalledWith(expect.objectContaining({ name: 'photo.png' })),
+    )
   })
 
   it('keeps nothing when the crop is cancelled', async () => {
