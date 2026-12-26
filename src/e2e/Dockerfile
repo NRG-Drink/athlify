@@ -1,5 +1,5 @@
 # The tag must match the @playwright/test version in package.json.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble
+FROM mcr.microsoft.com/playwright:v1.66.1-noble
 WORKDIR /repo/src/e2e
 
 COPY src/e2e/package.json src/e2e/package-lock.json ./
