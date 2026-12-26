@@ -14,7 +14,3 @@
 
 - Building from source and sample data: README.
 - Installing Docker itself.
-
-## Open
-
-- PR 342 brings a setup guide and example files under `docs/`. Reduce them to a link to these pages, so that there is one guide and one compose file.

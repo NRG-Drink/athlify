@@ -202,7 +202,10 @@ with two services:
 | `app` | ASP.NET Core GraphQL API, static Vite build, SPA fallback, startup migrations | `WEB_PORT` (default `8080`) |
 
 For a server that should run the published image instead of building, use
-[`docs/examples/docker-compose.yaml`](examples/docker-compose.yaml); see the [setup guide](SETUP.md).
+[`help/public/docker-compose.yaml`](../help/public/docker-compose.yaml); see
+[Install with Docker](https://nrg-drink.github.io/athlify/host/). Compose does
+not pass other values of `.env` to the application: add a setting under
+`environment` of the service `app`.
 
 Start a clean stack with:
 
