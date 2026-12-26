@@ -63,7 +63,7 @@ their `XObjectType`.
 
 | File | Area | What it is |
 |---|---|---|
-| `Image`, `ImageVariant`, `ImageSize` | `Athlify.Model/Images/` | One image per owner and one variant per size (`Thumb`, `Card`, `Full`). |
+| `Image`, `ImageVariant`, `ImageSize` | `Athlify.Model/Images/` | One image per owner and one variant per size (`Px200`, `Px600`, `Px1200`, `Px2560`). |
 | `ImageOwner`, `ImageOwnerKind` | `Images/` | Key of the owner kind and its id, like `EquipmentKey`. |
 | `ImageUpload`, `ImageUploadReader` | `Images/` | Body reading, limits, type and pixel checks. |
 | `ImageProcessor` | `Images/` | Decodes, applies the orientation, strips metadata, resizes and encodes WebP. |

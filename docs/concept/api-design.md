@@ -223,7 +223,7 @@ avatars of others, but no other photo.
 |---|---|
 | `PUT /api/bikes/{uid}/photo` | Processes the upload and replaces the bicycle's one primary photo with a new image; success returns `204`. |
 | `DELETE /api/bikes/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
-| `GET /api/images/{imageId}?size=thumb\|card\|full` | Returns WebP with a long edge of up to 160, 640 (default) or 1920 px, `Cache-Control: private, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. An unknown or foreign image returns `404`, another size `400` (`PHOTO_UNKNOWN_SIZE`). |
+| `GET /api/images/{imageId}?size=200\|600\|1200\|2560` | Returns WebP with a long edge of up to 200, 600 (default), 1200 or 2560 px, `Cache-Control: private, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. An unknown or foreign image returns `404`, another size `400` (`PHOTO_UNKNOWN_SIZE`). |
 
 `GET` accepts only the image cookie
 ([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)); the other
