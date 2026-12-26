@@ -30,7 +30,7 @@ function HeroPhoto({ item }: { item: EquipmentItem }) {
     <EquipmentPhotoFrame
       kind={kindOf(item)}
       photoId={item.photoId}
-      sizes="(min-width: 48em) 40vw, 100vw"
+      sizes="(min-width: 80em) 29rem, (min-width: 48em) 36vw, calc(100vw - 2rem)"
       alt={t('garage.photo.label', { name: equipmentLabel(item) })}
     />
   )

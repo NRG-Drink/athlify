@@ -13,7 +13,7 @@ export function EquipmentPhoto({ kind, photoId }: EquipmentPhotoProps) {
       as="span"
       aria-hidden
       photoId={photoId}
-      sizes="(min-width: 48em) 24rem, 100vw"
+      sizes="(min-width: 30em) 16.5rem, 72vw"
       alt=""
     />
   )
