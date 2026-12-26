@@ -23,7 +23,7 @@ supersedes the storage part of
 ### Option 2: Process once at upload and store the sizes in the database
 
 - Pros: One backup and ownership boundary; reads are a single lookup.
-- Cons: No original is left; a new size cannot be made from anything larger than 1920 px.
+- Cons: No original is left; a new size cannot be made from anything larger than 2560 px.
 
 ### Option 3: Files or object storage
 
@@ -34,7 +34,10 @@ supersedes the storage part of
 
 **Chosen**: Option 2. The server decodes an upload, applies its EXIF
 orientation, converts it to sRGB and stores WebP copies with a long edge of
-160, 640 and 1920 px without upscaling. Metadata and the original are not kept.
+200, 600, 1200 and 2560 px without upscaling. Metadata and the original are not kept.
+The first three follow the widths the UI shows at screen scalings of 100 to 300 %;
+the largest serves an enlarged view. A size is named by its long edge, so it does
+not depend on where the UI uses it.
 An `Image` row belongs to exactly one owner through a nullable foreign key per
 kind of owner and a check constraint, so the database cascade still removes it.
 An `ImageVariant` row holds the bytes of one size. A new upload creates a new

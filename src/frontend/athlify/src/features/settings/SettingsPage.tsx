@@ -7,6 +7,7 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import type { ApiLanguage } from '../../i18n/languages'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { WahooPanel } from '../wahoo/WahooPanel'
+import { AvatarPanel } from './AvatarPanel'
 import { PasswordForm } from './PasswordForm'
 import { ProfileForm } from './ProfileForm'
 import { SettingsPanel } from './SettingsPanel'
@@ -21,6 +22,7 @@ const query = graphql`
       firstName
       lastName
       language
+      avatarId
     }
   }
 `
@@ -70,6 +72,7 @@ function SettingsForms({ fetchKey }: { fetchKey: number }) {
           language: me.language as ApiLanguage,
         }}
       />
+      <AvatarPanel avatarId={me.avatarId} name={`${me.firstName} ${me.lastName}`} />
       <PasswordForm />
       <WahooPanel />
       <TagsAndTypesPanel />

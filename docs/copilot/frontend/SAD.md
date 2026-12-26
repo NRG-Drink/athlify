@@ -198,6 +198,16 @@ tabs.
   and the edit dialog, so the dialog previews a photo as it will be shown; it
   falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
   the small photo on a gadget tile and in the bicycle pickers.
+- `components/photo/` holds what every photo shares: `StoredImage`,
+  `UserAvatar` (picture or initials), `PhotoViewer` (the full-screen view of a
+  photo, from the showroom and the edit dialog), and `PhotoInput`, which checks a chosen
+  file and crops it in `PhotoCropDialog` (Ark UI image cropper, longest edge at
+  most 2560 px; a smaller picture is shown enlarged to fill the dialog). A quarter turn redraws the file in `rotatePhoto` and starts
+  the cropper over, so the crop never has to reckon with an angle. To crop again,
+  `PhotoInput` takes a file through its `cropperRef`: the chosen file before
+  saving, afterwards the 2560 px copy from `loadPhoto`. PNG and WebP stay their
+  kind, which keeps transparency. The header avatar is refetched when `profileEvents` reports a
+  change.
 - A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does

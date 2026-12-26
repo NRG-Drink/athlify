@@ -228,6 +228,11 @@ starts with the selected item.
 - separate maintenance-cycle records.
 
 Each bicycle has at most one replaceable photo.
+Before the upload the user crops it and can turn it in quarter turns, and can
+repeat this: before saving on the chosen file, afterwards on the stored copy,
+without what was cut off. In the
+showroom and in the edit dialog, selecting the photo of a bicycle or gadget shows
+it over the whole screen.
 The photo is optional, so a bicycle without one remains fully usable. Saving a
 bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
@@ -405,8 +410,8 @@ development in context.
 ### 3.8 Settings and language
 
 The Settings page lets users manage their personal account information and
-application preferences. Users can update their first and last name, change their
-preferred language and password, and manage their Wahoo connection, including
+application preferences. Users can update their first and last name, set or remove
+a profile picture, change their preferred language and password, and manage their Wahoo connection, including
 entering their Wahoo app credentials, connecting, disconnecting and reviewing
 synchronization status. The preferred
 language is stored in the account and applied whenever the user signs in. Changing
@@ -415,6 +420,10 @@ manage user accounts from the User Menu: they list, create and edit users (name,
 language, role), set a new password for a user, who is then signed out on all
 devices, and delete a user. Deleting removes the account and all of its data
 permanently, after a confirmation; nobody can delete their own account.
+
+A profile picture (avatar) is optional; without one the initials are shown. It is
+cropped to a square, and optionally turned, before the upload, stored like the other photos, and visible
+only to its user and to Administrators, who see it in the user list.
 
 The central interfaces, navigation, feedback messages and domain views are
 available in German and English. Changing the language applies consistently

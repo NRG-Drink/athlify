@@ -93,7 +93,7 @@ describe('EquipmentPreviewCard', () => {
 
     expect(within(card).getByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
       'src',
-      '/api/images/photo-1?size=card',
+      '/api/images/photo-1?size=600',
     )
   })
 })

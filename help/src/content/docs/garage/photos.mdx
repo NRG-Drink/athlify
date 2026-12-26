@@ -1,0 +1,118 @@
+---
+title: Photos
+description: Add, edit, replace and remove photos of bikes, gadgets and your profile, and see what Athlify keeps of them.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Each bike, each gadget and your profile can have one photo. You choose a file, select the part
+you want to keep, and Athlify stores a resized copy.
+
+A photo can be a JPEG, PNG or WebP image of up to 50 MiB.
+
+## Add a photo to a bike or gadget
+
+1. Open the form of the bike or gadget, or add a new one.
+2. Select <Ui k="garage.photo.choose" /> and pick a file.
+3. Turn the picture if needed, with the two round arrows at the top
+   (<Ui k="photo.crop.rotateLeft" /> and <Ui k="photo.crop.rotateRight" />). Each turns it by a
+   quarter.
+4. Drag the selection to move it and zoom until the right part is inside.
+5. Select <Ui k="photo.crop.apply" />.
+6. Select <Ui k="form.save" />.
+
+![The crop dialog with a bike, the selection, two dashed lines and the two rotate buttons](../../../assets/screenshots/photo-crop.png)
+
+A bike photo is wide (16:9). The dashed lines mark the middle part (4:3) that small pictures of
+the bike show, so keep the whole bike inside them. A gadget photo is 4:3.
+
+On a phone, move the selection with one finger and zoom with two. With a keyboard, move it with
+the arrow keys and zoom with plus and minus.
+
+## Edit a photo again
+
+You can crop and turn a photo again without choosing the file a second time.
+
+- **Bike or gadget:** in the form, select <Ui k="photo.cropAgain" />, make your changes, then
+  select <Ui k="photo.crop.apply" /> and <Ui k="form.save" />.
+- **Profile picture:** in the settings, select <Ui k="settings.avatar.crop" /> and then
+  <Ui k="photo.crop.apply" />.
+
+Before you save, this opens the whole file you chose. After saving, it opens the saved picture,
+so you can cut off more or turn it, but not bring back what you cut off. For that, choose the
+file again.
+
+## See a photo large
+
+In the Garage, select the picture of a bike or gadget to open its showroom. Select the picture
+there again, and it fills the screen. The photo in the form of a bike or gadget does the same,
+also before you save. Select anywhere or press Escape to close it.
+
+![The photo of a bike filling the screen, with the close button at the top right](../../../assets/screenshots/photo-large.png)
+
+## Set your profile picture
+
+1. Open the settings. Under <Ui k="settings.avatar.title" />, select
+   <Ui k="settings.avatar.choose" /> and pick a file.
+2. Move and zoom until the right part is inside the circle.
+3. Select <Ui k="photo.crop.apply" />. The picture is saved at once.
+
+![The crop dialog with a round selection for a profile picture](../../../assets/screenshots/photo-crop-profile.png)
+
+It appears in the menu at the top right. Without one, your initials are shown.
+
+## Replace or remove a photo
+
+To replace a photo, choose a new file: in the form of a bike or gadget with
+<Ui k="garage.photo.change" />, in the settings with <Ui k="settings.avatar.change" />. The new
+photo replaces the old one.
+
+- **Bike or gadget:** in the form, select <Ui k="garage.photo.remove" />, then
+  <Ui k="form.save" />.
+- **Profile picture:** in the settings, select <Ui k="settings.avatar.remove" />.
+
+![The form of a bike with its photo in both views and the buttons to edit, replace and remove it](../../../assets/screenshots/photo-form.png)
+
+Deleting a bike or gadget deletes its photo too.
+
+## What Athlify keeps
+
+:::caution
+Athlify does not keep your original file. Keep your own copy of pictures you care about.
+:::
+
+- Only the part you selected is uploaded. Once saved, the rest of the picture cannot be
+  brought back.
+
+<details>
+<summary>What happens when you upload a photo</summary>
+
+Your device shrinks the selected part to at most 2560 pixels on the longer side and sends only
+that to the server.
+
+The server saves it as WebP up to 2560, 1200, 600 and 200 pixels. Your browser loads the size that fits the screen.
+
+</details>
+
+## Who sees your photos
+
+| Photo | Visible to |
+| --- | --- |
+| Bikes and gadgets | You |
+| Profile picture | You and administrators, in the user management |
+
+Photos are part of the server's database, so its [backups](/athlify/host/update-and-backup/)
+include them.
+
+## Common questions
+
+### Why is my file refused?
+
+It is larger than 50 MiB or not a JPEG, PNG or WebP image. Phones can save pictures in other
+formats, such as HEIC. Save or export a copy as JPEG.
+
+### What does "The bike was saved, but its photo could not be saved" mean?
+
+Your other changes are safe. Open the form again and choose the photo once more.

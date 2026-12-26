@@ -1,3 +1,4 @@
+using Athlify.Api.Domain.Images;
 using Athlify.Model.Users;
 
 namespace Athlify.Api.Domain.Users;
@@ -15,4 +16,10 @@ public static partial class UserObjectType
             .Ignore(x => x.PasswordHash)
             .Ignore(e => e.RefreshTokens);
     }
+
+    public static Task<Guid?> GetAvatarIdAsync(
+        [Parent(requires: nameof(User.Id))] User user,
+        PhotoIdDataLoader photos,
+        CancellationToken cancellationToken)
+        => photos.LoadAsync(new ImageOwner(ImageOwnerKind.User, user.Id), cancellationToken);
 }

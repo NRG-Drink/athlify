@@ -214,20 +214,24 @@ for a whole list, not one query per item). The calculation rules are in
 Photo bytes stay out of GraphQL. An authenticated user uploads them as a raw
 HTTP request body using the stable `uid` of the bicycle or gadget, not its Relay
 global `id`. Gadgets use the same routes under `/api/gadgets/{uid}/photo`.
-GraphQL gives the current `photoId` of each, or `null`.
+GraphQL gives the current `photoId` of each, or `null`. The signed-in user's own
+profile picture works the same way through `PUT` and `DELETE
+/api/users/me/avatar` and `User.avatarId`; an Administrator may also read the
+avatars of others, but no other photo.
 
 | Request | Behavior |
 |---|---|
 | `PUT /api/bikes/{uid}/photo` | Processes the upload and replaces the bicycle's one primary photo with a new image; success returns `204`. |
 | `DELETE /api/bikes/{uid}/photo` | Removes the photo; success returns `204`, including when the bicycle has no photo. An unknown/foreign bicycle returns `404`. |
-| `GET /api/images/{imageId}?size=thumb\|card\|full` | Returns WebP with a long edge of up to 160, 640 (default) or 1920 px, `Cache-Control: private, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. An unknown or foreign image returns `404`, another size `400` (`PHOTO_UNKNOWN_SIZE`). |
+| `GET /api/images/{imageId}?size=200\|600\|1200\|2560` | Returns WebP with a long edge of up to 200, 600 (default), 1200 or 2560 px, `Cache-Control: private, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. An unknown or foreign image returns `404`, another size `400` (`PHOTO_UNKNOWN_SIZE`). |
 
 `GET` accepts only the image cookie
 ([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)); the other
 routes accept only the access token.
 
-Uploads accept JPEG, PNG or WebP up to 20 MiB (configurable, see
-[Operational settings](../CONFIGURATION.md#operational-settings)). The server checks the declared
+The app lets the user choose a JPEG, PNG or WebP file of up to 50 MiB and resizes
+it before the upload. Uploads are accepted up to 20 MiB. Both limits are fixed.
+The server checks the declared
 type against the decoded image format, rejects malformed image data, and caps
 dimensions at 10,000 per side, 64 million pixels for JPEG and 16 million for PNG
 and WebP. Stable failures are JSON `{ "code": "…" }` responses:

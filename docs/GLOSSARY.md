@@ -44,9 +44,14 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   is ATL, for example "Fatigue: 40 ATL". See [`CONCEPT.md`](concept/CONCEPT.md).
 
 **Bicycle photo** — The optional, replaceable primary image of a bicycle in the
-  Garage. Each bicycle has at most one, stored as an image in the sizes
-  thumbnail, card and full. A small image-only cookie lets the browser load it. See
+  Garage. Each bicycle has at most one, stored as an image in sizes with
+  a long edge of 200, 600, 1200 and 2560 px. Selecting it in the showroom or the edit dialog opens the
+  large view (German "Großansicht"). A small image-only cookie lets the browser load it. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
+
+**Avatar** — The optional profile picture of a user (German "Profilbild"), shown in the
+  user menu and the user list; without one the initials are shown. Visible to its user and to
+  Administrators. See [`CONCEPT.md`](concept/CONCEPT.md#38-settings-and-language).
 
 **Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
   API (`Bike`, `bikes`), the database (`Bikes`) and the code; the former name

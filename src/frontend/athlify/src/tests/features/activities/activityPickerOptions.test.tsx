@@ -12,7 +12,7 @@ describe('gadgetOption', () => {
   it('shows the thumbnail of a gadget photo in the picker', () => {
     const { container } = renderVisual('photo-1')
 
-    expect(container.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=thumb')
+    expect(container.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=200')
   })
 
   it('requests no photo for a gadget without one', () => {

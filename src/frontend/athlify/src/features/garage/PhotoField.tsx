@@ -1,13 +1,13 @@
-import { Field, Flex, HStack, IconButton, Input, Stack, Text } from '@chakra-ui/react'
+import { Button, Field, Flex, Stack, Text } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuPencil, LuTrash2 } from 'react-icons/lu'
+import { LuImageUp, LuPencil, LuTrash2 } from 'react-icons/lu'
+import { PhotoInput, type PhotoCropper } from '../../components/photo/PhotoInput'
+import { PhotoViewer } from '../../components/photo/PhotoViewer'
+import { loadPhoto } from '../../components/photo/photoRequests'
 import { EquipmentPhotoFrame } from './EquipmentPhotoFrame'
 import type { EquipmentKind } from './garageTypes'
-import { PHOTO_RATIOS } from './photoRatio'
-
-const MAX_PHOTO_BYTES = 20 * 1024 * 1024
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+import { PHOTO_RATIOS, photoRatioOf } from './photoRatio'
 
 export interface PhotoChange {
   photoFile: File | null
@@ -29,11 +29,20 @@ export function PhotoField({ kind, value, onChange, photoId, name }: PhotoFieldP
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
   const previewUrlRef = useRef<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const cropperRef = useRef<PhotoCropper>(null)
+  const [original, setOriginal] = useState<File | null>(null)
+  const [loading, setLoading] = useState(false)
   const hasPhoto = photoId != null
   const chosen = preview && preview.file === value.photoFile ? preview.url : null
   const kept = hasPhoto && !value.removePhoto && !value.photoFile
   const shown = chosen !== null || kept
-  const editLabel = t(shown ? 'garage.photo.change' : 'garage.photo.choose')
+  const label = t('garage.photo.label', { name })
+  const choose = () => inputRef.current?.click()
+  const caption = (ratio: string) => (
+    <Text textStyle="xs" color="fg.muted">
+      {t('garage.photo.ratioView', { ratio })}
+    </Text>
+  )
 
   useEffect(() => {
     return () => {
@@ -48,77 +57,128 @@ export function PhotoField({ kind, value, onChange, photoId, name }: PhotoFieldP
     onChange({ photoFile: file, removePhoto })
   }
 
+  const cropAgain = async () => {
+    setError(null)
+    if (value.photoFile && original) {
+      cropperRef.current?.crop(original)
+      return
+    }
+    if (!photoId) return
+    setLoading(true)
+    try {
+      cropperRef.current?.crop(await loadPhoto(photoId), { skipUnchanged: true })
+    } catch {
+      setError(t('photo.loadFailed'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Both views share one height, so they line up.
+  const frame = (ratio: number, alt: string) => (
+    <EquipmentPhotoFrame
+      kind={kind}
+      ratio={ratio}
+      w="auto"
+      h={{ base: '5.5rem', md: '9rem' }}
+      borderWidth="1px"
+      borderColor="border"
+      previewUrl={chosen}
+      photoId={kept ? photoId : null}
+      sizes="16rem"
+      alt={alt}
+    />
+  )
+
   return (
     <Field.Root invalid={!!error}>
-      <Input
-        ref={inputRef}
-        type="file"
-        hidden
-        accept={PHOTO_TYPES.join(',')}
-        aria-label={t('garage.photo.choose')}
-        onChange={(event) => {
-          const file = event.target.files?.[0] ?? null
-          event.target.value = ''
-          if (!file) return
-          const problem =
-            file.size > MAX_PHOTO_BYTES
-              ? 'garage.photo.fileTooLarge'
-              : !PHOTO_TYPES.includes(file.type)
-                ? 'garage.photo.unsupportedType'
-                : null
-          setError(problem ? t(problem) : null)
-          if (!problem) select(file, false)
+      <PhotoInput
+        inputRef={inputRef}
+        cropperRef={cropperRef}
+        aspectRatio={photoRatioOf(kind)}
+        guideRatio={kind === 'bike' ? PHOTO_RATIOS.compact : undefined}
+        onProblem={(problem) => setError(problem ? t(problem) : null)}
+        onPhoto={(photo, source) => {
+          setOriginal(source)
+          select(photo, false)
         }}
       />
-      <HStack width="full" gap="3" align="start">
-        <Flex flex="1" minW="0" wrap="wrap" gap="3">
-          {[
-            { ratio: PHOTO_RATIOS.wide, name: '16:9', decorative: false },
-            { ratio: PHOTO_RATIOS.compact, name: '4:3', decorative: true },
-          ].map((frame) => (
-            <Stack key={frame.name} gap="1" align="start">
-              <EquipmentPhotoFrame
-                kind={kind}
-                ratio={frame.ratio}
-                w="auto"
-                h="24"
-                borderWidth="1px"
-                borderColor="border"
-                previewUrl={chosen}
-                photoId={kept ? photoId : null}
-                sizes="11rem"
-                alt={frame.decorative ? '' : t('garage.photo.label', { name })}
-              />
-              <Text textStyle="xs" color="fg.muted">
-                {t('garage.photo.ratioView', { ratio: frame.name })}
-              </Text>
+      {shown ? (
+        <Flex direction={{ base: 'column', md: 'row' }} align="flex-start" gap="3" width="full">
+          <Flex flex="1" wrap="wrap" gap="3">
+            <Stack gap="1" align="start">
+              <PhotoViewer photoId={kept ? photoId : null} previewUrl={chosen} label={label}>
+                {frame(photoRatioOf(kind), label)}
+              </PhotoViewer>
+              {kind === 'bike' && caption('16:9')}
             </Stack>
-          ))}
-        </Flex>
-        <Stack gap="2">
-          <IconButton
-            type="button"
-            variant="outline"
-            aria-label={editLabel}
-            title={editLabel}
-            onClick={() => inputRef.current?.click()}
-          >
-            <LuPencil aria-hidden />
-          </IconButton>
-          {shown && (
-            <IconButton
+            {kind === 'bike' && (
+              <Stack gap="1" align="start">
+                {frame(PHOTO_RATIOS.compact, '')}
+                {caption('4:3')}
+              </Stack>
+            )}
+          </Flex>
+          <Flex direction={{ base: 'row', md: 'column' }} align="stretch" wrap="wrap" gap="2">
+            <Button
               type="button"
               variant="outline"
+              size="sm"
+              justifyContent="flex-start"
+              loading={loading}
+              onClick={() => void cropAgain()}
+            >
+              <LuPencil aria-hidden />
+              {t('photo.cropAgain')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              justifyContent="flex-start"
+              onClick={choose}
+            >
+              <LuImageUp aria-hidden />
+              {t('garage.photo.change')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              justifyContent="flex-start"
               colorPalette="red"
-              aria-label={t('garage.photo.remove')}
-              title={t('garage.photo.remove')}
               onClick={() => select(null, hasPhoto)}
             >
               <LuTrash2 aria-hidden />
-            </IconButton>
-          )}
-        </Stack>
-      </HStack>
+              {t('garage.photo.remove')}
+            </Button>
+          </Flex>
+        </Flex>
+      ) : (
+        <Flex
+          direction="column"
+          align="center"
+          justify="center"
+          gap="2"
+          width="full"
+          maxW="28rem"
+          minH="10rem"
+          p="4"
+          borderWidth="1px"
+          borderStyle="dashed"
+          borderColor="border.emphasized"
+          borderRadius="l2"
+          bg="bg.subtle"
+        >
+          <Button type="button" variant="outline" size="sm" onClick={choose}>
+            <LuImageUp aria-hidden />
+            {t('garage.photo.choose')}
+          </Button>
+          <Text textStyle="xs" color="fg.muted">
+            {t('photo.accepted')}
+          </Text>
+        </Flex>
+      )}
       <Field.ErrorText>{error}</Field.ErrorText>
       {value.removePhoto && (
         <Text textStyle="sm" color="fg.muted">

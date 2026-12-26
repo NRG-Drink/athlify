@@ -483,12 +483,10 @@
       "photo": {
         "label": "Photo of {{name}}",
         "choose": "Choose photo",
-        "change": "Change photo",
+        "change": "Replace photo",
         "remove": "Remove photo",
         "ratioView": "{{ratio}} view",
         "removeSelected": "The photo will be removed after saving.",
-        "fileTooLarge": "The photo must be no larger than 5 MiB.",
-        "unsupportedType": "Choose a JPEG, PNG or WebP image.",
         "uploadFailed": {
           "bike": "The bike was saved, but its photo could not be saved.",
           "gadget": "The gadget was saved, but its photo could not be saved."
@@ -644,6 +642,18 @@
         "currentPasswordIncorrect": "The current password is incorrect.",
         "confirmationMismatch": "The passwords do not match.",
         "saveFailed": "Saving failed. Please try again."
+      },
+      "avatar": {
+        "title": "Profile picture",
+        "intro": "Shown in the user menu and in user management.",
+        "alt": "Profile picture of {{name}}",
+        "choose": "Choose picture",
+        "change": "Replace picture",
+        "crop": "Edit picture",
+        "remove": "Remove picture",
+        "saved": "The profile picture was saved.",
+        "removed": "The profile picture was removed.",
+        "failed": "The profile picture could not be saved."
       }
     },
     "activities": {
@@ -1391,6 +1401,31 @@
           "right": "Right"
         },
         "noRoom": "Not enough space: a third of the table must stay free to scroll."
+      }
+    },
+    "photo": {
+      "accepted": "JPEG, PNG or WebP, up to 50 MiB",
+      "cropAgain": "Edit photo",
+      "loadFailed": "The photo could not be loaded.",
+      "choose": "Choose photo",
+      "enlarge": "Enlarge {{name}}",
+      "close": "Close large view",
+      "fileTooLarge": "The photo must be no larger than 50 MiB.",
+      "unsupportedType": "Choose a JPEG, PNG or WebP image.",
+      "crop": {
+        "title": "Edit photo",
+        "apply": "Apply",
+        "role": "image cropper",
+        "loading": "The photo is loading.",
+        "instructions": "Drag the selection or move it with the arrow keys; zoom with the mouse wheel, two fingers or plus and minus.",
+        "guide": "The dashed lines mark the 4:3 view.",
+        "selection": "Selection",
+        "selectionRole": "movable selection",
+        "selectionSize": "{{width}} by {{height}}",
+        "rotateLeft": "Rotate left",
+        "rotateRight": "Rotate right",
+        "rotateFailed": "The photo could not be rotated.",
+        "failed": "The photo could not be edited."
       }
     }
   }

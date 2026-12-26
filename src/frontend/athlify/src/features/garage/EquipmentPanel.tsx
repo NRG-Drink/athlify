@@ -1,6 +1,7 @@
 import { Box, Flex, Grid, Heading, Stack, Text, chakra } from '@chakra-ui/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PhotoViewer } from '../../components/photo/PhotoViewer'
 import { TagChips } from '../../components/TagChips'
 import { useFormat } from '../../i18n/useFormat'
 import { brandAndModel, equipmentLabel, isDeactivated } from '../../lib/equipment'
@@ -25,14 +26,22 @@ interface EquipmentPanelProps {
 
 function HeroPhoto({ item }: { item: EquipmentItem }) {
   const { t } = useTranslation()
-
-  return (
+  const label = t('garage.photo.label', { name: equipmentLabel(item) })
+  const frame = (
     <EquipmentPhotoFrame
       kind={kindOf(item)}
       photoId={item.photoId}
-      sizes="(min-width: 48em) 40vw, 100vw"
-      alt={t('garage.photo.label', { name: equipmentLabel(item) })}
+      sizes="(min-width: 80em) 29rem, (min-width: 48em) 36vw, calc(100vw - 2rem)"
+      alt={label}
     />
+  )
+
+  return item.photoId ? (
+    <PhotoViewer photoId={item.photoId} label={label}>
+      {frame}
+    </PhotoViewer>
+  ) : (
+    frame
   )
 }
 

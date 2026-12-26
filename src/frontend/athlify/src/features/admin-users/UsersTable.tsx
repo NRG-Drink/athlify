@@ -13,6 +13,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuEllipsis, LuKeyRound, LuTrash2 } from 'react-icons/lu'
 import { AgGridTable } from '../../components/ag-grid/AgGridTable'
+import { UserAvatar } from '../../components/photo/UserAvatar'
 import { languageLabel, toI18nLanguage } from '../../i18n/languages'
 import { fullName, type UserRow } from './userRow'
 
@@ -53,7 +54,9 @@ export function UsersTable({
               justifyContent="flex-start"
               fontWeight="normal"
               aria-label={t('adminUsers.row.edit', { name: fullName(data) })}
+              gap="2"
             >
+              <UserAvatar size="2xs" avatarId={data.avatarId} name={fullName(data)} />
               {fullName(data)}
               {data.id === currentUserId && (
                 <Text as="span" color="fg.muted">

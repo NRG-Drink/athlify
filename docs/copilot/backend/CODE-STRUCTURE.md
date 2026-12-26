@@ -63,7 +63,7 @@ their `XObjectType`.
 
 | File | Area | What it is |
 |---|---|---|
-| `Image`, `ImageVariant`, `ImageSize` | `Athlify.Model/Images/` | One image per owner and one variant per size (`Thumb`, `Card`, `Full`). |
+| `Image`, `ImageVariant`, `ImageSize` | `Athlify.Model/Images/` | One image per owner and one variant per size (`Px200`, `Px600`, `Px1200`, `Px2560`). |
 | `ImageOwner`, `ImageOwnerKind` | `Images/` | Key of the owner kind and its id, like `EquipmentKey`. |
 | `ImageUpload`, `ImageUploadReader` | `Images/` | Body reading, limits, type and pixel checks. |
 | `ImageProcessor` | `Images/` | Decodes, applies the orientation, strips metadata, resizes and encodes WebP. |
@@ -71,9 +71,8 @@ their `XObjectType`.
 | `ImageEndpoints` | `Images/` | `GET /api/images/{imageId}` and `PUT`/`DELETE` per owner. |
 | `PhotoIdDataLoader` | `Images/` | Batches the `photoId` of bikes and gadgets. |
 
-`MapImageEndpoints()` maps every image route. A new kind of image (the avatar,
-[issue #348](https://github.com/NRG-Drink/athlify/issues/348)) needs an owner
-kind, its foreign key on `Image` and its routes, not new classes.
+`MapImageEndpoints()` maps every image route. A new kind of image needs an
+owner kind, its foreign key on `Image` and its routes, not new classes.
 
 ## File name suffixes
 

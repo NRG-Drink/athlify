@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type ViewportSize } from '@playwright/test'
 import { administrator, texts } from './demo'
+import { bikePictures } from './pictures'
 
 export interface Shot {
   /** File name without extension in `help/src/assets/screenshots/`. */
@@ -45,6 +46,12 @@ const DEMO_BIKE = 'Blue Arrow'
 async function openShowroom(page: Page) {
   await page.getByRole('button', { name: texts.garage.card.view.replace('{{name}}', DEMO_BIKE) }).click()
   await expect(page).toHaveURL(/showroom/)
+}
+
+async function openLargePhoto(page: Page) {
+  await openShowroom(page)
+  await page.getByRole('button', { name: new RegExp(`^${texts.photo.enlarge.split('{{name}}')[0]}`) }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 }
 
 async function openMaintenanceForm(page: Page) {
@@ -113,6 +120,48 @@ async function openPhoneMenu(page: Page) {
 
 const dialog = (page: Page) => page.getByRole('dialog')
 
+const cropDialog = (page: Page) => page.getByRole('dialog', { name: texts.photo.crop.title })
+
+/** Chooses a drawn bike as the file, which opens the crop dialog. */
+async function choosePhoto(page: Page) {
+  const dataUrl = await page.evaluate(async (svg) => {
+    const drawing = new Image()
+    drawing.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+    await drawing.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = 1600
+    canvas.height = 1200
+    canvas.getContext('2d')!.drawImage(drawing, 0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png')
+  }, bikePictures.Ultimate)
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'bike.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+  })
+  await expect(cropDialog(page).locator('[data-part="handle"]').first()).toBeVisible()
+}
+
+async function cropNewBikePhoto(page: Page) {
+  await page.getByRole('button', { name: texts.garage.bicycles.add }).first().click()
+  await choosePhoto(page)
+}
+
+async function openBikeForm(page: Page) {
+  await openShowroom(page)
+  await page.getByRole('button', { name: texts.garage.actions.menuNamed.replace('{{name}}', DEMO_BIKE) }).click()
+  await page.getByRole('menuitem', { name: texts.garage.actions.edit }).click()
+  await expect(dialog(page)).toBeVisible()
+}
+
+/** The form of a bike with a newly cropped photo, shown as it will be saved. */
+async function replaceBikePhoto(page: Page) {
+  await openBikeForm(page)
+  await choosePhoto(page)
+  await cropDialog(page).getByRole('button', { name: texts.photo.crop.apply }).click()
+  await expect(cropDialog(page)).toBeHidden()
+}
+
 /** The tables start with the last 7 days, which hold too few rows of the sample data. */
 const SINCE_JANUARY = 'from=2026-01-01'
 const ACTIVITIES = `/activities?${SINCE_JANUARY}`
@@ -163,6 +212,10 @@ export const shots: Shot[] = [
   { name: 'garage', path: '/garage' },
   { name: 'garage-showroom', path: '/garage', prepare: openShowroom },
   { name: 'maintenance-form', path: '/garage', prepare: openMaintenanceForm, crop: dialog },
+  { name: 'photo-large', path: '/garage', prepare: openLargePhoto },
+  { name: 'photo-crop', path: '/garage', prepare: cropNewBikePhoto, crop: cropDialog },
+  { name: 'photo-form', path: '/garage', prepare: replaceBikePhoto, crop: dialog },
+  { name: 'photo-crop-profile', path: '/settings', prepare: choosePhoto, crop: cropDialog },
   { name: 'settings', path: '/settings' },
   { name: 'tags-and-types', path: '/settings/tags-and-types' },
   {

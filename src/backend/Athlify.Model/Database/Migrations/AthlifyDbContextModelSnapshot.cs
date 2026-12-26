@@ -17,7 +17,7 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226150227_AddImages";
+    public override string LastMigrationId => "20261226162255_AddAvatars";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -648,6 +648,9 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<int?>("AvatarUserId")
+                    .HasColumnType("integer");
+
                 b.Property<int?>("BikeId")
                     .HasColumnType("integer");
 
@@ -668,6 +671,9 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("AvatarUserId")
+                    .IsUnique();
+
                 b.HasIndex("BikeId")
                     .IsUnique();
 
@@ -681,7 +687,7 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Images", t =>
                     {
-                        t.HasCheckConstraint("CK_Images_OneOwner", "(\"BikeId\" IS NULL) <> (\"GadgetId\" IS NULL)");
+                        t.HasCheckConstraint("CK_Images_OneOwner", "(CASE WHEN \"BikeId\" IS NULL THEN 0 ELSE 1 END) + (CASE WHEN \"GadgetId\" IS NULL THEN 0 ELSE 1 END) + (CASE WHEN \"AvatarUserId\" IS NULL THEN 0 ELSE 1 END) = 1 AND (\"AvatarUserId\" IS NULL OR \"AvatarUserId\" = \"UserId\")");
                     });
             });
 
@@ -1233,6 +1239,11 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Athlify.Model.Images.Image", b =>
             {
+                b.HasOne("Athlify.Model.Users.User", null)
+                    .WithOne()
+                    .HasForeignKey("Athlify.Model.Images.Image", "AvatarUserId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
                 b.HasOne("Athlify.Model.Bikes.Bike", null)
                     .WithOne()
                     .HasForeignKey("Athlify.Model.Images.Image", "BikeId")

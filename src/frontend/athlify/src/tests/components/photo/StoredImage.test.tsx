@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { refreshAccessToken } from '../../../auth/refresh'
 import { ChakraProviderAthlify } from '../../../components/ui/ChakraProviderAthlify'
-import { StoredImage } from '../../../features/garage/StoredImage'
+import { StoredImage } from '../../../components/photo/StoredImage'
 
 vi.mock('../../../auth/refresh', () => ({
   refreshAccessToken: vi.fn(),
@@ -25,7 +25,7 @@ describe('StoredImage', () => {
 
     expect(screen.getByRole('img', { name: 'Foto' })).toHaveAttribute(
       'srcset',
-      '/api/images/photo-1?size=thumb 160w, /api/images/photo-1?size=card 640w, /api/images/photo-1?size=full 1920w',
+      '/api/images/photo-1?size=200 200w, /api/images/photo-1?size=600 600w, /api/images/photo-1?size=1200 1200w, /api/images/photo-1?size=2560 2560w',
     )
   })
 

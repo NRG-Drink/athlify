@@ -46,8 +46,9 @@ connection).
   least two original activities; see [Activity merges](#activity-merges).
 - **Bike**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
-- **Image**: the optional primary photo of one bike or gadget. It belongs to
-  exactly one of them and to the same user; it is not a GraphQL entity.
+- **Image**: the optional primary photo of one bike or gadget, or the avatar of
+  a user. It belongs to exactly one of them and to that user; it is not a GraphQL
+  entity.
 - **ImageVariant**: the WebP bytes of one size (`Thumb`, `Card`, `Full`) of an
   Image.
 - **Gadget**: brand, model, nickname, purchase date, tags, description,
@@ -216,6 +217,7 @@ erDiagram
     USER ||--o{ SAVED_VIEW : saves
 
     BIKE |o--o{ ACTIVITY : "used for"
+    USER ||--o| IMAGE : "has avatar"
     BIKE ||--o| IMAGE : "has primary photo"
     GADGET ||--o| IMAGE : "has primary photo"
     IMAGE ||--|{ IMAGE_VARIANT : "stored as"
@@ -332,6 +334,7 @@ erDiagram
         int userId FK
         int bikeId FK, UK "nullable"
         int gadgetId FK, UK "nullable"
+        int avatarUserId FK, UK "nullable"
     }
     IMAGE_VARIANT {
         int imageId PK, FK
@@ -486,8 +489,8 @@ Rules that the diagram cannot express:
     100 views of a user, and `data` is a JSON object of at most 32 KB. A
     save or rename through an update changes a view by id and never creates
     another one; a name another view of the page has is refused (`NAME_TAKEN`).
-12. An image belongs to exactly one bike or gadget, each has at most one, and
-    the image has the same owner.
+12. An image belongs to exactly one bike, gadget or user avatar, each has at
+    most one, and the image has the same owner.
 
 ## Delete behavior
 

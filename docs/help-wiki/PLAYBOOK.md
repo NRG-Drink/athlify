@@ -129,6 +129,7 @@ Home                                    what Athlify is, five areas, "I want to 
 ├─ Garage
 │  ├─ Overview                          gallery, showroom, status colours
 │  ├─ Bikes and gadgets                 add, photo, mount, out of service, delete
+│  ├─ Photos                            edit, replace, remove, what is kept
 │  ├─ Maintenance                       intervals, status, log a service
 │  └─ How distance is counted
 ├─ Body-Stats                           one page
@@ -145,7 +146,7 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Columns and full screen
 │  └─ Saved views
 ├─ Settings and account
-│  ├─ Your account                      profile, language, password, dark mode
+│  ├─ Your account                      profile and picture, language, password, dark mode
 │  ├─ Tags and types
 │  └─ Manage users                      badge "Administrator"
 ├─ Terms                                reference, with the German names
@@ -157,7 +158,7 @@ Home                                    what Athlify is, five areas, "I want to 
    └─ Switch on Wahoo
 ```
 
-41 pages. The sidebar stays calm because every section except the current one is
+42 pages. The sidebar stays calm because every section except the current one is
 collapsed: a reader sees thirteen sections and, at most, five pages.
 
 **Why Body-Stats and Events are single pages:** everything they share with
@@ -244,6 +245,7 @@ without a clue.
 | Choosing, moving and sizing columns, pinning columns, full width and full screen | Tables › Columns and full screen | Activities, Body-Stats, Events; columns also on the Dashboard |
 | Saved views | Tables › Saved views | Activities, Body-Stats, Events, Dashboard |
 | Chart types, legend, axes | Dashboard › Charts and the overview table | Body-Stats |
+| Photos, editing, what is kept of a picture | Garage › Photos | Bikes and gadgets, Your account |
 | Tags, activity types, event types | Settings › Tags and types | Activities, Garage, Events |
 | TSS, fitness, fatigue, form | TSS, fitness and form | Calendar week summary, Activities |
 
@@ -373,6 +375,7 @@ site are described by goal, not by button.
 | --- | --- | --- |
 | Overview | Overview | Bikes, gadgets, maintenance; picture opens the showroom, name opens the form; what the status words mean; the badge in the navigation. **Surprise:** a maintenance interval needs a bike or gadget first. |
 | Bikes and gadgets | Task | Add and edit, photo rules and retry, mounting from both sides, take out of service or delete. Showroom figures: age, distance, moving time, price. The preview card in the tables. **Surprise:** out of service keeps everything; deleting takes the bike off all its rides and events, and removes its photo and intervals. |
+| Photos | Task | The shared home for photos of bikes, gadgets and the profile: formats and limit, cropping, turning and the 4:3 lines, cropping again, the large view from showroom and form, replace and remove, who sees them. **Surprises:** the original is not kept and cannot be cropped again; location and camera data are removed. |
 | Maintenance | Task | Interval by distance, by days or both, log a service, due and due soon, inactive intervals. **Surprises:** only the latest service is kept, there is no service history; rides on the day of the service do not count towards the next one. |
 | How distance is counted | Explanation | Only rides that name the bike or gadget count. Example with a chain moved between two bikes. **Surprises:** mounting a gadget does not change earlier rides; there is no total per year. |
 
@@ -397,7 +400,7 @@ site are described by goal, not by button.
 
 | Page | Type | Covers |
 | --- | --- | --- |
-| Your account | Task | Name, language, password, dark mode, sign out. **Surprises:** a new password signs you out everywhere; you cannot delete your own account. |
+| Your account | Task | Name, profile picture, language, password, dark mode, sign out. **Surprises:** a new password signs you out everywhere; you cannot delete your own account. |
 | Tags and types | Task | Create, rename, colour, delete, restore the initial set. What happens to entries that used a deleted one. |
 | Manage users | Task | Add, edit, role, reset a password, delete a user. **Surprises:** a new account is German unless you choose English; you know the password you set; deleting a user deletes all their data; you cannot open other people's rides from here. |
 | Terms | Reference | Each term in one sentence, its German name in the app, a link to its page. |
@@ -545,7 +548,7 @@ images. A page that is not written yet stays out of the sidebar and is not
 linked: "This page is being written" costs trust.
 
 **State on 25 December 2026:** all 41 pages are written and describe the app after PR 363 and
-[PR 385](https://github.com/NRG-Drink/athlify/pull/385), with screenshots taken from that state.
+[PR 385](https://github.com/NRG-Drink/athlify/pull/385), with screenshots taken from that state. The Photos page followed on 26 December 2026.
 
 ## 13. Tooling and skills: review and suggestions
 

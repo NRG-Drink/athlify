@@ -5,4 +5,5 @@ public enum ImageOwnerKind
 {
     Bike,
     Gadget,
+    User,
 }

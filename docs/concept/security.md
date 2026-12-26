@@ -84,6 +84,8 @@ These are target security requirements.
   accepts ([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)).
   They are served with `Cache-Control: private, max-age=31536000, immutable` and
   `X-Content-Type-Options: nosniff`.
+- An avatar is readable by its user and by Administrators; no other photo of
+  another user is readable by anyone.
 - Rate limiting protects login and synchronization from abuse. For login, see
   the limit under [Authentication and authorization](#authentication-and-authorization).
 - CORS, XSS, CSRF and SQL injection protection must be addressed as
