@@ -39,6 +39,7 @@ dotnet run --project src/backend/Athlify.Api.Tests   # backend tests (TUnit; no 
 dotnet run --project src/backend/Athlify.Seed.Tests  # tests of the seed tool
 dotnet format src/backend/Athlify.slnx               # apply src/backend/.editorconfig
 scripts/test-e2e.sh   # end-to-end journeys; needs only Bash and Docker with Compose
+bash scripts/count-lines.sh                          # lines of code and docs in tracked files
 ```
 
 The C# code style is defined in `src/backend/.editorconfig`; the rules that
