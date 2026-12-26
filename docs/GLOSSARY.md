@@ -48,6 +48,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   thumbnail, card and full. A small image-only cookie lets the browser load it. See
   [`CONCEPT.md`](concept/CONCEPT.md#35-garage-bicycles-and-gadgets).
 
+**Avatar** — The optional profile picture of a user (German "Profilbild"), shown in the
+  user menu and the user list; without one the initials are shown. Visible to its user and to
+  Administrators. See [`CONCEPT.md`](concept/CONCEPT.md#38-settings-and-language).
+
 **Bike** — A bicycle in the Garage. "Bike" (German "Fahrrad") is the name in the app, the
   API (`Bike`, `bikes`), the database (`Bikes`) and the code; the former name
   "vehicle" is no longer used. Old links and saved views that still say `vehicle` keep working.

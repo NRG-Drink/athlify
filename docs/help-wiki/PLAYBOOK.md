@@ -145,7 +145,7 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Columns and full screen
 │  └─ Saved views
 ├─ Settings and account
-│  ├─ Your account                      profile, language, password, dark mode
+│  ├─ Your account                      profile and picture, language, password, dark mode
 │  ├─ Tags and types
 │  └─ Manage users                      badge "Administrator"
 ├─ Terms                                reference, with the German names
@@ -397,7 +397,7 @@ site are described by goal, not by button.
 
 | Page | Type | Covers |
 | --- | --- | --- |
-| Your account | Task | Name, language, password, dark mode, sign out. **Surprises:** a new password signs you out everywhere; you cannot delete your own account. |
+| Your account | Task | Name, profile picture, language, password, dark mode, sign out. **Surprises:** a new password signs you out everywhere; you cannot delete your own account. |
 | Tags and types | Task | Create, rename, colour, delete, restore the initial set. What happens to entries that used a deleted one. |
 | Manage users | Task | Add, edit, role, reset a password, delete a user. **Surprises:** a new account is German unless you choose English; you know the password you set; deleting a user deletes all their data; you cannot open other people's rides from here. |
 | Terms | Reference | Each term in one sentence, its German name in the app, a link to its page. |

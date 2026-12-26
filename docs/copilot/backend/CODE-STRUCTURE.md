@@ -71,9 +71,8 @@ their `XObjectType`.
 | `ImageEndpoints` | `Images/` | `GET /api/images/{imageId}` and `PUT`/`DELETE` per owner. |
 | `PhotoIdDataLoader` | `Images/` | Batches the `photoId` of bikes and gadgets. |
 
-`MapImageEndpoints()` maps every image route. A new kind of image (the avatar,
-[issue #348](https://github.com/NRG-Drink/athlify/issues/348)) needs an owner
-kind, its foreign key on `Image` and its routes, not new classes.
+`MapImageEndpoints()` maps every image route. A new kind of image needs an
+owner kind, its foreign key on `Image` and its routes, not new classes.
 
 ## File name suffixes
 

@@ -214,7 +214,10 @@ for a whole list, not one query per item). The calculation rules are in
 Photo bytes stay out of GraphQL. An authenticated user uploads them as a raw
 HTTP request body using the stable `uid` of the bicycle or gadget, not its Relay
 global `id`. Gadgets use the same routes under `/api/gadgets/{uid}/photo`.
-GraphQL gives the current `photoId` of each, or `null`.
+GraphQL gives the current `photoId` of each, or `null`. The signed-in user's own
+profile picture works the same way through `PUT` and `DELETE
+/api/users/me/avatar` and `User.avatarId`; an Administrator may also read the
+avatars of others, but no other photo.
 
 | Request | Behavior |
 |---|---|

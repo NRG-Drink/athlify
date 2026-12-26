@@ -147,14 +147,15 @@ src/backend/
     and time per list. The migration `LinkMountedGadgetsToActivities` linked
     each gadget to the activities it had inherited.
   - "Today" comes from `TimeProvider`.
-- `Image` is an owner-scoped record with a nullable unique `BikeId` or
-  `GadgetId` (exactly one, by check constraint) and one `ImageVariant` per size.
+- `Image` is an owner-scoped record with a nullable unique `BikeId`,
+  `GadgetId` or `AvatarUserId` (exactly one, by check constraint) and one `ImageVariant` per size.
   Bikes and gadgets expose only the batched `photoId`
   (`PhotoIdDataLoader`). `ImageProcessor` orients, resizes and encodes WebP,
   two images at a time; `ImageStore` replaces and removes; `ImageEndpoints`
   serves `PUT` and `DELETE` per owner and `GET /api/images/{imageId}`, which
   only the `ImageCookie` scheme may read. The limit is
-  `Images:MaxFileSizeBytes`. Owner and account deletion remove the image
+  `Images:MaxFileSizeBytes`. Avatars use `/api/users/me/avatar`; only they
+  may also be read by an Administrator. Owner and account deletion remove the image
   explicitly for InMemory test parity; PostgreSQL also cascades.
   `ImageUploadReader` (`Domain/Images/`) holds the shared body reading, size,
   type and image validation and the private image headers, so both endpoint

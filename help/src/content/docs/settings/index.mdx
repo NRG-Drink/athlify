@@ -1,6 +1,6 @@
 ---
 title: Your account
-description: Change your name, language and password, switch between dark and light mode, or sign out.
+description: Set a profile picture, change your name, language and password, switch between dark and light mode, or sign out.
 sidebar:
   label: Your account
   order: 1
@@ -8,10 +8,10 @@ sidebar:
 
 import Ui from '../../../components/Ui.astro'
 
-Your name, language and password are in the settings. Open the user icon at the top right
+Your name, profile picture, language and password are in the settings. Open the user icon at the top right
 and select <Ui k="nav.settings" />.
 
-![The settings with panels for the profile, the password, Wahoo, and tags and types](../../../assets/screenshots/settings.png)
+![The settings with panels for the profile, the profile picture, the password, Wahoo, and tags and types](../../../assets/screenshots/settings.png)
 
 ## Change your name or language
 
@@ -21,6 +21,17 @@ and select <Ui k="nav.settings" />.
 
 The language belongs to your account and applies on every device. You cannot change your
 username.
+
+## Set a profile picture
+
+1. Under <Ui k="settings.avatar.title" />, select <Ui k="settings.avatar.choose" /> and pick a
+   JPEG, PNG or WebP image of up to 20 MiB.
+2. Move and zoom the circle until the right part is selected, then select
+   <Ui k="photo.crop.apply" />.
+
+The picture appears in the menu at the top right. Without one, your initials are shown.
+Administrators see it in the user management; other users do not see it.
+<Ui k="settings.avatar.remove" /> deletes it.
 
 ## Change your password
 

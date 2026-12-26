@@ -198,6 +198,11 @@ tabs.
   and the edit dialog, so the dialog previews a photo as it will be shown; it
   falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
   the small photo on a gadget tile and in the bicycle pickers.
+- `components/photo/` holds what every photo shares: `StoredImage`,
+  `UserAvatar` (picture or initials), and `PhotoInput`, which checks a chosen
+  file and crops it in `PhotoCropDialog` (Ark UI image cropper, longest edge at
+  most 2560 px). The header avatar is refetched when `profileEvents` reports a
+  change.
 - A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does
