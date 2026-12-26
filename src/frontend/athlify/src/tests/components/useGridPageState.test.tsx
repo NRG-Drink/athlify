@@ -515,6 +515,43 @@ describe('undo of view actions', () => {
     expect(result.current.state.views.undo).toBeNull()
   })
 
+  it('colours a view without saving or dropping its unsaved changes', async () => {
+    const { result, server, rides } = await renderTwoViews()
+    await change(result)
+
+    await act(async () => {
+      await result.current.state.views.onRecolor(rides.id, 'RED')
+    })
+
+    expect(server.of('EVENTS')[1]).toMatchObject({ color: 'RED', data: { filters: { to: '' } } })
+    expect(result.current.state.views.isModified).toBe(true)
+  })
+
+  it('keeps the colour in a copy and when a delete is taken back', async () => {
+    const { result, server, rides } = await renderTwoViews()
+    const colorsOfRides = () =>
+      server
+        .of('EVENTS')
+        .filter(({ name }) => name.startsWith('Rides'))
+        .map(({ color }) => color)
+    await act(async () => {
+      await result.current.state.views.onRecolor(rides.id, 'RED')
+    })
+
+    await act(async () => {
+      await result.current.state.views.onCopy()
+    })
+    expect(colorsOfRides()).toEqual(['RED', 'RED'])
+
+    await act(async () => {
+      await result.current.state.views.onDelete()
+    })
+    expect(colorsOfRides()).toEqual(['RED'])
+    await undo(result)
+
+    expect(colorsOfRides()).toEqual(['RED', 'RED'])
+  })
+
   const names = (views: readonly { name: string }[]) => views.map(({ name }) => name)
 
   it('puts a deleted view back where it was', async () => {

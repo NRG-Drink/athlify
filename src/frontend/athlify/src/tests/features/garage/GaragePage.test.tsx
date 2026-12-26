@@ -387,6 +387,7 @@ describe('GaragePage', () => {
 
   it('does not request absent photos and retries a failed upload without recreating the bicycle', async () => {
     let saved = false
+    vi.mocked(getEquipmentPhoto).mockResolvedValue(null)
     vi.mocked(putEquipmentPhoto)
       .mockRejectedValueOnce(new Error('upload failed'))
       .mockResolvedValueOnce()
@@ -422,6 +423,7 @@ describe('GaragePage', () => {
 
     expect(await screen.findByText(/Fahrrad wurde gespeichert, aber das Foto/)).toBeVisible()
     expect(calls('useGarageMutationsCreateBikeMutation')).toHaveLength(1)
+    await waitFor(() => expect(getEquipmentPhoto).toHaveBeenCalled())
     await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
 
     expect(putEquipmentPhoto).toHaveBeenCalledTimes(2)

@@ -33,6 +33,17 @@ function sameDisplay(saved: DashboardViewExtra, shown: DashboardViewExtra) {
   return comparable(saved) === comparable(shown)
 }
 
+export function dashboardViewMatches(
+  view: DashboardViewData,
+  shown: DashboardViewData,
+  known?: KnownActivityIds,
+): boolean {
+  return pageViewMatches<DashboardViewFilters, DashboardViewExtra>(view, shown, {
+    normalizeFilters: (filters) => withoutDeletedIds(filters, known),
+    extraMatches: sameDisplay,
+  })
+}
+
 export function useDashboardViews(
   { viewFilters, sort, applyFilters, resetAll }: DashboardState & DashboardStateActions,
   { columns, extra, applyColumns, setExtra, reset: resetDisplay }: DashboardDisplay,
@@ -58,11 +69,7 @@ export function useDashboardViews(
   }, [resetAll, resetDisplay])
 
   const matches = useCallback(
-    (view: DashboardView) =>
-      pageViewMatches<DashboardViewFilters, DashboardViewExtra>(view, current, {
-        normalizeFilters: (filters) => withoutDeletedIds(filters, known),
-        extraMatches: sameDisplay,
-      }),
+    (view: DashboardView) => dashboardViewMatches(view, current, known),
     [current, known],
   )
 
