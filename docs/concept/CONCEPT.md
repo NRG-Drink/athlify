@@ -228,9 +228,11 @@ starts with the selected item.
 - separate maintenance-cycle records.
 
 Each bicycle has at most one replaceable photo.
-Before the upload the user crops it and can turn it in quarter turns. In the
-showroom, selecting the photo of a bicycle or gadget shows it over the whole
-screen.
+Before the upload the user crops it and can turn it in quarter turns, and can
+repeat this: before saving on the chosen file, afterwards on the stored copy,
+without what was cut off. In the
+showroom and in the edit dialog, selecting the photo of a bicycle or gadget shows
+it over the whole screen.
 The photo is optional, so a bicycle without one remains fully usable. Saving a
 bicycle and saving its photo are separate operations: if the photo cannot be
 saved, the Garage keeps the saved bicycle and offers a photo-only retry.
