@@ -1,5 +1,4 @@
 using Athlify.Api.Domain.Auth;
-using Athlify.Api.Domain.Images;
 using Athlify.Api.Hosting;
 
 namespace Athlify.Api.Tests.Hosting;
@@ -12,16 +11,14 @@ public sealed class ConfigurationOptionsTests
     public async Task DefaultsKeepTheValuesThatWereHardCoded()
     {
         var graphQl = new GraphQlOptions();
-        var photos = new ImageOptions();
         var auth = new AuthOptions();
 
         await Assert.That(graphQl.DefaultPageSize).IsEqualTo(100);
         await Assert.That(graphQl.MaxPageSize).IsEqualTo(200);
         await Assert.That(graphQl.MaxFieldCost).IsEqualTo(10_000_000d);
         await Assert.That(graphQl.MaxTypeCost).IsEqualTo(10_000_000d);
-        await Assert.That(photos.MaxFileSizeBytes).IsEqualTo(20 * 1024 * 1024);
         await Assert.That(auth.EffectiveRefreshCookieName).IsEqualTo("refreshToken");
-        await Assert.That(graphQl.IsValid() && photos.IsValid() && auth.IsValid()).IsTrue();
+        await Assert.That(graphQl.IsValid() && auth.IsValid()).IsTrue();
     }
 
     [Test]
@@ -40,14 +37,6 @@ public sealed class ConfigurationOptionsTests
         };
 
         await Assert.That(options.IsValid()).IsFalse();
-    }
-
-    [Test]
-    [Arguments(0)]
-    [Arguments(-5)]
-    public async Task PhotoLimitMustBePositive(int bytes)
-    {
-        await Assert.That(new ImageOptions { MaxFileSizeBytes = bytes }.IsValid()).IsFalse();
     }
 
     [Test]

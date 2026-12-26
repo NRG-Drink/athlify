@@ -229,8 +229,9 @@ avatars of others, but no other photo.
 ([ADR-036](../copilot/adr/ADR-036-image-reads-use-an-image-cookie.md)); the other
 routes accept only the access token.
 
-Uploads accept JPEG, PNG or WebP up to 20 MiB (configurable, see
-[Operational settings](../CONFIGURATION.md#operational-settings)). The server checks the declared
+The app lets the user choose a JPEG, PNG or WebP file of up to 50 MiB and resizes
+it before the upload. Uploads are accepted up to 20 MiB. Both limits are fixed.
+The server checks the declared
 type against the decoded image format, rejects malformed image data, and caps
 dimensions at 10,000 per side, 64 million pixels for JPEG and 16 million for PNG
 and WebP. Stable failures are JSON `{ "code": "…" }` responses:

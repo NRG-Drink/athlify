@@ -153,8 +153,8 @@ src/backend/
   (`PhotoIdDataLoader`). `ImageProcessor` orients, resizes and encodes WebP,
   two images at a time; `ImageStore` replaces and removes; `ImageEndpoints`
   serves `PUT` and `DELETE` per owner and `GET /api/images/{imageId}`, which
-  only the `ImageCookie` scheme may read. The limit is
-  `Images:MaxFileSizeBytes`. Avatars use `/api/users/me/avatar`; only they
+  only the `ImageCookie` scheme may read. An upload may
+  have at most 20 MiB, a fixed limit. Avatars use `/api/users/me/avatar`; only they
   may also be read by an Administrator. Owner and account deletion remove the image
   explicitly for InMemory test parity; PostgreSQL also cascades.
   `ImageUploadReader` (`Domain/Images/`) holds the shared body reading, size,

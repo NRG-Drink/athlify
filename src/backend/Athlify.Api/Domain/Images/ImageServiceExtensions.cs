@@ -7,12 +7,6 @@ public static class ImageServiceExtensions
 {
     public static IServiceCollection AddImages(this IServiceCollection services)
     {
-        services
-            .AddOptions<ImageOptions>()
-            .BindConfiguration(ImageOptions.SectionName)
-            .Validate(options => options.IsValid(), "Images: MaxFileSizeBytes must be greater than 0.")
-            .ValidateOnStart();
-
         return services
             .AddSingleton<ImageUploadReader>()
             .AddSingleton<ImageProcessor>()

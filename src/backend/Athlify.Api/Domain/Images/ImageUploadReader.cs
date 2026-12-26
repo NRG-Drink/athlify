@@ -1,23 +1,22 @@
-using Microsoft.Extensions.Options;
 using SkiaSharp;
 using System.Net.Http.Headers;
 
 namespace Athlify.Api.Domain.Images;
 
 /// <summary>Reads the image body of an upload and checks it without decoding the pixels.</summary>
-public sealed class ImageUploadReader(IOptions<ImageOptions> options)
+public sealed class ImageUploadReader
 {
+    /// <summary>Largest accepted upload; the app resizes a photo before it sends it.</summary>
+    private const int MaxFileSizeBytes = 20 * 1024 * 1024;
     private const long MaxJpegPixelCount = 64_000_000;
     private const long MaxOtherPixelCount = 16_000_000;
     private const int MaxDimension = 10_000;
-
-    private readonly int _maxFileSizeBytes = options.Value.MaxFileSizeBytes;
 
     public async Task<(ImageUpload? Image, IResult? Error)> ReadAsync(
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        if (request.ContentLength > _maxFileSizeBytes)
+        if (request.ContentLength > MaxFileSizeBytes)
         {
             return (null, Error(StatusCodes.Status413PayloadTooLarge, "PHOTO_TOO_LARGE"));
         }
@@ -68,7 +67,7 @@ public sealed class ImageUploadReader(IOptions<ImageOptions> options)
                 return (buffer.ToArray(), false);
             }
 
-            if (buffer.Length + read > _maxFileSizeBytes)
+            if (buffer.Length + read > MaxFileSizeBytes)
             {
                 return ([], true);
             }
