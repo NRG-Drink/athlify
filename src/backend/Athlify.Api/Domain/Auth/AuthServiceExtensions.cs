@@ -30,6 +30,16 @@ public static class AuthServiceExtensions
             .AddOptions<PasswordPolicyOptions>()
             .BindConfiguration(PasswordPolicyOptions.SectionName)
             .ValidateDataAnnotations()
+            .Validate(
+                policy => policy.MaxLength >= policy.MinLength,
+                "PasswordPolicy: MinLength must not exceed MaxLength.")
+            .ValidateOnStart();
+        services
+            .AddOptions<AuthOptions>()
+            .BindConfiguration(AuthOptions.SectionName)
+            .Validate(
+                options => options.IsValid(),
+                "Auth: RefreshCookieName may contain only letters, digits and the characters !#$%&'*+-.^_`|~.")
             .ValidateOnStart();
         services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

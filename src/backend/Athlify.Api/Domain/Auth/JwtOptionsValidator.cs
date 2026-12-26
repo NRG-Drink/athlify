@@ -16,8 +16,19 @@ public sealed class JwtOptionsValidator : IValidateOptions<JwtOptions>
             ? Fail($"is shorter than {MinSigningKeyBytes} bytes")
             : signingKey == new JwtOptions().SigningKey
             ? Fail("is still the default key")
-            : ValidateOptionsResult.Success;
+            : HasValidSettings(options)
+            ? ValidateOptionsResult.Success
+            : ValidateOptionsResult.Fail(
+                "Jwt: Issuer and Audience must not be empty, LifetimeMinutes and RefreshTokenLifetimeDays must be " +
+                "greater than 0 and ClockSkewSeconds must not be negative.");
     }
+
+    private static bool HasValidSettings(JwtOptions options)
+        => !string.IsNullOrWhiteSpace(options.Issuer)
+            && !string.IsNullOrWhiteSpace(options.Audience)
+            && options.LifetimeMinutes > 0
+            && options.RefreshTokenLifetimeDays > 0
+            && options.ClockSkewSeconds >= 0;
 
     private static ValidateOptionsResult Fail(string problem)
         => ValidateOptionsResult.Fail(

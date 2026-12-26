@@ -16,7 +16,7 @@ public sealed class AuthServerErrorTests(AuthApiTestFixture<MiscTestFactory> fix
     private const string HideUsers = "ALTER TABLE Users RENAME TO UsersUnavailable";
     private const string HideRefreshTokens = "ALTER TABLE RefreshTokens RENAME TO RefreshTokensUnavailable";
 
-    private static readonly string RefreshCookie = $"{new CookieService().RefreshTokenCookieName}=some-token";
+    private static readonly string RefreshCookie = $"{AuthOptions.DefaultRefreshCookieName}=some-token";
 
     [Test]
     public async Task ALoginServerErrorIsAProblemResponseWithoutDetails()

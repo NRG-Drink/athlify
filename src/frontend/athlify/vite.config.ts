@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 // The fallback must be the API (5095, see launchSettings.json), never this dev server's
 // own port: a proxy that targets itself never answers, so /auth/refresh spins forever.
 const injectedApiOrigin = process.env['services__cs-api__http__0']
-const apiOrigin = injectedApiOrigin ?? 'http://localhost:5095'
+const apiOrigin = injectedApiOrigin ?? process.env['VITE_DEV_API_ORIGIN'] ?? 'http://localhost:5095'
 if (injectedApiOrigin === undefined) {
   console.warn(`[vite] services__cs-api__http__0 is not set; proxying /auth and /graphql to ${apiOrigin}. Start through the AppHost to use the injected API endpoint.`)
 }

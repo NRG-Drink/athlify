@@ -160,6 +160,8 @@ Use `http://localhost`. Any other address, including a phone on the same
 network, needs HTTPS in front of the application, or the sign-in is lost on
 reload. The steps were tested with a Chromium-based browser. Stop with
 `docker compose down`; the data stays in a Docker volume.
+The help pages on [running your own server](https://nrg-drink.github.io/athlify/host/)
+cover the published image with HTTPS;
 [Configuration](docs/CONFIGURATION.md#docker-compose-deployment) covers
 upgrades, backups and the optional Wahoo key.
 

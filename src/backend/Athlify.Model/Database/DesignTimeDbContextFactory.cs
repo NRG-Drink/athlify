@@ -8,10 +8,14 @@ namespace Athlify.Model.Database;
 /// <summary>Context factory for <c>dotnet ef</c>.</summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AthlifyDbContext>
 {
+    private const string ConnectionStringVariable = "ConnectionStrings__postgres-db";
+    private const string DefaultConnectionString = "Host=localhost;Database=athlify_design_time";
+
     public AthlifyDbContext CreateDbContext(string[] args)
     {
+        var connectionString = Environment.GetEnvironmentVariable(ConnectionStringVariable);
         var options = new DbContextOptionsBuilder<AthlifyDbContext>()
-            .UseNpgsql("Host=localhost;Database=athlify_design_time")
+            .UseNpgsql(string.IsNullOrWhiteSpace(connectionString) ? DefaultConnectionString : connectionString)
             .Options;
         return new AthlifyDbContext(options, new NoCurrentUser());
     }

@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Options;
+
 namespace Athlify.Api.Domain.Auth;
 
-public sealed class CookieService
+public sealed class CookieService(IOptions<AuthOptions> options)
 {
     public string CookiePath { get; } = "/auth";
-    public string RefreshTokenCookieName { get; } = "refreshToken";
+    public string RefreshTokenCookieName { get; } = options.Value.EffectiveRefreshCookieName;
 
     public string? GetRefreshTokenCookie(HttpContext http)
         => http.Request.Cookies.TryGetValue(RefreshTokenCookieName, out var rt)

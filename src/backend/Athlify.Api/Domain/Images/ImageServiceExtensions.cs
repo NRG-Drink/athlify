@@ -3,10 +3,18 @@ namespace Athlify.Api.Domain.Images;
 public static class ImageServiceExtensions
 {
     public static IServiceCollection AddImages(this IServiceCollection services)
-        => services
+    {
+        services
+            .AddOptions<VehiclePhotoOptions>()
+            .BindConfiguration(VehiclePhotoOptions.SectionName)
+            .Validate(options => options.IsValid(), "VehiclePhotos: MaxFileSizeBytes must be greater than 0.")
+            .ValidateOnStart();
+
+        return services
             .AddSingleton<ImageUploadReader>()
             .AddSingleton<BikePhotoEndpoints>()
             .AddSingleton<GadgetPhotoEndpoints>();
+    }
 
     public static IEndpointRouteBuilder MapImageEndpoints(this IEndpointRouteBuilder endpoints)
     {

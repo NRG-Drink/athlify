@@ -11,7 +11,7 @@ public partial class Program
         builder.AddAthlifyDatabase();
         builder.Services
             .AddErrorHandling()
-            .AddAthlifyGraphQL()
+            .AddAthlifyGraphQL(builder.Configuration)
             .AddFrontendDevCors()
             .AddDomainServices();
 

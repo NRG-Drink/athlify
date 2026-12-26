@@ -15,7 +15,7 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
 
     public static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     public static readonly IHashService HashService = new TestHashService();
-    public static readonly CookieService CookieService = new CookieService();
+    public static readonly CookieService CookieService = new CookieService(Microsoft.Extensions.Options.Options.Create(new AuthOptions()));
 
     protected async Task<HttpResponseMessage> LogoutAsync(string? refreshCookie)
     {

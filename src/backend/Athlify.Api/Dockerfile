@@ -7,6 +7,12 @@ COPY src/frontend/athlify/package.json src/frontend/athlify/package-lock.json ./
 RUN npm ci
 
 COPY src/frontend/athlify/ .
+ARG VITE_REQUEST_TIMEOUT_MS=15000
+ARG VITE_GRID_PAGE_SIZE=100
+ARG VITE_CHART_PAGE_SIZE=200
+ENV VITE_REQUEST_TIMEOUT_MS=$VITE_REQUEST_TIMEOUT_MS \
+    VITE_GRID_PAGE_SIZE=$VITE_GRID_PAGE_SIZE \
+    VITE_CHART_PAGE_SIZE=$VITE_CHART_PAGE_SIZE
 RUN npm run relay && npm run build
 
 

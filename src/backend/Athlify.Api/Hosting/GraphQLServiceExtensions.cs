@@ -11,14 +11,21 @@ public static class GraphQLServiceExtensions
     /// <summary>Long enough for a first Wahoo synchronization.</summary>
     private static readonly TimeSpan ExecutionTimeout = TimeSpan.FromMinutes(2);
 
-    private const int DefaultPageSize = 100;
-    private const int MaxPageSize = 200;
-
-    /// <summary>Raised from 1000: a filtered page of 200 activities costs about 6600.</summary>
-    private const double MaxCost = 10_000_000;
-
-    public static IServiceCollection AddAthlifyGraphQL(this IServiceCollection services)
+    public static IServiceCollection AddAthlifyGraphQL(this IServiceCollection services, IConfiguration configuration)
     {
+        var section = configuration.GetSection(GraphQlOptions.SectionName);
+        var limits = section.Get<GraphQlOptions>() ?? new GraphQlOptions();
+        if (!limits.IsValid())
+        {
+            throw new InvalidOperationException(GraphQlOptions.InvalidMessage);
+        }
+
+        services
+            .AddOptions<GraphQlOptions>()
+            .BindConfiguration(GraphQlOptions.SectionName)
+            .Validate(options => options.IsValid(), GraphQlOptions.InvalidMessage)
+            .ValidateOnStart();
+
         services
             .AddGraphQLServer()
             .AddAuthorization()
@@ -39,14 +46,14 @@ public static class GraphQLServiceExtensions
             .ModifyRequestOptions(options => options.ExecutionTimeout = ExecutionTimeout)
             .ModifyPagingOptions(options =>
             {
-                options.DefaultPageSize = DefaultPageSize;
-                options.MaxPageSize = MaxPageSize;
+                options.DefaultPageSize = limits.DefaultPageSize;
+                options.MaxPageSize = limits.MaxPageSize;
                 options.IncludeTotalCount = true;
             })
             .ModifyCostOptions(options =>
             {
-                options.MaxFieldCost = MaxCost;
-                options.MaxTypeCost = MaxCost;
+                options.MaxFieldCost = limits.MaxFieldCost;
+                options.MaxTypeCost = limits.MaxTypeCost;
             });
 
         return services;

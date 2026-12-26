@@ -4,9 +4,9 @@ import { AuthorizationError } from '../auth/errors'
 import { authEvents } from '../auth/events'
 import { refreshAccessToken } from '../auth/refresh'
 import { tokenStore } from '../auth/tokenStore'
+import { REQUEST_TIMEOUT_MS } from '../lib/buildConfig'
 
 const TOKEN_EXPIRY_SKEW_MS = 30_000
-const REQUEST_TIMEOUT_MS = 15_000
 
 async function ensureAccessToken(): Promise<string | null> {
   const token = tokenStore.get()
