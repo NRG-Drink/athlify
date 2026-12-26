@@ -1,4 +1,4 @@
 namespace Athlify.Api.Domain.Images;
 
-/// <summary>A validated image body: its content type and its bytes.</summary>
-public sealed record ImageUpload(string ContentType, byte[] Data);
+/// <summary>A checked image body that is not decoded yet.</summary>
+public sealed record ImageUpload(byte[] Data);

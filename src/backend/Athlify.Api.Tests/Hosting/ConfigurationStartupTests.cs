@@ -11,7 +11,7 @@ public sealed class ConfigurationStartupTests
     [Test]
     [Arguments("GraphQl:MaxPageSize", "0", "GraphQl")]
     [Arguments("GraphQl:DefaultPageSize", "500", "GraphQl")]
-    [Arguments("VehiclePhotos:MaxFileSizeBytes", "0", "VehiclePhotos")]
+    [Arguments("Images:MaxFileSizeBytes", "0", "Images")]
     [Arguments("Auth:RefreshCookieName", "bad name", "Auth")]
     [Arguments("PasswordPolicy:MinLength", "300", "PasswordPolicy")]
     [Arguments("Jwt:LifetimeMinutes", "0", "Jwt")]
@@ -38,7 +38,7 @@ public sealed class ConfigurationStartupTests
                 {
                     ["GraphQl:MaxPageSize"] = "50",
                     ["GraphQl:DefaultPageSize"] = "10",
-                    ["VehiclePhotos:MaxFileSizeBytes"] = "1048576",
+                    ["Images:MaxFileSizeBytes"] = "1048576",
                     ["Auth:RefreshCookieName"] = "",
                 })));
 

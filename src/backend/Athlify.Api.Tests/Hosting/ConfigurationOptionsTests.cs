@@ -12,14 +12,14 @@ public sealed class ConfigurationOptionsTests
     public async Task DefaultsKeepTheValuesThatWereHardCoded()
     {
         var graphQl = new GraphQlOptions();
-        var photos = new VehiclePhotoOptions();
+        var photos = new ImageOptions();
         var auth = new AuthOptions();
 
         await Assert.That(graphQl.DefaultPageSize).IsEqualTo(100);
         await Assert.That(graphQl.MaxPageSize).IsEqualTo(200);
         await Assert.That(graphQl.MaxFieldCost).IsEqualTo(10_000_000d);
         await Assert.That(graphQl.MaxTypeCost).IsEqualTo(10_000_000d);
-        await Assert.That(photos.MaxFileSizeBytes).IsEqualTo(5 * 1024 * 1024);
+        await Assert.That(photos.MaxFileSizeBytes).IsEqualTo(20 * 1024 * 1024);
         await Assert.That(auth.EffectiveRefreshCookieName).IsEqualTo("refreshToken");
         await Assert.That(graphQl.IsValid() && photos.IsValid() && auth.IsValid()).IsTrue();
     }
@@ -47,7 +47,7 @@ public sealed class ConfigurationOptionsTests
     [Arguments(-5)]
     public async Task PhotoLimitMustBePositive(int bytes)
     {
-        await Assert.That(new VehiclePhotoOptions { MaxFileSizeBytes = bytes }.IsValid()).IsFalse();
+        await Assert.That(new ImageOptions { MaxFileSizeBytes = bytes }.IsValid()).IsFalse();
     }
 
     [Test]

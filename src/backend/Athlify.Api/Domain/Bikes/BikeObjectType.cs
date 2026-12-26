@@ -30,9 +30,9 @@ public static partial class BikeObjectType
         CancellationToken cancellationToken)
         => (int)Math.Min((await totals.LoadRequiredAsync(EquipmentKey.Of(bike), cancellationToken)).Time, int.MaxValue);
 
-    public static Task<bool> GetHasPhotoAsync(
+    public static Task<Guid?> GetPhotoIdAsync(
         [Parent(requires: nameof(Bike.Id))] Bike bike,
-        BikePhotoPresenceDataLoader photos,
+        PhotoIdDataLoader photos,
         CancellationToken cancellationToken)
-        => photos.LoadRequiredAsync(bike.Id, cancellationToken);
+        => photos.LoadAsync(new ImageOwner(ImageOwnerKind.Bike, bike.Id), cancellationToken);
 }
