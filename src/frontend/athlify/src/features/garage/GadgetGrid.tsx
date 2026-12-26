@@ -28,7 +28,7 @@ const gridFragment = graphql`
         node {
           ...garageEquipmentFields_item
           uid
-          hasPhoto
+          photoId
           totalDistance
           totalTime
           bikes {
@@ -45,13 +45,12 @@ const gridFragment = graphql`
 
 interface GadgetGridProps {
   query: GadgetGrid_query$key
-  photoVersion: number
   onOpen: (item: Gadget) => void
   onEdit: (item: Gadget) => void
   onLoaded: (count: number) => void
 }
 
-export function GadgetGrid({ query, photoVersion, onOpen, onEdit, onLoaded }: GadgetGridProps) {
+export function GadgetGrid({ query, onOpen, onEdit, onLoaded }: GadgetGridProps) {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
   const { data, loadNext, hasNext, isLoadingNext } = usePaginationFragment<
@@ -77,7 +76,7 @@ export function GadgetGrid({ query, photoVersion, onOpen, onEdit, onLoaded }: Ga
 
   return (
     <Box ref={box} position="relative" maxH="16.5rem" overflowY="auto">
-      <GadgetTileList items={items} photoVersion={photoVersion} onOpen={onOpen} onEdit={onEdit} />
+      <GadgetTileList items={items} onOpen={onOpen} onEdit={onEdit} />
       <Box ref={end} h="1px" />
       {isLoadingNext && (
         <Flex role="status" justify="center" align="center" gap="2" py="2">

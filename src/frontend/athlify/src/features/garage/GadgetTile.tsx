@@ -9,12 +9,11 @@ import type { Gadget } from './garageTypes'
 
 interface GadgetTileProps {
   gadget: Gadget
-  photoVersion: number
   onOpen: () => void
   onEdit: () => void
 }
 
-export function GadgetTile({ gadget, photoVersion, onOpen, onEdit }: GadgetTileProps) {
+export function GadgetTile({ gadget, onOpen, onEdit }: GadgetTileProps) {
   const { t } = useTranslation()
   const name = equipmentLabel(gadget)
   const subtitle = [
@@ -45,22 +44,16 @@ export function GadgetTile({ gadget, photoVersion, onOpen, onEdit }: GadgetTileP
           display="grid"
           placeItems="center"
           flexShrink="0"
-          w={gadget.hasPhoto ? '4.5rem' : '10'}
-          m={gadget.hasPhoto ? '1.5' : '2'}
-          ms={gadget.hasPhoto ? '2' : undefined}
+          w={gadget.photoId ? '4.5rem' : '10'}
+          m={gadget.photoId ? '1.5' : '2'}
+          ms={gadget.photoId ? '2' : undefined}
           me="0"
           cursor="pointer"
           color="fg.muted"
           borderRadius="l2"
           _hover={{ bg: 'bg.subtle', color: 'fg' }}
         >
-          <EquipmentThumbnail
-            kind="gadget"
-            fill
-            uid={gadget.uid}
-            hasPhoto={gadget.hasPhoto}
-            photoVersion={photoVersion}
-          />
+          <EquipmentThumbnail kind="gadget" fill photoId={gadget.photoId} />
         </chakra.button>
       </Tooltip>
       <Tooltip content={t('garage.actions.edit')} openDelay={300}>

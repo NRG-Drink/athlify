@@ -49,11 +49,12 @@ public sealed class BikeCrud(EquipmentValidation validation) : EquipmentCrud<Bik
         }
 
         existing.Gadgets.Clear();
-        var photo = await db.BikePhotos
-            .SingleOrDefaultAsync(existingPhoto => existingPhoto.BikeId == existing.Id, cancellationToken);
+        var photo = await db.Images
+            .Include(image => image.Variants)
+            .SingleOrDefaultAsync(image => image.BikeId == existing.Id, cancellationToken);
         if (photo is not null)
         {
-            db.BikePhotos.Remove(photo);
+            db.Images.Remove(photo);
         }
     }
 }

@@ -12,7 +12,6 @@ interface GarageBikesProps {
   retired: readonly Bike[]
   /** The gadgets in use. */
   gadgets: readonly Gadget[]
-  photoVersion: number
   showRetired: boolean
   onToggleRetired: () => void
   /** The server has more bikes than the page loaded. */
@@ -27,7 +26,6 @@ export function GarageBikes({
   active,
   retired,
   gadgets,
-  photoVersion,
   showRetired,
   onToggleRetired,
   hasMore,
@@ -55,13 +53,7 @@ export function GarageBikes({
     >
       <Stack gap="3">
         {items.length > 0 ? (
-          <BikeRow
-            items={items}
-            gadgets={gadgets}
-            photoVersion={photoVersion}
-            onOpen={onOpen}
-            onEdit={onEdit}
-          />
+          <BikeRow items={items} gadgets={gadgets} onOpen={onOpen} onEdit={onEdit} />
         ) : showRetired ? (
           <Text color="fg.muted">{t('garage.bicycles.noneRetired')}</Text>
         ) : (

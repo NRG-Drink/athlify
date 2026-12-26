@@ -61,7 +61,7 @@ const pageQuery = graphql`
       nodes {
         id
         uid
-        hasPhoto
+        photoId
         brand
         model
         nickname
@@ -71,7 +71,7 @@ const pageQuery = graphql`
       nodes {
         id
         uid
-        hasPhoto
+        photoId
         brand
         model
         nickname

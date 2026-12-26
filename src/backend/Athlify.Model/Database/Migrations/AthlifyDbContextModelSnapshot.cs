@@ -17,7 +17,7 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225160946_AddActivityTypeColor";
+    public override string LastMigrationId => "20261226150227_AddImages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -350,30 +350,6 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Bikes");
             });
 
-        modelBuilder.Entity("Athlify.Model.Bikes.BikePhoto", b =>
-            {
-                b.Property<int>("BikeId")
-                    .HasColumnType("integer");
-
-                b.Property<string>("ContentType")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("character varying(32)");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("bytea");
-
-                b.Property<int>("UserId")
-                    .HasColumnType("integer");
-
-                b.HasKey("BikeId");
-
-                b.HasIndex("UserId");
-
-                b.ToTable("BikePhotos");
-            });
-
         modelBuilder.Entity("Athlify.Model.Bikes.MaintenanceCycle", b =>
             {
                 var id = b.Property<int>("Id")
@@ -664,15 +640,59 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Gadgets");
             });
 
-        modelBuilder.Entity("Athlify.Model.Gadgets.GadgetPhoto", b =>
+        modelBuilder.Entity("Athlify.Model.Images.Image", b =>
             {
-                b.Property<int>("GadgetId")
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("integer");
 
-                b.Property<string>("ContentType")
-                    .IsRequired()
-                    .HasMaxLength(32)
-                    .HasColumnType("character varying(32)");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int?>("BikeId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("GadgetId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("ModifiedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("Uid")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BikeId")
+                    .IsUnique();
+
+                b.HasIndex("GadgetId")
+                    .IsUnique();
+
+                b.HasIndex("Uid")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Images", t =>
+                    {
+                        t.HasCheckConstraint("CK_Images_OneOwner", "(\"BikeId\" IS NULL) <> (\"GadgetId\" IS NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Athlify.Model.Images.ImageVariant", b =>
+            {
+                b.Property<int>("ImageId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Size")
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
 
                 b.Property<byte[]>("Data")
                     .IsRequired()
@@ -681,11 +701,9 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("UserId")
                     .HasColumnType("integer");
 
-                b.HasKey("GadgetId");
+                b.HasKey("ImageId", "Size");
 
-                b.HasIndex("UserId");
-
-                b.ToTable("GadgetPhotos");
+                b.ToTable("ImageVariants");
             });
 
         modelBuilder.Entity("Athlify.Model.SavedViews.SavedView", b =>
@@ -1133,21 +1151,6 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Athlify.Model.Bikes.BikePhoto", b =>
-            {
-                b.HasOne("Athlify.Model.Bikes.Bike", null)
-                    .WithOne()
-                    .HasForeignKey("Athlify.Model.Bikes.BikePhoto", "BikeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Athlify.Model.Users.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("Athlify.Model.Bikes.MaintenanceCycle", b =>
             {
                 b.HasOne("Athlify.Model.Bikes.Bike", "Bike")
@@ -1228,17 +1231,30 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Athlify.Model.Gadgets.GadgetPhoto", b =>
+        modelBuilder.Entity("Athlify.Model.Images.Image", b =>
             {
+                b.HasOne("Athlify.Model.Bikes.Bike", null)
+                    .WithOne()
+                    .HasForeignKey("Athlify.Model.Images.Image", "BikeId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
                 b.HasOne("Athlify.Model.Gadgets.Gadget", null)
                     .WithOne()
-                    .HasForeignKey("Athlify.Model.Gadgets.GadgetPhoto", "GadgetId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("Athlify.Model.Images.Image", "GadgetId")
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 b.HasOne("Athlify.Model.Users.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Athlify.Model.Images.ImageVariant", b =>
+            {
+                b.HasOne("Athlify.Model.Images.Image", null)
+                    .WithMany("Variants")
+                    .HasForeignKey("ImageId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -1377,6 +1393,11 @@ partial class AthlifyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Events");
 
                 b.Navigation("MaintenanceCycles");
+            });
+
+        modelBuilder.Entity("Athlify.Model.Images.Image", b =>
+            {
+                b.Navigation("Variants");
             });
 
         modelBuilder.Entity("Athlify.Model.Users.User", b =>

@@ -46,11 +46,10 @@ connection).
   least two original activities; see [Activity merges](#activity-merges).
 - **Bike**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
-- **BikePhoto**: optional primary image for one bike. This owner-scoped
-  persistence record contains the image bytes and content type; it is not a
-  GraphQL entity.
-- **GadgetPhoto**: optional primary image for one gadget, stored like a
-  BikePhoto (owner-scoped, image bytes and content type, not a GraphQL entity).
+- **Image**: the optional primary photo of one bike or gadget. It belongs to
+  exactly one of them and to the same user; it is not a GraphQL entity.
+- **ImageVariant**: the WebP bytes of one size (`Thumb`, `Card`, `Full`) of an
+  Image.
 - **Gadget**: brand, model, nickname, purchase date, tags, description,
   deactivation date, price and source.
 - **Equipment**: the API treats bikes and gadgets alike through the GraphQL
@@ -201,8 +200,7 @@ persistence details; the API exposes them as list fields such as
 erDiagram
     USER ||--o{ ACTIVITY : owns
     USER ||--o{ BIKE : owns
-    USER ||--o{ BIKE_PHOTO : owns
-    USER ||--o{ GADGET_PHOTO : owns
+    USER ||--o{ IMAGE : owns
     USER ||--o{ GADGET : owns
     USER ||--o{ BODY_STATS : records
     USER ||--o{ EVENT : records
@@ -218,8 +216,9 @@ erDiagram
     USER ||--o{ SAVED_VIEW : saves
 
     BIKE |o--o{ ACTIVITY : "used for"
-    BIKE ||--o| BIKE_PHOTO : "has primary photo"
-    GADGET ||--o| GADGET_PHOTO : "has primary photo"
+    BIKE ||--o| IMAGE : "has primary photo"
+    GADGET ||--o| IMAGE : "has primary photo"
+    IMAGE ||--|{ IMAGE_VARIANT : "stored as"
     ACTIVITY |o--o{ ACTIVITY : "merges originals"
     ACTIVITY ||--o{ ACTIVITY_GADGET : uses
     GADGET ||--o{ ACTIVITY_GADGET : "used in"
@@ -327,16 +326,17 @@ erDiagram
         datetime createdAt
         datetime modifiedAt
     }
-    BIKE_PHOTO {
-        int bikeId PK, FK
+    IMAGE {
+        int id PK
+        uuid uid UK
         int userId FK
-        string contentType
-        bytes data
+        int bikeId FK, UK "nullable"
+        int gadgetId FK, UK "nullable"
     }
-    GADGET_PHOTO {
-        int gadgetId PK, FK
-        int userId FK
-        string contentType
+    IMAGE_VARIANT {
+        int imageId PK, FK
+        enum size PK "Thumb, Card, Full"
+        int userId
         bytes data
     }
     GADGET {
@@ -486,8 +486,8 @@ Rules that the diagram cannot express:
     100 views of a user, and `data` is a JSON object of at most 32 KB. A
     save or rename through an update changes a view by id and never creates
     another one; a name another view of the page has is refused (`NAME_TAKEN`).
-12. A bike photo is unique per bike and a gadget photo unique per gadget; each
-    has the same owner as its bike or gadget.
+12. An image belongs to exactly one bike or gadget, each has at most one, and
+    the image has the same owner.
 
 ## Delete behavior
 

@@ -39,7 +39,7 @@ services:
       GraphQl__MaxPageSize: ${GRAPHQL_MAX_PAGE_SIZE:-200}
       GraphQl__MaxFieldCost: ${GRAPHQL_MAX_FIELD_COST:-10000000}
       GraphQl__MaxTypeCost: ${GRAPHQL_MAX_TYPE_COST:-10000000}
-      VehiclePhotos__MaxFileSizeBytes: ${VEHICLE_PHOTO_MAX_BYTES:-5242880}
+      Images__MaxFileSizeBytes: ${IMAGE_MAX_BYTES:-20971520}
       Auth__RefreshCookieName: ${REFRESH_COOKIE_NAME:-refreshToken}
       PasswordPolicy__MinLength: ${PASSWORD_MIN_LENGTH:-8}
       PasswordPolicy__MaxLength: ${PASSWORD_MAX_LENGTH:-200}

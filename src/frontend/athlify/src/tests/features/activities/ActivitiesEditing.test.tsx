@@ -56,7 +56,7 @@ const canyon = {
   __typename: 'Bike',
   id: 'bike-1',
   uid: 'bike-uid-1',
-  hasPhoto: false,
+  photoId: null,
   brand: 'Canyon',
   model: 'Grail',
   nickname: null,
@@ -601,7 +601,7 @@ describe('ActivitiesPage editing', () => {
                     brand: 'Canyon',
                     model: 'Grail',
                     nickname: null,
-                    hasPhoto: false,
+                    photoId: null,
                     maintenanceCycles: [
                       {
                         id: 'cycle-1',

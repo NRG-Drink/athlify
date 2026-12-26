@@ -188,16 +188,16 @@ tabs.
   `ActivityEditDialog` and the bicycle cell of the Activities table
   (`activityCellEdit`) apply it. The Activities and calendar page queries load
   each gadget's `purchaseDate`, `deactivationDate` and `bikes` for it.
-- The query selects `Bike.hasPhoto` and `Gadget.hasPhoto`, never photo bytes.
-  `equipmentPhotoApi` takes the kind (`bike` or `gadget`) and uses authenticated
-  HTTP at `/api/bikes/{uid}/photo` or `/api/gadgets/{uid}/photo`, with the stable
-  UID. The client loads binary responses through revocable Blob URLs,
-  aborts stale reads and uses a fallback when a photo is absent or unavailable.
+- The query selects `Bike.photoId` and `Gadget.photoId`, never photo bytes.
+  `equipmentPhotoApi` uploads and removes through
+  `/api/bikes/{uid}/photo` or `/api/gadgets/{uid}/photo` with the bearer token.
+  `StoredImage` shows `/api/images/{photoId}` in a plain lazy `<img>` with a
+  `srcSet` of the stored sizes; the image cookie authenticates it. A failed load
+  refreshes the session once and then shows the fallback icon.
 - `EquipmentPhotoFrame` draws the photo panel of the bicycle card, the showroom
   and the edit dialog, so the dialog previews a photo as it will be shown; it
   falls back to the bike or watch icon of its kind. `EquipmentThumbnail` shows
-  the small photo on a gadget tile and in the bicycle pickers, and
-  `useEquipmentPhotoUrl(kind, uid, hasPhoto, version)` loads either kind.
+  the small photo on a gadget tile and in the bicycle pickers.
 - A bicycle or gadget mutation completes before a photo upload or removal. If the photo
   request fails, the page keeps the selected file and offers a photo-only
   retry; it never repeats the successful bicycle mutation. The edit form does

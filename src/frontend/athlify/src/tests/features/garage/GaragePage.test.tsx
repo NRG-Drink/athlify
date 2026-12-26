@@ -2,11 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import i18n from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GaragePage } from '../../../features/garage/GaragePage'
-import {
-  deleteEquipmentPhoto,
-  getEquipmentPhoto,
-  putEquipmentPhoto,
-} from '../../../features/garage/equipmentPhotoApi'
+import { deleteEquipmentPhoto, putEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 import { localDateKey } from '../../../lib/period'
 import { renderWithRelay, type Handler } from '../../utils/relay'
 import {
@@ -20,7 +16,6 @@ import {
 import { bicycle, gadget, gadgetPage, garage, withMaintenance } from './garageFixtures'
 
 vi.mock('../../../features/garage/equipmentPhotoApi', () => ({
-  getEquipmentPhoto: vi.fn().mockResolvedValue(null),
   putEquipmentPhoto: vi.fn(),
   deleteEquipmentPhoto: vi.fn(),
 }))
@@ -385,15 +380,14 @@ describe('GaragePage', () => {
     })
   })
 
-  it('does not request absent photos and retries a failed upload without recreating the bicycle', async () => {
+  it('retries a failed upload without recreating the bicycle', async () => {
     let saved = false
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(null)
     vi.mocked(putEquipmentPhoto)
       .mockRejectedValueOnce(new Error('upload failed'))
       .mockResolvedValueOnce()
     const { user, calls } = renderPage((operation) => {
       if (operation === 'GaragePageQuery') {
-        return garage({ bikes: saved ? [{ ...bicycle, hasPhoto: true }] : [], gadgets: [] })
+        return garage({ bikes: saved ? [{ ...bicycle, photoId: 'photo-1' }] : [], gadgets: [] })
       }
       if (operation === 'useGarageMutationsCreateBikeMutation') {
         saved = true
@@ -410,7 +404,6 @@ describe('GaragePage', () => {
     })
 
     await screen.findByRole('heading', { level: 2, name: 'Fahrräder' })
-    expect(getEquipmentPhoto).not.toHaveBeenCalled()
     await user.click(screen.getAllByRole('button', { name: 'Fahrrad hinzufügen' })[0])
     const dialog = screen.getByRole('dialog', { name: 'Fahrrad hinzufügen' })
     await user.type(within(dialog).getByLabelText('Marke'), 'Canyon')
@@ -423,7 +416,6 @@ describe('GaragePage', () => {
 
     expect(await screen.findByText(/Fahrrad wurde gespeichert, aber das Foto/)).toBeVisible()
     expect(calls('useGarageMutationsCreateBikeMutation')).toHaveLength(1)
-    await waitFor(() => expect(getEquipmentPhoto).toHaveBeenCalled())
     await user.click(screen.getByRole('button', { name: 'Erneut versuchen' }))
 
     expect(putEquipmentPhoto).toHaveBeenCalledTimes(2)
@@ -891,36 +883,30 @@ describe('maintenance cycle form errors', () => {
 })
 
 describe('bicycle photo', () => {
-  const withPhoto = { ...bicycle, hasPhoto: true }
+  const withPhoto = { ...bicycle, photoId: 'photo-1' }
 
   it('shows the stored photo', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
     renderWith({}, { bikes: [withPhoto] })
 
     const card = await screen.findByRole('button', { name: 'Ansehen: Gravi' })
 
-    await waitFor(() => expect(card.querySelector('img')).toHaveAttribute('src', 'blob:photo'))
-    createObjectUrl.mockRestore()
+    expect(card.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=card')
+    expect(card.querySelector('img')).toHaveAttribute('loading', 'lazy')
   })
 
   it('previews the stored photo in the edit dialog', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
     const page = renderWith({}, { bikes: [withPhoto] })
 
     const dialog = await openEquipment(page.user, 'Gravi')
 
     expect(await dialog.findByRole('img', { name: 'Foto von Gravi' })).toHaveAttribute(
       'src',
-      'blob:photo',
+      '/api/images/photo-1?size=card',
     )
     expect(dialog.getByRole('button', { name: 'Foto ändern' })).toBeVisible()
-    createObjectUrl.mockRestore()
   })
 
   it('previews the photo in both ratios in the edit dialog', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(null)
     const page = renderWith({}, { bikes: [withPhoto] })
 
     const dialog = await openEquipment(page.user, 'Gravi')
@@ -952,7 +938,6 @@ describe('bicycle photo', () => {
   })
 
   it('removes the photo after the bicycle was saved', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(null)
     const page = renderWith(
       {
         useGarageMutationsUpdateBikeMutation: () => ({
@@ -1039,18 +1024,14 @@ describe('logging a service', () => {
 })
 
 describe('gadget photo', () => {
-  const withPhoto = { ...gadget, hasPhoto: true }
+  const withPhoto = { ...gadget, photoId: 'photo-1' }
 
   it('shows the stored photo on the gadget tile', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:gadget')
     renderWith({}, { gadgets: [withPhoto] })
 
     const tile = await screen.findByRole('button', { name: 'Ansehen: Computer' })
 
-    await waitFor(() => expect(tile.querySelector('img')).toHaveAttribute('src', 'blob:gadget'))
-    expect(getEquipmentPhoto).toHaveBeenCalledWith('gadget', gadget.uid, expect.anything())
-    createObjectUrl.mockRestore()
+    expect(tile.querySelector('img')).toHaveAttribute('src', '/api/images/photo-1?size=thumb')
   })
 
   it('requests no photo for a gadget without one', async () => {
@@ -1059,7 +1040,6 @@ describe('gadget photo', () => {
     const tile = await screen.findByRole('button', { name: 'Ansehen: Computer' })
 
     expect(tile.querySelector('img')).toBeNull()
-    expect(getEquipmentPhoto).not.toHaveBeenCalled()
   })
 
   it('uploads a chosen photo after the gadget was saved', async () => {
@@ -1083,7 +1063,6 @@ describe('gadget photo', () => {
   })
 
   it('removes the photo after the gadget was saved', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(null)
     vi.mocked(deleteEquipmentPhoto).mockResolvedValue()
     const page = renderWith(
       {
@@ -1104,14 +1083,11 @@ describe('gadget photo', () => {
   })
 
   it('shows the photo of a gadget in its showroom', async () => {
-    vi.mocked(getEquipmentPhoto).mockResolvedValue(new Blob(['image']))
-    const createObjectUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:hero')
     renderPage(() => garage({ gadgets: [withPhoto] }), '/garage/showroom?equipment=gadget-1')
 
     expect(await screen.findByRole('img', { name: 'Foto von Computer' })).toHaveAttribute(
       'src',
-      'blob:hero',
+      '/api/images/photo-1?size=card',
     )
-    createObjectUrl.mockRestore()
   })
 })

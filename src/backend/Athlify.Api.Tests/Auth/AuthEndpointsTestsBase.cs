@@ -161,8 +161,16 @@ public abstract class AuthEndpointsTestsBase<T>(ITestFixture<T> fixture) where T
         HttpResponseMessage response,
         bool isLogin)
     {
-        var setCookies = response.Headers.GetValues("Set-Cookie");
-        var refreshCookie = await Assert.That(setCookies).HasSingleItem();
+        var setCookies = response.Headers.GetValues("Set-Cookie").ToList();
+        await Assert.That(setCookies).Count().IsEqualTo(2);
+        var refreshCookie = await Assert.That(setCookies.Where(cookie
+            => cookie.StartsWith($"{CookieService.RefreshTokenCookieName}=", StringComparison.Ordinal))).HasSingleItem();
+        await Assert.That(setCookies.Single(cookie => cookie != refreshCookie))
+            .StartsWith($"{CookieService.ImageCookieName}=")
+            .And.Contains($"Path={CookieService.ImageCookiePath}", StringComparison.OrdinalIgnoreCase)
+            .And.Contains("Secure", StringComparison.OrdinalIgnoreCase)
+            .And.Contains("SameSite=Strict", StringComparison.OrdinalIgnoreCase)
+            .And.Contains("HttpOnly", StringComparison.OrdinalIgnoreCase);
         var refreshToken = GetRefreshTokenFromCookie(refreshCookie);
         await Assert.That(refreshCookie)
             .IsNotNull()

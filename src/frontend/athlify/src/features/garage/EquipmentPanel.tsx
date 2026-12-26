@@ -12,11 +12,9 @@ import { formatDuration } from '../activities/activityFormatting'
 import { ageText } from './equipmentAge'
 import { EquipmentStatusBadge } from './EquipmentStatusBadge'
 import { kindOf, type EquipmentItem } from './garageTypes'
-import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
 
 interface EquipmentPanelProps {
   item: EquipmentItem
-  photoVersion: number
   /** The page was linked to the maintenance of the item, so the heading does not scroll. */
   keepScroll: boolean
   busy: boolean
@@ -25,17 +23,15 @@ interface EquipmentPanelProps {
   onDelete: () => void
 }
 
-function HeroPhoto({ item, photoVersion }: { item: EquipmentItem; photoVersion: number }) {
+function HeroPhoto({ item }: { item: EquipmentItem }) {
   const { t } = useTranslation()
-  const kind = kindOf(item)
-  const { url, markFailed } = useEquipmentPhotoUrl(kind, item.uid, item.hasPhoto, photoVersion)
 
   return (
     <EquipmentPhotoFrame
-      kind={kind}
-      url={url}
+      kind={kindOf(item)}
+      photoId={item.photoId}
+      sizes="(min-width: 48em) 40vw, 100vw"
       alt={t('garage.photo.label', { name: equipmentLabel(item) })}
-      onError={markFailed}
     />
   )
 }
@@ -61,7 +57,6 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
 
 export function EquipmentPanel({
   item,
-  photoVersion,
   keepScroll,
   busy,
   onEdit,
@@ -92,7 +87,7 @@ export function EquipmentPanel({
 
   return (
     <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: '2fr 3fr' }} gap="6" alignItems="start">
-      <HeroPhoto item={item} photoVersion={photoVersion} />
+      <HeroPhoto item={item} />
       <Stack gap="4" minW="0">
         <Flex justify="space-between" align="flex-start" gap="3">
           <Box minW="0">

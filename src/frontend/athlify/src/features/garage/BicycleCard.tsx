@@ -15,12 +15,11 @@ interface BicycleCardProps {
   bicycle: Bike
   /** The active gadgets mounted on the bicycle. */
   gadgets: readonly Gadget[]
-  photoVersion: number
   onOpen: () => void
   onEdit: () => void
 }
 
-export function BicycleCard({ bicycle, gadgets, photoVersion, onOpen, onEdit }: BicycleCardProps) {
+export function BicycleCard({ bicycle, gadgets, onOpen, onEdit }: BicycleCardProps) {
   const { t } = useTranslation()
   const format = useFormat()
   const name = equipmentLabel(bicycle)
@@ -65,12 +64,7 @@ export function BicycleCard({ bicycle, gadgets, photoVersion, onOpen, onEdit }: 
           borderRadius="l2"
           _hover={{ opacity: 0.9 }}
         >
-          <EquipmentPhoto
-            kind="bike"
-            uid={bicycle.uid}
-            hasPhoto={bicycle.hasPhoto}
-            photoVersion={photoVersion}
-          />
+          <EquipmentPhoto kind="bike" photoId={bicycle.photoId} />
         </chakra.button>
       </Tooltip>
       <Flex

@@ -2,11 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authEvents } from '../../../auth/events'
 import { refreshAccessToken } from '../../../auth/refresh'
 import { tokenStore } from '../../../auth/tokenStore'
-import {
-  deleteEquipmentPhoto,
-  getEquipmentPhoto,
-  putEquipmentPhoto,
-} from '../../../features/garage/equipmentPhotoApi'
+import { deleteEquipmentPhoto, putEquipmentPhoto } from '../../../features/garage/equipmentPhotoApi'
 
 vi.mock('../../../auth/refresh', () => ({
   refreshAccessToken: vi.fn(),
@@ -34,20 +30,17 @@ describe('equipmentPhotoApi', () => {
     vi.unstubAllGlobals()
   })
 
-  it('sends authenticated photo requests with the supplied abort signal', async () => {
-    fetchMock.mockResolvedValue(new Response(new Blob(['photo']), { status: 200 }))
-    const controller = new AbortController()
+  it('sends authenticated photo requests', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
 
-    const photo = await getEquipmentPhoto('bike', 'bike uid', controller.signal)
+    await deleteEquipmentPhoto('bike', 'bike uid')
 
-    expect(photo).toBeInstanceOf(Blob)
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/bikes/bike%20uid/photo',
       expect.objectContaining({
-        method: 'GET',
+        method: 'DELETE',
         credentials: 'include',
         headers: { Authorization: 'Bearer current-token' },
-        signal: controller.signal,
       }),
     )
   })
@@ -78,31 +71,18 @@ describe('equipmentPhotoApi', () => {
     vi.mocked(tokenStore.get).mockReturnValue(null)
     vi.mocked(refreshAccessToken).mockResolvedValue(null)
 
-    await expect(
-      getEquipmentPhoto('bike', 'bike-uid', new AbortController().signal),
-    ).rejects.toThrow('The session has expired.')
+    await expect(deleteEquipmentPhoto('bike', 'bike-uid')).rejects.toThrow(
+      'The session has expired.',
+    )
 
     expect(fetchMock).not.toHaveBeenCalled()
     expect(onExpired).toHaveBeenCalledOnce()
     authEvents.removeEventListener('session-expired', onExpired)
   })
 
-  it('reads a missing photo as none and deletes with the DELETE method', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }))
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
-
-    expect(await getEquipmentPhoto('bike', 'uid', new AbortController().signal)).toBeNull()
-    await deleteEquipmentPhoto('bike', 'uid')
-
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'DELETE' })
-  })
-
   it('rejects a failed request', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 500 }))
 
-    await expect(getEquipmentPhoto('bike', 'uid', new AbortController().signal)).rejects.toThrow(
-      '500',
-    )
     await expect(deleteEquipmentPhoto('bike', 'uid')).rejects.toThrow('500')
   })
 

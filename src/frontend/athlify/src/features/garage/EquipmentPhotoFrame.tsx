@@ -2,28 +2,38 @@ import { Box, Image, type BoxProps } from '@chakra-ui/react'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import type { EquipmentKind } from './garageTypes'
 import { photoFitOf, photoRatioOf } from './photoRatio'
+import { StoredImage } from './StoredImage'
 
 type EquipmentPhotoFrameProps = BoxProps & {
   kind: EquipmentKind
   /** Overrides the ratio of the kind. */
   ratio?: number
-  url: string | null
+  photoId: string | null | undefined
+  /** A photo that is chosen but not saved yet, shown instead of the stored one. */
+  previewUrl?: string | null
+  sizes: string
   /** Empty when the photo is decorative. */
   alt: string
-  onError?: () => void
 }
 
 /** The panel a photo is shown in, whole at its own ratio, or the icon of the kind without one. */
 export function EquipmentPhotoFrame({
   kind,
   ratio,
-  url,
+  photoId,
+  previewUrl,
+  sizes,
   alt,
-  onError,
   ...props
 }: EquipmentPhotoFrameProps) {
   const Icon = kind === 'bike' ? LuBike : LuWatch
   const frameRatio = ratio ?? photoRatioOf(kind)
+  const fit = photoFitOf(frameRatio)
+  const icon = (
+    <Box as="span" color="fg.muted">
+      <Icon size="3rem" aria-hidden />
+    </Box>
+  )
   return (
     <Box
       w="full"
@@ -38,19 +48,12 @@ export function EquipmentPhotoFrame({
       borderRadius="l2"
       {...props}
     >
-      {url ? (
-        <Image
-          src={url}
-          alt={alt}
-          objectFit={photoFitOf(frameRatio)}
-          w="full"
-          h="full"
-          onError={onError}
-        />
+      {previewUrl ? (
+        <Image src={previewUrl} alt={alt} objectFit={fit} w="full" h="full" />
+      ) : photoId ? (
+        <StoredImage photoId={photoId} sizes={sizes} alt={alt} objectFit={fit} fallback={icon} />
       ) : (
-        <Box as="span" color="fg.muted">
-          <Icon size="3rem" aria-hidden />
-        </Box>
+        icon
       )}
     </Box>
   )

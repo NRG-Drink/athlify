@@ -30,9 +30,9 @@ public static partial class GadgetObjectType
         CancellationToken cancellationToken)
         => (int)Math.Min((await totals.LoadRequiredAsync(EquipmentKey.Of(gadget), cancellationToken)).Time, int.MaxValue);
 
-    public static Task<bool> GetHasPhotoAsync(
+    public static Task<Guid?> GetPhotoIdAsync(
         [Parent(requires: nameof(Gadget.Id))] Gadget gadget,
-        GadgetPhotoPresenceDataLoader photos,
+        PhotoIdDataLoader photos,
         CancellationToken cancellationToken)
-        => photos.LoadRequiredAsync(gadget.Id, cancellationToken);
+        => photos.LoadAsync(new ImageOwner(ImageOwnerKind.Gadget, gadget.Id), cancellationToken);
 }

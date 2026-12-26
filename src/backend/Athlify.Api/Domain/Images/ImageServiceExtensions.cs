@@ -1,3 +1,6 @@
+using Athlify.Api.Domain.Auth;
+using Microsoft.AspNetCore.Authorization;
+
 namespace Athlify.Api.Domain.Images;
 
 public static class ImageServiceExtensions
@@ -5,28 +8,28 @@ public static class ImageServiceExtensions
     public static IServiceCollection AddImages(this IServiceCollection services)
     {
         services
-            .AddOptions<VehiclePhotoOptions>()
-            .BindConfiguration(VehiclePhotoOptions.SectionName)
-            .Validate(options => options.IsValid(), "VehiclePhotos: MaxFileSizeBytes must be greater than 0.")
+            .AddOptions<ImageOptions>()
+            .BindConfiguration(ImageOptions.SectionName)
+            .Validate(options => options.IsValid(), "Images: MaxFileSizeBytes must be greater than 0.")
             .ValidateOnStart();
 
         return services
             .AddSingleton<ImageUploadReader>()
-            .AddSingleton<BikePhotoEndpoints>()
-            .AddSingleton<GadgetPhotoEndpoints>();
+            .AddSingleton<ImageProcessor>()
+            .AddSingleton<ImageStore>()
+            .AddSingleton<ImageEndpoints>();
     }
 
     public static IEndpointRouteBuilder MapImageEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var bikePhotos = endpoints.ServiceProvider.GetRequiredService<BikePhotoEndpoints>();
-        var gadgetPhotos = endpoints.ServiceProvider.GetRequiredService<GadgetPhotoEndpoints>();
+        var images = endpoints.ServiceProvider.GetRequiredService<ImageEndpoints>();
+        endpoints.MapGet("/api/images/{imageId:guid}", images.GetAsync)
+            .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = CookieService.ImageScheme });
         var group = endpoints.MapGroup("/api").RequireAuthorization();
-        group.MapGet("/bikes/{uid:guid}/photo", bikePhotos.GetAsync);
-        group.MapPut("/bikes/{uid:guid}/photo", bikePhotos.PutAsync);
-        group.MapDelete("/bikes/{uid:guid}/photo", bikePhotos.DeleteAsync);
-        group.MapGet("/gadgets/{uid:guid}/photo", gadgetPhotos.GetAsync);
-        group.MapPut("/gadgets/{uid:guid}/photo", gadgetPhotos.PutAsync);
-        group.MapDelete("/gadgets/{uid:guid}/photo", gadgetPhotos.DeleteAsync);
+        group.MapPut("/bikes/{uid:guid}/photo", images.PutBikeAsync);
+        group.MapDelete("/bikes/{uid:guid}/photo", images.DeleteBikeAsync);
+        group.MapPut("/gadgets/{uid:guid}/photo", images.PutGadgetAsync);
+        group.MapDelete("/gadgets/{uid:guid}/photo", images.DeleteGadgetAsync);
         return endpoints;
     }
 }

@@ -18,6 +18,8 @@ the relevant [`frontend ADRs`](../frontend/adr/README.md) or
 | [ADR-015](ADR-015-validation-error-contract.md) | Validation errors name the input field and a stable rule; the client translates them | Proposed |
 | [ADR-016](ADR-016-equipment-usage-calculated-by-backend.md) | Equipment distance and maintenance status are calculated by the backend; mounted gadgets inherit bicycle distance (inheritance superseded by ADR-030) | Proposed |
 | [ADR-017](ADR-017-bicycle-photo-storage-and-transport.md) | Bicycle photos use owner-scoped PostgreSQL storage and authenticated HTTP | Proposed |
+| [ADR-035](ADR-035-processed-images-in-postgresql.md) | Images are processed on the server and stored in several sizes in PostgreSQL (supersedes the storage part of ADR-017) | Proposed |
+| [ADR-036](ADR-036-image-reads-use-an-image-cookie.md) | Image reads are authenticated by an image-only cookie | Proposed |
 | [ADR-018](ADR-018-saved-views-as-opaque-jsonb.md) | Saved views are stored per user as an opaque, frontend-versioned JSON payload in `jsonb` | Proposed |
 | [ADR-019](ADR-019-initial-presets-seeded-per-user.md) | Initial Dashboard presets are copied once into each user's own Saved views instead of being shared built-ins | Proposed |
 | [ADR-020](ADR-020-merged-activity-as-activity-row.md) | A merge is an activity row; its originals are hidden by a query filter (amends ADR-008, ADR-009) | Proposed |

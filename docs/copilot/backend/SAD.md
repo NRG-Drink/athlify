@@ -57,7 +57,7 @@ src/backend/
 │   │   ├── DomainServiceExtensions.cs  # calls each area's <X>ServiceExtensions
 │   │   ├── Common/                 # DomainGraphQLException, the DomainException error filter, ValidationErrors, UserLists, extensions
 │   │   ├── Equipment/              # shared by bicycles and gadgets: EquipmentCrud, validation, totals (ADR-023)
-│   │   ├── Images/                 # all image code: bicycle and gadget photo endpoints, upload checks, presence loaders (issue #345)
+│   │   ├── Images/                 # all image code: bicycle and gadget photo endpoints, processing, photo id loader (issue #345)
 │   │   ├── Users/                  # DevelopmentCurrentUser, provisioner, `me`, user management
 │   │   ├── Body/                   # Body-Stats and their note
 │   │   ├── Tags/  Bikes/  Gadgets/  Activities/  Events/
@@ -147,16 +147,15 @@ src/backend/
     and time per list. The migration `LinkMountedGadgetsToActivities` linked
     each gadget to the activities it had inherited.
   - "Today" comes from `TimeProvider`.
-- `BikePhoto` is an owner-scoped one-to-one persistence record keyed by
-  `BikeId`, not a GraphQL node. The bike exposes only batched
-  `hasPhoto`; photo bytes use authenticated `GET`, `PUT` and `DELETE`
-  `/api/bikes/{uid}/photo` endpoints. Uploads accept validated JPEG, PNG
-  or WebP up to 5 MiB (`VehiclePhotos:MaxFileSizeBytes`) and enforce decoded image size limits. Reads return
-  `private, no-store` and `nosniff`. Bike and account deletion explicitly
-  remove the photo row for InMemory test parity; PostgreSQL also has a
-  cascading foreign key.
-- `GadgetPhoto` mirrors `BikePhoto` (keyed by `GadgetId`, `Gadget.hasPhoto`,
-  `/api/gadgets/{uid}/photo`, deleted with the gadget and the account).
+- `Image` is an owner-scoped record with a nullable unique `BikeId` or
+  `GadgetId` (exactly one, by check constraint) and one `ImageVariant` per size.
+  Bikes and gadgets expose only the batched `photoId`
+  (`PhotoIdDataLoader`). `ImageProcessor` orients, resizes and encodes WebP,
+  two images at a time; `ImageStore` replaces and removes; `ImageEndpoints`
+  serves `PUT` and `DELETE` per owner and `GET /api/images/{imageId}`, which
+  only the `ImageCookie` scheme may read. The limit is
+  `Images:MaxFileSizeBytes`. Owner and account deletion remove the image
+  explicitly for InMemory test parity; PostgreSQL also cascades.
   `ImageUploadReader` (`Domain/Images/`) holds the shared body reading, size,
   type and image validation and the private image headers, so both endpoint
   sets give the same errors. Resizing, variants and metadata stripping do not

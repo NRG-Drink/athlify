@@ -45,11 +45,12 @@ public sealed class GadgetCrud(EquipmentValidation validation) : EquipmentCrud<G
             @event.GadgetId = null;
         }
 
-        var photo = await db.GadgetPhotos
-            .SingleOrDefaultAsync(existingPhoto => existingPhoto.GadgetId == existing.Id, cancellationToken);
+        var photo = await db.Images
+            .Include(image => image.Variants)
+            .SingleOrDefaultAsync(image => image.GadgetId == existing.Id, cancellationToken);
         if (photo is not null)
         {
-            db.GadgetPhotos.Remove(photo);
+            db.Images.Remove(photo);
         }
     }
 }

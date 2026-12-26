@@ -6,6 +6,7 @@ using Athlify.Model.Common;
 using Athlify.Model.Database;
 using Athlify.Model.Events;
 using Athlify.Model.Gadgets;
+using Athlify.Model.Images;
 using Athlify.Model.SavedViews;
 using Athlify.Model.Users;
 using Athlify.Model.Wahoo;
@@ -29,9 +30,9 @@ public sealed class UserDataDeletion
         typeof(WahooSkippedWorkout),
         typeof(SavedView),
         typeof(Tag),
-        typeof(BikePhoto),
+        typeof(ImageVariant),
+        typeof(Image),
         typeof(Bike),
-        typeof(GadgetPhoto),
         typeof(Gadget),
         typeof(MaintenanceCycle),
     ];
@@ -49,9 +50,9 @@ public sealed class UserDataDeletion
         await RemoveOwnedAsync<WahooSkippedWorkout>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<SavedView>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Tag>(db, user.Id, cancellationToken);
-        await RemoveOwnedAsync<BikePhoto>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<ImageVariant>(db, user.Id, cancellationToken);
+        await RemoveOwnedAsync<Image>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Bike>(db, user.Id, cancellationToken);
-        await RemoveOwnedAsync<GadgetPhoto>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<Gadget>(db, user.Id, cancellationToken);
         await RemoveOwnedAsync<MaintenanceCycle>(db, user.Id, cancellationToken);
 

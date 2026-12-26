@@ -1,22 +1,11 @@
-import {
-  Badge,
-  Box,
-  Flex,
-  Image,
-  Link,
-  Popover,
-  Portal,
-  Stack,
-  Text,
-  chakra,
-} from '@chakra-ui/react'
+import { Badge, Box, Flex, Link, Popover, Portal, Stack, Text, chakra } from '@chakra-ui/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuWatch } from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
 import { photoFitOf, photoRatioOf } from './photoRatio'
 import { statusStyle } from './maintenance'
-import { useEquipmentPhotoUrl } from './useEquipmentPhotoUrl'
+import { StoredImage } from './StoredImage'
 import { garageEquipmentPath, garageMaintenancePath } from '../../navigation/paths'
 import { brandAndModel } from '../../lib/equipment'
 import { useEquipmentPreview, type EquipmentPreview } from './useEquipmentPreview'
@@ -41,14 +30,21 @@ const KindIcon = ({ kind }: { kind: EquipmentKind }) => {
   return <Icon role="img" aria-label={t(`equipmentCard.kind.${kind}`)} />
 }
 
-interface PhotoState {
-  url: string | null
-  markFailed: () => void
-}
-
-function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind; label: string }) {
+function Photo({
+  photoId,
+  kind,
+  label,
+}: {
+  photoId: string | null
+  kind: EquipmentKind
+  label: string
+}) {
   const { t } = useTranslation()
-  const { url, markFailed } = photo
+  const icon = (
+    <Box aria-hidden fontSize="3xl" opacity="0.6" display="grid">
+      {kind === 'bike' ? <LuBike /> : <LuWatch />}
+    </Box>
+  )
   return (
     <Box
       aspectRatio={photoRatioOf(kind)}
@@ -58,18 +54,16 @@ function Photo({ photo, kind, label }: { photo: PhotoState; kind: EquipmentKind;
       color="fg.muted"
       overflow="hidden"
     >
-      {url ? (
-        <Image
-          src={url}
+      {photoId ? (
+        <StoredImage
+          photoId={photoId}
+          sizes={CARD_WIDTH}
           alt={t('garage.photo.label', { name: label })}
-          boxSize="full"
           objectFit={photoFitOf(photoRatioOf(kind))}
-          onError={markFailed}
+          fallback={icon}
         />
       ) : (
-        <Box aria-hidden fontSize="3xl" opacity="0.6" display="grid">
-          {kind === 'bike' ? <LuBike /> : <LuWatch />}
-        </Box>
+        icon
       )}
     </Box>
   )
@@ -120,11 +114,9 @@ function CardContent({
   kind,
   label,
   preview,
-  photo,
   onNavigate,
 }: EquipmentPreviewCardProps & {
   preview: EquipmentPreview | null
-  photo: PhotoState
   onNavigate: () => void
 }) {
   const { t } = useTranslation()
@@ -132,7 +124,7 @@ function CardContent({
 
   return (
     <>
-      <Photo photo={photo} kind={kind} label={title} />
+      <Photo photoId={preview?.photoId ?? null} kind={kind} label={title} />
       <Stack gap="0" p="3">
         <Flex justify="space-between" align="center" gap="2">
           <Link asChild fontWeight="semibold" color="fg" minW="0" overflowWrap="anywhere">
@@ -187,7 +179,6 @@ export function EquipmentPreviewCard({
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false)
   const preview = useEquipmentPreview(equipmentId, opened)
-  const photo = useEquipmentPhotoUrl(kind, preview?.uid, preview?.hasPhoto ?? false)
   const [inGridCell, setInGridCell] = useState(false)
 
   useEffect(() => {
@@ -284,7 +275,6 @@ export function EquipmentPreviewCard({
               kind={kind}
               label={label}
               preview={preview}
-              photo={photo}
               onNavigate={() => setOpen(false)}
             />
           </Popover.Content>
