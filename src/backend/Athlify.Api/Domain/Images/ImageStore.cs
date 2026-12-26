@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace Athlify.Api.Domain.Images;
 
-/// <summary>Finds, replaces and removes the photo of a bicycle or gadget.</summary>
+/// <summary>Finds, replaces and removes the photo of a bicycle, gadget or user.</summary>
 public sealed class ImageStore
 {
     public async Task<ImageOwner?> FindOwnerAsync(
@@ -35,6 +35,7 @@ public sealed class ImageStore
         {
             BikeId = owner.Kind == ImageOwnerKind.Bike ? owner.Id : null,
             GadgetId = owner.Kind == ImageOwnerKind.Gadget ? owner.Id : null,
+            AvatarUserId = owner.Kind == ImageOwnerKind.User ? owner.Id : null,
             Variants = [.. variants.Select(variant => new ImageVariant { Size = variant.Key, Data = variant.Value })],
         });
         await db.SaveChangesAsync(cancellationToken);
@@ -48,9 +49,13 @@ public sealed class ImageStore
 
     private async Task RemoveExistingAsync(AthlifyDbContext db, ImageOwner owner, CancellationToken cancellationToken)
     {
-        Expression<Func<Image, bool>> ownedBy = owner.Kind == ImageOwnerKind.Bike
-            ? image => image.BikeId == owner.Id
-            : image => image.GadgetId == owner.Id;
+        Expression<Func<Image, bool>> ownedBy = owner.Kind switch
+        {
+            ImageOwnerKind.Bike => image => image.BikeId == owner.Id,
+            ImageOwnerKind.Gadget => image => image.GadgetId == owner.Id,
+            ImageOwnerKind.User => image => image.AvatarUserId == owner.Id,
+            _ => throw new ArgumentOutOfRangeException(nameof(owner)),
+        };
         var existing = await db.Images
             .Include(image => image.Variants)
             .SingleOrDefaultAsync(ownedBy, cancellationToken);

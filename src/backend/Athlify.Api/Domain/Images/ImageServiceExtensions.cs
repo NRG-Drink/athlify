@@ -30,6 +30,8 @@ public static class ImageServiceExtensions
         group.MapDelete("/bikes/{uid:guid}/photo", images.DeleteBikeAsync);
         group.MapPut("/gadgets/{uid:guid}/photo", images.PutGadgetAsync);
         group.MapDelete("/gadgets/{uid:guid}/photo", images.DeleteGadgetAsync);
+        group.MapPut("/users/me/avatar", images.PutAvatarAsync);
+        group.MapDelete("/users/me/avatar", images.DeleteAvatarAsync);
         return endpoints;
     }
 }
