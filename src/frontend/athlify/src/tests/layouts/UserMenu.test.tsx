@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import type { AuthContextValue } from '../../auth/context'
 import { helpSiteUrl } from '../../lib/helpSite'
@@ -35,6 +35,25 @@ describe('UserMenu', () => {
     expect(help).toHaveAttribute('href', helpSiteUrl)
     expect(help).toHaveAttribute('target', '_blank')
     expect(help).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  test('offers to install the application once the browser allows it', async () => {
+    const prompt = vi.fn().mockResolvedValue(undefined)
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt })
+    const { panel, user } = await openUserMenu()
+    const install = () => within(panel).queryByRole('button', { name: 'App installieren' })
+    expect(install()).not.toBeInTheDocument()
+
+    act(() => {
+      window.dispatchEvent(offer)
+    })
+    expect(offer.defaultPrevented).toBe(true)
+    await user.click(install()!)
+
+    expect(prompt).toHaveBeenCalledOnce()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Benutzermenü' })).not.toBeInTheDocument(),
+    )
   })
 
   test('offers user management to administrators only', async () => {
