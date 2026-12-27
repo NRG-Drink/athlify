@@ -40,6 +40,13 @@ async function openUserMenu(page: Page) {
   await expect(page.getByRole('button', { name: texts.auth.logout.label })).toBeVisible()
 }
 
+/** The screenshot browser never offers installation, so the offer of Chrome and Edge is imitated. */
+async function openUserMenuWithInstall(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')))
+  await openUserMenu(page)
+  await expect(page.getByRole('button', { name: texts.pwa.install })).toBeVisible()
+}
+
 /** The bike of the sample data that is shown in the showroom. */
 const DEMO_BIKE = 'Blue Arrow'
 
@@ -174,6 +181,12 @@ export const shots: Shot[] = [
     path: '/dashboard',
     prepare: openUserMenu,
     clip: { x: 960, y: 0, width: 480, height: 360 },
+  },
+  {
+    name: 'install-app',
+    path: '/dashboard',
+    prepare: openUserMenuWithInstall,
+    clip: { x: 960, y: 0, width: 480, height: 400 },
   },
   { name: 'dashboard-filters', path: '/dashboard', prepare: openFilterMenu, clip: { x: 0, y: 0, width: 1440, height: 420 } },
   { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, crop: chartCard },
