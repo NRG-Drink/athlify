@@ -1,7 +1,7 @@
 # Athlify Frontend – Software Architecture Document
 
 **Project**: Athlify
-**Last Updated**: 2026-11-13
+**Last Updated**: 2026-12-27
 **Version**: 1.0
 
 ## Overview
@@ -30,6 +30,7 @@ views and shared presentation modules. It uses React 19, TypeScript and Vite.
 | Data grid              | AG Grid Community (`ag-grid-react`, `ag-grid-community`)                                                                                  | Implemented for Activities, Events and user management                                                                                 |
 | Testing                | Vitest + React Testing Library + user-event in jsdom (`npm test`)                                                                         | Implemented                                                                                                                           |
 | End-to-end tests       | Playwright against the Compose stack ([ADR-029](../adr/ADR-029-playwright-end-to-end-tests.md))                                           | Implemented for first-run setup and activity recording (`src/e2e/`)                                                                   |
+| Installable app        | `vite-plugin-pwa` (Workbox): web app manifest and a service worker for the build files                                                    | Implemented ([ADR-031](adr/ADR-031-installable-app-shell-without-offline-data.md))                                                    |
 | Tooling                | ESLint 10 + typescript-eslint, Prettier; no git hooks                                                                                     | Implemented                                                                                                                           |
 | Backend contract       | Hot Chocolate GraphQL                                                                                                                     | Proposed in [shared ADR-001](../adr/ADR-001-graphql-api-contract.md); IDs follow [shared ADR-006](../adr/ADR-006-relay-global-ids.md) |
 | GraphQL client         | Relay (`react-relay`, `relay-compiler`, committed `schema.graphql`)                                                                       | Proposed in [ADR-007](adr/ADR-007-domain-page-pattern.md)                                                                             |
@@ -602,6 +603,17 @@ tuned.
   and system-managed fields are visible but read-only.
 - Sync, delete and merge operations need clear feedback; destructive actions are confirmed or made safely undoable.
 - Responsive behavior is provided for desktop, tablet and smartphone.
+
+### Installable app
+
+`vite.config.ts` configures the manifest (German, with shortcuts to
+Body-Stats and Garage) and the service worker. The worker precaches only the
+build output; it has no runtime caching, and navigations to `/api`,
+`/graphql`, `/auth` and `/health` do not receive the app shell. The components
+in `src/app/pwa/` are mounted beside the router, so they also cover sign-in
+and setup: `UpdatePrompt` offers a reload when a new version waits and checks
+for one every hour, and `OfflineBanner` shows while the browser reports no
+connection. The development server runs without a service worker.
 
 ## Data Flow
 

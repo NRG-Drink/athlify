@@ -39,6 +39,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   with the brand, the Primary Navigation and the User Menu, and the main
   content area. See [`SAD.md`](copilot/frontend/SAD.md#app-layout-and-routes).
 
+**App shell** — The build files of the frontend (page, scripts, styles,
+  fonts and images) without any user data. The service worker keeps a copy of
+  it on the device. See
+  [ADR-031](copilot/frontend/adr/ADR-031-installable-app-shell-without-offline-data.md).
+
 **ATL / Fatigue** — Acute Training Load, representing short-term training load.
   Shown as "Fatigue (ATL)" in English and "Müdigkeit (ATL)" in German; its unit
   is ATL, for example "Fatigue: 40 ATL". See [`CONCEPT.md`](concept/CONCEPT.md).
@@ -378,6 +383,11 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Idempotency** — Repeated execution of the same synchronization operation does
   not create an additional domain record. See [`api-design.md`](concept/api-design.md).
 
+**Installable app** — Athlify added to the home screen or desktop from the
+  browser, where it opens in its own window. It is the same web application and
+  still needs a connection (also called PWA). See
+  [`CONFIGURATION.md`](CONFIGURATION.md#installable-app).
+
 **Log service** — Garage action that sets the last service date of one
   maintenance cycle, picked in a popover (today unless changed, never in the
   future). No service history is kept. See
@@ -540,6 +550,10 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
   same operations and safety checks. A *named connection* is a database connection
   saved under a name in the untracked file `appsettings.json`. See
   [Sample data](SEEDING.md).
+
+**Service worker** — A script the browser keeps for a site. Athlify's keeps
+  the app shell and reports a new version; it stores nothing from the API. See
+  [ADR-031](copilot/frontend/adr/ADR-031-installable-app-shell-without-offline-data.md).
 
 **Soft delete** — Deletion by marking a record so it remains available for
   synchronization and traceability rules. See

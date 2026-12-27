@@ -1,8 +1,8 @@
 # ADR-031: Installable app shell without offline data
 
 **Date**: 2026-12-13
-**Status**: Proposed
-**Deciders**: Frontend team (pending review)
+**Status**: Accepted (2026-12-27)
+**Deciders**: Frontend team
 
 ## Context
 
@@ -38,7 +38,7 @@ page load, so the scope chosen now is costly to change.
 
 ## Decision
 
-**Chosen**: Option 2, pending review. The service worker precaches only the
+**Chosen**: Option 2. The service worker precaches only the
 hashed static build output and the app shell. It never caches responses from
 `/graphql`, `/api` or `/auth`, and navigations to those paths are not served
 from the fallback. Updates are applied after the user confirms a

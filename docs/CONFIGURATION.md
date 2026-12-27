@@ -162,6 +162,20 @@ Development uses the Vite proxy; production uses the relative `/graphql/`
 endpoint through the combined ASP.NET application service, so no backend URL
 is baked into the static build.
 
+### Installable app
+
+`npm run build` adds a web app manifest and a service worker (`sw.js`) to the
+build. Browsers install the app and run the worker only over HTTPS or on
+`localhost`. The development server has no service worker; use
+`npm run build` and `npm run preview` to try it. The API sends `index.html`,
+`sw.js` and `manifest.webmanifest` with `Cache-Control: no-cache`; a reverse
+proxy in front must not replace that header.
+
+A registered service worker stays on users' devices. To remove it, release
+once with `selfDestroying: true` in the `VitePWA` options in
+`vite.config.ts`: that worker unregisters itself and deletes the cached files.
+Keep that release available until the devices have opened the app once.
+
 ## Repository tooling
 
 | Setting | Location | Purpose |

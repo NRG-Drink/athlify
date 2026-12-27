@@ -2,7 +2,8 @@
 
 **Date**: 2026-12-13
 **Issue**: [#203 Evaluate PWA support for the app](https://github.com/NRG-Drink/athlify/issues/203)
-**Decision record**: [ADR-031](copilot/frontend/adr/ADR-031-installable-app-shell-without-offline-data.md) (Proposed)
+**Decision record**: [ADR-031](copilot/frontend/adr/ADR-031-installable-app-shell-without-offline-data.md) (Accepted)
+**Status**: Implemented with [#327](https://github.com/NRG-Drink/athlify/issues/327). The sections below describe the state before that.
 
 This document assesses whether Athlify should become a Progressive Web App
 (PWA), which PWA features are worth building and what an implementation
@@ -34,7 +35,7 @@ documentation.
   needs no store account or native build.
 - **The groundwork exists.** `index.html` sets the viewport and light and dark
   `theme-color`, the layout is responsive, and the backend's SPA fallback
-  (`SearchEngineBlockingExtensions.SpaFallbackPattern`) only matches paths without a
+  (`FrontendFilesExtensions.SpaFallbackPattern`) only matches paths without a
   file extension, so `sw.js` and `manifest.webmanifest` are served as files.
 
 ## Current state
