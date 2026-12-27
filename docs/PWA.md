@@ -10,7 +10,7 @@ the decision is recorded in
 
 | It does | It does not |
 | --- | --- |
-| Install to the home screen or desktop, in its own window | Work offline with data |
+| Install to the home screen or desktop, in its own window, also from the user menu | Work offline with data |
 | Offer shortcuts to Body-Stats and Garage | Synchronize in the background |
 | Keep the build files on the device for a faster start | Send push notifications |
 | Offer a reload when a new version is ready | Store responses of the API on the device |
@@ -24,13 +24,18 @@ Offline data, background sync and push notifications need a new ADR.
 | --- | --- | --- |
 | Manifest and worker settings | [`vite.config.ts`](../src/frontend/athlify/vite.config.ts) | `vite-plugin-pwa` generates `manifest.webmanifest` and `sw.js` and adds the manifest link to the built `index.html` |
 | Icons | [`public/`](../src/frontend/athlify/public/) | PNG files rendered once from `app-icon.svg`; render them again after changing it |
-| Messages | [`src/app/pwa/`](../src/frontend/athlify/src/app/pwa/) | Update prompt with an hourly check, offline notice |
+| Messages and install entry | [`src/app/pwa/`](../src/frontend/athlify/src/app/pwa/) | Update prompt with an hourly check, offline notice, the stored install offer behind **Install app** |
 | Cache headers | [`FrontendFilesExtensions.cs`](../src/backend/Athlify.Api/Hosting/FrontendFilesExtensions.cs) | `Cache-Control: no-cache` for `index.html`, `sw.js` and `manifest.webmanifest` |
 
 The service worker downloads every build file when it is installed and answers
 page navigations with the cached `index.html`. Requests to `/api`, `/graphql`,
 `/auth` and `/health` always go to the server. A new worker waits until the user
 selects the reload action, or until all windows of the app are closed.
+
+**Install app** in the user menu appears only after the browser sends
+`beforeinstallprompt`, which Chromium browsers do and Safari and Firefox do
+not. Keeping that offer for the menu also suppresses the browser's own install
+banner on Android.
 
 The build fails if a file is larger than `PRECACHE_FILE_LIMIT_BYTES`.
 
@@ -64,7 +69,7 @@ until the devices have opened the app once.
 
 | What | Where |
 | --- | --- |
-| Update prompt and offline notice | `src/frontend/athlify/src/tests/app/` |
+| Update prompt, offline notice and install offer | `src/frontend/athlify/src/tests/app/` |
 | Cache headers and manifest type | `src/backend/Athlify.Api.Tests/Hosting/FrontendFilesTests.cs` |
 | Install, cache contents, offline start | [`pwa.spec.ts`](../src/e2e/tests/pwa.spec.ts) |
 

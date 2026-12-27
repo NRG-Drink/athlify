@@ -613,7 +613,9 @@ build output; it has no runtime caching, and navigations to `/api`,
 in `src/app/pwa/` are mounted beside the router, so they also cover sign-in
 and setup: `UpdatePrompt` offers a reload when a new version waits and checks
 for one every hour, and `OfflineBanner` shows while the browser reports no
-connection. The development server runs without a service worker.
+connection. The user menu offers **Install app** while the browser has an
+install offer (`useInstallPrompt`). The development server runs without a
+service worker.
 
 ## Data Flow
 
