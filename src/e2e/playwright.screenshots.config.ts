@@ -11,6 +11,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:8080',
     viewport: { width: 1440, height: 900 },
+    serviceWorkers: 'block',
     locale: 'en-GB',
     timezoneId: 'Europe/Zurich',
     colorScheme: 'dark',
