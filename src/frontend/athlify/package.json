@@ -19,6 +19,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "preview": "vite preview",
+    "preview:built": "relay-compiler --noWatchman && vite build && vite preview",
     "relay": "relay-compiler",
     "relay:watch": "relay-compiler --watch",
     "schema:export": "node scripts/export-schema.mjs"
