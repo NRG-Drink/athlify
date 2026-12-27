@@ -88,7 +88,7 @@ public class EventTypeTests : WebApiTestBase
     public async Task RestoreAddsOnlyTheMissingTypes()
     {
         var client = await CreateUserClientAsync();
-        await _domainGraphQl.CreateEventTypeAsync(client, "ziel");
+        await _domainGraphQl.CreateEventTypeAsync(client, "goal");
         const string restore = "mutation { restoreInitialTagsAndTypes }";
 
         await _graphQl.DataAsync(client, restore);
@@ -97,6 +97,6 @@ public class EventTypeTests : WebApiTestBase
         var names = _graphQl.Nodes(await _graphQl.DataAsync(client, TypesQuery), "eventTypes")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
         await Assert.That(names).IsEquivalentTo(
-            ["Krankheit", "Pause", "Reparatur", "Sonstiges", "Sturz", "Verletzung", "ziel"], CollectionOrdering.Matching);
+            ["Break", "Crash", "goal", "Illness", "Injury", "Other", "Repair"], CollectionOrdering.Matching);
     }
 }

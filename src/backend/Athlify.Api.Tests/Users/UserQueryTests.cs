@@ -19,7 +19,7 @@ public class UserQueryTests : WebApiTestBase
 
         await Assert.That(me.GetProperty("username").GetString()).IsEqualTo("admin@example.com");
         await Assert.That(me.GetProperty("role").GetString()).IsEqualTo("ADMIN");
-        await Assert.That(me.GetProperty("language").GetString()).IsEqualTo("DE");
+        await Assert.That(me.GetProperty("language").GetString()).IsEqualTo("EN");
     }
 
     [Test]

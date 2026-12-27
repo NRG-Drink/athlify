@@ -42,7 +42,7 @@ public sealed partial class UserAdminMutation(
             Username = username,
             FirstName = input.FirstName.Trim(),
             LastName = input.LastName.Trim(),
-            Language = input.Language ?? Language.De,
+            Language = input.Language ?? Language.En,
             Role = input.Role ?? UserRole.User,
             PasswordHash = hashService.HashPassword(input.Password),
         };

@@ -13,7 +13,7 @@ public sealed class User : Entity
 
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
-    public Language Language { get; set; } = Language.De;
+    public Language Language { get; set; } = Language.En;
     public UserRole Role { get; set; } = UserRole.User;
 
     /// <summary>Keys of the measurements the Body stats chart draws.</summary>

@@ -24,7 +24,7 @@ export const emptyUserValues: UserFormValues = {
   username: '',
   firstName: '',
   lastName: '',
-  language: 'DE',
+  language: 'EN',
   role: 'USER',
   password: '',
 }
