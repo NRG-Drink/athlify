@@ -329,7 +329,7 @@ it must be said plainly on that page, outside a `<details>` block.
 | A tour of Athlify | Overview | Per area one picture, three sentences and one link. Ends with First steps. |
 | First steps | Task | From an empty account to the first ride on the Dashboard, on a phone and without Wahoo: add a bike, add a ride by hand with the form in the calendar, or connect Wahoo, open the Dashboard with **All data**. Types and tags, maintenance and weight come last as optional links. Labels are German first. **Surprises:** connect Wahoo before typing old rides, or both exist; the Dashboard starts with the last 42 days, so older rides seem to be missing. |
 | On your phone | Task | Starts with "Did my ride arrive, and what did it add?": synchronize, find the ride, look at the Dashboard. Then adding or changing a ride with the form in the calendar, the menu button and its due badge, where the filters are, and which columns are hidden. **Surprise:** the table hides elevation gain, speed and bike on a small screen; how to show them. |
-| Install Athlify | Task | Install on Android, iOS and computer, the two shortcuts, what happens offline, the update message, removing it. **Surprises:** on iOS the installed app needs its own sign-in; no data is available offline; there are no notifications. |
+| Install Athlify | Task | Install from the user menu or the browser on Android, iOS and computer, the two shortcuts, what happens offline, the update message, removing it. **Surprises:** on iOS the installed app needs its own sign-in; no data is available offline; there are no notifications. |
 
 ### Connect your data
 
