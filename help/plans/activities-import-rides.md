@@ -1,6 +1,6 @@
 # Import your rides
 
-- **Page:** `help/src/content/docs/connect-your-data/import-rides.mdx`
+- **Page:** `help/src/content/docs/activities/import-rides.mdx`
 - **Type:** task
 - **Reader:** After the ride, or stuck because a ride is missing.
 - **Goal:** their new rides are in Athlify, with the right bike.

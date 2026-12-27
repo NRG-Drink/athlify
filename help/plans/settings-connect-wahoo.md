@@ -1,6 +1,6 @@
 # Connect Wahoo
 
-- **Page:** `help/src/content/docs/connect-your-data/connect-wahoo.mdx`
+- **Page:** `help/src/content/docs/settings/connect-wahoo.mdx`
 - **Type:** task
 - **Reader:** New here, owns a Wahoo device, has never registered an app anywhere.
 - **Goal:** Athlify may read their rides.

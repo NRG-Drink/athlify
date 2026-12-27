@@ -1,6 +1,6 @@
 # How distance is counted
 
-- **Page:** `help/src/content/docs/garage/how-distance-is-counted.mdx`
+- **Page:** `help/src/content/docs/how-it-works/distance.mdx`
 - **Type:** explanation
 - **Reader:** Stuck: a number is not what they expected.
 - **Goal:** they can explain the number and correct it.

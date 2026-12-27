@@ -7,7 +7,7 @@
 
 ## Shared topics
 
-- What riders do on the phone: On your phone.
+- How to use the app on a phone: it is made for a larger screen, and the help has no page for it.
 
 ## Leave out
 

@@ -1,6 +1,6 @@
 # Find, filter and sort
 
-- **Page:** `help/src/content/docs/tables/find.mdx`
+- **Page:** `help/src/content/docs/controls/find.mdx`
 - **Type:** task
 - **Reader:** Stuck, or looking for certain rides.
 - **Goal:** they see exactly the rows they want, and know why rows are missing.

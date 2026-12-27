@@ -1,6 +1,6 @@
 # Manage users
 
-- **Page:** `help/src/content/docs/settings/manage-users.mdx`
+- **Page:** `help/src/content/docs/user-management.mdx`
 - **Type:** task
 - **Reader:** Administrator: a rider who also looks after the accounts.
 - **Goal:** they can add someone, help with a password and remove an account.

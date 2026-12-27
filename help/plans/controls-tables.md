@@ -1,6 +1,6 @@
 # Edit in the table
 
-- **Page:** `help/src/content/docs/tables/edit.mdx`
+- **Page:** `help/src/content/docs/controls/tables.mdx`
 - **Type:** task
 - **Reader:** Evening analysis, or completing imported rides.
 - **Goal:** they change values quickly, also without a mouse.

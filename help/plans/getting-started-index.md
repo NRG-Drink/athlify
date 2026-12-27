@@ -9,12 +9,12 @@
 
 ## Shared topics
 
-- The five areas: one line each here, described in the tour.
+- The five areas: one line each here, described in What Athlify can do.
 
 ## Leave out
 
 - First-run setup and server installation: the installation guide.
-- Connecting Wahoo: Connect your data.
+- Connecting Wahoo: Settings, Connect Wahoo.
 - Adding and editing rides: Activities.
 - Bikes, gadgets and maintenance: Garage.
 - Light and dark mode, changing the name: Your account.

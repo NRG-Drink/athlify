@@ -1,6 +1,6 @@
 # Charts and the overview table
 
-- **Page:** `help/src/content/docs/dashboard/charts-and-table.mdx`
+- **Page:** `help/src/content/docs/controls/charts.mdx`
 - **Type:** task
 - **Reader:** Evening analysis: wants more than distance.
 - **Goal:** the chart answers their question.
