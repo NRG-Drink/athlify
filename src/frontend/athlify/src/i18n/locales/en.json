@@ -139,6 +139,11 @@
         }
       }
     },
+    "pwa": {
+      "updateAvailable": "A new version is available.",
+      "reload": "Reload",
+      "offline": "You are offline. Data cannot be loaded or saved."
+    },
     "layout": {
       "skipToContent": "Skip to content",
       "openMenu": "Open menu",
