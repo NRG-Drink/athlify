@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="athlifyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00DCDC"/>
+      <stop offset="1" stop-color="#0093D0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#111833"/>
+  <g transform="translate(256 256) scale(0.82) translate(-168 -196)">
+    <path fill="url(#athlifyGrad)" fill-rule="evenodd" d="M0 362 L133 40 Q137 30 148 30 L222 30 Q233 30 237 40 L336 340 L272 340 L228 205 L50 340 Z M185 95 L212 172 L251 158 L225 184 L130 222 Z"/>
+  </g>
+</svg>

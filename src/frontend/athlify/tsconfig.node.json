@@ -9,6 +9,7 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
@@ -20,6 +21,12 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts"],
+  "include": [
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/i18n/locales/de.json",
+    "src/navigation/paths.ts",
+    "src/theme/palette.ts"
+  ],
   "composite": true
 }

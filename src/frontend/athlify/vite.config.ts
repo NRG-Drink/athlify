@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
+import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
+import de from './src/i18n/locales/de.json' with { type: 'json' }
+import { paths } from './src/navigation/paths.ts'
+import { night } from './src/theme/palette.ts'
 
 // Aspire injects this via WithReference(api); it is not VITE_-prefixed, so it
 // stays server-side here instead of leaking into client bundles.
@@ -21,8 +25,50 @@ const https =
     ? { cert: readFileSync(certFile), key: readFileSync(keyFile) }
     : undefined
 
+/** A manifest has one language, so the install metadata is German like index.html. */
+const manifest: Partial<ManifestOptions> = {
+  name: 'Athlify',
+  short_name: 'Athlify',
+  description: de.translation.meta.description,
+  lang: 'de',
+  start_url: paths.root,
+  scope: paths.root,
+  display: 'standalone',
+  theme_color: night.panel,
+  background_color: night.canvas,
+  icons: [
+    { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+  shortcuts: [
+    { name: de.translation.nav.bodyStats, url: paths.bodyStats },
+    { name: de.translation.nav.garage, url: paths.garage },
+  ],
+}
+
+/** Paths the backend answers itself; the service worker must not answer them with the app shell. */
+const serverPaths = /^\/(api|graphql|auth|health)(\/|$)/
+
+/** Above the size of the single application script; a larger file would be missing from the precache and fail the build. */
+const PRECACHE_FILE_LIMIT_BYTES = 5 * 1024 * 1024
+
 export default defineConfig({
-  plugins: [react(), babel({ plugins: ['relay'] })],
+  plugins: [
+    react(),
+    babel({ plugins: ['relay'] }),
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false,
+      manifest,
+      workbox: {
+        maximumFileSizeToCacheInBytes: PRECACHE_FILE_LIMIT_BYTES,
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [serverPaths],
+      },
+    }),
+  ],
   server: {
     https,
     proxy: {
