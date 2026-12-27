@@ -27,6 +27,7 @@ const https =
 
 /** A manifest has one language, so the install metadata is German like index.html. */
 const manifest: Partial<ManifestOptions> = {
+  id: paths.root,
   name: 'Athlify',
   short_name: 'Athlify',
   description: de.translation.meta.description,
