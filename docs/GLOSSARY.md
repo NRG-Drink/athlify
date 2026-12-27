@@ -386,7 +386,7 @@ Wahoo. See [`activity-management.md`](concept/activity-management.md).
 **Installable app** — Athlify added to the home screen or desktop from the
   browser, where it opens in its own window. It is the same web application and
   still needs a connection (also called PWA). See
-  [`CONFIGURATION.md`](CONFIGURATION.md#installable-app).
+  [`PWA.md`](PWA.md).
 
 **Log service** — Garage action that sets the last service date of one
   maintenance cycle, picked in a popover (today unless changed, never in the

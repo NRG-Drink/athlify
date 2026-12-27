@@ -54,7 +54,7 @@ documentation.
 | Feature | Verdict | Reason |
 |---|---|---|
 | Web app manifest and icons (install, standalone window) | **Build** | Most of the user value for little work |
-| Service worker precaching the static build files | **Build** | Faster start; required for installation in Chromium browsers |
+| Service worker precaching the static build files | **Build** | Faster start; current Chromium browsers no longer require it for installation |
 | Update prompt ("new version available, reload") | **Build** | Prevents users from running old code after a deploy |
 | Offline notice | **Build** | Clearer than failing GraphQL requests |
 | Manifest shortcuts (for example body stats, Garage) | Optional | Small effort, useful on a phone |

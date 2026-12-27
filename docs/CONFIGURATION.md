@@ -164,17 +164,9 @@ is baked into the static build.
 
 ### Installable app
 
-`npm run build` adds a web app manifest and a service worker (`sw.js`) to the
-build. Browsers install the app and run the worker only over HTTPS or on
-`localhost`. The development server has no service worker; use
-`npm run build` and `npm run preview` to try it. The API sends `index.html`,
-`sw.js` and `manifest.webmanifest` with `Cache-Control: no-cache`; a reverse
-proxy in front must not replace that header.
-
-A registered service worker stays on users' devices. To remove it, release
-once with `selfDestroying: true` in the `VitePWA` options in
-`vite.config.ts`: that worker unregisters itself and deletes the cached files.
-Keep that release available until the devices have opened the app once.
+The production build is an installable web app. It needs HTTPS, and the
+development server does not include it. [Installable app (PWA)](PWA.md) covers
+trying it, the cache headers and removing the service worker.
 
 ## Repository tooling
 
