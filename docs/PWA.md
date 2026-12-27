@@ -41,13 +41,23 @@ The build fails if a file is larger than `PRECACHE_FILE_LIMIT_BYTES`.
 
 ## Try it locally
 
-The development server, and so `aspire run`, has no manifest and no service
-worker. Build and preview instead, with the API running for sign-in:
+The development server has no manifest and no service worker. With
+`aspire run`, start the resource **react-preview** in the dashboard: it builds
+the frontend and serves it on port 4173, against the same API. It does not
+rebuild on changes, so restart it to see one. Both frontends use the
+`localhost` sign-in cookie, so signing out of one also signs you out of the
+other.
+
+Without Aspire, build and preview, with the API running for sign-in:
 
 ```bash
 npm --prefix src/frontend/athlify run build
 npm --prefix src/frontend/athlify run preview
 ```
+
+Only one preview of the project can run at a time. The preview does not send
+the cache headers of the API; the
+[Docker Compose stack](CONFIGURATION.md#docker-compose-deployment) does.
 
 In the browser's developer tools, **Application** shows the manifest, the
 service worker and the cache.
