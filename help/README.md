@@ -29,8 +29,7 @@ screenshots in the [style guide](../docs/help-wiki/STYLE-GUIDE.md).
 
 - Pages are Markdown or MDX files in `src/content/docs/`. Every folder there is
   one sidebar section or group, configured in `astro.config.mjs`, and appears
-  with its first page. A moved page gets an entry in `moved` there, which
-  redirects its old address.
+  with its first page.
 - Button names and column lists come from the app's texts
   ([`en.json`](../src/frontend/athlify/src/i18n/locales/en.json)), in MDX pages:
 

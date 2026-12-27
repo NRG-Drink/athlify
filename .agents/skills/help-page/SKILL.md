@@ -80,8 +80,7 @@ one existing page of the same type before writing.
   `src/components/`. Rename an existing `.md` page; its address stays the same.
 - **Shared controls and rules:** do not explain what has its own page. Link to
   it and say only what is different here.
-- Internal links carry the base path: `/athlify/getting-started/`. When a page
-  moves, add its old address to `moved` in `help/astro.config.mjs`.
+- Internal links carry the base path: `/athlify/getting-started/`.
 - A new function gets its line on "What Athlify can do" and on its view's
   overview.
 

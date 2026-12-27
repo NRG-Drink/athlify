@@ -60,8 +60,7 @@ RUN A SERVER         Install · HTTPS · Switch on Wahoo · Update and back up
 
 The sidebar is set in [`astro.config.mjs`](../../help/astro.config.mjs). Each
 section is a folder of `help/src/content/docs/`, so a new page in a folder
-appears by itself; single-page views are listed by hand; the order comes from `sidebar.order`. A published address never changes
-without an entry in `redirects`.
+appears by itself; single-page views are listed by hand; the order comes from `sidebar.order`.
 
 ## Where a topic goes
 
