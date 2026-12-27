@@ -42,7 +42,7 @@ first ten minutes, then correct this card._
 - **Context:** Rides at weekends. A friend who hosts Athlify sent a link, a
   username and a first password. Mostly on the phone, a few minutes at a
   time. Does not know Athlify, has never heard of TSS, and starts with an
-  empty account in German, the default language.
+  empty account in English, the default language.
 - **Goals (ranked):**
   1. See their own rides without a technical setup.
   2. Know how far they rode this month and this year.

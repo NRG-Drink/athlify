@@ -55,7 +55,7 @@ into the app and the language setting on the Settings page.
 
 ## Implementation Notes
 
-- Configuration: `src/i18n/index.js`, default language `de`, fallback `en`.
+- Configuration: `src/i18n/index.js`, default language `en` (`de` until December 2026), fallback `en`.
 - Resources: `src/i18n/locales/de.json` and `en.json` under a `translation`
   namespace.
 - Keys and identifiers are English. Only resource values are translated.
