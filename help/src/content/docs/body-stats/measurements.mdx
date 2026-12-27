@@ -1,0 +1,43 @@
+---
+title: Measurements
+description: Add, change and delete your body measurements.
+sidebar:
+  order: 2
+---
+
+import Ui from '../../../components/Ui.astro'
+import ColumnReference from '../../../components/ColumnReference.astro'
+import NewRow from '../../../partials/new-row.mdx'
+
+## Add a measurement
+
+<NewRow button="bodyStats.add.open" row="measurement" />
+
+1. Select <Ui k="bodyStats.add.open" />. On an empty page, the button is
+   called <Ui k="bodyStats.empty.action" />.
+
+   ![The form for a new measurement](../../../assets/screenshots/measurement-form.png)
+
+2. Enter your weight and the other values. They start with those of your latest
+   measurement.
+3. Select <Ui k="form.save" />.
+
+Every value needs a number. If your scale only shows the weight, keep the others as they
+are and show only the weight in the chart.
+
+## Delete a measurement
+
+Select the bin icon at the start of the row (<Ui k="bodyStats.delete.action" />) and
+confirm. This cannot be undone.
+
+## All values
+
+<ColumnReference area="bodyStats" />
+
+## Common questions
+
+### Where is the measurement that I just added?
+
+The table starts with the last 7 days. Change <Ui k="pageControls.from" /> to see older ones.
+
+**Next:** [Chart](/athlify/body-stats/chart/).

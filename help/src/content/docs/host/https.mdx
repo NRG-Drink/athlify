@@ -13,6 +13,9 @@ server needs an address with HTTPS.
 HTTPS is not optional. Over plain HTTP, the browser does not keep your sign-in, and you are signed out as
 soon as you reload the page. The only exception is `http://localhost`.
 
+You need one of two things: your own domain with the ports 80 and 443 open, or a proxy with HTTPS that you already have.
+Other ways, such as a VPN or a tunnel service, are not described here.
+
 ## With your own domain
 
 The easiest way is to let [Caddy](https://caddyserver.com/) stand in front of Athlify. It gets the certificate and renews it

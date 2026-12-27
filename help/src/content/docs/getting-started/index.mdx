@@ -3,7 +3,7 @@ title: Sign in for the first time
 description: Sign in to Athlify, choose your language, set your own password and find your way around.
 sidebar:
   label: Sign in
-  order: 1
+  order: 2
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -12,28 +12,28 @@ You need three things from the administrator of your Athlify server: its address
 your username and your first password. If you want to run your own server, follow
 [Install with Docker](/athlify/host/) instead.
 
-The sign-in page is German, and so is a new account unless your administrator
-chose English. Until you change the language, this page shows the German label
-first and the English one in brackets.
+The sign-in page is in English, and so is a new account unless your administrator
+chose German. You can [change the language](#choose-your-language) after you sign in.
 
 ## Sign in
 
 1. Open the address of your Athlify server in the browser.
-2. Enter your <Ui k="auth.login.username" germanFirst /> and
-   your <Ui k="auth.login.password" germanFirst />.
-3. Select <Ui k="auth.login.submit" germanFirst />.
+2. Enter your <Ui k="auth.login.username" /> and
+   your <Ui k="auth.login.password" />.
+3. Select <Ui k="auth.login.submit" />.
 
-![The German sign-in page with fields for Benutzername and Passwort and the button Anmelden](../../../assets/screenshots/sign-in.png)
+![The sign-in page with fields for username and password and the sign-in button](../../../assets/screenshots/sign-in.png)
 
 ## Choose your language
 
-1. Select the user icon at the top right, then <Ui k="nav.settings" germanFirst />.
-2. Under <Ui k="settings.profile.title" germanFirst />, choose
-   your <Ui k="settings.profile.language" germanFirst />.
-3. Select <Ui k="settings.profile.save" germanFirst />. The app changes at once and
-   remembers the language for your account.
+1. Select the user icon at the top right, then <Ui k="nav.settings" />.
 
-![The user menu in English, opened from the icon at the top right, with the entries Settings and Help](../../../assets/screenshots/user-menu.png)
+   ![The user menu in English, opened from the icon at the top right, with the entries Settings and Help](../../../assets/screenshots/user-menu.png)
+
+2. Under <Ui k="settings.profile.title" />, choose
+   your <Ui k="settings.profile.language" />.
+3. Select <Ui k="settings.profile.save" />. The app changes at once and
+   remembers the language for your account.
 
 ## Set your own password
 
@@ -59,10 +59,6 @@ button at the top left.
 
 <Ui k="layout.help" /> behind the user icon opens this help in a new tab.
 
-[A tour of Athlify](/athlify/getting-started/tour/) shows what each one looks like
-with data. Yours are still empty; [First steps](/athlify/getting-started/first-steps/)
-helps you fill them.
-
 ## Common questions
 
 ### I forgot my password. What can I do?
@@ -73,3 +69,5 @@ Ask an administrator of your server to reset it. There is no reset by email.
 
 After several failed attempts, the app makes you wait. The message says for how
 long. Your account is not blocked.
+
+**Next:** [First steps](/athlify/getting-started/first-steps/) with your own rides.

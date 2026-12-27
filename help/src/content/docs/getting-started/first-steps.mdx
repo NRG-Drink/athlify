@@ -10,13 +10,12 @@ import Ui from '../../../components/Ui.astro'
 Your account is new and empty. These steps lead from there to your first ride on the
 Dashboard. You can add a ride by hand; Wahoo is not needed for it.
 
-The steps work on the phone and on the computer. Labels appear in German first, because a
-new account usually starts in German, with the English one in brackets.
+The steps work on the phone and on the computer. The pictures show the app with sample rides.
 
 ## 1. Add your bike
 
-1. Open <Ui k="nav.garage" germanFirst /> and select the plus button (<Ui k="garage.bicycles.add" germanFirst />).
-2. Enter brand and model, then select <Ui k="form.save" germanFirst />. Everything else can wait.
+1. Open <Ui k="nav.garage" /> and select the plus button (<Ui k="garage.bicycles.add" />).
+2. Enter brand and model, then select <Ui k="form.save" />. Everything else can wait.
 
 More in [Garage](/athlify/garage/).
 
@@ -27,21 +26,26 @@ Otherwise you have them twice and must compare each one.
 
 ### By hand
 
-1. Open <Ui k="nav.activities" germanFirst /> and select <Ui k="activities.add.open" germanFirst />. A form opens.
-2. Enter the date, <Ui k="activities.columns.duration" germanFirst />
-   and <Ui k="activities.columns.distance" germanFirst />, and choose your <Ui k="activities.columns.bike" germanFirst />.
-3. Select <Ui k="form.save" germanFirst />.
+1. Open <Ui k="nav.activities" /> and select <Ui k="activities.add.open" />. A form opens.
+
+   ![The form for a new activity](../../../assets/screenshots/activity-form.png)
+
+2. Enter the date, <Ui k="activities.columns.duration" />
+   and <Ui k="activities.columns.distance" />, and choose your <Ui k="activities.columns.bike" />.
+3. Select <Ui k="form.save" />.
+
+Type a duration as `1:30` for one and a half hours. Everything else can stay as it is, also TSS and heart rate.
 
 The table starts with the last 7 days. An older ride is saved, but not shown until you change
-<Ui k="pageControls.from" germanFirst />.
+<Ui k="pageControls.from" />. On a phone, open <Ui k="viewBar.filter" /> to find that field.
 
 Added one by mistake? Select the bin icon at the start of its row.
 More in [Add and edit activities](/athlify/activities/add-and-edit/).
 
 ### With Wahoo
 
-[Connect your account](/athlify/connect-your-data/connect-wahoo/), then
-[import your rides](/athlify/connect-your-data/import-rides/). You first register an app at
+[Connect your account](/athlify/settings/connect-wahoo/), then
+[import your rides](/athlify/activities/import-rides/). You first register an app at
 Wahoo, which is easier on a computer. The first time, Athlify offers your whole Wahoo
 history at once.
 
@@ -50,16 +54,18 @@ ride and choose its bike in the form.
 
 ## 3. Look at the Dashboard
 
-Open <Ui k="nav.dashboard" germanFirst />. It starts with the last 42 days, so older rides are not
-shown yet. To see everything, select the view **All data**.
+Open <Ui k="nav.dashboard" />. It starts with the last 42 days, so older rides are not
+shown yet. To see everything, select the view <strong lang="de">Alle Daten</strong> (**All data**). On a phone, the views that do not fit are behind the button at the end of the line.
+
+![The Dashboard with a chart above a table](../../../assets/screenshots/dashboard.png)
 
 Next, see [how far you rode this month and this
 year](/athlify/dashboard/period-and-filters/#how-far-did-i-ride-this-month-and-this-year).
 
 ## Later, if you like
 
-- [Set a service interval](/athlify/garage/maintenance/), and Athlify tells you when your bike needs
-  a service.
+- [Set a service interval](/athlify/garage/maintenance/), and Athlify shows when your bike needs
+  a service. It sends no message; look for the number next to the Garage in the menu.
 - [Follow your weight](/athlify/body-stats/).
 - [Change your types and tags](/athlify/settings/tags-and-types/). A new account already has a few,
   such as road and gravel.
@@ -69,4 +75,6 @@ year](/athlify/dashboard/period-and-filters/#how-far-did-i-ride-this-month-and-t
 ### Why is my Dashboard still empty?
 
 The chosen period does not include your rides, or a filter for type or tags is on.
-Select the view **All data**, or reset the filters.
+Select the view <strong lang="de">Alle Daten</strong> (**All data**), or reset the filters.
+
+**Next:** [Dashboard](/athlify/dashboard/).

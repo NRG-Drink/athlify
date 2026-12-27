@@ -1,0 +1,25 @@
+---
+title: Events on the Dashboard
+description: See your events as marks in the Dashboard charts.
+sidebar:
+  label: On the Dashboard
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Your charts show when something happened, so a dip or a jump explains itself.
+
+![A chart of half a year with a band for a cold and a line for the race](../../../assets/screenshots/training-season.png)
+
+An event of one day is a line in the chart, a longer one a band. Its colour comes
+from its type. <Ui k="dashboard.chart.showEvents" /> in the header of a chart hides
+or shows the marks. The Dashboard shows every event of the period, also when you
+filter by activity type or tag.
+
+## Common questions
+
+### Why is my event not in the chart?
+
+Check that the Dashboard's period includes its date and that
+<Ui k="dashboard.chart.showEvents" /> is switched on for that chart.

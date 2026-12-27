@@ -1,26 +1,34 @@
 ---
-title: Manage users
+title: User management
 description: Add people to your Athlify server, change their role, reset a password or delete an account.
-sidebar:
-  badge: Administrator
 ---
 
-import Ui from '../../../components/Ui.astro'
+import Ui from '../../components/Ui.astro'
 
-Nobody can register on their own, so an administrator creates every account. You
-find the list in the user menu under <Ui k="nav.adminUsers" />. Without that entry,
-you are not an administrator.
+Bring your friends or your club on board. Nobody can register on their own, so an administrator creates
+every account. The list is in the user menu under <Ui k="nav.adminUsers" />. Without that entry, you are not
+an administrator.
 
-![The list of users with name, username, language and role](../../../assets/screenshots/manage-users.png)
+![The list of users with name, username, language and role](../../assets/screenshots/manage-users.png)
+
+## Look after the accounts
+
+- Invite someone. [Add a person](#add-a-person)
+- Help when a password is forgotten. [Reset a password](#reset-a-password)
+- Change a name, language or role. [Change a person](#change-a-name-language-or-role)
+- Remove an account. [Delete a person](#delete-a-person)
 
 ## Add a person
 
 1. Select <Ui k="adminUsers.create.open" />.
+
+   ![The form for a new user](../../assets/screenshots/user-form.png)
+
 2. Enter a username and the name. You cannot change the username later.
-3. Choose the <Ui k="adminUsers.fields.language" />. It is set to German.
+3. Choose the <Ui k="adminUsers.fields.language" />. It is set to English.
 4. Leave the <Ui k="adminUsers.fields.role" /> on <Ui k="adminUsers.roles.USER" />,
    unless the person should manage accounts too.
-5. Enter a password and select <Ui k="form.save" />.
+5. Enter a password of at least 8 characters and select <Ui k="form.save" />.
 6. Give the person the address of your server, the username and the password.
 
 You know this password, so ask the person to replace it. [Sign in for the first
@@ -40,6 +48,9 @@ and at least one administrator must remain.
    select <Ui k="adminUsers.row.resetPassword" />.
 2. Enter a new password and select <Ui k="adminUsers.reset.submit" />.
 3. Give it to the person. They are signed out on all devices.
+
+After five wrong passwords, sign-in stays blocked for up to 15 minutes, also after a reset. `docker compose restart app`
+lifts the block at once.
 
 ## Delete a person
 

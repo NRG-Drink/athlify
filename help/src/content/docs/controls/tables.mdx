@@ -1,0 +1,111 @@
+---
+title: Tables
+description: Change values in their cells, add and delete rows, choose and pin columns, and use the full screen.
+sidebar:
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Activities, Body-Stats and Events are tables that work the same way. Learn it once and you know all three.
+You change a value where you see it, and there is no save button.
+
+![The Activities page with the saved views and the filters above the table](../../../assets/screenshots/activities.png)
+
+## Change a value
+
+![A cell of the activities table opened for editing](../../../assets/screenshots/cell-edit.png)
+
+1. Double-click the cell. In cells with a list, such as type or tags, a single click is enough.
+2. Type or choose the new value.
+3. Press Enter. The value is saved, and the next cell opens.
+
+Press Escape instead to keep the old value.
+
+On a phone, tap the cell twice. For a ride, the form in the
+[calendar](/athlify/activities/calendar/#change-a-ride) is easier: it shows all values at once.
+
+## With the keyboard only
+
+| Key | What it does |
+| --- | --- |
+| Arrow keys | Move from cell to cell |
+| Enter | Open the cell; when it is open, save and go to the next one |
+| Tab, Shift + Tab | Save and go to the next or the previous cell |
+| Escape | Cancel |
+
+This is the fastest way to fill in a new row.
+
+## Choose from a list
+
+For a type, a bike, gadgets or tags, a list opens.
+
+- Type a few letters to shorten it.
+- If a tag or type does not exist yet, type its name and choose to create it.
+- To remove the bike or the type, choose <Ui k="entityPicker.none" />.
+
+## Add a row
+
+The add button above the table opens a form. The row is saved when you select <Ui k="form.save" />.
+
+## See all values of a row
+
+Select the file icon at the start of the row (<Ui k="activities.row.details" />). A form shows every
+value, also those of hidden columns. You can change them there.
+
+## Delete a row
+
+Select the bin icon at the start of the row and confirm.
+
+## Show or hide columns
+
+1. Select <Ui k="viewBar.columns" /> above the table. On a phone, open <Ui k="viewBar.display" />.
+2. Tick the columns that you want to see.
+
+![The list of columns next to the table](../../../assets/screenshots/columns.png)
+
+On a small screen the table hides some columns by itself. You can switch them on here. The browser
+remembers your choice for each table.
+
+## Move or resize a column
+
+- Drag the column header to another place.
+- Drag the line at the edge of the header to change the width.
+
+## Keep a column in place
+
+A pinned column stays at the left or right edge while you scroll sideways.
+
+1. In the list of columns, select the pin icon next to a column.
+2. Choose <Ui k="viewBar.pin.choice.left" /> or <Ui k="viewBar.pin.choice.right" />.
+
+At least a third of the table must stay free to scroll.
+
+## Use the whole width or screen
+
+- On a wide screen, the button with the two arrows (<Ui k="layout.fullWidth" />) stretches the table.
+- <Ui k="layout.fullScreen.enter" /> shows only the table with its filters. Leave with
+  <Ui k="layout.fullScreen.exit" /> or the Escape key.
+
+## Common questions
+
+### Why can I not change this cell?
+
+Some values are calculated: the average speed of a ride, and the period of a measurement.
+
+### Why did my value jump back?
+
+It was not valid, for example a date in the future or a text in a number field. The message at
+the edge of the screen says why.
+
+### How do I get the original columns back?
+
+Select <Ui k="savedViews.choose" /> in the list of views. That also removes the filters and
+the sorting.
+
+### Why are my columns different on another device?
+
+The browser remembers them, not your account. A [saved view](/athlify/controls/saved-views/) takes
+them with you.
+
+**Next:** [Find and filter](/athlify/controls/find/).

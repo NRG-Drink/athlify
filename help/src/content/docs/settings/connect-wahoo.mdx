@@ -2,7 +2,7 @@
 title: Connect Wahoo
 description: Register a Wahoo app, enter its client ID and secret in Athlify, connect, check or disconnect.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -21,16 +21,17 @@ at Wahoo and enter two values in Athlify.
    by `/settings`, for example `https://athlify.example.com/settings`.
 4. Keep the page open. You need the client ID and the client secret.
 
-![The Wahoo form in the settings, with the redirect URL and the fields for client ID and client secret](../../../assets/screenshots/wahoo-credentials.png)
-
 ## Connect
 
 1. In Athlify, enter the <Ui k="wahoo.clientId" /> and the <Ui k="wahoo.clientSecret" />.
+
+   ![The Wahoo form in the settings, with the redirect URL and the fields for client ID and client secret](../../../assets/screenshots/wahoo-credentials.png)
+
 2. Select <Ui k="wahoo.save" />. The secret is stored encrypted and never shown again.
 3. Select <Ui k="wahoo.connect" />. Sign in at Wahoo and allow access to your rides.
 4. Wahoo sends you back to the settings, which now say <Ui k="wahoo.connected" />.
 
-Next, [import your rides](/athlify/connect-your-data/import-rides/).
+Next, [import your rides](/athlify/activities/import-rides/).
 
 ## Check, disconnect or delete
 
@@ -55,3 +56,5 @@ Next, [import your rides](/athlify/connect-your-data/import-rides/).
 ### Can other people on the server use my Wahoo app?
 
 No. Everyone registers their own and sees only their own rides.
+
+**Next:** [Tags and types](/athlify/settings/tags-and-types/).

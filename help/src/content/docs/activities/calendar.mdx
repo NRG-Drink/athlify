@@ -2,7 +2,7 @@
 title: Use the calendar
 description: See your rides by week, jump to a month, read the summary of a week and change a ride.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -19,14 +19,22 @@ The calendar shows when you rode and what each week added up to.
 
 ## Read the summary of a week
 
-The last column adds up time, distance, elevation gain and [TSS](/athlify/training/tss/),
+The last column adds up time, distance, elevation gain and [TSS](/athlify/training/#tss-how-hard-was-a-ride),
 which says how hard a ride was as a whole. Above them are
-[fitness, fatigue and form](/athlify/training/fitness-fatigue-form/) at the end of the week.
+[fitness, fatigue and form](/athlify/training/#fitness-fatigue-and-form) at the end of the week.
 
 ## Change a ride
 
 Select its card. A form opens with all values; <Ui k="form.save" /> keeps your changes. You can also delete the
 ride here.
+
+On a phone, move the calendar sideways to reach the summary.
+
+<div style="max-width: 18rem">
+
+![The calendar on a phone](../../../assets/screenshots/calendar-phone.png)
+
+</div>
 
 ## Show only certain rides
 
@@ -47,3 +55,5 @@ The calendar shows the merged ride instead of its parts, like the table.
 ### Can I see my events here?
 
 Not yet. You find them in the [Dashboard charts](/athlify/events/).
+
+**Next:** [Merge activities](/athlify/activities/merge/).

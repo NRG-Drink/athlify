@@ -1,0 +1,26 @@
+---
+title: Read the chart
+description: See the trend of your weight and the other body values.
+sidebar:
+  label: Chart
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+
+The chart above the measurements shows where your values are heading.
+
+![A weight chart above the table of measurements](../../../assets/screenshots/body-stats.png)
+
+Each point is the mean of a day, a week or a longer period. Athlify picks which, and you can
+choose another one above the chart. To see more than the weight, select <Ui k="bodyStats.chart.metricGroup" /> and
+choose the values.
+
+Switch between bars, a line and an area as on the Dashboard. [Charts](/athlify/controls/charts/) explains how.
+
+## Common questions
+
+### Why does the chart show fewer points than I entered?
+
+It puts the measurements of a longer time together, for example by week.
+

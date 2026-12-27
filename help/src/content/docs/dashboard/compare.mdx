@@ -10,26 +10,32 @@ import Ui from '../../../components/Ui.astro'
 Did you ride more than last year at this time? The comparison shows two periods next to each other, with
 the same filters and the same scale.
 
+For one number per side, group by year in the <Ui k="viewBar.display" /> menu. Each table then has one row with the total
+distance.
+
 ## Start a comparison
 
 1. Choose the dates that you are interested in, for example with the view **YTD** (year to date).
-2. Open <Ui k="viewBar.display" />. Under <Ui k="dashboard.filters.compare" />, select one:
+2. Open <Ui k="viewBar.display" />.
+
+   ![The open Display menu with grouping, comparison and layout](../../../assets/screenshots/dashboard-display.png)
+
+3. Under <Ui k="dashboard.filters.compare" />, select one:
    - <Ui k="dashboard.filters.compareModes.lastYear" />: the same dates, one year earlier.
    - <Ui k="dashboard.filters.compareModes.previous" />: the same number of days, directly before.
 
+## Read the two sides
+
 ![Two periods next to each other with a chart and a table for each](../../../assets/screenshots/dashboard-compare.png)
 
-## Read it
-
-- The right side is the period that you chose. The left side is the earlier one. The dates stand above
-  each side.
+- The right side is the period that you chose. The left side is the earlier one. With the layout
+  <Ui k="dashboard.filters.layouts.rows" />, your period is on top and the earlier one below.
 - Both use the same scale, so a higher bar really means more.
 - Point at a week, and the matching week on the other side is highlighted.
 
-On a phone the two are below each other, with the earlier period first.
-
-<Ui k="dashboard.filters.compareModes.off" /> ends the comparison. You can save it in a
-[view](/athlify/tables/saved-views/).
+On a phone the two are below each other.
+<Ui k="dashboard.filters.compareModes.off" /> ends the comparison. You can keep it in a
+[saved view](/athlify/controls/saved-views/).
 
 ## Common questions
 
