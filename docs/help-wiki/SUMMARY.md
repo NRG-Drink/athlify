@@ -30,12 +30,12 @@ too long is split. [More](PLAYBOOK.md#3-the-idea-three-levels-of-depth)
 
 ## Structure
 
-41 pages in thirteen sidebar sections; only the current section is open.
+42 pages in thirteen sidebar sections; only the current section is open.
 
 | Section | Pages |
 | --- | --- |
 | Home | Cards and "I want to …" links |
-| Getting started | Sign in · Tour · First steps · On your phone |
+| Getting started | Sign in · Tour · First steps · On your phone · Install Athlify |
 | Connect your data | Overview · Connect Wahoo · Import your rides |
 | Dashboard | Overview · Period and filters · Charts and table · Compare |
 | Activities | Overview · Add and edit · Calendar · Merge · Fields |
