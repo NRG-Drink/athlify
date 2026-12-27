@@ -40,7 +40,7 @@ const manifest: Partial<ManifestOptions> = {
   icons: [
     { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
-    { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
   shortcuts: [
     { name: de.translation.nav.bodyStats, url: paths.bodyStats },
