@@ -24,8 +24,8 @@ software, the school documents and the context for AI-assisted work.
 | [`CONFIGURATION.md`](CONFIGURATION.md) | Backend, frontend and tooling configuration |
 | [`SEEDING.md`](SEEDING.md) | Sample data: the seed tool, areas, safety and Compose |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits, git hooks and documentation rules |
-| [`help-wiki/SUMMARY.md`](help-wiki/SUMMARY.md) | Help wiki playbook in short |
-| [`help-wiki/PLAYBOOK.md`](help-wiki/PLAYBOOK.md) | Structure, shared topics, page briefs and writing rules of the user help |
+| [`help-wiki/PLAYBOOK.md`](help-wiki/PLAYBOOK.md) | Structure, placement rules and page inventory of the user help |
+| [`help-wiki/STYLE-GUIDE.md`](help-wiki/STYLE-GUIDE.md) | Voice, page types, reading flow and screenshots of the user help |
 | [`PWA.md`](PWA.md) | The installable app: scope, how it works, hosting and tests |
 | [`PWA-EVALUATION.md`](PWA-EVALUATION.md) | PWA suitability, recommended features and required work |
 

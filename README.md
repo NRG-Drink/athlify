@@ -119,8 +119,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
 [run your own server](https://nrg-drink.github.io/athlify/host/) from the official
 image; the documents in `docs/` are for people who build Athlify. The wiki's
 structure and writing rules are in the
-[help wiki playbook](docs/help-wiki/PLAYBOOK.md)
-([summary](docs/help-wiki/SUMMARY.md)).
+[help wiki playbook](docs/help-wiki/PLAYBOOK.md) and its
+[style guide](docs/help-wiki/STYLE-GUIDE.md).
 
 ## Getting Started & Installation
 

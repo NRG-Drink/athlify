@@ -12,9 +12,11 @@ description: >
 The help site is for people who **use** Athlify. `docs/` is for the people who
 build and run it; do not copy technical detail from there into the help.
 
-Structure, page types and sharing rules are in
-[`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md). Read
-chapters 5, 6 and 8 before writing.
+Structure is in
+[`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md); voice, page
+types, reading flow and screenshots are in the
+[style guide](../../../docs/help-wiki/STYLE-GUIDE.md). Read the style guide and
+one existing page of the same type before writing.
 
 ## 1. Start from the plan
 
@@ -58,22 +60,16 @@ chapters 5, 6 and 8 before writing.
 
 ## 3. Write the page
 
-- One folder per sidebar section under `help/src/content/docs/`; `index.md` is
-  the section's Overview and replaces its placeholder.
-- Front matter: `title` and a one-sentence `description`. A page for
-  administrators only also gets `sidebar: { badge: Administrator }`.
-- Follow the skeleton of the page's type in chapter 5 of the playbook and stay
-  inside its budget.
+- Follow the skeleton of the page's type in the style guide and stay inside its
+  length.
+- One folder per sidebar section under `help/src/content/docs/`; `index.mdx` is
+  the section's Overview.
+- Front matter: `title` and a one-sentence `description`, and `sidebar.order`.
 - State every surprise of the plan where it matters, never inside `<details>`.
-  A warning about losing data stands before the step.
-- One page answers one goal of the reader. Use short sections, numbered steps
-  for actions and the label component for buttons and menus.
 - **Labels** come from the app: `<Ui k="activities.add.open" />` prints the text of
   that key in `src/frontend/athlify/src/i18n/locales/en.json` in bold. Give
   placeholders a value: `<Ui k="activities.merge.action" values={{ count: 2 }} />`.
   The build stops at an unknown key. Do not type a label by hand.
-  `germanFirst` puts the German label in front, for steps taken before the reader
-  could change the language.
 - **Column lists** come from the app too: `<ColumnReference area="events" />`, with
   `activities`, `bodyStats`, `events` or `dashboard`.
 - **Commands:** every code block names its language, which readers see in its header:
@@ -82,18 +78,12 @@ chapters 5, 6 and 8 before writing.
   shells need different commands, use `<ShellTabs>` as in `help/src/content/docs/host/index.mdx`.
 - A page that uses a component is an `.mdx` file and imports it from
   `src/components/`. Rename an existing `.md` page; its address stays the same.
-- **Shared topics:** do not explain what has its home on another page. Link to it
-  and say only what is different here. Text that several pages must carry is an
-  MDX file in `help/src/partials/`, at most five sentences and without headings.
-  Look there first: `new-row.mdx` says that an add button saves at once.
-- Link only to pages that are written. Note a missing link under **Open** in the
-  plan.
-- Address the reader as "you". Plain English, present tense, no marketing.
-- Images are relative Markdown links with an alt text that says what the image
-  shows: `![The Dashboard with a distance chart](../../../assets/screenshots/dashboard.png)`.
-- Internal links carry the base path: `/athlify/getting-started/`.
-- Task and explanation pages end with `## Common questions`, from the script's
-  common problems. Overview and reference pages have none.
+- **Shared controls and rules:** do not explain what has its own page. Link to
+  it and say only what is different here.
+- Internal links carry the base path: `/athlify/getting-started/`. When a page
+  moves, add its old address to `moved` in `help/astro.config.mjs`.
+- A new function gets its line on "What Athlify can do" and on its view's
+  overview.
 
 ## 4. Check
 

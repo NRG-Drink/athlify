@@ -187,7 +187,9 @@ in the same change. At minimum, check:
   second glossary under `docs/copilot/`.
 - the relevant ADR index and ADR records for architectural decisions;
 - `help/` for user-facing behaviour: the matching help page, and its row in
-  `docs/help-wiki/PLAYBOOK.md` even when the page is not written yet;
+  `docs/help-wiki/PLAYBOOK.md` even when the page is not written yet. Write
+  the page as `docs/help-wiki/STYLE-GUIDE.md` describes and add a new function
+  to the help page "What Athlify can do";
 - links, indexes, user stories, acceptance criteria and open questions that
   may have become inconsistent.
 
