@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa'
 import { existsSync, readFileSync } from 'node:fs'
-import de from './src/i18n/locales/de.json' with { type: 'json' }
+import en from './src/i18n/locales/en.json' with { type: 'json' }
 import { paths } from './src/navigation/paths.ts'
 import { night } from './src/theme/palette.ts'
 
@@ -25,13 +25,13 @@ const https =
     ? { cert: readFileSync(certFile), key: readFileSync(keyFile) }
     : undefined
 
-/** A manifest has one language, so the install metadata is German like index.html. */
+/** A manifest has one language, so the install metadata is English like index.html. */
 const manifest: Partial<ManifestOptions> = {
   id: paths.root,
   name: 'Athlify',
   short_name: 'Athlify',
-  description: de.translation.meta.description,
-  lang: 'de',
+  description: en.translation.meta.description,
+  lang: 'en',
   start_url: paths.root,
   scope: paths.root,
   display: 'standalone',
@@ -43,8 +43,8 @@ const manifest: Partial<ManifestOptions> = {
     { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
   shortcuts: [
-    { name: de.translation.nav.bodyStats, url: paths.bodyStats },
-    { name: de.translation.nav.garage, url: paths.garage },
+    { name: en.translation.nav.bodyStats, url: paths.bodyStats },
+    { name: en.translation.nav.garage, url: paths.garage },
   ],
 }
 

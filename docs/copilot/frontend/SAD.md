@@ -606,7 +606,7 @@ tuned.
 
 ### Installable app
 
-`vite.config.ts` configures the manifest (German, with shortcuts to
+`vite.config.ts` configures the manifest (English, with shortcuts to
 Body-Stats and Garage) and the service worker. The worker precaches only the
 build output; it has no runtime caching, and navigations to `/api`,
 `/graphql`, `/auth` and `/health` do not receive the app shell. The components
