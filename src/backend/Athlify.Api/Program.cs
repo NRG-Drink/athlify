@@ -22,8 +22,7 @@ public partial class Program
         await app.InitializeDatabaseAsync();
         app.UseFrontendDevCors();
         app.MapHealthEndpoints();
-        app.UseDefaultFiles();
-        app.UseStaticFiles();
+        app.UseFrontendFiles();
         app.MapAthlifyGraphQL();
         app.MapSpaFallback();
 
