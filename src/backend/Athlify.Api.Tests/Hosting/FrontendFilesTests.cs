@@ -25,14 +25,26 @@ public class FrontendFilesTests : WebApplicationTest<WebRootWebApplicationFactor
     }
 
     [Test]
-    public async Task HashedBuildFilesStayCacheable()
+    public async Task HashedBuildFilesAreCachedForGood()
     {
         using var client = Factory.CreateClient();
 
         using var response = await client.GetAsync("/assets/index-abc123.js");
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
-        await Assert.That(response.Headers.CacheControl).IsNull();
+        await Assert.That(response.Headers.CacheControl?.ToString())
+            .IsEqualTo("public, max-age=31536000, immutable");
+    }
+
+    [Test]
+    public async Task AMissingBuildFileIsNotCached()
+    {
+        using var client = Factory.CreateClient();
+
+        using var response = await client.GetAsync("/assets/index-gone.js");
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert.That(response.Headers.CacheControl?.MaxAge).IsNull();
     }
 
     [Test]

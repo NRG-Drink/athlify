@@ -10,6 +10,11 @@ public static class FrontendFilesExtensions
     /// <summary>The <c>Cache-Control</c> value that makes a browser check for a newer file before using its copy.</summary>
     public const string RevalidateCacheControl = "no-cache";
 
+    /// <summary>For files with a content hash in their name, which never change.</summary>
+    public const string ImmutableCacheControl = "public, max-age=31536000, immutable";
+
+    private const string HashedFilesPath = "/assets";
+
     private const string SpaShellFileName = "index.html";
 
     /// <summary>Files that keep their name across releases; every other build file has a content hash in its name.</summary>
@@ -35,6 +40,8 @@ public static class FrontendFilesExtensions
             {
                 if (UnversionedShellFileNames.Contains(response.File.Name))
                     response.Context.Response.Headers[HeaderNames.CacheControl] = RevalidateCacheControl;
+                else if (response.Context.Request.Path.StartsWithSegments(HashedFilesPath))
+                    response.Context.Response.Headers[HeaderNames.CacheControl] = ImmutableCacheControl;
             },
         };
 }
