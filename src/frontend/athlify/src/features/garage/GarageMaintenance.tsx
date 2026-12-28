@@ -1,4 +1,4 @@
-import { Button, Skeleton, Stack, Text } from '@chakra-ui/react'
+import { Button, Text } from '@chakra-ui/react'
 import { useCallback, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuBike, LuGauge, LuPlus, LuWatch } from 'react-icons/lu'
@@ -6,6 +6,7 @@ import { PageEmptyState } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { GarageSection } from './GarageSection'
 import { MaintenanceList } from './MaintenanceList'
+import { MaintenanceSkeleton } from './MaintenanceSkeleton'
 import type { MaintenanceActions } from './MaintenanceRow'
 import type { EquipmentKind, MaintenanceFilter } from './garageTypes'
 
@@ -117,13 +118,7 @@ export function GarageMaintenance({
       <QueryBoundary
         key={filterKey}
         onRetry={onRetry}
-        fallback={
-          <Stack gap="2" aria-busy="true">
-            <Skeleton h="20" />
-            <Skeleton h="20" />
-            <Skeleton h="20" />
-          </Stack>
-        }
+        fallback={<MaintenanceSkeleton />}
         errorMessage={t('garage.maintenance.loadFailed')}
       >
         <MaintenanceList
