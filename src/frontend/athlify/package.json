@@ -19,6 +19,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "preview": "vite preview",
+    "preview:built": "relay-compiler --noWatchman && vite build && vite preview",
     "relay": "relay-compiler",
     "relay:watch": "relay-compiler --watch",
     "schema:export": "node scripts/export-schema.mjs"
@@ -43,7 +44,8 @@
     "recharts": "^3.11.3",
     "relay-runtime": "^21.0.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "workbox-window": "^7.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -68,7 +70,9 @@
     "prettier": "^3.10.3",
     "relay-compiler": "^21.0.1",
     "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-relay": "^2.2.1",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "workbox-build": "^7.4.1"
   }
 }

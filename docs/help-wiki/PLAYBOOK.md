@@ -110,7 +110,8 @@ Home                                    what Athlify is, five areas, "I want to 
 │  ├─ Sign in                           language, own password, find your way
 │  ├─ A tour of Athlify                 one picture and three sentences per area
 │  ├─ First steps                       from an empty account to a useful Dashboard
-│  └─ On your phone                     after a ride, menu, tables on a small screen
+│  ├─ On your phone                     after a ride, menu, tables on a small screen
+│  └─ Install Athlify                   as an app on phone or computer, offline, updates
 ├─ Connect your data
 │  ├─ Overview                          what is imported and what is not
 │  ├─ Connect Wahoo                     credentials, connect, check, disconnect
@@ -328,6 +329,7 @@ it must be said plainly on that page, outside a `<details>` block.
 | A tour of Athlify | Overview | Per area one picture, three sentences and one link. Ends with First steps. |
 | First steps | Task | From an empty account to the first ride on the Dashboard, on a phone and without Wahoo: add a bike, add a ride by hand with the form in the calendar, or connect Wahoo, open the Dashboard with **All data**. Types and tags, maintenance and weight come last as optional links. Labels are German first. **Surprises:** connect Wahoo before typing old rides, or both exist; the Dashboard starts with the last 42 days, so older rides seem to be missing. |
 | On your phone | Task | Starts with "Did my ride arrive, and what did it add?": synchronize, find the ride, look at the Dashboard. Then adding or changing a ride with the form in the calendar, the menu button and its due badge, where the filters are, and which columns are hidden. **Surprise:** the table hides elevation gain, speed and bike on a small screen; how to show them. |
+| Install Athlify | Task | Install from the user menu or the browser on Android, iOS and computer, the two shortcuts, what happens offline, the update message, removing it. **Surprises:** on iOS the installed app needs its own sign-in; no data is available offline; there are no notifications. |
 
 ### Connect your data
 
@@ -492,6 +494,7 @@ be answered by the named page within two clicks from Home:
 | Where did the ride go that I just added? | Add and edit activities |
 | Is the filter I saved also on my phone? | Saved views |
 | A friend wants an account. | Manage users |
+| Can I have Athlify as an app? | Install Athlify |
 | Why is everything in German? | Sign in |
 | How far did I ride on this bike this year? | How distance is counted: not possible today |
 | Why does my weight chart start at 1 kg? | Body-Stats |

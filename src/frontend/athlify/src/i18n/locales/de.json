@@ -139,6 +139,12 @@
         }
       }
     },
+    "pwa": {
+      "install": "App installieren",
+      "updateAvailable": "Eine neue Version ist verfügbar.",
+      "reload": "Neu laden",
+      "offline": "Du bist offline. Daten können nicht geladen oder gespeichert werden."
+    },
     "layout": {
       "skipToContent": "Zum Inhalt springen",
       "openMenu": "Menü öffnen",

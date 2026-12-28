@@ -104,6 +104,8 @@ are recorded as ADRs (see [Documentation](#documentation)).
   seed tool.
 - [Contributing guide](docs/CONTRIBUTING.md): branches, commits, hooks and
   documentation rules.
+- [Installable app (PWA)](docs/PWA.md): what it does and does not do, how it
+  works, hosting and tests.
 - [PWA evaluation](docs/PWA-EVALUATION.md): whether and how Athlify becomes an
   installable web app.
 - School documents: [assignment](docs/administration/Projekt_2.pdf),

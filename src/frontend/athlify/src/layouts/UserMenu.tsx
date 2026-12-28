@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next'
 import {
   LuCircleHelp,
   LuCircleUser,
+  LuDownload,
   LuExternalLink,
   LuLogOut,
   LuSettings,
   LuUsers,
 } from 'react-icons/lu'
 import { Link as RouterLink } from 'react-router-dom'
+import { useInstallPrompt } from '../app/pwa/useInstallPrompt'
 import { useAuth } from '../auth/context'
 import { initialsOf } from '../components/photo/initialsOf'
 import { UserAvatar } from '../components/photo/UserAvatar'
@@ -24,6 +26,7 @@ export function UserMenu() {
   const { userName, logout, hasRole } = useAuth()
   const [open, setOpen] = useState(false)
   const profile = useCurrentProfile()
+  const { canInstall, install } = useInstallPrompt()
 
   const initials = profile ? initialsOf(`${profile.firstName} ${profile.lastName}`) : ''
   const menuLabel =
@@ -36,6 +39,11 @@ export function UserMenu() {
     } catch {
       toaster.create({ type: 'error', title: t('auth.logout.failed') })
     }
+  }
+
+  const handleInstall = async () => {
+    setOpen(false)
+    await install()
   }
 
   return (
@@ -89,6 +97,17 @@ export function UserMenu() {
                       <LuUsers aria-hidden />
                       {t('nav.adminUsers')}
                     </RouterLink>
+                  </Button>
+                )}
+                {canInstall && (
+                  <Button
+                    variant="ghost"
+                    justifyContent="flex-start"
+                    size="sm"
+                    onClick={() => void handleInstall()}
+                  >
+                    <LuDownload aria-hidden />
+                    {t('pwa.install')}
                   </Button>
                 )}
                 <Button asChild variant="ghost" justifyContent="flex-start" size="sm">

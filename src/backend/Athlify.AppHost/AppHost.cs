@@ -8,6 +8,9 @@ internal class Program
     /// <summary>Fixed so the dev container can forward it to the host.</summary>
     private const int PgWebHostPort = 5050;
 
+    /// <summary>Vite's own preview port, so the built app and its service worker have their own origin.</summary>
+    private const int FrontendPreviewPort = 4173;
+
     private static readonly string _frontendDir = Path.Combine("..", "..", "frontend", "athlify");
 
     private static readonly string _apiProject = Path.Combine("..", "Athlify.Api", "Athlify.Api.csproj");
@@ -53,6 +56,17 @@ internal class Program
                     endpoint.UriScheme = frontendUsesHttps ? "https" : "http";
                 })
                 .WithReference(api);
+
+            builder
+                .AddViteApp("react-preview", _frontendDir, runScriptName: "preview:built")
+                .WithNpm(install: false)
+                .WithEndpoint("http", endpoint =>
+                {
+                    endpoint.Port = FrontendPreviewPort;
+                    endpoint.UriScheme = frontendUsesHttps ? "https" : "http";
+                })
+                .WithReference(api)
+                .WithExplicitStart();
         }
 
         builder.Build().Run();

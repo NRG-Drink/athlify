@@ -359,11 +359,19 @@ The contract must define clear queries/mutations, input validation, return data 
 
 `UseSearchEngineBlocking` (`Hosting/SearchEngineBlockingExtensions.cs`) registers a middleware before authentication that sets
 `X-Robots-Tag: noindex, nofollow, noarchive` in `Response.OnStarting`, so
-errors, 401 answers and static files carry it too. The SPA fallback serves
-`index.html` only for extension-less paths outside `/api` and `/graphql`
-(`SearchEngineBlockingExtensions.SpaFallbackPattern`); a missing file such as
-`/sitemap.xml` or an unknown `/api/*` path answers 404. `robots.txt` is a
-static file of the frontend build served from `wwwroot`.
+errors, 401 answers and static files carry it too. `robots.txt` is a static
+file of the frontend build served from `wwwroot`.
+
+### Frontend files
+
+`UseFrontendFiles` and `MapSpaFallback` (`Hosting/FrontendFilesExtensions.cs`)
+serve the frontend build. The SPA fallback serves `index.html` only for
+extension-less paths outside `/api` and `/graphql`
+(`FrontendFilesExtensions.SpaFallbackPattern`); a missing file such as
+`/sitemap.xml` or an unknown `/api/*` path answers 404. `index.html`, `sw.js`
+and `manifest.webmanifest` keep their names across releases, so they are sent
+with `Cache-Control: no-cache` and a deploy reaches browsers on their next
+visit ([frontend ADR-031](../frontend/adr/ADR-031-installable-app-shell-without-offline-data.md)).
 
 ## Integration boundaries
 

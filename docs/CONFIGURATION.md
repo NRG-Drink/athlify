@@ -162,6 +162,12 @@ Development uses the Vite proxy; production uses the relative `/graphql/`
 endpoint through the combined ASP.NET application service, so no backend URL
 is baked into the static build.
 
+### Installable app
+
+The production build is an installable web app. It needs HTTPS, and the
+development server does not include it. [Installable app (PWA)](PWA.md) covers
+trying it, the cache headers and removing the service worker.
+
 ## Repository tooling
 
 | Setting | Location | Purpose |
