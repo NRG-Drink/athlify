@@ -29,6 +29,7 @@ import {
   createGridDateFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
+import { longTextColDef } from '../../components/ag-grid/longTextColDef'
 import type { EventsRow } from './EventsGridTypes'
 import type { EventEquipmentRecord } from './eventEquipment'
 import { EventsTypeFilter } from './EventsTypeFilter'
@@ -318,7 +319,7 @@ export function createEventsColumnDefs({
       minWidth: 320,
       valueFormatter: ({ value }) => value || emptyValue,
       editable: !isUpdating,
-      cellEditor: 'agLargeStringCellEditor',
+      ...longTextColDef,
       cellRenderer: TruncatedCell,
     },
   ]
