@@ -71,6 +71,7 @@ export function GarageSection({
         align="center"
         justify={{ base: 'space-between', md: 'flex-end' }}
         gap="3"
+        minH={{ base: '9', md: '0' }}
       >
         <Flex
           direction={{ base: 'row', md: 'column-reverse' }}

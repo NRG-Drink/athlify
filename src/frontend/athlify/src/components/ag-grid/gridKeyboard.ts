@@ -17,8 +17,13 @@ const enterOwnerSelector = [
   '[aria-expanded="true"]',
 ].join(',')
 
-function enterIsOwnedByEditor(target: EventTarget | null) {
-  return target instanceof Element && target.closest(enterOwnerSelector) !== null
+/** AG Grid's large text editor: Enter confirms it, Shift+Enter starts a new line. */
+const largeTextEditorSelector = '.ag-large-text'
+
+function enterIsOwnedByEditor({ target, shiftKey }: KeyboardEvent) {
+  if (!(target instanceof Element)) return false
+  if (target.closest(largeTextEditorSelector)) return shiftKey
+  return target.closest(enterOwnerSelector) !== null
 }
 
 /** Marks the box of an editor with several fields, inside which Tab moves between the fields. */
@@ -94,7 +99,7 @@ export function enterMovesToNextEditableCell(params: SuppressKeyboardEventParams
     return true
   if (handlesCellControls(params)) return true
   const isPlainEnter = event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey
-  if (!editing || !isPlainEnter || enterIsOwnedByEditor(event.target)) return false
+  if (!editing || !isPlainEnter || enterIsOwnedByEditor(event)) return false
   if (event.type !== 'keydown') return true
 
   event.preventDefault()

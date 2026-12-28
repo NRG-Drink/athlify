@@ -49,6 +49,7 @@ import { parseDuration } from './activityInput'
 import { ActivityGridChecklistFilter } from './ActivityGridChecklistFilter'
 import { ScaleCellEditor } from '../../components/ag-grid/ScaleCellEditor'
 import { ScaleChip } from '../../components/ag-grid/ScaleChip'
+import { longTextColDef } from '../../components/ag-grid/longTextColDef'
 import type { ActivityRow } from './ActivitiesGridTypes'
 
 type ActivitiesChecklistFilterParams = {
@@ -415,7 +416,7 @@ export function useActivitiesGridColumns({
         filter: 'agTextColumnFilter',
         filterParams: textFilterParams,
         editable: !isUpdating,
-        cellEditor: 'agLargeStringCellEditor',
+        ...longTextColDef,
         cellRenderer: ({ data }: ICellRendererParams<ActivityRow>) =>
           data ? truncated(data.description ?? '') : null,
       },

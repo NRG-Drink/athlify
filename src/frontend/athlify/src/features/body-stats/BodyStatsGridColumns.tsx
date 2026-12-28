@@ -17,6 +17,7 @@ import {
   createGridRequiredNumberFilterParams,
   createGridTextFilterParams,
 } from '../../components/ag-grid/GridFilterParams'
+import { longTextColDef } from '../../components/ag-grid/longTextColDef'
 import type { BodyStatsRow } from './BodyStatsGridTypes'
 import { bodyStatsMetrics } from './bodyStatsMetrics'
 
@@ -171,7 +172,7 @@ export function createBodyStatsColumnDefs({
       valueFormatter: ({ value }) => value || emptyValue,
       valueParser: ({ newValue }) => String(newValue ?? ''),
       editable: !isUpdating,
-      cellEditor: 'agLargeStringCellEditor',
+      ...longTextColDef,
       cellRenderer: TruncatedCell,
     },
   ]

@@ -140,13 +140,15 @@ tabs.
 - `MountDialog` edits the mounting of the item in focus and "Take out of service"
   sets today as deactivation date. Both send the complete input of the existing
   update mutations.
-- The maintenance list (`MaintenanceList`) has its own `network-only` query
-  behind its own `QueryBoundary`: a refetchable fragment on
+- The unfiltered maintenance list (`MaintenanceList`) comes with the page query,
+  so it needs no second request. A filtered list (showroom, inactive intervals)
+  sends its own `network-only` query behind its own `QueryBoundary`. Both use one
+  refetchable fragment on
   `maintenanceCycles(status, bike, gadget, includeRelated)` with 20 per page,
   loaded further by `useLoadMoreOnScroll` against its own scroll pane (at most
   25rem high, 20rem on phones, focusable). An opened row scrolls into view. The server
   order is kept. A reload asks for as many intervals as are loaded. The page
-  query only adds the `totalCount` of inactive intervals for the section badge.
+  query also reads the `totalCount` of inactive intervals for the section badge.
 - A `MaintenanceRow` shows the name, the equipment preview card as a chip,
   `MaintenanceBar` and the actions; one row at a time opens with the dates and
   the description. The bar draws the limit at 80 % of the track, ends at twice
@@ -270,7 +272,7 @@ the AG Grid filter menus. No grid page puts JSON into the URL: the other column 
 `gridFilters` and `gridSort` of older links and remembered searches are still read and rewritten
 (`components/ag-grid/flatFilterParams.ts`). The table uses the AG Grid infinite row model with cursor pages of `GRID_PAGE_SIZE` (100) rows
 (`ActivitiesDataSource`) and direct cell editing for supported input fields;
-add and a row's details action open `ActivityFormDialog`, which the calendar uses too. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are rating scales defined once in `features/activities/ratingScales.ts` (range, emoji per step, colour, legacy names; texts in i18n), which table, filters, sorting and the calendar dialog read. They are edited with the `ScaleSlider` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value), in the grid through `ScaleCellEditor` and in the dialog through `ScaleField`, and shown as `ScaleChip`s (number, emoji and text). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
+add and a row's details action open `ActivityFormDialog`, which the calendar uses too. An update replaces the whole activity, so `ActivityInputSource` requires every value that would otherwise be cleared, such as `tss`. Every AG Grid table shares one keyboard model for editing ([ADR-025](adr/ADR-025-grid-keyboard-model.md)): Enter or Tab confirms and moves to the next editable cell, Escape cancels and returns the focus to the cell, and popup editors render in `CellEditorFrame`. Descriptions and comments use AG Grid's large text editor through `longTextColDef`, where Shift+Enter starts a new line. Type, bicycle, gadgets and tags use `SingleEntityPickerCellEditor` and `MultiEntityPickerCellEditor`, which share `EntityPicker`: options, their visuals, the create action and the footer link are `cellEditorParams`, and the search filters the preloaded first 200 entries in the browser. Effort, mood and wind are rating scales defined once in `features/activities/ratingScales.ts` (range, emoji per step, colour, legacy names; texts in i18n), which table, filters, sorting and the calendar dialog read. They are edited with the `ScaleSlider` (a `role="slider"` with `aria-valuetext`; arrows, Home, End, digits and Delete set the value), in the grid through `ScaleCellEditor` and in the dialog through `ScaleField`, and shown as `ScaleChip`s (number, emoji and text). The `/activities/calendar` view ([ADR-019](adr/ADR-019-activities-calendar-and-shared-filter-state.md)) loads every activity of the loaded whole weeks outside the Relay store, and more weeks while the user scrolls and builds the day buckets and week summaries in the browser; it shares the URL-backed filter state with the table (`useActivityFilterState`). Every AG Grid table explains its columns, clipped cells and icon actions through one shared tooltip ([ADR-015](adr/ADR-015-shared-table-tooltips.md)). The
 `/body-stats` view is a domain page backed by the GraphQL API. State management
 beyond the Relay store is a still open decision. Record it as an ADR
 when it is made.

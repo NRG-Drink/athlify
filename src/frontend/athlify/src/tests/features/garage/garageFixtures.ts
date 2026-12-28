@@ -188,6 +188,15 @@ export function maintenanceList(
 /** Answers the maintenance list from the equipment the handler gives the page query. */
 export function withMaintenance(handler: Handler): Handler {
   return (operation, variables) => {
+    if (operation === 'GaragePageQuery') {
+      const answer = handler(operation, variables) as ReturnType<typeof garage>
+      if (!answer?.data?.bikes) return answer
+      const { bikes, gadgets } = answer.data
+      const list = maintenanceList(bikes.nodes ?? [], gadgets.nodes ?? [], {
+        count: variables.cycleCount as number,
+      })
+      return { ...answer, data: { ...answer.data, ...list.data } }
+    }
     if (!operation.startsWith('MaintenanceList')) return handler(operation, variables)
     const page = handler('GaragePageQuery', variables) as ReturnType<typeof garage>
     return maintenanceList(page.data.bikes.nodes ?? [], page.data.gadgets.nodes ?? [], variables)
