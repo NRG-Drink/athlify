@@ -8,9 +8,18 @@ import type {
   RowClassRules,
   SortChangedEvent,
 } from 'ag-grid-community'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { AgGridTable } from '../../components/ag-grid/AgGridTable'
+import type { AgGridTable as AgGridTableType } from '../../components/ag-grid/AgGridTable'
 import { getGridSortModel, sortModelToColumnState } from '../../components/ag-grid/gridSortModel'
 import {
   useGridColumnPreferences,
@@ -62,6 +71,13 @@ export interface DashboardTableProps {
   /** In the full screen view: always open, without a card, and ending at the bottom of the window. */
   fullScreen?: boolean
 }
+
+/** The grid library loads once there are rows to show, so the chart does not wait for it. */
+const AgGridTable = lazy(() =>
+  import('../../components/ag-grid/AgGridTable').then((module) => ({
+    default: module.AgGridTable,
+  })),
+) as unknown as typeof AgGridTableType
 
 const FALLBACK_VISIBLE_EVENTS = 1
 
@@ -158,7 +174,9 @@ export function DashboardTable({
   }, [activeKey, gridApi])
 
   const gridRootRef = useRef<HTMLDivElement>(null)
-  const { ref: viewportRef, height: viewportHeight } = useViewportFillHeight(fullScreen && rows !== undefined)
+  const { ref: viewportRef, height: viewportHeight } = useViewportFillHeight(
+    fullScreen && rows !== undefined,
+  )
   const tableId = sync?.tableId
   const channel = sync?.channel
   const follow = channel?.follow
@@ -232,6 +250,16 @@ export function DashboardTable({
     [restoreColumnState],
   )
 
+  const skeleton = (
+    <Skeleton
+      h="clamp(20rem, 60dvh, 36rem)"
+      borderRadius="l2"
+      role="status"
+      aria-busy="true"
+      aria-label={t('page.loading')}
+    />
+  )
+
   return (
     <Collapsible.Root
       open={open}
@@ -269,15 +297,7 @@ export function DashboardTable({
           _closed={{ animation: 'none' }}
           style={fill && open ? FILL_CONTENT_STYLE : undefined}
         >
-          {open && !rows && (
-            <Skeleton
-              h="clamp(20rem, 60dvh, 36rem)"
-              borderRadius="l2"
-              role="status"
-              aria-busy="true"
-              aria-label={t('page.loading')}
-            />
-          )}
+          {open && !rows && skeleton}
           {open && rows && (
             <Box
               display={fill ? 'flex' : 'grid'}
@@ -297,36 +317,38 @@ export function DashboardTable({
                 onKeyDown={lead}
               >
                 <Box ref={viewportRef} {...(fill && { position: 'absolute', inset: '0' })}>
-                  <AgGridTable<DashboardTableRow>
-                    key={i18n.resolvedLanguage}
-                    ariaLabel={t('dashboard.table.caption')}
-                    height={fill ? '100%' : (viewportHeight ?? 'clamp(20rem, 60dvh, 36rem)')}
-                    rowData={rows}
-                    busy={busy}
-                    columnDefs={columnDefs}
-                    defaultColDef={defaultColDef}
-                    getRowId={({ data }) => data.key}
-                    rowClassRules={rowClassRules}
-                    onCellMouseOver={({ data }) => onActiveKeyChange?.(data?.key)}
-                    onCellFocused={({ api, rowIndex }) =>
-                      onActiveKeyChange?.(
-                        rowIndex === null
-                          ? undefined
-                          : api.getDisplayedRowAtIndex(rowIndex)?.data?.key,
-                      )
-                    }
-                    suppressColumnVirtualisation
-                    overlayNoRowsTemplate={t('dashboard.table.empty')}
-                    onGridReady={onGridReady}
-                    onColumnResized={({ finished, api }) => finished && persistColumnState(api)}
-                    onColumnMoved={({ finished, api }) => finished && persistColumnState(api)}
-                    onColumnVisible={({ api }) => persistColumnState(api)}
-                    onColumnPinned={({ api }) => persistColumnState(api)}
-                    onSortChanged={onSortChanged}
-                    onBodyScroll={({ top, left }) =>
-                      tableId && channel?.publishScroll(tableId, { top, left })
-                    }
-                  />
+                  <Suspense fallback={skeleton}>
+                    <AgGridTable<DashboardTableRow>
+                      key={i18n.resolvedLanguage}
+                      ariaLabel={t('dashboard.table.caption')}
+                      height={fill ? '100%' : (viewportHeight ?? 'clamp(20rem, 60dvh, 36rem)')}
+                      rowData={rows}
+                      busy={busy}
+                      columnDefs={columnDefs}
+                      defaultColDef={defaultColDef}
+                      getRowId={({ data }) => data.key}
+                      rowClassRules={rowClassRules}
+                      onCellMouseOver={({ data }) => onActiveKeyChange?.(data?.key)}
+                      onCellFocused={({ api, rowIndex }) =>
+                        onActiveKeyChange?.(
+                          rowIndex === null
+                            ? undefined
+                            : api.getDisplayedRowAtIndex(rowIndex)?.data?.key,
+                        )
+                      }
+                      suppressColumnVirtualisation
+                      overlayNoRowsTemplate={t('dashboard.table.empty')}
+                      onGridReady={onGridReady}
+                      onColumnResized={({ finished, api }) => finished && persistColumnState(api)}
+                      onColumnMoved={({ finished, api }) => finished && persistColumnState(api)}
+                      onColumnVisible={({ api }) => persistColumnState(api)}
+                      onColumnPinned={({ api }) => persistColumnState(api)}
+                      onSortChanged={onSortChanged}
+                      onBodyScroll={({ top, left }) =>
+                        tableId && channel?.publishScroll(tableId, { top, left })
+                      }
+                    />
+                  </Suspense>
                 </Box>
               </Box>
             </Box>
