@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
-import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
 import i18n from 'i18next'
 import '../i18n'
 import { toaster } from '../components/ui/toaster'
@@ -33,6 +33,25 @@ if (!globalThis.ResizeObserver) {
 
 Element.prototype.scrollTo ??= () => {}
 Element.prototype.scrollIntoView ??= () => {}
+
+// AG Grid only logs a module that is not registered; the grid then silently lacks that feature.
+const agGridMessages: string[] = []
+const missingModuleMessage = /^AG Grid: error #(200|272)\b/
+
+beforeEach(() => {
+  for (const level of ['error', 'warn'] as const) {
+    const log = console[level].bind(console)
+    vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {
+      const message = String(args[0])
+      if (missingModuleMessage.test(message)) agGridMessages.push(message)
+      log(...args)
+    })
+  }
+})
+
+afterEach(() => {
+  expect(agGridMessages.splice(0)).toEqual([])
+})
 
 beforeAll(() => {
   document.body.innerHTML = ''
