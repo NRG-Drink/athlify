@@ -41,6 +41,21 @@ afterEach(() => {
 })
 
 describe('maintenance list', () => {
+  it('comes with the page query and sends its own only for a filtered list', async () => {
+    const page = renderList([
+      interval('1', 'Kette'),
+      interval('2', 'Lager', { status: 'INACTIVE' }),
+    ])
+
+    await list()
+    expect(page.calls(LIST)).toHaveLength(0)
+
+    await act(async () => screen.getByRole('button', { name: /^Inaktive Intervalle/ }).click())
+
+    expect(await screen.findByRole('heading', { name: 'Lager' })).toBeVisible()
+    expect(page.calls(LIST)).toHaveLength(1)
+  })
+
   it('keeps the order of the server', async () => {
     renderList([
       interval('1', 'Gut'),

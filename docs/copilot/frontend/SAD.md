@@ -140,13 +140,15 @@ tabs.
 - `MountDialog` edits the mounting of the item in focus and "Take out of service"
   sets today as deactivation date. Both send the complete input of the existing
   update mutations.
-- The maintenance list (`MaintenanceList`) has its own `network-only` query
-  behind its own `QueryBoundary`: a refetchable fragment on
+- The unfiltered maintenance list (`MaintenanceList`) comes with the page query,
+  so it needs no second request. A filtered list (showroom, inactive intervals)
+  sends its own `network-only` query behind its own `QueryBoundary`. Both use one
+  refetchable fragment on
   `maintenanceCycles(status, bike, gadget, includeRelated)` with 20 per page,
   loaded further by `useLoadMoreOnScroll` against its own scroll pane (at most
   25rem high, 20rem on phones, focusable). An opened row scrolls into view. The server
   order is kept. A reload asks for as many intervals as are loaded. The page
-  query only adds the `totalCount` of inactive intervals for the section badge.
+  query also reads the `totalCount` of inactive intervals for the section badge.
 - A `MaintenanceRow` shows the name, the equipment preview card as a chip,
   `MaintenanceBar` and the actions; one row at a time opens with the dates and
   the description. The bar draws the limit at 80 % of the track, ends at twice

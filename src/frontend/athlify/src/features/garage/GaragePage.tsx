@@ -46,8 +46,9 @@ import { useGarageMutations } from './useGarageMutations'
 import type { GaragePageQuery as GaragePageQueryType } from './__generated__/GaragePageQuery.graphql'
 
 const pageQuery = graphql`
-  query GaragePageQuery($gridCount: Int!, $today: LocalDate!) {
+  query GaragePageQuery($gridCount: Int!, $cycleCount: Int!, $today: LocalDate!) {
     ...GadgetGrid_query @arguments(count: $gridCount, today: $today)
+    ...MaintenanceList_query @arguments(count: $cycleCount, includeRelated: true)
     inactiveCycles: maintenanceCycles(first: 1, status: [INACTIVE]) {
       totalCount
     }
@@ -135,7 +136,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
   const today = localDateKey(new Date())
   const data = useLazyLoadQuery<GaragePageQueryType>(
     pageQuery,
-    { gridCount, today },
+    { gridCount, cycleCount, today },
     {
       ...freshData,
       fetchKey,
@@ -147,6 +148,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
     Math.min(Math.max(loadedCycles.current, MAINTENANCE_PAGE_SIZE), MAX_PAGE_SIZE)
   useRefetchOnFocus(pageQuery, () => ({
     gridCount: loadedCount(),
+    cycleCount: loadedCycleCount(),
     today: localDateKey(new Date()),
   }))
   const reportLoadedGadgets = useCallback((count: number) => {
@@ -307,6 +309,7 @@ function GarageContent({ fetchKey, refresh }: GarageContentProps) {
         inactiveCount={data.inactiveCycles.totalCount}
         count={cycleCount}
         fetchKey={fetchKey}
+        loaded={data}
         onLoaded={reportLoadedCycles}
         onRetry={refresh}
         showInactive={inactiveShown}

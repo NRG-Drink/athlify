@@ -7,6 +7,7 @@ import { QueryBoundary } from '../../components/QueryBoundary'
 import { GarageSection } from './GarageSection'
 import { MaintenanceList } from './MaintenanceList'
 import { MaintenanceSkeleton } from './MaintenanceSkeleton'
+import type { MaintenanceList_query$key } from './__generated__/MaintenanceList_query.graphql'
 import type { MaintenanceActions } from './MaintenanceRow'
 import type { EquipmentKind, MaintenanceFilter } from './garageTypes'
 
@@ -28,6 +29,8 @@ interface GarageMaintenanceProps extends MaintenanceActions {
   onAdd: () => void
   count: number
   fetchKey: number
+  /** The unfiltered list, loaded with the page. */
+  loaded: MaintenanceList_query$key
   onLoaded: (count: number) => void
   onRetry: () => void
 }
@@ -45,6 +48,7 @@ export function GarageMaintenance({
   onAdd,
   count,
   fetchKey,
+  loaded,
   onLoaded,
   onRetry,
   ...actions
@@ -58,6 +62,7 @@ export function GarageMaintenance({
     includeRelated: related?.shown ?? true,
   }
 
+  const unfiltered = !focus && !inactiveOnly
   const filterKey = JSON.stringify(filter)
   const [total, setTotal] = useState<{ key: string; value: number } | null>(null)
   const reportTotal = useCallback(
@@ -122,6 +127,7 @@ export function GarageMaintenance({
         errorMessage={t('garage.maintenance.loadFailed')}
       >
         <MaintenanceList
+          loaded={unfiltered ? loaded : undefined}
           filter={filter}
           count={count}
           fetchKey={fetchKey}
