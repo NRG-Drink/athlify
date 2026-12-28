@@ -1,0 +1,50 @@
+---
+title: Wahoo sync
+description: How rides get from your Wahoo device into Athlify, what comes along and what does not. Strava is not supported.
+sidebar:
+  order: 1
+---
+
+import Ui from '../../../components/Ui.astro'
+
+Athlify fetches rides from Wahoo when you ask for them. The ride goes from your device to Wahoo first, and
+from there into Athlify.
+
+Rides never arrive by themselves, and Athlify sends nothing to Wahoo.
+
+## An example
+
+You ride on Sunday. Your bike computer uploads the ride to Wahoo. On Monday you select
+<Ui k="wahoo.sync.action" /> in Athlify, check what is new and confirm. Only then is the ride saved.
+
+![The Activities page with the imported rides in the table](../../../assets/screenshots/activities.png)
+
+## What a ride brings
+
+| Comes along, if Wahoo has it | You add it yourself |
+| --- | --- |
+| Name, start and type | Bike and gadgets |
+| Duration and elapsed time | Tags |
+| Distance and elevation gain | Effort, mood and wind |
+| Average heart rate and [TSS](/athlify/training/#tss-how-hard-was-a-ride) | Description |
+
+## A ride is imported once
+
+Your changes in Athlify stay. A later change at Wahoo does not follow. A ride that you deleted or refused is
+not offered again.
+
+## When a ride looks familiar
+
+If a Wahoo ride looks like one that you typed in, Athlify shows both and lets you decide. The choices are
+under [Import rides](/athlify/activities/import-rides/#decide-about-possible-duplicates).
+
+## Common questions
+
+### Can I import from Strava, Garmin or a file?
+
+No. Add these rides [by hand](/athlify/activities/add-and-edit/). Wahoo also does not pass on rides that you
+recorded with other apps.
+
+### Where do I set it up?
+
+Each person connects their own Wahoo account, see [Connect Wahoo](/athlify/settings/connect-wahoo/).

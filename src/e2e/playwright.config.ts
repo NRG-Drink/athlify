@@ -13,7 +13,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:8080',
     viewport: { width: 1440, height: 900 },
-    locale: 'de-DE',
+    locale: 'en-GB',
     timezoneId: 'Europe/Zurich',
     colorScheme: 'light',
     contextOptions: { reducedMotion: 'reduce' },

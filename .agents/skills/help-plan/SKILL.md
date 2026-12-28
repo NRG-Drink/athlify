@@ -17,15 +17,17 @@ that page, such as what was left out on purpose. Extend that file.
 
 ## 1. Read the playbook
 
-[`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md) decides the
-structure of the whole site. Take from it:
+[`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md) decides what
+goes where, and the [style guide](../../../docs/help-wiki/STYLE-GUIDE.md) how a
+page reads. Take from them:
 
-- the page's row in chapter 7: its type, what it covers and its **surprises**.
-  A page without a row needs one first; propose it to the user;
-- the budget and skeleton of its type (chapters 3 and 5);
-- the topics that have their home on another page (chapter 6). Plan a link to
-  them, not a second explanation;
-- the reading situation the page serves (chapter 2).
+- where the topic goes, by the playbook's four questions;
+- the page's row in the page inventory: its type, what it covers and its
+  **surprises**. A page without a row needs one first; propose it to the user;
+- the skeleton and length of its type;
+- the shared controls and rules that have their own page. Plan a link to them,
+  not a second explanation;
+- the reason the reader opens the page.
 
 ## 2. Find out what the reader meets
 
@@ -51,7 +53,7 @@ list the point under **Open** instead of guessing.
 # <page title>
 
 - **Page:** `help/src/content/docs/<section>/<page>.md`
-- **Type:** overview, task, explanation or reference
+- **Type:** overview, one-page view, task, explanation, reference or help
 - **Reader:** the situation from the playbook, and what they already have or know
 - **Goal:** what they can do after reading
 
@@ -69,6 +71,9 @@ list the point under **Open** instead of guessing.
 
 ## Screenshots
 - `<name>`: what it shows, and why words are not enough
+
+## Also changes
+- <page that names a limit or lists functions>: <what to update>
 
 ## Leave out
 - <topic>: why, or where it belongs instead

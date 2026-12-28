@@ -24,7 +24,7 @@
   "include": [
     "vite.config.ts",
     "vitest.config.ts",
-    "src/i18n/locales/de.json",
+    "src/i18n/locales/en.json",
     "src/navigation/paths.ts",
     "src/theme/palette.ts"
   ],

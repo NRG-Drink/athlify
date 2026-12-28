@@ -134,7 +134,7 @@ public class UserAdminTests : WebApiTestBase
     }
 
     [Test]
-    public async Task CreateUserDefaultsToGermanRegularUser()
+    public async Task CreateUserDefaultsToEnglishRegularUser()
     {
         var admin = await CreateUserClientAsync(Admin, UserRole.Admin);
 
@@ -143,7 +143,7 @@ public class UserAdminTests : WebApiTestBase
             input = new { username = "mia", firstName = "Mia", lastName = "Meier", password = "secret-pass" },
         })).GetProperty("createUser");
 
-        await Assert.That(created.GetProperty("language").GetString()).IsEqualTo("DE");
+        await Assert.That(created.GetProperty("language").GetString()).IsEqualTo("EN");
         await Assert.That(created.GetProperty("role").GetString()).IsEqualTo("USER");
     }
 
@@ -232,14 +232,14 @@ public class UserAdminTests : WebApiTestBase
         await CreateUserClientAsync("mia@example.com");
         var id = await _graphQl.GlobalIdAsync(admin, Luca);
 
-        await _graphQl.DataAsync(admin, UpdateUser, new { id, input = new { language = "EN" } });
+        await _graphQl.DataAsync(admin, UpdateUser, new { id, input = new { language = "DE" } });
 
         var luca = await GetUserAsync(Luca);
-        await Assert.That(luca.Language).IsEqualTo(Language.En);
+        await Assert.That(luca.Language).IsEqualTo(Language.De);
         await Assert.That(luca.FirstName).IsEqualTo("Test");
         await Assert.That(luca.Role).IsEqualTo(UserRole.User);
-        await Assert.That((await GetUserAsync("mia@example.com")).Language).IsEqualTo(Language.De);
-        await Assert.That((await GetUserAsync(Admin)).Language).IsEqualTo(Language.De);
+        await Assert.That((await GetUserAsync("mia@example.com")).Language).IsEqualTo(Language.En);
+        await Assert.That((await GetUserAsync(Admin)).Language).IsEqualTo(Language.En);
     }
 
     [Test]

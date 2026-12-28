@@ -12,7 +12,6 @@
 
 ## Decisions
 
-- The labels in the steps for this month and this year are German first, because First steps leads Noa there.
 
 ## Leave out
 

@@ -27,15 +27,15 @@ public class UserMutationTests : WebApiTestBase
 
         var me = (await _graphQl.DataAsync(client, UpdateMe, new
         {
-            input = new { firstName = "  Luca ", lastName = "Rossi", language = "EN" },
+            input = new { firstName = "  Luca ", lastName = "Rossi", language = "DE" },
         })).GetProperty("updateMe");
 
         await Assert.That(me.GetProperty("firstName").GetString()).IsEqualTo("Luca");
         await Assert.That(me.GetProperty("lastName").GetString()).IsEqualTo("Rossi");
-        await Assert.That(me.GetProperty("language").GetString()).IsEqualTo("EN");
+        await Assert.That(me.GetProperty("language").GetString()).IsEqualTo("DE");
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(stored.FirstName).IsEqualTo("Luca");
-        await Assert.That(stored.Language).IsEqualTo(Language.En);
+        await Assert.That(stored.Language).IsEqualTo(Language.De);
     }
 
     [Test]
@@ -43,12 +43,12 @@ public class UserMutationTests : WebApiTestBase
     {
         var client = await CreateUserClientAsync();
 
-        await _graphQl.DataAsync(client, UpdateMe, new { input = new { language = "EN" } });
+        await _graphQl.DataAsync(client, UpdateMe, new { input = new { language = "DE" } });
 
         var stored = await GetUserAsync("luca@example.com");
         await Assert.That(stored.FirstName).IsEqualTo("Test");
         await Assert.That(stored.LastName).IsEqualTo("luca@example.com");
-        await Assert.That(stored.Language).IsEqualTo(Language.En);
+        await Assert.That(stored.Language).IsEqualTo(Language.De);
     }
 
     [Test]
@@ -57,11 +57,11 @@ public class UserMutationTests : WebApiTestBase
         var luca = await CreateUserClientAsync("luca@example.com");
         await CreateUserClientAsync("mia@example.com");
 
-        await _graphQl.DataAsync(luca, UpdateMe, new { input = new { firstName = "Changed", language = "EN" } });
+        await _graphQl.DataAsync(luca, UpdateMe, new { input = new { firstName = "Changed", language = "DE" } });
 
         var mia = await GetUserAsync("mia@example.com");
         await Assert.That(mia.FirstName).IsEqualTo("Test");
-        await Assert.That(mia.Language).IsEqualTo(Language.De);
+        await Assert.That(mia.Language).IsEqualTo(Language.En);
     }
 
     [Test]
@@ -164,7 +164,7 @@ public class UserMutationTests : WebApiTestBase
         var root = await _graphQl.PostAsync(client, UpdateMe, new { input = new { language = "FR" } });
 
         await Assert.That(root.TryGetProperty("errors", out _)).IsTrue();
-        await Assert.That((await GetUserAsync("luca@example.com")).Language).IsEqualTo(Language.De);
+        await Assert.That((await GetUserAsync("luca@example.com")).Language).IsEqualTo(Language.En);
     }
 
     [Test]

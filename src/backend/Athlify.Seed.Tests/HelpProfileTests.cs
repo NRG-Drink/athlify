@@ -55,25 +55,32 @@ public class HelpProfileTests
         await Assert.That(season.RaceDay(new DateOnly(2026, 6, 21))).IsEqualTo(new DateOnly(2026, 6, 7));
     }
 
-    /// <summary>The page help/src/content/docs/training/race-example.mdx quotes these numbers.</summary>
+    /// <summary>The page help/src/content/docs/training.mdx quotes these numbers.</summary>
     [Test]
-    [Arguments(22, 6, 19, 18, 1)]
-    [Arguments(14, 6, 28, 34, -6)]
-    [Arguments(13, 6, 24, 14, 10)]
-    [Arguments(2, 6, 47, 72, -25)]
-    [Arguments(0, 5, 41, 29, 12)]
-    [Arguments(0, 6, 47, 66, -19)]
-    [Arguments(-1, 6, 42, 36, 6)]
-    public async Task TheSeasonGivesTheNumbersOfTheRaceExample(int week, int weekday, int fitness, int fatigue, int form)
+    [Arguments(22, 6, 103, 19, 18, 1)]
+    [Arguments(14, 6, 170, 28, 34, -6)]
+    [Arguments(13, 6, 40, 24, 14, 10)]
+    [Arguments(2, 6, 440, 47, 72, -25)]
+    [Arguments(0, 5, 184, 41, 29, 12)]
+    [Arguments(0, 6, 385, 47, 66, -19)]
+    [Arguments(-1, 6, 110, 42, 36, 6)]
+    public async Task TheSeasonGivesTheNumbersOfTheRaceExample(
+        int week, int weekday, int lastSevenDays, int fitness, int fatigue, int form)
     {
         await using var database = new SeedTestDatabase();
         var context = await database.AddUserAsync("user");
         await Runner.SeedAsync(context, Help, reset: false, CancellationToken.None);
         var until = season.Day(context.ReferenceDate, week, weekday);
 
-        var (ctl, atl) = Load(await context.Db.Activities.ToListAsync(), until);
+        var activities = await context.Db.Activities.ToListAsync();
+        var (ctl, atl) = Load(activities, until);
+        var recent = activities
+            .Where(activity => DateOnly.FromDateTime(activity.Date) > until.AddDays(-7)
+                && DateOnly.FromDateTime(activity.Date) <= until)
+            .Sum(activity => activity.Tss ?? 0);
 
-        await Assert.That($"{ctl:0} {atl:0} {ctl - atl:0}").IsEqualTo($"{fitness} {fatigue} {form}");
+        await Assert.That($"{recent:0} {ctl:0} {atl:0} {ctl - atl:0}")
+            .IsEqualTo($"{lastSevenDays} {fitness} {fatigue} {form}");
     }
 
     private static (double Fitness, double Fatigue) Load(List<Activity> activities, DateOnly until)

@@ -28,7 +28,7 @@ public sealed class FirstAdminCreator(
             Username = username,
             FirstName = input.FirstName.Trim(),
             LastName = input.LastName.Trim(),
-            Language = input.Language ?? Language.De,
+            Language = input.Language ?? Language.En,
             Role = UserRole.Admin,
             PasswordHash = hashService.HashPassword(input.Password),
         };

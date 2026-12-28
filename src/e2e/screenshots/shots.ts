@@ -86,7 +86,8 @@ async function toggleMetrics(page: Page, topic: string, metrics: string[]) {
 }
 
 async function addFitnessToChart(page: Page) {
-  await toggleMetrics(page, texts.dashboard.fitness.title, [ctl, tsb])
+  await toggleMetrics(page, texts.dashboard.fitness.title, [dailyLoad, ctl, atl, tsb])
+  await toggleMetrics(page, texts.dashboard.track.title, [texts.dashboard.metrics.distance])
   await page.evaluate(() => window.scrollTo(0, 0))
 }
 
@@ -100,6 +101,7 @@ function trainingChart(metrics: string[]) {
 }
 
 const { ctl, atl, tsb } = texts.dashboard.table
+const dailyLoad = `${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`
 
 /** The bordered card of a section that can be folded, without the page around it. */
 const card = (title: string) => (page: Page) =>
@@ -121,11 +123,42 @@ async function previewMerge(page: Page) {
   await expect(page.getByRole('dialog')).toBeVisible()
 }
 
-async function openPhoneMenu(page: Page) {
-  await page.getByRole('button', { name: texts.layout.openMenu }).click()
+/** Opens the dialog behind the button with this name. */
+const openDialog = (name: string) => async (page: Page) => {
+  await page.getByRole('button', { name, exact: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+async function openViewList(page: Page) {
+  await page.getByRole('button', { name: new RegExp(texts.savedViews.all, 'i') }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+async function openDisplayMenu(page: Page) {
+  await page.getByRole('button', { name: texts.viewBar.display }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 }
 
 const dialog = (page: Page) => page.getByRole('dialog')
+
+async function editCell(page: Page) {
+  await page.locator('[role="gridcell"][col-id="name"]').first().dblclick()
+  await expect(page.locator('.ag-cell-inline-editing')).toBeVisible()
+}
+
+async function openColumnFilter(page: Page) {
+  await page.locator('[role="columnheader"][col-id="name"] .ag-header-cell-filter-button').click()
+  await expect(page.locator('.ag-filter')).toBeVisible()
+}
+
+/** The last column of the calendar, which a phone reaches by moving sideways. */
+async function showWeekSummary(page: Page) {
+  await showWeeksWithRides(page)
+  await page.evaluate(() => {
+    for (const element of document.querySelectorAll<HTMLElement>('main *'))
+      if (element.scrollWidth > element.clientWidth) element.scrollLeft = element.scrollWidth
+  })
+}
 
 const cropDialog = (page: Page) => page.getByRole('dialog', { name: texts.photo.crop.title })
 
@@ -188,30 +221,30 @@ export const shots: Shot[] = [
     prepare: openUserMenuWithInstall,
     clip: { x: 960, y: 0, width: 480, height: 400 },
   },
-  { name: 'dashboard-filters', path: '/dashboard', prepare: openFilterMenu, clip: { x: 0, y: 0, width: 1440, height: 420 } },
+  { name: 'dashboard-filters', path: '/dashboard', prepare: openFilterMenu, clip: { x: 0, y: 0, width: 1440, height: 640 } },
   { name: 'dashboard-fitness', path: '/dashboard', prepare: addFitnessToChart, crop: chartCard },
   {
     name: 'training-tss',
     path: '/dashboard?period=ytd&group=week',
-    prepare: trainingChart([`${texts.dashboard.metrics.tss} (${texts.dashboard.table.tss})`]),
+    prepare: trainingChart([dailyLoad]),
     crop: chartCard,
   },
   {
     name: 'training-season',
     path: '/dashboard?period=ytd&group=week',
-    prepare: trainingChart([ctl, atl]),
+    prepare: trainingChart([dailyLoad, ctl, atl]),
     crop: chartCard,
   },
   {
     name: 'training-race',
     path: '/dashboard?period=42d&group=day',
-    prepare: trainingChart([ctl, atl, tsb]),
+    prepare: trainingChart([dailyLoad, ctl, atl, tsb]),
     crop: chartCard,
   },
   { name: 'dashboard-compare', path: '/dashboard?period=ytd&group=month&compare=lastYear' },
-  { name: 'dashboard-phone', path: '/dashboard', viewport: phone },
   { name: 'activities', path: ACTIVITIES },
-  { name: 'activities-filters', path: ACTIVITIES },
+  { name: 'cell-edit', path: ACTIVITIES, prepare: editCell, clip: { x: 80, y: 120, width: 1280, height: 420 } },
+  { name: 'column-filter', path: ACTIVITIES, prepare: openColumnFilter, clip: { x: 80, y: 120, width: 1280, height: 520 } },
   {
     name: 'columns',
     path: ACTIVITIES,
@@ -219,8 +252,6 @@ export const shots: Shot[] = [
     clip: { x: 720, y: 120, width: 640, height: 640 },
   },
   { name: 'merge-preview', path: ACTIVITIES, prepare: previewMerge, crop: dialog },
-  { name: 'activities-phone', path: ACTIVITIES, viewport: phone },
-  { name: 'menu-phone', path: '/dashboard', viewport: phone, prepare: openPhoneMenu },
   { name: 'activities-calendar', path: '/activities/calendar', prepare: showWeeksWithRides },
   { name: 'garage', path: '/garage' },
   { name: 'garage-showroom', path: '/garage', prepare: openShowroom },
@@ -229,7 +260,7 @@ export const shots: Shot[] = [
   { name: 'photo-crop', path: '/garage', prepare: cropNewBikePhoto, crop: cropDialog },
   { name: 'photo-form', path: '/garage', prepare: replaceBikePhoto, crop: dialog },
   { name: 'photo-crop-profile', path: '/settings', prepare: choosePhoto, crop: cropDialog },
-  { name: 'settings', path: '/settings' },
+  { name: 'settings', path: '/settings', viewport: { width: 1440, height: 1500 } },
   { name: 'tags-and-types', path: '/settings/tags-and-types' },
   {
     name: 'wahoo-credentials',
@@ -237,6 +268,31 @@ export const shots: Shot[] = [
     crop: (page) => page.getByRole('region', { name: texts.wahoo.title, exact: true }),
   },
   { name: 'body-stats', path: '/body-stats?tableFrom=2026-01-01' },
-  { name: 'events', path: `/events?${SINCE_JANUARY}` },
+  { name: 'events', path: `/events?${SINCE_JANUARY}`, clip: { x: 0, y: 0, width: 1440, height: 560 } },
   { name: 'manage-users', path: '/admin/users', account: administrator, clip: { x: 0, y: 0, width: 1440, height: 420 } },
+  { name: 'maintenance-list', path: '/garage', crop: (page) => page.getByLabel(texts.garage.maintenance.listLabel) },
+  { name: 'activity-form', path: ACTIVITIES, prepare: openDialog(texts.activities.add.open), crop: dialog },
+  {
+    name: 'measurement-form',
+    path: '/body-stats?tableFrom=2026-01-01',
+    prepare: openDialog(texts.bodyStats.add.open),
+    crop: dialog,
+  },
+  { name: 'event-form', path: `/events?${SINCE_JANUARY}`, prepare: openDialog(texts.events.add.open), crop: dialog },
+  {
+    name: 'user-form',
+    path: '/admin/users',
+    account: administrator,
+    prepare: openDialog(texts.adminUsers.create.open),
+    crop: dialog,
+  },
+  {
+    name: 'saved-views',
+    path: '/dashboard',
+    viewport: { width: 1440, height: 1100 },
+    prepare: openViewList,
+    clip: { x: 0, y: 0, width: 1440, height: 720 },
+  },
+  { name: 'dashboard-display', path: '/dashboard', prepare: openDisplayMenu, clip: { x: 0, y: 0, width: 1440, height: 720 } },
+  { name: 'calendar-phone', path: '/activities/calendar', viewport: phone, prepare: showWeekSummary },
 ]

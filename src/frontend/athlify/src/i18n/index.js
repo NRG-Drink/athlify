@@ -20,7 +20,7 @@ i18n.use(initReactI18next).init({
       translation: en.translation,
     },
   },
-  lng: 'de',
+  lng: 'en',
   fallbackLng: 'en',
   interpolation: {
     escapeValue: false,

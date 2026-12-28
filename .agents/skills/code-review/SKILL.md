@@ -55,8 +55,10 @@ Failure classes that survive CI:
 8. **User help** — does the change alter something a user sees or can do? Then
    the matching page in `help/` and its row in
    [`docs/help-wiki/PLAYBOOK.md`](../../../docs/help-wiki/PLAYBOOK.md) must
-   follow in the same change. A page that does not exist yet is not a finding,
-   but its row in the playbook still has to be right.
+   follow in the same change, written as the
+   [style guide](../../../docs/help-wiki/STYLE-GUIDE.md) describes. A new
+   function also needs its line on "What Athlify can do". A page that does not
+   exist yet is not a finding, but its row in the playbook still has to be right.
 
 Classify each finding:
 

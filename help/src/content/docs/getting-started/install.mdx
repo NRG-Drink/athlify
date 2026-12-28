@@ -1,52 +1,51 @@
 ---
 title: Install Athlify
-description: Put Athlify on the home screen or desktop as an app, on Android, iPhone, iPad and computer, and see what works offline.
+description: Install Athlify as an app from your browser, and see what it does without a connection and after an update.
 sidebar:
-  order: 5
+  order: 4
 ---
 
 import Ui from '../../../components/Ui.astro'
 
 You can install Athlify from the browser, without an app store. It then has its own icon and opens in its
-own window. Installing is optional: it is the same Athlify with the same data.
+own window. Installing is optional: it is the same Athlify with the same data. On a phone, the pages look as
+they do in the browser and are made for a larger screen.
 
 ## Install it
 
-In Chrome and Edge, open the user menu at the top right and select <Ui k="pwa.install" germanFirst />, then
-confirm in the dialog of the browser.
+In Chrome and Edge, open the user menu at the top right, select <Ui k="pwa.install" /> and confirm in the
+dialog of the browser.
 
 ![The user menu with the entry Install app](../../../assets/screenshots/install-app.png)
 
 The entry is missing when Athlify is already installed or the browser does not offer it, such as Safari and
-Firefox. You can also install it from the browser itself:
+Firefox. You can also install it with the browser itself:
 
-- **Android (Chrome):** open Athlify, open the browser menu and select *Add to Home screen* or *Install app*.
-- **Android (Firefox):** open Athlify, open the three-dot menu and select *Install*, then add it to the home screen.
-- **iPhone and iPad (Safari):** open Athlify, select *Share* and then *Add to Home Screen*.
-- **Computer (Edge or Chrome):** open Athlify and select the install icon in the address bar.
-- **Windows (Firefox):** open Athlify and select the web apps button in the address bar. Firefox on macOS cannot
-  install it.
+- **Computer (Edge or Chrome):** select the install icon in the address bar.
+- **Windows (Firefox):** select the web apps button in the address bar. Firefox on macOS cannot install it.
+- **Android (Chrome):** open the browser menu and select *Add to Home screen* or *Install app*.
+- **Android (Firefox):** open the three-dot menu, select *Install*, then add it to the home screen.
+- **iPhone and iPad (Safari):** select *Share*, then *Add to Home Screen*. You sign in once more in the
+  installed app.
 
-On an iPhone or iPad you sign in once more in the installed app.
-
-On Android, touch and hold the icon to jump to <Ui k="nav.bodyStats" germanFirst /> or
-<Ui k="nav.garage" germanFirst />.
+On Android, touch and hold the icon to jump to <Ui k="nav.bodyStats" /> or <Ui k="nav.garage" />.
 
 ## Without a connection
 
-Athlify needs a connection to your server. Without one, it says <Ui k="pwa.offline" germanFirst />
-Your rides and other data are not stored on the device, so you cannot read or enter them offline.
+Athlify needs a connection to your server. Without one, it says: <Ui k="pwa.offline" />
 
-Athlify sends no notifications.
+Your rides and other data are not stored on the device, so you cannot read or enter them offline. Athlify
+sends no notifications.
 
 ## New versions
 
-When a new version is ready, the message <Ui k="pwa.updateAvailable" germanFirst /> appears. Finish what
-you are typing, then select <Ui k="pwa.reload" germanFirst />.
+When a new version is ready, the message <Ui k="pwa.updateAvailable" /> appears. Finish what you are typing,
+then select <Ui k="pwa.reload" />. If you close the message, the new version starts after you have closed all
+windows of Athlify.
 
 ## Common questions
 
-### I see no way to install it.
+### Why do I see no way to install it?
 
 Open Athlify at its `https://` address. Some browsers cannot install web apps, and an installed Athlify is
 not offered again. On an iPhone or iPad, only the way through *Share* works.
@@ -54,3 +53,5 @@ not offered again. On an iPhone or iPad, only the way through *Share* works.
 ### How do I remove it?
 
 Remove it like any other app. Your account and your data stay on the server.
+
+**Next:** [Dashboard](/athlify/dashboard/).

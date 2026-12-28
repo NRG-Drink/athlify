@@ -41,6 +41,8 @@ JWT_SIGNING_KEY=
   type it again.
 - `JWT_SIGNING_KEY` protects the sign-in. It needs at least 32 random characters.
 
+Windows editors may save the file as `.env.txt`. Check that the name is exactly `.env`.
+
 This prints a good value for the key. On Windows, choose PowerShell:
 
 <ShellTabs>
@@ -82,26 +84,41 @@ The first start downloads the images. When the command ends without an error, At
 A new server has no users. To make sure that only you can create the first one, Athlify writes a setup
 token to its log.
 
-1. Show the log:
+1. Show the line with the token. On Windows, choose PowerShell:
 
-   ```shell
-   docker compose logs app
+   <ShellTabs>
+   <Fragment slot="bash">
+
+   ```bash
+   docker compose logs app | grep "setup token"
    ```
 
-2. Copy the token from the line that says "setup token".
-3. Open `http://localhost:8080` in the browser of the same computer. The page is in German at first.
-4. Enter the token as <Ui k="auth.setup.token.label" germanFirst />, then your name, a username and a
-   password.
-5. Select <Ui k="auth.setup.submit" germanFirst /> and sign in.
+   </Fragment>
+   <Fragment slot="powershell">
 
-This works only once. Your account is an administrator and also a normal account for your own rides.
+   ```powershell
+   docker compose logs app | Select-String "setup token"
+   ```
+
+   </Fragment>
+   </ShellTabs>
+
+2. Copy the token from that line.
+3. Open `http://localhost:8080` in the browser of the same computer. A server without a
+   screen needs a tunnel first: run `ssh -L 8080:localhost:8080 user@your-server` on your computer and keep it open.
+4. Enter the token as <Ui k="auth.setup.token.label" />, then your name, a username and a
+   password.
+5. Select <Ui k="auth.setup.submit" /> and sign in.
+
+This works only once. Your account is an administrator and also a normal account for your own rides. Create a second
+administrator soon: nobody else can reset your password, and there is no reset by email.
 
 ## What next
 
 - [HTTPS and other devices](/athlify/host/https/): until then, only this computer can open Athlify.
 - [Update and back up](/athlify/host/update-and-backup/): do the first backup before you need it.
 - [Switch on Wahoo](/athlify/host/wahoo/): optional.
-- [Manage users](/athlify/settings/manage-users/): add your family or friends.
+- [User management](/athlify/user-management/): add your family or friends.
 
 All other settings are in the
 [configuration reference](https://github.com/NRG-Drink/athlify/blob/main/docs/CONFIGURATION.md).

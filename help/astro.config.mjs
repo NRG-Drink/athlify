@@ -7,10 +7,12 @@ import starlightLinksValidator from 'starlight-links-validator'
 const pageExists = (path) => existsSync(new URL(`./src/content/docs/${path}`, import.meta.url))
 
 /** A sidebar entry appears with its first page, so the site never lists an empty one. */
-const section = (label, directory, badge) =>
-  pageExists(directory) ? [{ label, badge, collapsed: true, items: [{ autogenerate: { directory } }] }] : []
-const page = (label, slug) =>
-  pageExists(`${slug}.md`) || pageExists(`${slug}.mdx`) ? [{ label, slug }] : []
+const section = (label, directory) =>
+  pageExists(directory) ? [{ label, collapsed: true, items: [{ autogenerate: { directory } }] }] : []
+const page = (label, slug, badge) =>
+  pageExists(`${slug}.md`) || pageExists(`${slug}.mdx`) ? [{ label, slug, badge }] : []
+const folder = (label, directory, badge) =>
+  pageExists(directory) ? [{ label, badge, items: [{ autogenerate: { directory } }] }] : []
 
 export default defineConfig({
   // The GitHub Pages address. Change both values for a custom domain.
@@ -27,19 +29,29 @@ export default defineConfig({
         root: { label: 'English', lang: 'en' },
       },
       sidebar: [
-        ...section('Getting started', 'getting-started'),
-        ...section('Connect your data', 'connect-your-data'),
-        ...section('Dashboard', 'dashboard'),
-        ...section('Activities', 'activities'),
-        ...section('Garage', 'garage'),
-        ...page('Body-Stats', 'body-stats'),
-        ...page('Events', 'events'),
-        ...section('TSS, fitness and form', 'training'),
-        ...section('Tables, filters and views', 'tables'),
-        ...section('Settings and account', 'settings'),
-        ...page('Terms', 'terms'),
-        ...page('FAQ', 'faq'),
-        ...section('Host Athlify', 'host', 'Server'),
+        ...folder('Getting started', 'getting-started'),
+        {
+          label: 'The app',
+          items: [
+            ...section('Dashboard', 'dashboard'),
+            ...section('Activities', 'activities'),
+            ...section('Garage', 'garage'),
+            ...section('Body-Stats', 'body-stats'),
+            ...section('Events', 'events'),
+            ...section('Settings', 'settings'),
+            ...page('User management', 'user-management', 'Administrator'),
+          ],
+        },
+        ...folder('Shared controls', 'controls'),
+        {
+          label: 'How it works',
+          items: [{ autogenerate: { directory: 'how-it-works' } }, ...page('TSS, Fitness and form', 'training')],
+        },
+        {
+          label: 'Help',
+          items: [...page('Troubleshooting', 'troubleshooting'), ...page('FAQ', 'faq'), ...page('Terms', 'terms')],
+        },
+        ...folder('Run a server', 'host'),
       ],
       // Both lists of the page's headings mark the same entry, also while the drop-down is in the header.
       components: { TableOfContents: './src/components/TableOfContents.astro' },

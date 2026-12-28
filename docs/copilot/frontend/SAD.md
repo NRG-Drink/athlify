@@ -25,7 +25,7 @@ views and shared presentation modules. It uses React 19, TypeScript and Vite.
 | Styling                | Chakra UI only; Tailwind CSS was removed                                                                                                  | Proposed in [ADR-024](adr/ADR-024-chakra-only-styling.md)                                                                            |
 | Charts                 | Recharts 3 behind `TrendChart`, colored through the theme's CSS variables                                                                | Implemented ([ADR-007](adr/ADR-007-domain-page-pattern.md))                                                                           |
 | Routing                | `react-router-dom` v7 data mode (`createBrowserRouter`, nested app-layout route)                                                          | Proposed in [ADR-004](adr/ADR-004-react-router-data-mode.md)                                                                          |
-| Localization           | i18next with react-i18next (`de` default, `en` fallback)                                                                                  | Proposed in [ADR-003](adr/ADR-003-i18next-localization.md)                                                                            |
+| Localization           | i18next with react-i18next (`en` default and fallback)                                                                                        | Proposed in [ADR-003](adr/ADR-003-i18next-localization.md)                                                                            |
 | Icons                  | `react-icons` (Lucide set)                                                                                                                | Implemented                                                                                                                           |
 | Data grid              | AG Grid Community (`ag-grid-react`, `ag-grid-community`)                                                                                  | Implemented for Activities, Events and user management                                                                                 |
 | Testing                | Vitest + React Testing Library + user-event in jsdom (`npm test`)                                                                         | Implemented                                                                                                                           |
@@ -606,7 +606,7 @@ tuned.
 
 ### Installable app
 
-`vite.config.ts` configures the manifest (German, with shortcuts to
+`vite.config.ts` configures the manifest (English, with shortcuts to
 Body-Stats and Garage) and the service worker. The worker precaches only the
 build output; it has no runtime caching, and navigations to `/api`,
 `/graphql`, `/auth` and `/health` do not receive the app shell. The components

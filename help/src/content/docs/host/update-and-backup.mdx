@@ -28,7 +28,7 @@ The backup contains the personal data of everyone on your server. Keep it as saf
 
 ## Update
 
-1. Make a backup.
+1. Make a backup, and note which version you run.
 2. Read what is new on the
    [release page](https://github.com/NRG-Drink/athlify/releases).
 3. Get the new version and start it:
@@ -39,11 +39,12 @@ The backup contains the personal data of everyone on your server. Keep it as saf
    ```
 
 Athlify adapts the database by itself at the first start. After that, **an older version may no longer work
-with it**. To go back, you need the backup.
+with it**. To go back, set the old version in `.env` as below, then [restore the backup](#restore-a-backup) that you made
+with that version.
 
 ### Stay on one version
 
-Without a setting, you get the latest release. To decide yourself when to change, add the version to the file
+Without a setting, you get the latest release, and you may not know afterwards which one you ran. To decide yourself when to change, add the version to the file
 `.env`:
 
 ```dotenv title=".env"
@@ -57,18 +58,22 @@ This replaces everything in the database with the state of the backup. What was 
 :::
 
 1. Put `athlify.dump` into the folder.
-2. Stop Athlify, restore, and start again:
+2. If you go back to an older version, set it in `.env`, see [Stay on one version](#stay-on-one-version).
+3. Stop Athlify, replace the database with an empty one, restore, and start again:
 
    ```shell
    docker compose stop app
    docker compose cp athlify.dump db:/tmp/athlify.dump
-   docker compose exec db pg_restore -U athlify -d athlify --clean --if-exists /tmp/athlify.dump
+   docker compose exec db dropdb -U athlify athlify
+   docker compose exec db createdb -U athlify athlify
+   docker compose exec db pg_restore -U athlify -d athlify /tmp/athlify.dump
    docker compose up -d --wait
    ```
 
 ## Move to another server
 
-1. Copy `docker-compose.yaml`, `.env` and `athlify.dump` into a folder on the new server.
+1. Copy `docker-compose.yaml`, `.env`, `athlify.dump` and, if you use it, `docker-compose.override.yaml` into a folder on
+   the new server. Point your domain to the new server.
 2. Start only the database, restore, and then start everything:
 
    ```shell

@@ -31,7 +31,7 @@ follows the operating system. Every rule below holds in both modes.
 
 ## Content and voice
 
-- The UI is bilingual, German first and English (i18next, ADR-003). Swiss
+- The UI is bilingual, English by default and German (i18next, ADR-003). Swiss
   German spelling: "schliessen", "grösser", never "ß". Bicycles are
   "Fahrräder".
 - Address the rider with informal *du*: "Fahrräder erfassen

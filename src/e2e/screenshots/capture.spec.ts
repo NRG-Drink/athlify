@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { demoTime, demoUser, signInTexts, texts } from './demo'
+import { demoTime, demoUser, texts } from './demo'
 import { shots, type Shot } from './shots'
 
 const directory = resolve(__dirname, '../../../help/src/assets/screenshots')
@@ -48,9 +48,9 @@ const withoutPhotos = (page: Page) =>
 
 async function signIn(page: Page, account: { username: string; password: string } = demoUser) {
   await page.goto('/login')
-  await page.getByLabel(signInTexts.username, { exact: true }).fill(account.username)
-  await page.getByLabel(signInTexts.password, { exact: true }).fill(account.password)
-  await page.getByRole('button', { name: signInTexts.submit }).click()
+  await page.getByLabel(texts.auth.login.username, { exact: true }).fill(account.username)
+  await page.getByLabel(texts.auth.login.password, { exact: true }).fill(account.password)
+  await page.getByRole('button', { name: texts.auth.login.submit }).click()
   await expect(page).toHaveURL('/dashboard')
 }
 
@@ -86,7 +86,7 @@ for (const shot of shots) {
     await withoutPhotos(page)
     if (!shot.signedOut) await signIn(page, shot.account)
     await page.goto(shot.path)
-    const loaded = shot.signedOut ? signInTexts.submit : texts.layout.userMenu
+    const loaded = shot.signedOut ? texts.auth.login.submit : texts.layout.userMenu
     await expect(page.getByRole('button', { name: loaded })).toBeVisible()
     await settle(page)
 

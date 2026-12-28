@@ -1,0 +1,276 @@
+---
+title: TSS, Fitness and form
+description: Am I getting fitter, am I tired, will I be fresh? What TSS, fitness (CTL), fatigue (ATL) and form (TSB) tell you, from the idea to a real season.
+---
+
+import Ui from '../../components/Ui.astro'
+
+Am I getting fitter? Am I doing too much? Will I be fresh on the day that counts? Athlify answers with four
+numbers. They build on each other, and so does this page:
+
+- [The idea in three steps](#the-idea-in-three-steps), in everyday words.
+- [TSS](#tss-how-hard-was-a-ride): the number of one ride, and how to estimate it.
+- [Fitness, fatigue and form](#fitness-fatigue-and-form): what all your rides add up to.
+- [Training for a race](#example-training-for-a-race): all of it over half a year.
+
+## The idea in three steps
+
+### 1. Every ride costs something
+
+A short hard ride can tire you as much as a long easy one. **TSS** puts time and effort into one number: an
+hour as hard as you can is 100, an easy hour about 45. [More about TSS](#tss-how-hard-was-a-ride)
+
+![Bars with the TSS of each week over half a year, with an easier week every month](../../assets/screenshots/training-tss.png)
+
+### 2. Your body remembers it twice
+
+Think of two memories of the same rides:
+
+- **Fatigue** (ATL) is the short one, about a week. It jumps up after hard days and soon forgets them.
+- **Fitness** (CTL) is the long one, about six weeks. It grows slowly, and it fades slowly.
+
+![A chart with TSS as bars and lines for fitness, fatigue and form](../../assets/screenshots/dashboard-fitness.png)
+
+### 3. The difference is your form
+
+**Form** (TSB) is fitness minus fatigue. Below zero you are tired, above zero you are rested.
+[More about the three values](#fitness-fatigue-and-form)
+
+Alex trains for a race. Rest makes fatigue fall much faster than fitness:
+
+| Alex | TSS, last 7 days | Fitness | Fatigue | Form |
+| --- | --- | --- | --- | --- |
+| After the hardest week | 440 | 47 | 72 | **−25**, tired |
+| The day before the race | 184 | 41 | 29 | **+12**, fresh |
+
+[The whole story of Alex's race](#example-training-for-a-race)
+
+## TSS: how hard was a ride?
+
+TSS (Training Stress Score) is the number that everything else is made of. A long easy ride and a short hard one
+can have the same TSS. That is the point: you can compare rides that have little in common.
+
+| Ride | Time | TSS |
+| --- | --- | --- |
+| Easy ride with a coffee stop | 1 h | 45 |
+| Intervals in the evening | 1 h | 75 |
+| Long Sunday ride | 3 h | 165 |
+| Race over 113 km | 4 h | 285 |
+
+The Sunday ride is easier than the intervals in every single minute. It still costs more, because it is
+three times as long.
+
+### Where it comes from
+
+**Athlify does not calculate the TSS.** It comes with the ride from Wahoo, if Wahoo has it, or you enter it
+yourself in the column <Ui k="activities.columns.tss" />.
+
+### Estimate it yourself
+
+Without a power meter, a rough number is enough. Multiply the hours by the value that fits:
+
+| How it felt | TSS for one hour |
+| --- | --- |
+| Easy, you can talk all the time | 45 |
+| Steady, you talk in short sentences | 60 |
+| Hard, only single words | 80 |
+| As hard as you can for an hour | 100 |
+
+Two hours at a steady pace are about 120. Estimate in the same way every time; then your weeks can be
+compared, even if a single number is not exact.
+
+<details>
+<summary>The exact calculation with a power meter</summary>
+
+Your device calculates it:
+
+TSS = hours × intensity × intensity × 100
+
+The intensity is the power of the ride divided by the power that you can hold for about an hour. A ride of two hours at
+75 % is 2 × 0.75 × 0.75 × 100 = 113.
+
+</details>
+
+### What to use TSS for
+
+- **Compare weeks.** 200 km in the hills are not 200 km on the flat. The TSS of the week shows the difference.
+- **Increase slowly.** If the TSS of your weeks grows a little at a time, your body can follow. A sudden jump is
+  a reason to be careful.
+- **Plan easy weeks.** They show up as low bars, and you see whether you really took them.
+
+For the bars of step 1, group the [Dashboard](/athlify/controls/charts/) by week. Under
+<Ui k="dashboard.fitness.title" />, tick <Ui k="dashboard.metrics.tss" /> (TSS).
+
+## Fitness, fatigue and form
+
+All three are calculated from the TSS of your rides. You find them in the charts and the table of the
+[Dashboard](/athlify/dashboard/), and in the calendar. To draw them, tick them above a
+[chart](/athlify/controls/charts/).
+
+| Value | In plain words | It rises when |
+| --- | --- | --- |
+| Fitness (CTL) | Your training of about the last six weeks | you ride regularly |
+| Fatigue (ATL) | Your training of about the last week | you just rode a lot |
+| Form (TSB) | Fitness minus fatigue | you rest |
+
+### How TSS turns into them
+
+All values are on the scale of **TSS per day**. If you ride 350 TSS in every week, that is 50 a day, and fitness
+and fatigue both settle at 50.
+
+- Ride **more** than that, and fatigue climbs quickly, fitness slowly.
+- Ride **less**, and fatigue falls quickly, fitness slowly.
+
+So a drop of fatigue always comes from less TSS in the last few days. The newest days count the most.
+
+### How to read them
+
+- **Form below zero:** you are tired from training. That is normal in a hard week.
+- **Form above zero:** you are rested. If it stays there for long, your fitness falls.
+- **Fitness over months:** if the line rises, your training adds up.
+
+Look at form and fitness together: after two weeks on the sofa, form is high too. There is no good or bad
+number. Compare with yourself, not with others.
+
+### What to use them for
+
+- **Know when to rest.** Form far below zero for weeks, together with heavy legs, is a sign to take an easy week.
+- **Be fresh on the right day.** Ride less before a goal. Fatigue falls faster than fitness, so form rises.
+
+### A hard week and a week off
+
+You ride about the same every week. Then you have a hard week with twice as much, a week without riding,
+and a normal one.
+
+| After | TSS that week | Fitness | Fatigue | Form |
+| --- | --- | --- | --- | --- |
+| a steady time | 350 | 50 | 50 | 0 |
+| the hard week | 700 | 58 | 83 | −25 |
+| the week of rest | 0 | 49 | 28 | +21 |
+| the normal week | 350 | 49 | 43 | +6 |
+
+Fatigue follows the TSS within days: up with 700, down with 0. Fitness moves slowly. The example spreads the TSS
+of a week evenly over its days.
+
+### The first weeks
+
+Both memories start empty, with your first ride that has a TSS. After six weeks of steady riding, fitness shows
+about two thirds of its real level, after twelve weeks nearly nine tenths. Fatigue fills within a few weeks, so
+form looks more tired than you are. Wait a few months before you judge it.
+
+### How they are calculated
+
+<details>
+<summary>The exact calculation</summary>
+
+Each day has a load: the TSS of all its rides added together, or 0 without a ride.
+
+- Fitness today = fitness yesterday + (load − fitness yesterday) / 42
+- Fatigue today = fatigue yesterday + (load − fatigue yesterday) / 7
+- Form = fitness − fatigue
+
+For a week or a month, you see the value of its last day.
+
+</details>
+
+## Example: training for a race
+
+Alex wants to ride the Lake Gran Fondo on 7 June, 113 km. The training starts in January, with four rides a week.
+This page follows the numbers and says what each one tells Alex.
+
+It shows the [three steps](#the-idea-in-three-steps) over a whole season. It is an example of how to read the values,
+not a training plan. The rides are sample data.
+
+### The whole season
+
+![TSS of each week as bars, fitness and fatigue as lines from January to June, with marks for the cold and the race](../../assets/screenshots/training-season.png)
+
+Fitness rises slowly to more than twice its value. Fatigue jumps around it. The marks are
+[events](/athlify/events/).
+
+| End of the day | What happened | TSS, last 7 days | Fitness (CTL) | Fatigue (ATL) | Form (TSB) |
+| --- | --- | --- | --- | --- | --- |
+| 4 January | Little riding in winter | 103 | 19 | 18 | +1 |
+| 1 March | Eight weeks of training | 170 | 28 | 34 | −6 |
+| 8 March | A cold, five days without a ride | 40 | 24 | 14 | +10 |
+| 24 May | The hardest week | 440 | 47 | 72 | −25 |
+| 6 June | The day before the race | 184 | 41 | 29 | +12 |
+| 7 June | The race | 385 | 47 | 66 | −19 |
+| 14 June | An easy week later | 110 | 42 | 36 | +6 |
+
+### January to March: build up
+
+The TSS of a week grows from 180 to 270, and every fourth week is easier. Form stays a little below zero.
+**That is what training looks like:** a bit tired, but not more every week.
+
+### March: the cold
+
+Form jumps to +10. Alex is rested, but not better prepared: fitness fell from 28 to 24. **A high form alone says
+nothing. Always look at fitness too.**
+
+Three weeks later, fitness is back where it was. That is worth knowing for the next cold: a week off does not ruin
+a season.
+
+### April and May: the hard weeks
+
+The TSS of a week reaches 440, and form falls to −25. For a few weeks before a goal, Alex accepts that. **If form
+stayed this low for longer, or the legs felt bad, it would be time for an easy week.**
+
+### The last two weeks: rest
+
+![TSS of each ride as bars with fitness, fatigue and form of each day in the last six weeks, in which form rises above zero before the race](../../assets/screenshots/training-race.png)
+
+Now Alex rides much less. The TSS of a week goes from 440 to 184, and fatigue drops from 72 to 29, because it forgets quickly. Fitness only falls from 47 to
+41, because it forgets slowly. **The gap between the two is form, and it is +12 on the day before the race:** still
+fit, and fresh again.
+
+### The race and after
+
+The race has a TSS of 285, more than a whole week in January. Form falls to −19 in one day. An easy week later it is
+back above zero, and Alex can train again.
+
+### Try it with your own rides
+
+1. On the [Dashboard](/athlify/dashboard/), select the view **YTD**.
+2. Above the chart, select <Ui k="dashboard.fitness.title" /> and tick <Ui k="dashboard.metrics.tss" /> (TSS), <Ui k="dashboard.table.ctl" />
+   and <Ui k="dashboard.table.atl" />.
+3. Add your goal as an [event](/athlify/events/), so you see it in the chart.
+4. For the weeks around the goal, select the view **42 days**, group
+   by <Ui k="dashboard.grouping.day" /> and tick <Ui k="dashboard.table.tsb" /> as well.
+
+## What these numbers can't tell you
+
+- **How fit you really are.** They only add up the TSS of your rides. Sleep, stress and illness are not in them.
+- **Anything about rides without a TSS.** Such a ride counts for distance and time only.
+- **The truth in your first weeks.** Everything [starts at zero](#the-first-weeks).
+
+## Common questions
+
+### What happens to a ride without TSS?
+
+It counts for distance and time, but not for fitness, fatigue and form, no matter how hard it was. In
+Activities, filter the column <Ui k="activities.columns.tss" /> by
+<Ui k="activities.gridFilter.options.blank" /> to find these rides, and [estimate it](#estimate-it-yourself).
+
+### What is a good TSS for a week?
+
+There is none. It depends on your time and your history. Compare a week with your own weeks before it.
+
+### Why is my fitness so low?
+
+Many rides may have [no TSS](#what-happens-to-a-ride-without-tss). Or you are still in
+[the first weeks](#the-first-weeks).
+
+### Why did the numbers change when I set a filter?
+
+With a filter for type or tag, they count only the matching rides. Remove the filter to see your whole
+training.
+
+### Which form should I have on the day of my race?
+
+There is no number that fits everyone. Many riders feel good a little above zero. Look at the days on which you
+rode well before, and note which form you had.
+
+### Can Athlify show the form of a day in the future?
+
+No. It only knows the rides that you have done.

@@ -9,11 +9,11 @@ import Ui from '../../../components/Ui.astro'
 
 The controls at the top decide what the whole page shows.
 
-![The views, the dates and the open filter menu of the Dashboard](../../../assets/screenshots/dashboard-filters.png)
-
 ## Choose a period
 
-Select a view in the line at the top:
+Select a view in the line at the top. The button at its end lists all of them.
+
+![The list of all views of the Dashboard](../../../assets/screenshots/saved-views.png)
 
 | View | Shows |
 | --- | --- |
@@ -23,9 +23,9 @@ Select a view in the line at the top:
 | **Full year** | This year, including the days to come |
 | **All data** | Everything since your first entry |
 
-These six come with a new account. For any other period, enter <Ui k="dashboard.filters.from" /> and
+These six come with a new account. An account that was created in German has German names for them. For any other period, enter <Ui k="dashboard.filters.from" /> and
 <Ui k="dashboard.filters.to" />. Without a view, the Dashboard shows the last 42 days. These fields
-also take [relative dates](/athlify/tables/find/#always-the-last-30-days).
+also take [relative dates](/athlify/controls/find/#always-the-last-30-days).
 
 ## Choose how to group
 
@@ -34,16 +34,21 @@ stand for: a day, a week, a month or a year. For a whole year, month is a good s
 
 ## How far did I ride this month and this year?
 
-1. Select the view **YTD**.
-2. Open <Ui k="viewBar.display" germanFirst />. Under <Ui k="dashboard.filters.grouping" germanFirst />, select
-   <Ui k="dashboard.grouping.month" germanFirst />. The first row of the table is this month. Its distance is in the
-   column <Ui k="dashboard.table.distance" germanFirst />; on a phone, move the table sideways.
-3. Select <Ui k="dashboard.grouping.year" germanFirst /> instead. The table now has one row, with the distance
+1. Open the Dashboard and select the view **YTD**.
+2. Open <Ui k="viewBar.display" />. Under <Ui k="dashboard.filters.grouping" />, select
+   <Ui k="dashboard.grouping.month" />. The first row of the table is this month. Its distance is in the
+   column <Ui k="dashboard.table.distance" />; on a phone, move the table sideways.
+3. Select <Ui k="dashboard.grouping.year" /> instead. The table now has one row, with the distance
    of this year.
+
+Your rides do not change, only what you see. If Athlify later asks about your changes to the view, select
+<Ui k="savedViews.discard" />.
 
 ## Show only certain rides
 
 Open <Ui k="viewBar.filter" /> and select one or more types or tags. With none selected, you see all rides.
+
+![The views, the dates and the open filter menu of the Dashboard](../../../assets/screenshots/dashboard-filters.png)
 
 - Several types: rides of any of them count.
 - **Fitness, fatigue and form follow these filters too.** They then describe only the selected
@@ -58,7 +63,7 @@ the line between them.
 
 ## Keep or remove your settings
 
-- Save them as a [view](/athlify/tables/saved-views/).
+- Save them as a [view](/athlify/controls/saved-views/).
 - <Ui k="viewBar.reset" /> returns to the last 42 days without filters.
 
 ## Common questions
@@ -66,3 +71,5 @@ the line between them.
 ### Why can I not filter by bike?
 
 The Dashboard has no such filter yet. The [Garage](/athlify/garage/) shows the total of each bike.
+
+**Next:** [Read the table](/athlify/dashboard/table/).

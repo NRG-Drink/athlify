@@ -15,8 +15,8 @@ describe('search engine blocking', () => {
     expect(indexHtml).toContain('<meta name="robots" content="noindex, nofollow, noarchive" />')
   })
 
-  it('ships the German description in the app shell', () => {
-    expect(indexHtml).toContain(`<meta name="description" content="${de.translation.meta.description}" />`)
+  it('ships the English description in the app shell', () => {
+    expect(indexHtml).toContain(`<meta name="description" content="${en.translation.meta.description}" />`)
   })
 })
 

@@ -2,17 +2,9 @@
 
 - **Page:** `help/src/content/docs/activities/index.mdx`
 - **Type:** overview
-- **Reader:** New here, or stuck because a ride seems to be missing.
-- **Goal:** they know the table and the calendar, and find a ride.
-
-## Shared topics
-
-- Where rides come from: Connect your data.
+- **Reader:** wants to know what the view offers.
+- **Goal:** they pick the page for their wish.
 
 ## Leave out
 
-- The columns: Activity fields.
-
-## Open
-
-- Link the list of what you can do as the detail pages are written.
+- Steps, warnings and explanations: they are on the pages it links to.

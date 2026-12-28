@@ -1,0 +1,29 @@
+---
+title: Read the table
+description: The Dashboard table with one row per week, month or year, its columns and how to choose them.
+sidebar:
+  order: 3
+---
+
+import Ui from '../../../components/Ui.astro'
+import ColumnReference from '../../../components/ColumnReference.astro'
+
+Below the charts, a table gives the exact values: one row for each week, month or whatever you grouped by.
+
+![The Dashboard with a chart above the table of weeks](../../../assets/screenshots/dashboard.png)
+
+## Use the table
+
+- Select the name of a column to sort.
+- <Ui k="viewBar.columns" /> in the title row of the table shows or hides columns.
+  <Ui k="dashboard.table.columnPicker.reset" /> brings back the first set.
+- You cannot change values here. Do that in [Activities](/athlify/activities/) or
+  [Body-Stats](/athlify/body-stats/).
+
+The browser remembers your charts and columns. A [saved view](/athlify/controls/saved-views/) keeps them too.
+
+## Columns
+
+<ColumnReference area="dashboard" />
+
+**Next:** [Compare two periods](/athlify/dashboard/compare/).

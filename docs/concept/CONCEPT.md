@@ -426,7 +426,8 @@ cropped to a square, and optionally turned, before the upload, stored like the o
 only to its user and to Administrators, who see it in the user list.
 
 The central interfaces, navigation, feedback messages and domain views are
-available in German and English. Changing the language applies consistently
+available in English and German. English is the default for the sign-in page and
+new accounts. Changing the language applies consistently
 across the application and does not alter the user's other personal data.
 
 ---

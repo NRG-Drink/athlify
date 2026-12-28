@@ -24,11 +24,12 @@ The search works in the build and preview only, not in the development server.
 ## Writing pages
 
 Structure, page types and the content of each page are decided in the
-[help wiki playbook](../docs/help-wiki/PLAYBOOK.md).
+[help wiki playbook](../docs/help-wiki/PLAYBOOK.md), voice, page types and
+screenshots in the [style guide](../docs/help-wiki/STYLE-GUIDE.md).
 
 - Pages are Markdown or MDX files in `src/content/docs/`. Every folder there is
-  one sidebar section, configured in `astro.config.mjs`. A section appears in the
-  sidebar with its first page.
+  one sidebar section or group, configured in `astro.config.mjs`, and appears
+  with its first page.
 - Button names and column lists come from the app's texts
   ([`en.json`](../src/frontend/athlify/src/i18n/locales/en.json)), in MDX pages:
 
@@ -41,9 +42,7 @@ Structure, page types and the content of each page are decided in the
   <ColumnReference area="events" />
   ```
 
-  The build fails when the app no longer has a text. `<Ui k="…" germanFirst />`
-  prints the German label followed by the English one.
-- Text that several pages carry is an MDX file in `src/partials/`, without
+  The build fails when the app no longer has a text.- Text that several pages carry is an MDX file in `src/partials/`, without
   headings.
 - The compose files in `public/` are what people download to host Athlify.
   `<ServerFile name="docker-compose.yaml" />` shows one on a page. Try a change with

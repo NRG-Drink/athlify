@@ -1,11 +1,12 @@
 ---
 title: Add and edit activities
-description: Add a ride by hand, enter a duration, rate how it felt, choose bike and gadgets, or delete a ride.
+description: Add a ride by hand, enter a duration, rate how it felt, choose bike and gadgets, delete a ride, and what every value means.
 sidebar:
   order: 2
 ---
 
 import Ui from '../../../components/Ui.astro'
+import ColumnReference from '../../../components/ColumnReference.astro'
 import NewRow from '../../../partials/new-row.mdx'
 
 You add rides that did not come from Wahoo, and complete the ones that did.
@@ -15,6 +16,9 @@ You add rides that did not come from Wahoo, and complete the ones that did.
 <NewRow button="activities.add.open" row="ride" />
 
 1. Select <Ui k="activities.add.open" />.
+
+   ![The form for a new activity](../../../assets/screenshots/activity-form.png)
+
 2. Set <Ui k="activities.form.date" /> to when you started.
 3. Enter <Ui k="activities.columns.duration" /> and <Ui k="activities.columns.distance" />. Both are needed.
 4. Fill in what else you want to keep: a name, the type, the bike.
@@ -31,8 +35,7 @@ All of these work:
 | `1.5` | 1 hour 30 minutes |
 | `3` | 3 hours |
 
-The duration is the time in motion. <Ui k="activities.columns.elapsedTime" /> also includes your stops. Its
-column is hidden at first.
+The duration is the time in motion. <Ui k="activities.columns.elapsedTime" /> also includes your stops.
 
 ## Choose bike and gadgets
 
@@ -47,13 +50,38 @@ them later.
 
 ## Change a ride
 
-Change any value in its cell, see [Edit in the table](/athlify/tables/edit/). The file icon
-(<Ui k="activities.row.details" />) opens a form with all its values, and so does a ride in the calendar. Your changes to a Wahoo ride are kept when you synchronize.
+Change any value [in its cell](/athlify/controls/tables/), or select the file icon
+(<Ui k="activities.row.details" />) for a form with all values. A ride in the calendar opens the same form.
+Your changes to a Wahoo ride are kept when you synchronize.
 
 ## Delete a ride
 
-Select the bin icon at the start of the row and confirm. The ride disappears from all totals. You cannot
-bring it back, and Wahoo does not import it again.
+:::caution
+A deleted ride cannot be brought back, and Wahoo does not import it again.
+:::
+
+Select the bin icon at the start of the row and confirm. The ride disappears from all totals.
+
+## All values of a ride
+
+In the app, point at a column name to read the same text.
+
+<ColumnReference area="activities" />
+
+### Allowed values
+
+| Value | Allowed |
+| --- | --- |
+| <Ui k="activities.columns.date" /> | Up to one day in the future |
+| <Ui k="activities.columns.elapsedTime" /> | Not shorter than the duration; empty means the same |
+| <Ui k="activities.columns.tss" /> | 0 to 10,000, or empty |
+| <Ui k="activities.columns.heartRateMin" />, <Ui k="activities.columns.heartRate" />, <Ui k="activities.columns.heartRateMax" /> | 20 to 250, in rising order |
+| <Ui k="activities.columns.effort" /> | 1 to 10, or empty |
+| <Ui k="activities.columns.mood" />, <Ui k="activities.columns.wind" /> | 1 to 5, or empty |
+| <Ui k="activities.columns.name" /> | Up to 150 characters |
+| <Ui k="activities.columns.description" /> | Up to 2000 characters |
+
+<Ui k="activities.columns.speed" /> is calculated from distance and duration. You cannot change it.
 
 ## Common questions
 
@@ -65,3 +93,5 @@ when you added it says so. Change <Ui k="pageControls.from" />.
 ### Can I add several rides at once?
 
 Only by importing them from Wahoo. There is no import from a file.
+
+**Next:** [Import rides from Wahoo](/athlify/activities/import-rides/).

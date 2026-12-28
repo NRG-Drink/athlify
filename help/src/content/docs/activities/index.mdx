@@ -1,46 +1,38 @@
 ---
 title: Activities
-description: Find, add and change your rides in a table or a calendar, and what to do when a ride seems to be missing.
+description: All your rides in a table or a calendar, from Wahoo or typed by you.
 sidebar:
   label: Overview
   order: 1
 ---
 
 import Ui from '../../../components/Ui.astro'
-import TableSignpost from '../../../partials/table-signpost.mdx'
 
-Every ride is one activity, whether it came from Wahoo or you typed it in. This page
-shows all of them, in two views.
-
-## The table
-
-Use the table to find rides, compare them and change their values. The newest ride is at
-the top.
-
-<TableSignpost rows="rides" />
+Every ride you did, in one place. Look for one ride, or leaf through your weeks.
 
 ![The Activities page with the table of rides](../../../assets/screenshots/activities.png)
 
-## The calendar
+## Get your rides in
 
-<Ui k="activities.view.calendar" /> at the top right shows the same rides by week, with a
-summary at the end of each week. Select a ride to change it.
+- Fetch new rides from Wahoo. [Import rides](/athlify/activities/import-rides/)
+- Add a ride by hand, or complete an imported one. [Add and edit](/athlify/activities/add-and-edit/)
+- Turn two recordings of one ride into one. [Merge](/athlify/activities/merge/)
 
-![The calendar with one card for each ride and a summary for each week](../../../assets/screenshots/activities-calendar.png)
+## Look back
 
-## What you can do here
+- Find rides by name, date, type, bike or any value. [Find and filter](/athlify/controls/find/)
+- See what each week added up to. [Calendar](/athlify/activities/calendar/)
 
-- [Import rides from Wahoo](/athlify/connect-your-data/import-rides/).
-- [Add and edit activities](/athlify/activities/add-and-edit/): by hand, or to complete an imported
-  ride.
-- [Use the calendar](/athlify/activities/calendar/): see what a week added up to.
-- [Merge activities](/athlify/activities/merge/) that your device recorded in several parts.
-- [Activity fields](/athlify/activities/fields/): what each column means.
+## Make each ride tell more
 
-## Good to know
+- Note the bike, gadgets and tags, and how it felt. [Add and edit](/athlify/activities/add-and-edit/#say-how-it-felt)
 
-- The table starts with the last 7 days. Change <Ui k="pageControls.from" /> to see older rides.
-- **A ride seems to be missing?** Filters stay on when you come back to the page. Check
-  the dates and reset the filters first.
-- Athlify remembers whether you last used the table or the calendar.
-- Deleting a merged activity also deletes the original rides in it.
+**Uses:** [Tables](/athlify/controls/tables/) · [Find and filter](/athlify/controls/find/) ·
+[Saved views](/athlify/controls/saved-views/)
+
+## What it can't do
+
+- Import from Strava, Garmin or files.
+- Show your events in the calendar.
+
+**Next:** [Add and edit activities](/athlify/activities/add-and-edit/).

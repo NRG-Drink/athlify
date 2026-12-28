@@ -2,7 +2,7 @@
 title: Merge activities
 description: Turn a ride that was recorded in several parts into one, change the parts, or split it again.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 import Ui from '../../../components/Ui.astro'
@@ -23,7 +23,7 @@ If the rides differ in day, type or bike, the preview says so. You can still mer
 
 ## What the merged ride contains
 
-- Time, distance, elevation gain and [TSS](/athlify/training/tss/) are
+- Time, distance, elevation gain and [TSS](/athlify/training/#tss-how-hard-was-a-ride) are
   added together. TSS says how hard a ride was as a whole.
 - The elapsed time runs from the first start to the last end, with the stop in between.
 - The average heart rate takes into account how long each part was.
@@ -62,7 +62,7 @@ Deleting a merged ride also deletes its original rides. To keep them, split the 
 
 ### I cannot find the column for merging.
 
-It is hidden. Switch it on under <Ui k="viewBar.columns" />.
+You may have switched it off. Switch it on under <Ui k="viewBar.columns" />; on a phone, under <Ui k="viewBar.display" />.
 
 ### Can I merge a merged ride with another one?
 

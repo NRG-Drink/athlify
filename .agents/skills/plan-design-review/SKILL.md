@@ -79,7 +79,7 @@ rules, not against generic taste:
 - Reuse the listed components (`Page`, `KpiTile`, `MetricChart`,
   `PeriodPicker`, `DataTable`, `FormDialog`, `ConfirmDialog`) before
   proposing new ones; a new component needs a reason.
-- Copy follows the voice section (German first, Swiss spelling, *du*,
+- Copy follows the voice section (English default, German with Swiss spelling and *du*,
   sentence case, no emoji).
 - Both colour modes are designed; text 4.5:1 and graphics 3:1 in each.
 

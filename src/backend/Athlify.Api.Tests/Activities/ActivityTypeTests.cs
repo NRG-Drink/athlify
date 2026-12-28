@@ -139,9 +139,9 @@ public class ActivityTypeTests : WebApiTestBase
             .Select(t => t.GetProperty("name").GetString()!).ToList();
         var tags = _graphQl.Nodes(await _graphQl.DataAsync(client, tagsQuery), "tags")
             .Select(t => t.GetProperty("name").GetString()!).ToList();
-        await Assert.That(types).IsEquivalentTo(["gravel", "Indoor", "Mountainbike", "Strasse"], CollectionOrdering.Matching);
+        await Assert.That(types).IsEquivalentTo(["gravel", "Indoor", "Mountain", "Road"], CollectionOrdering.Matching);
         await Assert.That(tags).IsEquivalentTo(
-            ["Erholung", "Gruppenausfahrt", "Pendeln", "Rennen", "Training", "Urlaub"], CollectionOrdering.Matching);
+            ["Commute", "Group ride", "Race", "Recovery", "Training", "Vacation"], CollectionOrdering.Matching);
     }
 
     [Test]
