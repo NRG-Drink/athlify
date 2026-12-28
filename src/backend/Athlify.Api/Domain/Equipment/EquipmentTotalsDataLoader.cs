@@ -18,7 +18,7 @@ public sealed class EquipmentTotalsDataLoader(
         var db = scope.ServiceProvider.GetRequiredService<AthlifyDbContext>();
         var bikeIds = IdsOf(keys, EquipmentKind.Bike);
         var gadgetIds = IdsOf(keys, EquipmentKind.Gadget);
-        var usage = await usageQuery.LoadAsync(db, bikeIds, gadgetIds, null, cancellationToken);
+        var usage = await usageQuery.LoadAsync(db, bikeIds, gadgetIds, cancellationToken);
         return keys.Distinct().ToDictionary(
             key => key,
             key => key.Kind == EquipmentKind.Gadget ? usage.TotalsOfGadget(key.Id) : usage.TotalsOfBike(key.Id));

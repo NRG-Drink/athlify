@@ -33,14 +33,11 @@ public sealed class MaintenanceProgressQuery(
             })
             .ToListAsync(cancellationToken);
 
-        var earliestServiceStart = cycles.Any(c => c.Facts.LastServiceDate is null)
-            ? null
-            : cycles.Min(c => calculator.FirstDayAfterService(c.Facts.LastServiceDate));
-        var usage = await usageQuery.LoadAsync(
+        var distances = await usageQuery.LoadServiceDistancesAsync(
             db,
-            cycles.Select(c => c.BikeId).OfType<int>().ToList(),
-            cycles.Select(c => c.GadgetId).OfType<int>().ToList(),
-            earliestServiceStart,
+            cycles.Select(c => c.BikeId).OfType<int>().Distinct().ToList(),
+            cycles.Select(c => c.GadgetId).OfType<int>().Distinct().ToList(),
+            cycles.Select(c => calculator.FirstDayAfterService(c.Facts.LastServiceDate)).ToList(),
             cancellationToken);
         var today = timeProvider.UtcToday();
 
@@ -48,8 +45,8 @@ public sealed class MaintenanceProgressQuery(
         {
             var serviceStart = calculator.FirstDayAfterService(c.Facts.LastServiceDate);
             var distance = c.BikeId is { } bikeId
-                ? usage.DistanceOfBike(bikeId, serviceStart)
-                : usage.DistanceOfGadget(c.GadgetId!.Value, serviceStart);
+                ? distances.OfBike(bikeId, serviceStart)
+                : distances.OfGadget(c.GadgetId!.Value, serviceStart);
             return calculator.Evaluate(c.Facts, distance, today);
         });
     }
