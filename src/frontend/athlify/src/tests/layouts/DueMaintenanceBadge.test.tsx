@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+// Loaded up front, so no test waits for a lazy page to be compiled.
+import '../../features/dashboard/DashboardPage'
+import '../../features/events/EventsPage'
 import { paths } from '../../navigation/paths'
 import { chooseAction } from '../features/garage/garageActions'
 import { garage, withMaintenance } from '../features/garage/garageFixtures'

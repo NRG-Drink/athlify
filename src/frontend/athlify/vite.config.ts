@@ -51,7 +51,10 @@ const manifest: Partial<ManifestOptions> = {
 /** Paths the backend answers itself; the service worker must not answer them with the app shell. */
 const serverPaths = /^\/(api|graphql|auth|health)(\/|$)/
 
-/** Above the size of the single application script; a larger file would be missing from the precache and fail the build. */
+/** Libraries every page needs; their own chunk stays cached across releases that do not update them. */
+const vendorPackages = /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|react-relay|relay-runtime|i18next|react-i18next)[\\/]/
+
+/** Above the size of the largest script; a larger file would be missing from the precache and fail the build. */
 const PRECACHE_FILE_LIMIT_BYTES = 5 * 1024 * 1024
 
 export default defineConfig({
@@ -70,6 +73,13 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: 'vendor', test: vendorPackages }] },
+      },
+    },
+  },
   server: {
     https,
     proxy: {

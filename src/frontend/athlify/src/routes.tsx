@@ -2,16 +2,18 @@ import { Navigate, type RouteObject } from 'react-router-dom'
 import { NotFoundPage } from './app/NotFoundPage'
 import { RouteErrorPage } from './app/RouteErrorPage'
 import { AuthenticatedAppLayout, LoginRoute, SetupRoute } from './features/auth/AuthRoutes'
-import { ActivitiesPage } from './features/activities/ActivitiesPage'
-import { ActivitiesCalendarPage } from './features/activities/calendar/ActivitiesCalendarPage'
 import { AdminRoute } from './features/admin-users/AdminRoute'
-import { AdminUsersPage } from './features/admin-users/AdminUsersPage'
-import { DashboardPage } from './features/dashboard/DashboardPage'
-import { BodyStatsPage } from './features/body-stats/BodyStatsPage'
-import { EventsPage } from './features/events/EventsPage'
-import { GaragePage } from './features/garage/GaragePage'
-import { SettingsPage } from './features/settings/SettingsPage'
-import { TagsAndTypesPage } from './features/settings/tags-and-types/TagsAndTypesPage'
+import {
+  ActivitiesCalendarPage,
+  ActivitiesPage,
+  AdminUsersPage,
+  BodyStatsPage,
+  DashboardPage,
+  EventsPage,
+  GaragePage,
+  SettingsPage,
+  TagsAndTypesPage,
+} from './lazyPages'
 import { paths } from './navigation/paths'
 
 // https://reactrouter.com/start/data/route-object
