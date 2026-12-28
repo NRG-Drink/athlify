@@ -13,9 +13,11 @@ public partial class Program
             .AddErrorHandling()
             .AddAthlifyGraphQL(builder.Configuration)
             .AddFrontendDevCors()
+            .AddAthlifyResponseCompression()
             .AddDomainServices();
 
         var app = builder.Build();
+        app.UseAthlifyResponseCompression();
         app.UseErrorHandling();
         app.UseSearchEngineBlocking();
         app.MapDomainEndpoints();
