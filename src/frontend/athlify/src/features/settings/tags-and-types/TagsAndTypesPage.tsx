@@ -1,4 +1,4 @@
-import { Button, Grid, Link, Skeleton, Stack } from '@chakra-ui/react'
+import { Button, Link, Stack } from '@chakra-ui/react'
 import type { TFunction } from 'i18next'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,8 @@ import { SettingsPanel } from '../SettingsPanel'
 import { EntryList } from './EntryList'
 import { useTagsAndTypesMutations } from './useTagsAndTypesMutations'
 import type { TagsAndTypesPageQuery } from './__generated__/TagsAndTypesPageQuery.graphql'
+import { TagsAndTypesGrid } from './TagsAndTypesGrid'
+import { TagsAndTypesSkeleton } from './TagsAndTypesSkeleton'
 
 const pageQuery = graphql`
   query TagsAndTypesPageQuery {
@@ -114,7 +116,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
 
   return (
     <Stack gap="6">
-      <Grid templateColumns={{ base: '1fr', lg: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' }} gap="8">
+      <TagsAndTypesGrid>
         <SettingsPanel title={t('tagsAndTypes.types')}>
           <EntryList
             entries={types}
@@ -183,7 +185,7 @@ function TagsAndTypesContent({ fetchKey }: { fetchKey: number }) {
             onDelete={mutations.deleteTag}
           />
         </SettingsPanel>
-      </Grid>
+      </TagsAndTypesGrid>
       <Button
         variant="outline"
         alignSelf="start"
@@ -214,9 +216,7 @@ export function TagsAndTypesPage() {
     >
       <QueryBoundary
         onRetry={retry}
-        fallback={
-          <Skeleton h="80" borderRadius="l3" role="status" aria-label={t('page.loading')} />
-        }
+        fallback={<TagsAndTypesSkeleton />}
         errorMessage={t('tagsAndTypes.loadFailed')}
       >
         <TagsAndTypesContent fetchKey={fetchKey} />

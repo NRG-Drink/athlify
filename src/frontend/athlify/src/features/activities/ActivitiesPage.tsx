@@ -7,7 +7,7 @@ import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { PageActions } from '../../layouts/PageActions'
 import { useTableFullScreen } from '../../layouts/useTableFullScreen'
-import { DataTableSkeleton } from '../../components/DataTableSkeleton'
+import { GridPageSkeleton } from '../../components/GridPageSkeleton'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import { useFetchKey } from '../../relay/useFetchKey'
 import { equipmentLabel } from '../../lib/equipment'
@@ -211,10 +211,10 @@ export function ActivitiesPage() {
       )}
       <QueryBoundary
         onRetry={retry}
-        fallback={<DataTableSkeleton />}
+        fallback={<GridPageSkeleton />}
         errorMessage={t('activities.loadFailed')}
       >
-        {restored ? <ActivitiesContent fetchKey={fetchKey} /> : <DataTableSkeleton />}
+        {restored ? <ActivitiesContent fetchKey={fetchKey} /> : <GridPageSkeleton />}
       </QueryBoundary>
     </Page>
   )

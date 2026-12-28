@@ -44,6 +44,8 @@ import {
 import { buildCalendarView, type CalendarActivity } from './calendarView'
 import { fitnessRows, useCalendarData, type CalendarNode } from './useCalendarData'
 import type { ActivitiesCalendarPageQuery } from './__generated__/ActivitiesCalendarPageQuery.graphql'
+import { CALENDAR_HEIGHT } from './calendarHeight'
+import { CalendarSkeleton } from './CalendarSkeleton'
 
 const pageQuery = graphql`
   query ActivitiesCalendarPageQuery {
@@ -95,7 +97,6 @@ const pageQuery = graphql`
   }
 `
 
-const CALENDAR_HEIGHT = 'calc(100dvh - 17rem)'
 
 function anchorFor(param: string | null, now: Date): { key: string } {
   const month = parseMonth(param, now)
@@ -350,14 +351,14 @@ export function ActivitiesCalendarPage() {
       <QueryBoundary
         onRetry={retry}
         fallback={
-          <Skeleton h="48rem" role="status" aria-busy="true" aria-label={t('page.loading')} />
+          <CalendarSkeleton />
         }
         errorMessage={t('activities.loadFailed')}
       >
         {restored ? (
           <CalendarContent fetchKey={fetchKey} />
         ) : (
-          <Skeleton h="48rem" role="status" aria-busy="true" aria-label={t('page.loading')} />
+          <CalendarSkeleton />
         )}
       </QueryBoundary>
     </Page>

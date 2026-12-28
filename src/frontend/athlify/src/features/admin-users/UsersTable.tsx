@@ -16,6 +16,7 @@ import { AgGridTable } from '../../components/ag-grid/AgGridTable'
 import { UserAvatar } from '../../components/photo/UserAvatar'
 import { languageLabel, toI18nLanguage } from '../../i18n/languages'
 import { fullName, type UserRow } from './userRow'
+import { USERS_TABLE_HEIGHT } from './usersTableHeight'
 
 interface UsersTableProps {
   users: readonly UserRow[]
@@ -161,7 +162,7 @@ export function UsersTable({
     <Flex direction="column" gap="3">
       <AgGridTable<UserRow>
         ariaLabel={t('adminUsers.title')}
-        height="clamp(16rem, calc(100dvh - 22rem), 36rem)"
+        height={USERS_TABLE_HEIGHT}
         rowData={[...users]}
         columnDefs={columnDefs}
         defaultColDef={{ sortable: false, filter: false, resizable: false, suppressMovable: true }}
