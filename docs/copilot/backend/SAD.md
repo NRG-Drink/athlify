@@ -372,6 +372,15 @@ extension-less paths outside `/api` and `/graphql`
 and `manifest.webmanifest` keep their names across releases, so they are sent
 with `Cache-Control: no-cache` and a deploy reaches browsers on their next
 visit ([frontend ADR-031](../frontend/adr/ADR-031-installable-app-shell-without-offline-data.md)).
+Files under `/assets` have a content hash in their name and are sent with
+`Cache-Control: public, max-age=31536000, immutable`.
+
+### Response compression
+
+compresses frontend files and GraphQL responses with zstd, Brotli or gzip, also over
+HTTPS. GraphQL authenticates with a `Bearer` header, which another site cannot
+make the browser send, so BREACH does not apply. `/auth` answers to a cookie
+and returns tokens; it stays uncompressed.
 
 ## Integration boundaries
 
