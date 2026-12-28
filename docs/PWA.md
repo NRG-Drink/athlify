@@ -25,7 +25,7 @@ Offline data, background sync and push notifications need a new ADR.
 | Manifest and worker settings | [`vite.config.ts`](../src/frontend/athlify/vite.config.ts) | `vite-plugin-pwa` generates `manifest.webmanifest` and `sw.js` and adds the manifest link to the built `index.html` |
 | Icons | [`public/`](../src/frontend/athlify/public/) | PNG files rendered once: `pwa-192.png` and `pwa-512.png` (desktop, no background) from `favicon.svg`, `apple-touch-icon.png` from `app-icon.svg`, `pwa-maskable-512.png` from `app-icon-maskable.svg`, which keeps the logo inside the area Android never crops |
 | Messages and install entry | [`src/app/pwa/`](../src/frontend/athlify/src/app/pwa/) | Update prompt with an hourly check, offline notice, the stored install offer behind **Install app** |
-| Cache headers | [`FrontendFilesExtensions.cs`](../src/backend/Athlify.Api/Hosting/FrontendFilesExtensions.cs) | `Cache-Control: no-cache` for `index.html`, `sw.js` and `manifest.webmanifest` |
+| Cache headers | [`FrontendFilesExtensions.cs`](../src/backend/Athlify.Api/Hosting/FrontendFilesExtensions.cs) | `Cache-Control: no-cache` for `index.html`, `sw.js` and `manifest.webmanifest`, one year and `immutable` for `/assets/` |
 
 The service worker downloads every build file when it is installed and answers
 page navigations with the cached `index.html`. Requests to `/api`, `/graphql`,

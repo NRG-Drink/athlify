@@ -290,6 +290,13 @@ After deploying, check that a client blocked on one network can still sign in
 from another, and that sending an own `X-Forwarded-For` does not lift the
 block.
 
+The application compresses its responses itself (zstd, Brotli or gzip, except under
+`/auth`) and sets the cache headers: files under `/assets/` are cached for a
+year, `index.html`, the service worker and the manifest are checked on every
+visit. A proxy needs no compression or cache rules of its own. It must pass on
+`Accept-Encoding` and `Cache-Control` unchanged, and must not add compression
+for `/auth`, whose responses carry tokens.
+
 ### First start
 
 A fresh database has no Administrator, so nobody can sign in yet. While that
