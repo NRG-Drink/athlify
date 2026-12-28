@@ -1,4 +1,5 @@
-import { Box, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { Badge, Box, Link, Stack, VisuallyHidden } from '@chakra-ui/react'
+import { LuCheck } from 'react-icons/lu'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, NavLink, useLocation } from 'react-router-dom'
 import { activitiesEntryPath } from '../features/activities/lastActivitiesView'
@@ -51,6 +52,9 @@ const columnLinkStyles = {
   },
 } as const
 
+/** Room for the due count, so the entries after Garage do not move when it arrives. */
+const DUE_SLOT_WIDTH = '7'
+
 export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksProps) {
   const { t } = useTranslation()
   const isRow = direction === 'row'
@@ -100,7 +104,29 @@ export function NavLinks({ dueCount, direction = 'row', onNavigate }: NavLinksPr
                   <item.icon aria-hidden />
                 </Box>
                 <span>{t(item.labelKey)}</span>
-                {due && <DueCountBadge count={due} ms={isRow ? undefined : 'auto'} />}
+                {due && (
+                  <DueCountBadge
+                    count={due}
+                    minW={isRow ? DUE_SLOT_WIDTH : undefined}
+                    justifyContent="center"
+                    ms={isRow ? undefined : 'auto'}
+                  />
+                )}
+                {isRow && item.id === 'garage' && !due && (
+                  <Box
+                    as="span"
+                    aria-hidden
+                    display="inline-flex"
+                    justifyContent="center"
+                    minW={DUE_SLOT_WIDTH}
+                  >
+                    {dueCount === 0 && (
+                      <Badge px="1.5" bg="bg.muted" color="fg.muted">
+                        <LuCheck />
+                      </Badge>
+                    )}
+                  </Box>
+                )}
                 {due && <VisuallyHidden>{t('nav.dueMaintenance', { count: due })}</VisuallyHidden>}
               </EntryLink>
             </Link>
