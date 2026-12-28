@@ -126,8 +126,8 @@ src/backend/
     `Gadget.totalTime` and
     `MaintenanceCycle.distanceSinceService`, `daysSinceService` and `status`.
   - `MaintenanceProgressQuery` calculates the progress of a selection of
-    cycles, reading only the rides since their earliest last service (all
-    rides when one was never serviced). The DataLoader,
+    cycles. The database sorts the rides into the periods between the service
+    days and sums them, one query for bicycles and one for gadgets. The DataLoader,
     `maintenanceCycles` and `dueMaintenanceCycleCount` use it, so the due rule
     exists once.
   - `maintenanceCycles` cannot be ordered by the database: `MaintenancePaging`
@@ -139,7 +139,8 @@ src/backend/
     whole list. Each batch opens its own DI scope and `AthlifyDbContext`, so
     it never shares the request context with sibling root fields; the owner
     filter still applies through `ICurrentUser`.
-  - `EquipmentUsageQuery` loads projected activity rows.
+  - `EquipmentUsageQuery` sums distance and time per bicycle and gadget in the
+    database; it loads no activity rows.
   - The rules live in the pure classes `EquipmentUsage` (a bicycle or gadget
     counts exactly the activities that link to it; mounting changes no total,
     [ADR-030](../adr/ADR-030-equipment-totals-from-linked-activities.md)) and
@@ -377,6 +378,7 @@ Files under `/assets` have a content hash in their name and are sent with
 
 ### Response compression
 
+`UseAthlifyResponseCompression` (`Hosting/ResponseCompressionExtensions.cs`)
 compresses frontend files and GraphQL responses with zstd, Brotli or gzip, also over
 HTTPS. GraphQL authenticates with a `Bearer` header, which another site cannot
 make the browser send, so BREACH does not apply. `/auth` answers to a cookie
