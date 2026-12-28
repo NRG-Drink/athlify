@@ -63,6 +63,7 @@ describe('routes', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Diese Seite konnte nicht angezeigt werden',
     )
+    expect(screen.getByRole('button', { name: 'Erneut versuchen' })).toBeInTheDocument()
     expect(primaryNav()).toBeInTheDocument()
   })
 })

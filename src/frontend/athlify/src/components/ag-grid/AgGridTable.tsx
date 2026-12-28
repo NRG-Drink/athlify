@@ -1,8 +1,30 @@
 import { Box } from '@chakra-ui/react'
 import {
-  AllCommunityModule,
+  CellApiModule,
+  CellStyleModule,
+  CheckboxEditorModule,
+  ClientSideRowModelApiModule,
+  ClientSideRowModelModule,
+  ColumnApiModule,
+  CustomEditorModule,
+  CustomFilterModule,
+  DateEditorModule,
+  EventApiModule,
+  GridStateModule,
   InfiniteRowModelModule,
+  LargeTextEditorModule,
+  LocaleModule,
   ModuleRegistry,
+  NumberEditorModule,
+  NumberFilterModule,
+  PinnedRowModule,
+  RenderApiModule,
+  RowApiModule,
+  RowStyleModule,
+  ScrollApiModule,
+  TextEditorModule,
+  TextFilterModule,
+  TooltipModule,
   type ColDef,
 } from 'ag-grid-community'
 import { AgGridProvider, AgGridReact, type AgGridReactProps } from 'ag-grid-react'
@@ -13,7 +35,33 @@ import { gridKeyboardColDef } from './gridKeyboard'
 import { gridThemeFor } from './gridTheme'
 import { useRestoreControlFocus } from './useRestoreControlFocus'
 
-const gridModules = [AllCommunityModule, InfiniteRowModelModule]
+/** Only what the grids use, to keep the bundle small; the test setup fails on a missing one. */
+const gridModules = [
+  ClientSideRowModelModule,
+  InfiniteRowModelModule,
+  PinnedRowModule,
+  TextFilterModule,
+  NumberFilterModule,
+  CustomFilterModule,
+  TextEditorModule,
+  LargeTextEditorModule,
+  NumberEditorModule,
+  DateEditorModule,
+  CheckboxEditorModule,
+  CustomEditorModule,
+  CellStyleModule,
+  RowStyleModule,
+  TooltipModule,
+  LocaleModule,
+  GridStateModule,
+  CellApiModule,
+  ColumnApiModule,
+  RowApiModule,
+  ClientSideRowModelApiModule,
+  RenderApiModule,
+  ScrollApiModule,
+  EventApiModule,
+]
 
 ModuleRegistry.registerModules(gridModules)
 

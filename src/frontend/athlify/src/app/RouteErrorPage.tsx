@@ -10,7 +10,12 @@ export function RouteErrorPage() {
 
   return (
     <AppLayout>
-      <Page title={t('routeError.title')} status="error" errorMessage={t('routeError.message')} />
+      <Page
+        title={t('routeError.title')}
+        status="error"
+        errorMessage={t('routeError.message')}
+        onRetry={() => window.location.reload()}
+      />
     </AppLayout>
   )
 }
