@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-// Each page is its own chunk; the Suspense around the outlet in AppLayout shows the wait.
+// Each page is its own chunk; RouteSkeleton stands in for it in AppLayout.
 export const ActivitiesPage = lazy(() =>
   import('./features/activities/ActivitiesPage').then((module) => ({
     default: module.ActivitiesPage,

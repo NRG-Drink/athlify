@@ -1,4 +1,4 @@
-import { Grid, Link, Skeleton, Text, type GridProps } from '@chakra-ui/react'
+import { Link, Text } from '@chakra-ui/react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -10,7 +10,9 @@ import { WahooPanel } from '../wahoo/WahooPanel'
 import { AvatarPanel } from './AvatarPanel'
 import { PasswordForm } from './PasswordForm'
 import { ProfileForm } from './ProfileForm'
+import { SettingsGrid } from './SettingsGrid'
 import { SettingsPanel } from './SettingsPanel'
+import { SettingsSkeleton } from './SettingsSkeleton'
 import { paths } from '../../navigation/paths'
 import type { SettingsPageQuery } from './__generated__/SettingsPageQuery.graphql'
 
@@ -26,23 +28,6 @@ const query = graphql`
     }
   }
 `
-
-/** The two-column layout of the forms; the skeleton shares it so the page does not jump. */
-const SettingsGrid = (props: GridProps) => (
-  <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="8" {...props} />
-)
-
-/** Form-shaped placeholder, so the page does not jump when the profile arrives. */
-function SettingsSkeleton() {
-  const { t } = useTranslation()
-  return (
-    <SettingsGrid role="status" aria-busy="true" aria-label={t('page.loading')}>
-      <Skeleton h="80" borderRadius="l3" />
-      <Skeleton h="80" borderRadius="l3" />
-      <Skeleton h="80" borderRadius="l3" />
-    </SettingsGrid>
-  )
-}
 
 function TagsAndTypesPanel() {
   const { t } = useTranslation()

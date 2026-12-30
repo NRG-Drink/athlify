@@ -309,7 +309,7 @@ view are shown inside the layout through the route `errorElement`
 ([ADR-004](adr/ADR-004-react-router-data-mode.md)).
 
 Each page is its own chunk (`src/lazyPages.ts`); the `Suspense` around the
-outlet shows the loading indicator. The sign-in and setup pages and the layout
+outlet shows `RouteSkeleton`, the placeholder the page shows while its data loads. The sign-in and setup pages and the layout
 are in the entry script, so sign-in loads neither the grid nor the charts.
 `vite.config.ts` keeps React, the router, Relay and i18next in a `vendor`
 chunk. AG Grid registers only the modules listed in

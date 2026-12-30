@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
 import { useTranslation } from 'react-i18next'
 import { LuPlus } from 'react-icons/lu'
-import { DataTableSkeleton } from '../../components/DataTableSkeleton'
 import { Page } from '../../components/Page'
 import { QueryBoundary } from '../../components/QueryBoundary'
 import type { ApiLanguage } from '../../i18n/languages'
@@ -11,6 +10,7 @@ import { useFetchKey } from '../../relay/useFetchKey'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ResetPasswordDialog } from './ResetPasswordDialog'
 import { UserFormDialog, type UserDialog } from './UserFormDialog'
+import { UsersSkeleton } from './UsersSkeleton'
 import { useUserMutations } from './useUserMutations'
 import { UsersTable } from './UsersTable'
 import { fullName, type UserRow } from './userRow'
@@ -129,7 +129,7 @@ export function AdminUsersPage() {
     >
       <QueryBoundary
         onRetry={retry}
-        fallback={<DataTableSkeleton rows={4} />}
+        fallback={<UsersSkeleton />}
         errorMessage={t('adminUsers.loadFailed')}
       >
         <Users fetchKey={fetchKey} dialog={dialog} onDialogChange={setDialog} />

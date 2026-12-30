@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Skeleton } from '@chakra-ui/react'
+import { Box } from '@chakra-ui/react'
 import { graphql, useLazyLoadQuery } from 'react-relay'
+import { GridPageSkeleton } from '../../components/GridPageSkeleton'
 import { Page } from '../../components/Page'
 import { GridViewBar } from '../../components/ag-grid/GridViewBar'
 import { QueryBoundary } from '../../components/QueryBoundary'
@@ -127,9 +128,7 @@ export const EventsPage = () => {
     <Page title={t('nav.events')} hideTitle>
       <QueryBoundary
         onRetry={retry}
-        fallback={
-          <Skeleton h="80" borderRadius="l3" role="status" aria-label={t('page.loading')} />
-        }
+        fallback={<GridPageSkeleton countRowHeight="5" />}
         errorMessage={t('events.loadFailed')}
       >
         <EventsContent fetchKey={fetchKey} />
