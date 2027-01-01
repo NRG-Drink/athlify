@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
-    "@fontsource-variable/inter": "^6.0.0",
-    "@fontsource/barlow-semi-condensed": "^6.0.0",
-    "astro": "^7.5.3",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "astro": "^7.5.4",
     "sharp": "^0.35.6",
     "starlight-image-zoom": "^0.16.3",
     "starlight-links-validator": "^0.27.2"
