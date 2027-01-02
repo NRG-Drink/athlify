@@ -31,6 +31,7 @@ if (!globalThis.ResizeObserver) {
   }
 }
 
+Document.prototype.elementFromPoint ??= () => null
 Element.prototype.scrollTo ??= () => {}
 Element.prototype.scrollIntoView ??= () => {}
 
