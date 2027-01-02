@@ -28,6 +28,7 @@ software, the school documents and the context for AI-assisted work.
 | [`help-wiki/STYLE-GUIDE.md`](help-wiki/STYLE-GUIDE.md) | Voice, page types, reading flow and screenshots of the user help |
 | [`PWA.md`](PWA.md) | The installable app: scope, how it works, hosting and tests |
 | [`PWA-EVALUATION.md`](PWA-EVALUATION.md) | PWA suitability, recommended features and required work |
+| [`EXTRA-EFFORT.md`](EXTRA-EFFORT.md) | Work beyond the course requirements (draft) |
 
 ## School
 
